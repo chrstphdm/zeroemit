@@ -43,7 +43,7 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 
 ## Licences et propriété intellectuelle
 
-Proposition (à confirmer par l'ADR 0004) :
+Décidé (ADR 0004) :
 
 - **code** sous Apache-2.0, la licence de Nextflow lui-même ;
 - **contenu des niveaux** (textes, données, illustrations) sous CC BY 4.0, pour que d'autres formations puissent le reprendre ;

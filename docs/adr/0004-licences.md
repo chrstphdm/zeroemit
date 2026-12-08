@@ -1,6 +1,6 @@
 # 0004 — Licences du code et du contenu
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-08
 
 ## Contexte

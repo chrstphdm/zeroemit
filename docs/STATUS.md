@@ -26,10 +26,11 @@ Jalon 0, dans cet ordre :
 
 - `.nextflow-version` : **26.10.7** (dernière stable au 2026-12-08 ; syntaxe stricte par défaut depuis 26.04).
 - `.devcontainer/devcontainer.json` : Ubuntu 24.04, Java 21 Temurin (Nextflow accepte 17 à 26), Node 24, docker-in-docker ; extensions Nextflow, Vitest, YAML.
-- `post-create.sh` installe les versions lues dans le dépôt : Nextflow par l'artefact `-dist` de la release (lanceur autonome, aucun téléchargement au premier lancement), nf-test 0.9.5 depuis la release GitHub (pas de `curl | bash`), pnpm depuis `packageManager`, puis `pnpm install --frozen-lockfile`.
+- `post-create.sh` installe les versions lues dans le dépôt : Nextflow par l'artefact `-dist` de la release (lanceur autonome, aucun téléchargement au premier lancement), nf-test 0.9.5 depuis la release GitHub (pas de `curl | bash`), pnpm par Corepack depuis `packageManager`, puis `pnpm install --frozen-lockfile`.
 - `check.sh` vérifie Java, Nextflow (version exacte), nf-test, Node (majeure de `.nvmrc`), pnpm (version exacte), démon Docker (attente jusqu'à 30 s). Lancé après la création et à chaque démarrage.
 - **Vérifié localement** : syntaxe et shellcheck des scripts, JSON valide, URLs de téléchargement résolues, contenu de l'archive nf-test, contrôles Node et pnpm sous Node 24. **Non vérifié** : le conteneur lui-même (pas de Docker sur le poste) ; la sortie exacte de `nextflow -v` est supposée de la forme `nextflow version 26.10.7.<build>`.
 - **Piège** : le token `gh` du poste n'a pas le scope `workflow`, donc impossible de pousser `.github/workflows/ci.yml` (`gh auth refresh -s workflow` à faire par l'utilisateur).
+- **Testé dans Codespaces (1er essai)** : Java 21, Nextflow 26.10.7 (`nextflow version 26.10.7.15252`), nf-test 0.9.5, Node 24.23 OK. **Piège** : la feature Node active Corepack, dont le raccourci `pnpm` demande une confirmation avant de télécharger la version de `packageManager` ; `check.sh` masquait la question et bloquait. Corrigé : pnpm s'installe par `corepack install`, `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` est posé dans le conteneur, et `check.sh` lance chaque outil sans entrée clavier, avec 30 s maximum.
 - Les stations (`conformance/stations/`) prévues dans le devcontainer par `05-mode-local.md` n'existent pas encore : à ajouter au jalon 1.
 
 ### 2026-12-08 — Jalon 0, étape 1 : monorepo

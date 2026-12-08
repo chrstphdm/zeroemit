@@ -2,7 +2,7 @@
 # Installs the pinned toolchain inside the dev container.
 # Versions come from the repository, never from "latest":
 #   Nextflow -> .nextflow-version
-#   pnpm     -> "packageManager" in package.json
+#   pnpm     -> "packageManager" in package.json (through Corepack)
 #   nf-test  -> NF_TEST_VERSION below
 #   Node     -> .nvmrc (installed by the node feature, checked by check.sh)
 set -euo pipefail
@@ -10,6 +10,9 @@ set -euo pipefail
 NF_TEST_VERSION="0.9.5"
 
 cd "$(dirname "$0")/.."
+
+# Corepack would otherwise stop and ask before downloading pnpm.
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 NXF_VERSION="$(tr -d '[:space:]' < .nextflow-version)"
 PNPM_VERSION="$(node -p 'require("./package.json").packageManager.split("@")[1]')"
@@ -31,8 +34,11 @@ mkdir -p "$HOME/.nf-test"
 mv -f "$tmp/nf-test.jar" "$HOME/.nf-test/nf-test.jar"
 sudo install -m 0755 "$tmp/nf-test" /usr/local/bin/nf-test
 
-echo "==> pnpm ${PNPM_VERSION}"
-npm install --global "pnpm@${PNPM_VERSION}"
+echo "==> pnpm ${PNPM_VERSION} (Corepack)"
+# Node 24 ships Corepack, and the node feature already puts its pnpm shim on
+# the PATH: installing pnpm with npm on top of it would clash with the shim.
+corepack enable
+corepack install
 
 echo "==> Workspace dependencies"
 pnpm install --frozen-lockfile

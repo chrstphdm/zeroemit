@@ -54,7 +54,7 @@ async function check(level: Level): Promise<string[]> {
         const stdout = result.stdout.split(`${dir}/`).join("").replace(/\n$/, "");
         const script = readFileSync(join(dir, "main.nf"), "utf8");
         for (const f of evaluateChecks(level, script, { exit: result.exit, stdout: stdout === "" ? [] : stdout.split("\n") })) {
-          problems.push(`solution: check ${f.check}: ${f.message}${result.exit === 0 ? "" : `\n${result.stderr}`}`);
+          problems.push(`solution: check ${f.check}: ${f.message.en}${result.exit === 0 ? "" : `\n${result.stderr}`}`);
         }
       }
       const tested = run(nfTest, ["test"], dir);

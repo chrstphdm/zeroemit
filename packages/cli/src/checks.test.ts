@@ -16,11 +16,11 @@ describe("evaluateChecks on a real run", () => {
   it("reports missing lines and a missing operator", () => {
     const failures = evaluateChecks(level, level.starter as string, { exit: 0, stdout: [] });
     expect(failures.map((f) => f.check)).toEqual(["view", "uses_operator"]);
-    expect(failures[1]?.message).toBe("the code does not use the operator 'join'");
+    expect(failures[1]?.message.en).toBe("the code does not use the operator 'join'");
   });
 
   it("compares the exit status", () => {
     const withExit: Level = { ...level, checks: [{ exit: "success" }] };
-    expect(evaluateChecks(withExit, "", { exit: 1, stdout: [] })).toEqual([{ check: "exit", message: "expected the run to end in success, got error" }]);
+    expect(evaluateChecks(withExit, "", { exit: 1, stdout: [] }).map((f) => f.message.fr)).toEqual(["le lancement devait finir en success, il finit en error"]);
   });
 });

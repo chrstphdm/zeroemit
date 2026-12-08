@@ -1,0 +1,85 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { init, watch } from "./commands.js";
+import { formatCycle, runCycle, type CycleTools } from "./cycle.js";
+import { localLevel, makePack } from "./fixtures.test-support.js";
+import { findWorkspace } from "./state.js";
+import { ignored } from "./watch.js";
+import { parseLevel } from "@zeroemit/levels";
+import { readFile } from "node:fs/promises";
+
+const dirs: string[] = [];
+afterEach(async () => {
+  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+});
+
+const parsed = parseLevel(await readFile(new URL("../../../levels/examples/04-join-terrain.yaml", import.meta.url), "utf8"));
+if (!parsed.ok) throw new Error("invalid example");
+const level = parsed.level;
+const good = ["[A01, sand, map/tiles/A01.json]", "[A02, clay, map/tiles/A02.json]", "[B01, sand, map/tiles/B01.json]"];
+
+/** Fake tools: each stage's result is given; `calls` records what ran. */
+function tools(over: Partial<{ lintErrors: number; runExit: number; stdout: string[]; testExit: number }> = {}, calls: string[] = []): CycleTools {
+  const message = { filename: "main.nf", startLine: 3, startColumn: 5, message: "`x` is not defined" };
+  return {
+    lint: async () => (calls.push("lint"), { errors: Array(over.lintErrors ?? 0).fill(message), warnings: [] }),
+    run: async () => (calls.push("run"), { exit: over.runExit ?? 0, stdout: over.stdout ?? good, stderr: "ERROR ~ boom" }),
+    test: async () => (calls.push("test"), { exit: over.testExit ?? 0, output: "FAILURE: 1 test failed" }),
+    readScript: async () => level.solution as string,
+  };
+}
+
+describe("a watch cycle", () => {
+  it("stops at the first failing stage", async () => {
+    const calls: string[] = [];
+    expect((await runCycle(level, "/x", tools({ lintErrors: 1 }, calls))).stage).toBe("lint");
+    expect(calls).toEqual(["lint"]);
+    expect((await runCycle(level, "/x", tools({ runExit: 1 }))).stage).toBe("run");
+    expect((await runCycle(level, "/x", tools({ stdout: [] }))).stage).toBe("checks");
+    expect((await runCycle(level, "/x", tools({ testExit: 1 }))).stage).toBe("tests");
+    const all: string[] = [];
+    expect((await runCycle(level, "/x", tools({}, all))).stage).toBe("passed");
+    expect(all).toEqual(["lint", "run", "test"]);
+  });
+
+  it("explains each outcome in the player's language", async () => {
+    expect(formatCycle(await runCycle(level, "/x", tools({ lintErrors: 1 })), "fr")).toEqual([
+      "nextflow lint signale des erreurs :",
+      "  main.nf:3:5: `x` is not defined",
+    ]);
+    expect(formatCycle(await runCycle(level, "/x", tools({ runExit: 1 })), "en")).toEqual(["The pipeline failed (exit 1). Nextflow says:", "  ERROR ~ boom"]);
+    expect(formatCycle(await runCycle(level, "/x", tools({ testExit: 1 })), "fr").slice(-2)).toEqual([
+      "Le pipeline tourne, mais les tests nf-test échouent :",
+      "  FAILURE: 1 test failed",
+    ]);
+    expect(formatCycle(await runCycle(level, "/x", tools()), "fr").at(-1)).toBe("Objectif atteint, tests verts : exercice réussi !");
+  });
+
+  it("ignores what the tools write", () => {
+    for (const path of ["work/ab/cd/.command.sh", ".nextflow.log", ".nf-test/tests/x/meta", "bin/.station/main.js", "tests/.hidden"]) {
+      expect(ignored(path), path).toBe(true);
+    }
+    for (const path of ["main.nf", "nextflow.config", "tests/main.nf.test", "modules/separate.nf"]) expect(ignored(path), path).toBe(false);
+  });
+});
+
+describe("zeroemit watch --once", () => {
+  it("marks a passed exercise done and points to the next one", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "zeroemit-ws-"));
+    dirs.push(cwd);
+    const team = await makePack("team", dirs, { "a.yaml": localLevel("layout", 1, 1, "L'arborescence"), "b.yaml": localLevel("modules", 1, 2, "Les modules") });
+    await init(cwd, "play", [team], "fr");
+    const exercise = join(cwd, "play", "team/01-01-layout");
+    const printed: string[] = [];
+    expect((await watch(exercise, "fr", true, tools({ stdout: [] }), (l) => printed.push(...l))).code).toBe(1);
+    expect((await findWorkspace(exercise))?.state.exercises["team/layout"]?.done).toBe(false);
+
+    printed.length = 0;
+    expect((await watch(exercise, "fr", true, tools(), (l) => printed.push(...l))).code).toBe(0);
+    expect((await findWorkspace(exercise))?.state.exercises["team/layout"]?.done).toBe(true);
+    expect(printed[0]).toBe("── L'arborescence (team/01-01-layout) ──");
+    expect(printed.at(-1)).toMatch(/^Exercice suivant : Les modules\. Va dans .*team\/01-02-modules et relance « zeroemit watch »\.$/);
+  });
+});

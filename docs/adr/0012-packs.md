@@ -1,6 +1,6 @@
 # 0012 — Packs de niveaux, version 1
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

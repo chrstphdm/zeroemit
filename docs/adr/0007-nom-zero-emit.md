@@ -17,6 +17,7 @@ Double sens : « zéro émission » pour tout le monde, et le mot-clé `emit:` d
 
 - Libre sur npm (`zeroemit`, `zero-emit`) le 2026-12-08 ; aucun jeu de ce nom trouvé par recherche web.
 - À faire : compte ou organisation GitHub, nom de domaine.
+- Collision connue, acceptée : le dépôt GitHub `yatinannam/ZeroEmit` (application web de recharge de véhicules électriques aux heures où le réseau est le moins carboné, avec classement mensuel ; pas un jeu, aucune étoile au 2026-12-08). Les dépôts GitHub sont rangés par compte et les catégories diffèrent ; le nom est conservé. Variante écartée : « Emit Zero ».
 
 ## Options écartées
 

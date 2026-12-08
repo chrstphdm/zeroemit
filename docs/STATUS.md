@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 écrite, à tester dans Codespaces (`chore/devcontainer`, empilée sur l'étape 1).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -14,7 +14,7 @@
 Jalon 0, dans cet ordre :
 
 1. ~~Monorepo pnpm + TypeScript strict + vitest + GitHub Actions.~~ Fait.
-2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Écrit ; **à valider dans Codespaces** (`bash .devcontainer/check.sh` doit tout passer).
+2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Fait, validé dans Codespaces : `check.sh` passe en entier, `pnpm test` vert.
 3. Vérifier que `levels/examples/04-join-terrain.yaml` passe `nextflow lint` (starter et solution) et que sa solution produit bien les lignes attendues avec le vrai Nextflow (après écriture des tuiles dans `map/tiles/`). **Jamais vérifié à ce jour** : corriger l'exemple si besoin.
 4. `packages/levels` + `schemas/level.schema.json`.
 5. Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».
@@ -31,6 +31,7 @@ Jalon 0, dans cet ordre :
 - **Vérifié localement** : syntaxe et shellcheck des scripts, JSON valide, URLs de téléchargement résolues, contenu de l'archive nf-test, contrôles Node et pnpm sous Node 24. **Non vérifié** : le conteneur lui-même (pas de Docker sur le poste) ; la sortie exacte de `nextflow -v` est supposée de la forme `nextflow version 26.10.7.<build>`.
 - **Piège** : le token `gh` du poste n'a pas le scope `workflow`, donc impossible de pousser `.github/workflows/ci.yml` (`gh auth refresh -s workflow` à faire par l'utilisateur).
 - **Testé dans Codespaces (1er essai)** : Java 21, Nextflow 26.10.7 (`nextflow version 26.10.7.15252`), nf-test 0.9.5, Node 24.23 OK. **Piège** : la feature Node active Corepack, dont le raccourci `pnpm` demande une confirmation avant de télécharger la version de `packageManager` ; `check.sh` masquait la question et bloquait. Corrigé : pnpm s'installe par `corepack install`, `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` est posé dans le conteneur, et `check.sh` lance chaque outil sans entrée clavier, avec 30 s maximum.
+- **Validé dans Codespaces (2e essai, après reconstruction)** : Java 21, Nextflow 26.10.7, nf-test 0.9.5, Node 24.23, pnpm 12.26.0, Docker 29.10 ; `pnpm test` vert.
 - Les stations (`conformance/stations/`) prévues dans le devcontainer par `05-mode-local.md` n'existent pas encore : à ajouter au jalon 1.
 
 ### 2026-12-08 — Jalon 0, étape 1 : monorepo

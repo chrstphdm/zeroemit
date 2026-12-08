@@ -12,7 +12,8 @@ const Text = Type.String({ minLength: 1 });
 
 export const I18nText = Type.Object({ fr: Text, en: Text }, closed);
 
-const Concentration = Type.Number({ minimum: 0 });
+// Integers: stations compute with integer arithmetic (ADR 0011).
+const Concentration = Type.Integer({ minimum: 0 });
 
 /** Tile ids are one zone letter and two digits: A01, B07. */
 export const Tile = Type.Object(

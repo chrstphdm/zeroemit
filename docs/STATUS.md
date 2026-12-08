@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 en cours (`packages/stations`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite (`feat/stations`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -14,7 +14,7 @@
 Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant termine l'acte 6 dans Codespaces sans aide extérieure.
 
 1. ~~ADR 0011 : contrat et modèle des stations.~~ Accepté.
-2. `packages/stations` : cœur `treat` (sans Node ni DOM), commande `station`, tests ; résidus ajoutés au glossaire de `02-univers.md`.
+2. ~~`packages/stations` : cœur `treat`, commande `station`, tests, résidus au glossaire.~~ Fait (`feat/stations`).
 3. `packages/cli` (`zeroemit`) : squelette et `doctor` faits (`feat/cli-doctor`) ; restent `list` et `--pack`, qui demandent des niveaux locaux.
 4. Format de niveau : spécifier `tests` et `environment` (champs réservés), avec le premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état dans `.zeroemit/state.json`.
 5. `watch` : à chaque sauvegarde, `nextflow lint`, `nextflow run`, `nf-test test`, et les `checks` communs évalués sur la vraie sortie.
@@ -23,6 +23,19 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 2 : les stations
+
+- **Fait** : `packages/stations` (`@zeroemit/stations`, aucune dépendance).
+  - `table.ts` : les valeurs de l'ADR 0011.
+  - `treat.ts` : la formule entière, la lecture stricte des relevés et `readingJson`, qui écrit les mêmes octets que `tileJson`.
+  - `command.ts` : la commande `station`, entrées et sorties injectées, codes de sortie 0, 2 et 3.
+  - `main.ts` : l'enveloppe Node.
+  - 33 tests, dont des valeurs calculées à la main depuis le tableau de l'ADR, des propriétés (aucune concentration n'augmente ni ne devient négative) et le cœur sans import Node.
+- **Glossaire** : résidus (`sludge`, `spent_filters`, `stored_metals`, `emissions`) et tableau des valeurs dans `02-univers.md`.
+- **Format de niveau** : concentrations entières (`Type.Integer`), conséquence de l'ADR 0011. Compatible avec le seul niveau existant ; schéma régénéré.
+- **Vérifié avec le vrai Nextflow 26.10.7** (projet jetable) : un process `SEPARATE` appelle `station separator`, trouvée dans `bin/`. Les relevés publiés sont ceux calculés à la main. Sans `--residue`, la tâche échoue avec le message de la commande dans « Command error ».
+- **Reste pour l'étape 4** : comment `zeroemit init` place la commande dans le `bin/` d'un exercice (lanceur `bin/station` et fichiers JS compilés, ou un seul fichier assemblé).
 
 ### 2026-12-08 — Jalon 1, étape 3 (début) : CLI et `doctor`
 

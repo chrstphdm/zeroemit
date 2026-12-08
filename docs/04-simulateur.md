@@ -88,6 +88,13 @@ Refusé (comme en syntaxe stricte, avec un message pédagogique) : `for`, `while
 
 ## Stations virtuelles et mini-shell
 
+Décidé par l'ADR 0011 et implémenté dans `packages/stations` :
+- le cœur `treat(station, relevé)` n'utilise ni Node ni le DOM, et le simulateur l'importe tel quel ;
+- la commande `station`, qui enveloppe ce cœur, sert au vrai Nextflow (mode local et conformité) ;
+- la formule (entière, déterministe), les résidus et les valeurs sont dans `02-univers.md` (glossaire).
+
+Vérifié avec le vrai Nextflow 26.10.7 : une commande placée dans le `bin/` du projet est trouvée par les tâches, et ses erreurs apparaissent dans le bloc « Command error ».
+
 Un process lance normalement de vrais outils. Dans le simulateur, il lance des **stations de traitement** :
 
 - chaque niveau liste les stations disponibles (`stations:` dans le YAML) ;

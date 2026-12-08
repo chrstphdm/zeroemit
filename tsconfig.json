@@ -8,6 +8,9 @@
       "path": "packages/sim"
     },
     {
+      "path": "packages/stations"
+    },
+    {
       "path": "packages/cli"
     }
   ]

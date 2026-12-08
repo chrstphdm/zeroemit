@@ -58,7 +58,7 @@ Chaque élément de `map.tiles` est un relevé :
 | `tile` | Une lettre de zone et deux chiffres (`A01`, `B07`) ; unique dans la carte |
 | `zone` | Une lettre, égale à la première lettre de `tile` |
 | `terrain` | Un terrain du glossaire : `sand`, `clay`, `rock`, `marsh`, `urban` |
-| `pollutants` | Au moins un polluant du glossaire (`oil`, `metals`, `plastics`, `solvents`, `forever`) → concentration ≥ 0 |
+| `pollutants` | Au moins un polluant du glossaire (`oil`, `metals`, `plastics`, `solvents`, `forever`) → concentration entière ≥ 0 (les stations calculent en entiers, ADR 0011) |
 
 ## Fichiers du dossier de lancement
 

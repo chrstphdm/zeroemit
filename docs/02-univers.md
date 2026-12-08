@@ -86,6 +86,30 @@ Aucune station n'est la meilleure partout ; ce sont ces compromis qui rendent la
 | `digester` | Digesteur | Lente | Faible | `oil`, boues | Peu de débit |
 | `incinerator` | Incinérateur | Très rapide | Très élevé | Presque tout | Émissions dans l'air : grosse pénalité sur l'axe « résidus » |
 
+### Résidus
+
+Ce que laissent les stations (ADR 0011). Un relevé de résidus a la forme d'un relevé de tuile ; une station peut le traiter à son tour.
+
+| Identifiant | Nom affiché | Laissé par |
+| --- | --- | --- |
+| `sludge` | Boues | Séparateur |
+| `spent_filters` | Filtres saturés | Filtre à charbon |
+| `stored_metals` | Métaux à stocker | Extracteur |
+| `emissions` | Émissions dans l'air | Incinérateur |
+
+### Valeurs des stations
+
+La formule et la commande sont fixées par l'ADR 0011. Les valeurs ci-dessous sont de l'équilibrage : on peut les changer sans ADR, en modifiant ici et dans `packages/stations/src/table.ts` (la source pour le code), puis en réenregistrant les sorties de conformité.
+
+| Station | Efficacité (% retiré) | Terrain (% de l'efficacité ; 100 sinon) | Résidus | Durée (s simulées) | Coût |
+| --- | --- | --- | --- | --- | --- |
+| `sieve` | plastics 90 | clay 80 | aucun | 10 | 1 |
+| `separator` | oil 80, solvents 60 | clay 70, marsh 80 | `sludge` = 100 % de oil + solvents retirés | 30 | 3 |
+| `filter` | solvents 85, forever 40 | urban 90 | `spent_filters` = 100 % du retiré | 15 | 3 |
+| `extractor` | metals 90 | rock 70, clay 85 | `stored_metals` = 100 % du retiré | 60 | 8 |
+| `digester` | oil 60, sludge 80 | marsh 120, urban 80 | aucun | 90 | 1 |
+| `incinerator` | 95 sur tout, sauf metals et stored_metals (0) | — | `emissions` = 50 % du retiré | 5 | 15 |
+
 ### Terrains
 
 `sand` (sable), `clay` (argile), `rock` (roche), `marsh` (marais), `urban` (urbain). Le terrain modifie l'efficacité de certaines stations (d'où les niveaux `join` et `combine`).

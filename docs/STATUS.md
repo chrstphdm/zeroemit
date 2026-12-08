@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -16,11 +16,21 @@ Jalon 0, dans cet ordre :
 1. ~~Monorepo pnpm + TypeScript strict + vitest + GitHub Actions.~~ Fait.
 2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Fait, validé dans Codespaces : `check.sh` passe en entier, `pnpm test` vert.
 3. ~~Vérifier `levels/examples/04-join-terrain.yaml` avec le vrai Nextflow.~~ Fait : lint et sorties conformes, aucune correction de l'exemple.
-4. `packages/levels` + `schemas/level.schema.json`.
+4. ~~`packages/levels` + `schemas/level.schema.json`.~~ Fait (format v1, ADR 0009 accepté).
 5. Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».
 6. Simulateur minimal et premier cas de conformité.
 
 ## Journal
+
+### 2026-12-08 — Jalon 0, étape 4 : `packages/levels` et schéma figé
+
+- Format de niveau **version 1** (ADR 0009, accepté) : champs spécifiés figés ; `variants`, `leaderboard`, `stations`, `executor`, `scores`, `tests`, `environment`, `map.generator` et les vérifications `published`, `map`, `score`, `tasks`, `budget` sont **réservés** (refusés avec un message clair) ; tout champ inconnu est refusé ; clés YAML en double refusées.
+- `@zeroemit/levels` : schéma TypeBox (`schema.ts`) → types et `schemas/level.schema.json` généré (`pnpm schema:write`) ; `parseLevel` (YAML → niveau, erreurs avec ligne, colonne et chemin JSON) ; `levelFiles` (fichiers du dossier de lancement) ; `@zeroemit/levels/node` pour lire et écrire sur disque. Cœur sans Node ni DOM (vérifié par un test).
+- Règles hors schéma : tuiles uniques, zone = première lettre de la tuile, chemins relatifs sûrs, pas de recouvrement avec les fichiers générés.
+- Tuiles écrites en JSON indenté (2 espaces, ordre de clés fixe). Vérifié de bout en bout : fichiers écrits par le paquet + vrai Nextflow 26.10.7 → les trois lignes attendues.
+- Tests : 37, dont validation de tous les YAML de `levels/`, schéma à jour et accepté par ajv (2020-12).
+- Devcontainer : l'extension YAML valide `levels/**/*.yaml` avec le schéma.
+- **Pièges** : TypeBox ne garde que 8 erreurs par défaut (`maxErrors`, réglage global) : relevé le temps de l'appel puis restauré ; les erreurs d'union sont réduites à la branche qui correspond (par exemple la vérification `view`), sinon un seul message.
 
 ### 2026-12-08 — Jalon 0, étape 3 : l'exemple face au vrai Nextflow
 

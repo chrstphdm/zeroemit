@@ -1,0 +1,132 @@
+/**
+ * Level format, version 1 (frozen at milestone 0, see docs/07-format-niveau.md
+ * and ADR 0009). The JSON schema in schemas/level.schema.json is generated
+ * from these definitions: edit them here, then run `pnpm schema:write`.
+ */
+import Type from "typebox";
+import { TERRAINS } from "./glossary.js";
+
+const closed = { additionalProperties: false } as const;
+
+const Text = Type.String({ minLength: 1 });
+
+export const I18nText = Type.Object({ fr: Text, en: Text }, closed);
+
+const Concentration = Type.Number({ minimum: 0 });
+
+/** Tile ids are one zone letter and two digits: A01, B07. */
+export const Tile = Type.Object(
+  {
+    tile: Type.String({ pattern: "^[A-Z][0-9]{2}$" }),
+    zone: Type.String({ pattern: "^[A-Z]$" }),
+    terrain: Type.Enum(TERRAINS),
+    // Keys must match POLLUTANTS in glossary.ts (checked by a test).
+    pollutants: Type.Object(
+      {
+        oil: Type.Optional(Concentration),
+        metals: Type.Optional(Concentration),
+        plastics: Type.Optional(Concentration),
+        solvents: Type.Optional(Concentration),
+        forever: Type.Optional(Concentration),
+      },
+      { ...closed, minProperties: 1 },
+    ),
+  },
+  closed,
+);
+
+export const LevelMap = Type.Object(
+  {
+    threshold: Type.Number({ exclusiveMinimum: 0 }),
+    tiles: Type.Array(Tile, { minItems: 1 }),
+  },
+  closed,
+);
+
+/** Nextflow code: one script (main.nf) or a map of relative path to content. */
+export const Code = Type.Union([
+  Type.String({ minLength: 1 }),
+  Type.Record(Type.String(), Type.String(), { minProperties: 1 }),
+]);
+
+export const ViewCheck = Type.Object(
+  {
+    view: Type.Object(
+      {
+        lines: Type.Array(Type.String(), { minItems: 1 }),
+        unordered: Type.Optional(Type.Boolean()),
+      },
+      closed,
+    ),
+  },
+  closed,
+);
+
+const Identifier = Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$" });
+
+export const UsesOperatorCheck = Type.Object({ uses_operator: Identifier }, closed);
+export const NotUsesCheck = Type.Object({ not_uses: Identifier }, closed);
+export const ExitCheck = Type.Object(
+  { exit: Type.Enum(["success", "error"]) },
+  closed,
+);
+
+export const Check = Type.Union([ViewCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck]);
+
+export const Level = Type.Object(
+  {
+    id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+    act: Type.Integer({ minimum: 1, maximum: 10 }),
+    order: Type.Integer({ minimum: 1 }),
+    kind: Type.Enum(["learn", "fix", "optimize"]),
+    mode: Type.Enum(["browser", "local"]),
+    title: I18nText,
+    story: I18nText,
+    goal: I18nText,
+    concepts: Type.Array(Type.String({ pattern: "^[A-Za-z][A-Za-z0-9-]*$" }), { minItems: 1 }),
+    nextflow: Type.Optional(Type.String({ pattern: "^[0-9]{2}\\.[0-9]{2}\\.[0-9]+$" })),
+    map: LevelMap,
+    files: Type.Optional(Type.Record(Type.String(), Type.String())),
+    starter: Code,
+    config: Type.Optional(Type.String()),
+    checks: Type.Array(Check, { minItems: 1 }),
+    hints: Type.Array(I18nText, { minItems: 3, maxItems: 3 }),
+    solution: Code,
+    docs: Type.Array(Type.String({ pattern: "^https://" }), { minItems: 1 }),
+  },
+  {
+    ...closed,
+    $id: "https://github.com/chrstphdm/zeroemit/schemas/level.schema.json",
+    title: "Zero Emit level",
+    description: "One level of Zero Emit, format version 1. See docs/07-format-niveau.md.",
+  },
+);
+
+export type I18nText = Type.Static<typeof I18nText>;
+export type Tile = Type.Static<typeof Tile>;
+export type LevelMap = Type.Static<typeof LevelMap>;
+export type Code = Type.Static<typeof Code>;
+export type Check = Type.Static<typeof Check>;
+export type Level = Type.Static<typeof Level>;
+
+/**
+ * Fields described in docs/07-format-niveau.md whose shape is not specified
+ * yet. They are refused until a level needs them and the format grows.
+ */
+export const RESERVED_FIELDS = [
+  "variants",
+  "leaderboard",
+  "stations",
+  "executor",
+  "scores",
+  "tests",
+  "environment",
+] as const;
+
+/** Check types described in the docs but not specified yet. */
+export const RESERVED_CHECKS = ["published", "map", "score", "tasks", "budget"] as const;
+
+/** The JSON schema document written to schemas/level.schema.json. */
+export function levelJsonSchema(): Record<string, unknown> {
+  return { $schema: "https://json-schema.org/draft/2020-12/schema", ...Level };
+}

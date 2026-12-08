@@ -2,7 +2,7 @@
 
 Un niveau tient dans un seul fichier YAML, lu par le simulateur, la CLI locale et l'intégration continue. Écrire un niveau ne demande aucune ligne de TypeScript.
 
-> Ce format est un **brouillon**. Le jalon 0 le fige et produit `schemas/level.schema.json` ; tout changement ultérieur passe par un ADR.
+> **Version 1, figée au jalon 0** (ADR 0009). Le schéma [`schemas/level.schema.json`](../schemas/level.schema.json) est généré à partir des définitions TypeScript de `packages/levels/src/schema.ts` (`pnpm schema:write`) ; un test échoue s'il n'est pas à jour. Les champs marqués **réservé** sont décrits ici mais leur forme n'est pas encore spécifiée : un niveau qui les utilise est refusé, avec un message qui le dit.
 
 ## Emplacement
 
@@ -20,47 +20,79 @@ levels/
 
 | Champ | Obligatoire | Mode | Description |
 | --- | --- | --- | --- |
-| `id` | oui | tous | Identifiant stable, kebab-case, unique |
-| `act` | oui | tous | Numéro d'acte |
-| `order` | oui | tous | Position dans l'acte |
+| `id` | oui | tous | Identifiant stable, kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), unique |
+| `act` | oui | tous | Numéro d'acte, de 1 à 10 |
+| `order` | oui | tous | Position dans l'acte, à partir de 1 |
 | `kind` | oui | tous | `learn`, `fix` ou `optimize` |
 | `mode` | oui | tous | `browser` ou `local` |
-| `title` | oui | tous | `{ fr, en }` |
-| `story` | oui | tous | `{ fr, en }`, neutre tant que l'univers n'est pas choisi |
+| `title` | oui | tous | `{ fr, en }`, textes non vides |
+| `story` | oui | tous | `{ fr, en }`, le problème visible sur la carte (`02-univers.md`) |
 | `goal` | oui | tous | `{ fr, en }`, l'objectif en une phrase |
-| `concepts` | oui | tous | Liste de concepts enseignés (sert à l'index et aux statistiques) |
-| `nextflow` | non | tous | Version minimale requise si le niveau utilise une fonctionnalité récente |
-| `map` | oui | tous | La carte : liste de tuiles (relevés) ou générateur (`generator` + `seed` + paramètres) ; seuil de propreté `threshold` |
-| `variants` | non | tous | Générateur de variantes cachées pour le classement (voir `11-classement.md`) |
-| `leaderboard` | non | tous | `true` si le niveau est ouvert au classement (niveaux `optimize` en général) |
-| `files` | non | tous | Fichiers initiaux autres que la carte : chemin → contenu (ou chemin relatif vers le dossier du niveau) |
-| `starter` | oui | tous | Code de départ (`main.nf`), ou map de fichiers si plusieurs |
+| `concepts` | oui | tous | Liste non vide de concepts enseignés (`join`, `splitCsv`, `tuple-key`…) ; sert à l'index et aux statistiques |
+| `nextflow` | non | tous | Version minimale requise (`26.04.0`) si le niveau utilise une fonctionnalité récente |
+| `map` | oui | tous | La carte : `threshold` (seuil de propreté, > 0) et `tiles` (voir ci-dessous) |
+| `map.generator` | réservé | tous | Générateur de carte (`generator` + `seed` + paramètres) |
+| `files` | non | tous | Fichiers initiaux autres que la carte : chemin relatif → contenu (la forme « chemin vers le dossier du niveau », pour les gros fichiers, est réservée) |
+| `starter` | oui | tous | Code de départ : un texte (écrit dans `main.nf`) ou une map chemin relatif → contenu |
 | `config` | non | tous | Contenu de `nextflow.config` |
-| `stations` | non | browser | Stations virtuelles disponibles dans les process (identifiants du glossaire, paramètres surchargeables) |
-| `executor` | non | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
-| `checks` | oui | tous | Vérifications (voir ci-dessous) |
-| `scores` | non | tous | Axes notés (`depollution`, `wallTime`, `cost`, `residue`) et solutions de référence pour l'histogramme |
-| `hints` | oui | tous | Trois indices `{ fr, en }`, du plus vague au plus précis |
-| `solution` | oui | tous | Solution de référence (jamais montrée d'emblée) ; utilisée par la conformité |
-| `tests` | non | local | Fichiers nf-test fournis |
-| `environment` | non | local | Outils requis, profil de conteneur |
-| `docs` | oui | tous | Liens vers la documentation officielle |
+| `checks` | oui | tous | Vérifications, au moins une (voir ci-dessous) |
+| `hints` | oui | tous | Exactement trois indices `{ fr, en }`, du plus vague au plus précis |
+| `solution` | oui | tous | Solution de référence, même forme que `starter` (jamais montrée d'emblée) ; utilisée par la conformité |
+| `docs` | oui | tous | Liens `https://` vers la documentation officielle, au moins un |
+| `variants` | réservé | tous | Générateur de variantes cachées pour le classement (voir `11-classement.md`) |
+| `leaderboard` | réservé | tous | `true` si le niveau est ouvert au classement (niveaux `optimize` en général) |
+| `stations` | réservé | browser | Stations virtuelles disponibles dans les process (identifiants du glossaire, paramètres surchargeables) |
+| `executor` | réservé | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
+| `scores` | réservé | tous | Axes notés (`depollution`, `wallTime`, `cost`, `residue`) et solutions de référence pour l'histogramme |
+| `tests` | réservé | local | Fichiers nf-test fournis |
+| `environment` | réservé | local | Outils requis, profil de conteneur |
+
+Tout autre champ est refusé. Le YAML est lu strictement : une clé en double est une erreur.
+
+## Carte et tuiles
+
+Chaque élément de `map.tiles` est un relevé :
+
+| Champ | Contrainte |
+| --- | --- |
+| `tile` | Une lettre de zone et deux chiffres (`A01`, `B07`) ; unique dans la carte |
+| `zone` | Une lettre, égale à la première lettre de `tile` |
+| `terrain` | Un terrain du glossaire : `sand`, `clay`, `rock`, `marsh`, `urban` |
+| `pollutants` | Au moins un polluant du glossaire (`oil`, `metals`, `plastics`, `solvents`, `forever`) → concentration ≥ 0 |
+
+## Fichiers du dossier de lancement
+
+Le simulateur (système de fichiers virtuel), la CLI et la conformité placent les mêmes fichiers dans le dossier de lancement (`levelFiles` dans `packages/levels`) :
+
+- `map/tiles/<tile>.json` pour chaque tuile : JSON indenté de deux espaces, clés dans l'ordre `tile`, `zone`, `terrain`, `pollutants`, retour à la ligne final. Les octets exacts font partie du format (les stations et le joueur lisent ces fichiers) ;
+- chaque entrée de `files` ;
+- `nextflow.config` si `config` est présent ;
+- `main.nf` (ou les fichiers de la map) pour `starter` ou `solution`.
+
+Les chemins de `files`, `starter` et `solution` sont relatifs, en `/`, sans `.` ni `..`. Ils ne doivent pas recouvrir un fichier généré (`map/tiles/…`, `main.nf`, `nextflow.config`).
+
+## Évolution du format
+
+- **Spécifier un champ réservé** (ajout compatible) : une PR qui met à jour ce document, `schema.ts`, le schéma généré, et contient le premier niveau qui en a besoin.
+- **Tout changement incompatible** (renommer, retirer, changer le sens d'un champ, durcir une contrainte) : un ADR.
 
 ## Vérifications (`checks`)
 
 Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pour tourner à l'identique dans le simulateur et dans la conformité. Les chemins sont normalisés par rapport au dossier de lancement (le vrai Nextflow affiche des chemins absolus) : le préfixe `<dossier de lancement>/` est retiré, en prenant le chemin réel du dossier, liens symboliques résolus (sur macOS, Nextflow affiche `/private/tmp/…` même lancé depuis `/tmp/…`). Quand l'ordre d'émission n'est pas garanti (par exemple après `join`), la vérification `view` doit porter `unordered: true`.
 
+Chaque vérification est un objet à une seule clé, son type.
+
 | Type | Exemple | Vérifie |
 | --- | --- | --- |
-| `view` | `{ unordered: true, lines: [...] }` | Les lignes affichées par `view` |
-| `published` | `{ path: results/B07.json, json: { "pollutants.oil": { lt: 5 } } }` | Un fichier publié et son contenu |
-| `map` | `{ clean_ratio: { gte: 0.9 } }` ou `{ tiles: [B07], state: clean }` | L'état final de la carte |
-| `score` | `{ residue: { eq: 0 } }` | Un score à atteindre |
-| `tasks` | `{ process: TRIM, count: 2, status: COMPLETED }` | Les tâches exécutées |
-| `uses_operator` | `join` | Le code utilise un opérateur donné (analyse syntaxique) |
+| `view` | `{ unordered: true, lines: [...] }` | Les lignes affichées par `view` (`lines` non vide ; `unordered` vaut `false` par défaut) |
+| `published` (réservé) | `{ path: results/B07.json, json: { "pollutants.oil": { lt: 5 } } }` | Un fichier publié et son contenu |
+| `map` (réservé) | `{ clean_ratio: { gte: 0.9 } }` ou `{ tiles: [B07], state: clean }` | L'état final de la carte |
+| `score` (réservé) | `{ residue: { eq: 0 } }` | Un score à atteindre |
+| `tasks` (réservé) | `{ process: TRIM, count: 2, status: COMPLETED }` | Les tâches exécutées |
+| `uses_operator` | `join` | Le code utilise un opérateur donné (analyse syntaxique ; un identifiant) |
 | `not_uses` | `for` | Le code n'utilise pas une construction |
 | `exit` | `success` ou `error` | Le statut final |
-| `budget` | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
+| `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
 
 ## Exemple
 

@@ -1,0 +1,143 @@
+import { readFileSync } from "node:fs";
+import { Settings } from "typebox/system";
+import { describe, expect, it } from "vitest";
+import { parse, stringify } from "yaml";
+import { parseLevel, type LevelIssue } from "./parse.js";
+
+const exampleText = readFileSync(
+  new URL("../../../levels/examples/04-join-terrain.yaml", import.meta.url),
+  "utf8",
+);
+
+/** The example level, modified by `edit`, back to YAML text. */
+function variant(edit: (level: Record<string, any>) => void): string {
+  const level = parse(exampleText) as Record<string, any>;
+  edit(level);
+  return stringify(level);
+}
+
+function issues(text: string): LevelIssue[] {
+  const result = parseLevel(text);
+  if (result.ok) throw new Error("expected the level to be rejected");
+  return result.issues;
+}
+
+describe("parseLevel", () => {
+  it("accepts the example level", () => {
+    const result = parseLevel(exampleText);
+    expect(result.ok ? [] : result.issues).toEqual([]);
+    if (!result.ok) return;
+    expect(result.level.id).toBe("sort-join-terrain");
+    expect(result.level.map.tiles.map((t) => t.tile)).toEqual(["A01", "A02", "B01"]);
+    expect(result.level.checks[0]).toEqual({
+      view: {
+        unordered: true,
+        lines: [
+          "[A01, sand, map/tiles/A01.json]",
+          "[A02, clay, map/tiles/A02.json]",
+          "[B01, sand, map/tiles/B01.json]",
+        ],
+      },
+    });
+  });
+
+  it("reports YAML syntax errors with their position", () => {
+    const [issue] = issues("id: a\nact: [1, 2\n");
+    expect(issue?.line).toBe(3);
+  });
+
+  it("rejects duplicate keys", () => {
+    const [issue] = issues("id: a\nid: b\n");
+    expect(issue?.message).toMatch(/unique/i);
+    expect(issue?.line).toBe(2);
+  });
+
+  it("reports a missing field at its parent", () => {
+    const found = issues(variant((l) => delete l["goal"]));
+    expect(found).toEqual([expect.objectContaining({ path: "", message: "missing field 'goal'", line: 1 })]);
+  });
+
+  it("points at the offending key, with line and column", () => {
+    const text = exampleText.replace("terrain: clay, pollutants", "terrain: mud, pollutants");
+    const found = issues(text);
+    expect(found).toEqual([
+      {
+        path: "/map/tiles/1/terrain",
+        message: "must be one of: sand, clay, rock, marsh, urban",
+        line: 27,
+        column: 29,
+      },
+    ]);
+  });
+
+  it("rejects pollutants outside the glossary", () => {
+    const found = issues(variant((l) => (l["map"].tiles[0].pollutants = { tar: 3 })));
+    expect(found).toEqual([expect.objectContaining({ path: "/map/tiles/0/pollutants/tar", message: "unknown field 'tar'" })]);
+  });
+
+  it("requires exactly three hints", () => {
+    const found = issues(variant((l) => l["hints"].pop()));
+    expect(found).toEqual([expect.objectContaining({ path: "/hints", message: "must not have fewer than 3 items" })]);
+  });
+
+  it("explains reserved fields instead of calling them unknown", () => {
+    const found = issues(variant((l) => (l["stations"] = ["sieve"])));
+    expect(found).toEqual([expect.objectContaining({ path: "/stations", message: expect.stringMatching(/reserved/) })]);
+  });
+
+  it("explains reserved check types", () => {
+    const found = issues(variant((l) => l["checks"].push({ published: { path: "results/A01.json" } })));
+    expect(found).toEqual([expect.objectContaining({ path: "/checks/2/published", message: expect.stringMatching(/reserved/) })]);
+  });
+
+  it("reports the error inside the check type that matches, not every union branch", () => {
+    const found = issues(variant((l) => (l["checks"][0].view.lines = "not a list")));
+    expect(found).toEqual([expect.objectContaining({ path: "/checks/0/view/lines", message: "must be array" })]);
+  });
+
+  it("gives one summary for an unknown check type", () => {
+    const found = issues(variant((l) => l["checks"].push({ prints: "hello" })));
+    expect(found).toEqual([expect.objectContaining({ path: "/checks/2", message: expect.stringMatching(/allowed form/) })]);
+  });
+
+  it("rejects duplicate tiles and zones that do not match the tile", () => {
+    const found = issues(
+      variant((l) => {
+        l["map"].tiles[2].tile = "A01";
+        l["map"].tiles[1].zone = "B";
+      }),
+    );
+    expect(found.map((i) => [i.path, i.message])).toEqual([
+      ["/map/tiles/1/zone", "zone 'B' does not match tile 'A02' (expected 'A')"],
+      ["/map/tiles/2/tile", "duplicate tile 'A01' (first at map.tiles[0])"],
+      ["/map/tiles/2/zone", "zone 'B' does not match tile 'A01' (expected 'A')"],
+    ]);
+  });
+
+  it("rejects file paths that escape the launch directory or clash with generated files", () => {
+    const found = issues(
+      variant((l) => {
+        l["files"]["../secret.csv"] = "x";
+        l["files"]["map/tiles/Z99.json"] = "{}";
+        l["files"]["main.nf"] = "workflow {}";
+      }),
+    );
+    expect(found.map((i) => i.path)).toEqual(["/files/..~1secret.csv", "/files/map~1tiles~1Z99.json", "/files/main.nf"]);
+  });
+
+  it("leaves TypeBox's global maxErrors setting as it found it", () => {
+    const before = Settings.Get().maxErrors;
+    issues(variant((l) => l["checks"].push({ prints: "hello" })));
+    expect(Settings.Get().maxErrors).toBe(before);
+  });
+
+  it("accepts a multi-file starter and solution", () => {
+    const result = parseLevel(
+      variant((l) => {
+        l["starter"] = { "main.nf": l["starter"], "modules/view.nf": "// module\n" };
+        l["solution"] = { "main.nf": l["solution"], "modules/view.nf": "// module\n" };
+      }),
+    );
+    expect(result.ok ? [] : result.issues).toEqual([]);
+  });
+});

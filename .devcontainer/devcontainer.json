@@ -19,6 +19,11 @@
   "postStartCommand": "bash .devcontainer/check.sh",
   "customizations": {
     "vscode": {
+      "settings": {
+        "yaml.schemas": {
+          "schemas/level.schema.json": "levels/**/*.yaml"
+        }
+      },
       "extensions": [
         "nextflow.nextflow",
         "vitest.explorer",

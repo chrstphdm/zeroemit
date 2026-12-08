@@ -80,7 +80,8 @@ pnpm 12 (épinglé par `packageManager`). Sans pnpm installé : `npx pnpm@12.26.
 ```bash
 pnpm install
 pnpm typecheck           # tsc -b sur les paquets + vérification des tests
-pnpm test                # tests unitaires de tous les paquets (vitest)
+pnpm test                # tests unitaires de tous les paquets (vitest), dont la validation de tous les niveaux
+pnpm schema:write        # régénère schemas/level.schema.json après une modification de packages/levels/src/schema.ts
 ```
 
 Prévu, pas encore disponible :

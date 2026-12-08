@@ -75,6 +75,11 @@ describe("parseLevel", () => {
     expect(found).toEqual([expect.objectContaining({ path: "/map/tiles/0/pollutants/tar", message: "unknown field 'tar'" })]);
   });
 
+  it("requires integer concentrations (stations compute with integers, ADR 0011)", () => {
+    const found = issues(variant((l) => (l["map"].tiles[0].pollutants = { oil: 4.5 })));
+    expect(found).toEqual([expect.objectContaining({ path: "/map/tiles/0/pollutants/oil" })]);
+  });
+
   it("requires exactly three hints", () => {
     const found = issues(variant((l) => l["hints"].pop()));
     expect(found).toEqual([expect.objectContaining({ path: "/hints", message: "must not have fewer than 3 items" })]);

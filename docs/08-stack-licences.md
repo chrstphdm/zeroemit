@@ -29,6 +29,7 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 ├── schemas/level.schema.json
 ├── packages/
 │   ├── levels/                # lecture, validation et types des niveaux
+│   ├── stations/              # stations de traitement (ADR 0011) : cœur treat() et commande station
 │   ├── sim/                   # simulateur (sans DOM)
 │   │   ├── grammar/           # grammaire ANTLR de Nextflow, copie inchangée
 │   │   ├── src/parser/        # analyseur généré (generated/) et stratégie d'erreur

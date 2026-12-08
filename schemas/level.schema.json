@@ -154,23 +154,23 @@
                 "type": "object",
                 "properties": {
                   "oil": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 0
                   },
                   "metals": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 0
                   },
                   "plastics": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 0
                   },
                   "solvents": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 0
                   },
                   "forever": {
-                    "type": "number",
+                    "type": "integer",
                     "minimum": 0
                   }
                 },

@@ -12,7 +12,8 @@
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "schema:write": "pnpm --filter @zeroemit/levels schema:write"
+    "schema:write": "pnpm --filter @zeroemit/levels schema:write",
+    "parser:generate": "pnpm --filter @zeroemit/sim parser:generate"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

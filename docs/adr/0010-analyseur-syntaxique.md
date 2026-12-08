@@ -1,6 +1,6 @@
 # 0010 — Analyseur syntaxique : la grammaire ANTLR officielle de Nextflow, compilée en TypeScript
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-08
 
 ## Contexte

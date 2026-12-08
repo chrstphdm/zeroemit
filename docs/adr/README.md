@@ -13,7 +13,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0007](0007-nom-zero-emit.md) | Nom : Zero Emit | Accepté |
 | [0008](0008-classement-sans-serveur.md) | Classement sans serveur | Accepté |
 | [0009](0009-format-niveau-v1.md) | Format de niveau, version 1 | Accepté |
-| [0010](0010-analyseur-syntaxique.md) | Analyseur syntaxique : grammaire ANTLR officielle | Proposé |
+| [0010](0010-analyseur-syntaxique.md) | Analyseur syntaxique : grammaire ANTLR officielle | Accepté |
 
 ## Gabarit
 

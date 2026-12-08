@@ -82,6 +82,7 @@ pnpm install
 pnpm typecheck           # tsc -b sur les paquets + vérification des tests
 pnpm test                # tests unitaires de tous les paquets (vitest), dont la validation de tous les niveaux
 pnpm schema:write        # régénère schemas/level.schema.json après une modification de packages/levels/src/schema.ts
+pnpm parser:generate     # régénère l'analyseur (packages/sim/src/parser/generated) depuis packages/sim/grammar
 ```
 
 Prévu, pas encore disponible :

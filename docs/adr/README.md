@@ -12,7 +12,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0006](0006-univers-carte-depollution.md) | Univers : dépolluer une carte en tuiles | Accepté |
 | [0007](0007-nom-zero-emit.md) | Nom : Zero Emit | Accepté |
 | [0008](0008-classement-sans-serveur.md) | Classement sans serveur | Accepté |
-| [0009](0009-format-niveau-v1.md) | Format de niveau, version 1 | Proposé |
+| [0009](0009-format-niveau-v1.md) | Format de niveau, version 1 | Accepté |
 
 ## Gabarit
 

@@ -1,6 +1,6 @@
 # 0009 — Format de niveau, version 1
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-08
 
 ## Contexte

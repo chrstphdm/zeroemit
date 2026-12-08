@@ -7,7 +7,7 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 1. `npx zeroemit init` crée un dossier de travail avec un sous-dossier par exercice : le script à compléter, ses données, ses tests nf-test, un fichier d'état.
 2. `zeroemit watch` surveille l'exercice en cours. À chaque sauvegarde : `nextflow lint`, puis `nextflow run`, puis `nf-test test` sur l'exercice. Le résultat s'affiche dans le même style que le jeu navigateur.
 3. Tests verts : l'exercice est validé, la commande affiche le texte d'histoire et passe au suivant.
-4. Autres commandes : `zeroemit hint` (indice suivant), `zeroemit reset` (restaure l'exercice), `zeroemit list` (progression), `zeroemit doctor` (vérifie Java, Nextflow, nf-test, Docker et leurs versions), `zeroemit --pack <chemin>` (charge un pack de niveaux externe).
+4. Autres commandes : `zeroemit hint` (indice suivant), `zeroemit reset` (restaure l'exercice), `zeroemit list` (exercices par pack et par acte ; la progression viendra avec `init`), `zeroemit doctor` (vérifie Java, Nextflow, nf-test, Docker et leurs versions), `zeroemit --pack <chemin>` (charge un pack de niveaux externe, option répétable ; format dans `07-format-niveau.md`, ADR 0012).
 
 ## Vérifications
 

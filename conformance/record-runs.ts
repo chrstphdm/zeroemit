@@ -18,9 +18,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadLevelFile, writeLevelFiles } from "../packages/levels/dist/node.js";
+import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -53,13 +53,6 @@ async function run(prepare: (dir: string) => Promise<void> | void): Promise<Reco
   }
 }
 
-function yamlFiles(dir: string): string[] {
-  return readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter((f) => f.endsWith(".yaml"))
-    .map((f) => join(dir, f))
-    .sort();
-}
-
 const only = process.argv.slice(2);
 const output = join(here, "runs.json");
 const runs: Record<string, RecordedRun> =
@@ -74,14 +67,14 @@ for (const name of readdirSync(casesDir).sort()) {
   console.log(`cases/${name}: ${runs[`cases/${name}`]!.stdout.length} lines`);
 }
 
-for (const file of yamlFiles(join(root, "levels"))) {
-  const parsed = await loadLevelFile(file);
-  if (!parsed.ok) throw new Error(`${file}: invalid level`);
-  if (parsed.level.mode !== "browser") continue;
-  const key = relative(root, file);
+const pack = await loadPack(join(root, "levels"));
+if (pack.issues.length > 0) throw new Error(`levels/ is not a valid pack:\n${pack.issues.map((i) => formatIssue(i.file, i.issue)).join("\n")}`);
+for (const { file, level } of pack.levels) {
+  if (level.mode !== "browser") continue;
+  const key = `levels/${file}`;
   if (!wanted(key)) continue;
   runs[key] = await run(async (dir) => {
-    await writeLevelFiles(parsed.level, "solution", dir);
+    await writeLevelFiles(level, "solution", dir);
   });
   console.log(`${key}: ${runs[key]!.stdout.length} lines`);
 }

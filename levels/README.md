@@ -2,6 +2,8 @@
 
 Un fichier YAML par niveau, rangé par acte (`act-01-read-the-map/`, `act-02-tiles-in-motion/`…). Le format est décrit dans [`docs/07-format-niveau.md`](../docs/07-format-niveau.md), l'univers dans [`docs/02-univers.md`](../docs/02-univers.md).
 
+`pack.yaml` fait de ce dossier le pack `zeroemit` (ADR 0012) : tout autre `*.yaml` dessous est un niveau.
+
 `examples/` contient des niveaux d'exemple qui servent à figer le format au jalon 0. Ils ne sont pas joués.
 
 Règles :

@@ -94,6 +94,19 @@ Chaque vérification est un objet à une seule clé, son type.
 | `exit` | `success` ou `error` | Le statut final |
 | `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
 
+## Packs
+
+Un pack est un dossier : un manifeste `pack.yaml` et des niveaux YAML, rangés librement dessous (ADR 0012). Les niveaux du jeu forment le pack `zeroemit` (`levels/pack.yaml`) ; `zeroemit --pack <dossier>` en charge d'autres.
+
+```yaml
+format: 1            # version du format de pack
+id: team-template    # minuscules, chiffres et tirets ; unique parmi les packs chargés
+title: { fr: Notre gabarit, en: Our template }
+description: { fr: …, en: … }   # facultatif
+```
+
+Règles : identifiants de niveaux uniques dans le pack ; un seul niveau par couple (`act`, `order`) ; actes numérotés à l'intérieur du pack. `loadPack` (`@zeroemit/levels/node`) vérifie le tout, et le test `levels/` l'applique au pack du jeu.
+
 ## Exemple
 
 Voir [`levels/examples/04-join-terrain.yaml`](../levels/examples/04-join-terrain.yaml) : l'acte 3, niveau 4 (le relevé et le type de terrain arrivent séparément, `join`).

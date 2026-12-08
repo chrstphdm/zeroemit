@@ -1,0 +1,3 @@
+workflow {
+    def s = """abc
+}

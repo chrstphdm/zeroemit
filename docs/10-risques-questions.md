@@ -8,7 +8,7 @@
 | Les modèles HPC et cloud sont trop simplistes | Intuitions fausses sur l'ordonnancement ou les coûts | Modèles documentés et affichés comme « simplifiés » ; relecture par quelqu'un qui administre un cluster ; bonus sur un vrai SLURM en conteneurs |
 | Les expressions Groovy sont trop variées | Code valide refusé par le simulateur | Cibler la syntaxe stricte ; élargir au fil des niveaux, pas pour « être complet » |
 | Nextflow évolue (types, sorties de workflow, nouvelles syntaxes) | Niveaux dépassés | Version épinglée par version du jeu ; conformité relancée à chaque sortie de Nextflow |
-| tree-sitter-nextflow ne couvre pas tout | Messages d'erreur flous | Évaluation au jalon 0 ; repli sur un parser maison |
+| La grammaire ANTLR change avec une version de Nextflow | Script de portage à adapter | Grammaire prise au tag épinglé ; corpus `conformance/parser/` rejoué à chaque montée de version (ADR 0010) |
 | Le simulateur absorbe tout le temps de développement | Le jeu tarde | Mode local livré tôt (jalon 1) |
 | Accusation de copie de Gitvana | Réputation | Règles de `01-inspirations.md` ; inspirations citées publiquement |
 | Confusion avec Terra Nil (même thème) | Le jeu paraît dérivé | Esthétique de tableau de bord de données, pas de paysage ; mécanique de code ; Terra Nil cité comme voisin thématique |

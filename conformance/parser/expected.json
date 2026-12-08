@@ -1,0 +1,244 @@
+{
+  "nextflow": "26.10.7",
+  "files": {
+    "invalid/i01-missing-brace.nf": [
+      {
+        "severity": "error",
+        "line": 5,
+        "column": 1,
+        "message": "Unexpected end of file -- check for an unclosed brace, bracket, parenthesis, or string"
+      }
+    ],
+    "invalid/i02-for-loop.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 5,
+        "message": "`for` loops are no longer supported"
+      },
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 10,
+        "message": "`i` is not defined"
+      },
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 17,
+        "message": "`i` is not defined"
+      }
+    ],
+    "invalid/i03-implicit-it.nf": [
+      {
+        "severity": "warn",
+        "line": 2,
+        "column": 28,
+        "message": "Implicit closure parameter is deprecated, declare an explicit parameter instead"
+      }
+    ],
+    "invalid/i04-uppercase-channel.nf": [
+      {
+        "severity": "warn",
+        "line": 2,
+        "column": 5,
+        "message": "The use of `Channel` to access channel factories is deprecated -- use `channel` instead"
+      }
+    ],
+    "invalid/i05-import.nf": [
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 1,
+        "message": "Groovy `import` declarations are not supported -- use fully-qualified name inline instead"
+      }
+    ],
+    "invalid/i06-class.nf": [
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 1,
+        "message": "`class` is not allowed as an identifier because it is a Groovy keyword"
+      },
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 1,
+        "message": "Statements cannot be mixed with script declarations -- move statements into a process, workflow, or function"
+      },
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 1,
+        "message": "`class` is not defined"
+      },
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 7,
+        "message": "`Tile` is not defined"
+      },
+      {
+        "severity": "warn",
+        "line": 2,
+        "column": 12,
+        "message": "Variable was declared but not used"
+      }
+    ],
+    "invalid/i07-switch.nf": [
+      {
+        "severity": "error",
+        "line": 4,
+        "column": 15,
+        "message": "Unexpected input: ':'"
+      }
+    ],
+    "invalid/i08-unterminated-string.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 13,
+        "message": "Unexpected character: '\\''"
+      }
+    ],
+    "invalid/i09-map-missing-comma.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 26,
+        "message": "Unexpected input: 'zone'"
+      }
+    ],
+    "invalid/i10-closure-missing-arrow.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 35,
+        "message": "Unexpected input: 'a'"
+      }
+    ],
+    "invalid/i11-while.nf": [
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 5,
+        "message": "`while` loops are no longer supported"
+      }
+    ],
+    "invalid/i12-unclosed-list.nf": [
+      {
+        "severity": "error",
+        "line": 4,
+        "column": 46,
+        "message": "Unexpected input: '}'"
+      }
+    ],
+    "invalid/i13-bad-process-section.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 11,
+        "message": "Unexpected input: ':'"
+      },
+      {
+        "severity": "error",
+        "line": 12,
+        "column": 5,
+        "message": "`TREAT` is not defined"
+      }
+    ],
+    "invalid/i14-toplevel-statement.nf": [
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 1,
+        "message": "Statements cannot be mixed with script declarations -- move statements into a process, workflow, or function"
+      },
+      {
+        "severity": "error",
+        "line": 4,
+        "column": 13,
+        "message": "`x` is not defined"
+      },
+      {
+        "severity": "warn",
+        "line": 1,
+        "column": 5,
+        "message": "Variable was declared but not used"
+      }
+    ],
+    "invalid/i15-undefined-variable.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 13,
+        "message": "`tiles` is not defined"
+      }
+    ],
+    "invalid/i16-unterminated-gstring.nf": [
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 23,
+        "message": "Unexpected input: '\"'"
+      }
+    ],
+    "invalid/i17-extra-paren.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 25,
+        "message": "Unexpected input: ')'"
+      }
+    ],
+    "invalid/i18-assignment-in-if.nf": [
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 11,
+        "message": "Unexpected input: '='"
+      }
+    ],
+    "invalid/i19-unclosed-interpolation.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 16,
+        "message": "Unexpected input: '\\n'"
+      }
+    ],
+    "invalid/i20-empty-unclosed-workflow.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 1,
+        "message": "Unexpected end of file -- check for an unclosed brace, bracket, parenthesis, or string"
+      }
+    ],
+    "invalid/i21-missing-operand.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 19,
+        "message": "Unexpected input: ')'"
+      }
+    ],
+    "invalid/i22-unclosed-triple-quote.nf": [
+      {
+        "severity": "error",
+        "line": 4,
+        "column": 1,
+        "message": "Unexpected end of file -- check for an unclosed brace, bracket, parenthesis, or string"
+      }
+    ],
+    "valid/01-example-solution.nf": [],
+    "valid/02-groovy-basics.nf": [],
+    "valid/03-closures-collections.nf": [],
+    "valid/04-channels-operators.nf": [],
+    "valid/05-process.nf": [],
+    "valid/06-subworkflow-include.nf": [],
+    "valid/07-typed-def-and-misc.nf": [],
+    "valid/08-workflow-output.nf": [],
+    "valid/modules/treat/main.nf": []
+  }
+}

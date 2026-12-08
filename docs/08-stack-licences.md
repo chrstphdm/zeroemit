@@ -9,7 +9,7 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 | Monorepo | pnpm workspaces | Simple, rapide, bien outillé |
 | Jeu navigateur | Vite + Svelte, site statique sur GitHub Pages, hors ligne (PWA) | Léger, aucun serveur ; Svelte à confirmer (alternative : Preact) |
 | Éditeur | CodeMirror 6 | Coloration, diagnostics soulignés, extensible |
-| Analyse syntaxique | web-tree-sitter + tree-sitter-nextflow | Grammaire maintenue par nextflow-io ; repli possible sur un parser maison (jalon 0) |
+| Analyse syntaxique | Grammaire ANTLR officielle de Nextflow, compilée en TypeScript (`antlr-ng`, runtime `antlr4ng`) | Mêmes positions et messages d'erreur que Nextflow, ≈ 91 Ko gzip (ADR 0010) |
 | Visualisation | SVG ou Canvas piloté par le modèle : carte en tuiles animée, flux, DAG, file SLURM, histogrammes | Pas de moteur de jeu lourd |
 | Classement | GitHub Actions (rejeu dans Node) + GitHub Pages (JSON statique) | Aucun serveur (ADR 0008) |
 | Tests | vitest ; conformité via scripts Node qui lancent le vrai Nextflow | Un seul outil de test |

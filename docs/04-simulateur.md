@@ -11,9 +11,9 @@ Le simulateur exécute dans le navigateur (et dans Node) un sous-ensemble de la 
 
 ## Analyse syntaxique
 
-- Point de départ : [tree-sitter-nextflow](https://github.com/nextflow-io/tree-sitter-nextflow), grammaire publiée par nextflow-io qui cible la syntaxe stricte (parser v2), exécutée via `web-tree-sitter` (WebAssembly).
-- À évaluer au jalon 0 : couverture des constructions utiles, qualité des positions d'erreur, taille du fichier WASM.
-- Repli : un parser écrit à la main (descente récursive) limité au sous-ensemble. Décision consignée dans un ADR.
+- Décidé (ADR 0010) : la **grammaire ANTLR officielle** de Nextflow (`ScriptLexer.g4`, `ScriptParser.g4`), au tag de la version épinglée, compilée en TypeScript par `antlr-ng` et exécutée par `antlr4ng`. Le code Java de la grammaire et la stratégie d'erreur de Nextflow (`DescriptiveErrorStrategy`, analyse SLL puis LL) sont portés : positions et messages des erreurs de syntaxe identiques au vrai Nextflow.
+- Les règles que Nextflow vérifie après l'analyse (boucles `for`/`while`, `import`, instructions mêlées aux déclarations, variables non définies, dépréciations) sont des contrôles du simulateur sur l'arbre, avec les messages de Nextflow.
+- Corpus de conformance : `conformance/parser/` (diagnostics attendus enregistrés avec le vrai `nextflow lint`).
 - Références : [Syntax](https://nextflow.io/docs/edge/reference/syntax.html), [Semantics](https://docs.seqera.io/nextflow/reference/semantics), [Strict syntax](https://docs.seqera.io/nextflow/strict-syntax).
 
 ## Sous-ensemble du langage

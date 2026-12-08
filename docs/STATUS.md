@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`), ADR 0010 à accepter.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -17,10 +17,19 @@ Jalon 0, dans cet ordre :
 2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Fait, validé dans Codespaces : `check.sh` passe en entier, `pnpm test` vert.
 3. ~~Vérifier `levels/examples/04-join-terrain.yaml` avec le vrai Nextflow.~~ Fait : lint et sorties conformes, aucune correction de l'exemple.
 4. ~~`packages/levels` + `schemas/level.schema.json`.~~ Fait (format v1, ADR 0009 accepté).
-5. Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».
-6. Simulateur minimal et premier cas de conformité.
+5. ~~Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».~~ Fait : grammaire ANTLR officielle retenue (ADR 0010 proposé).
+6. Simulateur minimal et premier cas de conformité : intégrer la grammaire ANTLR (copie des `.g4` au tag épinglé, script de portage en TypeScript, `NOTICE`), le corpus `conformance/parser/` comme test, puis `channel.of`, `fromPath`, `splitCsv`, `map`, `filter`, `join`, `view`.
 
 ## Journal
+
+### 2026-12-08 — Jalon 0, étape 5 : choix de l'analyseur syntaxique
+
+- Corpus `conformance/parser/` : 9 fichiers valides (sous-ensemble du simulateur, dont process, sous-workflow, `output`), 22 invalides ; diagnostics attendus enregistrés avec le vrai `nextflow lint` 26.10.7 (`record.sh` → `expected.json`).
+- Évalué : **A** tree-sitter-nextflow v0.4.1 en WASM ; **B** grammaire ANTLR officielle → TypeScript (`antlr-ng` + `antlr4ng`) avec portage du code Java et de `DescriptiveErrorStrategy`. Résultats (détail dans l'ADR 0010) : erreurs de syntaxe à la colonne exacte 4/10 pour A, **10/10 avec le même message pour B** ; ≈ 160 Ko gzip pour A, ≈ 91 Ko pour B ; première analyse jusqu'à 300 ms pour B.
+- **B retenu** (ADR 0010, proposé).
+- **Appris** : la grammaire stricte accepte `for`, `while`, `import`, `class` et les instructions au premier niveau ; c'est l'étape suivante de Nextflow (`ScriptAstBuilder`) qui les refuse, avec ses propres messages. Le simulateur devra porter ces contrôles.
+- **Pièges** : `antlr-ng` compte les accolades dans les actions, y compris dans une expression régulière (`/[a-zA-Z_{]/` casse la grammaire) ; sans arrêt à la première erreur, le lexer prend de l'avance et finit par planter sur un `popMode` à pile vide ; le vrai Nextflow lui-même ne signale rien sur `}` seul (lint) et accepte `workflow }`.
+- Prototypes (scripts de portage et d'évaluation) dans un dossier temporaire, hors dépôt : à réécrire proprement à l'étape 6. Le CLI tree-sitter a laissé wasi-sdk (≈ 100 Mo) dans `~/.cache/tree-sitter/` sur le poste.
 
 ### 2026-12-08 — Jalon 0, étape 4 : `packages/levels` et schéma figé
 

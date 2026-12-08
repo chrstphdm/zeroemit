@@ -25,14 +25,16 @@ export function tileJson(tile: Tile): string {
 
 /**
  * Every file of the level, keyed by relative path, with `code` set to the
- * starter or the solution: map/tiles/*.json, `files`, nextflow.config, and
- * main.nf (or each file of a multi-file starter or solution).
+ * starter or the solution: map/tiles/*.json, `files`, nextflow.config, the
+ * nf-test files of `tests`, and main.nf (or each file of a multi-file
+ * starter or solution).
  */
 export function levelFiles(level: Level, code: "starter" | "solution"): Map<string, string> {
   const out = new Map<string, string>();
   for (const tile of level.map.tiles) out.set(`${TILES_DIR}/${tile.tile}.json`, tileJson(tile));
   for (const [path, content] of Object.entries(level.files ?? {})) out.set(path, content);
   if (level.config !== undefined) out.set("nextflow.config", level.config);
+  for (const [path, content] of Object.entries(level.tests ?? {})) out.set(path, content);
   for (const [path, content] of codeFiles(level[code])) out.set(path, content);
   return out;
 }

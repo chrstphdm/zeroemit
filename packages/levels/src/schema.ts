@@ -93,6 +93,8 @@ export const Level = Type.Object(
     checks: Type.Array(Check, { minItems: 1 }),
     hints: Type.Array(I18nText, { minItems: 3, maxItems: 3 }),
     solution: Code,
+    // Local levels only: nf-test files (and their config), relative path -> content.
+    tests: Type.Optional(Type.Record(Type.String(), Type.String(), { minProperties: 1 })),
     docs: Type.Array(Type.String({ pattern: "^https://" }), { minItems: 1 }),
   },
   {
@@ -120,7 +122,6 @@ export const RESERVED_FIELDS = [
   "stations",
   "executor",
   "scores",
-  "tests",
   "environment",
 ] as const;
 

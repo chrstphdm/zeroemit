@@ -24,7 +24,8 @@ async function pack(files: Record<string, string>): Promise<string> {
   return dir;
 }
 
-const level = (id: string, act: number, order: number, mode = "local") => stringify({ ...example, id, act, order, mode });
+const level = (id: string, act: number, order: number, mode = "local") =>
+  stringify({ ...example, id, act, order, mode, ...(mode === "local" ? { tests: { "tests/main.nf.test": "// test\n" } } : {}) });
 
 describe("parsePack", () => {
   it("reads a manifest", () => {

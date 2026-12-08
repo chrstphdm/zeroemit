@@ -1,0 +1,53 @@
+/**
+ * The `checks` of a level, evaluated on a real run (docs/05-mode-local.md).
+ * In local mode, `view` lines are compared with every line of the standard
+ * output: the real Nextflow does not tell `view` and `println` apart.
+ */
+import type { Level } from "@zeroemit/levels";
+import { lintScript } from "@zeroemit/sim";
+
+export interface RealRun {
+  /** Exit status of `nextflow run`. */
+  exit: number;
+  /** Standard output lines, launch directory prefix removed. */
+  stdout: string[];
+}
+
+export interface CheckFailure {
+  check: string;
+  message: string;
+}
+
+/** True when the script calls a method named `name`. */
+function callsMethod(node: unknown, name: string): boolean {
+  if (Array.isArray(node)) return node.some((n) => callsMethod(n, name));
+  if (typeof node !== "object" || node === null) return false;
+  const record = node as Record<string, unknown>;
+  const method = record["method"] as { kind?: string; value?: unknown } | undefined;
+  if (record["kind"] === "call" && method?.kind === "constant" && method.value === name) return true;
+  return Object.values(record).some((v) => callsMethod(v, name));
+}
+
+export function evaluateChecks(level: Level, script: string, run: RealRun): CheckFailure[] {
+  const failures: CheckFailure[] = [];
+  for (const check of level.checks) {
+    if ("view" in check) {
+      const { lines, unordered } = check.view;
+      const got = unordered === true ? [...run.stdout].sort() : run.stdout;
+      const want = unordered === true ? [...lines].sort() : lines;
+      if (got.length !== want.length || got.some((line, i) => line !== want[i])) {
+        failures.push({ check: "view", message: `expected ${JSON.stringify(lines)}${unordered === true ? " (any order)" : ""}, got ${JSON.stringify(run.stdout)}` });
+      }
+    } else if ("uses_operator" in check) {
+      if (!callsMethod(lintScript(script).script, check.uses_operator)) {
+        failures.push({ check: "uses_operator", message: `the code does not use the operator '${check.uses_operator}'` });
+      }
+    } else if ("exit" in check) {
+      const status = run.exit === 0 ? "success" : "error";
+      if (status !== check.exit) failures.push({ check: "exit", message: `expected the run to end in ${check.exit}, got ${status}` });
+    } else {
+      failures.push({ check: Object.keys(check)[0] ?? "?", message: "this check is not supported in local mode yet" });
+    }
+  }
+  return failures;
+}

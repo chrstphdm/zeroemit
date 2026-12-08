@@ -44,7 +44,7 @@ levels/
 | `stations` | réservé | browser | Stations virtuelles disponibles dans les process (identifiants du glossaire, paramètres surchargeables) |
 | `executor` | réservé | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
 | `scores` | réservé | tous | Axes notés (`depollution`, `wallTime`, `cost`, `residue`) et solutions de référence pour l'histogramme |
-| `tests` | réservé | local | Fichiers nf-test fournis |
+| `tests` | oui en local, interdit en navigateur | local | Fichiers nf-test de l'exercice : chemin relatif → contenu (tests, `nf-test.config`, `tests/nextflow.config`). Écrits avec le code de départ ; le joueur les lit. Mêmes règles de chemin que `files`, sans recouvrement avec les autres fichiers du niveau |
 | `environment` | réservé | local | Outils requis, profil de conteneur |
 
 Tout autre champ est refusé. Le YAML est lu strictement : une clé en double est une erreur.
@@ -93,6 +93,13 @@ Chaque vérification est un objet à une seule clé, son type.
 | `not_uses` | `for` | Le code n'utilise pas une construction |
 | `exit` | `success` ou `error` | Le statut final |
 | `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
+
+## Niveaux locaux
+
+- Le dossier d'exercice contient les fichiers du niveau (`levelFiles`), la commande `station` dans `bin/` (Nextflow ajoute ce dossier au `PATH` des tâches) et un `README.md` (histoire, objectif).
+- **Chemins** : nf-test lance le pipeline depuis son propre dossier (`.nf-test/tests/<hash>/`). Un chemin relatif au dossier de lancement (`'map/tiles/*.json'`) n'y trouve rien. Le code d'un niveau local part donc de `projectDir` : `channel.fromPath("${projectDir}/map/tiles/*.json")`.
+- **`checks` en local** : la CLI les évalue sur la vraie sortie. Une vérification `view` y est comparée à toutes les lignes de la sortie standard, puisque Nextflow ne sépare pas `view` de `println`.
+- **Vérification** : `pnpm levels:check-local` (`conformance/check-local-levels.ts`) applique la règle 6 ci-dessous avec le vrai Nextflow et nf-test.
 
 ## Packs
 

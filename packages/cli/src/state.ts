@@ -1,0 +1,69 @@
+/**
+ * The player's progress, in `.zeroemit/state.json` at the root of the
+ * workspace created by `zeroemit init`.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import type { Lang } from "./i18n.js";
+
+export const STATE_FILE = ".zeroemit/state.json";
+
+export interface ExerciseState {
+  /** Folder relative to the workspace root. */
+  dir: string;
+  done: boolean;
+  /** Hints shown so far (0 to 3). */
+  hints: number;
+}
+
+export interface State {
+  format: 1;
+  lang: Lang;
+  /** Extra packs (`--pack`), absolute paths, loaded again by every command. */
+  packs: string[];
+  /** Keyed by `<pack>/<level id>`, in playing order. */
+  exercises: Record<string, ExerciseState>;
+}
+
+export interface Workspace {
+  root: string;
+  state: State;
+}
+
+/** Finds the workspace containing `from` (its folder or a parent), or null. */
+export async function findWorkspace(from: string): Promise<Workspace | null> {
+  let dir = resolve(from);
+  for (;;) {
+    try {
+      const state = JSON.parse(await readFile(join(dir, STATE_FILE), "utf8")) as State;
+      if (state.format !== 1) throw new Error(`${join(dir, STATE_FILE)}: unknown format ${String(state.format)}`);
+      return { root: dir, state };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+export async function saveState(workspace: Workspace): Promise<void> {
+  const file = join(workspace.root, STATE_FILE);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify(workspace.state, null, 2)}\n`);
+}
+
+/** The first exercise not done, in playing order. */
+export function currentExercise(state: State): string | null {
+  return Object.entries(state.exercises).find(([, e]) => !e.done)?.[0] ?? null;
+}
+
+/** The exercise whose folder contains `cwd`, else the current one. */
+export function targetExercise(workspace: Workspace, cwd: string): string | null {
+  const here = resolve(cwd);
+  for (const [key, exercise] of Object.entries(workspace.state.exercises)) {
+    const dir = join(workspace.root, exercise.dir);
+    if (here === dir || here.startsWith(`${dir}/`)) return key;
+  }
+  return currentExercise(workspace.state);
+}

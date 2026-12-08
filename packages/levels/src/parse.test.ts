@@ -80,6 +80,24 @@ describe("parseLevel", () => {
     expect(found).toEqual([expect.objectContaining({ path: "/map/tiles/0/pollutants/oil" })]);
   });
 
+  it("requires nf-test files for local levels only, at safe paths given once", () => {
+    const messages = (edit: (l: Record<string, any>) => void) => issues(variant(edit)).map((i) => [i.path, i.message]);
+    expect(messages((l) => (l["mode"] = "local"))).toEqual([["/tests", "a local level needs nf-test files in 'tests' (docs/07-format-niveau.md)"]]);
+    expect(messages((l) => (l["tests"] = { "tests/main.nf.test": "x" }))).toEqual([
+      ["/tests", "'tests' is for local levels only: a browser level is checked by its 'checks'"],
+    ]);
+    expect(
+      messages((l) => {
+        l["mode"] = "local";
+        l["tests"] = { "../t.nf.test": "x", "main.nf": "x", "map/terrain.csv": "x" };
+      }),
+    ).toEqual([
+      ["/tests/..~1t.nf.test", "'../t.nf.test' must be a relative path inside the level, without '..'"],
+      ["/tests/main.nf", "'main.nf' is already a file of the level: give it only once"],
+      ["/tests/map~1terrain.csv", "'map/terrain.csv' is already a file of the level: give it only once"],
+    ]);
+  });
+
   it("requires exactly three hints", () => {
     const found = issues(variant((l) => l["hints"].pop()));
     expect(found).toEqual([expect.objectContaining({ path: "/hints", message: "must not have fewer than 3 items" })]);

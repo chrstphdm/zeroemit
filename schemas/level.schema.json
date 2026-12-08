@@ -330,6 +330,15 @@
         }
       ]
     },
+    "tests": {
+      "type": "object",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
+      "minProperties": 1
+    },
     "docs": {
       "type": "array",
       "items": {

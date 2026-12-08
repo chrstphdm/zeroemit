@@ -203,6 +203,12 @@ importers:
       '@zeroemit/levels':
         specifier: workspace:*
         version: link:../levels
+      '@zeroemit/sim':
+        specifier: workspace:*
+        version: link:../sim
+      '@zeroemit/stations':
+        specifier: workspace:*
+        version: link:../stations
     devDependencies:
       yaml:
         specifier: ^2.9.1

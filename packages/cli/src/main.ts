@@ -6,21 +6,24 @@
 import { parseArgs } from "node:util";
 import { runChecks } from "./doctor.js";
 import { detectLang, type Text } from "./i18n.js";
+import { hint, init, listInput, reset, type Output } from "./commands.js";
 import { formatList } from "./list.js";
-import { loadPacks } from "./packs.js";
 import { formatReport } from "./report.js";
 import { readToolOutputs } from "./tools.js";
 
-const COMMANDS = ["doctor", "list", "help"] as const;
-const PLANNED = ["init", "watch", "hint", "reset"];
+const COMMANDS = ["init", "list", "hint", "reset", "doctor", "help"] as const;
+const PLANNED = ["watch"];
 
 const USAGE: Text = {
   fr: `Usage : zeroemit [--pack <dossier>]... <commande>
 
 Commandes :
-  doctor   vérifie Java, Nextflow, nf-test, Node et Docker
-  list     liste les exercices, par pack et par acte
-  help     affiche cette aide
+  init [dossier]  crée le dossier d'exercices (par défaut zeroemit-exercises)
+  list            liste les exercices, par pack et par acte, avec ta progression
+  hint            affiche l'indice suivant de l'exercice en cours
+  reset           remet le code de départ de l'exercice en cours
+  doctor          vérifie Java, Nextflow, nf-test, Node et Docker
+  help            affiche cette aide
 
 Options :
   --pack <dossier>   ajoute un pack de niveaux (un dossier avec pack.yaml) ; répétable
@@ -29,9 +32,12 @@ Bientôt : ${PLANNED.join(", ")}.`,
   en: `Usage: zeroemit [--pack <dir>]... <command>
 
 Commands:
-  doctor   checks Java, Nextflow, nf-test, Node and Docker
-  list     lists the exercises, by pack and act
-  help     shows this help
+  init [dir]  creates the exercise folder (zeroemit-exercises by default)
+  list        lists the exercises, by pack and act, with your progress
+  hint        shows the next hint of the current exercise
+  reset       restores the starting code of the current exercise
+  doctor      checks Java, Nextflow, nf-test, Node and Docker
+  help        shows this help
 
 Options:
   --pack <dir>   adds a level pack (a directory with pack.yaml); repeatable
@@ -59,15 +65,19 @@ async function main(argv: string[]): Promise<number> {
     console.log(formatReport(results, lang));
     return results.some((r) => r.status === "fail") ? 1 : 0;
   }
+  const cwd = process.cwd();
   if (command === "list") {
-    const { packs, errors } = await loadPacks(values.pack ?? []);
+    const { input, errors } = await listInput(cwd, values.pack ?? []);
     if (errors.length > 0) {
       console.error(errors.join("\n"));
       return 1;
     }
-    console.log(formatList(packs, lang));
+    console.log(formatList(input.packs, lang, input.state));
     return 0;
   }
+  if (command === "init") return print(await init(cwd, positionals[1], values.pack ?? [], lang));
+  if (command === "hint") return print(await hint(cwd, lang));
+  if (command === "reset") return print(await reset(cwd, lang));
   const known = (COMMANDS as readonly string[]).includes(command) || PLANNED.includes(command);
   console.error(
     known
@@ -75,6 +85,12 @@ async function main(argv: string[]): Promise<number> {
       : lang === "fr" ? `zeroemit : commande inconnue « ${command} ».\n\n${USAGE.fr}` : `zeroemit: unknown command '${command}'.\n\n${USAGE.en}`,
   );
   return 2;
+}
+
+function print(output: Output): number {
+  if (output.out.length > 0) console.log(output.out.join("\n"));
+  if (output.err.length > 0) console.error(output.err.join("\n"));
+  return output.code;
 }
 
 process.exitCode = await main(process.argv.slice(2));

@@ -1,0 +1,105 @@
+# Acte 6 « Sur le terrain », niveau 1 (format version 1, voir docs/07-format-niveau.md).
+id: first-real-run
+act: 6
+order: 1
+kind: learn
+mode: local
+title:
+  fr: Premier passage sur le terrain
+  en: First run in the field
+story:
+  fr: >
+    La région confie trois tuiles de la zone C à ton séparateur. Cette fois, plus de
+    maquette : le pipeline tourne avec le vrai Nextflow, sur une vraie machine, et la
+    console te dit tout ce qu'il fait. Le process est prêt ; il ne manque que le branchement.
+  en: >
+    The region hands three tiles of zone C to your separator. No more mock-up this time:
+    the pipeline runs with the real Nextflow, on a real machine, and the console tells you
+    everything it does. The process is ready; only the plumbing is missing.
+goal:
+  fr: Envoie chaque relevé de la zone C au séparateur et affiche le nom des relevés traités.
+  en: Send each reading of zone C to the separator and print the names of the treated readings.
+concepts: [process, view, nf-test]
+map:
+  threshold: 5
+  tiles:
+    - { tile: C01, zone: C, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: C02, zone: C, terrain: clay, pollutants: { oil: 18, metals: 6 } }
+    - { tile: C03, zone: C, terrain: marsh, pollutants: { oil: 25, solvents: 12 } }
+starter: |
+  process SEPARATE {
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      // À toi : envoie chaque relevé au séparateur, puis affiche le nom des relevés traités
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - C01.treated.json
+        - C02.treated.json
+        - C03.treated.json
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "Region C goes through the separator"
+        script "main.nf"
+
+        test("every tile is treated once") {
+            then {
+                assert workflow.success
+                assert workflow.trace.succeeded().size() == 3
+            }
+        }
+    }
+hints:
+  - fr: Un process s'appelle comme une fonction, avec un channel en argument.
+    en: A process is called like a function, with a channel as its argument.
+  - fr: Après l'appel, les sorties nommées sont dans SEPARATE.out.treated et SEPARATE.out.sludge.
+    en: After the call, the named outputs are in SEPARATE.out.treated and SEPARATE.out.sludge.
+  - fr: "Appelle SEPARATE(tiles), puis transforme SEPARATE.out.treated avec map { f -> f.name } avant view()."
+    en: "Call SEPARATE(tiles), then turn SEPARATE.out.treated into names with map { f -> f.name } before view()."
+solution: |
+  process SEPARATE {
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      SEPARATE(tiles)
+      SEPARATE.out.treated.map { f -> f.name }.view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html
+  - https://www.nf-test.com/docs/testcases/nextflow_pipeline/

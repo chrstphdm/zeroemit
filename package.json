@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "schema:write": "pnpm --filter @zeroemit/levels schema:write",
     "parser:generate": "pnpm --filter @zeroemit/sim parser:generate",
-    "conformance:record": "pnpm build && node conformance/record-runs.ts"
+    "conformance:record": "pnpm build && node conformance/record-runs.ts",
+    "levels:check-local": "pnpm build && node conformance/check-local-levels.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

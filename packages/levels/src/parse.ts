@@ -132,6 +132,20 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     }
   }
 
+  if (level.mode === "local" && level.tests === undefined) {
+    out.push(issue(["tests"], "a local level needs nf-test files in 'tests' (docs/07-format-niveau.md)"));
+  }
+  if (level.mode === "browser" && level.tests !== undefined) {
+    out.push(issue(["tests"], "'tests' is for local levels only: a browser level is checked by its 'checks'"));
+  }
+  for (const path of Object.keys(level.tests ?? {})) {
+    if (!isSafeRelativePath(path)) {
+      out.push(issue(["tests", path], `'${path}' must be a relative path inside the level, without '..'`));
+    } else if (path === TILES_DIR || path.startsWith(`${TILES_DIR}/`) || generated.has(path) || path in (level.files ?? {})) {
+      out.push(issue(["tests", path], `'${path}' is already a file of the level: give it only once`));
+    }
+  }
+
   for (const path of Object.keys(level.files ?? {})) {
     if (!isSafeRelativePath(path)) {
       out.push(issue(["files", path], `'${path}' must be a relative path inside the level, without '..'`));

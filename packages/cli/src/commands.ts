@@ -6,10 +6,12 @@ import { mkdir, readdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import type { Level } from "@zeroemit/levels";
 import type { LoadedPack } from "@zeroemit/levels/node";
+import type { CycleTools } from "./cycle.js";
 import { exerciseDir, writeExercise } from "./exercise.js";
 import type { Lang } from "./i18n.js";
 import { loadPacks } from "./packs.js";
-import { currentExercise, findWorkspace, saveState, targetExercise, type State, type Workspace } from "./state.js";
+import { findWorkspace, saveState, targetExercise, type State, type Workspace } from "./state.js";
+import { cycleOnce, nextAfter, watchExercise, type WatchTarget } from "./watch.js";
 
 export interface Output {
   code: number;
@@ -72,16 +74,21 @@ export async function init(cwd: string, target: string | undefined, extraPacks: 
 }
 
 /** The workspace, the exercise to act on (from the folder, else the current one) and its level. */
-async function resolveExercise(cwd: string, lang: Lang): Promise<Output | { workspace: Workspace; key: string; level: Level }> {
+async function resolveExercise(
+  cwd: string,
+  lang: Lang,
+): Promise<Output | { workspace: Workspace; key: string; level: Level; levels: Map<string, Level> }> {
   const workspace = await findWorkspace(cwd);
   if (workspace === null) return notInWorkspace(lang);
   const key = targetExercise(workspace, cwd);
   if (key === null) return ok([lang === "fr" ? "Tous les exercices sont terminés. Bravo !" : "All exercises are done. Well done!"]);
   const { packs, errors } = await loadPacks(workspace.state.packs);
   if (errors.length > 0) return fail(errors);
-  const level = exercisesOf(packs).get(key)?.level;
+  const all = exercisesOf(packs);
+  const levels = new Map([...all].map(([k, v]) => [k, v.level]));
+  const level = levels.get(key);
   if (level === undefined) return fail([lang === "fr" ? `zeroemit : l'exercice ${key} n'existe plus dans les packs.` : `zeroemit: exercise ${key} is no longer in the packs.`]);
-  return { workspace, key, level };
+  return { workspace, key, level, levels };
 }
 
 export async function hint(cwd: string, lang: Lang): Promise<Output> {
@@ -108,6 +115,20 @@ export async function reset(cwd: string, lang: Lang): Promise<Output> {
     lang === "fr" ? `${dir} : code de départ remis (${written.length} fichiers).` : `${dir}: starting code restored (${written.length} files).`,
     lang === "fr" ? "Les autres fichiers (work/, résultats) n'ont pas été touchés." : "Other files (work/, results) were left untouched.",
   ]);
+}
+
+/**
+ * `zeroemit watch`: one cycle with `once` (exit 0 when the exercise passes,
+ * 1 otherwise), else watch the folder until it passes.
+ */
+export async function watch(cwd: string, lang: Lang, once: boolean, tools: CycleTools, print: (lines: string[]) => void): Promise<Output> {
+  const found = await resolveExercise(cwd, lang);
+  if ("code" in found) return found;
+  const { workspace, key, level, levels } = found;
+  const target: WatchTarget = { workspace, key, level, next: nextAfter(workspace, levels, key, lang) };
+  if (once) return { code: (await cycleOnce(target, tools, lang, print)) ? 0 : 1, out: [], err: [] };
+  await watchExercise(target, tools, lang, print);
+  return ok([]);
 }
 
 export interface ListInput {

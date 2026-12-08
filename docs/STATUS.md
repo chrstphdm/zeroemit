@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 en PR (`feat/cli-init`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 en PR (`feat/cli-watch`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -17,12 +17,28 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 2. ~~`packages/stations` : cœur `treat`, commande `station`, tests, résidus au glossaire.~~ Fait (`feat/stations`).
 3. ~~`packages/cli` (`zeroemit`) : squelette, `doctor`, `list`, `--pack`.~~ Fait (`feat/cli-doctor`, `feat/cli-packs`, ADR 0012 accepté).
 4. ~~Format : champ `tests` ; premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état.~~ Fait (`feat/cli-init`). `environment` reste réservé jusqu'à l'acte 7.
-5. `watch` : à chaque sauvegarde, `nextflow lint`, `nextflow run`, `nf-test test`, et les `checks` communs évalués sur la vraie sortie.
+5. ~~`watch` : lint, run, `checks`, nf-test à chaque sauvegarde.~~ Fait (`feat/cli-watch`).
 6. Acte 6 complet (5 niveaux, tests nf-test). Job de CI avec Java, Nextflow et nf-test : la solution passe, le code de départ échoue (règle 6 de `07-format-niveau.md`), et `conformance/runs.json` est à jour.
 7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 5 : `zeroemit watch`
+
+- **Fait** :
+  - `cycle.ts` : le cycle (lint, puis run, puis `checks`, puis nf-test, arrêt à la première étape en échec), avec des outils injectés et des messages en français et en anglais ;
+  - `runners.ts` : les vrais outils, en asynchrone, avec `NXF_AGENT_MODE=false` ;
+  - `watch.ts` : surveillance récursive du dossier avec un délai anti-rebond de 300 ms, en ignorant ce que les outils écrivent ; l'exercice réussi est marqué terminé, et la commande indique le suivant ;
+  - `--once` pour un seul cycle ;
+  - messages des `checks` bilingues.
+- **Essayé avec le vrai Nextflow et nf-test** sur le niveau 6.1 :
+  - `watch` en arrière-plan : le premier cycle dit « objectif non atteint » ;
+  - en enregistrant la solution, un seul nouveau cycle part : il réussit, `done: true` est écrit et la commande s'arrête ;
+  - une erreur de syntaxe donne `main.nf:18:5: Unexpected input` ;
+  - une station mal nommée donne le message complet de Nextflow, avec le « Command error » de `station`.
+- **Choix** : `nextflow -q`, pour que les `checks` ne voient que la sortie du pipeline. Le journal de Nextflow (« lire la vraie console ») n'apparaît donc pas dans `watch` : le niveau 6.2 fera lancer `nextflow run` à la main.
+- **Reste** : étape 6 (acte 6 complet, CI des niveaux locaux).
 
 ### 2026-12-09 — Jalon 1, étape 4 : premier exercice local, `init`, `hint`, `reset`
 

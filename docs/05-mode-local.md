@@ -5,7 +5,7 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 ## Déroulement pour le joueur
 
 1. `npx zeroemit init` crée un dossier de travail avec un sous-dossier par exercice : le script à compléter, ses données, ses tests nf-test, un fichier d'état.
-2. `zeroemit watch` surveille l'exercice en cours. À chaque sauvegarde : `nextflow lint`, puis `nextflow run`, puis `nf-test test` sur l'exercice. Le résultat s'affiche dans le même style que le jeu navigateur.
+2. `zeroemit watch` surveille l'exercice en cours. À chaque sauvegarde : `nextflow lint`, puis `nextflow run`, puis les vérifications du niveau, puis `nf-test test` sur l'exercice (détails plus bas). Le résultat s'affiche dans le même style que le jeu navigateur.
 3. Tests verts : l'exercice est validé, la commande affiche le texte d'histoire et passe au suivant.
 4. Autres commandes : `zeroemit hint` (indice suivant), `zeroemit reset` (restaure l'exercice), `zeroemit list` (exercices par pack et par acte ; la progression viendra avec `init`), `zeroemit doctor` (vérifie Java, Nextflow, nf-test, Docker et leurs versions), `zeroemit --pack <chemin>` (charge un pack de niveaux externe, option répétable ; format dans `07-format-niveau.md`, ADR 0012).
 
@@ -22,6 +22,19 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 - `zeroemit reset` réécrit le code de départ et les fichiers du niveau, sans toucher aux autres fichiers (`work/`, notes).
 - `zeroemit list`, dans un dossier d'exercices, marque `✓` ce qui est terminé et `→` l'exercice en cours.
 - Pas encore décidé : comment le paquet npm embarque `levels/`. Aujourd'hui la CLI lit le dossier du dépôt, ce qui suffit dans Codespaces.
+
+## `zeroemit watch` (en place)
+
+- Agit sur l'exercice du dossier courant, sinon sur l'exercice en cours.
+- **Un cycle** enchaîne quatre étapes et s'arrête à la première qui échoue, avec un message dans la langue du joueur :
+  1. `nextflow lint` : erreurs avec `fichier:ligne:colonne`. Les avertissements sont affichés sans bloquer.
+  2. `nextflow -q run main.nf` : en cas d'échec, le message complet de Nextflow (dont « Command error » et le dossier `work/`).
+  3. Les `checks` du niveau, sur la sortie standard.
+  4. `nf-test test` : sa sortie en cas d'échec.
+- **Relance** : un nouveau cycle part à chaque sauvegarde dans le dossier de l'exercice, après 300 ms sans autre modification. Les fichiers écrits par les outils (`work/`, fichiers et dossiers cachés, `bin/`) ne déclenchent rien.
+- **Réussite** : l'exercice est marqué terminé dans `.zeroemit/state.json`, la commande indique l'exercice suivant et s'arrête.
+- `zeroemit watch --once` fait un seul cycle et rend le code 0 si l'exercice passe, 1 sinon.
+- `-q` cache le journal de Nextflow (en-tête, une ligne par process) pour que les `checks` ne voient que la sortie du pipeline. Pour lire le journal, le joueur lance `nextflow run main.nf` lui-même : à reprendre dans le texte du niveau 6.2 (explorer `work/`, `nextflow log`).
 
 ## Vérifications
 

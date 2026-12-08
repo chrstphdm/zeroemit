@@ -5,6 +5,7 @@
  */
 import type { Level } from "@zeroemit/levels";
 import { lintScript } from "@zeroemit/sim";
+import type { Text } from "./i18n.js";
 
 export interface RealRun {
   /** Exit status of `nextflow run`. */
@@ -15,7 +16,7 @@ export interface RealRun {
 
 export interface CheckFailure {
   check: string;
-  message: string;
+  message: Text;
 }
 
 /** True when the script calls a method named `name`. */
@@ -36,17 +37,36 @@ export function evaluateChecks(level: Level, script: string, run: RealRun): Chec
       const got = unordered === true ? [...run.stdout].sort() : run.stdout;
       const want = unordered === true ? [...lines].sort() : lines;
       if (got.length !== want.length || got.some((line, i) => line !== want[i])) {
-        failures.push({ check: "view", message: `expected ${JSON.stringify(lines)}${unordered === true ? " (any order)" : ""}, got ${JSON.stringify(run.stdout)}` });
+        const expected = JSON.stringify(lines);
+        const got = JSON.stringify(run.stdout);
+        failures.push({
+          check: "view",
+          message: {
+            fr: `lignes attendues ${expected}${unordered === true ? " (dans n'importe quel ordre)" : ""}, lignes affichées ${got}`,
+            en: `expected ${expected}${unordered === true ? " (any order)" : ""}, got ${got}`,
+          },
+        });
       }
     } else if ("uses_operator" in check) {
       if (!callsMethod(lintScript(script).script, check.uses_operator)) {
-        failures.push({ check: "uses_operator", message: `the code does not use the operator '${check.uses_operator}'` });
+        failures.push({
+          check: "uses_operator",
+          message: { fr: `le code n'utilise pas l'opérateur '${check.uses_operator}'`, en: `the code does not use the operator '${check.uses_operator}'` },
+        });
       }
     } else if ("exit" in check) {
       const status = run.exit === 0 ? "success" : "error";
-      if (status !== check.exit) failures.push({ check: "exit", message: `expected the run to end in ${check.exit}, got ${status}` });
+      if (status !== check.exit) {
+        failures.push({
+          check: "exit",
+          message: { fr: `le lancement devait finir en ${check.exit}, il finit en ${status}`, en: `expected the run to end in ${check.exit}, got ${status}` },
+        });
+      }
     } else {
-      failures.push({ check: Object.keys(check)[0] ?? "?", message: "this check is not supported in local mode yet" });
+      failures.push({
+        check: Object.keys(check)[0] ?? "?",
+        message: { fr: "cette vérification n'est pas encore prise en charge en mode local", en: "this check is not supported in local mode yet" },
+      });
     }
   }
   return failures;

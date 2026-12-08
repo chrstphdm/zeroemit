@@ -48,7 +48,7 @@ levels/
 
 ## Vérifications (`checks`)
 
-Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pour tourner à l'identique dans le simulateur et dans la conformité. Les chemins sont normalisés par rapport au dossier de lancement (le vrai Nextflow affiche des chemins absolus).
+Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pour tourner à l'identique dans le simulateur et dans la conformité. Les chemins sont normalisés par rapport au dossier de lancement (le vrai Nextflow affiche des chemins absolus) : le préfixe `<dossier de lancement>/` est retiré, en prenant le chemin réel du dossier, liens symboliques résolus (sur macOS, Nextflow affiche `/private/tmp/…` même lancé depuis `/tmp/…`). Quand l'ordre d'émission n'est pas garanti (par exemple après `join`), la vérification `view` doit porter `unordered: true`.
 
 | Type | Exemple | Vérifie |
 | --- | --- | --- |
@@ -71,8 +71,10 @@ Voir [`levels/examples/04-join-terrain.yaml`](../levels/examples/04-join-terrain
 Pour chaque niveau :
 
 1. le YAML respecte le schéma ;
-2. `starter` et `solution` passent `nextflow lint` à la version épinglée ;
+2. `starter` et `solution` passent `nextflow lint` à la version épinglée : aucune erreur pour les deux, aucun avertissement pour la solution ; le code de départ peut avoir des avertissements dus au code inachevé (par exemple « Variable was declared but not used ») ;
 3. la solution réussit toutes les vérifications dans le simulateur, pour au moins 20 graines ;
 4. le code de départ échoue au moins une vérification (sinon le niveau est déjà résolu) ;
-5. niveaux navigateur : la solution donne les mêmes sorties dans le vrai Nextflow (conformité) ;
+5. niveaux navigateur : la solution donne les mêmes sorties dans le vrai Nextflow (conformité), lancé avec `NXF_AGENT_MODE=false` et `NXF_ANSI_LOG=false` (voir ci-dessous) ;
 6. niveaux locaux : les tests nf-test passent avec la solution et échouent avec le code de départ.
+
+**Mode agent de Nextflow.** Depuis la 26.04, Nextflow passe en « mode agent » quand la variable `AGENT` ou `CLAUDECODE` vaut vrai (cas d'une session Claude Code) : le journal est remplacé par des lignes `[PIPELINE]`, `[WORKDIR]`, `[SUCCESS]` sur la sortie standard, et en 26.10.7 les lignes de `view` n'y sont plus séparées par des retours à la ligne. Toute exécution dont on lit la sortie (conformité, classement, CLI) fixe donc `NXF_AGENT_MODE=false`, qui l'emporte sur la détection.

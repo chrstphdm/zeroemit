@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -15,12 +15,23 @@ Jalon 0, dans cet ordre :
 
 1. ~~Monorepo pnpm + TypeScript strict + vitest + GitHub Actions.~~ Fait.
 2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Fait, validé dans Codespaces : `check.sh` passe en entier, `pnpm test` vert.
-3. Vérifier que `levels/examples/04-join-terrain.yaml` passe `nextflow lint` (starter et solution) et que sa solution produit bien les lignes attendues avec le vrai Nextflow (après écriture des tuiles dans `map/tiles/`). **Jamais vérifié à ce jour** : corriger l'exemple si besoin.
+3. ~~Vérifier `levels/examples/04-join-terrain.yaml` avec le vrai Nextflow.~~ Fait : lint et sorties conformes, aucune correction de l'exemple.
 4. `packages/levels` + `schemas/level.schema.json`.
 5. Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».
 6. Simulateur minimal et premier cas de conformité.
 
 ## Journal
+
+### 2026-12-08 — Jalon 0, étape 3 : l'exemple face au vrai Nextflow
+
+- Vérifié en local (macOS, Java 21 Temurin d'Homebrew, Nextflow 26.10.7 `-dist`), après écriture des tuiles dans `map/tiles/<tile>.json` et de `map/terrain.csv` à partir du YAML (script jetable, hors dépôt ; `packages/levels` le remplacera à l'étape 4).
+- `nextflow lint` : aucune erreur sur `starter` et `solution` ; 2 avertissements « Variable was declared but not used » sur `starter` (normal, le code est à compléter). Règle écrite dans `07-format-niveau.md` et `CLAUDE.md` : aucune erreur ; aucun avertissement sauf ceux du code inachevé dans un code de départ.
+- `nextflow run` de la solution : les trois lignes attendues, une fois les chemins normalisés. Le code de départ tourne et n'affiche rien (il échoue donc bien la vérification `view`).
+- **Pièges**, consignés dans `07-format-niveau.md` :
+  - le vrai Nextflow affiche des chemins absolus **réels** (`/private/tmp/…` même lancé depuis `/tmp/…`) : la normalisation doit résoudre les liens symboliques ;
+  - l'ordre de sortie de `join` change d'un lancement à l'autre : `unordered: true` est nécessaire ;
+  - **mode agent** : avec `CLAUDECODE` ou `AGENT` dans l'environnement, Nextflow change de format de sortie, et en 26.10.7 les lignes de `view` y sont collées sans retour à la ligne (probable bogue, non signalé en amont). Toute exécution dont on lit la sortie fixe `NXF_AGENT_MODE=false`.
+  - `-q` est une option globale : `nextflow -q run …`, pas `nextflow run … -q`.
 
 ### 2026-12-08 — Jalon 0, étape 2 : devcontainer
 

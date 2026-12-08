@@ -6,8 +6,8 @@
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
 - **Jalon en cours** : jalon 1. Étape 1 en PR (`docs/adr-stations`, ADR 0011 proposé).
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010).
-- **En attente** : contrat des stations (ADR 0011, proposé), framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011).
+- **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
 

@@ -1,87 +1,97 @@
-# 02 — Univers narratif
+# 02 — L'univers
 
-> **Décision en attente.** Tant qu'un ADR n'a pas tranché, aucun texte narratif n'est écrit dans les niveaux (voir `CLAUDE.md`).
+> Décidé : ADR 0006 (univers) et ADR 0007 (nom).
 
-## Critères
+## En une phrase
 
-Un bon univers doit :
+La carte est polluée ; le joueur écrit des pipelines qui la dépolluent, et chaque concept Nextflow arrive pour résoudre un problème qu'il vient de rencontrer sur la carte.
 
-1. **rendre visibles les forces de Nextflow** : le dataflow (des éléments qui circulent), le parallélisme implicite, les conteneurs (reproductibilité, portabilité), la reprise (`-resume`), le passage à l'échelle du poste au cluster puis au cloud sans réécrire le pipeline ;
-2. **porter une histoire** en 9 actes, avec un enjeu qui grandit et une révélation finale ;
-3. **se dessiner** : la visualisation des channels doit avoir l'air d'appartenir au monde (tapis, courants, canaux…) ;
-4. **ne rien devoir à Gitvana** (pas de monastère, de spiritualité, de mascotte animale qui juge) ;
-5. **rester générique** pour un projet open source, tout en pouvant faire un clin d'œil discret.
+## Le monde
 
-## Les cinq propositions
+- **La carte** est découpée en **tuiles**. Chaque tuile a un relevé : un petit fichier JSON (identifiant, zone, type de terrain, polluants et concentrations).
+- **La couleur d'une tuile** dit son état : polluée, en cours de traitement, traitée avec des résidus, propre, certifiée.
+- **Le pipeline du joueur** lit les tuiles, les envoie vers des **stations de traitement**, et la carte se nettoie sous ses yeux, tuile par tuile, au rythme des tâches qui se terminent.
+- Aucune connaissance disciplinaire n'est requise : des polluants (des couleurs et des noms), des stations, des contraintes.
 
-### A. « Port franc » — la logistique portuaire
+Exemple de relevé :
 
-Tu hérites d'un port de commerce à l'abandon et tu le remets en marche.
+```json
+{ "tile": "B07", "zone": "B", "terrain": "sand", "pollutants": { "oil": 42, "metals": 8 } }
+```
 
-- **Correspondances** : les marchandises sont les données ; les tapis et les grues sont les channels ; les ateliers de quai sont les process ; **les conteneurs maritimes sont les conteneurs logiciels** (la même boîte scellée voyage partout, c'est exactement l'argument de Docker) ; l'entrepôt déjà rempli, c'est le cache de `-resume` ; la capitainerie qui attribue les quais et fait attendre les navires, c'est l'ordonnanceur SLURM ; la flotte affrétée à la demande, avec ses navires à prix cassé qu'on peut vous reprendre à tout moment, c'est le cloud et ses instances spot.
-- **Arc** : un quai, puis un port, puis un réseau de ports (cluster), puis une flotte mondiale (cloud). Antagoniste : un concurrent qui fait tout à la main, à coups de scripts bash, et qui ne tient pas la charge.
-- **Forces** : la métaphore couvre presque tous les concepts, y compris conteneurs, HPC et cloud. Très visuel.
-- **Faiblesses** : éloigné de la biologie ; risque de jeu de gestion plutôt que d'enquête.
+## Chaque concept naît d'un problème sur la carte
 
-### B. « Abysses » — l'expédition océanographique
+| Le problème que le joueur rencontre | Le concept qui le résout | Ce qu'il voit |
+| --- | --- | --- |
+| Lire le relevé d'une tuile et décider si elle est polluée | Groovy : maps, conditions, closures | Les tuiles polluées clignotent |
+| Il y a 50 tuiles, pas une | `channel.fromPath`, `view` | Les tuiles défilent dans le tuyau |
+| Inutile de traiter les tuiles propres | `filter`, `map` | Les tuiles propres sont ignorées |
+| Une première station de traitement | `process` | La tuile change de couleur |
+| Traiter une tuile après l'autre prend une éternité | Parallélisme implicite | Plusieurs tuiles se nettoient en même temps |
+| Chaque polluant demande une station différente | `branch` | Le flux se sépare en tuyaux colorés |
+| Le traitement laisse un résidu qu'il faut traiter à son tour | Sorties nommées (`emit`), enchaînement | La tuile passe du rouge à l'orange, puis au vert |
+| Une station a besoin du relevé **et** du type de terrain | `join` sur l'identifiant de tuile | Deux flux se rejoignent |
+| Une barrière se construit pour une zone entière | `groupTuple` par zone | Les tuiles d'une zone se regroupent |
+| Quelle station marche le mieux sur quel terrain ? | `combine` | Une grille d'essais |
+| Le rapport final doit couvrir toute la carte | `collect` | La carte entière apparaît dans le rapport |
+| On change une station en fin de chaîne : faut-il tout refaire ? | `-resume` | Les tuiles déjà propres restent vertes |
+| Deux régions appliquent le « même » traitement et n'obtiennent pas la même couleur | Conteneurs | Le kit scellé donne enfin le même résultat partout |
+| Prouver qu'une zone est propre avant de la rendre | nf-test | Un tampon « certifiée » sur la zone |
+| La carte passe à 2 000 tuiles, la machine ne suit plus | Exécuteur SLURM, ressources | Une file d'attente au centre régional |
+| Le centre régional est saturé | Cloud, instances spot, budget | Des unités mobiles arrivent ; certaines sont rappelées en cours de route |
 
-Tu embarques comme bio-informaticien sur un navire de recherche. Les récifs d'un archipel dépérissent ; il faut comprendre pourquoi.
+## Le fil d'Ariane : le passage à l'échelle
 
-- **Correspondances** : les échantillons remontés à bord sont les données ; les courants et les tuyaux du laboratoire de bord sont les channels ; les paillasses sont les process ; les caisses scellées de matériel standardisé sont les conteneurs ; la station côtière et son calculateur partagé, c'est le cluster ; le réseau de satellites et de centres de calcul loués, c'est le cloud.
-- **Arc** : enquête façon SQL Murder Mystery ; chaque acte produit un résultat (qualité des lectures, taxonomie, abondances, gènes) qui révèle un indice. La cause est découverte à l'acte final.
-- **Forces** : vraie histoire, vrai métier de bio-informaticien, enjeu écologique ; clin d'œil marin possible (étoile de mer).
-- **Faiblesses** : la métaphore des conteneurs et du cloud est moins naturelle ; il faut un scénario biologique crédible (à faire relire).
+Une parcelle, une vallée, une région, un continent. Chaque saut d'échelle casse la solution précédente et oblige à apprendre la suite. C'est l'argument de Nextflow rendu jouable : le même pipeline, de son poste au cloud.
 
-### C. « La Brigade » — la cuisine de restaurant
+| Échelle | Actes | Ce qui change |
+| --- | --- | --- |
+| La parcelle | 1 à 3 | Quelques tuiles, on apprend à les lire et à les trier |
+| La vallée | 4 et 5 | Des stations, des chaînes de traitement, des résidus |
+| La région | 6 et 7 | Le vrai terrain : reprise, configuration, kits scellés, certification |
+| Le pays | 8 | Des milliers de tuiles, le centre de calcul régional |
+| Le continent | 9 | La flotte mondiale d'unités mobiles, le budget |
+| La source | 10 | Le dénouement |
 
-Tu reprends un bistrot au bord de la faillite et tu vises l'excellence.
+## L'histoire
 
-- **Correspondances** : les commandes sont les éléments ; les postes (garde-manger, poissonnier, saucier) sont les process ; plusieurs commis au même poste, c'est le parallélisme ; la mise en place est un channel de valeur ; le kit recette scellé est le conteneur ; les préparations déjà au frais, c'est `-resume` ; la cuisine centrale avec son planning de fourneaux, c'est le cluster ; les cuisines louées à l'heure, c'est le cloud.
-- **Arc** : du service du midi à la franchise. Scores naturels : temps de service, coût des ingrédients.
-- **Forces** : universel, drôle, très lisible ; les scores d'optimisation sonnent juste.
-- **Faiblesses** : aucun lien avec la biologie ; thème déjà vu dans d'autres jeux.
+- **Fil rouge** : un même polluant revient, de site en site, même après traitement. Les indices viennent des résultats des pipelines du joueur (concentrations qui augmentent en aval, zones touchées). La source, en amont, n'est révélée qu'au dernier acte.
+- **Personnages** : peu nombreux, humains, au service de l'histoire (une coordinatrice de mission qui confie les sites, un collègue d'une autre région dont les résultats ne correspondent jamais). Pas d'animal mascotte.
+- **Ton** : plein d'espoir, un peu d'humour, jamais moralisateur. La pollution est un problème à résoudre, pas un sermon.
 
-### D. « Le Delta » — l'hydraulique d'une civilisation
+## Glossaire (à compléter, jamais à contredire)
 
-Après une longue sécheresse, tu rebâtis le réseau d'eau d'un delta.
+### Polluants
 
-- **Correspondances** : l'eau est la donnée ; les canaux sont les channels ; les moulins sont les process ; une confluence est un `join` ou un `mix` ; un défluent est un `branch` ; les réservoirs sont le cache ; le grand barrage et ses écluses, c'est le cluster ; les nuages (jeu de mots assumé), c'est le cloud.
-- **Arc** : un village, une ville, un royaume.
-- **Forces** : le mot « flow » rendu littéral ; visuellement superbe.
-- **Faiblesses** : les conteneurs n'ont pas d'équivalent évident ; enjeu narratif plus faible.
+Le jeu fonctionne avec des polluants abstraits identifiés par une couleur ; les noms réalistes ci-dessous donnent de la texture sans exiger de connaissance.
 
-### E. « Terres vivantes » — l'enquête dans les sols
+| Identifiant | Nom affiché | Couleur | Particularité |
+| --- | --- | --- | --- |
+| `oil` | Hydrocarbures | Noir | Se traite bien, mais laisse des boues |
+| `metals` | Métaux lourds | Violet | Ne se dégrade pas : on l'extrait et on le stocke |
+| `plastics` | Microplastiques | Bleu | Retient parfois d'autres polluants : à séparer en premier |
+| `solvents` | Solvants | Jaune | Volatils : les traiter vite |
+| `forever` | Polluants éternels | Rouge | Très difficiles : seule la station la plus chère en vient à bout |
 
-Les vignes d'une vallée meurent. Tu rejoins un petit laboratoire indépendant d'analyse des sols.
+### Stations de traitement
 
-- **Correspondances** : prélèvements de sol, séquençage, puis les étapes réelles d'une analyse de microbiome (contrôle qualité, assemblage, regroupement en génomes, taxonomie, comparaison entre parcelles) ; l'université partenaire et son cluster ; le consortium international et son cloud.
-- **Arc** : enquête scientifique, chaque acte apporte une pièce du puzzle.
-- **Forces** : le plus proche du vrai travail en métagénomique ; les niveaux ressemblent aux pipelines qu'on écrit vraiment.
-- **Faiblesses** : visuellement plus abstrait ; proche du domaine de l'employeur du premier joueur (à garder générique pour l'open source).
+Aucune station n'est la meilleure partout ; ce sont ces compromis qui rendent la compétition intéressante.
 
-## Comparaison
-
-| Critère | A. Port franc | B. Abysses | C. Brigade | D. Delta | E. Terres vivantes |
+| Identifiant | Nom affiché | Vitesse | Coût | Efficace contre | Résidu ou contrepartie |
 | --- | --- | --- | --- | --- | --- |
-| Dataflow visible | Très bien | Bien | Très bien | Très bien | Moyen |
-| Conteneurs | Parfait | Moyen | Bien | Faible | Moyen |
-| HPC et cloud | Très bien | Bien | Bien | Moyen | Bien |
-| Force de l'histoire | Moyenne | Forte | Moyenne | Moyenne | Forte |
-| Lien avec la biologie | Aucun | Fort | Aucun | Aucun | Très fort |
-| Risque de déjà-vu | Faible | Faible | Moyen | Faible | Faible |
+| `sieve` | Tamis | Rapide | Faible | `plastics` | Libère les polluants retenus par les plastiques |
+| `separator` | Séparateur | Moyenne | Moyen | `oil`, `solvents` | Boues à traiter |
+| `filter` | Filtre à charbon | Rapide | Moyen | `solvents`, `forever` (partiel) | Filtres saturés à traiter |
+| `extractor` | Extracteur | Lente | Élevé | `metals` | Métaux à stocker |
+| `digester` | Digesteur | Lente | Faible | `oil`, boues | Peu de débit |
+| `incinerator` | Incinérateur | Très rapide | Très élevé | Presque tout | Émissions dans l'air : grosse pénalité sur l'axe « résidus » |
 
-## Recommandation
+### Terrains
 
-Deux options se détachent, selon ce qu'on privilégie :
+`sand` (sable), `clay` (argile), `rock` (roche), `marsh` (marais), `urban` (urbain). Le terrain modifie l'efficacité de certaines stations (d'où les niveaux `join` et `combine`).
 
-- **A. Port franc** si la priorité est la pédagogie des concepts : c'est la seule métaphore où conteneurs, HPC et cloud tombent juste sans effort.
-- **B. Abysses** si la priorité est l'histoire et l'ancrage bio-informatique : l'enquête donne envie d'aller au niveau suivant.
+## Direction artistique
 
-Une hybridation est possible et prometteuse : **B pour l'histoire** (une enquête océanographique) **avec la logistique de A pour les actes HPC et cloud** (le navire doit faire analyser ses échantillons à terre, au port, puis par une flotte de centres de calcul). À valider avec un prototype de deux niveaux.
-
-## À décider
-
-- [ ] Univers retenu (ou hybride)
-- [ ] Nom du jeu, cohérent avec l'univers (vérifier qu'il est libre sur GitHub, npm et en nom de domaine)
-- [ ] Direction artistique (à ne pas confondre avec le pixel art rétro de Gitvana)
-- [ ] Un personnage guide ? (si oui : humain, pas d'animal qui juge)
+- **Une esthétique de tableau de bord de données**, pas un paysage peint : grille de tuiles nettes, couleurs franches pour les états et les polluants, tuyaux et flux animés, typographie de console. On se distingue ainsi de Terra Nil (paysage qui reverdit) et du pixel art rétro de Gitvana.
+- La carte et le pipeline sont visibles côte à côte : chaque tâche qui se termine change une tuile.
+- Palette accessible (daltonisme) : la couleur n'est jamais la seule information (motif ou icône par polluant).

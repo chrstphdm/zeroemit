@@ -9,6 +9,9 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0003](0003-typescript-monorepo.md) | TypeScript et monorepo pnpm | Proposé |
 | [0004](0004-licences.md) | Licences du code et du contenu | Proposé |
 | [0005](0005-inspiration-sans-copie.md) | S'inspirer de Gitvana sans rien en copier | Accepté |
+| [0006](0006-univers-carte-depollution.md) | Univers : dépolluer une carte en tuiles | Accepté |
+| [0007](0007-nom-zero-emit.md) | Nom : Zero Emit | Accepté |
+| [0008](0008-classement-sans-serveur.md) | Classement sans serveur | Accepté |
 
 ## Gabarit
 

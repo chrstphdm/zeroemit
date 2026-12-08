@@ -10,11 +10,18 @@ flowchart TB
 
     subgraph B["Navigateur — actes 1 à 5, 8 et 9 (simulé)"]
         E["Éditeur + console + visualisation"]
-        S["Simulateur nf-sim<br/>Groovy utile, channels, opérateurs,<br/>process, outils virtuels"]
+        S["Simulateur<br/>Groovy utile, channels, opérateurs,<br/>process, stations virtuelles"]
+        M["Carte en tuiles<br/>état de chaque tuile"]
         X["Ordonnanceur simulé<br/>local, SLURM, cloud batch"]
         C1["Vérifications + scores"]
         E --> S --> X --> C1
+        X --> M
     end
+
+    subgraph LB["Classement (GitHub Actions + Pages)"]
+        R["Rejoue la solution soumise<br/>sur des cartes cachées"]
+    end
+    C1 -. "soumission" .-> R
 
     subgraph CI["Intégration continue"]
         K["Conformité<br/>solution jouée dans nf-sim et dans le vrai Nextflow"]
@@ -22,7 +29,7 @@ flowchart TB
     end
 
     subgraph LOC["Local — actes 6, 7, 10 (vrai Nextflow)"]
-        CLI["CLI nf-quest<br/>init, watch, hint, reset"]
+        CLI["CLI zeroemit<br/>init, watch, hint, reset"]
         NF["Vrai Nextflow + nf-test"]
         DC["Devcontainer<br/>+ cluster SLURM en conteneurs (option)"]
         CLI --> NF
@@ -47,21 +54,21 @@ Le simulateur couvre donc ce qui rend Nextflow difficile au début (Groovy utile
 
 ## Répartition des actes
 
-| Acte | Thème | Mode | Pourquoi ce mode |
-| --- | --- | --- | --- |
-| 1 | Groovy utile | Navigateur | Retour instantané, aucune installation |
-| 2 | Channels | Navigateur | Visualisation du dataflow |
-| 3 | Opérateurs | Navigateur | Idem |
-| 4 | Process | Navigateur | Outils virtuels suffisants, `work/` simulé |
-| 5 | Pipelines | Navigateur | Modules et sous-workflows dans un système de fichiers virtuel |
-| 6 | Le vrai Nextflow | Local | `work/`, cache, configuration réels |
-| 7 | Conteneurs et tests | Local | Docker et nf-test réels |
-| 8 | HPC | Navigateur (+ local en option) | L'ordonnancement se simule bien ; un vrai SLURM en conteneurs est proposé en bonus |
-| 9 | Cloud | Navigateur | Aucun compte cloud requis ; coûts et interruptions simulés |
-| 10 | Pipeline final | Local | Le même pipeline lancé avec trois profils |
+| Acte | Thème | Concepts | Mode | Pourquoi ce mode |
+| --- | --- | --- | --- | --- |
+| 1 | Lire la carte | Groovy utile | Navigateur | Retour instantané, aucune installation |
+| 2 | Les tuiles en mouvement | Channels | Navigateur | Visualisation du dataflow sur la carte |
+| 3 | Trier et assembler | Opérateurs | Navigateur | Idem |
+| 4 | Les stations | Process | Navigateur | Stations virtuelles suffisantes, `work/` simulé |
+| 5 | La chaîne de traitement | Pipelines | Navigateur | Modules et sous-workflows dans un système de fichiers virtuel |
+| 6 | Sur le terrain | Le vrai Nextflow | Local | `work/`, cache, configuration réels |
+| 7 | Kits scellés et certificats | Conteneurs et tests | Local | Docker et nf-test réels |
+| 8 | Le centre régional | HPC | Navigateur (+ local en option) | L'ordonnancement se simule bien ; un vrai SLURM en conteneurs est proposé en bonus |
+| 9 | La flotte mondiale | Cloud | Navigateur | Aucun compte cloud requis ; coûts et interruptions simulés |
+| 10 | La source | Pipeline final | Local | Le même pipeline lancé avec trois profils |
 
 ## Conformité : ce qui est vérifié, et ce qui ne l'est pas
 
-- **Vérifié** pour chaque niveau navigateur : la solution de référence produit les mêmes sorties (lignes de `view`, fichiers publiés, nombre de tâches) dans le simulateur et dans le vrai Nextflow lancé avec l'exécuteur local. Les outils virtuels y sont remplacés par de petits scripts équivalents fournis par le niveau.
+- **Vérifié** pour chaque niveau navigateur : la solution de référence produit les mêmes sorties (lignes de `view`, fichiers publiés, nombre de tâches, état final de la carte) dans le simulateur et dans le vrai Nextflow lancé avec l'exécuteur local. Les stations virtuelles y sont remplacées par de petits scripts équivalents (`conformance/stations/`).
 - **Vérifié** pour les actes HPC et cloud : la configuration de la solution est valide pour le vrai Nextflow (`nextflow config`, `nextflow lint`), et ses sorties sont identiques avec l'exécuteur local.
 - **Non vérifié** : les temps d'attente, les durées et les coûts simulés. Ce sont des modèles pédagogiques, documentés comme tels dans le jeu (« modèle simplifié »).

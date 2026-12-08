@@ -49,16 +49,24 @@ Refusé (comme en syntaxe stricte, avec un message pédagogique) : `for`, `while
 - **Cache** : clé calculée sur le script résolu, les entrées (contenu des fichiers virtuels) et les directives qui comptent ; `-resume` réutilise les tâches dont la clé est identique, et la console affiche `cached`.
 - **Console** : reprend la forme de la sortie de `nextflow run` (en-tête, une ligne par process avec compteurs, statut final, erreurs avec le chemin du dossier de travail).
 
-## Outils virtuels et mini-shell
+## Données : la carte et ses tuiles
 
-Un process lance normalement de vrais outils. Dans le simulateur :
+- Une carte = un ensemble de relevés JSON, un par tuile (`map/tiles/B07.json`), plus des fichiers annexes éventuels (`map/terrain.csv`, `map/zones.csv`).
+- Schéma d'un relevé : `{ tile, zone, terrain, pollutants: { <id>: <concentration> } }` ; identifiants de polluants, stations et terrains : glossaire de `02-univers.md`.
+- **État de la carte** : calculé à partir des fichiers publiés par le pipeline (relevés traités) ; une tuile est propre quand toutes ses concentrations sont sous le seuil du niveau. La visualisation lit cet état à chaque fin de tâche.
 
-- chaque niveau liste les outils disponibles (`tools:` dans le YAML) ;
-- chaque outil est une fonction TypeScript qui lit et écrit dans le système de fichiers virtuel de la tâche, et déclare sa durée et sa mémoire simulées en fonction de la taille des entrées ;
+## Stations virtuelles et mini-shell
+
+Un process lance normalement de vrais outils. Dans le simulateur, il lance des **stations de traitement** :
+
+- chaque niveau liste les stations disponibles (`stations:` dans le YAML) ;
+- une station est une commande (`station <id> --in B07.json --out B07.treated.json [--residue B07.residue.json]`) implémentée en TypeScript : elle lit un relevé, applique son efficacité (selon polluant et terrain), écrit le relevé traité et, le cas échéant, un fichier de résidus ;
+- chaque station déclare sa durée, sa mémoire, ses CPU et son coût simulés en fonction de la tuile (paramètres du glossaire, surchargés par le niveau) ;
 - un mini-shell interprète le script : variables, `$( )` minimal, tubes `|`, redirections `>`, `>>`, `2>`, `&&`, `;`, codes de sortie ; une commande inconnue renvoie le code 127 ;
-- bibliothèque de départ : `echo`, `cat`, `head`, `tail`, `wc`, `sort`, `uniq`, `cut`, `grep` (motif simple), `gzip`/`zcat` (simulés), `mkdir`, `cp`, `mv`, `touch` ; outils jouets bio : `fq-stats` (compte lectures et bases), `fq-trim` (rognage simple), `toy-assembler`, `toy-classifier`. Les outils jouets portent des noms inventés pour ne pas laisser croire qu'ils imitent fidèlement de vrais logiciels.
+- commandes utilitaires : `echo`, `cat`, `head`, `tail`, `wc`, `sort`, `uniq`, `cut`, `grep` (motif simple), `mkdir`, `cp`, `mv`, `touch`, et `jq` réduit (lecture d'un champ) ;
+- les stations sont **déterministes** : même relevé, même station, même terrain, même résultat. Le hasard ne vient que de l'ordonnancement (ordre de fin, interruptions spot), toujours à graine.
 
-Pour la conformité, chaque outil virtuel a un équivalent en script shell ou Python dans `conformance/tools/`, utilisé avec le vrai Nextflow.
+Pour la conformité, chaque station a un équivalent en script (Python ou Node) dans `conformance/stations/`, appelé par le vrai Nextflow sous le même nom de commande.
 
 ## Ordonnanceur simulé (actes 8 et 9)
 
@@ -88,16 +96,22 @@ Un simulateur à événements discrets, piloté par le temps simulé (pas par l'
 
 ## Scores (mécanique façon Zachtronics)
 
-Après une réussite, le jeu affiche :
+Après une réussite, le jeu affiche quatre scores :
 
-| Score | Défini comme |
-| --- | --- |
-| Durée | temps simulé du premier lancement à la fin |
-| Heures CPU | somme des CPU réservés × durée de chaque tâche (y compris les échecs) |
-| Coût | actes cloud : instances + stockage + transferts |
-| Tâches | nombre de tâches lancées, échecs compris |
+| Score | Défini comme | Mieux si |
+| --- | --- | --- |
+| Dépollution | part de la pollution initiale éliminée, pondérée par polluant | plus haut |
+| Durée | temps simulé du premier lancement à la fin | plus bas |
+| Coût | coût des stations + heures CPU réservées (y compris échecs) ; actes cloud : instances + stockage + transferts | plus bas |
+| Résidus | résidus non traités et émissions (incinérateur) en fin de pipeline | plus bas (0 = *zero emit*) |
 
-Chaque score est placé sur un histogramme construit à partir de solutions de référence fournies avec le niveau (pas de serveur, pas de classement en ligne en v1). Le joueur peut rejouer pour optimiser un axe ; les meilleurs scores sont gardés localement.
+Informations secondaires : nombre de tâches, tâches échouées, heures CPU.
+
+Chaque score est placé sur un histogramme construit à partir de solutions de référence fournies avec le niveau. Le joueur peut rejouer pour optimiser un axe ; ses meilleurs scores sont gardés localement. Le classement entre joueurs est décrit dans `11-classement.md`.
+
+### Variantes de carte
+
+Un niveau peut déclarer un **générateur de variantes** (graine → carte de même structure, valeurs différentes). Le classement utilise des variantes cachées pour qu'une solution qui écrit les résultats en dur échoue. Le générateur est déterministe et vit dans le YAML du niveau (paramètres) ou dans `packages/levels` (algorithme commun).
 
 ## API (esquisse)
 
@@ -105,7 +119,7 @@ Chaque score est placé sur un histogramme construit à partir de solutions de r
 // packages/sim/src/index.ts — esquisse, à affiner au jalon 0
 export interface RunOptions {
   files: Record<string, string>;          // système de fichiers virtuel initial
-  tools: ToolRegistry;                    // outils virtuels autorisés
+  stations: StationRegistry;              // stations virtuelles autorisées
   executor?: ExecutorModel;               // local par défaut ; slurm ; cloud
   config?: string;                        // contenu de nextflow.config
   profile?: string[];
@@ -121,7 +135,10 @@ export interface RunResult {
   published: Record<string, string>;      // fichiers publiés
   tasks: TaskRecord[];                    // une entrée par tâche, avec son dossier work/ simulé
   dag: DagModel;                          // pour la visualisation
-  metrics: { wallTime: number; cpuHours: number; cost?: number; taskCount: number };
+  map: MapState;                          // état final de chaque tuile
+  timeline: MapEvent[];                   // changements d'état des tuiles, horodatés (pour l'animation)
+  scores: { depollution: number; wallTime: number; cost: number; residue: number };
+  metrics: { cpuHours: number; taskCount: number; failedTasks: number };
   cache: CacheSnapshot;
   error?: NfError;                        // erreur façon Nextflow + explication pédagogique
 }
@@ -132,6 +149,6 @@ export function lint(script: string): Diagnostic[];
 
 ## Tests
 
-- unitaires (vitest) par opérateur, par construction Groovy, par outil virtuel, par modèle d'exécuteur ;
+- unitaires (vitest) par opérateur, par construction Groovy, par station virtuelle, par modèle d'exécuteur ;
 - conformité : `conformance/cases/<nom>/` contient un script, des fichiers, la sortie attendue ; le même cas est lancé dans le simulateur et dans le vrai Nextflow ;
 - tests de propriétés sur l'ordre : un résultat déclaré « non ordonné » doit être identique, au tri près, pour 20 graines différentes.

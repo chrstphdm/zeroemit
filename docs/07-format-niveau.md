@@ -8,12 +8,12 @@ Un niveau tient dans un seul fichier YAML, lu par le simulateur, la CLI locale e
 
 ```
 levels/
-  act-01-groovy/
-    01-variables.yaml
-  act-03-operators/
-    05-join-pairs.yaml
-    05-join-pairs/          # fichiers volumineux ou nombreux, si besoin
-      data/...
+  act-01-read-the-map/
+    01-tile-reading.yaml
+  act-03-sort-and-assemble/
+    04-join-terrain.yaml
+    04-join-terrain/        # fichiers volumineux ou nombreux, si besoin
+      map/...
 ```
 
 ## Champs
@@ -30,13 +30,16 @@ levels/
 | `goal` | oui | tous | `{ fr, en }`, l'objectif en une phrase |
 | `concepts` | oui | tous | Liste de concepts enseignés (sert à l'index et aux statistiques) |
 | `nextflow` | non | tous | Version minimale requise si le niveau utilise une fonctionnalité récente |
-| `files` | non | tous | Fichiers initiaux : chemin → contenu (ou chemin relatif vers le dossier du niveau) |
+| `map` | oui | tous | La carte : liste de tuiles (relevés) ou générateur (`generator` + `seed` + paramètres) ; seuil de propreté `threshold` |
+| `variants` | non | tous | Générateur de variantes cachées pour le classement (voir `11-classement.md`) |
+| `leaderboard` | non | tous | `true` si le niveau est ouvert au classement (niveaux `optimize` en général) |
+| `files` | non | tous | Fichiers initiaux autres que la carte : chemin → contenu (ou chemin relatif vers le dossier du niveau) |
 | `starter` | oui | tous | Code de départ (`main.nf`), ou map de fichiers si plusieurs |
 | `config` | non | tous | Contenu de `nextflow.config` |
-| `tools` | non | browser | Outils virtuels disponibles dans les process |
+| `stations` | non | browser | Stations virtuelles disponibles dans les process (identifiants du glossaire, paramètres surchargeables) |
 | `executor` | non | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
 | `checks` | oui | tous | Vérifications (voir ci-dessous) |
-| `scores` | non | browser | Axes notés et solutions de référence pour l'histogramme |
+| `scores` | non | tous | Axes notés (`depollution`, `wallTime`, `cost`, `residue`) et solutions de référence pour l'histogramme |
 | `hints` | oui | tous | Trois indices `{ fr, en }`, du plus vague au plus précis |
 | `solution` | oui | tous | Solution de référence (jamais montrée d'emblée) ; utilisée par la conformité |
 | `tests` | non | local | Fichiers nf-test fournis |
@@ -50,7 +53,9 @@ Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pou
 | Type | Exemple | Vérifie |
 | --- | --- | --- |
 | `view` | `{ unordered: true, lines: [...] }` | Les lignes affichées par `view` |
-| `published` | `{ path: results/S1.txt, contains: "reads: 2" }` | Un fichier publié et son contenu |
+| `published` | `{ path: results/B07.json, json: { "pollutants.oil": { lt: 5 } } }` | Un fichier publié et son contenu |
+| `map` | `{ clean_ratio: { gte: 0.9 } }` ou `{ tiles: [B07], state: clean }` | L'état final de la carte |
+| `score` | `{ residue: { eq: 0 } }` | Un score à atteindre |
 | `tasks` | `{ process: TRIM, count: 2, status: COMPLETED }` | Les tâches exécutées |
 | `uses_operator` | `join` | Le code utilise un opérateur donné (analyse syntaxique) |
 | `not_uses` | `for` | Le code n'utilise pas une construction |
@@ -59,7 +64,7 @@ Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pou
 
 ## Exemple
 
-Voir [`levels/examples/05-join-pairs.yaml`](../levels/examples/05-join-pairs.yaml).
+Voir [`levels/examples/04-join-terrain.yaml`](../levels/examples/04-join-terrain.yaml) : l'acte 3, niveau 4 (le relevé et le type de terrain arrivent séparément, `join`).
 
 ## Validation en intégration continue
 

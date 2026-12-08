@@ -1,98 +1,100 @@
 # 06 — Curriculum : actes et niveaux
 
-Dix actes, environ 50 niveaux. Les titres ci-dessous sont **techniques et provisoires** : ils seront renommés quand l'univers sera choisi. Les nombres de niveaux sont des cibles.
+Dix actes, environ 50 niveaux. Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution (voir `02-univers.md`). Les titres sont provisoires ; les nombres de niveaux sont des cibles.
 
-Trois types de niveaux, repérés par une lettre :
+Trois types de niveaux :
 
-- **A — apprendre** : un concept nouveau, un objectif simple ;
-- **R — répare** : un code ou une exécution cassés à diagnostiquer (inspiration SadServers) ;
-- **O — optimise** : réussir, puis améliorer un score (durée, heures CPU, coût) ; histogramme façon Zachtronics.
+- **A — apprendre** : un problème nouveau, un concept nouveau, un objectif simple ;
+- **R — répare** : un pipeline ou une exécution cassés à diagnostiquer (inspiration SadServers) ;
+- **O — optimise** : réussir, puis améliorer un score (dépollution, durée, coût, résidus) ; histogramme façon Zachtronics, et niveau éligible au classement.
 
-## Acte 1 — Groovy utile (navigateur, ~6 niveaux)
+## Acte 1 — Lire la carte (la parcelle · Groovy utile · navigateur · ~6 niveaux)
 
-Objectif : lire et écrire les expressions qu'on trouve dans tout pipeline, en syntaxe stricte.
+1. **A** Un relevé de tuile : `def`, chaînes interpolées (`"Tuile ${id}"`).
+2. **A** Les polluants d'une tuile sont une map : y accéder, tester une clé.
+3. **A** Décider si une tuile est polluée : if/else, comparaisons, `?:`, `?.`.
+4. **A** Closures : calculer la pollution totale d'une tuile avec `collect` et `sum`.
+5. **A** Classer plusieurs relevés : `findAll`, `groupBy` par zone ; pourquoi il n'y a ni `for` ni `while`.
+6. **R** Le carnet de l'équipe précédente ne passe pas en syntaxe stricte (`switch`, `x++`, `it`) : le corriger.
 
-1. **A** Variables et chaînes : `def`, interpolation `"${id}_R1.fastq"`.
-2. **A** Listes et maps : construire une meta map `[id: 'S1', condition: 'A']`, y accéder.
-3. **A** Closures : `{ x -> x * 2 }`, paramètres explicites, pourquoi pas `it`.
-4. **A** Transformer des collections : `collect`, `findAll`, `find`, `groupBy`.
-5. **A** Décider : if/else, `?:`, `?.`, et pourquoi il n'y a ni `for` ni `while`.
-6. **R** Un script qui ne passe pas en syntaxe stricte : le corriger (`switch`, `x++`, `it`).
+## Acte 2 — Les tuiles en mouvement (la parcelle · channels · navigateur · ~5 niveaux)
 
-## Acte 2 — Les channels (navigateur, ~5 niveaux)
+1. **A** Une tuile, puis cinquante : `channel.of`, puis `channel.fromPath('map/tiles/*.json')`, `view`.
+2. **A** Le seuil de pollution est le même pour toutes : `channel.value` contre `channel.of`.
+3. **A** Lire un relevé dans le flux : `map` avec une closure qui extrait l'identifiant et la zone.
+4. **A** Les relevés arrivent par paires (avant et après traitement) : `channel.fromFilePairs`.
+5. **A** L'ordre d'arrivée change d'un lancement à l'autre : le constater et écrire un code qui ne dépend pas de l'ordre.
 
-1. **A** Premier `channel.of(...).view()`.
-2. **A** Valeur ou file d'attente : `channel.value` contre `channel.of`.
-3. **A** Lire des fichiers : `channel.fromPath` avec un glob.
-4. **A** Apparier R1 et R2 : `channel.fromFilePairs`.
-5. **A** L'ordre n'est pas garanti : constater que deux lancements donnent deux ordres.
+## Acte 3 — Trier et assembler (la parcelle · opérateurs · navigateur · ~7 niveaux)
 
-## Acte 3 — Les opérateurs (navigateur, ~7 niveaux)
+1. **A** Ignorer les tuiles propres : `filter`.
+2. **A** Charger la liste des tuiles depuis un CSV : `splitCsv(header: true)` et meta map.
+3. **A** Un polluant par tuyau : `branch`.
+4. **A** Le relevé et le type de terrain arrivent séparément : `join` sur l'identifiant de tuile.
+5. **A** Préparer une barrière par zone : `groupTuple`.
+6. **A** Tester chaque station sur chaque terrain : `combine`.
+7. **A** Le bilan de la parcelle : `collect`, `flatten`, `toList`.
 
-1. **A** `map` et `filter`.
-2. **A** Lire une samplesheet : `splitCsv(header: true)` puis meta map.
-3. **A** Aplatir et rassembler : `flatten`, `collect`, `toList`.
-4. **A** Trier les échantillons : `branch`.
-5. **A** Réunir les paires : `join` (et `remainder`).
-6. **A** Regrouper par condition : `groupTuple`.
-7. **A** Toutes les combinaisons : `combine` (échantillons × bases de référence).
+## Acte 4 — Les stations (la vallée · process · navigateur · ~6 niveaux)
 
-## Acte 4 — Les process (navigateur, ~6 niveaux)
+1. **A** Première station : un process qui prend une tuile et publie son relevé traité ; la tuile change de couleur.
+2. **A** Le motif `tuple val(meta), path(tile)`.
+3. **A** Plusieurs tuiles se nettoient en même temps : parallélisme implicite ; `maxForks` quand la station est limitée.
+4. **A** La station laisse des résidus : sorties nommées (`emit: treated`, `emit: residue`).
+5. **R** Une station échoue sur certaines tuiles : lire `.command.sh` et `.command.err` dans `work/`.
+6. **O** Choisir la bonne station par polluant pour maximiser la dépollution au moindre coût.
 
-1. **A** Premier process : `input: val`, `script:`, `output: stdout`.
-2. **A** Fichiers en entrée et en sortie : `path`, glob de sortie.
-3. **A** Le motif `tuple val(meta), path(reads)`.
-4. **A** Sorties nommées (`emit`) et brancher deux process.
-5. **R** Une tâche échoue : lire `.command.sh` et `.command.err` dans `work/` pour trouver le bug.
-6. **A** Le parallélisme implicite : une tâche par élément ; `maxForks` pour le limiter.
+## Acte 5 — La chaîne de traitement (la vallée · pipelines · navigateur · ~5 niveaux)
 
-## Acte 5 — Les pipelines (navigateur, ~5 niveaux)
+1. **A** Enchaîner tamis, séparateur et digesteur : les résidus de l'un nourrissent l'autre.
+2. **A** Paramètres : seuil et budget en `params`, modifiables en ligne de commande.
+3. **A** Ranger chaque station dans `modules/` et l'inclure.
+4. **A** Un sous-workflow « traiter une zone » avec `take` / `main` / `emit`.
+5. **O** Publier le rapport de la vallée et atteindre zéro résidu (*zero emit*).
 
-1. **A** Enchaîner trois process dans un workflow.
-2. **A** Paramètres : `params`, valeurs par défaut, `--param` en ligne de commande.
-3. **A** Modules : déplacer un process dans `modules/` et l'inclure.
-4. **A** Sous-workflow : `take` / `main` / `emit`.
-5. **A** Publier les résultats (bloc `output` ou `publishDir` selon la version épinglée).
+## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~5 niveaux)
 
-## Acte 6 — Le vrai Nextflow (local, ~5 niveaux)
-
-1. **A** Premier `nextflow run` dans le devcontainer ; lire la console réelle.
-2. **A** Explorer `work/` pour de vrai ; `nextflow log`.
-3. **A** `-resume` : modifier un process et observer ce qui est relancé.
+1. **A** Premier `zeroemit watch` : le même pipeline tourne avec le vrai Nextflow ; lire la vraie console.
+2. **A** Explorer le vrai `work/` ; `nextflow log`.
+3. **A** Une station change en fin de chaîne : `-resume` ne retraite que ce qui doit l'être.
 4. **A** Configuration : `nextflow.config`, sélecteurs `withName` / `withLabel`, profils.
 5. **R** `nextflow lint` signale des erreurs : les corriger.
 
-## Acte 7 — Conteneurs et tests (local, ~5 niveaux)
+## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 
-1. **A** Directive `container` et profil docker : même résultat sur toutes les machines.
-2. **R** Un outil manque sur la machine : le conteneur règle le problème.
-3. **A** Premier test nf-test d'un process.
-4. **A** Test de workflow et snapshot.
-5. **R** Un snapshot ne correspond plus : comprendre pourquoi, puis le mettre à jour sciemment.
+1. **A** Deux régions n'obtiennent pas la même couleur avec le « même » traitement : directive `container`, profil docker.
+2. **R** Une station manque sur la machine : le conteneur règle le problème.
+3. **A** Certifier une station : premier test nf-test de process.
+4. **A** Certifier une zone : test de workflow et snapshot.
+5. **R** Un certificat ne correspond plus : comprendre pourquoi, puis mettre à jour le snapshot sciemment.
 
-## Acte 8 — Le cluster HPC (navigateur simulé + bonus local réel, ~6 niveaux)
+## Acte 8 — Le centre régional (le pays · HPC · navigateur simulé + bonus local · ~6 niveaux)
 
-1. **A** Passer à l'exécuteur `slurm` par un profil, sans toucher au pipeline.
-2. **A** Demander les bonnes ressources : `cpus`, `memory`, `time`, `queue`.
-3. **R** Tâche tuée par manque de mémoire : diagnostiquer, puis `memory { 4.GB * task.attempt }` et `errorStrategy 'retry'`.
-4. **O** Trop de petites tâches saturent la file : `queueSize`, `submitRateLimit`, regrouper le travail ; meilleur score de durée.
-5. **O** Réserver juste ce qu'il faut : minimiser les heures CPU sans faire échouer de tâches.
+1. **A** 2 000 tuiles : passer à l'exécuteur `slurm` par un profil, sans toucher au pipeline.
+2. **A** Demander les bonnes ressources par station : `cpus`, `memory`, `time`, `queue`.
+3. **R** L'extracteur est tué par manque de mémoire sur les grosses tuiles : `memory { 4.GB * task.attempt }`, `errorStrategy 'retry'`.
+4. **O** Trop de petites tâches saturent la file : `queueSize`, `submitRateLimit`, regrouper les tuiles par lot ; meilleure durée.
+5. **O** Réserver juste ce qu'il faut : minimiser le coût sans faire échouer de tâches.
 6. **A** (bonus, local réel) Lancer le pipeline sur le cluster SLURM en conteneurs.
 
-## Acte 9 — Le cloud (navigateur simulé, ~6 niveaux)
+## Acte 9 — La flotte mondiale (le continent · cloud · navigateur simulé · ~6 niveaux)
 
-1. **A** Passer à un exécuteur batch cloud : `workDir` sur stockage objet, conteneur obligatoire.
+1. **A** Le centre régional est saturé : exécuteur batch cloud, `workDir` sur stockage objet.
 2. **R** Le pipeline échoue faute de conteneur : comprendre pourquoi le cloud l'exige.
-3. **A** Instances spot : moins chères, mais interrompues ; configurer les relances.
-4. **O** Tenir un budget : choisir ressources et type d'instance pour passer sous le budget.
+3. **A** Unités mobiles à prix cassé, mais rappelables : instances spot et relances.
+4. **O** Tenir le budget du continent.
 5. **O** Les transferts coûtent : réduire ce qui transite par le stockage objet.
-6. **O** Compromis temps / coût : deux histogrammes, deux solutions différentes.
+6. **O** Compromis durée / coût : deux histogrammes, deux solutions différentes.
 
-## Acte 10 — Le pipeline final (local, ~3 niveaux)
+## Acte 10 — La source (le dénouement · pipeline final · local · ~3 niveaux)
 
-1. **A** Construire de bout en bout un petit pipeline de contrôle qualité à partir d'une samplesheet : modules, sous-workflow, conteneurs, tests.
+1. **A** Les résultats de tous les actes pointent vers l'amont : construire le pipeline complet (modules, sous-workflows, conteneurs, tests).
 2. **A** Le lancer avec trois profils : local, slurm (simulé ou cluster en conteneurs), cloud (configuration validée, exécution simulée).
-3. **R** Un dernier incident en production à résoudre ; dénouement de l'histoire.
+3. **O** Traiter la source elle-même et atteindre *zero emit* sur toute la carte ; dénouement de l'histoire.
+
+## Défi permanent — la carte de la semaine
+
+Une nouvelle carte chaque semaine (générée par graine), ouverte au classement (`11-classement.md`).
 
 ## Défi bonus — écrire un niveau
 

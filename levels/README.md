@@ -1,12 +1,13 @@
 # levels/
 
-Un fichier YAML par niveau, rangé par acte (`act-01-groovy/`, `act-02-channels/`…). Le format est décrit dans [`docs/07-format-niveau.md`](../docs/07-format-niveau.md).
+Un fichier YAML par niveau, rangé par acte (`act-01-read-the-map/`, `act-02-tiles-in-motion/`…). Le format est décrit dans [`docs/07-format-niveau.md`](../docs/07-format-niveau.md), l'univers dans [`docs/02-univers.md`](../docs/02-univers.md).
 
 `examples/` contient des niveaux d'exemple qui servent à figer le format au jalon 0. Ils ne sont pas joués.
 
 Règles :
 
-- données synthétiques et minuscules uniquement ;
+- cartes et données synthétiques et minuscules uniquement ;
+- polluants, stations et terrains pris dans le glossaire de `docs/02-univers.md` ;
+- chaque niveau part d'un problème visible sur la carte ;
 - `starter` et `solution` passent `nextflow lint` ;
-- textes d'histoire neutres tant que l'univers n'est pas choisi (`docs/02-univers.md`) ;
 - aucun contenu propre à une organisation : les packs privés vivent dans leur propre dépôt.

@@ -1,0 +1,70 @@
+# Exemple de niveau, format brouillon (voir docs/07-format-niveau.md).
+# Acte 3 « Trier et assembler », niveau 4.
+id: sort-join-terrain
+act: 3
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: Le terrain d'abord
+  en: Terrain first
+story:
+  fr: >
+    Le séparateur ne règle pas son débit de la même façon sur le sable et sur l'argile.
+    Les relevés sont arrivés, mais la liste des terrains a été envoyée à part.
+  en: >
+    The separator does not run at the same rate on sand and on clay.
+    The readings have arrived, but the terrain list was sent separately.
+goal:
+  fr: Affiche, pour chaque tuile, son identifiant, son terrain et son relevé.
+  en: For each tile, print its id, its terrain and its reading.
+concepts: [join, splitCsv, map, tuple-key]
+map:
+  threshold: 5
+  # Chaque tuile est écrite dans map/tiles/<tile>.json
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { oil: 18, metals: 6 } }
+    - { tile: B01, zone: B, terrain: sand, pollutants: { solvents: 12 } }
+files:
+  map/terrain.csv: |
+    tile,terrain
+    A01,sand
+    A02,clay
+    B01,sand
+starter: |
+  workflow {
+      terrain = channel.fromPath('map/terrain.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.terrain] }
+      tiles = channel.fromPath('map/tiles/*.json')
+          .map { f -> [f.baseName, f] }
+      // À toi : affiche [tuile, terrain, relevé]
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "[A01, sand, map/tiles/A01.json]"
+        - "[A02, clay, map/tiles/A02.json]"
+        - "[B01, sand, map/tiles/B01.json]"
+  - uses_operator: join
+hints:
+  - fr: Les deux flux commencent par la même valeur, l'identifiant de tuile.
+    en: Both streams start with the same value, the tile id.
+  - fr: Un opérateur associe deux channels sur leur première valeur.
+    en: One operator matches two channels on their first value.
+  - fr: Regarde l'opérateur join.
+    en: Look at the join operator.
+solution: |
+  workflow {
+      terrain = channel.fromPath('map/terrain.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.terrain] }
+      tiles = channel.fromPath('map/tiles/*.json')
+          .map { f -> [f.baseName, f] }
+      terrain.join(tiles).view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#join
+  - https://www.nextflow.io/docs/latest/reference/operator.html#splitcsv

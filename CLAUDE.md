@@ -4,15 +4,19 @@ Ce fichier est lu au début de chaque session. Il dit ce qu'est le projet, où s
 
 ## Le projet
 
-nf-quest (nom provisoire) est un jeu open source pour apprendre Nextflow, inspiré de la formule de Gitvana (niveaux courts, vrai code, retour immédiat) sans rien en copier.
+Zero Emit est un jeu open source pour apprendre Nextflow en dépolluant une carte découpée en tuiles. Il reprend la formule de Gitvana (niveaux courts, vrai code, retour immédiat) sans rien en copier, et ajoute une compétition entre joueurs.
 Il couvre : les bases de Groovy utiles à Nextflow, les channels, les opérateurs, les process, la composition de pipelines, le vrai Nextflow en local, les conteneurs, les tests nf-test, l'exécution HPC (SLURM) et l'exécution cloud.
+Il ne demande aucune connaissance en biologie : il s'adresse à tous ceux qui veulent apprendre l'orchestration de workflows.
+
+L'univers est décidé (ADR 0006, `docs/02-univers.md`) : chaque concept Nextflow arrive pour résoudre un problème que le joueur rencontre sur la carte. Le nom joue sur « zéro émission » et le mot-clé `emit:` (ADR 0007).
 
 Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 - **Mode navigateur** : un simulateur TypeScript d'un sous-ensemble de la syntaxe stricte de Nextflow, plus un ordonnanceur simulé pour les actes HPC et cloud.
-- **Mode local** : une CLI (`nf-quest`) qui lance le vrai Nextflow et nf-test sur des exercices, façon rustlings.
+- **Mode local** : une CLI (`zeroemit`) qui lance le vrai Nextflow et nf-test sur des exercices, façon rustlings.
 - **Un seul format de niveau** (YAML) lu par les deux modes et par l'intégration continue.
 - **Test de conformité** : chaque solution de référence est jouée dans le simulateur et dans le vrai Nextflow ; une différence bloque la fusion.
+- **Classement sans serveur** (ADR 0008, `docs/11-classement.md`) : une GitHub Action rejoue les solutions soumises sur des variantes cachées des cartes et publie le classement sur GitHub Pages.
 
 ## Sources de vérité
 
@@ -38,9 +42,10 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 ### Propriété intellectuelle
 
 - **Ne jamais copier Gitvana** : ni code, ni textes, ni graphismes, ni sons, ni univers (monastère, moines, chat juge, noms d'actes, chemin de montagne, évolution du personnage). Gitvana est sous licence MIT, mais on revendique une inspiration de mécaniques, pas une reprise. Détails et liste blanche dans `docs/01-inspirations.md`.
+- **Ne pas imiter Terra Nil** : même thème (restaurer une terre polluée), donc aucune reprise de son esthétique (paysage peint qui reverdit, machines posées sur le terrain, biomes et animaux). Notre carte a une esthétique de tableau de bord de données (voir `docs/02-univers.md`).
 - **Ne jamais recopier le texte de la formation officielle Nextflow** (training.nextflow.io, licence CC BY-NC-SA, incompatible avec notre licence de contenu). On peut y renvoyer par lien.
-- **Rien de Starfish Bio** dans ce dépôt : pas de code, pas de conventions internes, pas de données. Le pack de niveaux Starfish vit dans un dépôt privé séparé et se charge avec `--pack`.
-- Données des niveaux : toujours synthétiques et minuscules (quelques lectures FASTQ inventées, des CSV de trois lignes).
+- **Rien de propre à une organisation** dans ce dépôt : pas de code, pas de conventions internes, pas de données d'entreprise. Les packs privés (par exemple le template de pipeline d'une équipe) vivent dans leur propre dépôt et se chargent avec `--pack`.
+- Données des niveaux : toujours synthétiques et minuscules (des relevés JSON de tuiles, des CSV de quelques lignes). Pas de données biologiques dans le jeu principal.
 
 ### Nextflow
 
@@ -62,7 +67,8 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 ### Contenu et narration
 
-- **L'univers narratif n'est pas encore choisi** (`docs/02-univers.md`). Tant que la décision n'est pas inscrite dans un ADR, les textes d'histoire des niveaux restent neutres et courts (une phrase de contexte), sans personnage ni lieu.
+- **Univers** : suivre `docs/02-univers.md` (carte en tuiles, polluants, stations, passage à l'échelle, fil rouge de la source). Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution. Ton : plein d'espoir, un peu d'humour, jamais moralisateur.
+- Les noms des polluants, stations et lieux viennent du glossaire de `docs/02-univers.md` ; on y ajoute les nouveaux termes plutôt que d'en inventer au fil des niveaux.
 - Un niveau = un seul objectif, vérifié automatiquement. Trois indices progressifs. Jamais la solution d'emblée.
 - Les messages d'erreur du simulateur reprennent la forme de ceux du vrai Nextflow, suivis d'une phrase d'explication pédagogique.
 
@@ -83,4 +89,5 @@ pnpm lint:levels         # schéma + nextflow lint sur tous les niveaux
 - Ajouter un backend qui exécute le code des joueurs : hors périmètre (coût, sécurité). Le mode navigateur est 100 % statique.
 - Élargir le sous-ensemble du simulateur « pour être complet » : on l'élargit seulement quand un niveau en a besoin.
 - Écrire des niveaux avant que le format YAML et son schéma soient figés (jalon 0).
-- Mettre de vraies données biologiques ou des identifiants réels dans les niveaux.
+- Mettre de vraies données (biologiques, environnementales, personnelles) ou des identifiants réels dans les niveaux.
+- Ajouter un classement qui ferait confiance au score envoyé par le joueur : un score n'est valable que s'il a été recalculé par la GitHub Action.

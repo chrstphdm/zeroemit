@@ -24,3 +24,11 @@
 - Oh My Git! : https://ohmygit.org/
 - Learn Git Branching : https://github.com/pcottle/learnGitBranching
 - Jeux Zachtronics (Opus Magnum, TIS-100, SpaceChem) : scores multiples et histogrammes
+- Terra Nil (voisin thématique, à ne pas imiter) : https://store.epicgames.com/p/terra-nil-508d16
+- Oxygen Not Included, eau polluée et traitements en chaîne : https://oxygennotincluded.wiki.gg/wiki/Polluted_Water
+- pipelain (jeu d'optimisation de pipelines, non publié) : https://github.com/voidcoefficient/pipelain-core
+
+## Nextflow hors de la biologie
+
+- Nextflow pour l'apprentissage automatique (Seqera) : https://seqera.io/blog/nextflow-and-tower-for-machine-learning/
+- Workflow d'astronomie avec Nextflow (Carpentries Incubator) : https://carpentries-incubator.github.io/Pipeline_Training_with_Nextflow/04-AstronomyWorkflowExample/index.html

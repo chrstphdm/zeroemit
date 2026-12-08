@@ -10,7 +10,8 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 | Jeu navigateur | Vite + Svelte, site statique sur GitHub Pages, hors ligne (PWA) | Léger, aucun serveur ; Svelte à confirmer (alternative : Preact) |
 | Éditeur | CodeMirror 6 | Coloration, diagnostics soulignés, extensible |
 | Analyse syntaxique | web-tree-sitter + tree-sitter-nextflow | Grammaire maintenue par nextflow-io ; repli possible sur un parser maison (jalon 0) |
-| Visualisation | SVG piloté par le modèle (DAG, channels animés, file SLURM, histogrammes) | Pas de moteur de jeu lourd |
+| Visualisation | SVG ou Canvas piloté par le modèle : carte en tuiles animée, flux, DAG, file SLURM, histogrammes | Pas de moteur de jeu lourd |
+| Classement | GitHub Actions (rejeu dans Node) + GitHub Pages (JSON statique) | Aucun serveur (ADR 0008) |
 | Tests | vitest ; conformité via scripts Node qui lancent le vrai Nextflow | Un seul outil de test |
 | CLI | Node, distribuée par `npx` | Aucune installation globale |
 | Environnement | Devcontainer : Java, Nextflow épinglé, nf-test, Node, pnpm, Docker | Même environnement pour tous, Codespaces en un clic |
@@ -33,8 +34,10 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 │   └── cli/                   # mode local
 ├── conformance/
 │   ├── cases/                 # cas simulateur contre vrai Nextflow
-│   ├── tools/                 # équivalents réels des outils virtuels
+│   ├── stations/              # équivalents réels des stations virtuelles
 │   └── run.ts
+├── leaderboard/               # rejeu des soumissions, génération du classement
+├── .github/workflows/         # CI, conformité, classement
 └── local-cluster/             # docker compose SLURM (acte 8 bonus)
 ```
 
@@ -47,7 +50,7 @@ Proposition (à confirmer par l'ADR 0004) :
 - **la formation officielle Nextflow** est sous CC BY-NC-SA : incompatible avec CC BY 4.0, donc on y renvoie par lien sans jamais en recopier le texte ;
 - **Gitvana** est sous licence MIT ; on n'en reprend aucune expression (voir `01-inspirations.md`) ;
 - **slurm-docker-cluster** est sous licence MIT : on peut s'appuyer sur ses images en le créditant ;
-- **le nom** : vérifier les règles d'usage de la marque Nextflow avant de fixer le nom ; le préfixe `nf-` suit l'usage communautaire (nf-core, nf-test) ;
+- **le nom** « Zero Emit » n'utilise pas la marque Nextflow ; le README indique que le projet n'est pas affilié à Seqera ;
 - graphismes et sons : créés pour le projet ou sous licence libre compatible, crédités dans `CREDITS.md`.
 
 ## Contributions

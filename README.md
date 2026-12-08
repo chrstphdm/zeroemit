@@ -1,14 +1,18 @@
-# nf-quest (nom provisoire)
+# Zero Emit
 
-Un jeu open source pour apprendre Nextflow en jouant : des niveaux courts, du vrai code, un retour immédiat.
-Le joueur part de zéro et finit capable d'écrire, tester et exécuter un pipeline Nextflow en local, sur un cluster HPC et dans le cloud.
+Un jeu open source pour apprendre Nextflow en dépolluant le monde : une carte découpée en tuiles, des polluants, des stations de traitement, et un pipeline qui nettoie la carte sous les yeux du joueur.
+
+Le joueur part de zéro et finit capable d'écrire, tester et exécuter un pipeline Nextflow en local, sur un cluster HPC et dans le cloud. Les joueurs se mesurent entre eux : taux de dépollution, durée, coût, résidus rejetés. Le meilleur score sur ce dernier axe, c'est littéralement *zero emit*.
+
+> Le nom joue sur deux sens : « zéro émission », que tout le monde comprend, et le mot-clé `emit:` des sorties de process Nextflow.
 
 > **État : conception.** Aucune ligne de code n'est écrite. Tout ce qu'il faut pour démarrer est dans `docs/`.
-> L'univers narratif et le nom définitif ne sont pas encore choisis (voir `docs/02-univers.md`).
 
-## Le principe en une phrase
+## Le principe
 
-Les niveaux sont écrits une fois, en YAML, puis joués soit dans le navigateur grâce à un simulateur de Nextflow, soit en local avec le vrai Nextflow ; une intégration continue vérifie que les deux donnent le même résultat.
+- **Un seul monde** : une carte en tuiles. Chaque concept Nextflow arrive pour résoudre un problème que le joueur vient de rencontrer sur la carte.
+- **Deux modes** : les niveaux sont écrits une fois, en YAML, puis joués dans le navigateur grâce à un simulateur de Nextflow, ou en local avec le vrai Nextflow. Une intégration continue vérifie que les deux donnent le même résultat.
+- **Pas que pour les biologistes** : Nextflow est un orchestrateur de workflows généraliste ; le jeu ne demande aucune connaissance en biologie.
 
 ## Lire dans cet ordre
 
@@ -16,18 +20,21 @@ Les niveaux sont écrits une fois, en YAML, puis joués soit dans le navigateur 
 | --- | --- |
 | [docs/00-vision.md](docs/00-vision.md) | Objectif, public, compétences visées, périmètre |
 | [docs/01-inspirations.md](docs/01-inspirations.md) | Jeux dont on s'inspire, ce qu'on reprend, ce qu'on ne copie jamais |
-| [docs/02-univers.md](docs/02-univers.md) | Propositions d'univers narratif (décision en attente) |
+| [docs/02-univers.md](docs/02-univers.md) | L'univers : la carte, les polluants, les stations, l'histoire |
 | [docs/03-architecture.md](docs/03-architecture.md) | Architecture hybride navigateur + local |
-| [docs/04-simulateur.md](docs/04-simulateur.md) | Spécification du simulateur, y compris HPC et cloud simulés |
+| [docs/04-simulateur.md](docs/04-simulateur.md) | Spécification du simulateur, y compris HPC et cloud simulés, scores |
 | [docs/05-mode-local.md](docs/05-mode-local.md) | CLI locale, devcontainer, cluster SLURM en conteneurs |
 | [docs/06-curriculum.md](docs/06-curriculum.md) | Actes et niveaux |
 | [docs/07-format-niveau.md](docs/07-format-niveau.md) | Format YAML d'un niveau |
 | [docs/08-stack-licences.md](docs/08-stack-licences.md) | Stack technique, arborescence, licences |
 | [docs/09-roadmap.md](docs/09-roadmap.md) | Jalons et critères de passage |
 | [docs/10-risques-questions.md](docs/10-risques-questions.md) | Risques et questions ouvertes |
+| [docs/11-classement.md](docs/11-classement.md) | Compétition et classement sans serveur |
 | [docs/adr/](docs/adr/) | Décisions d'architecture |
 | [docs/STATUS.md](docs/STATUS.md) | Journal d'avancement, mis à jour à chaque session |
 | [docs/sources.md](docs/sources.md) | Liens de référence |
+
+Zero Emit est un projet indépendant, sans lien avec Seqera, l'éditeur de Nextflow.
 
 ## Travailler sur ce dépôt avec Claude
 

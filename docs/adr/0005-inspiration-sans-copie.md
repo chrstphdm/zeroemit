@@ -17,4 +17,4 @@ Gitvana est l'inspiration de départ du projet. Une reprise trop visible (univer
 
 ## Conséquences
 
-- Univers, nom et direction artistique doivent être choisis en dehors de tout ce qui rappelle Gitvana (`docs/02-univers.md`).
+- Univers, nom et direction artistique doivent être choisis en dehors de tout ce qui rappelle Gitvana (`docs/02-univers.md`). Fait par les ADR 0006 et 0007.

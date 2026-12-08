@@ -4,7 +4,7 @@ On revendique ouvertement nos inspirations, dans le README public et dans l'écr
 
 ## Ce qu'on prend à chaque jeu
 
-| Jeu | Ce qui le rend bon | Ce qu'on en tire pour nf-quest |
+| Jeu | Ce qui le rend bon | Ce qu'on en tire pour Zero Emit |
 | --- | --- | --- |
 | [Gitvana](https://gitvana.pixari.dev/) | Vrai outil dans le navigateur (git réel via isomorphic-git), 35 niveaux courts en actes, aucune installation, fonctionne hors ligne | Niveaux courts en actes ; jeu statique, hors ligne, sans compte ; panneau d'état en direct à côté de l'éditeur |
 | Jeux Zachtronics (Opus Magnum, TIS-100, SpaceChem) | Une solution est notée sur plusieurs axes (coût, cycles, surface) et comparée à la distribution des autres joueurs par un histogramme ; on rejoue pour optimiser | **Scores multiples** après réussite : durée, heures CPU, coût cloud, nombre de tâches. Histogramme comparé à des solutions de référence (hors ligne). C'est la mécanique centrale des actes HPC et cloud |
@@ -14,7 +14,16 @@ On revendique ouvertement nos inspirations, dans le README public et dans l'écr
 | Flexbox Froggy, CSS Diner | Micro-niveaux, retour visuel instantané | Niveaux d'une minute dans les actes Groovy et opérateurs |
 | shapez, Factorio | Tapis roulants, débit, goulots d'étranglement | Métaphore visuelle des channels et du parallélisme ; repérer le process goulot |
 | 7 Billion Humans | Un même programme exécuté par de nombreux travailleurs en parallèle | Intuition du parallélisme implicite : une tâche par élément |
-| rustlings | Exercices locaux vérifiés à chaque sauvegarde | Mode local (`nf-quest watch`) |
+| rustlings | Exercices locaux vérifiés à chaque sauvegarde | Mode local (`zeroemit watch`) |
+| Oxygen Not Included | L'eau polluée passée au tamis devient de l'eau, mais garde ses germes : il faut un second traitement | **Traitements en chaîne et résidus** : chaque station laisse quelque chose à traiter ensuite |
+| pipelain (projet GitHub non publié) | Optimiser des pipelines pour obtenir produits et sous-produits | Confirme l'intérêt des sous-produits comme mécanique d'optimisation |
+
+## Terra Nil : même thème, autre jeu
+
+[Terra Nil](https://store.epicgames.com/p/terra-nil-508d16) (Free Lives, Devolver Digital, 2023) est un « city builder inversé » : on restaure une terre toxique (sol, eau, biomes, animaux), puis on recycle ses bâtiments. C'est le jeu connu le plus proche par le thème. On ne lui reprend rien :
+
+- pas d'esthétique de paysage peint qui reverdit, pas de biomes ni d'animaux réintroduits, pas de machines posées sur le terrain, pas de recyclage final des bâtiments ;
+- notre carte est une grille de données, notre mécanique est l'écriture de code, notre progression est le passage à l'échelle.
 
 ## Gitvana : ce qu'on ne copie jamais
 
@@ -32,6 +41,9 @@ Niveaux regroupés en actes, éditeur + console, indices progressifs, progressio
 ## Ce qui nous distingue (à mettre en avant)
 
 1. **Les scores d'optimisation** façon Zachtronics, absents des jeux d'apprentissage d'outils en ligne de commande : ils collent parfaitement au métier (un pipeline se juge aussi sur son temps et son coût).
-2. **La même solution jouée sur trois infrastructures** (local, cluster, cloud) : c'est la promesse de portabilité de Nextflow, rendue jouable.
-3. **La narration portée par les résultats du pipeline**, façon enquête.
-4. **Le test de conformité** : le simulateur est vérifié contre le vrai Nextflow.
+2. **La compétition entre joueurs, vérifiable** : les solutions sont rejouées sur des cartes cachées, sans serveur (`11-classement.md`).
+3. **La même solution jouée sur trois infrastructures** (local, cluster, cloud) : c'est la promesse de portabilité de Nextflow, rendue jouable.
+4. **Chaque concept naît d'un problème visible** sur la carte, et la carte se nettoie au rythme des tâches.
+5. **Le test de conformité** : le simulateur est vérifié contre le vrai Nextflow.
+
+Les jeux éducatifs où l'on « programme un robot qui nettoie » sont nombreux ; ils enseignent des déplacements impératifs. Zero Emit enseigne le dataflow et un vrai langage de workflow.

@@ -16,7 +16,7 @@ On veut un jeu aussi immédiat que Gitvana (dans le navigateur, sans installatio
 
 ## Conséquences
 
-- Aucune infrastructure serveur ; jeu hébergeable en statique et utilisable hors ligne.
+- Aucune infrastructure serveur ; jeu hébergeable en statique et utilisable hors ligne. Le classement reste sans serveur (ADR 0008).
 - Le simulateur est un coût de développement important et un risque de divergence, compensé par la conformité.
 - Le joueur doit installer un environnement (ou ouvrir Codespaces) à partir de l'acte 6.
 

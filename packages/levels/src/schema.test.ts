@@ -5,6 +5,8 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { POLLUTANTS } from "./glossary.js";
+import { loadPack } from "./node.js";
+import { PACK_MANIFEST } from "./pack.js";
 import { parseLevel } from "./parse.js";
 import { Level, levelJsonSchema } from "./schema.js";
 
@@ -41,14 +43,22 @@ describe("schemas/level.schema.json", () => {
 });
 
 describe("levels/", () => {
-  it.each(yamlFiles(join(root, "levels")).map((f) => [f.slice(root.length)]))("%s is a valid level", (file) => {
+  const levelFiles = yamlFiles(join(root, "levels")).filter((f) => !f.endsWith(`/${PACK_MANIFEST}`));
+  it.each(levelFiles.map((f) => [f.slice(root.length)]))("%s is a valid level", (file) => {
     const result = parseLevel(readFileSync(join(root, file), "utf8"));
     expect(result.ok ? [] : result.issues).toEqual([]);
+  });
+
+  it("is a valid pack (pack.yaml, unique ids and places)", async () => {
+    const loaded = await loadPack(join(root, "levels"));
+    expect(loaded.issues).toEqual([]);
+    expect(loaded.pack?.id).toBe("zeroemit");
+    expect(loaded.levels).toHaveLength(levelFiles.length);
   });
 });
 
 describe("browser safety", () => {
-  it.each(["index.ts", "schema.ts", "parse.ts", "files.ts", "glossary.ts"])("%s imports no Node module", (file) => {
+  it.each(["index.ts", "schema.ts", "parse.ts", "files.ts", "glossary.ts", "pack.ts"])("%s imports no Node module", (file) => {
     const source = readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
     expect(source).not.toMatch(/from\s+["']node:/);
     expect(source).not.toMatch(/from\s+["']\.\/node\.js["']/);

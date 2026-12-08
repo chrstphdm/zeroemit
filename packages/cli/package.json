@@ -13,5 +13,11 @@
   ],
   "scripts": {
     "build": "tsc -b"
+  },
+  "dependencies": {
+    "@zeroemit/levels": "workspace:*"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }

@@ -2,6 +2,7 @@
  * Parses and validates a level from YAML text. No Node or DOM APIs: runs in
  * the browser, the CLI and the tests.
  */
+import type Type from "typebox";
 import { Settings } from "typebox/system";
 import Value from "typebox/value";
 import { LineCounter, isMap, isSeq, parseDocument, type Document, type Node } from "yaml";
@@ -20,9 +21,31 @@ export type ParseResult =
   | { ok: true; level: Level }
   | { ok: false; issues: LevelIssue[] };
 
-type Segment = string | number;
+export type Segment = string | number;
 
 export function parseLevel(text: string): ParseResult {
+  const result = parseYaml(text, Level, {
+    before: (value, issue) => reservedIssues(value, issue),
+    after: (value, issue) => semanticIssues(value, issue),
+  });
+  return result.ok ? { ok: true, level: result.value } : result;
+}
+
+export type Issuer = (path: Segment[], message: string) => LevelIssue;
+
+/**
+ * Parses YAML text and validates it against a TypeBox schema. Issues carry
+ * the line, column and JSON pointer of the offending node. `before` runs
+ * before the schema (on any value), `after` once the schema passes.
+ */
+export function parseYaml<S extends Type.TSchema>(
+  text: string,
+  schema: S,
+  hooks: {
+    before?: (value: unknown, issue: Issuer) => LevelIssue[];
+    after?: (value: Type.Static<S>, issue: Issuer) => LevelIssue[];
+  } = {},
+): { ok: true; value: Type.Static<S> } | { ok: false; issues: LevelIssue[] } {
   const lineCounter = new LineCounter();
   const doc = parseDocument(text, { lineCounter, uniqueKeys: true, prettyErrors: false });
 
@@ -33,37 +56,36 @@ export function parseLevel(text: string): ParseResult {
   if (yamlIssues.length > 0) return { ok: false, issues: yamlIssues };
 
   const value: unknown = doc.toJS();
-  const locate = (path: Segment[]): LevelIssue => locateIn(doc, lineCounter, path);
-  const issue = (path: Segment[], message: string): LevelIssue => ({ ...locate(path), message });
+  const issue: Issuer = (path, message) => ({ ...locateIn(doc, lineCounter, path), message });
 
-  const issues: LevelIssue[] = [...reservedIssues(value, issue)];
+  const issues: LevelIssue[] = [...(hooks.before?.(value, issue) ?? [])];
   if (issues.length === 0) {
-    for (const e of simplifyErrors(allErrors(value))) {
+    for (const e of simplifyErrors(allErrors(schema, value))) {
       const path = fromPointer(e.instancePath);
       issues.push(issue(e.extraKey === undefined ? path : [...path, e.extraKey], e.message));
     }
   }
-  if (issues.length === 0) issues.push(...semanticIssues(value as Level, issue));
+  if (issues.length === 0) issues.push(...(hooks.after?.(value as Type.Static<S>, issue) ?? []));
 
-  return issues.length === 0 ? { ok: true, level: value as Level } : { ok: false, issues };
+  return issues.length === 0 ? { ok: true, value: value as Type.Static<S> } : { ok: false, issues };
 }
 
 /**
  * TypeBox buffers at most `maxErrors` errors (8 by default), which cuts union
  * diagnostics short. Raise it for this call only: the setting is global.
  */
-function allErrors(value: unknown) {
+function allErrors(schema: Type.TSchema, value: unknown) {
   const previous = Settings.Get().maxErrors;
   Settings.Set({ maxErrors: 1000 });
   try {
-    return Value.Errors(Level, value);
+    return Value.Errors(schema, value);
   } finally {
     Settings.Set({ maxErrors: previous });
   }
 }
 
 /** Reserved fields get a clear message instead of "additional property". */
-function reservedIssues(value: unknown, issue: (p: Segment[], m: string) => LevelIssue): LevelIssue[] {
+function reservedIssues(value: unknown, issue: Issuer): LevelIssue[] {
   const out: LevelIssue[] = [];
   if (!isRecord(value)) return out;
   for (const key of RESERVED_FIELDS) {
@@ -85,7 +107,7 @@ function reservedIssues(value: unknown, issue: (p: Segment[], m: string) => Leve
 }
 
 /** Rules a JSON schema cannot express. */
-function semanticIssues(level: Level, issue: (p: Segment[], m: string) => LevelIssue): LevelIssue[] {
+function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
   const out: LevelIssue[] = [];
 
   const seen = new Map<string, number>();

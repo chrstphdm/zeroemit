@@ -1,0 +1,9 @@
+# Le pack de base de Zero Emit (format version 1, voir docs/07-format-niveau.md).
+format: 1
+id: zeroemit
+title:
+  fr: Zero Emit
+  en: Zero Emit
+description:
+  fr: Les dix actes du jeu.
+  en: The ten acts of the game.

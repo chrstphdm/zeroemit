@@ -85,6 +85,7 @@ pnpm schema:write        # régénère schemas/level.schema.json après une modi
 pnpm parser:generate     # régénère l'analyseur (packages/sim/src/parser/generated) depuis packages/sim/grammar
 pnpm --filter @zeroemit/sim dsl:extract   # régénère les noms prédéfinis de Nextflow (montée de version)
 node packages/cli/dist/main.js doctor   # CLI du mode local (après pnpm build)
+node packages/cli/dist/main.js --pack <dossier> list   # exercices locaux du jeu et d'un pack
 pnpm conformance:record  # lance le vrai Nextflow sur conformance/cases et les niveaux, écrit conformance/runs.json
 pnpm conformance:record cases/join-basic  # n'enregistre que ce cas (fusionné dans runs.json)
 ```

@@ -5,9 +5,9 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite (`feat/stations`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 en PR (`feat/cli-packs`, ADR 0012 proposé).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011).
-- **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
+- **En attente** : format des packs (ADR 0012, proposé), framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
 
@@ -15,7 +15,7 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 
 1. ~~ADR 0011 : contrat et modèle des stations.~~ Accepté.
 2. ~~`packages/stations` : cœur `treat`, commande `station`, tests, résidus au glossaire.~~ Fait (`feat/stations`).
-3. `packages/cli` (`zeroemit`) : squelette et `doctor` faits (`feat/cli-doctor`) ; restent `list` et `--pack`, qui demandent des niveaux locaux.
+3. ~~`packages/cli` (`zeroemit`) : squelette, `doctor`, `list`, `--pack`.~~ Fait (`feat/cli-doctor`, `feat/cli-packs`) ; ADR 0012 (packs) à accepter.
 4. Format de niveau : spécifier `tests` et `environment` (champs réservés), avec le premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état dans `.zeroemit/state.json`.
 5. `watch` : à chaque sauvegarde, `nextflow lint`, `nextflow run`, `nf-test test`, et les `checks` communs évalués sur la vraie sortie.
 6. Acte 6 complet (5 niveaux, tests nf-test). Job de CI avec Java, Nextflow et nf-test : la solution passe, le code de départ échoue (règle 6 de `07-format-niveau.md`), et `conformance/runs.json` est à jour.
@@ -23,6 +23,17 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 3 : `list` et `--pack`
+
+- **ADR 0012 (proposé)** : un pack est un dossier avec un `pack.yaml` (`format`, `id`, `title`, `description`) et des niveaux YAML rangés librement dessous. Identifiants et couples (acte, ordre) uniques par pack. `levels/` devient le pack `zeroemit`.
+- **`@zeroemit/levels`** :
+  - `parseYaml` est extrait de `parseLevel`, pour valider le manifeste avec les mêmes messages situés ;
+  - `parsePack` et `packIssues` (sans Node) ;
+  - `loadPack` (Node), qui rend le manifeste, les niveaux triés et les problèmes par fichier.
+  Le test `levels/` vérifie aussi le pack entier, et `record-runs.ts` passe par `loadPack` (sortie inchangée).
+- **CLI** : `zeroemit [--pack <dossier>]... list` liste les niveaux `local` de chaque pack, par acte, en français ou en anglais ; un pack invalide donne `fichier:ligne:colonne: message` et le code 1. Le jeu n'a pas encore d'exercice local : `list` le dit.
+- **Reste ouvert** (étape 4) : comment le paquet npm embarque `levels/` (aujourd'hui la CLI lit le dossier du dépôt), et où vit la progression.
 
 ### 2026-12-09 — Jalon 1, étape 2 : les stations
 

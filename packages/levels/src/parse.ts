@@ -1,0 +1,240 @@
+/**
+ * Parses and validates a level from YAML text. No Node or DOM APIs: runs in
+ * the browser, the CLI and the tests.
+ */
+import { Settings } from "typebox/system";
+import Value from "typebox/value";
+import { LineCounter, isMap, isSeq, parseDocument, type Document, type Node } from "yaml";
+import { RESERVED_CHECKS, RESERVED_FIELDS, Level } from "./schema.js";
+import { isSafeRelativePath, TILES_DIR } from "./files.js";
+
+/** A problem in a level file. `path` is a JSON pointer into the level. */
+export interface LevelIssue {
+  message: string;
+  path: string;
+  line?: number;
+  column?: number;
+}
+
+export type ParseResult =
+  | { ok: true; level: Level }
+  | { ok: false; issues: LevelIssue[] };
+
+type Segment = string | number;
+
+export function parseLevel(text: string): ParseResult {
+  const lineCounter = new LineCounter();
+  const doc = parseDocument(text, { lineCounter, uniqueKeys: true, prettyErrors: false });
+
+  const yamlIssues = [...doc.errors, ...doc.warnings].map((e): LevelIssue => {
+    const pos = lineCounter.linePos(e.pos[0]);
+    return { message: e.message.split("\n")[0] ?? e.message, path: "", line: pos.line, column: pos.col };
+  });
+  if (yamlIssues.length > 0) return { ok: false, issues: yamlIssues };
+
+  const value: unknown = doc.toJS();
+  const locate = (path: Segment[]): LevelIssue => locateIn(doc, lineCounter, path);
+  const issue = (path: Segment[], message: string): LevelIssue => ({ ...locate(path), message });
+
+  const issues: LevelIssue[] = [...reservedIssues(value, issue)];
+  if (issues.length === 0) {
+    for (const e of simplifyErrors(allErrors(value))) {
+      const path = fromPointer(e.instancePath);
+      issues.push(issue(e.extraKey === undefined ? path : [...path, e.extraKey], e.message));
+    }
+  }
+  if (issues.length === 0) issues.push(...semanticIssues(value as Level, issue));
+
+  return issues.length === 0 ? { ok: true, level: value as Level } : { ok: false, issues };
+}
+
+/**
+ * TypeBox buffers at most `maxErrors` errors (8 by default), which cuts union
+ * diagnostics short. Raise it for this call only: the setting is global.
+ */
+function allErrors(value: unknown) {
+  const previous = Settings.Get().maxErrors;
+  Settings.Set({ maxErrors: 1000 });
+  try {
+    return Value.Errors(Level, value);
+  } finally {
+    Settings.Set({ maxErrors: previous });
+  }
+}
+
+/** Reserved fields get a clear message instead of "additional property". */
+function reservedIssues(value: unknown, issue: (p: Segment[], m: string) => LevelIssue): LevelIssue[] {
+  const out: LevelIssue[] = [];
+  if (!isRecord(value)) return out;
+  for (const key of RESERVED_FIELDS) {
+    if (key in value) out.push(issue([key], `field '${key}' is reserved: its format is not specified yet (docs/07-format-niveau.md)`));
+  }
+  if (isRecord(value["map"]) && "generator" in value["map"]) {
+    out.push(issue(["map", "generator"], "field 'map.generator' is reserved: its format is not specified yet (docs/07-format-niveau.md)"));
+  }
+  const checks = value["checks"];
+  if (Array.isArray(checks)) {
+    checks.forEach((check, i) => {
+      if (!isRecord(check)) return;
+      for (const key of RESERVED_CHECKS) {
+        if (key in check) out.push(issue(["checks", i, key], `check '${key}' is reserved: its format is not specified yet (docs/07-format-niveau.md)`));
+      }
+    });
+  }
+  return out;
+}
+
+/** Rules a JSON schema cannot express. */
+function semanticIssues(level: Level, issue: (p: Segment[], m: string) => LevelIssue): LevelIssue[] {
+  const out: LevelIssue[] = [];
+
+  const seen = new Map<string, number>();
+  level.map.tiles.forEach((t, i) => {
+    const first = seen.get(t.tile);
+    if (first !== undefined) out.push(issue(["map", "tiles", i, "tile"], `duplicate tile '${t.tile}' (first at map.tiles[${first}])`));
+    else seen.set(t.tile, i);
+    if (t.zone !== t.tile[0]) out.push(issue(["map", "tiles", i, "zone"], `zone '${t.zone}' does not match tile '${t.tile}' (expected '${t.tile[0]}')`));
+  });
+
+  const generated = new Set<string>();
+  if (level.config !== undefined) generated.add("nextflow.config");
+  for (const key of ["starter", "solution"] as const) {
+    const code = level[key];
+    if (typeof code === "string") {
+      generated.add("main.nf");
+      continue;
+    }
+    for (const path of Object.keys(code)) {
+      if (!isSafeRelativePath(path)) out.push(issue([key, path], `'${path}' must be a relative path inside the level, without '..'`));
+      generated.add(path);
+    }
+  }
+
+  for (const path of Object.keys(level.files ?? {})) {
+    if (!isSafeRelativePath(path)) {
+      out.push(issue(["files", path], `'${path}' must be a relative path inside the level, without '..'`));
+    } else if (path === TILES_DIR || path.startsWith(`${TILES_DIR}/`)) {
+      out.push(issue(["files", path], `'${path}' is generated from map.tiles: do not list it in files`));
+    } else if (generated.has(path)) {
+      out.push(issue(["files", path], `'${path}' is generated from starter, solution or config: do not list it in files`));
+    }
+  }
+  return out;
+}
+
+interface SimpleError {
+  instancePath: string;
+  message: string;
+  extraKey?: string;
+}
+
+interface RawError {
+  keyword: string;
+  schemaPath: string;
+  instancePath: string;
+  params: object;
+  message: string;
+}
+
+/**
+ * TypeBox reports every failing branch of a union. Keep, for each union, the
+ * errors of the one branch whose shape matches (for example the `view` check
+ * when the object has a `view` key), or a single summary when none does.
+ */
+export function simplifyErrors(errors: readonly RawError[]): SimpleError[] {
+  let pending = errors.filter((e) => e.keyword !== "boolean");
+  const unions = pending
+    .filter((e) => e.keyword === "anyOf")
+    .sort((a, b) => a.schemaPath.length - b.schemaPath.length);
+
+  for (const union of unions) {
+    if (!pending.includes(union)) continue;
+    const prefix = union.schemaPath === "#" ? "#/anyOf/" : `${union.schemaPath}/anyOf/`;
+    const branches = new Map<string, RawError[]>();
+    for (const e of pending) {
+      if (!e.schemaPath.startsWith(prefix)) continue;
+      const index = e.schemaPath.slice(prefix.length).split("/")[0] ?? "";
+      branches.set(index, [...(branches.get(index) ?? []), e]);
+    }
+    const shapeMismatch = (e: RawError) =>
+      e.instancePath === union.instancePath && ["type", "required", "additionalProperties"].includes(e.keyword);
+    const matching = [...branches.values()].filter((errs) => !errs.some(shapeMismatch));
+    const keep = matching.length === 1 ? new Set(matching[0]) : new Set<RawError>();
+    pending = pending.filter((e) => {
+      if (e === union) return matching.length !== 1;
+      return !e.schemaPath.startsWith(prefix) || keep.has(e);
+    });
+  }
+
+  return pending.map((e): SimpleError => {
+    const params = e.params as Record<string, unknown>;
+    if (e.keyword === "additionalProperties") {
+      const keys = (params["additionalProperties"] as string[] | undefined) ?? [];
+      return { instancePath: e.instancePath, message: `unknown field '${keys.join("', '")}'`, ...(keys[0] === undefined ? {} : { extraKey: keys[0] }) };
+    }
+    if (e.keyword === "required") {
+      const keys = (params["requiredProperties"] as string[] | undefined) ?? [];
+      return { instancePath: e.instancePath, message: keys.length > 0 ? `missing field '${keys.join("', '")}'` : e.message };
+    }
+    if (e.keyword === "enum") {
+      const allowed = (params["allowedValues"] as unknown[] | undefined) ?? [];
+      return { instancePath: e.instancePath, message: `must be one of: ${allowed.join(", ")}` };
+    }
+    if (e.keyword === "anyOf") {
+      return { instancePath: e.instancePath, message: "does not match any allowed form (see docs/07-format-niveau.md)" };
+    }
+    return { instancePath: e.instancePath, message: e.message };
+  });
+}
+
+function fromPointer(pointer: string): Segment[] {
+  if (pointer === "") return [];
+  return pointer
+    .slice(1)
+    .split("/")
+    .map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"))
+    .map((s) => (/^(0|[1-9][0-9]*)$/.test(s) ? Number(s) : s));
+}
+
+function toPointer(path: Segment[]): string {
+  return path.map((s) => `/${String(s).replace(/~/g, "~0").replace(/\//g, "~1")}`).join("");
+}
+
+/** Position of the deepest YAML node on the path (a key when it is the last segment). */
+function locateIn(doc: Document, lineCounter: LineCounter, path: Segment[]): LevelIssue {
+  let node: unknown = doc.contents;
+  let found: Node | null = isNode(node) ? node : null;
+  for (const [i, segment] of path.entries()) {
+    if (isMap(node)) {
+      const pair = node.items.find((p) => isNode(p.key) && "value" in p.key && String(p.key.value) === String(segment));
+      if (pair === undefined) break;
+      const target = i === path.length - 1 ? pair.key : pair.value;
+      if (isNode(target)) found = target;
+      else if (isNode(pair.key)) found = pair.key;
+      node = pair.value;
+    } else if (isSeq(node) && typeof segment === "number") {
+      const item = node.items[segment];
+      if (!isNode(item)) break;
+      found = item;
+      node = item;
+    } else {
+      break;
+    }
+  }
+  const out: LevelIssue = { message: "", path: toPointer(path) };
+  const offset = found?.range?.[0];
+  if (offset !== undefined) {
+    const pos = lineCounter.linePos(offset);
+    out.line = pos.line;
+    out.column = pos.col;
+  }
+  return out;
+}
+
+function isNode(value: unknown): value is Node {
+  return typeof value === "object" && value !== null && "range" in value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}

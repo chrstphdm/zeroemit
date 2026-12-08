@@ -1,0 +1,57 @@
+# 08 — Stack, arborescence et licences
+
+## Stack
+
+Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu partagent le format de niveau, les vérifications et les messages.
+
+| Brique | Choix proposé | Raison |
+| --- | --- | --- |
+| Monorepo | pnpm workspaces | Simple, rapide, bien outillé |
+| Jeu navigateur | Vite + Svelte, site statique sur GitHub Pages, hors ligne (PWA) | Léger, aucun serveur ; Svelte à confirmer (alternative : Preact) |
+| Éditeur | CodeMirror 6 | Coloration, diagnostics soulignés, extensible |
+| Analyse syntaxique | web-tree-sitter + tree-sitter-nextflow | Grammaire maintenue par nextflow-io ; repli possible sur un parser maison (jalon 0) |
+| Visualisation | SVG piloté par le modèle (DAG, channels animés, file SLURM, histogrammes) | Pas de moteur de jeu lourd |
+| Tests | vitest ; conformité via scripts Node qui lancent le vrai Nextflow | Un seul outil de test |
+| CLI | Node, distribuée par `npx` | Aucune installation globale |
+| Environnement | Devcontainer : Java, Nextflow épinglé, nf-test, Node, pnpm, Docker | Même environnement pour tous, Codespaces en un clic |
+
+## Arborescence cible
+
+```
+.
+├── CLAUDE.md
+├── README.md
+├── .devcontainer/
+├── .nextflow-version          # version de Nextflow épinglée
+├── docs/
+├── levels/                    # un YAML par niveau
+├── schemas/level.schema.json
+├── packages/
+│   ├── levels/                # lecture, validation et types des niveaux
+│   ├── sim/                   # simulateur (sans DOM)
+│   ├── game/                  # jeu navigateur
+│   └── cli/                   # mode local
+├── conformance/
+│   ├── cases/                 # cas simulateur contre vrai Nextflow
+│   ├── tools/                 # équivalents réels des outils virtuels
+│   └── run.ts
+└── local-cluster/             # docker compose SLURM (acte 8 bonus)
+```
+
+## Licences et propriété intellectuelle
+
+Proposition (à confirmer par l'ADR 0004) :
+
+- **code** sous Apache-2.0, la licence de Nextflow lui-même ;
+- **contenu des niveaux** (textes, données, illustrations) sous CC BY 4.0, pour que d'autres formations puissent le reprendre ;
+- **la formation officielle Nextflow** est sous CC BY-NC-SA : incompatible avec CC BY 4.0, donc on y renvoie par lien sans jamais en recopier le texte ;
+- **Gitvana** est sous licence MIT ; on n'en reprend aucune expression (voir `01-inspirations.md`) ;
+- **slurm-docker-cluster** est sous licence MIT : on peut s'appuyer sur ses images en le créditant ;
+- **le nom** : vérifier les règles d'usage de la marque Nextflow avant de fixer le nom ; le préfixe `nf-` suit l'usage communautaire (nf-core, nf-test) ;
+- graphismes et sons : créés pour le projet ou sous licence libre compatible, crédités dans `CREDITS.md`.
+
+## Contributions
+
+- `CONTRIBUTING.md` (à écrire avant la version publique) : comment écrire un niveau, le valider localement, le traduire.
+- Modèle de niveau, schéma, et commande `pnpm lint:levels`.
+- Traductions : champs `fr`/`en` de chaque niveau et fichier de chaînes pour l'interface.

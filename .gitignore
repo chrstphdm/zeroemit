@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+results/
+
+# nf-test
+.nf-test/
+.nf-test.log
+
+# nf-quest local state
+.nf-quest/

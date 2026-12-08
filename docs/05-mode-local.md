@@ -1,0 +1,38 @@
+# 05 — Le mode local (`packages/cli`)
+
+Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) avec le vrai Nextflow, dans l'esprit de rustlings : des exercices à compléter dans son éditeur, et une commande qui vérifie à chaque sauvegarde. Rien n'y est simulé.
+
+## Déroulement pour le joueur
+
+1. `npx nf-quest init` crée un dossier de travail avec un sous-dossier par exercice : le script à compléter, ses données, ses tests nf-test, un fichier d'état.
+2. `nf-quest watch` surveille l'exercice en cours. À chaque sauvegarde : `nextflow lint`, puis `nextflow run`, puis `nf-test test` sur l'exercice. Le résultat s'affiche dans le même style que le jeu navigateur.
+3. Tests verts : l'exercice est validé, la commande affiche le texte d'histoire et passe au suivant.
+4. Autres commandes : `nf-quest hint` (indice suivant), `nf-quest reset` (restaure l'exercice), `nf-quest list` (progression), `nf-quest doctor` (vérifie Java, Nextflow, nf-test, Docker et leurs versions), `nf-quest --pack <chemin>` (charge un pack de niveaux externe).
+
+## Vérifications
+
+- Les vérifications sont des tests nf-test fournis avec l'exercice : sorties de process, fichiers publiés, nombre de tâches, snapshots.
+- Le joueur voit ces tests : il apprend nf-test en les lisant. L'acte 7 lui fait ensuite écrire les siens.
+- Les champs `checks:` communs au navigateur (lignes de `view`, fichiers publiés) sont aussi évalués par la CLI à partir de la sortie réelle.
+
+## Environnement
+
+- **Devcontainer** (`.devcontainer/`) : Java, Nextflow à la version épinglée, nf-test, Node et pnpm, Docker (docker-in-docker), les outils des exercices. S'ouvre en un clic dans GitHub Codespaces ou en local dans VS Code (extension Dev Containers), comme [l'environnement de la formation officielle](https://training.nextflow.io/envsetup/).
+- **Sans devcontainer** : `nf-quest doctor` liste ce qui manque et comment l'installer.
+
+## Bonus HPC réel (acte 8)
+
+Pour jouer les niveaux HPC sur un vrai SLURM sans accès à un cluster :
+
+- un `docker compose` dans `local-cluster/` démarre un petit cluster SLURM en conteneurs, en s'appuyant sur le projet [slurm-docker-cluster](https://github.com/giovtorres/slurm-docker-cluster) (licence MIT, images multi-architectures publiées) ;
+- l'exercice se lance depuis le nœud de contrôle avec le profil `slurm` ;
+- les scores (durée, heures CPU) sont alors lus dans le rapport d'exécution de Nextflow (`-with-trace`) au lieu d'être simulés.
+
+Points à vérifier au jalon concerné : version de SLURM des images, partage du dossier de travail entre conteneurs, compatibilité avec Codespaces (privilèges nécessaires).
+
+## Implémentation
+
+- TypeScript, distribué par `npx` (aucune installation globale).
+- Réutilise `packages/levels` (lecture et validation du YAML) et le formatage des messages du jeu.
+- Lance Nextflow et nf-test comme sous-processus ; analyse la sortie de `-with-trace` et les rapports nf-test.
+- Progression stockée dans un fichier `.nf-quest/state.json` du dossier de travail.

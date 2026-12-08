@@ -1,0 +1,73 @@
+# 07 — Format d'un niveau
+
+Un niveau tient dans un seul fichier YAML, lu par le simulateur, la CLI locale et l'intégration continue. Écrire un niveau ne demande aucune ligne de TypeScript.
+
+> Ce format est un **brouillon**. Le jalon 0 le fige et produit `schemas/level.schema.json` ; tout changement ultérieur passe par un ADR.
+
+## Emplacement
+
+```
+levels/
+  act-01-groovy/
+    01-variables.yaml
+  act-03-operators/
+    05-join-pairs.yaml
+    05-join-pairs/          # fichiers volumineux ou nombreux, si besoin
+      data/...
+```
+
+## Champs
+
+| Champ | Obligatoire | Mode | Description |
+| --- | --- | --- | --- |
+| `id` | oui | tous | Identifiant stable, kebab-case, unique |
+| `act` | oui | tous | Numéro d'acte |
+| `order` | oui | tous | Position dans l'acte |
+| `kind` | oui | tous | `learn`, `fix` ou `optimize` |
+| `mode` | oui | tous | `browser` ou `local` |
+| `title` | oui | tous | `{ fr, en }` |
+| `story` | oui | tous | `{ fr, en }`, neutre tant que l'univers n'est pas choisi |
+| `goal` | oui | tous | `{ fr, en }`, l'objectif en une phrase |
+| `concepts` | oui | tous | Liste de concepts enseignés (sert à l'index et aux statistiques) |
+| `nextflow` | non | tous | Version minimale requise si le niveau utilise une fonctionnalité récente |
+| `files` | non | tous | Fichiers initiaux : chemin → contenu (ou chemin relatif vers le dossier du niveau) |
+| `starter` | oui | tous | Code de départ (`main.nf`), ou map de fichiers si plusieurs |
+| `config` | non | tous | Contenu de `nextflow.config` |
+| `tools` | non | browser | Outils virtuels disponibles dans les process |
+| `executor` | non | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
+| `checks` | oui | tous | Vérifications (voir ci-dessous) |
+| `scores` | non | browser | Axes notés et solutions de référence pour l'histogramme |
+| `hints` | oui | tous | Trois indices `{ fr, en }`, du plus vague au plus précis |
+| `solution` | oui | tous | Solution de référence (jamais montrée d'emblée) ; utilisée par la conformité |
+| `tests` | non | local | Fichiers nf-test fournis |
+| `environment` | non | local | Outils requis, profil de conteneur |
+| `docs` | oui | tous | Liens vers la documentation officielle |
+
+## Vérifications (`checks`)
+
+Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pour tourner à l'identique dans le simulateur et dans la conformité. Les chemins sont normalisés par rapport au dossier de lancement (le vrai Nextflow affiche des chemins absolus).
+
+| Type | Exemple | Vérifie |
+| --- | --- | --- |
+| `view` | `{ unordered: true, lines: [...] }` | Les lignes affichées par `view` |
+| `published` | `{ path: results/S1.txt, contains: "reads: 2" }` | Un fichier publié et son contenu |
+| `tasks` | `{ process: TRIM, count: 2, status: COMPLETED }` | Les tâches exécutées |
+| `uses_operator` | `join` | Le code utilise un opérateur donné (analyse syntaxique) |
+| `not_uses` | `for` | Le code n'utilise pas une construction |
+| `exit` | `success` ou `error` | Le statut final |
+| `budget` | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
+
+## Exemple
+
+Voir [`levels/examples/05-join-pairs.yaml`](../levels/examples/05-join-pairs.yaml).
+
+## Validation en intégration continue
+
+Pour chaque niveau :
+
+1. le YAML respecte le schéma ;
+2. `starter` et `solution` passent `nextflow lint` à la version épinglée ;
+3. la solution réussit toutes les vérifications dans le simulateur, pour au moins 20 graines ;
+4. le code de départ échoue au moins une vérification (sinon le niveau est déjà résolu) ;
+5. niveaux navigateur : la solution donne les mêmes sorties dans le vrai Nextflow (conformité) ;
+6. niveaux locaux : les tests nf-test passent avec la solution et échouent avec le code de départ.

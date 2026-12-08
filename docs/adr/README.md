@@ -1,0 +1,32 @@
+# Décisions d'architecture (ADR)
+
+Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit après acceptation : on le remplace par un nouvel ADR qui le rend caduc.
+
+| N° | Titre | Statut |
+| --- | --- | --- |
+| [0001](0001-architecture-hybride.md) | Architecture hybride navigateur + local | Accepté |
+| [0002](0002-syntaxe-stricte.md) | Cibler uniquement la syntaxe stricte | Accepté |
+| [0003](0003-typescript-monorepo.md) | TypeScript et monorepo pnpm | Proposé |
+| [0004](0004-licences.md) | Licences du code et du contenu | Proposé |
+| [0005](0005-inspiration-sans-copie.md) | S'inspirer de Gitvana sans rien en copier | Accepté |
+
+## Gabarit
+
+```markdown
+# NNNN — Titre
+
+- Statut : proposé | accepté | remplacé par NNNN
+- Date : AAAA-MM-JJ
+
+## Contexte
+Ce qui oblige à décider.
+
+## Décision
+Ce qu'on fait.
+
+## Conséquences
+Ce que ça implique, en bien et en moins bien.
+
+## Options écartées
+Et pourquoi.
+```

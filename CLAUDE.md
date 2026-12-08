@@ -1,0 +1,86 @@
+# CLAUDE.md — instructions pour les sessions Claude Code
+
+Ce fichier est lu au début de chaque session. Il dit ce qu'est le projet, où sont les sources de vérité, et les règles à respecter.
+
+## Le projet
+
+nf-quest (nom provisoire) est un jeu open source pour apprendre Nextflow, inspiré de la formule de Gitvana (niveaux courts, vrai code, retour immédiat) sans rien en copier.
+Il couvre : les bases de Groovy utiles à Nextflow, les channels, les opérateurs, les process, la composition de pipelines, le vrai Nextflow en local, les conteneurs, les tests nf-test, l'exécution HPC (SLURM) et l'exécution cloud.
+
+Architecture hybride (détails dans `docs/03-architecture.md`) :
+
+- **Mode navigateur** : un simulateur TypeScript d'un sous-ensemble de la syntaxe stricte de Nextflow, plus un ordonnanceur simulé pour les actes HPC et cloud.
+- **Mode local** : une CLI (`nf-quest`) qui lance le vrai Nextflow et nf-test sur des exercices, façon rustlings.
+- **Un seul format de niveau** (YAML) lu par les deux modes et par l'intégration continue.
+- **Test de conformité** : chaque solution de référence est jouée dans le simulateur et dans le vrai Nextflow ; une différence bloque la fusion.
+
+## Sources de vérité
+
+1. `docs/` : la conception. En cas de doute, la doc l'emporte sur l'intuition. Si la doc est fausse ou incomplète, la corriger dans la même PR que le code, et le signaler dans `docs/STATUS.md`.
+2. `docs/adr/` : les décisions. Une décision structurante nouvelle = un nouvel ADR (gabarit dans `docs/adr/README.md`).
+3. `docs/STATUS.md` : où on en est. À lire en début de session, à mettre à jour en fin de session.
+4. La documentation officielle de Nextflow (liens dans `docs/sources.md`) pour tout comportement du langage.
+
+## Début de session
+
+1. Lire ce fichier, puis `docs/STATUS.md`, puis le document du jalon en cours (`docs/09-roadmap.md`).
+2. Vérifier l'état du dépôt (`git status`, branche courante, tests).
+3. Annoncer en une phrase ce que la session va faire avant de coder.
+
+## Fin de session
+
+1. Tests verts (unitaires + conformité si concernée).
+2. Mettre à jour `docs/STATUS.md` : ce qui a été fait, ce qui reste, les questions ouvertes, les pièges rencontrés.
+3. Si une décision a été prise : ADR.
+
+## Règles non négociables
+
+### Propriété intellectuelle
+
+- **Ne jamais copier Gitvana** : ni code, ni textes, ni graphismes, ni sons, ni univers (monastère, moines, chat juge, noms d'actes, chemin de montagne, évolution du personnage). Gitvana est sous licence MIT, mais on revendique une inspiration de mécaniques, pas une reprise. Détails et liste blanche dans `docs/01-inspirations.md`.
+- **Ne jamais recopier le texte de la formation officielle Nextflow** (training.nextflow.io, licence CC BY-NC-SA, incompatible avec notre licence de contenu). On peut y renvoyer par lien.
+- **Rien de Starfish Bio** dans ce dépôt : pas de code, pas de conventions internes, pas de données. Le pack de niveaux Starfish vit dans un dépôt privé séparé et se charge avec `--pack`.
+- Données des niveaux : toujours synthétiques et minuscules (quelques lectures FASTQ inventées, des CSV de trois lignes).
+
+### Nextflow
+
+- **Cible : syntaxe stricte** (parser v2), par défaut depuis Nextflow 26.04. Version épinglée dans `.nextflow-version` (à créer au jalon 0) et dans le devcontainer.
+- **Tout extrait Nextflow** (code de départ, solution, exemple de doc) doit passer `nextflow lint` avec la version épinglée. L'intégration continue le vérifie.
+- Pas de `it` implicite dans les closures (déprécié) : toujours des paramètres explicites `{ row -> ... }`.
+- Pas de `for`/`while`, pas de `switch`, pas de classes, pas d'`import` : ils n'existent pas en syntaxe stricte. Le jeu enseigne `each`, `collect`, `findAll`, `inject`, if/else.
+- `channel.of` (minuscule), pas `Channel.of` (déprécié).
+- **Ne jamais inventer un comportement de Nextflow.** Avant d'implémenter un opérateur ou une sémantique dans le simulateur : lire la page officielle, puis écrire un test de conformité qui le vérifie contre le vrai Nextflow. Si on ne peut pas vérifier, le simulateur refuse la construction avec un message clair plutôt que de deviner.
+
+### Code
+
+- TypeScript strict partout, monorepo pnpm (voir `docs/08-stack-licences.md`).
+- Le simulateur (`packages/sim`) n'a aucune dépendance au DOM : il tourne aussi dans Node (CLI, tests).
+- Code, identifiants, commentaires et messages de commit en anglais. Documentation de conception en français. Textes du jeu en français et en anglais (champs `fr`/`en`).
+- Tests : vitest. Toute fonctionnalité du simulateur arrive avec ses tests unitaires et, si elle touche la sémantique Nextflow, un cas de conformité.
+- Le hasard (ordre de fin des tâches, interruptions spot) passe toujours par un générateur à graine : un lancement doit être reproductible.
+- Petites PR, une par sujet, liées au jalon en cours.
+
+### Contenu et narration
+
+- **L'univers narratif n'est pas encore choisi** (`docs/02-univers.md`). Tant que la décision n'est pas inscrite dans un ADR, les textes d'histoire des niveaux restent neutres et courts (une phrase de contexte), sans personnage ni lieu.
+- Un niveau = un seul objectif, vérifié automatiquement. Trois indices progressifs. Jamais la solution d'emblée.
+- Les messages d'erreur du simulateur reprennent la forme de ceux du vrai Nextflow, suivis d'une phrase d'explication pédagogique.
+
+## Commandes
+
+À compléter au jalon 0, quand le monorepo existe. Prévu :
+
+```bash
+pnpm install
+pnpm test                # tests unitaires de tous les paquets
+pnpm conformance         # simulateur contre vrai Nextflow (nécessite Nextflow, Java, Docker)
+pnpm --filter game dev   # jeu navigateur en local
+pnpm lint:levels         # schéma + nextflow lint sur tous les niveaux
+```
+
+## Ce qu'il ne faut pas faire
+
+- Ajouter un backend qui exécute le code des joueurs : hors périmètre (coût, sécurité). Le mode navigateur est 100 % statique.
+- Élargir le sous-ensemble du simulateur « pour être complet » : on l'élargit seulement quand un niveau en a besoin.
+- Écrire des niveaux avant que le format YAML et son schéma soient figés (jalon 0).
+- Mettre de vraies données biologiques ou des identifiants réels dans les niveaux.

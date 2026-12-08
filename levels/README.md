@@ -4,6 +4,8 @@ Un fichier YAML par niveau, rangé par acte (`act-01-read-the-map/`, `act-02-til
 
 `pack.yaml` fait de ce dossier le pack `zeroemit` (ADR 0012) : tout autre `*.yaml` dessous est un niveau.
 
+Actes en mode local : `act-06-in-the-field/` (niveaux avec `tests`, vérifiés par `pnpm levels:check-local`).
+
 `examples/` contient des niveaux d'exemple qui servent à figer le format au jalon 0. Ils ne sont pas joués.
 
 Règles :

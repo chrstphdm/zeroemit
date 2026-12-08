@@ -15,7 +15,9 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@zeroemit/levels": "workspace:*"
+    "@zeroemit/levels": "workspace:*",
+    "@zeroemit/stations": "workspace:*",
+    "@zeroemit/sim": "workspace:*"
   },
   "devDependencies": {
     "yaml": "^2.9.1"

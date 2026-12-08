@@ -11,11 +11,18 @@
     "src"
   ],
   "exclude": [
-    "src/**/*.test.ts"
+    "src/**/*.test.ts",
+    "src/**/*.test-support.ts"
   ],
   "references": [
     {
       "path": "../levels"
+    },
+    {
+      "path": "../stations"
+    },
+    {
+      "path": "../sim"
     }
   ]
 }

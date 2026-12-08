@@ -1,0 +1,126 @@
+/**
+ * The workspace commands: init, hint, reset. Each returns its exit code and
+ * its text instead of printing, so that tests can run them.
+ */
+import { mkdir, readdir } from "node:fs/promises";
+import { join, relative, resolve } from "node:path";
+import type { Level } from "@zeroemit/levels";
+import type { LoadedPack } from "@zeroemit/levels/node";
+import { exerciseDir, writeExercise } from "./exercise.js";
+import type { Lang } from "./i18n.js";
+import { loadPacks } from "./packs.js";
+import { currentExercise, findWorkspace, saveState, targetExercise, type State, type Workspace } from "./state.js";
+
+export interface Output {
+  code: number;
+  out: string[];
+  err: string[];
+}
+
+const ok = (out: string[]): Output => ({ code: 0, out, err: [] });
+const fail = (err: string[], code = 1): Output => ({ code, out: [], err });
+
+export const DEFAULT_WORKSPACE = "zeroemit-exercises";
+
+function notInWorkspace(lang: Lang): Output {
+  return fail([
+    lang === "fr"
+      ? "zeroemit : ce dossier n'est pas un dossier d'exercices. Lance d'abord « zeroemit init »."
+      : "zeroemit: this folder is not an exercise folder. Run 'zeroemit init' first.",
+  ]);
+}
+
+/** Local levels of the loaded packs, keyed `<pack>/<level id>`, in playing order. */
+function exercisesOf(packs: readonly LoadedPack[]): Map<string, { packId: string; level: Level }> {
+  const out = new Map<string, { packId: string; level: Level }>();
+  for (const loaded of packs) {
+    if (loaded.pack === null) continue;
+    for (const { level } of loaded.levels) {
+      if (level.mode === "local") out.set(`${loaded.pack.id}/${level.id}`, { packId: loaded.pack.id, level });
+    }
+  }
+  return out;
+}
+
+export async function init(cwd: string, target: string | undefined, extraPacks: string[], lang: Lang): Promise<Output> {
+  const root = resolve(cwd, target ?? DEFAULT_WORKSPACE);
+  const existing = await readdir(root).catch(() => null);
+  if (existing !== null && existing.length > 0) {
+    return fail([lang === "fr" ? `zeroemit : ${root} existe déjà et n'est pas vide.` : `zeroemit: ${root} already exists and is not empty.`]);
+  }
+  const packDirs = extraPacks.map((p) => resolve(cwd, p));
+  const { packs, errors } = await loadPacks(packDirs);
+  if (errors.length > 0) return fail(errors);
+  const exercises = exercisesOf(packs);
+  if (exercises.size === 0) return fail([lang === "fr" ? "zeroemit : aucun exercice en mode local." : "zeroemit: no local exercise."]);
+
+  const state: State = { format: 1, lang, packs: packDirs, exercises: {} };
+  await mkdir(root, { recursive: true });
+  for (const [key, { packId, level }] of exercises) {
+    const dir = exerciseDir(packId, level);
+    await writeExercise(level, join(root, dir), lang);
+    state.exercises[key] = { dir, done: false, hints: 0 };
+  }
+  await saveState({ root, state });
+  const first = Object.values(state.exercises)[0]!.dir;
+  const where = relative(cwd, root) || ".";
+  return ok(
+    lang === "fr"
+      ? [`${exercises.size} exercice(s) créé(s) dans ${where}.`, `Pour commencer : cd ${join(where, first)}, lis README.md, puis lance « zeroemit watch ».`]
+      : [`${exercises.size} exercise(s) created in ${where}.`, `To start: cd ${join(where, first)}, read README.md, then run 'zeroemit watch'.`],
+  );
+}
+
+/** The workspace, the exercise to act on (from the folder, else the current one) and its level. */
+async function resolveExercise(cwd: string, lang: Lang): Promise<Output | { workspace: Workspace; key: string; level: Level }> {
+  const workspace = await findWorkspace(cwd);
+  if (workspace === null) return notInWorkspace(lang);
+  const key = targetExercise(workspace, cwd);
+  if (key === null) return ok([lang === "fr" ? "Tous les exercices sont terminés. Bravo !" : "All exercises are done. Well done!"]);
+  const { packs, errors } = await loadPacks(workspace.state.packs);
+  if (errors.length > 0) return fail(errors);
+  const level = exercisesOf(packs).get(key)?.level;
+  if (level === undefined) return fail([lang === "fr" ? `zeroemit : l'exercice ${key} n'existe plus dans les packs.` : `zeroemit: exercise ${key} is no longer in the packs.`]);
+  return { workspace, key, level };
+}
+
+export async function hint(cwd: string, lang: Lang): Promise<Output> {
+  const found = await resolveExercise(cwd, lang);
+  if ("code" in found) return found;
+  const { workspace, key, level } = found;
+  const exercise = workspace.state.exercises[key]!;
+  const total = level.hints.length;
+  const n = Math.min(exercise.hints + 1, total);
+  exercise.hints = n;
+  await saveState(workspace);
+  const label = lang === "fr" ? `Indice ${n}/${total}` : `Hint ${n}/${total}`;
+  const last = n === total ? (lang === "fr" ? " (dernier indice)" : " (last hint)") : "";
+  return ok([`${level.title[lang]} — ${label}${last}`, level.hints[n - 1]![lang]]);
+}
+
+export async function reset(cwd: string, lang: Lang): Promise<Output> {
+  const found = await resolveExercise(cwd, lang);
+  if ("code" in found) return found;
+  const { workspace, key, level } = found;
+  const dir = workspace.state.exercises[key]!.dir;
+  const written = await writeExercise(level, join(workspace.root, dir), lang);
+  return ok([
+    lang === "fr" ? `${dir} : code de départ remis (${written.length} fichiers).` : `${dir}: starting code restored (${written.length} files).`,
+    lang === "fr" ? "Les autres fichiers (work/, résultats) n'ont pas été touchés." : "Other files (work/, results) were left untouched.",
+  ]);
+}
+
+export interface ListInput {
+  packs: LoadedPack[];
+  /** The workspace state, when run inside one: adds the progress marks. */
+  state: State | null;
+}
+
+/** Packs for `list`: those of the workspace, if any, plus `--pack`. */
+export async function listInput(cwd: string, extraPacks: string[]): Promise<{ input: ListInput; errors: string[] }> {
+  const workspace = await findWorkspace(cwd);
+  const dirs = [...(workspace?.state.packs ?? []), ...extraPacks.map((p) => resolve(cwd, p))];
+  const { packs, errors } = await loadPacks([...new Set(dirs)]);
+  return { input: { packs, state: workspace?.state ?? null }, errors };
+}
+

@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 en cours.
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 en PR (`feat/cli-init`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -16,13 +16,39 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 1. ~~ADR 0011 : contrat et modèle des stations.~~ Accepté.
 2. ~~`packages/stations` : cœur `treat`, commande `station`, tests, résidus au glossaire.~~ Fait (`feat/stations`).
 3. ~~`packages/cli` (`zeroemit`) : squelette, `doctor`, `list`, `--pack`.~~ Fait (`feat/cli-doctor`, `feat/cli-packs`, ADR 0012 accepté).
-4. Format de niveau : spécifier `tests` et `environment` (champs réservés), avec le premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état dans `.zeroemit/state.json`.
+4. ~~Format : champ `tests` ; premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état.~~ Fait (`feat/cli-init`). `environment` reste réservé jusqu'à l'acte 7.
 5. `watch` : à chaque sauvegarde, `nextflow lint`, `nextflow run`, `nf-test test`, et les `checks` communs évalués sur la vraie sortie.
 6. Acte 6 complet (5 niveaux, tests nf-test). Job de CI avec Java, Nextflow et nf-test : la solution passe, le code de départ échoue (règle 6 de `07-format-niveau.md`), et `conformance/runs.json` est à jour.
 7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 4 : premier exercice local, `init`, `hint`, `reset`
+
+- **Format** : `tests` est spécifié (fichiers nf-test, chemin → contenu). Il est obligatoire pour un niveau local et interdit pour un niveau navigateur, avec les mêmes règles de chemin que `files` et sans recouvrement. `levelFiles` l'écrit. `environment` reste réservé (acte 7).
+- **Niveau 6.1** `levels/act-06-in-the-field/01-first-real-run.yaml` :
+  - trois tuiles de la zone C ;
+  - un process `SEPARATE` donné, que le joueur branche et dont il affiche les sorties ;
+  - un test nf-test de pipeline (succès, 3 tâches réussies) et une vérification `view`.
+- **CLI** :
+  - `init` crée un dossier par exercice, avec le code de départ, `bin/station` et un README ;
+  - `hint` montre les indices un par un ;
+  - `reset` remet le code de départ ;
+  - `list` affiche la progression ;
+  - l'état est dans `.zeroemit/state.json` ;
+  - `checks.ts` évalue les `checks` sur une vraie exécution (pour `watch`).
+- **`conformance/check-local-levels.ts`** (`pnpm levels:check-local`) applique la règle 6 avec les vrais outils :
+  - la solution passe le lint sans avertissement, les `checks` et nf-test ;
+  - le code de départ passe le lint sans erreur et fait échouer nf-test.
+
+  Vérifié sur le Mac avec Nextflow 26.10.7 et nf-test 0.9.5. Le script échoue bien quand on fausse une ligne attendue.
+- **Appris** :
+  - nf-test lance le pipeline depuis `.nf-test/tests/<hash>/` : un motif relatif au dossier de lancement n'y trouve rien. Le test « réussissait » alors sans aucune tâche. D'où `projectDir` dans les niveaux locaux, et l'assertion sur le nombre de tâches.
+  - nf-test exige `tests/nextflow.config` (celui que crée `nf-test init`).
+  - `nextflow lint -o json` donne un résumé exploitable.
+- **Pièges** : nf-test n'est pas sur le Mac ; il a été téléchargé (release officielle 0.9.5) dans un dossier temporaire, hors dépôt.
+- **Reste** : `watch` (étape 5). Ensuite, le job de CI des niveaux locaux (étape 6), qui reprendra ce script.
 
 ### 2026-12-09 — Jalon 1, étape 3 : `list` et `--pack`
 

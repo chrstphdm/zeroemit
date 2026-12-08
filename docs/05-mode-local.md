@@ -9,6 +9,20 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 3. Tests verts : l'exercice est validé, la commande affiche le texte d'histoire et passe au suivant.
 4. Autres commandes : `zeroemit hint` (indice suivant), `zeroemit reset` (restaure l'exercice), `zeroemit list` (exercices par pack et par acte ; la progression viendra avec `init`), `zeroemit doctor` (vérifie Java, Nextflow, nf-test, Docker et leurs versions), `zeroemit --pack <chemin>` (charge un pack de niveaux externe, option répétable ; format dans `07-format-niveau.md`, ADR 0012).
 
+## Dossier d'exercices (en place)
+
+- `zeroemit [--pack <dossier>]... init [dossier]` crée `zeroemit-exercises/` (ou le dossier donné, qui doit être absent ou vide). Il contient un sous-dossier par exercice local, `<pack>/<acte>-<ordre>-<id>` (par exemple `zeroemit/06-01-first-real-run/`) :
+  - le code de départ ;
+  - les fichiers du niveau ;
+  - les tests nf-test ;
+  - `bin/station` (lanceur shell et JS compilé dans `bin/.station/`, qui demande Node) ;
+  - un `README.md` dans la langue du joueur.
+- **Progression** : `.zeroemit/state.json` à la racine (`format`, `lang`, packs ajoutés, et pour chaque exercice `<pack>/<id>` : dossier, `done`, indices vus). Les commandes cherchent ce fichier dans le dossier courant puis dans ses parents. L'exercice en cours est le premier non terminé.
+- `zeroemit hint` agit sur l'exercice du dossier courant, sinon sur l'exercice en cours : il montre l'indice suivant (trois au plus), puis répète le dernier.
+- `zeroemit reset` réécrit le code de départ et les fichiers du niveau, sans toucher aux autres fichiers (`work/`, notes).
+- `zeroemit list`, dans un dossier d'exercices, marque `✓` ce qui est terminé et `→` l'exercice en cours.
+- Pas encore décidé : comment le paquet npm embarque `levels/`. Aujourd'hui la CLI lit le dossier du dépôt, ce qui suffit dans Codespaces.
+
 ## Vérifications
 
 - Les vérifications sont des tests nf-test fournis avec l'exercice : sorties de process, relevés publiés, état final de la carte, nombre de tâches, snapshots.

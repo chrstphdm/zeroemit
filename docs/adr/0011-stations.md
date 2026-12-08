@@ -1,6 +1,6 @@
 # 0011 — Stations de traitement : contrat et modèle
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-08
 
 ## Contexte

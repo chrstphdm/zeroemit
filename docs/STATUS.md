@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 en PR (`docs/adr-stations`, ADR 0011 proposé).
+- **Jalon en cours** : jalon 1. Étape 1 en PR (`docs/adr-stations`, ADR 0011 proposé) ; étape 3 commencée en parallèle (`feat/cli-doctor` : squelette de la CLI et `doctor`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010).
 - **En attente** : contrat des stations (ADR 0011, proposé), framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -15,7 +15,7 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 
 1. ADR 0011 : contrat et modèle des stations (commande, relevés, résidus, formule entière, une seule implémentation en TypeScript). En PR, à accepter.
 2. `packages/stations` : cœur `treat` (sans Node ni DOM), commande `station`, tests ; résidus ajoutés au glossaire de `02-univers.md`.
-3. `packages/cli` (`zeroemit`) : squelette, `doctor` (Java, Nextflow, nf-test, Docker, Node, versions épinglées), `list`, chargement d'un pack (`--pack`).
+3. `packages/cli` (`zeroemit`) : squelette et `doctor` faits (`feat/cli-doctor`) ; restent `list` et `--pack`, qui demandent des niveaux locaux.
 4. Format de niveau : spécifier `tests` et `environment` (champs réservés), avec le premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état dans `.zeroemit/state.json`.
 5. `watch` : à chaque sauvegarde, `nextflow lint`, `nextflow run`, `nf-test test`, et les `checks` communs évalués sur la vraie sortie.
 6. Acte 6 complet (5 niveaux, tests nf-test). Job de CI avec Java, Nextflow et nf-test : la solution passe, le code de départ échoue (règle 6 de `07-format-niveau.md`), et `conformance/runs.json` est à jour.
@@ -23,6 +23,12 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-08 — Jalon 1, étape 3 (début) : CLI et `doctor`
+
+- **Fait** : `packages/cli` (`@zeroemit/cli`, commande `zeroemit`) avec `help` et `doctor`. Les contrôles sont des fonctions pures sur la sortie des commandes de version (`doctor.ts`), donc testés sans les outils. Messages en français et en anglais (`ZEROEMIT_LANG`, sinon `LANG`). Les autres commandes répondent « pas encore disponible ».
+- Les versions attendues sont dans `versions.ts`, car la CLI tourne avec `npx`, hors du dépôt ; un test les compare à `.nextflow-version`, `.nvmrc` et `post-create.sh`.
+- Essayé sur le Mac : Java 21 et Nextflow 26.10.7 vus ; nf-test et Docker absents, signalés.
 
 ### 2026-12-08 — Jalon 1 : découpage et contrat des stations
 

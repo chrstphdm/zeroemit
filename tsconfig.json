@@ -1,7 +1,14 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/levels" },
-    { "path": "packages/sim" }
+    {
+      "path": "packages/levels"
+    },
+    {
+      "path": "packages/sim"
+    },
+    {
+      "path": "packages/cli"
+    }
   ]
 }

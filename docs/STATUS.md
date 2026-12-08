@@ -5,8 +5,8 @@
 ## État actuel
 
 - **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`), ADR 0010 à accepter.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`, ADR 0010 accepté) ; étape 6 commencée : analyseur dans `packages/sim` (`feat/sim-parser`).
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -17,10 +17,20 @@ Jalon 0, dans cet ordre :
 2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Fait, validé dans Codespaces : `check.sh` passe en entier, `pnpm test` vert.
 3. ~~Vérifier `levels/examples/04-join-terrain.yaml` avec le vrai Nextflow.~~ Fait : lint et sorties conformes, aucune correction de l'exemple.
 4. ~~`packages/levels` + `schemas/level.schema.json`.~~ Fait (format v1, ADR 0009 accepté).
-5. ~~Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».~~ Fait : grammaire ANTLR officielle retenue (ADR 0010 proposé).
-6. Simulateur minimal et premier cas de conformité : intégrer la grammaire ANTLR (copie des `.g4` au tag épinglé, script de portage en TypeScript, `NOTICE`), le corpus `conformance/parser/` comme test, puis `channel.of`, `fromPath`, `splitCsv`, `map`, `filter`, `join`, `view`.
+5. ~~Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».~~ Fait : grammaire ANTLR officielle retenue (ADR 0010 accepté).
+6. Simulateur minimal et premier cas de conformité, en trois PR :
+   - ~~6a. Analyseur : grammaire ANTLR copiée, script de génération, `NOTICE`, corpus `conformance/parser/` en test.~~ Fait (`feat/sim-parser`) : 23 fichiers sur 32 donnent exactement les diagnostics de Nextflow, dont toutes les erreurs de syntaxe.
+   - 6b. Contrôles postérieurs à l'analyse (portés de `ScriptAstBuilder` et des visiteurs de Nextflow) : vider `PENDING_CHECKS`.
+   - 6c. Interpréteur minimal (`channel.of`, `fromPath`, `splitCsv`, `map`, `filter`, `join`, `view`, closures, chaînes interpolées) et harnais de conformité : `04-join-terrain` passe.
 
 ## Journal
+
+### 2026-12-08 — Jalon 0, étape 6a : l'analyseur dans `packages/sim`
+
+- **Fait** : ADR 0010 accepté. Grammaire de Nextflow v26.10.7 copiée sans modification dans `packages/sim/grammar/` ; `scripts/generate-parser.ts` (TypeScript exécuté directement par Node 24) réécrit les actions Java, lance `antlr-ng` et écrit `src/parser/generated/` (versionné, marqué généré dans `.gitattributes`, vérifié à jour par la CI). `parseScript` porte `DescriptiveErrorStrategy`, l'analyse SLL puis LL et la ré-analyse des déclarations invalides. `NOTICE` à la racine. Poids du paquet : ≈ 91 Ko gzip.
+- **Résultat** : le corpus `conformance/parser/` devient un test ; 23 fichiers sur 32 identiques à `nextflow lint` ; les 9 autres (contrôles postérieurs à l'analyse) sont dans `PENDING_CHECKS`, avec un test `it.fails` qui oblige à les retirer de la liste dès qu'ils passent.
+- **Appris** : après une ré-analyse en échec (`process` au corps invalide), Nextflow continue et signale aussi les erreurs suivantes (i13 : `TREAT` non défini) : l'arbre est donc conservé. `antlr4ng` 3 n'a plus le champ `exception` des contextes (inutile ici).
+- **Pièges** : une apostrophe dans le code TypeScript injecté dans l'en-tête de la grammaire casse le découpage des actions (elle est lue comme un littéral Java) ; `antlr-ng` importe déjà `Token`, ne pas le réimporter.
 
 ### 2026-12-08 — Jalon 0, étape 5 : choix de l'analyseur syntaxique
 

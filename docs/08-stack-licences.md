@@ -30,9 +30,12 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 ├── packages/
 │   ├── levels/                # lecture, validation et types des niveaux
 │   ├── sim/                   # simulateur (sans DOM)
+│   │   ├── grammar/           # grammaire ANTLR de Nextflow, copie inchangée
+│   │   └── src/parser/        # analyseur généré (generated/) et stratégie d'erreur
 │   ├── game/                  # jeu navigateur
 │   └── cli/                   # mode local
 ├── conformance/
+│   ├── parser/                # corpus de l'analyseur : diagnostics de nextflow lint
 │   ├── cases/                 # cas simulateur contre vrai Nextflow
 │   ├── stations/              # équivalents réels des stations virtuelles
 │   └── run.ts
@@ -49,6 +52,7 @@ Décidé (ADR 0004) :
 - **contenu des niveaux** (textes, données, illustrations) sous CC BY 4.0, pour que d'autres formations puissent le reprendre ; le **code Nextflow des niveaux** (code de départ, solutions, tests) reste sous Apache-2.0 ;
 - **la formation officielle Nextflow** est sous CC BY-NC-SA : incompatible avec CC BY 4.0, donc on y renvoie par lien sans jamais en recopier le texte ;
 - **Gitvana** est sous licence MIT ; on n'en reprend aucune expression (voir `01-inspirations.md`) ;
+- **la grammaire de Nextflow** (Apache-2.0, Seqera Labs, avec une part d'origine BSD) est copiée dans `packages/sim/grammar/` et compilée en TypeScript (ADR 0010) : en-têtes conservés, origine indiquée dans `NOTICE` à la racine ; `antlr4ng` (runtime, BSD-3-Clause) et `antlr-ng` (générateur, MIT) sont compatibles ;
 - **slurm-docker-cluster** est sous licence MIT : on peut s'appuyer sur ses images en le créditant ;
 - **le nom** « Zero Emit » n'utilise pas la marque Nextflow ; le README indique que le projet n'est pas affilié à Seqera ;
 - graphismes et sons : créés pour le projet ou sous licence libre compatible, crédités dans `CREDITS.md`.

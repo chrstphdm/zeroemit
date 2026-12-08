@@ -19,5 +19,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Generated parser is up to date
+        run: pnpm parser:generate && git diff --exit-code packages/sim/src/parser/generated
       - run: pnpm typecheck
       - run: pnpm test

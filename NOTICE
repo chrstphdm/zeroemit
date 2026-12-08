@@ -1,0 +1,19 @@
+Zero Emit
+Copyright 2026 the Zero Emit contributors
+
+This product includes software from the Nextflow project
+(https://github.com/nextflow-io/nextflow), licensed under the Apache License,
+Version 2.0, Copyright 2024-2025 Seqera Labs:
+
+- packages/sim/grammar/ScriptLexer.g4 and ScriptParser.g4: the Nextflow script
+  grammar, copied unchanged from modules/nf-lang/src/main/antlr at the Nextflow
+  version pinned in .nextflow-version;
+- packages/sim/src/parser/generated/: parser generated from that grammar, with
+  its embedded Java actions rewritten in TypeScript;
+- packages/sim/src/parser/parse.ts: port of DescriptiveErrorStrategy and of the
+  parse driver of ScriptAstBuilder (nextflow.script.parser).
+
+The grammar is adapted from the ANTLR 4 Java grammar, Copyright (c) 2013
+Terence Parr, Sam Harwell, under the BSD licence, with later modifications by
+the Apache Groovy community under the Apache License, Version 2.0. The full
+notices are kept at the top of the grammar files.

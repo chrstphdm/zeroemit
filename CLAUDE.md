@@ -74,11 +74,17 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 ## Commandes
 
-À compléter au jalon 0, quand le monorepo existe. Prévu :
+pnpm 12 (épinglé par `packageManager`). Sans pnpm installé : `npx pnpm@12.26.0 <commande>`. Node 24, épinglé dans `.nvmrc` et `engines` (`nvm use`).
 
 ```bash
 pnpm install
-pnpm test                # tests unitaires de tous les paquets
+pnpm typecheck           # tsc -b sur les paquets + vérification des tests
+pnpm test                # tests unitaires de tous les paquets (vitest)
+```
+
+Prévu, pas encore disponible :
+
+```bash
 pnpm conformance         # simulateur contre vrai Nextflow (nécessite Nextflow, Java, Docker)
 pnpm --filter game dev   # jeu navigateur en local
 pnpm lint:levels         # schéma + nextflow lint sur tous les niveaux

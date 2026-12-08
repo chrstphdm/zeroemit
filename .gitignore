@@ -15,3 +15,6 @@ results/
 
 # zeroemit local state
 .zeroemit/
+
+# TypeScript
+*.tsbuildinfo

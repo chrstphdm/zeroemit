@@ -14,6 +14,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0008](0008-classement-sans-serveur.md) | Classement sans serveur | Accepté |
 | [0009](0009-format-niveau-v1.md) | Format de niveau, version 1 | Accepté |
 | [0010](0010-analyseur-syntaxique.md) | Analyseur syntaxique : grammaire ANTLR officielle | Accepté |
+| [0011](0011-stations.md) | Stations de traitement : contrat et modèle | Proposé |
 
 ## Gabarit
 

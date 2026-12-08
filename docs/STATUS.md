@@ -4,28 +4,31 @@
 
 ## État actuel
 
-- **Phase** : jalon 0 terminé une fois les PR fusionnées : son critère de passage est atteint (`04-join-terrain` passe la conformité, erreurs de syntaxe situées comme Nextflow).
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`, ADR 0010 accepté) ; étape 6 faite en trois PR empilées : analyseur (`feat/sim-parser`), contrôles après l'analyse (`feat/sim-post-parse-checks`), interpréteur et conformité (`feat/sim-interpreter`).
+- **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
+- **Jalon en cours** : jalon 1. Étape 1 en PR (`docs/adr-stations`, ADR 0011 proposé).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010).
-- **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
+- **En attente** : contrat des stations (ADR 0011, proposé), framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
 
-Jalon 0, dans cet ordre :
+Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant termine l'acte 6 dans Codespaces sans aide extérieure.
 
-1. ~~Monorepo pnpm + TypeScript strict + vitest + GitHub Actions.~~ Fait.
-2. ~~Devcontainer (Java, Nextflow épinglé ≥ 26.04, nf-test, Docker, Node, pnpm) et `.nextflow-version`.~~ Fait, validé dans Codespaces : `check.sh` passe en entier, `pnpm test` vert.
-3. ~~Vérifier `levels/examples/04-join-terrain.yaml` avec le vrai Nextflow.~~ Fait : lint et sorties conformes, aucune correction de l'exemple.
-4. ~~`packages/levels` + `schemas/level.schema.json`.~~ Fait (format v1, ADR 0009 accepté).
-5. ~~Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».~~ Fait : grammaire ANTLR officielle retenue (ADR 0010 accepté).
-6. Simulateur minimal et premier cas de conformité, en trois PR :
-   - ~~6a. Analyseur : grammaire ANTLR copiée, script de génération, `NOTICE`, corpus `conformance/parser/` en test.~~ Fait (`feat/sim-parser`) : 23 fichiers sur 32 donnent exactement les diagnostics de Nextflow, dont toutes les erreurs de syntaxe.
-   - ~~6b. Contrôles postérieurs à l'analyse.~~ Fait (`feat/sim-post-parse-checks`) : AST et contrôles portés de Nextflow, `lintScript` ; corpus étendu à 46 fichiers, tous identiques à `nextflow lint`.
-   - ~~6c. Interpréteur minimal et harnais de conformité.~~ Fait (`feat/sim-interpreter`) : 20 cas et `04-join-terrain` identiques au vrai Nextflow, sur 20 graines.
-
-Ensuite : fusion des PR du jalon 0 (par l'utilisateur), puis jalon 1 (`docs/09-roadmap.md`). Questions ouvertes pour le jalon 1 : faire tourner `record-runs.ts` en CI (devcontainer avec Nextflow) pour vérifier que `runs.json` est à jour ; traduire les messages `UnsupportedFeature` (en anglais pour l'instant).
+1. ADR 0011 : contrat et modèle des stations (commande, relevés, résidus, formule entière, une seule implémentation en TypeScript). En PR, à accepter.
+2. `packages/stations` : cœur `treat` (sans Node ni DOM), commande `station`, tests ; résidus ajoutés au glossaire de `02-univers.md`.
+3. `packages/cli` (`zeroemit`) : squelette, `doctor` (Java, Nextflow, nf-test, Docker, Node, versions épinglées), `list`, chargement d'un pack (`--pack`).
+4. Format de niveau : spécifier `tests` et `environment` (champs réservés), avec le premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état dans `.zeroemit/state.json`.
+5. `watch` : à chaque sauvegarde, `nextflow lint`, `nextflow run`, `nf-test test`, et les `checks` communs évalués sur la vraie sortie.
+6. Acte 6 complet (5 niveaux, tests nf-test). Job de CI avec Java, Nextflow et nf-test : la solution passe, le code de départ échoue (règle 6 de `07-format-niveau.md`), et `conformance/runs.json` est à jour.
+7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
+8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-08 — Jalon 1 : découpage et contrat des stations
+
+- PR #1 à #8 fusionnées dans `main` (commits de fusion, dans l'ordre de la pile) : jalon 0 terminé.
+- Jalon 1 découpé en 8 étapes (ci-dessus). La première décision bloquante est le contrat des stations : les niveaux locaux appellent une vraie commande `station`, et le simulateur devra donner les mêmes relevés à l'octet près. ADR 0011 proposé : une seule implémentation TypeScript, une formule entière et déterministe, des résidus qui sont des relevés, des valeurs de départ réglables sans ADR.
+- **Questions ouvertes** : image de conteneur de l'acte 7 (registre, nom, contenu) ; forme des champs `tests` et `environment`.
 
 ### 2026-12-08 — Jalon 0, étape 6c : interpréteur et conformité
 

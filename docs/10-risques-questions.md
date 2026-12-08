@@ -23,7 +23,7 @@
 - [ ] Soumission au classement : formulaire d'issue ou pull request
 - [ ] Personnages : noms et rôles de la coordinatrice et du collègue (`02-univers.md`)
 - [ ] Svelte ou Preact pour le jeu
-- [ ] Version de Nextflow épinglée au jalon 0 (au moins 26.04, syntaxe stricte par défaut)
+- [x] Version de Nextflow épinglée au jalon 0 (au moins 26.04, syntaxe stricte par défaut) : 26.10.7, dans `.nextflow-version`
 - [ ] Publication des résultats : bloc `output` ou `publishDir` dans l'acte 5, selon la version épinglée
 - [ ] Le cluster SLURM en conteneurs fonctionne-t-il dans Codespaces ?
 - [ ] Faut-il un niveau bonus avec un émulateur local de stockage objet pour l'acte 9 ?

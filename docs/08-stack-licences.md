@@ -43,10 +43,10 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 
 ## Licences et propriété intellectuelle
 
-Proposition (à confirmer par l'ADR 0004) :
+Décidé (ADR 0004) :
 
 - **code** sous Apache-2.0, la licence de Nextflow lui-même ;
-- **contenu des niveaux** (textes, données, illustrations) sous CC BY 4.0, pour que d'autres formations puissent le reprendre ;
+- **contenu des niveaux** (textes, données, illustrations) sous CC BY 4.0, pour que d'autres formations puissent le reprendre ; le **code Nextflow des niveaux** (code de départ, solutions, tests) reste sous Apache-2.0 ;
 - **la formation officielle Nextflow** est sous CC BY-NC-SA : incompatible avec CC BY 4.0, donc on y renvoie par lien sans jamais en recopier le texte ;
 - **Gitvana** est sous licence MIT ; on n'en reprend aucune expression (voir `01-inspirations.md`) ;
 - **slurm-docker-cluster** est sous licence MIT : on peut s'appuyer sur ses images en le créditant ;

@@ -60,7 +60,7 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 - TypeScript strict partout, monorepo pnpm (voir `docs/08-stack-licences.md`).
 - Le simulateur (`packages/sim`) n'a aucune dépendance au DOM : il tourne aussi dans Node (CLI, tests).
-- Code, identifiants, commentaires et messages de commit en anglais. Documentation de conception en français. Textes du jeu en français et en anglais (champs `fr`/`en`).
+- **Langue** : les échanges avec l'utilisateur (réponses, questions, résumés) sont en français. Seuls le code, les identifiants, les commentaires et les messages de commit sont en anglais. Documentation de conception en français. Textes du jeu en français et en anglais (champs `fr`/`en`).
 - Tests : vitest. Toute fonctionnalité du simulateur arrive avec ses tests unitaires et, si elle touche la sémantique Nextflow, un cas de conformité.
 - Le hasard (ordre de fin des tâches, interruptions spot) passe toujours par un générateur à graine : un lancement doit être reproductible.
 - Petites PR, une par sujet, liées au jalon en cours.
@@ -74,11 +74,17 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 ## Commandes
 
-À compléter au jalon 0, quand le monorepo existe. Prévu :
+pnpm 12 (épinglé par `packageManager`). Sans pnpm installé : `npx pnpm@12.26.0 <commande>`. Node 24, épinglé dans `.nvmrc` et `engines` (`nvm use`).
 
 ```bash
 pnpm install
-pnpm test                # tests unitaires de tous les paquets
+pnpm typecheck           # tsc -b sur les paquets + vérification des tests
+pnpm test                # tests unitaires de tous les paquets (vitest)
+```
+
+Prévu, pas encore disponible :
+
+```bash
 pnpm conformance         # simulateur contre vrai Nextflow (nécessite Nextflow, Java, Docker)
 pnpm --filter game dev   # jeu navigateur en local
 pnpm lint:levels         # schéma + nextflow lint sur tous les niveaux

@@ -6,7 +6,7 @@ Le joueur part de zéro et finit capable d'écrire, tester et exécuter un pipel
 
 > Le nom joue sur deux sens : « zéro émission », que tout le monde comprend, et le mot-clé `emit:` des sorties de process Nextflow.
 
-> **État : conception.** Aucune ligne de code n'est écrite. Tout ce qu'il faut pour démarrer est dans `docs/`.
+> **État : jalon 0.** Le squelette du monorepo est en place ; la conception est dans `docs/`, l'avancement dans [docs/STATUS.md](docs/STATUS.md).
 
 ## Le principe
 
@@ -35,6 +35,11 @@ Le joueur part de zéro et finit capable d'écrire, tester et exécuter un pipel
 | [docs/sources.md](docs/sources.md) | Liens de référence |
 
 Zero Emit est un projet indépendant, sans lien avec Seqera, l'éditeur de Nextflow.
+
+## Licence
+
+- Code : [Apache-2.0](LICENSE), y compris le code Nextflow des niveaux (code de départ, solutions, tests nf-test).
+- Contenu du jeu (textes et données des niveaux, illustrations) : [CC BY 4.0](LICENSE-CONTENT).
 
 ## Travailler sur ce dépôt avec Claude
 

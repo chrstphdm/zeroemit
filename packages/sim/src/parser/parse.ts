@@ -23,16 +23,7 @@ import {
   type Recognizer,
 } from "antlr4ng";
 import { LexerSyntaxError, ScriptLexer } from "./generated/ScriptLexer.js";
-import {
-  ArgumentsPathExprAltContext,
-  ClosurePathExprAltContext,
-  ClosureWithLabelsPathExprAltContext,
-  ExpressionStmtAltContext,
-  PathExprAltContext,
-  ScriptParser,
-  type CompilationUnitContext,
-  type StatementContext,
-} from "./generated/ScriptParser.js";
+import { ScriptParser, type CompilationUnitContext, type StatementContext } from "./generated/ScriptParser.js";
 
 /** A diagnostic in the form of `nextflow lint`: 1-based line and column. */
 export interface Diagnostic {
@@ -43,13 +34,16 @@ export interface Diagnostic {
 }
 
 export interface ParseOutput {
-  /**
-   * The parse tree, or null when parsing stopped at a syntax error. A process
-   * or workflow with an invalid body is reported in `diagnostics` but keeps the
-   * tree: Nextflow goes on checking the rest of the script.
-   */
+  /** The parse tree, or null when parsing stopped at a syntax error. */
   tree: CompilationUnitContext | null;
   diagnostics: Diagnostic[];
+  /**
+   * Parses a top-level statement again as a script declaration, to report
+   * the syntax error that made `process foo { ... }` parse as a statement.
+   * Returns that error, or null when the statement parses as a declaration.
+   * (Java: `ScriptAstBuilder.reparseScriptDeclaration`.)
+   */
+  reparseAsDeclaration(statement: StatementContext): Diagnostic[];
 }
 
 const EOF_ERROR_MESSAGE = "Unexpected end of file -- check for an unclosed brace, bracket, parenthesis, or string";
@@ -97,8 +91,6 @@ class CollectErrors extends BaseErrorListener {
   }
 }
 
-const SCRIPT_DEF_NAMES = ["agent", "process", "workflow", "output"];
-
 export function parseScript(text: string): ParseOutput {
   const lexer = new ScriptLexer(CharStream.fromString(text));
   lexer.removeErrorListeners();
@@ -125,53 +117,27 @@ export function parseScript(text: string): ParseOutput {
       tree = newParser(PredictionMode.LL).compilationUnit();
     }
   } catch (e) {
-    if (e instanceof LexerSyntaxError) return { tree: null, diagnostics: [{ severity: "error", line: e.line, column: e.column, message: e.message }] };
-    if (e instanceof ParseCancellationException) return { tree: null, diagnostics: errors.diagnostics };
+    const none = () => [];
+    if (e instanceof LexerSyntaxError) {
+      return { tree: null, diagnostics: [{ severity: "error", line: e.line, column: e.column, message: e.message }], reparseAsDeclaration: none };
+    }
+    if (e instanceof ParseCancellationException) return { tree: null, diagnostics: errors.diagnostics, reparseAsDeclaration: none };
     throw e;
   }
 
-  // A process or workflow with an invalid body parses as a statement (a method
-  // call): parse it again as a declaration to report the real error.
-  for (const item of tree.scriptDeclarationOrStatement()) {
-    const statement = item.statement();
-    const name = statement === null ? null : definitionName(statement);
-    if (statement === null || name === null) continue;
+  const reparseAsDeclaration = (statement: StatementContext): Diagnostic[] => {
+    const found = new CollectErrors();
+    const parser = newParser(PredictionMode.LL);
+    parser.removeErrorListeners();
+    parser.addErrorListener(found);
     tokens.seek(statement.start!.tokenIndex);
     try {
-      newParser(PredictionMode.LL).scriptDeclaration();
-      errors.diagnostics.push({
-        severity: "error",
-        line: statement.start!.line,
-        column: statement.start!.column + 1,
-        message: `Invalid ${name} definition -- check for missing or out-of-order section labels`,
-      });
+      parser.scriptDeclaration();
     } catch (e) {
       if (!(e instanceof ParseCancellationException)) throw e;
     }
-  }
+    return found.diagnostics;
+  };
 
-  return { tree, diagnostics: errors.diagnostics };
-}
-
-/**
- * The name `process`, `workflow`, ... when the statement is a call of that
- * name, like `process foo { ... }` or `workflow { ... }`; null otherwise.
- * Nextflow tests the method name of the statement's AST node; this is the
- * same test on the parse tree.
- */
-function definitionName(statement: StatementContext): string | null {
-  if (!(statement instanceof ExpressionStmtAltContext)) return null;
-  const expressionStatement = statement.expressionStatement();
-  const expression = expressionStatement.expression();
-  if (!(expression instanceof PathExprAltContext)) return null;
-  const name = expression.primary().getText();
-  if (!SCRIPT_DEF_NAMES.includes(name)) return null;
-  const elements = expression.pathElement();
-  const isCall = expressionStatement.argumentList() !== null
-    ? elements.length === 0
-    : elements.length > 0 &&
-      elements.every(
-        (e) => e instanceof ArgumentsPathExprAltContext || e instanceof ClosurePathExprAltContext || e instanceof ClosureWithLabelsPathExprAltContext,
-      );
-  return isCall ? name : null;
+  return { tree, diagnostics: errors.diagnostics, reparseAsDeclaration };
 }

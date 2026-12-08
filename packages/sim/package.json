@@ -16,7 +16,8 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "parser:generate": "node scripts/generate-parser.ts"
+    "parser:generate": "node scripts/generate-parser.ts",
+    "dsl:extract": "node scripts/extract-dsl.ts"
   },
   "dependencies": {
     "antlr4ng": "^3.0.16"

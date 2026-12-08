@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`, ADR 0010 accepté) ; étape 6 commencée : analyseur dans `packages/sim` (`feat/sim-parser`).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`, ADR 0010 accepté) ; étape 6 : analyseur (`feat/sim-parser`) et contrôles après l'analyse (`feat/sim-post-parse-checks`) faits, interpréteur à faire.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -20,10 +20,18 @@ Jalon 0, dans cet ordre :
 5. ~~Évaluer tree-sitter-nextflow, écrire l'ADR « analyseur syntaxique ».~~ Fait : grammaire ANTLR officielle retenue (ADR 0010 accepté).
 6. Simulateur minimal et premier cas de conformité, en trois PR :
    - ~~6a. Analyseur : grammaire ANTLR copiée, script de génération, `NOTICE`, corpus `conformance/parser/` en test.~~ Fait (`feat/sim-parser`) : 23 fichiers sur 32 donnent exactement les diagnostics de Nextflow, dont toutes les erreurs de syntaxe.
-   - 6b. Contrôles postérieurs à l'analyse (portés de `ScriptAstBuilder` et des visiteurs de Nextflow) : vider `PENDING_CHECKS`.
+   - ~~6b. Contrôles postérieurs à l'analyse.~~ Fait (`feat/sim-post-parse-checks`) : AST et contrôles portés de Nextflow, `lintScript` ; corpus étendu à 46 fichiers, tous identiques à `nextflow lint`.
    - 6c. Interpréteur minimal (`channel.of`, `fromPath`, `splitCsv`, `map`, `filter`, `join`, `view`, closures, chaînes interpolées) et harnais de conformité : `04-join-terrain` passe.
 
 ## Journal
+
+### 2026-12-08 — Jalon 0, étape 6b : contrôles après l'analyse
+
+- **Fait** : `src/ast/` (AST calqué sur celui de Nextflow, constructeur porté de `ScriptAstBuilder`), `src/check/scope.ts` (porté de `VariableScopeVisitor`, `VariableScopeChecker`, de la passe des variables non résolues et de `CallArityVisitor`), `src/check/dsl.generated.ts` (noms prédéfinis extraits des interfaces Java de Nextflow par `scripts/extract-dsl.ts`), `lintScript` (diagnostics dans la forme et l'ordre de `nextflow lint`). La ré-analyse des déclarations invalides passe dans le constructeur, comme dans Nextflow.
+- **Corpus** : 14 nouveaux fichiers (un par famille de contrôles portés, plus `valid/09-names-ok.nf` rempli de pièges à fausses alertes), enregistrés avec le vrai Nextflow 26.10.7 : 46 fichiers, 74 diagnostics, tous reproduits. `PENDING` est vide. Un test vérifie que `lintScript` ne plante sur aucune troncature des fichiers du corpus.
+- **Limites connues** (documentées dans `04-simulateur.md`, aucune ne produit de fausse alerte) : noms inconnus en majuscule non signalés (Nextflow les cherche dans les classes du JDK), modules inclus non lus, scripts typés hors sous-ensemble.
+- **Appris** : Nextflow ne vérifie le nombre d'arguments des appels de process et de workflow que s'il n'y a aucune autre erreur ; un process a autant de paramètres que d'instructions dans `input:` (y compris `each` et `env`). Un nom passé à un qualificatif inconnu (`value(tile)`) n'est pas déclaré, d'où une seconde erreur « `tile` is not defined ».
+- **Pièges** : sur le Mac, `java` n'est pas sur le PATH : lancer `record.sh` avec `JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH NEXTFLOW=$HOME/.local/bin/nextflow`.
 
 ### 2026-12-08 — Jalon 0, étape 6a : l'analyseur dans `packages/sim`
 

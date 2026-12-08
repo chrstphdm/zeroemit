@@ -12,8 +12,11 @@ for f in ScriptLexer.g4 ScriptParser.g4; do
   curl -fsSL "https://raw.githubusercontent.com/nextflow-io/nextflow/$tag/modules/nf-lang/src/main/antlr/$f" -o packages/sim/grammar/$f
 done
 pnpm parser:generate
+pnpm --filter @zeroemit/sim dsl:extract   # noms prédéfinis (channel, println, directives…) du même tag
 bash conformance/parser/record.sh   # avec le nouveau Nextflow
 pnpm test
 ```
 
 Si le script de génération échoue, c'est que le code Java de la grammaire a changé : adapter les réécritures de `portAction` ou les membres recopiés dans le script.
+
+Les contrôles faits après l'analyse sont des portages à la main (`src/ast/build.ts`, `src/check/scope.ts`) : à une montée de version, comparer les fichiers Java d'origine (cités en tête de chaque fichier) entre les deux tags, et rejouer le corpus.

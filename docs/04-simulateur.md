@@ -15,7 +15,22 @@ Le simulateur exécute dans le navigateur (et dans Node) un sous-ensemble de la 
 - Les règles que Nextflow vérifie après l'analyse (boucles `for`/`while`, `import`, instructions mêlées aux déclarations, variables non définies, dépréciations) sont des contrôles du simulateur sur l'arbre, avec les messages de Nextflow.
 - Corpus de conformance : `conformance/parser/` (diagnostics attendus enregistrés avec le vrai `nextflow lint`).
 - En place : `packages/sim/grammar/` (copie inchangée des `.g4`), `scripts/generate-parser.ts` (réécrit le Java de la grammaire en TypeScript, lance `antlr-ng`, écrit `src/parser/generated/`, versionné ; la CI vérifie qu'il est à jour), `src/parser/parse.ts` (`parseScript` : arbre et diagnostics au format de `nextflow lint`). Les fichiers du corpus qui attendent des contrôles postérieurs à l'analyse sont listés dans `PENDING_CHECKS` (`parse.test.ts`) ; la liste doit se vider.
-- La ré-analyse d'une instruction en déclaration (`process foo { … }` au corps invalide) se déclenche, comme dans Nextflow, quand l'instruction est un appel nommé `process`, `workflow`, `agent` ou `output` ; le test est fait sur l'arbre syntaxique au lieu de l'AST Groovy.
+- La ré-analyse d'une instruction en déclaration (`process foo { … }` au corps invalide) se déclenche, comme dans Nextflow, quand l'instruction est un appel de méthode nommé `process`, `workflow`, `agent` ou `output`.
+
+### Contrôles après l'analyse (`lintScript`)
+
+`lintScript(text)` rend l'AST et les diagnostics, dans la forme et l'ordre de `nextflow lint` (erreurs triées par position, puis avertissements). Chaîne, portée de Nextflow 26.10.7 :
+
+1. `src/ast/build.ts` construit l'AST (`src/ast/nodes.ts`, calqué sur l'AST Groovy de Nextflow, mêmes positions) et signale ce que signale `ScriptAstBuilder` : `import`, mots-clés Groovy (`for`, `while`, `switch`, `class`…), `_`, instructions mêlées aux déclarations, sections de process et de workflow, séquences d'échappement, cibles d'affectation invalides, arguments nommés en double, sections `when:` et `shell:` dépréciées.
+2. `src/check/scope.ts` vérifie les noms comme `VariableScopeVisitor` : variable ou fonction non définie, déclaration en double, variable ou paramètre inutilisé, `it` implicite, `Channel`, affectation sans `def`, appel de process hors workflow ou dans une closure, `return` dans un workflow, directives et qualificatifs inconnus, puis le nombre d'arguments des appels de process et de workflow (seulement s'il n'y a pas d'autre erreur, comme Nextflow).
+3. Les noms prédéfinis (`channel`, `println`, `file`, directives, qualificatifs, opérateurs…) viennent de `src/check/dsl.generated.ts`, extrait des interfaces Java de Nextflow par `scripts/extract-dsl.ts`.
+
+Le corpus `conformance/parser/` (46 fichiers) passe en entier. Limites connues, toutes sans fausse alerte :
+
+- **Noms de classes** : Nextflow essaie tout nom inconnu comme classe des paquets Java et Groovy par défaut. Le simulateur ne signale donc pas un nom inconnu qui commence par une majuscule, ni la tête d'un nom pointé qui en contient une (`java.util.UUID`). Il ne vérifie pas non plus les annotations de type.
+- **`include`** : le module inclus n'est pas lu ; les noms inclus sont tenus pour définis, sans vérifier qu'ils existent dans le module, ni leur nombre de paramètres.
+- **Scripts typés** (`nextflow.enable.types`), `record`, `enum`, `agent` : hors sous-ensemble ; leurs noms sont connus, leur contenu n'est pas vérifié. L'interpréteur les refusera.
+- Les avertissements « paranoïaques » de Nextflow ne sont pas reproduits : `nextflow lint` ne les affiche pas.
 - Références : [Syntax](https://nextflow.io/docs/edge/reference/syntax.html), [Semantics](https://docs.seqera.io/nextflow/reference/semantics), [Strict syntax](https://docs.seqera.io/nextflow/strict-syntax).
 
 ## Sous-ensemble du langage

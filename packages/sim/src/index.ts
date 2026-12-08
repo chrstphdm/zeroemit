@@ -7,3 +7,5 @@
 export const SIM_VERSION = "0.0.0";
 
 export { parseScript, type Diagnostic, type ParseOutput } from "./parser/parse.js";
+export { lintScript, type LintOutput } from "./lint.js";
+export type * as Ast from "./ast/nodes.js";

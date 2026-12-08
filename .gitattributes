@@ -1,1 +1,2 @@
 packages/sim/src/parser/generated/** linguist-generated=true
+packages/sim/src/check/dsl.generated.ts linguist-generated=true

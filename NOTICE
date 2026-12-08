@@ -11,7 +11,14 @@ Version 2.0, Copyright 2024-2025 Seqera Labs:
 - packages/sim/src/parser/generated/: parser generated from that grammar, with
   its embedded Java actions rewritten in TypeScript;
 - packages/sim/src/parser/parse.ts: port of DescriptiveErrorStrategy and of the
-  parse driver of ScriptAstBuilder (nextflow.script.parser).
+  parse driver of ScriptAstBuilder (nextflow.script.parser);
+- packages/sim/src/ast/build.ts: port of ScriptAstBuilder and EscapeUtils
+  (nextflow.script.parser);
+- packages/sim/src/check/scope.ts: port of VariableScopeVisitor,
+  VariableScopeChecker, the DynamicVariablesVisitor of ScriptResolveVisitor and
+  CallArityVisitor (nextflow.script.control);
+- packages/sim/src/check/dsl.generated.ts: names extracted from the DSL
+  interfaces of nf-lang (nextflow.script.dsl).
 
 The grammar is adapted from the ANTLR 4 Java grammar, Copyright (c) 2013
 Terence Parr, Sam Harwell, under the BSD licence, with later modifications by

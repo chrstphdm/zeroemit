@@ -231,6 +231,292 @@
         "message": "Unexpected end of file -- check for an unclosed brace, bracket, parenthesis, or string"
       }
     ],
+    "invalid/i23-unused-and-shadowing.nf": [
+      {
+        "severity": "error",
+        "line": 13,
+        "column": 18,
+        "message": "`tiles` is already declared"
+      },
+      {
+        "severity": "warn",
+        "line": 1,
+        "column": 20,
+        "message": "Parameter was not used -- prefix with `_` to suppress warning"
+      },
+      {
+        "severity": "warn",
+        "line": 12,
+        "column": 21,
+        "message": "Parameter was not used -- prefix with `_` to suppress warning"
+      }
+    ],
+    "invalid/i24-process-checks.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 5,
+        "message": "Unrecognized process directive `cpu`"
+      },
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 5,
+        "message": "Invalid process directive"
+      },
+      {
+        "severity": "error",
+        "line": 7,
+        "column": 5,
+        "message": "Unrecognized process input qualifier `value`"
+      },
+      {
+        "severity": "error",
+        "line": 7,
+        "column": 11,
+        "message": "`tile` is not defined"
+      },
+      {
+        "severity": "warn",
+        "line": 15,
+        "column": 21,
+        "message": "The use of `projectDir` in a process is discouraged -- input files should be provided as process inputs"
+      }
+    ],
+    "invalid/i25-workflow-checks.nf": [
+      {
+        "severity": "error",
+        "line": 15,
+        "column": 5,
+        "message": "`count` was assigned but not declared"
+      },
+      {
+        "severity": "error",
+        "line": 16,
+        "column": 5,
+        "message": "Processes can only be called from a workflow"
+      },
+      {
+        "severity": "error",
+        "line": 17,
+        "column": 12,
+        "message": "`count` is not defined"
+      },
+      {
+        "severity": "error",
+        "line": 23,
+        "column": 9,
+        "message": "Variables in a closure should be declared with `def`"
+      },
+      {
+        "severity": "error",
+        "line": 24,
+        "column": 9,
+        "message": "Processes cannot be called from within a closure"
+      },
+      {
+        "severity": "error",
+        "line": 27,
+        "column": 5,
+        "message": "Built-in constant or namespace cannot be re-assigned"
+      },
+      {
+        "severity": "error",
+        "line": 29,
+        "column": 5,
+        "message": "Return statement cannot be used in a workflow body -- use `exit()` instead"
+      },
+      {
+        "severity": "warn",
+        "line": 21,
+        "column": 5,
+        "message": "Params should be declared at the top-level (i.e. outside the workflow)"
+      }
+    ],
+    "invalid/i26-workflow-sections.nf": [
+      {
+        "severity": "error",
+        "line": 6,
+        "column": 5,
+        "message": "Named workflow cannot have a publish section"
+      },
+      {
+        "severity": "error",
+        "line": 10,
+        "column": 5,
+        "message": "Entry workflow cannot have a take section"
+      },
+      {
+        "severity": "error",
+        "line": 16,
+        "column": 5,
+        "message": "Entry workflow cannot have an emit section"
+      },
+      {
+        "severity": "error",
+        "line": 20,
+        "column": 1,
+        "message": "Entry workflow defined more than once"
+      },
+      {
+        "severity": "warn",
+        "line": 11,
+        "column": 5,
+        "message": "Parameter was not used -- prefix with `_` to suppress warning"
+      }
+    ],
+    "invalid/i27-escapes-and-names.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 21,
+        "message": "Invalid escape sequence: '\\d'"
+      },
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 9,
+        "message": "`_` is not allowed as an identifier because it is reserved for future use"
+      },
+      {
+        "severity": "error",
+        "line": 4,
+        "column": 22,
+        "message": "Invalid escape sequence: '\\q'"
+      },
+      {
+        "severity": "warn",
+        "line": 6,
+        "column": 25,
+        "message": "Implicit closure parameter is deprecated, declare an explicit parameter instead"
+      },
+      {
+        "severity": "warn",
+        "line": 6,
+        "column": 41,
+        "message": "Implicit closure parameter is deprecated, declare an explicit parameter instead"
+      }
+    ],
+    "invalid/i28-duplicates.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 1,
+        "message": "`TREAT` is already included"
+      },
+      {
+        "severity": "error",
+        "line": 8,
+        "column": 1,
+        "message": "`clean` is already declared"
+      }
+    ],
+    "invalid/i29-emits.nf": [
+      {
+        "severity": "error",
+        "line": 9,
+        "column": 5,
+        "message": "Every emit must be assigned to a name when there are multiple emits"
+      },
+      {
+        "severity": "error",
+        "line": 11,
+        "column": 5,
+        "message": "Workflow emit `treated` is already declared"
+      },
+      {
+        "severity": "error",
+        "line": 16,
+        "column": 13,
+        "message": "`missing` is not defined"
+      }
+    ],
+    "invalid/i30-invalid-assignment-target.nf": [
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 5,
+        "message": "Invalid assignment target -- must be a variable, index, or property expression"
+      }
+    ],
+    "invalid/i31-duplicate-named-argument.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 64,
+        "message": "Duplicated named argument 'header' found"
+      }
+    ],
+    "invalid/i32-params-output-without-entry.nf": [
+      {
+        "severity": "error",
+        "line": 1,
+        "column": 1,
+        "message": "Params block cannot be defined without an entry workflow"
+      },
+      {
+        "severity": "error",
+        "line": 3,
+        "column": 5,
+        "message": "Parameter `threshold` is already declared"
+      },
+      {
+        "severity": "error",
+        "line": 6,
+        "column": 1,
+        "message": "Output block cannot be defined without an entry workflow"
+      },
+      {
+        "severity": "error",
+        "line": 9,
+        "column": 9,
+        "message": "Unrecognized output directive `colour`"
+      },
+      {
+        "severity": "error",
+        "line": 12,
+        "column": 13,
+        "message": "Unrecognized output index directive `separator`"
+      }
+    ],
+    "invalid/i33-deprecated-sections.nf": [
+      {
+        "severity": "warn",
+        "line": 5,
+        "column": 5,
+        "message": "The `when` section is deprecated -- use conditional logic in the calling workflow, or the `process.when` config option to disable a process at runtime"
+      },
+      {
+        "severity": "warn",
+        "line": 8,
+        "column": 5,
+        "message": "The `shell` block is deprecated, use `script` instead"
+      }
+    ],
+    "invalid/i34-empty-list-comma.nf": [
+      {
+        "severity": "error",
+        "line": 2,
+        "column": 14,
+        "message": "Empty list literal should not contain any comma(,)"
+      }
+    ],
+    "invalid/i35-script-label-required.nf": [
+      {
+        "severity": "error",
+        "line": 5,
+        "column": 5,
+        "message": "The `script:` or `exec:` label is required when other sections are present"
+      }
+    ],
+    "invalid/i36-call-arity.nf": [
+      {
+        "severity": "error",
+        "line": 50,
+        "column": 5,
+        "message": "Incorrect number of call arguments, expected 3 but received 2"
+      }
+    ],
     "valid/01-example-solution.nf": [],
     "valid/02-groovy-basics.nf": [],
     "valid/03-closures-collections.nf": [],
@@ -239,6 +525,7 @@
     "valid/06-subworkflow-include.nf": [],
     "valid/07-typed-def-and-misc.nf": [],
     "valid/08-workflow-output.nf": [],
+    "valid/09-names-ok.nf": [],
     "valid/modules/treat/main.nf": []
   }
 }

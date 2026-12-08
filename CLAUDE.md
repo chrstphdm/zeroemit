@@ -49,7 +49,7 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 ### Nextflow
 
-- **Cible : syntaxe stricte** (parser v2), par défaut depuis Nextflow 26.04. Version épinglée dans `.nextflow-version` (à créer au jalon 0) et dans le devcontainer.
+- **Cible : syntaxe stricte** (parser v2), par défaut depuis Nextflow 26.04. Version épinglée dans `.nextflow-version` (26.10.7), installée par le devcontainer.
 - **Tout extrait Nextflow** (code de départ, solution, exemple de doc) doit passer `nextflow lint` avec la version épinglée. L'intégration continue le vérifie.
 - Pas de `it` implicite dans les closures (déprécié) : toujours des paramètres explicites `{ row -> ... }`.
 - Pas de `for`/`while`, pas de `switch`, pas de classes, pas d'`import` : ils n'existent pas en syntaxe stricte. Le jeu enseigne `each`, `collect`, `findAll`, `inject`, if/else.

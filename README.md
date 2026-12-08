@@ -38,7 +38,7 @@ Zero Emit est un projet indépendant, sans lien avec Seqera, l'éditeur de Nextf
 
 ## Licence
 
-- Code : [Apache-2.0](LICENSE).
+- Code : [Apache-2.0](LICENSE), y compris le code Nextflow des niveaux (code de départ, solutions, tests nf-test).
 - Contenu du jeu (textes et données des niveaux, illustrations) : [CC BY 4.0](LICENSE-CONTENT).
 
 ## Travailler sur ce dépôt avec Claude

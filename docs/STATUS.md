@@ -30,9 +30,10 @@ Jalon 0, dans cet ordre :
 - Les tests sont exclus du build et vérifiés à part (`tsconfig.test.json`, sans émission).
 - vitest 5 à la racine (`vitest.config.ts`), CI GitHub Actions (`.github/workflows/ci.yml`) : install, typecheck, test, Node 24.
 - Node 24 épinglé (`.nvmrc`, `engines`, CI via `node-version-file`) pour aligner local et CI.
-- ADR 0004 accepté : `LICENSE` (Apache-2.0, texte officiel) et `LICENSE-CONTENT` (CC BY 4.0, texte officiel précédé d'une note de portée : tout `levels/`).
+- ADR 0004 accepté : `LICENSE` (Apache-2.0, texte officiel) et `LICENSE-CONTENT` (CC BY 4.0, texte officiel précédé d'une note de portée).
 - **Pièges** : pnpm n'est pas installé sur le poste de développement (utiliser `npx pnpm@12.26.0`) ; vitest 5 ne supporte pas Node 25. Java, Nextflow et Docker sont absents du poste : les étapes 2 et 3 se vérifient dans le devcontainer (Codespaces) ou en CI.
-- **Question ouverte** : les extraits Nextflow des niveaux (code de départ, solutions) sont du code dans un fichier de contenu ; aujourd'hui ils tombent sous CC BY 4.0 avec le reste de `levels/`. À trancher si un réutilisateur en a besoin sous Apache-2.0.
+- Code Nextflow des niveaux (starter, solution, tests nf-test) sous Apache-2.0 ; textes et données sous CC BY 4.0. Précisé dans `LICENSE-CONTENT`, le README, l'ADR 0004 et `08-stack-licences.md`.
+- `CLAUDE.md` : échanges avec l'utilisateur en français ; code, identifiants, commentaires et commits en anglais.
 
 ### 2026-12-08 — Univers, nom et classement
 

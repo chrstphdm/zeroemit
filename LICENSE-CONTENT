@@ -1,11 +1,14 @@
 Zero Emit — content licence
 
 Unless otherwise noted, the game content of this repository (level texts,
-level data and illustrations, currently everything under `levels/`) is
-licensed under the Creative Commons Attribution 4.0 International licence
-(CC BY 4.0), reproduced below.
+level data and illustrations, found under `levels/`) is licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0),
+reproduced below.
 
-Source code is licensed under the Apache License 2.0 (see LICENSE).
+Exception: the Nextflow code contained in levels (starter code under
+`starter`, reference solutions under `solution`, and nf-test tests, whether
+inline in the level YAML or in separate files) is licensed under the
+Apache License 2.0, like the rest of the source code (see LICENSE).
 
 -----------------------------------------------------------------------
 

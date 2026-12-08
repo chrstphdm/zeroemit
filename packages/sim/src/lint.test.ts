@@ -40,5 +40,6 @@ describe("lintScript robustness", () => {
         expect(() => lintScript(text), `${file} cut after line ${n}`).not.toThrow();
       }
     }
-  });
+    // Hundreds of parses: about 2 s locally, over 5 s on GitHub runners.
+  }, 60_000);
 });

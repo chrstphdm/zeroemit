@@ -33,6 +33,20 @@ Le corpus `conformance/parser/` (46 fichiers) passe en entier. Limites connues, 
 - Les avertissements « paranoïaques » de Nextflow ne sont pas reproduits : `nextflow lint` ne les affiche pas.
 - Références : [Syntax](https://nextflow.io/docs/edge/reference/syntax.html), [Semantics](https://docs.seqera.io/nextflow/reference/semantics), [Strict syntax](https://docs.seqera.io/nextflow/strict-syntax).
 
+### Exécution (`run`)
+
+`run(script, { files, seed })` vérifie le script comme `lintScript` (il ne tourne pas s'il y a une erreur), exécute le corps du workflow d'entrée, ce qui câble le réseau de channels, puis fait tourner ce réseau. Rend la sortie standard (`println` et `view`), les lignes de `view` à part, les diagnostics et l'erreur éventuelle (`unsupported` ou `script`, avec sa position). Code dans `src/runtime/` :
+
+- `values.ts` : valeurs Groovy (chaîne, entier, booléen, `null`, liste, map ordonnée, chemin, closure), avec le `toString`, la vérité et l'égalité de Groovy ;
+- `vfs.ts` : fichiers virtuels sous le dossier de lancement `/launch`, préfixe retiré des sorties comme dans `07-format-niveau.md` ; glob `*` et `?` sur un niveau, fichiers cachés exclus, chemin sans glob rendu même s'il n'existe pas ;
+- `dataflow.ts` : channels de file et opérateurs ; à chaque pas, l'ordonnanceur tire (générateur à graine) un lien qui a un message en attente ; l'ordre est gardé dans un lien, pas entre liens, comme entre les fils du vrai Nextflow ;
+- `operators.ts` : `channel.of`, `channel.fromPath`, `map` (un résultat `null` n'est pas émis), `filter`, `view` (avec ou sans closure), `splitCsv` (`header: true`, `sep`), `join` (sans options ; éléments sans correspondance abandonnés), chacun porté de sa source Nextflow 26.10.7 ;
+- `interpreter.ts` : évaluation de l'AST ; méthodes Groovy prises en charge : chaînes (`size`, `toUpperCase`, `toLowerCase`, `trim`, `startsWith`, `endsWith`, `replace`, `toInteger`, `split` sans caractère d'expression régulière), listes (`size`, `isEmpty`, `first`, `last`, `contains`, `indexOf`, `join`, `toList`, `collect`, `findAll`, `find`, `each`), maps (`size`, `keySet`, `values`, `containsKey`).
+
+Tout le reste lève `UnsupportedFeature` (« … is not supported by the simulator: play this level in local mode ») : process, fonctions, `include`, `params`, workflows nommés, décimaux, division non entière, intervalles, `as`, `new`, `try`, `assert`, autres opérateurs et options. Le message est en anglais pour l'instant ; le jeu le traduira.
+
+Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregistrés avec le vrai Nextflow par `conformance/record-runs.ts` dans `conformance/runs.json`, avec la solution de chaque niveau en mode navigateur. `src/conformance.test.ts` rejoue chaque cas sur 20 graines et vérifie aussi les `checks` des niveaux (`view`, `uses_operator`, `exit`). Les comportements tirés des sources plutôt que de la doc (un `null` rendu par `map` n'est pas émis, `join` sur des éléments qui ne sont pas des listes émet la clé seule, `split` de Java qui supprime les chaînes vides finales) ont chacun leur cas.
+
 ## Sous-ensemble du langage
 
 ### Groovy utile (acte 1)
@@ -131,6 +145,8 @@ Chaque score est placé sur un histogramme construit à partir de solutions de r
 Un niveau peut déclarer un **générateur de variantes** (graine → carte de même structure, valeurs différentes). Le classement utilise des variantes cachées pour qu'une solution qui écrit les résultats en dur échoue. Le générateur est déterministe et vit dans le YAML du niveau (paramètres) ou dans `packages/levels` (algorithme commun).
 
 ## API (esquisse)
+
+Ce qui existe déjà : `lintScript(text)` et `run(script, { files, seed })`, synchrone (voir plus haut). L'esquisse ci-dessous est la cible ; `run` deviendra asynchrone si les stations ou le temps simulé l'exigent.
 
 ```ts
 // packages/sim/src/index.ts — esquisse, à affiner au jalon 0

@@ -1,0 +1,80 @@
+/**
+ * Runs a script in the simulator: lint (as `nextflow run` compiles it), wire
+ * the entry workflow, then run the dataflow network with a seeded scheduler.
+ */
+import type { Position } from "./ast/nodes.js";
+import { lintScript } from "./lint.js";
+import type { Diagnostic } from "./parser/parse.js";
+import { Network, seededRandom } from "./runtime/dataflow.js";
+import { ScriptError, UnsupportedFeature } from "./runtime/errors.js";
+import { Interpreter } from "./runtime/interpreter.js";
+import { VirtualFs } from "./runtime/vfs.js";
+
+/** Launch directory of the virtual file system. Printed paths are shown relative to it. */
+export const LAUNCH_DIR = "/launch";
+
+export interface RunOptions {
+  /** Initial files, keyed by path relative to the launch directory. */
+  files?: Record<string, string>;
+  /** Seed of the scheduler: the same seed gives the same run. */
+  seed?: number;
+}
+
+export interface RunError {
+  /** `unsupported`: outside the simulator's subset; `script`: an error the real Nextflow would also raise. */
+  kind: "unsupported" | "script";
+  message: string;
+  line: number;
+  column: number;
+}
+
+export interface RunResult {
+  status: "success" | "error";
+  /** Standard output (`println` and `view`), launch directory prefix removed, as in docs/07-format-niveau.md. */
+  stdout: string[];
+  /** The lines printed by `view`, normalised the same way. */
+  viewLines: string[];
+  /** Lint diagnostics; the script does not run when one is an error. */
+  diagnostics: Diagnostic[];
+  error: RunError | null;
+  seed: number;
+}
+
+export function run(script: string, options: RunOptions = {}): RunResult {
+  const seed = options.seed ?? 0;
+  const result: RunResult = { status: "success", stdout: [], viewLines: [], diagnostics: [], error: null, seed };
+  const linted = lintScript(script);
+  result.diagnostics = linted.diagnostics;
+  if (linted.script === null || linted.diagnostics.some((d) => d.severity === "error")) {
+    result.status = "error";
+    return result;
+  }
+
+  const normalise = (text: string) => text.split(`${LAUNCH_DIR}/`).join("");
+  const network = new Network(seededRandom(seed));
+  const interpreter = new Interpreter({
+    network,
+    fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
+    println: (text) => result.stdout.push(...normalise(text).split("\n")),
+    view: (text) => {
+      const line = normalise(text);
+      result.viewLines.push(line);
+      result.stdout.push(...line.split("\n"));
+    },
+  });
+  try {
+    interpreter.runWorkflow(linted.script);
+    network.run();
+  } catch (error) {
+    if (!(error instanceof UnsupportedFeature || error instanceof ScriptError)) throw error;
+    const at: Position = error.pos ?? { line: -1, column: -1 };
+    result.status = "error";
+    result.error = {
+      kind: error instanceof UnsupportedFeature ? "unsupported" : "script",
+      message: error.message,
+      line: at.line,
+      column: at.column,
+    };
+  }
+  return result;
+}

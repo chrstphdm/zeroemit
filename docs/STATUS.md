@@ -4,8 +4,8 @@
 
 ## État actuel
 
-- **Phase** : jalon 0 commencé ; squelette du monorepo en place.
-- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`, ADR 0010 accepté) ; étape 6 : analyseur (`feat/sim-parser`) et contrôles après l'analyse (`feat/sim-post-parse-checks`) faits, interpréteur à faire.
+- **Phase** : jalon 0 terminé une fois les PR fusionnées : son critère de passage est atteint (`04-join-terrain` passe la conformité, erreurs de syntaxe situées comme Nextflow).
+- **Jalon en cours** : jalon 0. Étape 1 en PR (`chore/monorepo-setup`) ; étape 2 validée dans Codespaces (`chore/devcontainer`, PR empilée sur l'étape 1) ; étape 3 faite (`chore/verify-example-level`) ; étape 4 faite (`feat/levels-package`) ; étape 5 faite (`chore/parser-evaluation`, ADR 0010 accepté) ; étape 6 faite en trois PR empilées : analyseur (`feat/sim-parser`), contrôles après l'analyse (`feat/sim-post-parse-checks`), interpréteur et conformité (`feat/sim-interpreter`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -21,9 +21,19 @@ Jalon 0, dans cet ordre :
 6. Simulateur minimal et premier cas de conformité, en trois PR :
    - ~~6a. Analyseur : grammaire ANTLR copiée, script de génération, `NOTICE`, corpus `conformance/parser/` en test.~~ Fait (`feat/sim-parser`) : 23 fichiers sur 32 donnent exactement les diagnostics de Nextflow, dont toutes les erreurs de syntaxe.
    - ~~6b. Contrôles postérieurs à l'analyse.~~ Fait (`feat/sim-post-parse-checks`) : AST et contrôles portés de Nextflow, `lintScript` ; corpus étendu à 46 fichiers, tous identiques à `nextflow lint`.
-   - 6c. Interpréteur minimal (`channel.of`, `fromPath`, `splitCsv`, `map`, `filter`, `join`, `view`, closures, chaînes interpolées) et harnais de conformité : `04-join-terrain` passe.
+   - ~~6c. Interpréteur minimal et harnais de conformité.~~ Fait (`feat/sim-interpreter`) : 20 cas et `04-join-terrain` identiques au vrai Nextflow, sur 20 graines.
+
+Ensuite : fusion des PR du jalon 0 (par l'utilisateur), puis jalon 1 (`docs/09-roadmap.md`). Questions ouvertes pour le jalon 1 : faire tourner `record-runs.ts` en CI (devcontainer avec Nextflow) pour vérifier que `runs.json` est à jour ; traduire les messages `UnsupportedFeature` (en anglais pour l'instant).
 
 ## Journal
+
+### 2026-12-08 — Jalon 0, étape 6c : interpréteur et conformité
+
+- **Fait** : `run(script, { files, seed })` dans `packages/sim` (`src/run.ts`, `src/runtime/`) : valeurs Groovy, fichiers virtuels, réseau de channels avec ordonnanceur à graine, `channel.of`, `channel.fromPath`, `map`, `filter`, `view`, `splitCsv` (`header`, `sep`), `join`, closures, chaînes interpolées, méthodes usuelles de chaînes, listes et maps. Tout le reste est refusé par `UnsupportedFeature`, avec sa position.
+- **Conformité** : `conformance/cases/` (20 cas) et `conformance/record-runs.ts`, qui lance le vrai Nextflow 26.10.7 sur chaque cas et sur la solution de chaque niveau en mode navigateur et écrit `conformance/runs.json` (`pnpm conformance:record`, ou un seul cas en argument). `src/conformance.test.ts` rejoue tout dans le simulateur sur 20 graines et vérifie les `checks` du niveau : **`04-join-terrain` passe**. 128 tests au total.
+- **Appris** (vérifié contre Nextflow, chaque fois avec un cas) : `map` n'émet pas un résultat `null` et continue ; `join` sur des éléments qui ne sont pas des listes émet la clé seule ; `split` de Java supprime les chaînes vides finales mais garde la première ; `12 / 4` affiche `3` ; une map absente rend `null` pour `m.cle` ; `channel.fromPath` sur un chemin sans glob émet le chemin même si le fichier manque. L'ordre de sortie de deux channels indépendants (`from-path-view`) n'est pas garanti : cas marqué `unordered`.
+- **Pièges** : l'AST des chaînes interpolées n'a pas de chaîne vide finale quand le texte se termine par une valeur (commentaire de `nodes.ts` corrigé). `record-runs.ts` lit `packages/levels/dist` : lancer `pnpm build` d'abord (le script `conformance:record` le fait). Sur le Mac : `JAVA_HOME=/opt/homebrew/opt/openjdk@21 PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH NEXTFLOW=$HOME/.local/bin/nextflow`.
+- **Limites** : messages d'erreur d'exécution proches de ceux de Groovy, mais pas encore comparés à ceux de Nextflow (la conformité ne compare que les sorties des cas qui réussissent) ; `run` est synchrone.
 
 ### 2026-12-08 — Jalon 0, étape 6b : contrôles après l'analyse
 

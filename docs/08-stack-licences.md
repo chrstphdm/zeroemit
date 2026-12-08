@@ -31,14 +31,17 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 │   ├── levels/                # lecture, validation et types des niveaux
 │   ├── sim/                   # simulateur (sans DOM)
 │   │   ├── grammar/           # grammaire ANTLR de Nextflow, copie inchangée
-│   │   └── src/parser/        # analyseur généré (generated/) et stratégie d'erreur
+│   │   ├── src/parser/        # analyseur généré (generated/) et stratégie d'erreur
+│   │   ├── src/ast/, src/check/  # AST et contrôles après l'analyse (lintScript)
+│   │   └── src/runtime/       # interpréteur, channels, opérateurs, fichiers virtuels (run)
 │   ├── game/                  # jeu navigateur
 │   └── cli/                   # mode local
 ├── conformance/
 │   ├── parser/                # corpus de l'analyseur : diagnostics de nextflow lint
-│   ├── cases/                 # cas simulateur contre vrai Nextflow
-│   ├── stations/              # équivalents réels des stations virtuelles
-│   └── run.ts
+│   ├── cases/                 # cas simulateur contre vrai Nextflow (main.nf et ses fichiers)
+│   ├── record-runs.ts         # lance le vrai Nextflow sur les cas et les niveaux
+│   ├── runs.json              # sorties enregistrées, rejouées par le simulateur (pnpm test)
+│   └── stations/              # équivalents réels des stations virtuelles
 ├── leaderboard/               # rejeu des soumissions, génération du classement
 ├── .github/workflows/         # CI, conformité, classement
 └── local-cluster/             # docker compose SLURM (acte 8 bonus)

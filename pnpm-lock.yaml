@@ -213,6 +213,9 @@ importers:
         specifier: ^3.0.16
         version: 3.0.16
     devDependencies:
+      '@zeroemit/levels':
+        specifier: workspace:*
+        version: link:../levels
       antlr-ng:
         specifier: ^1.0.10
         version: 1.0.10

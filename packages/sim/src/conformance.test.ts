@@ -1,0 +1,98 @@
+/**
+ * Conformance: the simulator must print what the real Nextflow printed
+ * (conformance/runs.json, recorded by conformance/record-runs.ts), for 20
+ * seeds. A case whose main.nf starts with `// conformance: unordered` is
+ * compared as a multiset: Nextflow does not guarantee the order of its lines.
+ * Browser levels also run their solution against their own checks.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { describe, expect, it } from "vitest";
+import { lintScript } from "./lint.js";
+import { run, type RunResult } from "./run.js";
+
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const recorded = JSON.parse(readFileSync(join(root, "conformance/runs.json"), "utf8")) as {
+  nextflow: string;
+  runs: Record<string, { exit: number; stdout: string[] }>;
+};
+const SEEDS = Array.from({ length: 20 }, (_, i) => i);
+const UNORDERED = "// conformance: unordered";
+
+function caseFiles(dir: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+    const path = join(dir, file);
+    if (statSync(path).isFile()) files[relative(dir, path).split("\\").join("/")] = readFileSync(path, "utf8");
+  }
+  return files;
+}
+
+function expectSameOutput(result: RunResult, want: { exit: number; stdout: string[] }, unordered: boolean): void {
+  expect(result.error).toBeNull();
+  expect(result.status).toBe(want.exit === 0 ? "success" : "error");
+  if (unordered) expect([...result.stdout].sort()).toEqual([...want.stdout].sort());
+  else expect(result.stdout).toEqual(want.stdout);
+}
+
+/** True when the script calls a method named `name` (the `uses_operator` check). */
+function callsMethod(node: unknown, name: string): boolean {
+  if (Array.isArray(node)) return node.some((n) => callsMethod(n, name));
+  if (typeof node !== "object" || node === null) return false;
+  const record = node as Record<string, unknown>;
+  const method = record["method"] as { kind?: string; value?: unknown } | undefined;
+  if (record["kind"] === "call" && method?.kind === "constant" && method.value === name) return true;
+  return Object.values(record).some((v) => callsMethod(v, name));
+}
+
+function checkLevel(level: Level, code: string, result: RunResult): void {
+  for (const check of level.checks) {
+    if ("view" in check) {
+      const { lines, unordered } = check.view;
+      if (unordered === true) expect([...result.viewLines].sort()).toEqual([...lines].sort());
+      else expect(result.viewLines).toEqual(lines);
+    } else if ("uses_operator" in check) {
+      expect(callsMethod(lintScript(code).script, check.uses_operator), `uses_operator ${check.uses_operator}`).toBe(true);
+    } else if ("exit" in check) {
+      expect(result.status).toBe(check.exit);
+    } else {
+      throw new Error(`check not supported by the simulator yet: ${Object.keys(check).join(", ")}`);
+    }
+  }
+}
+
+describe("conformance (conformance/runs.json, recorded with the real Nextflow)", () => {
+  it("was recorded with the pinned Nextflow version", () => {
+    expect(recorded.nextflow).toBe(readFileSync(join(root, ".nextflow-version"), "utf8").trim());
+  });
+
+  it("covers every case directory", () => {
+    const cases = readdirSync(join(root, "conformance/cases")).map((name) => `cases/${name}`);
+    expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
+  });
+
+  for (const [key, want] of Object.entries(recorded.runs)) {
+    if (key.startsWith("cases/")) {
+      it(`${key}: same output as Nextflow, for ${SEEDS.length} seeds`, () => {
+        const files = caseFiles(join(root, "conformance", key));
+        const script = files["main.nf"]!;
+        for (const seed of SEEDS) expectSameOutput(run(script, { files, seed }), want, script.startsWith(UNORDERED));
+      });
+    } else {
+      it(`${key}: the solution prints what Nextflow prints and passes the level checks, for ${SEEDS.length} seeds`, () => {
+        const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+        if (!parsed.ok) throw new Error(`${key}: invalid level`);
+        const files = Object.fromEntries(levelFiles(parsed.level, "solution"));
+        const script = files["main.nf"]!;
+        const unordered = parsed.level.checks.some((c) => "view" in c && c.view.unordered === true);
+        for (const seed of SEEDS) {
+          const result = run(script, { files, seed });
+          expectSameOutput(result, want, unordered);
+          checkLevel(parsed.level, script, result);
+        }
+      });
+    }
+  }
+});

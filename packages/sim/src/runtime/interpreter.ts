@@ -1,0 +1,545 @@
+/**
+ * Tree-walking interpreter for the entry workflow of a script.
+ *
+ * Running the workflow body wires the dataflow network (channels and
+ * operators); the network runs afterwards (`dataflow.ts`). Only constructions
+ * checked against the real Nextflow (conformance/cases/) are evaluated; any
+ * other one raises `UnsupportedFeature`.
+ */
+import type * as N from "../ast/nodes.js";
+import { Channel, type Network } from "./dataflow.js";
+import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { channelFactory, channelOperator, type Named, type OperatorContext } from "./operators.js";
+import {
+  Closure,
+  equals,
+  format,
+  integer,
+  isMap,
+  NfPath,
+  RuntimeObject,
+  truth,
+  typeName,
+  type GMap,
+  type MapKey,
+  type Value,
+} from "./values.js";
+import type { VirtualFs } from "./vfs.js";
+
+class Scope {
+  private readonly vars = new Map<string, Value>();
+
+  constructor(private readonly parent: Scope | null) {}
+
+  declare(name: string, value: Value): void {
+    this.vars.set(name, value);
+  }
+
+  has(name: string): boolean {
+    return this.vars.has(name) || (this.parent?.has(name) ?? false);
+  }
+
+  get(name: string): Value | undefined {
+    return this.vars.has(name) ? this.vars.get(name) : this.parent?.get(name);
+  }
+
+  /** Assigns an existing variable; false when it does not exist. */
+  set(name: string, value: Value): boolean {
+    if (this.vars.has(name)) {
+      this.vars.set(name, value);
+      return true;
+    }
+    return this.parent?.set(name, value) ?? false;
+  }
+}
+
+/** The `channel` namespace. */
+class ChannelNamespace extends RuntimeObject {
+  describe(): string {
+    return "channel namespace";
+  }
+}
+
+class ReturnSignal {
+  constructor(readonly value: Value) {}
+}
+
+export interface InterpreterHost {
+  network: Network;
+  fs: VirtualFs;
+  /** Prints a line on the standard output (`println`). */
+  println: (text: string) => void;
+  /** Prints a line produced by `view`. */
+  view: (text: string) => void;
+}
+
+export class Interpreter {
+  private readonly ops: OperatorContext;
+  private readonly channelNamespace = new ChannelNamespace();
+
+  constructor(private readonly host: InterpreterHost) {
+    this.ops = {
+      network: host.network,
+      fs: host.fs,
+      view: host.view,
+      call: (closure, args) => this.callClosure(closure, args),
+    };
+  }
+
+  /** Runs the entry workflow body: wires the network. */
+  runWorkflow(script: N.ScriptNode): void {
+    refuseDeclarations(script);
+    const entry = script.entry;
+    if (entry === null) throw new UnsupportedFeature("A script without an entry workflow");
+    if (entry.emits.length > 0 || entry.publishers.length > 0) throw new UnsupportedFeature("`publish:` in the entry workflow", entry.pos);
+    if (entry.onComplete !== null || entry.onError !== null) throw new UnsupportedFeature("`onComplete:` and `onError:`", entry.pos);
+    this.exec(entry.main, new Scope(null));
+  }
+
+  // -- statements -----------------------------------------------------------------
+
+  /** Executes a statement; returns its value as the last statement of a closure (Groovy's implicit return). */
+  private exec(stmt: N.Stmt, scope: Scope): Value {
+    switch (stmt.kind) {
+      case "block": {
+        const inner = stmt.scoped ? new Scope(scope) : scope;
+        let last: Value = null;
+        for (const s of stmt.statements) last = this.exec(s, inner);
+        return last;
+      }
+      case "expr":
+        if (stmt.labels.length > 0) throw new UnsupportedFeature("Statement labels", stmt.pos);
+        return this.eval(stmt.expr, scope);
+      case "declaration":
+        return this.declare(stmt, scope);
+      case "assignment":
+        this.assign(stmt, scope);
+        return null;
+      case "if":
+        if (truth(this.eval(stmt.condition, scope))) return this.exec(stmt.then, new Scope(scope));
+        return stmt.otherwise === null ? null : this.exec(stmt.otherwise, new Scope(scope));
+      case "return":
+        throw new ReturnSignal(stmt.expr === null ? null : this.eval(stmt.expr, scope));
+      case "empty":
+        return null;
+      case "throw":
+        throw new UnsupportedFeature("`throw`", stmt.pos);
+      case "assert":
+        throw new UnsupportedFeature("`assert`", stmt.pos);
+      case "try":
+        throw new UnsupportedFeature("`try`/`catch`", stmt.pos);
+    }
+  }
+
+  private declare(stmt: N.DeclarationStmt, scope: Scope): Value {
+    const value = stmt.init === null ? null : this.eval(stmt.init, scope);
+    if (stmt.targets.some((t) => t.type !== null)) throw new UnsupportedFeature("Type annotations", stmt.pos);
+    if (!stmt.multiple) {
+      scope.declare(stmt.targets[0]!.name, value);
+      return value;
+    }
+    const items = destructure(value, stmt.targets.length, stmt.pos);
+    stmt.targets.forEach((t, i) => scope.declare(t.name, items[i]!));
+    return value;
+  }
+
+  private assign(stmt: N.AssignmentStmt, scope: Scope): void {
+    if (stmt.op !== "=") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\``, stmt.pos);
+    const value = this.eval(stmt.source, scope);
+    const target = stmt.target;
+    if (target.kind === "variable") {
+      // In a workflow, `x = ...` without `def` declares x.
+      if (!scope.set(target.name, value)) scope.declare(target.name, value);
+      return;
+    }
+    if (target.kind === "tuple") {
+      const items = destructure(value, target.items.length, stmt.pos);
+      target.items.forEach((t, i) => {
+        if (!scope.set(t.name, items[i]!)) scope.declare(t.name, items[i]!);
+      });
+      return;
+    }
+    throw new UnsupportedFeature("Assigning to a property or an index", stmt.pos);
+  }
+
+  // -- expressions ------------------------------------------------------------------
+
+  private eval(expr: N.Expr, scope: Scope): Value {
+    switch (expr.kind) {
+      case "variable":
+        return this.variable(expr, scope);
+      case "constant":
+        return constant(expr);
+      case "gstring": {
+        let text = expr.strings[0]!;
+        expr.values.forEach((v, i) => (text += format(this.eval(v, scope)) + (expr.strings[i + 1] ?? "")));
+        return text;
+      }
+      case "property": {
+        if (expr.spread) throw new UnsupportedFeature("The spread operator `*.`", expr.pos);
+        const object = this.eval(expr.object, scope);
+        if (object === null && expr.safe) return null;
+        return property(object, memberName(expr.property), this.host.fs, expr.pos);
+      }
+      case "call":
+        return this.call(expr, scope);
+      case "index":
+        return index(this.eval(expr.object, scope), this.eval(expr.index, scope), expr.pos);
+      case "binary":
+        return this.binary(expr, scope);
+      case "unary": {
+        const operand = this.eval(expr.operand, scope);
+        if (expr.op === "!") return !truth(operand);
+        if (expr.op === "-" && typeof operand === "number") return integer(-operand);
+        throw new UnsupportedFeature(`The unary operator \`${expr.op}\` on a ${typeName(operand)}`, expr.pos);
+      }
+      case "ternary":
+        return truth(this.eval(expr.condition, scope)) ? this.eval(expr.then, scope) : this.eval(expr.otherwise, scope);
+      case "elvis": {
+        const value = this.eval(expr.value, scope);
+        return truth(value) ? value : this.eval(expr.otherwise, scope);
+      }
+      case "closure":
+        return this.closure(expr, scope);
+      case "list":
+        return expr.items.map((item) => this.eval(item, scope));
+      case "map": {
+        const map: GMap = new Map();
+        for (const entry of expr.entries) map.set(mapKey(this.eval(entry.key, scope), entry.pos), this.eval(entry.value, scope));
+        return map;
+      }
+      case "range":
+        throw new UnsupportedFeature("Ranges", expr.pos);
+      case "cast":
+        throw new UnsupportedFeature("`as`", expr.pos);
+      case "instanceof":
+        throw new UnsupportedFeature("`instanceof`", expr.pos);
+      case "new":
+        throw new UnsupportedFeature("`new`", expr.pos);
+      case "mapEntry":
+      case "tuple":
+        throw new UnsupportedFeature(`A ${expr.kind} expression`, expr.pos);
+    }
+  }
+
+  private variable(expr: N.VariableExpr, scope: Scope): Value {
+    const value = scope.get(expr.name);
+    if (value !== undefined) return value;
+    if (expr.name === "channel") return this.channelNamespace;
+    throw new UnsupportedFeature(`The name \`${expr.name}\``, expr.pos);
+  }
+
+  private closure(expr: N.ClosureExpr, scope: Scope): Closure {
+    if (expr.params.some((p) => p.defaultValue !== null || p.type !== null)) {
+      throw new UnsupportedFeature("Closure parameters with a type or a default value", expr.pos);
+    }
+    const names = expr.params.length === 0 ? ["it"] : expr.params.map((p) => p.name);
+    return new Closure(expr.params.length, (args) => {
+      const inner = new Scope(scope);
+      let values = args;
+      // A closure with several parameters called with one list spreads it.
+      if (names.length > 1 && args.length === 1 && Array.isArray(args[0])) values = args[0];
+      if (names.length > 1 && values.length !== names.length) {
+        throw new ScriptError(`Closure expects ${names.length} parameters, got ${values.length}: ${format(values)}`, expr.pos);
+      }
+      names.forEach((name, i) => inner.declare(name, values[i] ?? null));
+      try {
+        return this.exec(expr.body, inner);
+      } catch (signal) {
+        if (signal instanceof ReturnSignal) return signal.value;
+        throw signal;
+      }
+    });
+  }
+
+  callClosure(closure: Closure, args: Value[]): Value {
+    return closure.invoke(args);
+  }
+
+  private binary(expr: N.BinaryExpr, scope: Scope): Value {
+    const op = expr.op;
+    if (op === "&&") return truth(this.eval(expr.left, scope)) && truth(this.eval(expr.right, scope));
+    if (op === "||") return truth(this.eval(expr.left, scope)) || truth(this.eval(expr.right, scope));
+    const left = this.eval(expr.left, scope);
+    const right = this.eval(expr.right, scope);
+    switch (op) {
+      case "==":
+        return equals(left, right);
+      case "!=":
+        return !equals(left, right);
+      case "<":
+      case "<=":
+      case ">":
+      case ">=": {
+        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
+        if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)}`, expr.pos);
+        const l = left as number | string;
+        const r = right as number | string;
+        return op === "<" ? l < r : op === "<=" ? l <= r : op === ">" ? l > r : l >= r;
+      }
+      case "+":
+        if (typeof left === "number" && typeof right === "number") return integer(left + right);
+        if (typeof left === "string") return left + format(right);
+        break;
+      case "-":
+      case "*":
+      case "%":
+      case "/": {
+        if (typeof left !== "number" || typeof right !== "number") break;
+        if (op === "-") return integer(left - right);
+        if (op === "*") return integer(left * right);
+        if (right === 0) throw new ScriptError("Division by zero", expr.pos);
+        if (op === "%") return integer(left % right);
+        // Integer / Integer is a BigDecimal in Groovy: only exact quotients are supported.
+        if (left % right !== 0) throw new UnsupportedFeature("A division with a decimal result", expr.pos);
+        return integer(left / right);
+      }
+    }
+    throw new UnsupportedFeature(`The operator \`${op}\` on a ${typeName(left)} and a ${typeName(right)}`, expr.pos);
+  }
+
+  private call(expr: N.MethodCallExpr, scope: Scope): Value {
+    if (expr.spread) throw new UnsupportedFeature("The spread operator `*.`", expr.pos);
+    const name = memberName(expr.method);
+    const named: Named = new Map();
+    for (const entry of expr.args.named) {
+      named.set(String(mapKey(this.eval(entry.key, scope), entry.pos)), this.eval(entry.value, scope));
+    }
+    if (expr.object === null) {
+      const args = expr.args.positional.map((a) => this.eval(a, scope));
+      return this.callFunction(name, named, args, expr.pos);
+    }
+    const object = this.eval(expr.object, scope);
+    if (object === null && expr.safe) return null;
+    const args = expr.args.positional.map((a) => this.eval(a, scope));
+    try {
+      if (object instanceof ChannelNamespace) return channelFactory(this.ops, name, named, args);
+      if (object instanceof Channel) return channelOperator(this.ops, object, name, named, args);
+      if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``);
+      return method(object, name, args, this, expr.pos);
+    } catch (error) {
+      throw located(error, expr.pos);
+    }
+  }
+
+  private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {
+    if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
+    if (name === "println" && args.length <= 1) {
+      this.host.println(args.length === 0 ? "" : format(args[0]!));
+      return null;
+    }
+    throw new UnsupportedFeature(`The function \`${name}\``, at);
+  }
+}
+
+// -- helpers ------------------------------------------------------------------------
+
+function refuseDeclarations(script: N.ScriptNode): void {
+  const first =
+    script.includes[0] ?? script.paramsV1[0] ?? script.params ?? script.processes[0] ?? script.functions[0] ??
+    script.outputs ?? script.opaque[0] ?? script.workflows.find((w) => !w.entry);
+  if (first === undefined || first === null) return;
+  const what: Record<N.Declaration["kind"], string> = {
+    include: "`include`",
+    paramV1: "`params`",
+    params: "The `params` block",
+    process: "Processes",
+    function: "Functions",
+    output: "The `output` block",
+    opaque: "This declaration",
+    workflow: "Named workflows",
+  };
+  throw new UnsupportedFeature(what[first.kind], first.pos);
+}
+
+function located(error: unknown, at: N.Position): unknown {
+  if (error instanceof UnsupportedFeature && error.pos === null) return new UnsupportedFeature(error.feature, at);
+  if (error instanceof ScriptError && error.pos === null) return new ScriptError(error.message, at);
+  return error;
+}
+
+function constant(expr: N.ConstantExpr): Value {
+  if (typeof expr.value === "number" && !/^[0-9]+$/.test(expr.verbatim ?? "")) {
+    throw new UnsupportedFeature(`The number literal ${expr.verbatim ?? expr.value}`, expr.pos);
+  }
+  if (typeof expr.value === "number") return integer(expr.value);
+  return expr.value;
+}
+
+function memberName(expr: N.Expr): string {
+  if (expr.kind === "constant" && typeof expr.value === "string") return expr.value;
+  throw new UnsupportedFeature("A dynamic member name", expr.pos);
+}
+
+function mapKey(value: Value, at: N.Position): MapKey {
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
+  throw new UnsupportedFeature(`A map key of type ${typeName(value)}`, at);
+}
+
+function destructure(value: Value, count: number, at: N.Position): Value[] {
+  if (!Array.isArray(value) || value.length !== count) {
+    throw new UnsupportedFeature(`Destructuring a ${typeName(value)} into ${count} variables`, at);
+  }
+  return value;
+}
+
+function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
+  if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
+  if (isMap(object)) return object.get(name) ?? null;
+  if (object instanceof NfPath) {
+    const fileName = object.name;
+    const dot = fileName.lastIndexOf(".");
+    switch (name) {
+      case "name":
+        return fileName;
+      case "baseName":
+        return dot < 0 ? fileName : fileName.slice(0, dot);
+      case "simpleName":
+        return fileName.includes(".") ? fileName.slice(0, fileName.indexOf(".")) : fileName;
+      case "extension":
+        return dot < 0 ? "" : fileName.slice(dot + 1);
+      case "text":
+        try {
+          return fs.read(object);
+        } catch (error) {
+          throw located(error, at);
+        }
+    }
+  }
+  throw new UnsupportedFeature(`The property \`${name}\` of a ${typeName(object)}`, at);
+}
+
+function index(object: Value, key: Value, at: N.Position): Value {
+  if (object === null) throw new ScriptError("Cannot invoke method getAt() on null object", at);
+  if (isMap(object)) return object.get(mapKey(key, at)) ?? null;
+  if (typeof key === "number" && Array.isArray(object)) {
+    // List.getAt: negative indexes count from the end; out of range is null.
+    return object[key < 0 ? object.length + key : key] ?? null;
+  }
+  if (typeof key === "number" && typeof object === "string") {
+    const i = key < 0 ? object.length + key : key;
+    if (i < 0 || i >= object.length) throw new ScriptError(`String index out of range: ${key}`, at);
+    return object[i]!;
+  }
+  throw new UnsupportedFeature(`Indexing a ${typeName(object)} with a ${typeName(key)}`, at);
+}
+
+function stringArg(args: Value[], i: number, name: string): string {
+  const value = args[i];
+  if (typeof value !== "string") throw new UnsupportedFeature(`\`${name}\` with an argument that is not a string`);
+  return value;
+}
+
+function closureArg(args: Value[], name: string): Closure {
+  const value = args[0];
+  if (args.length !== 1 || !(value instanceof Closure)) throw new UnsupportedFeature(`\`${name}\` without a closure as its only argument`);
+  return value;
+}
+
+/** The Groovy methods of the subset, on strings, lists and maps. */
+function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
+  if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
+  const arity = (n: number) => {
+    if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+  };
+  if (typeof object === "string") {
+    switch (name) {
+      case "size":
+        arity(0);
+        return object.length;
+      case "toUpperCase":
+        arity(0);
+        return object.toUpperCase();
+      case "toLowerCase":
+        arity(0);
+        return object.toLowerCase();
+      case "trim":
+        arity(0);
+        return object.trim();
+      case "startsWith":
+        arity(1);
+        return object.startsWith(stringArg(args, 0, name));
+      case "endsWith":
+        arity(1);
+        return object.endsWith(stringArg(args, 0, name));
+      case "replace":
+        arity(2);
+        return object.split(stringArg(args, 0, name)).join(stringArg(args, 1, name));
+      case "toInteger": {
+        arity(0);
+        if (!/^[+-]?[0-9]+$/.test(object)) throw new ScriptError(`For input string: "${object}"`, at);
+        return integer(Number(object));
+      }
+      case "split": {
+        arity(1);
+        // String.split takes a regex: only separators without regex characters are supported.
+        const sep = stringArg(args, 0, name);
+        if (sep === "" || /[\\^$.|?*+()[\]{}]/.test(sep)) throw new UnsupportedFeature(`\`split\` with the separator '${sep}'`);
+        if (object === "") return [""];
+        const parts = object.split(sep);
+        // Java drops the trailing empty strings.
+        while (parts.length > 0 && parts.at(-1) === "") parts.pop();
+        return parts;
+      }
+    }
+  } else if (Array.isArray(object)) {
+    switch (name) {
+      case "size":
+        arity(0);
+        return object.length;
+      case "isEmpty":
+        arity(0);
+        return object.length === 0;
+      case "first":
+      case "last":
+        arity(0);
+        if (object.length === 0) throw new ScriptError(`Cannot access ${name}() element from an empty List`, at);
+        return name === "first" ? object[0]! : object.at(-1)!;
+      case "contains":
+        arity(1);
+        return object.some((item) => equals(item, args[0]!));
+      case "indexOf":
+        arity(1);
+        return object.findIndex((item) => equals(item, args[0]!));
+      case "join":
+        arity(1);
+        return object.map(format).join(stringArg(args, 0, name));
+      case "toList":
+        arity(0);
+        return [...object];
+      case "collect": {
+        const closure = closureArg(args, name);
+        return object.map((item) => interp.callClosure(closure, [item]));
+      }
+      case "findAll": {
+        const closure = closureArg(args, name);
+        return object.filter((item) => truth(interp.callClosure(closure, [item])));
+      }
+      case "find": {
+        const closure = closureArg(args, name);
+        return object.find((item) => truth(interp.callClosure(closure, [item]))) ?? null;
+      }
+      case "each": {
+        const closure = closureArg(args, name);
+        for (const item of object) interp.callClosure(closure, [item]);
+        return object;
+      }
+    }
+  } else if (isMap(object)) {
+    switch (name) {
+      case "size":
+        arity(0);
+        return object.size;
+      case "keySet":
+        arity(0);
+        return [...object.keys()];
+      case "values":
+        arity(0);
+        return [...object.values()];
+      case "containsKey":
+        arity(1);
+        return object.has(mapKey(args[0]!, at));
+    }
+  }
+  throw new UnsupportedFeature(`The method \`${name}\` of a ${typeName(object)}`, at);
+}

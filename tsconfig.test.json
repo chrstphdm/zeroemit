@@ -12,6 +12,7 @@
   "include": [
     "packages/*/src/**/*.ts",
     "packages/*/scripts/**/*.ts",
+    "conformance/**/*.ts",
     "vitest.config.ts"
   ]
 }

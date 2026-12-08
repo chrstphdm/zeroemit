@@ -44,7 +44,7 @@ export interface ConstantExpr extends Base {
 
 export interface GStringExpr extends Base {
   kind: "gstring";
-  /** n + 1 strings for n values, as GStringExpression. */
+  /** strings[i] comes before values[i]; the last string is absent when the text ends with a value. */
   strings: string[];
   values: Expr[];
   verbatim: string;

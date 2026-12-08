@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { run } from "./run.js";
+import { VirtualFs } from "./runtime/vfs.js";
+
+const workflow = (body: string) => `workflow {\n${body}\n}\n`;
+
+describe("run", () => {
+  it("does not run a script with lint errors", () => {
+    const result = run(workflow("    println(missing)"));
+    expect(result.status).toBe("error");
+    expect(result.error).toBeNull();
+    expect(result.diagnostics[0]?.message).toBe("`missing` is not defined");
+    expect(result.stdout).toEqual([]);
+  });
+
+  it("keeps println and view apart", () => {
+    const result = run(workflow("    println('start')\n    channel.of(1, 2).view()"));
+    expect(result.stdout).toEqual(["start", "1", "2"]);
+    expect(result.viewLines).toEqual(["1", "2"]);
+  });
+
+  it("prints paths relative to the launch directory", () => {
+    const result = run(workflow("    channel.fromPath('map/*.json').view()"), { files: { "map/A01.json": "{}", "map/B01.json": "{}" } });
+    expect(result.viewLines).toEqual(["map/A01.json", "map/B01.json"]);
+  });
+
+  it("gives the same order for the same seed, and other orders for other seeds", () => {
+    const script = workflow("    numbers = channel.of(1, 2, 3, 4)\n    numbers.map { n -> \"a${n}\" }.view()\n    numbers.map { n -> \"b${n}\" }.view()");
+    const orders = new Set<string>();
+    for (let seed = 0; seed < 20; seed++) {
+      const first = run(script, { seed }).stdout.join(" ");
+      expect(run(script, { seed }).stdout.join(" ")).toBe(first);
+      orders.add(first);
+    }
+    expect(orders.size).toBeGreaterThan(1);
+  });
+
+  it("refuses what it does not implement, with the position", () => {
+    const result = run(workflow("    channel.of(1, 2).collect().view()"));
+    expect(result.status).toBe("error");
+    expect(result.error).toEqual({
+      kind: "unsupported",
+      message: "Operator `collect` is not supported by the simulator: play this level in local mode",
+      line: 2,
+      column: 5,
+    });
+  });
+
+  it.each([
+    ["a process", "process A {\n    script:\n    'true'\n}\n" + workflow("")],
+    ["a decimal number", workflow("    println(1.5)")],
+    ["a division with a decimal result", workflow("    println(1 / 2)")],
+    ["a regex separator", workflow("    println('a.b'.split('.'))")],
+    ["a splitCsv option", workflow("    channel.fromPath('a.csv').splitCsv(quote: '\"').view()")],
+    ["a glob with braces", workflow("    channel.fromPath('*.{csv,tsv}').view()")],
+  ])("refuses %s", (_name, script) => {
+    expect(run(script, { files: { "a.csv": "x\n" } }).error?.kind).toBe("unsupported");
+  });
+
+  it("reports a missing file read by an operator", () => {
+    const result = run(workflow("    channel.fromPath('none.csv').splitCsv().view()"));
+    expect(result.error).toMatchObject({ kind: "script", message: "No such file or directory: /launch/none.csv" });
+  });
+
+  it("reports a property read on null", () => {
+    const result = run(workflow("    def tile = null\n    println(tile.id)"));
+    expect(result.error).toMatchObject({ kind: "script", message: "Cannot get property 'id' on null object", line: 3 });
+  });
+
+  it("emits join results for items without values as the bare key", () => {
+    const result = run(workflow("    channel.of('A01', 'A02').join(channel.of('A02')).view()"));
+    expect(result.stdout).toEqual(["A02"]);
+  });
+});
+
+describe("VirtualFs.match", () => {
+  const fs = new VirtualFs("/launch", { "d/a.txt": "", "d/.h.txt": "", "d/s/b.txt": "", "d/c.csv": "", "e.txt": "" });
+
+  it("matches one level, sorted, without hidden files", () => {
+    expect(fs.match("d/*.txt").map((p) => p.path)).toEqual(["/launch/d/a.txt"]);
+    expect(fs.match("d/?.csv").map((p) => p.path)).toEqual(["/launch/d/c.csv"]);
+    expect(fs.match("*/*.txt").map((p) => p.path)).toEqual(["/launch/d/a.txt"]);
+  });
+
+  it("returns a path without glob as is, even when missing", () => {
+    expect(fs.match("./d/../missing.txt").map((p) => p.path)).toEqual(["/launch/missing.txt"]);
+  });
+});

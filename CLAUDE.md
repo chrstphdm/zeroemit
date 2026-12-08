@@ -84,12 +84,16 @@ pnpm test                # tests unitaires de tous les paquets (vitest), dont la
 pnpm schema:write        # régénère schemas/level.schema.json après une modification de packages/levels/src/schema.ts
 pnpm parser:generate     # régénère l'analyseur (packages/sim/src/parser/generated) depuis packages/sim/grammar
 pnpm --filter @zeroemit/sim dsl:extract   # régénère les noms prédéfinis de Nextflow (montée de version)
+pnpm conformance:record  # lance le vrai Nextflow sur conformance/cases et les niveaux, écrit conformance/runs.json
+pnpm conformance:record cases/join-basic  # n'enregistre que ce cas (fusionné dans runs.json)
 ```
+
+La comparaison simulateur contre sorties enregistrées fait partie de `pnpm test` (`packages/sim/src/conformance.test.ts`, 20 graines par cas). Un cas dont la première ligne de `main.nf` est `// conformance: unordered` est comparé sans tenir compte de l'ordre des lignes.
 
 Prévu, pas encore disponible :
 
 ```bash
-pnpm conformance         # simulateur contre vrai Nextflow (nécessite Nextflow, Java, Docker)
+pnpm conformance         # enregistrement en CI (devcontainer avec Nextflow), conteneurs et stations compris
 pnpm --filter game dev   # jeu navigateur en local
 pnpm lint:levels         # schéma + nextflow lint sur tous les niveaux
 ```

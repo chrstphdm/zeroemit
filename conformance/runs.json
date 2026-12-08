@@ -1,0 +1,209 @@
+{
+  "nextflow": "26.10.7",
+  "runs": {
+    "cases/closure-groovy": {
+      "exit": 0,
+      "stdout": [
+        "[A01, soft, 5, true]",
+        "[B02, hard, 5, no]"
+      ]
+    },
+    "cases/filter-truth": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "x",
+        "[0]",
+        "[k:1]",
+        "true"
+      ]
+    },
+    "cases/fork": {
+      "exit": 0,
+      "stdout": [
+        "a1",
+        "b1",
+        "a2",
+        "b2",
+        "a3",
+        "b3"
+      ]
+    },
+    "cases/from-path-glob": {
+      "exit": 0,
+      "stdout": [
+        "[b.tar.txt, b.tar, b, txt, content of b.tar.txt]",
+        "[a.txt, a, a, txt, content of a.txt]"
+      ]
+    },
+    "cases/from-path-view": {
+      "exit": 0,
+      "stdout": [
+        "data/a.txt",
+        "data/missing.txt"
+      ]
+    },
+    "cases/groovy-more": {
+      "exit": 0,
+      "stdout": [
+        "B01",
+        "true",
+        "false",
+        "true",
+        "true",
+        "a01",
+        "43",
+        "[a, b]",
+        "[, a]",
+        "2",
+        "12",
+        "null",
+        "3 tiles!",
+        "n=3",
+        "3",
+        "-1",
+        "2",
+        "A01",
+        "[]",
+        "each A01",
+        "each A02",
+        "each B01",
+        "true",
+        "true",
+        "true",
+        "false",
+        "null",
+        "b",
+        "fallback",
+        "null"
+      ]
+    },
+    "cases/join-bare-key": {
+      "exit": 0,
+      "stdout": [
+        "A02",
+        "B01"
+      ]
+    },
+    "cases/join-basic": {
+      "exit": 0,
+      "stdout": [
+        "[A02, clay, 18]",
+        "[A01, sand, 42]"
+      ]
+    },
+    "cases/join-duplicates": {
+      "exit": 0,
+      "stdout": [
+        "[A01, 1, x]",
+        "[A02, 3, y]"
+      ]
+    },
+    "cases/join-multi-values": {
+      "exit": 0,
+      "stdout": [
+        "[A01, sand, A, 42, [oil:42]]",
+        "[A02, clay, A, 18, [oil:18]]"
+      ]
+    },
+    "cases/lists-maps": {
+      "exit": 0,
+      "stdout": [
+        "[A01, A02, B01]",
+        "[a01, a02, b01]",
+        "[A01, B01]",
+        "6",
+        "A01-A02-B01",
+        "[42, 3, 12]",
+        "true",
+        "B01"
+      ]
+    },
+    "cases/map-destructure": {
+      "exit": 0,
+      "stdout": [
+        "A01:42",
+        "A02:18"
+      ]
+    },
+    "cases/map-filter": {
+      "exit": 0,
+      "stdout": [
+        "[2, 19, false]",
+        "[4, 39, true]",
+        "[6, 59, true]"
+      ]
+    },
+    "cases/map-null": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "3"
+      ]
+    },
+    "cases/println-values": {
+      "exit": 0,
+      "stdout": [
+        "plain",
+        "[id:A01, oil:42]",
+        "tile A01 has 42 oil, 84 doubled",
+        "[A01, true, null]",
+        "no ${interpolation}"
+      ]
+    },
+    "cases/split-csv-blank-line": {
+      "exit": 0,
+      "stdout": [
+        "[tile:A01, terrain:sand]",
+        "[tile:A02, terrain:clay]"
+      ]
+    },
+    "cases/split-csv-header": {
+      "exit": 0,
+      "stdout": [
+        "[tile:A01, terrain:sand, zone:A]",
+        "[tile:A02, terrain:clay, zone:A]",
+        "[tile:B01, terrain:sand, zone:B]"
+      ]
+    },
+    "cases/split-csv-sep": {
+      "exit": 0,
+      "stdout": [
+        "[A01, sand]",
+        "[A02, clay]"
+      ]
+    },
+    "cases/view-closure": {
+      "exit": 0,
+      "stdout": [
+        "n=1 next=2",
+        "n=2 next=3",
+        "n=3 next=4"
+      ]
+    },
+    "cases/view-values": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "1",
+        "-7",
+        "true",
+        "false",
+        "null",
+        "[1, x]",
+        "[k:v, n:2]",
+        "[[a:1], [2, 3]]",
+        "[]",
+        "[:]"
+      ]
+    },
+    "levels/examples/04-join-terrain.yaml": {
+      "exit": 0,
+      "stdout": [
+        "[A02, clay, map/tiles/A02.json]",
+        "[A01, sand, map/tiles/A01.json]",
+        "[B01, sand, map/tiles/B01.json]"
+      ]
+    }
+  }
+}

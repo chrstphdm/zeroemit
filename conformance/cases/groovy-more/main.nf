@@ -1,0 +1,32 @@
+workflow {
+    def ids = ['A01', 'A02', 'B01']
+    def oil = [A01: 42, B01: 12]
+    println(ids.last())
+    println(ids.contains('A02'))
+    println(ids.isEmpty())
+    println([].isEmpty())
+    println('a01.json'.endsWith('.json'))
+    println('a01.json'.replace('.json', ''))
+    println('42'.toInteger() + 1)
+    println('a,b,,'.split(','))
+    println(',a'.split(','))
+    println(oil.size())
+    println(oil.B01)
+    println(oil.missing)
+    println("${ids.size()} tiles" + '!')
+    println('n=' + 3)
+    println(12 / 4)
+    println(-7 % 3)
+    println(ids.indexOf('B01'))
+    println(ids.find { id -> id.startsWith('A') })
+    println(ids.findAll { id -> id.startsWith('C') })
+    ids.each { id -> println("each ${id}") }
+    println(ids == ['A01', 'A02', 'B01'])
+    println([a: 1] == [a: 1])
+    println('a' < 'b')
+    println(!ids)
+    println(ids[5])
+    println('abc'[1])
+    println(null ?: 'fallback')
+    println(oil.missing?.size())
+}

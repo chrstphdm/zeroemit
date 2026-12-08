@@ -30,7 +30,7 @@ Jalon 0, dans cet ordre :
 - **Pièges**, consignés dans `07-format-niveau.md` :
   - le vrai Nextflow affiche des chemins absolus **réels** (`/private/tmp/…` même lancé depuis `/tmp/…`) : la normalisation doit résoudre les liens symboliques ;
   - l'ordre de sortie de `join` change d'un lancement à l'autre : `unordered: true` est nécessaire ;
-  - **mode agent** : avec `CLAUDECODE` ou `AGENT` dans l'environnement, Nextflow change de format de sortie, et en 26.10.7 les lignes de `view` y sont collées sans retour à la ligne (probable bogue, non signalé en amont). Toute exécution dont on lit la sortie fixe `NXF_AGENT_MODE=false`.
+  - **mode agent** : avec `CLAUDECODE` ou `AGENT` dans l'environnement, Nextflow change de format de sortie, et en 26.10.7 les lignes de `view` y sont collées sans retour à la ligne : ce format vise un agent, pas une comparaison ligne à ligne. Toute exécution dont on lit la sortie fixe `NXF_AGENT_MODE=false`.
   - `-q` est une option globale : `nextflow -q run …`, pas `nextflow run … -q`.
 
 ### 2026-12-08 — Jalon 0, étape 2 : devcontainer

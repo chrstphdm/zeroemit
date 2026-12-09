@@ -5,8 +5,8 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b faite (brief de l'écran, `12-ecran-de-jeu.md`, ADR 0015 accepté), 1c à faire.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015).
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (brief de l'écran, ADR 0015 à 0018 acceptés). Prochaine : étape 2, simulateur de l'acte 1.
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -16,7 +16,7 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 1. **Cadrage**, sans code d'interface :
    - 1a. Ce plan ; ADR 0003 complété (framework du jeu : Svelte 5). Accepté (#25).
    - 1b. `/impeccable shape` de l'écran principal : brief confirmé (`12-ecran-de-jeu.md`), ADR 0015 accepté, maquette animée dans `docs/maquettes/`.
-   - 1c. ADR sur la trace d'exécution du simulateur (ce que la carte montre aux actes 1 à 3, où il n'y a pas encore de process) et sur la progression locale (stockage, format d'export et d'import).
+   - 1c. ADR 0016 (trace d'exécution), 0017 (progression locale, export, pénalité des indices), 0018 (bidons = sorties de workflow, vérification `drum`). Acceptés (#27 à #29).
 2. **Simulateur, acte 1** (Groovy utile manquant : fonctions, `?:`, `?.`, `in`, `inject`, `groupBy`, `sum`, `sort`… voir `04-simulateur.md`), chaque construction avec ses tests et son cas de conformité ; niveaux 1.1 à 1.6. Jouables par les tests seulement, l'interface n'existant pas encore.
 3. **`packages/game`, squelette jouable** : Vite et le framework retenu, niveaux embarqués, éditeur CodeMirror avec les diagnostics de `lintScript`, console, simulateur dans un Web Worker, vérifications, indices, progression. L'acte 1 se joue de bout en bout. Déploiement sur GitHub Pages.
 4. **Monde visuel et carte** : `DESIGN.md` écrit à partir du premier écran ; carte en tuiles animée à partir de la trace d'exécution (1c).
@@ -28,6 +28,20 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-09 — Jalon 2, étape 1c : trace, progression, bidons
+
+- **Fait** : trois ADR, acceptés.
+  - **0016, trace d'exécution** : plan du réseau, filiation des valeurs, événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches) ; pas d'horloge avant les process. À l'acte 1, l'écran montre seulement la bande Départ et la console.
+  - **0017, progression locale** : `localStorage`, export et import JSON, même format que le `state.json` de la CLI. La pénalité des indices ne porte que sur le score local.
+  - **0018, bidons** : un bidon est une sortie de workflow (`publish:`, `output { }` avec `index`). Nouvelle vérification réservée `drum` (`output`, `tiles`, `only`, `without`, `max`).
+  - La maquette `docs/maquettes/ecran-flux.html` est passée aux sorties de workflow.
+- **Vérifié avec le vrai Nextflow** (26.10.7) : `publish:` et `output { }` fonctionnent sans option expérimentale. Chaque sortie qui déclare un `index` écrit `results/<chemin>.json`, avec un élément par valeur publiée : un tuple devient une liste, une map un objet, un chemin une chaîne absolue. L'ordre est celui d'arrivée.
+- **À faire, conséquences** :
+  - le simulateur devra produire la trace (0016) et apprendre `publish:` et `output { }` (0018), avec leurs cas de conformité ;
+  - la vérification `drum` arrivera dans le schéma avec le premier niveau qui l'emploie ;
+  - le type de progression ira dans `packages/levels`, et la CLI le reprendra.
+- **Piège** : sur le Mac, Java n'est pas dans le PATH ; il faut lancer Nextflow avec `JAVA_HOME=/opt/homebrew/opt/openjdk@21`.
 
 ### 2026-12-09 — Jalon 2, étape 1b : le brief de l'écran de jeu
 

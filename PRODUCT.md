@@ -47,7 +47,7 @@ Réussite (jalon 1) : un débutant termine l'acte 6 dans Codespaces sans aide ex
 - Données des niveaux synthétiques et minuscules ; aucune donnée réelle (biologique, environnementale, personnelle).
 - Rien de propre à une organisation dans le dépôt.
 - Terminologie : le glossaire de `docs/02-univers.md` (polluants, stations, résidus, terrains, zones) fait foi ; on le complète, on ne le contredit pas.
-- **Non décidé** : framework du jeu (ADR 0003), disponibilité du nom sur GitHub et du domaine, mode de soumission au classement.
+- **Non décidé** : framework du jeu (ADR 0003) ; une application de bureau autour de la CLI (Tauri ou Electron), envisagée mais pas décidée ; disponibilité du nom sur GitHub et du domaine ; mode de soumission au classement.
 
 ## Brand Commitments
 

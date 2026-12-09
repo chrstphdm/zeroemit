@@ -24,6 +24,7 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 2. `docs/adr/` : les décisions. Une décision structurante nouvelle = un nouvel ADR (gabarit dans `docs/adr/README.md`).
 3. `docs/STATUS.md` : où on en est. À lire en début de session, à mettre à jour en fin de session.
 4. La documentation officielle de Nextflow (liens dans `docs/sources.md`) pour tout comportement du langage.
+5. `PRODUCT.md` : le contexte produit (joueurs, but, positionnement, engagements de marque, accessibilité). À lire avant tout travail d'interface ; le mettre à jour quand un de ces faits change.
 
 ## Début de session
 
@@ -65,6 +66,11 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 - Tests : vitest. Toute fonctionnalité du simulateur arrive avec ses tests unitaires et, si elle touche la sémantique Nextflow, un cas de conformité.
 - Le hasard (ordre de fin des tâches, interruptions spot) passe toujours par un générateur à graine : un lancement doit être reproductible.
 - Petites PR, une par sujet, liées au jalon en cours.
+
+### Interface
+
+- **Toute interface du jeu se conçoit avec le skill `impeccable`** (`/impeccable`, qui lit `PRODUCT.md` et, une fois écrit, `DESIGN.md`) : le jeu navigateur, et aussi une éventuelle application de bureau autour de la CLI (Tauri ou Electron), si on décide d'en faire une. Commencer par `/impeccable shape` sur l'écran à construire, avant d'écrire le code ; finir par `/impeccable audit` et `/impeccable polish`.
+- Accessibilité visée : WCAG 2.2 AA ; la couleur n'est jamais la seule information (voir `PRODUCT.md`).
 
 ### Contenu et narration
 

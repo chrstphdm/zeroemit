@@ -1,0 +1,150 @@
+# 12 — L'écran de jeu
+
+> Brief de conception (`/impeccable shape`, jalon 2, étape 1b), confirmé avec l'utilisateur le 2026-12-09. Décision de fond : ADR 0015 (accepté). Maquette animée : [`maquettes/ecran-flux.html`](maquettes/ecran-flux.html), à ouvrir dans un navigateur.
+>
+> Ce document fixe l'intention. Les valeurs (couleurs, tailles, typographie) seront fixées dans `DESIGN.md`, écrit à partir du premier écran construit (étape 4).
+
+## 1. Pour qui, pour quoi
+
+- **Le joueur** (voir `PRODUCT.md`) : il connaît bash et un peu de Python ou de R, mais ni Nextflow ni Groovy. Il joue sur ordinateur, au clavier, souvent par sessions courtes.
+- **Le mode** : *Operate*. Le joueur doit écrire du code qui marche. La lisibilité et la précision passent avant le spectacle.
+- **Ce qu'il doit comprendre à chaque niveau** : ce que son code fait aux données. Quels éléments entrent, lesquels sont écartés, dans quel ordre ils arrivent, qui attend qui, combien de tâches tournent en même temps.
+- **Ce que seul ce jeu peut montrer** : le flux de *son* pipeline, rejoué depuis la trace du simulateur, et pas une animation générique.
+
+## 2. La réussite
+
+- Après un lancement, le joueur explique ce qui s'est passé en regardant le flux, sans relire la console.
+- Il voit l'erreur avant de lire le message : un bidon qui refuse un jeton, un bidon vide, un jeton bloqué devant `join`, une file trop longue devant un process.
+- **Honnêteté** : tout ce que le flux montre, le vrai Nextflow le fait aussi (principe 2 de `PRODUCT.md`). Par exemple, l'ordre d'arrivée varie, `join` abandonne les éléments sans correspondance et un process ne lance pas plus de `maxForks` tâches.
+
+## 3. La direction retenue
+
+**Un plan de réseau sobre, dans l'esprit de Mini Metro** : lignes droites, stations rondes, beaucoup d'air, peu de couleurs. Ce sont les jetons qui bougent qui portent l'attention.
+
+### La structure d'un niveau : départ, flux, bidons
+
+| Bande | Ce qu'elle montre |
+| --- | --- |
+| **Départ** (à gauche) | Les tuiles du niveau, listées comme des fichiers. Une puce par tuile : identifiant, terrain en fond, barre de pollution. Un motif (`'map/tiles/A0*.json'`) met en évidence les tuiles qu'il sélectionne ; les fichiers hors motif sont listés à part. |
+| **Flux** (au centre) | Le pipeline du joueur, avec un signe par concept (voir section 4) et des jetons qui circulent. |
+| **Bidons** (à droite) | Les sorties du pipeline. Chaque bidon reçoit les jetons d'un channel nommé et n'accepte que ce que sa règle autorise (voir ci-dessous). |
+
+**La grande carte** (la parcelle, la vallée, la région…) quitte l'écran de niveau. Elle devient l'**écran de campagne**, entre deux niveaux : elle montre où l'on est, les zones dépolluées et le fil rouge de l'histoire. Elle sera conçue à part, avec son propre `shape`.
+
+### Les jetons sont des relevés
+
+Un jeton est une **copie du relevé** d'une tuile, pas la pollution aspirée hors de la tuile. C'est ce que fait Nextflow : il fait circuler des valeurs et des chemins de fichiers, sans toucher aux originaux.
+
+- **Actes 1 à 3** (pas encore de process) : rien ne change sur les tuiles. On trie, on regroupe, on affiche. L'arrivée montre ce qui est sorti du pipeline.
+- **À partir de l'acte 4** : quand une station a traité un relevé, sa tuile se met à jour dans la bande Départ. Ses cases de pollution se vident et elle porte la mention « ✓ traité ». Le relevé traité et le résidu, eux, vont dans leurs bidons.
+
+### Les bidons cibles
+
+Un bidon est une **sortie nommée du pipeline du joueur**, déclarée par le niveau : une branche (`sorted.other`), un channel nommé avec `set`, ou une sortie de process (`SEPARATE.out.sludge`). Rien n'est rempli « par magie » : un jeton n'entre dans un bidon que si le code du joueur l'envoie sur ce channel.
+
+Chaque bidon a une **règle d'acceptation**, écrite sur son étiquette en toutes lettres. Exemples :
+- une combinaison autorisée : « hydrocarbures + solvants seulement » ;
+- une exclusion : « sans hydrocarbures » ;
+- un seuil : « hydrocarbures ≤ 10 » ;
+- un type de résidu : « boues seulement ».
+
+Les règles de combinaison obligent le joueur à coder des cas précis : une condition de `branch` à plusieurs polluants, un `filter` qui teste un ensemble de clés, l'ordre des branches. Un bidon conforme passe en « ✓ conforme ». Un jeton refusé est marqué « ✗ » et le bidon passe en « ✗ refusé ». C'est la vérification du niveau, rendue visible.
+
+Le bidon est le moment fort de l'écran : un jeton qui tombe dedans, le compteur qui monte, l'état qui change. C'est le seul mouvement travaillé comme un temps de mise en scène.
+
+### Le terrain est un attribut
+
+Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il apparaît en fond des puces et des jetons. Il sert à `join` et à `combine`, et il modifie l'efficacité des stations (`02-univers.md`).
+
+## 4. Un signe par concept
+
+**Des signes géométriques**, nets, dessinés à la main en SVG, à l'intérieur d'une station ronde, avec le nom de l'opérateur en dessous et sa closure ou ses arguments en petit. Les signes de plomberie (vanne, raccord) sont écartés.
+
+| Concept | Élément visuel |
+| --- | --- |
+| Channel (file) | Une ligne pleine. Chaque élément est un jeton qui la parcourt. |
+| Channel de valeur (`channel.value`) | Une ligne d'une autre matière (double trait, ton crème), avec un jeton unique qui reste en place : chaque tâche le lit sans le consommer. |
+| `fromPath`, `of`, `fromList` | Station de départ (flèche montante), branchée sur la bande Départ. |
+| `filter` | Triangle pointe en bas. Les jetons refusés partent sur une ligne en pointillés, « écartées ». |
+| `map` | Signe de transformation. Le jeton change de forme en passant (par exemple, il devient un tuple). |
+| `branch` | Fourche. Une ligne de sortie par branche, chacune nommée (`oil`, `other`). |
+| `join` | Deux anneaux entrelacés. Les jetons sans partenaire attendent à côté de la station, visibles ; à la fin, ceux qui n'ont pas trouvé de partenaire sont abandonnés. |
+| `groupTuple` | Les jetons d'une même clé se rangent en paquet, puis repartent en un seul jeton. |
+| `combine` | Signe de grille : chaque paire sort comme un jeton. |
+| `collect`, `toList` | Un seul jeton sort, qui contient tous les autres. `flatten` fait l'inverse. |
+| `splitCsv` | Signe de registre (trois traits) : un document entre, une **fiche** par ligne en sort (voir ci-dessous). |
+| `view` | Un œil. Sa ligne s'écrit dans la console et le jeton continue (`view` renvoie les mêmes éléments). |
+| Channel nommé, sortie (`emit:`) | Un **bidon** au bout de la ligne : nom du channel, règle, contenu, compteur, état. |
+| `process` | Un module rectangulaire à **N postes** (N = `maxForks` ou le parallélisme disponible), avec la file d'attente visible devant. Chaque sortie nommée (`emit:`) est une ligne de sortie qui porte son nom. |
+| Conteneur | Un cadre en pointillés autour du module : le kit scellé. |
+| Tuple | Des jetons accrochés les uns aux autres (le relevé, avec sa fiche de terrain accrochée). La meta map se lit au survol. |
+
+Les actes 8 et 9 (ordonnanceur SLURM, cloud, milliers de tuiles) demanderont une vue agrégée : ce tableau ne s'applique pas tel quel au-delà de quelques dizaines de jetons (voir section 7).
+
+### Ce que `splitCsv` veut dire dans l'univers
+
+Les CSV du jeu sont des **documents de mission**, distincts des relevés JSON des tuiles (glossaire, `02-univers.md`) :
+
+- **la feuille de mission** (`mission.csv`) : la liste des tuiles qu'on confie au joueur, une ligne par tuile, avec la zone et la priorité. Elle sert au niveau 3.2. C'est le pendant, dans le jeu, de la *samplesheet* d'un vrai pipeline, une habitude que le joueur retrouvera dans les projets réels ;
+- **le cadastre** (`cadastre.csv`) : le registre des terrains, tenu par le service de cartographie, une ligne par tuile. Il sert au niveau 3.4 : les relevés de cette parcelle ne notent pas le terrain, donc il faut les joindre au cadastre.
+
+Dans le flux, le document est une source qui entre dans la station `splitCsv`. Chaque ligne en sort comme une **fiche** : un petit jeton aux bords d'étiquette, dont le survol montre les colonnes de l'en-tête (la meta map).
+
+## 5. États et volumes
+
+**Les états de l'écran :**
+- briefing (au début du niveau) ;
+- édition, avec le lint en direct ;
+- erreur de syntaxe ;
+- lancement en cours, en pause ou pas à pas ;
+- vérification échouée : le bidon fautif est marqué, avec un message qui dit quel jeton il a refusé et pourquoi ;
+- réussite : un tampon « certifiée », puis la suite de l'histoire, puis le niveau suivant.
+
+**Les volumes :**
+- de 4 à environ 50 tuiles par niveau ; au-delà de 15 à 20, la bande Départ défile ou se replie par zone ;
+- de 1 à 6 stations visibles ;
+- process : de 1 à 4 postes en général.
+
+**Les cas limites à prévoir :**
+- un pipeline vide ou qui ne lit rien ;
+- un `view` qui écrit 50 lignes ;
+- une file très longue devant un process ;
+- un `join` dont rien ne correspond ;
+- un bidon qui reste vide ;
+- plusieurs jetons refusés dans le même bidon.
+
+## 6. Interaction et disposition
+
+- **Toujours visibles** : un rail des actes (avec la teinte de l'acte), un en-tête (numéro du niveau, objectif épinglé, Indice, Lancer).
+- **Avant le lancement**, l'éditeur domine et le flux montre le plan du pipeline, sans jetons. **Après le lancement**, le flux domine et l'éditeur se réduit sans disparaître. L'un ou l'autre peut être agrandi.
+- **Le lint** tourne en direct ; **le lancement** se fait à la demande (Ctrl+Entrée).
+- **Les indices** viennent à la demande, un par un, et chacun réduit le score de progression locale (voir section 7).
+- **Le flux** se rejoue depuis la trace du simulateur : lecture, pause, pas à pas, rejouer, et une horloge simulée. À graine égale, le même rejeu.
+- **Survol ou focus clavier** sur une puce ou un jeton : son détail (16 cases de pollution, 1 case = 5 unités, et les valeurs exactes). Sur un bidon : la liste de ses jetons, et pour un jeton refusé, la partie de la règle qu'il enfreint.
+- **Une couleur d'action** (le vert de Lancer et des tuiles traitées). Les lignes du flux sont neutres ou tirées de la teinte de l'acte. Les couleurs des polluants servent aux barres et aux cases, et chaque polluant a aussi un motif.
+- **Les nombres** sont en chiffres tabulaires. La police à chasse fixe est réservée au code, aux identifiants et aux données.
+
+## 7. Contraintes et décisions ouvertes
+
+**Contraintes :**
+- ordinateur seulement (pas de tablette ni de téléphone) ;
+- Svelte 5 et SVG (ADR 0003), simulateur dans un Web Worker ;
+- WCAG 2.2 AA :
+  - clavier complet, y compris sur les puces et les jetons ;
+  - « animations réduites » : le flux démarre en pause et avance pas à pas ;
+  - la console reste l'équivalent textuel du flux, annoncée aux lecteurs d'écran ;
+- tous les textes en français et en anglais.
+
+**À décider plus tard, à ne pas inventer pendant la construction :**
+- **La trace d'exécution du simulateur** (ADR à écrire, étape 1c) : jetons par arête, tâches avec poste et horaires, attentes de `join`. Le flux ne montre que ce que la trace contient.
+- **La pénalité des indices** : elle ne peut porter que sur le score de progression locale, puisque le classement ne voit pas les indices (ADR à écrire, étape 1c, avec la progression locale).
+- **Les règles des bidons dans le format de niveau** : une nouvelle vérification (un bidon = un channel nommé, avec une règle). Elle change le format v1, donc ADR 0009 complété ou nouvel ADR, avec le schéma. Le vocabulaire des règles doit rester petit : combinaison autorisée, exclusion, seuil, type de résidu.
+- **Les sorties de workflow** (`output { }`, publication) : à vérifier dans la documentation de la version épinglée avant d'en faire des bidons dans les actes avancés.
+- **L'écran de campagne** : son propre `shape`.
+- **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
+- **Les signes non dessinés** dans la maquette (`map`, `groupTuple`, `combine`, `collect`, channel de valeur, tuple) : fixés dans `DESIGN.md`.
+- **Les motifs par polluant**, obligatoires pour l'accessibilité : fixés dans `DESIGN.md`.
+
+## La maquette
+
+[`maquettes/ecran-flux.html`](maquettes/ecran-flux.html) rejoue un pipeline d'exemple : `fromPath`, `filter`, `join` avec le cadastre, `branch`, puis `SEPARATE` (3 postes), `view`, et trois bidons (`sorted.other`, `SEPARATE.out.treated`, `SEPARATE.out.sludge`). Elle mélange des concepts des actes 3 et 4 pour tout montrer d'un coup ; ce n'est pas un niveau. Ses données sont inventées et son animation est écrite à la main, sans le simulateur. Ajouter `#t=11` à l'adresse la fige à 11 s.

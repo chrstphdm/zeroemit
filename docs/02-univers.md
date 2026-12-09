@@ -30,7 +30,8 @@ Exemple de relevé :
 | Traiter une tuile après l'autre prend une éternité | Parallélisme implicite | Plusieurs tuiles se nettoient en même temps |
 | Chaque polluant demande une station différente | `branch` | Le flux se sépare en tuyaux colorés |
 | Le traitement laisse un résidu qu'il faut traiter à son tour | Sorties nommées (`emit`), enchaînement | La tuile passe du rouge à l'orange, puis au vert |
-| Une station a besoin du relevé **et** du type de terrain | `join` sur l'identifiant de tuile | Deux flux se rejoignent |
+| La coordinatrice envoie la liste des tuiles à traiter | `splitCsv` sur la feuille de mission | Le document se découpe en fiches |
+| Une station a besoin du relevé **et** du type de terrain, noté dans le cadastre | `join` sur l'identifiant de tuile | Deux flux se rejoignent |
 | Une barrière se construit pour une zone entière | `groupTuple` par zone | Les tuiles d'une zone se regroupent |
 | Quelle station marche le mieux sur quel terrain ? | `combine` | Une grille d'essais |
 | Le rapport final doit couvrir toute la carte | `collect` | La carte entière apparaît dans le rapport |
@@ -114,8 +115,21 @@ La formule et la commande sont fixées par l'ADR 0011. Les valeurs ci-dessous so
 
 `sand` (sable), `clay` (argile), `rock` (roche), `marsh` (marais), `urban` (urbain). Le terrain modifie l'efficacité de certaines stations (d'où les niveaux `join` et `combine`).
 
+### Bidons
+
+Les sorties du pipeline, à droite de l'écran de niveau (ADR 0015). Un bidon porte le nom d'un channel du joueur et une règle d'acceptation (« hydrocarbures + solvants seulement », « sans hydrocarbures », « boues seulement »). Conforme, il est rendu ; un jeton refusé le fait échouer.
+
+### Documents de mission
+
+Des CSV, distincts des relevés JSON des tuiles ; `splitCsv` en fait une **fiche** par ligne.
+
+| Fichier | Nom affiché | Contenu | Tenu par |
+| --- | --- | --- | --- |
+| `mission.csv` | Feuille de mission | Les tuiles confiées au joueur : identifiant, zone, priorité | La coordinatrice de mission |
+| `cadastre.csv` | Cadastre | Le terrain de chaque tuile, quand les relevés ne le notent pas | Le service de cartographie |
+
 ## Direction artistique
 
 - **Une esthétique de tableau de bord de données**, pas un paysage peint : grille de tuiles nettes, couleurs franches pour les états et les polluants, tuyaux et flux animés, typographie de console. On se distingue ainsi de Terra Nil (paysage qui reverdit) et du pixel art rétro de Gitvana.
-- La carte et le pipeline sont visibles côte à côte : chaque tâche qui se termine change une tuile.
+- Dans un niveau, l'écran montre les tuiles au départ, le flux du pipeline et les tuiles à l'arrivée ; la grande carte est l'écran de campagne, entre deux niveaux (ADR 0015, `12-ecran-de-jeu.md`).
 - Palette accessible (daltonisme) : la couleur n'est jamais la seule information (motif ou icône par polluant).

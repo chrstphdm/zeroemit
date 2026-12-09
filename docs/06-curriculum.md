@@ -66,7 +66,7 @@ Trois types de niveaux :
 2. **R** Une chaîne de deux process, un seul dans le conteneur : l'autre échoue (code 127) ; lire `.command.err` dans `work/`, mettre le conteneur sur tous les process.
 3. **A** Certifier une station : premier test nf-test de process, qui doit détecter une station en panne (ADR 0014).
 4. **A** Certifier une zone : test de workflow et snapshot, qui doit lui aussi détecter la panne.
-5. **R** Un certificat ne correspond plus : comprendre pourquoi, puis mettre à jour le snapshot sciemment.
+5. **R** Un certificat ne correspond plus : comprendre pourquoi, puis mettre à jour le snapshot sciemment. Le diff mêle un changement voulu (le filtre à charbon ajouté) et une régression (le digesteur rebranché sur les relevés traités) ; une assertion écrite à la main fait échouer une mise à jour à l'aveugle (`--update-snapshot`).
 
 ## Acte 8 — Le centre régional (le pays · HPC · navigateur simulé + bonus local · ~6 niveaux)
 

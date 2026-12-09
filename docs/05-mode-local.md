@@ -30,7 +30,7 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
   1. `nextflow lint` : erreurs avec `fichier:ligne:colonne`. Les avertissements sont affichés sans bloquer.
   2. `nextflow -q run main.nf` : en cas d'échec, le message complet de Nextflow (dont « Command error » et le dossier `work/`).
   3. Les `checks` du niveau, sur la sortie standard.
-  4. `nf-test test` : sa sortie en cas d'échec.
+  4. `nf-test test` : sa sortie en cas d'échec, sans les codes de couleur que nf-test écrit toujours.
   5. Pour chaque vérification `catches_fault` (ADR 0014) : `nf-test test` relancé avec `ZEROEMIT_FAULTY_STATION=<station>`. Les tests doivent alors échouer ; s'ils passent, le message explique qu'ils ne certifient rien.
 - **Image des stations** : pour un exercice `environment.station: container`, `watch` construit d'abord l'image si elle manque (ADR 0013).
 - **Relance** : un nouveau cycle part à chaque sauvegarde dans le dossier de l'exercice, après 300 ms sans autre modification. Les fichiers écrits par les outils (`work/`, fichiers et dossiers cachés, `bin/`) ne déclenchent rien.

@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 en PR (`feat/cli-watch`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 en cours (6a, CI avec le vrai Nextflow : `ci/local-levels`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -18,11 +18,25 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 3. ~~`packages/cli` (`zeroemit`) : squelette, `doctor`, `list`, `--pack`.~~ Fait (`feat/cli-doctor`, `feat/cli-packs`, ADR 0012 accepté).
 4. ~~Format : champ `tests` ; premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état.~~ Fait (`feat/cli-init`). `environment` reste réservé jusqu'à l'acte 7.
 5. ~~`watch` : lint, run, `checks`, nf-test à chaque sauvegarde.~~ Fait (`feat/cli-watch`).
-6. Acte 6 complet (5 niveaux, tests nf-test). Job de CI avec Java, Nextflow et nf-test : la solution passe, le code de départ échoue (règle 6 de `07-format-niveau.md`), et `conformance/runs.json` est à jour.
+6. Acte 6 complet et CI avec les vrais outils, en trois PR :
+   - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. En PR (`ci/local-levels`).
+   - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne).
+   - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`).
 7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 6a : la CI avec le vrai Nextflow
+
+- **Fait** :
+  - `.devcontainer/install-nextflow.sh` installe Nextflow et nf-test aux versions épinglées ; le devcontainer et la CI s'en servent tous les deux (une seule source pour `NF_TEST_VERSION`) ;
+  - nouveau job `real-nextflow` : Java 21 Temurin, puis `pnpm build`, `check-local-levels.ts`, et un nouvel enregistrement de `runs.json` qui ne doit rien changer (`git diff --exit-code`).
+- **Piège évité** : `runs.json` gardait l'ordre d'affichage. Pour un cas non ordonné, un nouvel enregistrement aurait donné un faux écart. L'enregistreur trie maintenant les lignes des cas `// conformance: unordered` et des niveaux dont la vérification `view` est `unordered` (7 lignes réordonnées, contenu identique).
+- **Préparé pour 6b** (prototypes vérifiés avec Nextflow et nf-test) :
+  - 6.2 : la directive `tag`, vérifiée par les noms de tâches de la trace nf-test ;
+  - 6.3 : le digesteur à la place de l'incinérateur en fin de chaîne. Valeurs calculées à la main (boues 7, 2, 1) ; `-resume` ne relance que `FINISH`.
+  - `final` est un mot-clé Groovy, refusé comme nom de sortie (`emit: final`).
 
 ### 2026-12-09 — Jalon 1, étape 5 : `zeroemit watch`
 

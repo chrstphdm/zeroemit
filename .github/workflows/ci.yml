@@ -23,3 +23,30 @@ jobs:
         run: pnpm parser:generate && git diff --exit-code packages/sim/src/parser/generated
       - run: pnpm typecheck
       - run: pnpm test
+
+  # The real tools: local levels (lint, run, checks, nf-test) and the
+  # recorded conformance runs that the simulator is compared with.
+  real-nextflow:
+    runs-on: ubuntu-latest
+    env:
+      NXF_AGENT_MODE: "false"
+      NXF_ANSI_LOG: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Nextflow and nf-test at the pinned versions
+        run: bash .devcontainer/install-nextflow.sh
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Local levels pass with the real Nextflow and nf-test
+        run: node conformance/check-local-levels.ts
+      - name: Recorded conformance runs are up to date
+        run: node conformance/record-runs.ts && git diff --exit-code conformance/runs.json

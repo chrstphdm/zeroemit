@@ -9,7 +9,7 @@ describe("pinned versions", () => {
   it("match the repository pins", () => {
     expect(NEXTFLOW_VERSION).toBe(repo(".nextflow-version").trim());
     expect(String(NODE_MAJOR)).toBe(repo(".nvmrc").trim());
-    expect(repo(".devcontainer/post-create.sh")).toContain(`NF_TEST_VERSION="${NF_TEST_VERSION}"`);
+    expect(repo(".devcontainer/install-nextflow.sh")).toContain(`NF_TEST_VERSION="${NF_TEST_VERSION}"`);
   });
 });
 

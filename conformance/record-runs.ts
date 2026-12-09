@@ -34,8 +34,18 @@ if (!version.includes(`version ${pinned}`)) throw new Error(`Nextflow ${pinned} 
 export interface RecordedRun {
   /** Exit status of `nextflow run`. */
   exit: number;
-  /** Lines printed on stdout, paths relative to the launch directory. */
+  /**
+   * Lines printed on stdout, paths relative to the launch directory. Sorted
+   * when the order is not guaranteed, so that recording again gives the same
+   * file (the CI checks it).
+   */
   stdout: string[];
+}
+
+const UNORDERED = "// conformance: unordered";
+
+function sortedIf(unordered: boolean, run: RecordedRun): RecordedRun {
+  return unordered ? { ...run, stdout: [...run.stdout].sort() } : run;
 }
 
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
@@ -63,7 +73,8 @@ const casesDir = join(here, "cases");
 for (const name of readdirSync(casesDir).sort()) {
   const caseDir = join(casesDir, name);
   if (!statSync(caseDir).isDirectory() || !wanted(`cases/${name}`)) continue;
-  runs[`cases/${name}`] = await run((dir) => cpSync(caseDir, dir, { recursive: true }));
+  const unordered = readFileSync(join(caseDir, "main.nf"), "utf8").startsWith(UNORDERED);
+  runs[`cases/${name}`] = sortedIf(unordered, await run((dir) => cpSync(caseDir, dir, { recursive: true })));
   console.log(`cases/${name}: ${runs[`cases/${name}`]!.stdout.length} lines`);
 }
 
@@ -73,9 +84,13 @@ for (const { file, level } of pack.levels) {
   if (level.mode !== "browser") continue;
   const key = `levels/${file}`;
   if (!wanted(key)) continue;
-  runs[key] = await run(async (dir) => {
-    await writeLevelFiles(level, "solution", dir);
-  });
+  const unordered = level.checks.some((c) => "view" in c && c.view.unordered === true);
+  runs[key] = sortedIf(
+    unordered,
+    await run(async (dir) => {
+      await writeLevelFiles(level, "solution", dir);
+    }),
+  );
   console.log(`${key}: ${runs[key]!.stdout.length} lines`);
 }
 

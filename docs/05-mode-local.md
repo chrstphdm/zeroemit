@@ -44,6 +44,7 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 
 ## Environnement
 
+- **Installation de Nextflow et nf-test** : `.devcontainer/install-nextflow.sh` (versions épinglées), partagé par le devcontainer et le job de CI `real-nextflow`.
 - **Devcontainer** (`.devcontainer/`) : Java, Nextflow à la version épinglée, nf-test, Node et pnpm, Docker (docker-in-docker), les stations des exercices (scripts de `conformance/stations/`). S'ouvre en un clic dans GitHub Codespaces ou en local dans VS Code (extension Dev Containers), comme [l'environnement de la formation officielle](https://training.nextflow.io/envsetup/).
 - **Vérifier l'environnement** : `bash .devcontainer/check.sh` compare les outils installés aux versions épinglées (`.nextflow-version`, `.nvmrc`, `packageManager`) ; il tourne aussi à chaque démarrage du conteneur.
 - **Sans devcontainer** : `zeroemit doctor` liste ce qui manque et comment l'installer. Il vérifie :

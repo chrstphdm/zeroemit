@@ -29,6 +29,25 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-09 — Agents de dépollution (ADR 0019 proposé)
+
+- **Contexte** : l'utilisateur doutait de la métaphore (on ne fabrique rien, on ne combine rien). L'esquisse `docs/esquisses/valorisation.md` teste une réponse sans changer de monde : des agents inspirés de techniques réelles, qu'on prépare puis qu'on applique, qui capturent ou éliminent.
+- **Vérifié avec Nextflow 26.10.7** (pipelines de `docs/esquisses/valorisation/`, qui passent `nextflow lint`) :
+  - avec `collect()`, une seule tâche de préparation sert toutes les tâches suivantes ;
+  - un process qui reçoit un channel de file d'un seul élément ne tourne qu'une fois, et `first()` corrige ;
+  - 3 boudins pour 4 tuiles donnent 3 tâches seulement, sans erreur ;
+  - sans `collect`, les tâches appariées reçoivent l'agent d'une autre tuile, au hasard ;
+  - les tâches d'un workflow nommé sont préfixées (`CULTIVATE:CULTURE`).
+- **Décidé avec l'utilisateur** :
+  - machines et agents coexistent ;
+  - catalogue de modules pour le jalon des actes 4 et 5 ;
+  - meta maps en fil continu dès l'acte 3 ;
+  - un niveau sur les pipelines distants (6.6) ;
+  - rien sur nf-core pour l'instant.
+- **Comparaison avec le catalogue des formations officielles** : bien couverts (Hello Nextflow, configuration et exécution, découpage et regroupement, workflows de workflows, nf-test, débogage). Manques comblés : meta maps, pipelines distants. Hors périmètre : nf-core, Seqera Platform, plugins, formations scientifiques.
+- **Mis à jour** : curriculum des actes 3 à 6, glossaire (agents, catalogue de l'atelier).
+- **À faire** : un ADR sur le contrat de station à deux entrées, au moment de l'implémentation ; le dépôt public du pipeline de la vallée voisine.
+
 ### 2026-12-09 — Jalon 2, étape 1c : trace, progression, bidons
 
 - **Fait** : trois ADR, acceptés.

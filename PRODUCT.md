@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Monorepo pnpm, TypeScript strict (`docs/08-stack-licences.md`). Le jeu navigateur est un site statique (GitHub Pages, hors ligne), éditeur CodeMirror 6, visualisation en SVG ou Canvas pilotée par le modèle, sans moteur de jeu. **Framework non décidé** : Vite + Svelte est proposé, Preact en alternative ; la décision revient à l'ADR 0003, encore ouvert.
+Monorepo pnpm, TypeScript strict (`docs/08-stack-licences.md`). Le jeu navigateur est un site statique (GitHub Pages, hors ligne), éditeur CodeMirror 6, visualisation en SVG ou Canvas pilotée par le modèle, sans moteur de jeu. Framework : Vite + Svelte 5 (ADR 0003).
 
 ## Users
 
@@ -47,7 +47,7 @@ Réussite (jalon 1) : un débutant termine l'acte 6 dans Codespaces sans aide ex
 - Données des niveaux synthétiques et minuscules ; aucune donnée réelle (biologique, environnementale, personnelle).
 - Rien de propre à une organisation dans le dépôt.
 - Terminologie : le glossaire de `docs/02-univers.md` (polluants, stations, résidus, terrains, zones) fait foi ; on le complète, on ne le contredit pas.
-- **Non décidé** : framework du jeu (ADR 0003) ; une application de bureau autour de la CLI (Tauri ou Electron), envisagée mais pas décidée ; disponibilité du nom sur GitHub et du domaine ; mode de soumission au classement.
+- **Non décidé** : une application de bureau autour de la CLI (Tauri ou Electron), envisagée mais pas décidée ; disponibilité du nom sur GitHub et du domaine ; mode de soumission au classement.
 
 ## Brand Commitments
 

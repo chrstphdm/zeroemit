@@ -7,7 +7,7 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 | Brique | Choix proposé | Raison |
 | --- | --- | --- |
 | Monorepo | pnpm workspaces | Simple, rapide, bien outillé |
-| Jeu navigateur | Vite + Svelte, site statique sur GitHub Pages, hors ligne (PWA) | Léger, aucun serveur ; Svelte à confirmer (alternative : Preact) |
+| Jeu navigateur | Vite + Svelte, site statique sur GitHub Pages, hors ligne (PWA) | Léger, aucun serveur ; Svelte 5 (ADR 0003) |
 | Éditeur | CodeMirror 6 | Coloration, diagnostics soulignés, extensible |
 | Analyse syntaxique | Grammaire ANTLR officielle de Nextflow, compilée en TypeScript (`antlr-ng`, runtime `antlr4ng`) | Mêmes positions et messages d'erreur que Nextflow, ≈ 91 Ko gzip (ADR 0010) |
 | Visualisation | SVG ou Canvas piloté par le modèle : carte en tuiles animée, flux, DAG, file SLURM, histogrammes | Pas de moteur de jeu lourd |

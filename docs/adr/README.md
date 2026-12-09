@@ -6,7 +6,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | --- | --- | --- |
 | [0001](0001-architecture-hybride.md) | Architecture hybride navigateur + local | Accepté |
 | [0002](0002-syntaxe-stricte.md) | Cibler uniquement la syntaxe stricte | Accepté |
-| [0003](0003-typescript-monorepo.md) | TypeScript et monorepo pnpm | Proposé |
+| [0003](0003-typescript-monorepo.md) | TypeScript et monorepo pnpm | Accepté |
 | [0004](0004-licences.md) | Licences du code et du contenu | Accepté |
 | [0005](0005-inspiration-sans-copie.md) | S'inspirer de Gitvana sans rien en copier | Accepté |
 | [0006](0006-univers-carte-depollution.md) | Univers : dépolluer une carte en tuiles | Accepté |

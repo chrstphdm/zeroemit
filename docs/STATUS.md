@@ -4,30 +4,28 @@
 
 ## État actuel
 
-- **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant à faire.
-- **Jalon en cours** : jalon 1. Étapes 1 à 7 faites : stations (ADR 0011), CLI et packs (ADR 0012), `init`, `watch`, acte 6 complet (#16 à #18), acte 7 complet (#19 à #22, ADR 0013 et 0014). Reste l'étape 8 : l'essai par un débutant dans Codespaces, fait par l'utilisateur.
+- **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : plan et ADR 0003.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
 
-Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant termine l'acte 6 dans Codespaces sans aide extérieure.
+Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité verte sur tous les niveaux ; retours d'un testeur débutant intégrés ; un non-biologiste termine l'acte 3 sans aide.
 
-1. ~~ADR 0011 : contrat et modèle des stations.~~ Accepté.
-2. ~~`packages/stations` : cœur `treat`, commande `station`, tests, résidus au glossaire.~~ Fait (`feat/stations`).
-3. ~~`packages/cli` (`zeroemit`) : squelette, `doctor`, `list`, `--pack`.~~ Fait (`feat/cli-doctor`, `feat/cli-packs`, ADR 0012 accepté).
-4. ~~Format : champ `tests` ; premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état.~~ Fait (`feat/cli-init`). `environment` reste réservé jusqu'à l'acte 7.
-5. ~~`watch` : lint, run, `checks`, nf-test à chaque sauvegarde.~~ Fait (`feat/cli-watch`).
-6. Acte 6 complet et CI avec les vrais outils, en trois PR :
-   - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. Fusionné (#16).
-   - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne). Fusionné (#17).
-   - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`). En PR (`feat/act6-config-lint`).
-7. Acte 7 complet (5 niveaux), en quatre PR :
-   - 7a. ADR 0013 (image des stations construite en local, champ `environment`) et ADR 0014 (panne simulée, vérification `catches_fault`). Acceptés et fusionnés (#19).
-   - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2. Fusionné (#20).
-   - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4. Fusionné (#21).
-   - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`. Fusionné (#22).
-8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
+1. **Cadrage**, sans code d'interface :
+   - 1a. Ce plan ; ADR 0003 complété (framework du jeu : Svelte 5 proposé), à accepter.
+   - 1b. `/impeccable shape` de l'écran principal (éditeur, console et carte côte à côte) : entretien avec l'utilisateur, brief confirmé.
+   - 1c. ADR sur la trace d'exécution du simulateur (ce que la carte montre aux actes 1 à 3, où il n'y a pas encore de process) et sur la progression locale (stockage, format d'export et d'import).
+2. **Simulateur, acte 1** (Groovy utile manquant : fonctions, `?:`, `?.`, `in`, `inject`, `groupBy`, `sum`, `sort`… voir `04-simulateur.md`), chaque construction avec ses tests et son cas de conformité ; niveaux 1.1 à 1.6. Jouables par les tests seulement, l'interface n'existant pas encore.
+3. **`packages/game`, squelette jouable** : Vite et le framework retenu, niveaux embarqués, éditeur CodeMirror avec les diagnostics de `lintScript`, console, simulateur dans un Web Worker, vérifications, indices, progression. L'acte 1 se joue de bout en bout. Déploiement sur GitHub Pages.
+4. **Monde visuel et carte** : `DESIGN.md` écrit à partir du premier écran ; carte en tuiles animée à partir de la trace d'exécution (1c).
+5. **Simulateur et niveaux, acte 2** : `channel.value`, `channel.fromList`, `channel.fromFilePairs`, ordre d'arrivée.
+6. **Simulateur et niveaux, acte 3** : `branch`, `groupTuple`, `combine`, `collect`, `flatten`, `toList`, options de `join` ; le niveau d'exemple `04-join-terrain` rejoint l'acte 3.
+7. **Finitions** : export et import de la progression, hors ligne (PWA), choix de la langue ; `/impeccable audit` (WCAG 2.2 AA) puis `/impeccable polish`.
+8. Essai par un non-biologiste débutant (par l'utilisateur), corrections.
+
+Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
 

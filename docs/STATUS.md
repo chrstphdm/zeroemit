@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 en cours (6a en PR #16 : `ci/local-levels` ; 6b en PR : `feat/act6-work-resume`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 : 6a et 6b fusionnées (#16, #17), 6c en PR (`feat/act6-config-lint`) ; ensuite étape 7 (acte 7).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -19,13 +19,30 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 4. ~~Format : champ `tests` ; premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état.~~ Fait (`feat/cli-init`). `environment` reste réservé jusqu'à l'acte 7.
 5. ~~`watch` : lint, run, `checks`, nf-test à chaque sauvegarde.~~ Fait (`feat/cli-watch`).
 6. Acte 6 complet et CI avec les vrais outils, en trois PR :
-   - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. En PR #16 (`ci/local-levels`).
-   - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne). En PR (`feat/act6-work-resume`).
-   - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`).
+   - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. Fusionné (#16).
+   - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne). Fusionné (#17).
+   - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`). En PR (`feat/act6-config-lint`).
 7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 6c : niveaux 6.4 et 6.5, acte 6 complet
+
+- **Fait** :
+  - 6.4 `a-profile-for-solvents` (zone D, solvants). `main.nf` lit sa station dans `task.ext.station`, et `nextflow.config` la fixe par `withLabel: station`. Le joueur ajoute un profil `solvents` qui passe `TREAT` au filtre par `withName`. La vérification `view` contrôle que le lancement sans profil garde le séparateur, et le test nf-test lance avec `options "-profile solvents"` ;
+  - 6.5 `strict-inheritance` (`kind: fix`, zone E). Un pipeline hérité ne passe pas `nextflow lint`, pour trois causes et sept messages : `import`, une instruction au niveau du script, une boucle `for`. La solution utilise un bloc `params { threshold: Integer = 5 }`, le nom complet `groovy.json.JsonSlurper` et `sum()` ;
+  - règle 2 de la validation (doc 07, et `check-local-levels.ts`) : le code de départ d'un niveau `fix` peut avoir des erreurs de lint, puisque c'est la panne à réparer ;
+  - le README d'un exercice cite tous les fichiers du code de départ (ici `main.nf` et `nextflow.config`), avec la ponctuation de la langue. Un test couvre ce comportement ;
+  - `levels:check-local` passe pour les cinq niveaux de l'acte 6.
+- **Vérifié avec le vrai Nextflow** :
+  - dans un profil, `withName` l'emporte sur un `withLabel` placé hors profil ;
+  - nf-test charge le `nextflow.config` du projet ;
+  - `options "-profile …"` marche dans un `nextflow_pipeline` ;
+  - un profil inconnu fait échouer le lancement (« Unknown configuration profile ») ;
+  - `params.threshold = 5` et le bloc `params` passent tous les deux le lint sans avertissement.
+- **À corriger plus tard** : dans `watch`, la sortie de nf-test garde ses codes de couleur ANSI (`[1m`…). Il faudra les retirer, ou lancer nf-test sans couleurs.
+- **Astuce de format** : une ancre YAML (`main.nf: &main |` … `main.nf: *main`) évite de recopier un fichier identique entre `starter` et `solution`.
 
 ### 2026-12-09 — Jalon 1, étape 6b : niveaux 6.2 et 6.3
 

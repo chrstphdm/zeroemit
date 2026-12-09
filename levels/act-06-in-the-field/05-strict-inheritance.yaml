@@ -1,0 +1,146 @@
+# Acte 6 « Sur le terrain », niveau 5 (format version 1, voir docs/07-format-niveau.md).
+id: strict-inheritance
+act: 6
+order: 5
+kind: fix
+mode: local
+title:
+  fr: Un héritage trop souple
+  en: A loose inheritance
+story:
+  fr: >
+    Une équipe d'une région voisine te confie son pipeline pour la zone E : il saute les
+    tuiles déjà propres et envoie les autres au séparateur. Chez eux, il tournait. Chez
+    toi, Nextflow refuse de le lancer : ton Nextflow applique la syntaxe stricte, et ce
+    code a été écrit avec de vieilles habitudes. `nextflow lint` liste ce qui coince,
+    ligne par ligne.
+  en: >
+    A team from a neighbouring region hands you its pipeline for zone E: it skips the tiles
+    that are already clean and sends the others to the separator. It ran on their side.
+    On yours, Nextflow refuses to launch it: your Nextflow applies the strict syntax, and
+    this code was written with old habits. `nextflow lint` lists what is wrong, line by
+    line.
+goal:
+  fr: Corrige les erreurs signalées par `nextflow lint`, pour que seules les tuiles polluées de la zone E partent au séparateur.
+  en: Fix the errors reported by `nextflow lint`, so that only the polluted tiles of zone E go to the separator.
+concepts: [lint, strict-syntax, params]
+map:
+  threshold: 5
+  tiles:
+    - { tile: E01, zone: E, terrain: sand, pollutants: { oil: 3 } }
+    - { tile: E02, zone: E, terrain: clay, pollutants: { oil: 30 } }
+    - { tile: E03, zone: E, terrain: marsh, pollutants: { metals: 2, solvents: 12 } }
+starter: |
+  import groovy.json.JsonSlurper
+
+  def threshold = 5
+
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      polluted = tiles.filter { reading ->
+          def total = 0
+          for (c in new JsonSlurper().parseText(reading.text).pollutants.values()) {
+              total += c
+          }
+          total >= threshold
+      }
+      SEPARATE(polluted)
+      SEPARATE.out.treated.map { f -> f.name }.view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - E02.treated.json
+        - E03.treated.json
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "The pipeline from the neighbouring region runs here"
+        script "main.nf"
+
+        test("only the polluted tiles of zone E are treated") {
+            then {
+                assert workflow.success
+                assert workflow.trace.tasks()*.name.sort() == ["SEPARATE (E02)", "SEPARATE (E03)"]
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lance `nextflow lint .` (ou `zeroemit watch`) et commence par la première erreur : en corrigeant
+      une cause, d'autres messages disparaissent avec elle. Il y a trois causes en tout.
+    en: >
+      Run `nextflow lint .` (or `zeroemit watch`) and start with the first error: fixing one cause
+      makes other messages go away with it. There are three causes in all.
+  - fr: >
+      Pas d'`import` : écris le nom complet de la classe, `groovy.json.JsonSlurper`. Pas d'instruction
+      hors d'un process ou d'un workflow : un réglage du pipeline est un paramètre. Pas de `for` : une
+      opération sur la collection, comme `sum()`, fait le même calcul.
+    en: >
+      No `import`: write the full class name, `groovy.json.JsonSlurper`. No statement outside a process
+      or a workflow: a pipeline setting is a parameter. No `for`: an operation on the collection, such as
+      `sum()`, does the same computation.
+  - fr: >
+      Remplace les deux premières lignes par `params { threshold: Integer = 5 }`, et le corps du filtre par
+      `new groovy.json.JsonSlurper().parseText(reading.text).pollutants.values().sum() >= params.threshold`.
+    en: >
+      Replace the first two lines with `params { threshold: Integer = 5 }`, and the body of the filter with
+      `new groovy.json.JsonSlurper().parseText(reading.text).pollutants.values().sum() >= params.threshold`.
+solution: |
+  params {
+      threshold: Integer = 5
+  }
+
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      polluted = tiles.filter { reading ->
+          def pollutants = new groovy.json.JsonSlurper().parseText(reading.text).pollutants
+          pollutants.values().sum() >= params.threshold
+      }
+      SEPARATE(polluted)
+      SEPARATE.out.treated.map { f -> f.name }.view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/strict-syntax.html
+  - https://www.nextflow.io/docs/latest/reference/cli.html#lint

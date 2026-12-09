@@ -1,0 +1,136 @@
+# Acte 6 « Sur le terrain », niveau 4 (format version 1, voir docs/07-format-niveau.md).
+id: a-profile-for-solvents
+act: 6
+order: 4
+kind: learn
+mode: local
+title:
+  fr: Un profil pour les solvants
+  en: A profile for solvents
+story:
+  fr: >
+    La zone D est gorgée de solvants. Le séparateur en retire un peu plus de la moitié ;
+    le filtre à charbon fait bien mieux. Mais les autres zones gardent le séparateur, et la
+    région ne veut pas d'une copie du pipeline par zone. Bonne nouvelle : `main.nf` ne
+    choisit pas sa station, il la lit dans `task.ext.station`, et c'est `nextflow.config`
+    qui la fixe. Il suffit d'y ajouter un profil, qu'on active au lancement avec
+    `-profile`.
+  en: >
+    Zone D is soaked in solvents. The separator removes a little more than half of them;
+    the carbon filter does much better. But the other zones keep the separator, and the
+    region does not want one copy of the pipeline per zone. Good news: `main.nf` does not
+    pick its station, it reads it from `task.ext.station`, and `nextflow.config` sets it.
+    All you need is to add a profile there, which you turn on at launch with `-profile`.
+goal:
+  fr: >
+    Dans nextflow.config, ajoute un profil `solvents` qui fait passer TREAT au filtre à
+    charbon (`filter`). Sans profil, la chaîne garde le séparateur.
+  en: >
+    In nextflow.config, add a `solvents` profile that switches TREAT to the carbon filter
+    (`filter`). Without a profile, the chain keeps the separator.
+concepts: [config, process-selectors, profiles]
+map:
+  threshold: 5
+  tiles:
+    - { tile: D01, zone: D, terrain: urban, pollutants: { solvents: 40 } }
+    - { tile: D02, zone: D, terrain: sand, pollutants: { oil: 10, solvents: 30 } }
+    - { tile: D03, zone: D, terrain: clay, pollutants: { solvents: 24 } }
+starter:
+  main.nf: &main |
+    process TREAT {
+        tag "${reading.baseName}"
+        label 'station'
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.residue.json", emit: residue
+
+        script:
+        """
+        station ${task.ext.station} --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.residue.json
+        """
+    }
+
+    workflow {
+        tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+        TREAT(tiles)
+        TREAT.out.treated.map { f -> f.text.replaceAll('\\s', '') }.view()
+    }
+  nextflow.config: |
+    // Every process labelled 'station' uses the separator.
+    process {
+        withLabel: station {
+            ext.station = 'separator'
+        }
+    }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - '{"tile":"D01","zone":"D","terrain":"urban","pollutants":{"solvents":16}}'
+        - '{"tile":"D02","zone":"D","terrain":"sand","pollutants":{"oil":2,"solvents":12}}'
+        - '{"tile":"D03","zone":"D","terrain":"clay","pollutants":{"solvents":14}}'
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "Zone D goes through the carbon filter"
+        script "main.nf"
+        options "-profile solvents"
+
+        test("the solvents profile switches TREAT to the filter") {
+            then {
+                assert workflow.success
+                assert workflow.stdout.sort() == [
+                    '{"tile":"D01","zone":"D","terrain":"urban","pollutants":{"solvents":10}}',
+                    '{"tile":"D02","zone":"D","terrain":"sand","pollutants":{"oil":10,"solvents":5}}',
+                    '{"tile":"D03","zone":"D","terrain":"clay","pollutants":{"solvents":4}}',
+                ]
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lance `nextflow run main.nf`, puis `nextflow run main.nf -profile solvents`. Tant que le
+      profil n'existe pas, Nextflow refuse le second lancement. Le test de l'exercice utilise ce profil.
+    en: >
+      Run `nextflow run main.nf`, then `nextflow run main.nf -profile solvents`. As long as the
+      profile does not exist, Nextflow refuses the second run. The exercise's test uses this profile.
+  - fr: "Un bloc `profiles { solvents { … } }` contient de la configuration qui ne s'applique qu'avec `-profile solvents`. Dans un bloc `process`, `withName: TREAT` vise un process par son nom ; il l'emporte sur `withLabel`."
+    en: "A `profiles { solvents { … } }` block holds configuration that only applies with `-profile solvents`. In a `process` block, `withName: TREAT` targets a process by its name; it wins over `withLabel`."
+  - fr: "Ajoute à nextflow.config : `profiles { solvents { process { withName: TREAT { ext.station = 'filter' } } } }`, sur plusieurs lignes."
+    en: "Add to nextflow.config: `profiles { solvents { process { withName: TREAT { ext.station = 'filter' } } } }`, over several lines."
+solution:
+  main.nf: *main
+  nextflow.config: |
+    // Every process labelled 'station' uses the separator.
+    process {
+        withLabel: station {
+            ext.station = 'separator'
+        }
+    }
+
+    // Zones full of solvents: nextflow run main.nf -profile solvents
+    profiles {
+        solvents {
+            process {
+                withName: TREAT {
+                    ext.station = 'filter'
+                }
+            }
+        }
+    }
+docs:
+  - https://www.nextflow.io/docs/latest/config.html
+  - https://www.nextflow.io/docs/latest/config.html#process-selectors
+  - https://www.nextflow.io/docs/latest/config.html#config-profiles

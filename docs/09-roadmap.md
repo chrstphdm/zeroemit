@@ -26,7 +26,10 @@ Chaque jalon se termine par une mise à jour de `docs/STATUS.md` et, si besoin, 
 ## Jalon 2 — Jeu navigateur, actes 1 à 3
 
 - Interface : éditeur, console, **carte en tuiles animée**, flux, indices, progression locale, export et import.
-- Direction artistique (tableau de bord de données, palette accessible ; voir `02-univers.md`).
+- Direction artistique (tableau de bord de données, palette accessible ; voir `02-univers.md`), avec le skill `impeccable` :
+  1. `/impeccable shape` sur l'écran principal (éditeur, console et carte côte à côte), avant tout code d'interface ;
+  2. écrire `DESIGN.md` (le monde visuel) à partir de ce premier écran ;
+  3. `/impeccable audit` (accessibilité WCAG 2.2 AA, voir `PRODUCT.md`) puis `/impeccable polish` avant la fin du jalon.
 - Simulateur : Groovy utile, fabriques de channels, opérateurs de l'acte 3.
 - Actes 1, 2, 3.
 

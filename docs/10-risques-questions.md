@@ -23,6 +23,7 @@
 - [ ] Soumission au classement : formulaire d'issue ou pull request
 - [ ] Personnages : noms et rôles de la coordinatrice et du collègue (`02-univers.md`)
 - [ ] Svelte ou Preact pour le jeu
+- [ ] Une application de bureau autour de la CLI (Tauri ou Electron), en plus du jeu navigateur ? À trancher par un ADR si on la retient ; son interface suivrait alors le skill `impeccable` (`CLAUDE.md`) et la plateforme de `PRODUCT.md` serait à revoir
 - [x] Version de Nextflow épinglée au jalon 0 (au moins 26.04, syntaxe stricte par défaut) : 26.10.7, dans `.nextflow-version`
 - [ ] Publication des résultats : bloc `output` ou `publishDir` dans l'acte 5, selon la version épinglée
 - [ ] Le cluster SLURM en conteneurs fonctionne-t-il dans Codespaces ?

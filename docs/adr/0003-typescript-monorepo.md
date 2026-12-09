@@ -1,6 +1,6 @@
 # 0003 — TypeScript et monorepo pnpm
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-08 (framework du jeu précisé le 2026-12-09)
 
 ## Contexte

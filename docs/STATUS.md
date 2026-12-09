@@ -5,16 +5,16 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : plan et ADR 0003.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014).
-- **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b (`shape`) en cours.
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014).
+- **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
 
 Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité verte sur tous les niveaux ; retours d'un testeur débutant intégrés ; un non-biologiste termine l'acte 3 sans aide.
 
 1. **Cadrage**, sans code d'interface :
-   - 1a. Ce plan ; ADR 0003 complété (framework du jeu : Svelte 5 proposé), à accepter.
+   - 1a. Ce plan ; ADR 0003 complété (framework du jeu : Svelte 5). Accepté (#25).
    - 1b. `/impeccable shape` de l'écran principal (éditeur, console et carte côte à côte) : entretien avec l'utilisateur, brief confirmé.
    - 1c. ADR sur la trace d'exécution du simulateur (ce que la carte montre aux actes 1 à 3, où il n'y a pas encore de process) et sur la progression locale (stockage, format d'export et d'import).
 2. **Simulateur, acte 1** (Groovy utile manquant : fonctions, `?:`, `?.`, `in`, `inject`, `groupBy`, `sum`, `sort`… voir `04-simulateur.md`), chaque construction avec ses tests et son cas de conformité ; niveaux 1.1 à 1.6. Jouables par les tests seulement, l'interface n'existant pas encore.

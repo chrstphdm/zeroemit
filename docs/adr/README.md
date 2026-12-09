@@ -20,6 +20,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0014](0014-tests-du-joueur.md) | Vérifier les tests écrits par le joueur : stations défaillantes | Accepté |
 | [0015](0015-ecran-de-niveau.md) | Écran de niveau : départ, flux, bidons | Accepté |
 | [0016](0016-trace-execution.md) | Trace d'exécution du simulateur | Accepté |
+| [0017](0017-progression-locale.md) | Progression locale, export, pénalité des indices | Accepté |
 
 ## Gabarit
 

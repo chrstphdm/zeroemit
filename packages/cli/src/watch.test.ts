@@ -23,14 +23,17 @@ const good = ["[A01, sand, map/tiles/A01.json]", "[A02, clay, map/tiles/A02.json
 
 /** Fake tools: each stage's result is given; `calls` records what ran. */
 function tools(
-  over: Partial<{ lintErrors: number; runExit: number; stdout: string[]; testExit: number; image: ImageStatus }> = {},
+  over: Partial<{ lintErrors: number; runExit: number; stdout: string[]; testExit: number; faultExit: number; image: ImageStatus }> = {},
   calls: string[] = [],
 ): CycleTools {
   const message = { filename: "main.nf", startLine: 3, startColumn: 5, message: "`x` is not defined" };
   return {
     lint: async () => (calls.push("lint"), { errors: Array(over.lintErrors ?? 0).fill(message), warnings: [] }),
     run: async () => (calls.push("run"), { exit: over.runExit ?? 0, stdout: over.stdout ?? good, stderr: "ERROR ~ boom" }),
-    test: async () => (calls.push("test"), { exit: over.testExit ?? 0, output: "FAILURE: 1 test failed" }),
+    test: async (_dir, faulty) =>
+      faulty === undefined
+        ? (calls.push("test"), { exit: over.testExit ?? 0, output: "FAILURE: 1 test failed" })
+        : (calls.push(`test ${faulty}`), { exit: over.faultExit ?? 1, output: "" }),
     readScript: async () => level.solution as string,
     ensureImage: async (onBuild) => {
       calls.push("image");
@@ -64,6 +67,20 @@ describe("a watch cycle", () => {
       "  FAILURE: 1 test failed",
     ]);
     expect(formatCycle(await runCycle(level, "/x", tools()), "fr").at(-1)).toBe("Objectif atteint, tests verts : exercice réussi !");
+  });
+
+  it("reruns the tests with each faulty station of catches_fault (ADR 0014)", async () => {
+    const certify = { ...level, checks: [...level.checks, { catches_fault: "separator" as const }] };
+    const calls: string[] = [];
+    const caught = await runCycle(certify, "/x", tools({}, calls));
+    expect(calls).toEqual(["lint", "run", "test", "test separator"]);
+    expect(formatCycle(caught, "fr").slice(-2)).toEqual([
+      "Tes tests ont détecté la panne : le séparateur ne retirait plus rien.",
+      "Objectif atteint, tests verts : exercice réussi !",
+    ]);
+    const missed = await runCycle(certify, "/x", tools({ faultExit: 0 }));
+    expect(missed.stage).toBe("fault");
+    expect(formatCycle(missed, "en").at(-1)).toMatch(/^The tests pass, but they also pass when the separator is out of order/);
   });
 
   it("ignores what the tools write", () => {

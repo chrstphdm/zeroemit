@@ -1,5 +1,5 @@
 /** Treatment stations (ADR 0011). No Node or DOM API: the simulator imports this module. */
 export * from "./table.js";
 export { hasResidue, InvalidReading, isStationId, parseReading, readingJson, treat, type Reading, type Treatment } from "./treat.js";
-export { EXIT_INVALID, EXIT_USAGE, runStation, USAGE, type StationIo } from "./command.js";
+export { EXIT_INVALID, EXIT_USAGE, FAULTY_STATION_ENV, runStation, USAGE, type StationIo } from "./command.js";
 export { STATIONS_IMAGE, STATIONS_IMAGE_VERSION } from "./image.js";

@@ -1,0 +1,164 @@
+# Acte 7 « Kits scellés et certificats », niveau 4 (format version 1, voir docs/07-format-niveau.md).
+id: zone-certificate
+act: 7
+order: 4
+kind: learn
+mode: local
+title:
+  fr: Le certificat de la zone
+  en: The zone's certificate
+story:
+  fr: >
+    La zone I passe par toute une chaîne : le séparateur, puis le digesteur pour les boues.
+    `main.nf` la range dans un workflow nommé, CLEAN_ZONE, qui émet les relevés traités
+    (`treated`) et les résidus finaux (`residues`). Le certificat de la zone doit couvrir
+    toutes ces sorties. Les écrire une à une à la main serait long ; un snapshot les
+    enregistre au premier passage, puis vérifie à chaque passage suivant que rien n'a
+    changé.
+  en: >
+    Zone I goes through a whole chain: the separator, then the digester for the sludge.
+    `main.nf` keeps it in a named workflow, CLEAN_ZONE, which emits the treated readings
+    (`treated`) and the final residues (`residues`). The zone's certificate must cover all
+    of these outputs. Writing them one by one by hand would take long; a snapshot records
+    them on the first run, then checks on every following run that nothing has changed.
+goal:
+  fr: Complète le test du workflow CLEAN_ZONE avec un snapshot de toutes ses sorties, pour qu'il détecte une panne du séparateur comme du digesteur.
+  en: Complete the test of the CLEAN_ZONE workflow with a snapshot of all its outputs, so that it catches a fault of the separator as well as of the digester.
+concepts: [nf-test, workflow-test, snapshot]
+map:
+  threshold: 5
+  tiles:
+    - { tile: I01, zone: I, terrain: marsh, pollutants: { oil: 30 } }
+    - { tile: I02, zone: I, terrain: sand, pollutants: { oil: 18, solvents: 14 } }
+    - { tile: I03, zone: I, terrain: urban, pollutants: { oil: 25 } }
+starter:
+  main.nf: &main |
+    process SEPARATE {
+        tag "${reading.baseName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    process FINISH {
+        tag "${sludge.simpleName}"
+
+        input:
+        path sludge
+
+        output:
+        path "${sludge.simpleName}.final.json", emit: cleaned
+
+        script:
+        """
+        station digester --in ${sludge} --out ${sludge.simpleName}.final.json
+        """
+    }
+
+    workflow CLEAN_ZONE {
+        take:
+        tiles
+
+        main:
+        SEPARATE(tiles)
+        FINISH(SEPARATE.out.sludge)
+
+        emit:
+        treated = SEPARATE.out.treated
+        residues = FINISH.out.cleaned
+    }
+
+    workflow {
+        CLEAN_ZONE(channel.fromPath("${projectDir}/map/tiles/*.json"))
+        CLEAN_ZONE.out.treated.map { f -> f.name }.view()
+    }
+  tests/clean_zone.nf.test: |
+    nextflow_workflow {
+
+        name "Zone I certificate"
+        script "main.nf"
+        workflow "CLEAN_ZONE"
+
+        test("zone I is cleaned, residues included") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                // Your turn: certify every output of the workflow
+            }
+        }
+    }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - I01.treated.json
+        - I02.treated.json
+        - I03.treated.json
+  - catches_fault: separator
+  - catches_fault: digester
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+hints:
+  - fr: >
+      Dans `then`, `workflow.out` rassemble toutes les sorties émises par CLEAN_ZONE. `snapshot(…).match()`
+      les enregistre dans `tests/clean_zone.nf.test.snap` au premier passage, puis compare les passages
+      suivants à cet enregistrement.
+    en: >
+      In `then`, `workflow.out` gathers every output emitted by CLEAN_ZONE. `snapshot(…).match()` records
+      them in `tests/clean_zone.nf.test.snap` on the first run, then compares the following runs with this
+      record.
+  - fr: >
+      Pour un fichier, le snapshot garde son nom et une empreinte md5 de son contenu : si une station
+      change ce qu'elle produit, l'empreinte change. Ouvre le fichier `.snap` après le premier passage.
+    en: >
+      For a file, the snapshot keeps its name and an md5 fingerprint of its content: if a station changes
+      what it produces, the fingerprint changes. Open the `.snap` file after the first run.
+  - fr: "Ajoute `assert snapshot(workflow.out).match()` après `assert workflow.success`."
+    en: "Add `assert snapshot(workflow.out).match()` after `assert workflow.success`."
+solution:
+  main.nf: *main
+  tests/clean_zone.nf.test: |
+    nextflow_workflow {
+
+        name "Zone I certificate"
+        script "main.nf"
+        workflow "CLEAN_ZONE"
+
+        test("zone I is cleaned, residues included") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert snapshot(workflow.out).match()
+            }
+        }
+    }
+docs:
+  - https://www.nf-test.com/docs/testcases/nextflow_workflow/
+  - https://www.nf-test.com/docs/assertions/snapshots/

@@ -92,11 +92,13 @@ Chaque vérification est un objet à une seule clé, son type.
 | `uses_operator` | `join` | Le code utilise un opérateur donné (analyse syntaxique ; un identifiant) |
 | `not_uses` | `for` | Le code n'utilise pas une construction |
 | `exit` | `success` ou `error` | Le statut final |
+| `catches_fault` | `separator` | Niveaux locaux à `station: bin` seulement (ADR 0014) : les tests nf-test, qui passent, échouent quand cette station est en panne (`ZEROEMIT_FAULTY_STATION`, la station ne retire plus rien). Pour les niveaux où le joueur écrit ses tests |
 | `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
 
 ## Niveaux locaux
 
 - Le dossier d'exercice contient les fichiers du niveau (`levelFiles`), la commande `station` dans `bin/` (Nextflow ajoute ce dossier au `PATH` des tâches) et un `README.md` (histoire, objectif).
+- **Tests écrits par le joueur** (acte 7) : le fichier de test est dans `starter` et `solution` (code en plusieurs fichiers), pas dans `tests`, qui garde `nf-test.config` et `tests/nextflow.config`. La vérification `catches_fault` s'assure qu'il détecte une panne.
 - **Stations en conteneur** (`environment.station: container`, ADR 0013) : pas de `bin/station`, qui masquerait la commande de l'image ; `zeroemit watch` construit l'image `localhost/zeroemit-stations:<n>` si elle manque. Les tâches qui tournent hors de l'image échouent avec le code 127 (`station: command not found`).
 - **Chemins** : nf-test lance le pipeline depuis son propre dossier (`.nf-test/tests/<hash>/`). Un chemin relatif au dossier de lancement (`'map/tiles/*.json'`) n'y trouve rien. Le code d'un niveau local part donc de `projectDir` : `channel.fromPath("${projectDir}/map/tiles/*.json")`.
 - **`checks` en local** : la CLI les évalue sur la vraie sortie. Une vérification `view` y est comparée à toutes les lignes de la sortie standard, puisque Nextflow ne sépare pas `view` de `println`.

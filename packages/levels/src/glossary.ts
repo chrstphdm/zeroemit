@@ -8,3 +8,6 @@ export type Pollutant = (typeof POLLUTANTS)[number];
 
 export const TERRAINS = ["sand", "clay", "rock", "marsh", "urban"] as const;
 export type Terrain = (typeof TERRAINS)[number];
+
+export const STATIONS = ["sieve", "separator", "filter", "extractor", "digester", "incinerator"] as const;
+export type Station = (typeof STATIONS)[number];

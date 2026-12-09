@@ -62,6 +62,8 @@ export function evaluateChecks(level: Level, script: string, run: RealRun): Chec
           message: { fr: `le lancement devait finir en ${check.exit}, il finit en ${status}`, en: `expected the run to end in ${check.exit}, got ${status}` },
         });
       }
+    } else if ("catches_fault" in check) {
+      // Evaluated after the nf-test tests (cycle.ts), not on the run.
     } else {
       failures.push({
         check: Object.keys(check)[0] ?? "?",

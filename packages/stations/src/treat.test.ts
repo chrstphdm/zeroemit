@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { POLLUTANTS as LEVEL_POLLUTANTS, TERRAINS as LEVEL_TERRAINS, tileJson } from "@zeroemit/levels";
+import { POLLUTANTS as LEVEL_POLLUTANTS, STATIONS as LEVEL_STATIONS, TERRAINS as LEVEL_TERRAINS, tileJson } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { POLLUTANTS, STATION_IDS, TERRAINS } from "./table.js";
 import { InvalidReading, parseReading, readingJson, treat, type Reading } from "./treat.js";
@@ -88,9 +88,10 @@ describe("reading files", () => {
 });
 
 describe("glossary", () => {
-  it("has the pollutants and terrains of @zeroemit/levels", () => {
+  it("has the pollutants, terrains and stations of @zeroemit/levels", () => {
     expect([...POLLUTANTS]).toEqual([...LEVEL_POLLUTANTS]);
     expect([...TERRAINS]).toEqual([...LEVEL_TERRAINS]);
+    expect([...STATION_IDS]).toEqual([...LEVEL_STATIONS]);
   });
 
   it.each(["index.ts", "table.ts", "treat.ts", "command.ts"])("%s imports no Node module", (file) => {

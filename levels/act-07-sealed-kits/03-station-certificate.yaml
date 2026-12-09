@@ -1,0 +1,133 @@
+# Acte 7 « Kits scellés et certificats », niveau 3 (format version 1, voir docs/07-format-niveau.md).
+id: station-certificate
+act: 7
+order: 3
+kind: learn
+mode: local
+title:
+  fr: Le certificat du séparateur
+  en: The separator's certificate
+story:
+  fr: >
+    Avant de confier la zone H au séparateur, la région exige un certificat : un test
+    nf-test qui prouve que la station fait bien son travail. Un collègue en a commencé
+    un, dans `tests/separate.nf.test`. Il lance le process SEPARATE sur la tuile H01 et
+    vérifie… qu'il a réussi. Or une station en panne réussit aussi : elle recopie le
+    relevé sans rien retirer, sans un mot. `zeroemit watch` va mettre ton certificat à
+    l'épreuve avec un séparateur en panne.
+  en: >
+    Before trusting zone H to the separator, the region demands a certificate: an nf-test
+    test that proves the station does its job. A colleague started one, in
+    `tests/separate.nf.test`. It runs the SEPARATE process on tile H01 and checks… that it
+    succeeded. But a station out of order succeeds too: it copies the reading without
+    removing anything, without a word. `zeroemit watch` will put your certificate to the
+    test with a faulty separator.
+goal:
+  fr: Complète le test du process SEPARATE pour qu'il détecte un séparateur en panne.
+  en: Complete the test of the SEPARATE process so that it catches a faulty separator.
+concepts: [nf-test, process-test, assertions]
+map:
+  threshold: 5
+  tiles:
+    - { tile: H01, zone: H, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: H02, zone: H, terrain: clay, pollutants: { oil: 20, solvents: 10 } }
+starter:
+  main.nf: &main |
+    process SEPARATE {
+        tag "${reading.baseName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    workflow {
+        tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+        SEPARATE(tiles)
+        SEPARATE.out.treated.map { f -> f.name }.view()
+    }
+  tests/separate.nf.test: |
+    nextflow_process {
+
+        name "Separator certificate"
+        script "main.nf"
+        process "SEPARATE"
+
+        test("the separator treats the oil of a sand tile") {
+            when {
+                process {
+                    """
+                    input[0] = file("${projectDir}/map/tiles/H01.json")
+                    """
+                }
+            }
+            then {
+                assert process.success
+                // Your turn: check what the station produced
+            }
+        }
+    }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - H01.treated.json
+        - H02.treated.json
+  - catches_fault: separator
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+hints:
+  - fr: >
+      Un séparateur en panne réussit, lui aussi : il faut vérifier le contenu des fichiers qu'il
+      produit. Pour connaître les bonnes valeurs, lance `nextflow run main.nf` et lis
+      `H01.treated.json` et `H01.sludge.json` dans le dossier de la tâche, sous `work/`.
+    en: >
+      A faulty separator succeeds too: you have to check the content of the files it produces. To
+      know the right values, run `nextflow run main.nf` and read `H01.treated.json` and
+      `H01.sludge.json` in the task's folder, under `work/`.
+  - fr: "Dans `then`, `process.out.treated[0]` est le chemin du relevé traité, et `path(…).json` le lit comme une map : `path(process.out.treated[0]).json.pollutants`."
+    en: "In `then`, `process.out.treated[0]` is the path of the treated reading, and `path(…).json` reads it as a map: `path(process.out.treated[0]).json.pollutants`."
+  - fr: "Ajoute `assert path(process.out.treated[0]).json.pollutants.oil == 9` et `assert path(process.out.sludge[0]).json.pollutants.sludge == 33`."
+    en: "Add `assert path(process.out.treated[0]).json.pollutants.oil == 9` and `assert path(process.out.sludge[0]).json.pollutants.sludge == 33`."
+solution:
+  main.nf: *main
+  tests/separate.nf.test: |
+    nextflow_process {
+
+        name "Separator certificate"
+        script "main.nf"
+        process "SEPARATE"
+
+        test("the separator treats the oil of a sand tile") {
+            when {
+                process {
+                    """
+                    input[0] = file("${projectDir}/map/tiles/H01.json")
+                    """
+                }
+            }
+            then {
+                assert process.success
+                // 80 % of the oil removed (sand), all of it into the sludge
+                assert path(process.out.treated[0]).json.pollutants.oil == 9
+                assert path(process.out.sludge[0]).json.pollutants.sludge == 33
+            }
+        }
+    }
+docs:
+  - https://www.nf-test.com/docs/testcases/nextflow_process/
+  - https://www.nf-test.com/docs/assertions/files/

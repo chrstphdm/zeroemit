@@ -4,7 +4,7 @@
  * from these definitions: edit them here, then run `pnpm schema:write`.
  */
 import Type from "typebox";
-import { TERRAINS } from "./glossary.js";
+import { STATIONS, TERRAINS } from "./glossary.js";
 
 const closed = { additionalProperties: false } as const;
 
@@ -72,7 +72,10 @@ export const ExitCheck = Type.Object(
   closed,
 );
 
-export const Check = Type.Union([ViewCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck]);
+/** Local levels only (ADR 0014): the nf-test tests fail when this station is out of order. */
+export const CatchesFaultCheck = Type.Object({ catches_fault: Type.Enum([...STATIONS]) }, closed);
+
+export const Check = Type.Union([ViewCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck]);
 
 export const Level = Type.Object(
   {

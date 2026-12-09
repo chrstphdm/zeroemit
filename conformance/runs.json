@@ -22,18 +22,18 @@
       "exit": 0,
       "stdout": [
         "a1",
-        "b1",
         "a2",
-        "b2",
         "a3",
+        "b1",
+        "b2",
         "b3"
       ]
     },
     "cases/from-path-glob": {
       "exit": 0,
       "stdout": [
-        "[b.tar.txt, b.tar, b, txt, content of b.tar.txt]",
-        "[a.txt, a, a, txt, content of a.txt]"
+        "[a.txt, a, a, txt, content of a.txt]",
+        "[b.tar.txt, b.tar, b, txt, content of b.tar.txt]"
       ]
     },
     "cases/from-path-view": {
@@ -88,8 +88,8 @@
     "cases/join-basic": {
       "exit": 0,
       "stdout": [
-        "[A02, clay, 18]",
-        "[A01, sand, 42]"
+        "[A01, sand, 42]",
+        "[A02, clay, 18]"
       ]
     },
     "cases/join-duplicates": {
@@ -200,8 +200,8 @@
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [
-        "[A02, clay, map/tiles/A02.json]",
         "[A01, sand, map/tiles/A01.json]",
+        "[A02, clay, map/tiles/A02.json]",
         "[B01, sand, map/tiles/B01.json]"
       ]
     }

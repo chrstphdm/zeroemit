@@ -1,6 +1,6 @@
 # 0017 — Progression locale, export, pénalité des indices
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

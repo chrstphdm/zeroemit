@@ -1,0 +1,156 @@
+# Acte 6 « Sur le terrain », niveau 3 (format version 1, voir docs/07-format-niveau.md).
+id: swap-the-end
+act: 6
+order: 3
+kind: learn
+mode: local
+title:
+  fr: Pas de fumée en fin de chaîne
+  en: No smoke at the end of the line
+story:
+  fr: >
+    Ta chaîne tourne : le séparateur traite les tuiles, puis l'incinérateur finit les boues.
+    Efficace, mais l'incinérateur rejette des émissions dans l'air, et la région n'en veut
+    plus. Elle te prête un digesteur : plus lent, mais il ne rejette rien. Une fois la
+    station changée, inutile de tout refaire : avec `-resume`, Nextflow reprend les tâches
+    du séparateur dans son cache et ne relance que la fin de la chaîne.
+  en: >
+    Your chain is running: the separator treats the tiles, then the incinerator finishes the
+    sludge. Effective, but the incinerator releases emissions into the air, and the region
+    wants none of it. It lends you a digester: slower, but it releases nothing. Once the
+    station is swapped, there is no need to redo everything: with `-resume`, Nextflow takes
+    the separator tasks from its cache and only reruns the end of the chain.
+goal:
+  fr: Remplace l'incinérateur par le digesteur en fin de chaîne, sans aucune émission.
+  en: Replace the incinerator with the digester at the end of the chain, with no emissions at all.
+concepts: [resume, cache, process-output]
+map:
+  threshold: 5
+  tiles:
+    - { tile: C01, zone: C, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: C02, zone: C, terrain: clay, pollutants: { oil: 18, metals: 6 } }
+    - { tile: C03, zone: C, terrain: marsh, pollutants: { oil: 25, solvents: 12 } }
+starter: |
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  process FINISH {
+      tag "${sludge.simpleName}"
+
+      input:
+      path sludge
+
+      output:
+      path "${sludge.simpleName}.final.json", emit: cleaned
+      path "${sludge.simpleName}.emissions.json", emit: emissions
+
+      script:
+      """
+      station incinerator --in ${sludge} --out ${sludge.simpleName}.final.json --residue ${sludge.simpleName}.emissions.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      SEPARATE(tiles)
+      FINISH(SEPARATE.out.sludge)
+      FINISH.out.cleaned.map { f -> f.text.replaceAll('\\s', '') }.view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - '{"tile":"C01","zone":"C","terrain":"sand","pollutants":{"sludge":7}}'
+        - '{"tile":"C02","zone":"C","terrain":"clay","pollutants":{"sludge":2}}'
+        - '{"tile":"C03","zone":"C","terrain":"marsh","pollutants":{"sludge":1}}'
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "The end of the chain digests the sludge"
+        script "main.nf"
+
+        test("sludge is digested, nothing goes to the air") {
+            then {
+                assert workflow.success
+                assert workflow.trace.tasks()*.name.findAll { name -> name.startsWith("FINISH") }.size() == 3
+                assert workflow.stdout.sort() == [
+                    '{"tile":"C01","zone":"C","terrain":"sand","pollutants":{"sludge":7}}',
+                    '{"tile":"C02","zone":"C","terrain":"clay","pollutants":{"sludge":2}}',
+                    '{"tile":"C03","zone":"C","terrain":"marsh","pollutants":{"sludge":1}}',
+                ]
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lance d'abord `nextflow run main.nf` pour remplir le cache. Après ta modification, relance avec
+      `nextflow run main.nf -resume` : la console marque les tâches reprises du cache.
+    en: >
+      First run `nextflow run main.nf` to fill the cache. After your change, run again with
+      `nextflow run main.nf -resume`: the console marks the tasks taken from the cache.
+  - fr: "Le digesteur ne produit aucun résidu : la commande `station digester` n'a pas d'option `--residue`, et FINISH n'a plus qu'une sortie."
+    en: "The digester produces no residue: the `station digester` command has no `--residue` option, and FINISH has only one output left."
+  - fr: "Dans FINISH, remplace `incinerator` par `digester`, retire `--residue …` de la commande et supprime la sortie `emissions`."
+    en: "In FINISH, replace `incinerator` with `digester`, drop `--residue …` from the command and remove the `emissions` output."
+solution: |
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  process FINISH {
+      tag "${sludge.simpleName}"
+
+      input:
+      path sludge
+
+      output:
+      path "${sludge.simpleName}.final.json", emit: cleaned
+
+      script:
+      """
+      station digester --in ${sludge} --out ${sludge.simpleName}.final.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      SEPARATE(tiles)
+      FINISH(SEPARATE.out.sludge)
+      FINISH.out.cleaned.map { f -> f.text.replaceAll('\\s', '') }.view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/cache-and-resume.html
+  - https://www.nextflow.io/docs/latest/process.html#outputs

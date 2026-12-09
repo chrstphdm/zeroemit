@@ -4,9 +4,9 @@
 
 ## État actuel
 
-- **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 faite si la PR 7d est fusionnée : 7a à 7c fusionnées (#19 à #21), 7d en PR (`feat/snapshot-update`). Reste l'étape 8 (essai par un débutant).
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
+- **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant à faire.
+- **Jalon en cours** : jalon 1. Étapes 1 à 7 faites : stations (ADR 0011), CLI et packs (ADR 0012), `init`, `watch`, acte 6 complet (#16 à #18), acte 7 complet (#19 à #22, ADR 0013 et 0014). Reste l'étape 8 : l'essai par un débutant dans Codespaces, fait par l'utilisateur.
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -26,7 +26,7 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
    - 7a. ADR 0013 (image des stations construite en local, champ `environment`) et ADR 0014 (panne simulée, vérification `catches_fault`). Acceptés et fusionnés (#19).
    - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2. Fusionné (#20).
    - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4. Fusionné (#21).
-   - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`. En PR (`feat/snapshot-update`).
+   - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`. Fusionné (#22).
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { init, watch } from "./commands.js";
 import { formatCycle, runCycle, type CycleTools } from "./cycle.js";
+import type { ImageStatus } from "./image.js";
 import { localLevel, makePack } from "./fixtures.test-support.js";
 import { findWorkspace } from "./state.js";
 import { ignored } from "./watch.js";
@@ -21,13 +22,21 @@ const level = parsed.level;
 const good = ["[A01, sand, map/tiles/A01.json]", "[A02, clay, map/tiles/A02.json]", "[B01, sand, map/tiles/B01.json]"];
 
 /** Fake tools: each stage's result is given; `calls` records what ran. */
-function tools(over: Partial<{ lintErrors: number; runExit: number; stdout: string[]; testExit: number }> = {}, calls: string[] = []): CycleTools {
+function tools(
+  over: Partial<{ lintErrors: number; runExit: number; stdout: string[]; testExit: number; image: ImageStatus }> = {},
+  calls: string[] = [],
+): CycleTools {
   const message = { filename: "main.nf", startLine: 3, startColumn: 5, message: "`x` is not defined" };
   return {
     lint: async () => (calls.push("lint"), { errors: Array(over.lintErrors ?? 0).fill(message), warnings: [] }),
     run: async () => (calls.push("run"), { exit: over.runExit ?? 0, stdout: over.stdout ?? good, stderr: "ERROR ~ boom" }),
     test: async () => (calls.push("test"), { exit: over.testExit ?? 0, output: "FAILURE: 1 test failed" }),
     readScript: async () => level.solution as string,
+    ensureImage: async (onBuild) => {
+      calls.push("image");
+      if (over.image === "built") onBuild();
+      return { status: over.image ?? "present", output: "docker: build failed" };
+    },
   };
 }
 
@@ -81,5 +90,40 @@ describe("zeroemit watch --once", () => {
     expect((await findWorkspace(exercise))?.state.exercises["team/layout"]?.done).toBe(true);
     expect(printed[0]).toBe("── L'arborescence (team/01-01-layout) ──");
     expect(printed.at(-1)).toMatch(/^Exercice suivant : Les modules\. Va dans .*team\/01-02-modules et relance « zeroemit watch »\.$/);
+  });
+});
+
+describe("zeroemit watch on an exercise whose stations run in a container", () => {
+  async function containerExercise(): Promise<string> {
+    const cwd = await mkdtemp(join(tmpdir(), "zeroemit-ws-"));
+    dirs.push(cwd);
+    const yaml = `${localLevel("sealed", 1, 1, "Le kit scellé")}environment:\n  station: container\n`;
+    const team = await makePack("team", dirs, { "a.yaml": yaml });
+    await init(cwd, "play", [team], "fr");
+    return join(cwd, "play", "team/01-01-sealed");
+  }
+
+  it("has no bin/station, which would hide the image's command", async () => {
+    const exercise = await containerExercise();
+    await expect(readFile(join(exercise, "bin/station"), "utf8")).rejects.toThrow();
+    expect(await readFile(join(exercise, "main.nf"), "utf8")).toContain("workflow");
+  });
+
+  it("builds the stations image first, then runs the cycle", async () => {
+    const exercise = await containerExercise();
+    const calls: string[] = [];
+    const printed: string[] = [];
+    expect((await watch(exercise, "fr", true, tools({ image: "built" }, calls), (l) => printed.push(...l))).code).toBe(0);
+    expect(calls).toEqual(["image", "lint", "run", "test"]);
+    expect(printed[0]).toMatch(/^Construction de l'image des stations localhost\/zeroemit-stations:\d+/);
+    expect(printed[1]).toMatch(/^Image localhost\/zeroemit-stations:\d+ construite\.$/);
+  });
+
+  it("stops with an explanation without Docker or when the build fails", async () => {
+    const exercise = await containerExercise();
+    const noDocker = await watch(exercise, "en", true, tools({ image: "no-docker" }), () => {});
+    expect(noDocker).toEqual({ code: 1, out: [], err: [expect.stringMatching(/^This exercise runs the stations in a container: it needs Docker/)] });
+    const failed = await watch(exercise, "fr", true, tools({ image: "failed" }), () => {});
+    expect(failed.err).toEqual([expect.stringMatching(/^La construction de l'image .* a échoué :$/), "docker: build failed"]);
   });
 });

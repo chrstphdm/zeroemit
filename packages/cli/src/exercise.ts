@@ -1,7 +1,8 @@
 /**
  * An exercise on disk: the files of a local level (levelFiles), the
- * `station` command in bin/ (Nextflow puts bin/ on the PATH of tasks), and a
- * README with the story and the goal.
+ * `station` command in bin/ (Nextflow puts bin/ on the PATH of tasks) unless
+ * the level takes it from the stations image (ADR 0013), and a README with
+ * the story and the goal.
  */
 import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -10,6 +11,11 @@ import type { Level } from "@zeroemit/levels";
 import { writeLevelFiles } from "@zeroemit/levels/node";
 import type { Lang } from "./i18n.js";
 
+/** True when the tasks of the level take `station` from the stations image (ADR 0013). */
+export function needsImage(level: Level): boolean {
+  return level.environment?.station === "container";
+}
+
 /** Folder of an exercise inside the workspace: `<pack>/<act>-<order>-<id>`, e.g. `zeroemit/06-01-first-real-run`. */
 export function exerciseDir(packId: string, level: Level): string {
   const two = (n: number) => String(n).padStart(2, "0");
@@ -17,7 +23,7 @@ export function exerciseDir(packId: string, level: Level): string {
 }
 
 /** The compiled station command, from the @zeroemit/stations package. */
-function stationsDist(): string {
+export function stationsDist(): string {
   return dirname(fileURLToPath(import.meta.resolve("@zeroemit/stations")));
 }
 
@@ -61,7 +67,8 @@ ${fr ? "Les tests de l'exercice sont dans" : "The exercise's tests are in"} \`te
 /** Writes the exercise (starting code), its station command and its README. Returns the files written. */
 export async function writeExercise(level: Level, dir: string, lang: Lang, code: "starter" | "solution" = "starter"): Promise<string[]> {
   const written = await writeLevelFiles(level, code, dir);
-  written.push(...(await writeStationCommand(dir)));
+  // In the image's tasks, a bin/station would hide the image's own command.
+  if (!needsImage(level)) written.push(...(await writeStationCommand(dir)));
   await writeFile(join(dir, "README.md"), readme(level, lang));
   written.push("README.md");
   return written;

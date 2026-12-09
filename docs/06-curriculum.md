@@ -62,7 +62,7 @@ Trois types de niveaux :
 
 ## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 
-1. **A** La machine de la région n'a pas les stations : directive `container`, profil `docker` (ADR 0013).
+1. **A** La machine de la région n'a pas les stations : directive `container`, `docker.enabled` (ADR 0013). Docker est activé sans profil : `zeroemit watch` lance le pipeline sans `-profile`, et les vérifications doivent voir le pipeline réparé.
 2. **R** Une chaîne de deux process, un seul dans le conteneur : l'autre échoue (code 127) ; lire `.command.err` dans `work/`, mettre le conteneur sur tous les process.
 3. **A** Certifier une station : premier test nf-test de process, qui doit détecter une station en panne (ADR 0014).
 4. **A** Certifier une zone : test de workflow et snapshot, qui doit lui aussi détecter la panne.

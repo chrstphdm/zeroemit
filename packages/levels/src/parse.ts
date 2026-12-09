@@ -138,6 +138,9 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
   if (level.mode === "browser" && level.tests !== undefined) {
     out.push(issue(["tests"], "'tests' is for local levels only: a browser level is checked by its 'checks'"));
   }
+  if (level.mode === "browser" && level.environment !== undefined) {
+    out.push(issue(["environment"], "'environment' is for local levels only: the browser simulates the stations"));
+  }
   for (const path of Object.keys(level.tests ?? {})) {
     if (!isSafeRelativePath(path)) {
       out.push(issue(["tests", path], `'${path}' must be a relative path inside the level, without '..'`));

@@ -95,6 +95,8 @@ export const Level = Type.Object(
     solution: Code,
     // Local levels only: nf-test files (and their config), relative path -> content.
     tests: Type.Optional(Type.Record(Type.String(), Type.String(), { minProperties: 1 })),
+    // Local levels only (ADR 0013): where the tasks find the station command.
+    environment: Type.Optional(Type.Object({ station: Type.Optional(Type.Enum(["bin", "container"])) }, closed)),
     docs: Type.Array(Type.String({ pattern: "^https://" }), { minItems: 1 }),
   },
   {
@@ -122,7 +124,6 @@ export const RESERVED_FIELDS = [
   "stations",
   "executor",
   "scores",
-  "environment",
 ] as const;
 
 /** Check types described in the docs but not specified yet. */

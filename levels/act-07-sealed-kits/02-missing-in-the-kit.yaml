@@ -1,0 +1,145 @@
+# Acte 7 « Kits scellés et certificats », niveau 2 (format version 1, voir docs/07-format-niveau.md).
+id: missing-in-the-kit
+act: 7
+order: 2
+kind: fix
+mode: local
+title:
+  fr: Un maillon hors du kit
+  en: One link outside the kit
+story:
+  fr: >
+    La chaîne de la zone G passe par le séparateur, puis le digesteur finit les boues.
+    Le séparateur tourne bien dans le kit scellé ; le digesteur, lui, échoue à chaque
+    tuile. Le message de Nextflow donne le code de sortie, et le dossier de la tâche dans
+    `work/` garde le reste : la commande lancée (`.command.sh`) et ce qu'elle a écrit sur
+    la sortie d'erreur (`.command.err`).
+  en: >
+    The chain of zone G goes through the separator, then the digester finishes the
+    sludge. The separator runs fine in the sealed kit; the digester, however, fails on
+    every tile. Nextflow's message gives the exit code, and the task's folder in `work/`
+    keeps the rest: the command that ran (`.command.sh`) and what it wrote to the error
+    output (`.command.err`).
+goal:
+  fr: Trouve pourquoi le digesteur échoue et répare la configuration, pour que toute la chaîne tourne dans le kit.
+  en: Find out why the digester fails and fix the configuration, so that the whole chain runs in the kit.
+concepts: [container, work-dir, process-selectors]
+environment:
+  station: container
+map:
+  threshold: 5
+  tiles:
+    - { tile: G01, zone: G, terrain: marsh, pollutants: { oil: 40 } }
+    - { tile: G02, zone: G, terrain: clay, pollutants: { oil: 22, solvents: 8 } }
+    - { tile: G03, zone: G, terrain: urban, pollutants: { solvents: 30 } }
+starter:
+  main.nf: &main |
+    process SEPARATE {
+        tag "${reading.baseName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    process FINISH {
+        tag "${sludge.simpleName}"
+
+        input:
+        path sludge
+
+        output:
+        path "${sludge.simpleName}.final.json", emit: cleaned
+
+        script:
+        """
+        station digester --in ${sludge} --out ${sludge.simpleName}.final.json
+        """
+    }
+
+    workflow {
+        tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+        SEPARATE(tiles)
+        FINISH(SEPARATE.out.sludge)
+        FINISH.out.cleaned.map { f -> f.text.replaceAll('\\s', '') }.view()
+    }
+  nextflow.config: |
+    docker.enabled = true
+    // When tasks run in Docker, the files they write belong to you, not to root.
+    docker.runOptions = '-u $(id -u):$(id -g)'
+
+    process {
+        withName: SEPARATE {
+            container = 'localhost/zeroemit-stations:1'
+        }
+    }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - '{"tile":"G01","zone":"G","terrain":"marsh","pollutants":{"sludge":1}}'
+        - '{"tile":"G02","zone":"G","terrain":"clay","pollutants":{"sludge":3}}'
+        - '{"tile":"G03","zone":"G","terrain":"urban","pollutants":{"sludge":7}}'
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "The whole chain of zone G runs in the kit"
+        script "main.nf"
+
+        test("separator and digester both succeed") {
+            then {
+                assert workflow.success
+                assert workflow.trace.succeeded().size() == 6
+                assert workflow.stdout.sort() == [
+                    '{"tile":"G01","zone":"G","terrain":"marsh","pollutants":{"sludge":1}}',
+                    '{"tile":"G02","zone":"G","terrain":"clay","pollutants":{"sludge":3}}',
+                    '{"tile":"G03","zone":"G","terrain":"urban","pollutants":{"sludge":7}}',
+                ]
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lance `nextflow run main.nf` et note le dossier de la tâche FINISH qui a échoué (par exemple
+      `work/3f/a1b2…`). Lis son `.command.err` : le code 127 veut dire « commande introuvable ».
+    en: >
+      Run `nextflow run main.nf` and note the folder of the FINISH task that failed (for example
+      `work/3f/a1b2…`). Read its `.command.err`: exit code 127 means "command not found".
+  - fr: >
+      Dans nextflow.config, le sélecteur `withName: SEPARATE` ne donne l'image qu'au séparateur.
+      FINISH tourne donc sur la machine, où `station` n'existe pas.
+    en: >
+      In nextflow.config, the `withName: SEPARATE` selector gives the image to the separator only.
+      FINISH therefore runs on the machine, where `station` does not exist.
+  - fr: "Remplace le bloc `withName: SEPARATE { … }` par `container = 'localhost/zeroemit-stations:1'` directement dans `process { }` : tous les process en profitent."
+    en: "Replace the `withName: SEPARATE { … }` block with `container = 'localhost/zeroemit-stations:1'` directly inside `process { }`: every process gets it."
+solution:
+  main.nf: *main
+  nextflow.config: |
+    docker.enabled = true
+    // When tasks run in Docker, the files they write belong to you, not to root.
+    docker.runOptions = '-u $(id -u):$(id -g)'
+
+    process {
+        container = 'localhost/zeroemit-stations:1'
+    }
+docs:
+  - https://www.nextflow.io/docs/latest/container.html#docker
+  - https://www.nextflow.io/docs/latest/config.html#process-selectors
+  - https://www.nextflow.io/docs/latest/cache-and-resume.html#work-directory

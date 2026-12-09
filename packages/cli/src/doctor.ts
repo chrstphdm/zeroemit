@@ -4,6 +4,7 @@
  * do not run anything themselves, so that they can be tested without the tools.
  */
 import type { Text } from "./i18n.js";
+import { STATIONS_IMAGE } from "@zeroemit/stations";
 import { JAVA_MAX, JAVA_MIN, NEXTFLOW_VERSION, NF_TEST_VERSION, NODE_MAJOR } from "./versions.js";
 
 /** Output of a version command, or null when the command is missing or failed. */
@@ -15,6 +16,8 @@ export interface ToolOutputs {
   nfTest: ToolOutput;
   node: ToolOutput;
   docker: ToolOutput;
+  /** `docker image inspect` of the stations image (ADR 0013). */
+  stationsImage: ToolOutput;
 }
 
 export interface CheckResult {
@@ -144,6 +147,21 @@ export function runChecks(outputs: ToolOutputs): CheckResult[] {
           },
         },
   );
+  if (docker !== null) {
+    results.push(
+      outputs.stationsImage !== null
+        ? { tool: "image", status: "ok", found: STATIONS_IMAGE, fix: null }
+        : {
+            tool: "image",
+            status: "warn",
+            found: "-",
+            fix: {
+              fr: `L'image des stations ${STATIONS_IMAGE} n'est pas encore construite : « zeroemit watch » la construira au premier exercice qui en a besoin (acte 7).`,
+              en: `The stations image ${STATIONS_IMAGE} is not built yet: 'zeroemit watch' will build it at the first exercise that needs it (act 7).`,
+            },
+          },
+    );
+  }
 
   return results;
 }

@@ -339,6 +339,18 @@
       },
       "minProperties": 1
     },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "station": {
+          "enum": [
+            "bin",
+            "container"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "docs": {
       "type": "array",
       "items": {

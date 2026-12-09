@@ -7,7 +7,8 @@ import { join, relative, resolve } from "node:path";
 import type { Level } from "@zeroemit/levels";
 import type { LoadedPack } from "@zeroemit/levels/node";
 import type { CycleTools } from "./cycle.js";
-import { exerciseDir, writeExercise } from "./exercise.js";
+import { exerciseDir, needsImage, writeExercise } from "./exercise.js";
+import { IMAGE_TEXT } from "./image.js";
 import type { Lang } from "./i18n.js";
 import { loadPacks } from "./packs.js";
 import { findWorkspace, saveState, targetExercise, type State, type Workspace } from "./state.js";
@@ -119,12 +120,19 @@ export async function reset(cwd: string, lang: Lang): Promise<Output> {
 
 /**
  * `zeroemit watch`: one cycle with `once` (exit 0 when the exercise passes,
- * 1 otherwise), else watch the folder until it passes.
+ * 1 otherwise), else watch the folder until it passes. An exercise whose
+ * stations run in a container first gets the stations image (ADR 0013).
  */
 export async function watch(cwd: string, lang: Lang, once: boolean, tools: CycleTools, print: (lines: string[]) => void): Promise<Output> {
   const found = await resolveExercise(cwd, lang);
   if ("code" in found) return found;
   const { workspace, key, level, levels } = found;
+  if (needsImage(level)) {
+    const image = await tools.ensureImage(() => print([IMAGE_TEXT.building[lang]]));
+    if (image.status === "no-docker") return fail([IMAGE_TEXT.noDocker[lang]]);
+    if (image.status === "failed") return fail([IMAGE_TEXT.failed[lang], image.output.trimEnd()]);
+    if (image.status === "built") print([IMAGE_TEXT.built[lang]]);
+  }
   const target: WatchTarget = { workspace, key, level, next: nextAfter(workspace, levels, key, lang) };
   if (once) return { code: (await cycleOnce(target, tools, lang, print)) ? 0 : 1, out: [], err: [] };
   await watchExercise(target, tools, lang, print);

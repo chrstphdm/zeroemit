@@ -1,0 +1,136 @@
+# Acte 7 « Kits scellés et certificats », niveau 1 (format version 1, voir docs/07-format-niveau.md).
+id: sealed-kit
+act: 7
+order: 1
+kind: learn
+mode: local
+title:
+  fr: Le kit scellé
+  en: The sealed kit
+story:
+  fr: >
+    La zone F dépend d'une nouvelle machine régionale, toute neuve… et vide : aucune
+    station n'y est installée, et le séparateur échoue avant même de commencer. Plutôt
+    que d'installer les stations à la main sur chaque machine, la région fournit un kit
+    scellé : une image de conteneur qui contient la commande `station`, construite par
+    `zeroemit` sous le nom `localhost/zeroemit-stations:1`. Il reste à dire à Nextflow de
+    lancer les tâches dans ce kit.
+  en: >
+    Zone F depends on a new regional machine, brand new… and empty: no station is
+    installed on it, and the separator fails before it even starts. Rather than install
+    the stations by hand on every machine, the region provides a sealed kit: a container
+    image that holds the `station` command, built by `zeroemit` under the name
+    `localhost/zeroemit-stations:1`. All that is left is to tell Nextflow to run the tasks
+    inside this kit.
+goal:
+  fr: Fais tourner le séparateur dans l'image `localhost/zeroemit-stations:1`, avec Docker.
+  en: Run the separator in the `localhost/zeroemit-stations:1` image, with Docker.
+concepts: [container, docker]
+environment:
+  station: container
+map:
+  threshold: 5
+  tiles:
+    - { tile: F01, zone: F, terrain: sand, pollutants: { oil: 36 } }
+    - { tile: F02, zone: F, terrain: urban, pollutants: { oil: 20, solvents: 10 } }
+    - { tile: F03, zone: F, terrain: rock, pollutants: { oil: 15 } }
+starter:
+  main.nf: |
+    process SEPARATE {
+        tag "${reading.baseName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    workflow {
+        tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+        SEPARATE(tiles)
+        SEPARATE.out.treated.map { f -> f.name }.view()
+    }
+  nextflow.config: |
+    // When tasks run in Docker, the files they write belong to you, not to root.
+    docker.runOptions = '-u $(id -u):$(id -g)'
+checks:
+  - view:
+      unordered: true
+      lines:
+        - F01.treated.json
+        - F02.treated.json
+        - F03.treated.json
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "Zone F is treated with the sealed kit"
+        script "main.nf"
+
+        test("every tile goes through the separator in the container") {
+            then {
+                assert workflow.success
+                assert workflow.trace.succeeded()*.name.sort() == ["SEPARATE (F01)", "SEPARATE (F02)", "SEPARATE (F03)"]
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lance `nextflow run main.nf` : les tâches finissent avec le code 127, « station: command not found ».
+      La commande n'existe pas sur la machine ; elle n'existe que dans l'image.
+    en: >
+      Run `nextflow run main.nf`: the tasks end with exit code 127, "station: command not found".
+      The command does not exist on the machine; it only exists in the image.
+  - fr: >
+      Deux réglages : la directive `container` dit dans quelle image tourne un process, et
+      `docker.enabled = true` dans nextflow.config demande à Nextflow d'utiliser Docker.
+    en: >
+      Two settings: the `container` directive says which image a process runs in, and
+      `docker.enabled = true` in nextflow.config asks Nextflow to use Docker.
+  - fr: "Ajoute `container 'localhost/zeroemit-stations:1'` sous le `tag` de SEPARATE, et la ligne `docker.enabled = true` dans nextflow.config."
+    en: "Add `container 'localhost/zeroemit-stations:1'` below the `tag` of SEPARATE, and the line `docker.enabled = true` in nextflow.config."
+solution:
+  main.nf: |
+    process SEPARATE {
+        tag "${reading.baseName}"
+        container 'localhost/zeroemit-stations:1'
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    workflow {
+        tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+        SEPARATE(tiles)
+        SEPARATE.out.treated.map { f -> f.name }.view()
+    }
+  nextflow.config: |
+    // When tasks run in Docker, the files they write belong to you, not to root.
+    docker.runOptions = '-u $(id -u):$(id -g)'
+    docker.enabled = true
+docs:
+  - https://www.nextflow.io/docs/latest/container.html#docker
+  - https://www.nextflow.io/docs/latest/reference/process.html#container

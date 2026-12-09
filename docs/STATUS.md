@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 commencée (ADR 0013 et 0014 acceptés).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 en cours : 7a fusionnée (#19), 7b en PR (`feat/stations-image`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -24,12 +24,32 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
    - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`). En PR (`feat/act6-config-lint`).
 7. Acte 7 complet (5 niveaux), en quatre PR :
    - 7a. ADR 0013 (image des stations construite en local, champ `environment`) et ADR 0014 (panne simulée, vérification `catches_fault`). Acceptés et fusionnés (#19).
-   - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2.
+   - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2. En PR (`feat/stations-image`).
    - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4.
    - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 7b : l'image des stations, niveaux 7.1 et 7.2
+
+- **Fait** :
+  - `packages/stations` : `STATIONS_IMAGE_VERSION` (1) et `STATIONS_IMAGE` (`localhost/zeroemit-stations:1`) ;
+  - `packages/cli/src/image.ts` :
+    - le Dockerfile part de `node:24-slim`, épinglé par l'empreinte de l'index multi-architecture relevée le 2026-12-09, et ajoute `procps` ;
+    - `writeImageContext` prépare le contexte de construction, et `ensureImage` construit l'image si elle manque ;
+  - format : le champ `environment.station` vaut `bin` ou `container`. Il est réservé aux niveaux locaux, et le schéma est régénéré. Avec `container`, l'exercice n'a pas de `bin/station` ;
+  - `zeroemit watch` construit l'image avant le premier cycle d'un exercice `container`. Sans Docker, ou si la construction échoue, il s'arrête avec un message. `doctor` affiche une ligne `image` quand Docker est présent ;
+  - un test vérifie que tout niveau cite l'image à sa version courante ;
+  - `check-local-levels.ts` construit l'image. Sans Docker, il saute ces niveaux en local et échoue en CI (`CI=true`) ;
+  - niveaux 7.1 `sealed-kit` (zone F : directive `container` et `docker.enabled`) et 7.2 `missing-in-the-kit` (zone G, `fix` : seul `SEPARATE` reçoit l'image, `FINISH` échoue avec le code 127, et le conteneur passe à tout le bloc `process`). Les valeurs du 7.2 ont été calculées avec la vraie commande `station` ;
+  - doc 05 corrigée : le devcontainer n'installe pas de `station` globale, contrairement à ce qu'elle disait.
+- **Écart avec l'ADR 0013** :
+  - le 7.1 active Docker par `docker.enabled = true`, sans profil `docker`. `zeroemit watch` et les `checks` lancent le pipeline sans `-profile`, si bien qu'un niveau dont la solution ne marche qu'avec un profil échouerait à ses vérifications. Le profil a déjà été vu au 6.4 ;
+  - l'image est construite par `watch`, mais pas par `init` ni `reset` : ils ne lancent rien, et `watch` est le premier moment où l'image sert.
+- **Vérifié en local** : lint sans erreur ni avertissement pour les codes de départ et les solutions du 7.1 et du 7.2.
+- **Non vérifié en local** (pas de Docker sur la machine de développement) : le passage réel dans Docker. C'est le job `real-nextflow` de la CI qui le vérifie.
+- **`docker.runOptions = '-u $(id -u):$(id -g)'`** : les fichiers écrits par les tâches appartiennent au joueur, pas à root (sous Linux et dans Codespaces).
 
 ### 2026-12-09 — Jalon 1, étape 7a : ADR de l'acte 7
 

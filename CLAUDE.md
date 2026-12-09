@@ -69,7 +69,7 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 ### Interface
 
-- **Toute interface du jeu se conçoit avec le skill `impeccable`** (`/impeccable`, qui lit `PRODUCT.md` et, une fois écrit, `DESIGN.md`) : le jeu navigateur, et aussi une éventuelle application de bureau autour de la CLI (Tauri ou Electron), si on décide d'en faire une. Commencer par `/impeccable shape` sur l'écran à construire, avant d'écrire le code ; finir par `/impeccable audit` et `/impeccable polish`.
+- **Toute interface du jeu se conçoit avec le skill `impeccable`** (`/impeccable`, qui lit `PRODUCT.md` et, une fois écrit, `DESIGN.md`), quelle que soit sa plateforme. Commencer par `/impeccable shape` sur l'écran à construire, avant d'écrire le code ; finir par `/impeccable audit` et `/impeccable polish`.
 - Accessibilité visée : WCAG 2.2 AA ; la couleur n'est jamais la seule information (voir `PRODUCT.md`).
 
 ### Contenu et narration

@@ -49,7 +49,7 @@ Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregis
 
 ### Trace d'exécution
 
-Proposé (ADR 0016) : `run` rendra une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
+Décidé (ADR 0016) : `run` rendra une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
 
 ## Sous-ensemble du langage
 

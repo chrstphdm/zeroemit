@@ -1,6 +1,6 @@
 # 0016 — Trace d'exécution du simulateur
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 en cours (6a, CI avec le vrai Nextflow : `ci/local-levels`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 en cours (6a en PR #16 : `ci/local-levels` ; 6b en PR : `feat/act6-work-resume`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -19,13 +19,23 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 4. ~~Format : champ `tests` ; premier niveau de l'acte 6 ; `init`, `reset`, `hint`, état.~~ Fait (`feat/cli-init`). `environment` reste réservé jusqu'à l'acte 7.
 5. ~~`watch` : lint, run, `checks`, nf-test à chaque sauvegarde.~~ Fait (`feat/cli-watch`).
 6. Acte 6 complet et CI avec les vrais outils, en trois PR :
-   - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. En PR (`ci/local-levels`).
-   - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne).
+   - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. En PR #16 (`ci/local-levels`).
+   - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne). En PR (`feat/act6-work-resume`).
    - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`).
 7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 6b : niveaux 6.2 et 6.3
+
+- **Fait** :
+  - 6.2 `name-the-tasks` : la console ne dit que « SEPARATE (1) » ; le joueur cherche la tuile dans `work/` ou avec `nextflow log last -f name,workdir`, puis ajoute `tag`. Le test nf-test vérifie les noms de tâches (`SEPARATE (C01)`…) ;
+  - 6.3 `swap-the-end` : le joueur remplace l'incinérateur de fin de chaîne par le digesteur. Le test nf-test vérifie les trois relevés finaux (boues 7, 2, 1) ;
+  - `levels:check-local` : vert pour les trois niveaux de l'acte 6. Chaque solution passe lint, `checks` et nf-test, et chaque code de départ échoue au test.
+- **Vérifié à la main** dans un exercice créé par `zeroemit init` : après passage au digesteur, `nextflow run main.nf -resume` reprend les trois `SEPARATE` du cache et ne relance que `FINISH`.
+- **Limite** : un niveau ne peut pas vérifier que le joueur a bien utilisé `-resume`, car `watch` lance un pipeline sans cache. L'objectif vérifié reste donc le changement de station ; `-resume` figure dans le récit et dans le premier indice.
+- **Piège** : dans un YAML de niveau, un texte qui contient « : » (ponctuation française) doit être entre guillemets.
 
 ### 2026-12-09 — Jalon 1, étape 6a : la CI avec le vrai Nextflow
 

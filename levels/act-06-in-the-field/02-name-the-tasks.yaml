@@ -1,0 +1,117 @@
+# Acte 6 « Sur le terrain », niveau 2 (format version 1, voir docs/07-format-niveau.md).
+id: name-the-tasks
+act: 6
+order: 2
+kind: learn
+mode: local
+title:
+  fr: Quelle tuile, quelle tâche ?
+  en: Which tile, which task?
+story:
+  fr: >
+    Le séparateur a traité la zone C, mais la console ne parle que de « SEPARATE (1) »,
+    « SEPARATE (2) », « SEPARATE (3) ». Laquelle de ces tâches s'occupait de la tuile du
+    marais ? Pour le savoir, il faut fouiller le dossier work/, où chaque tâche a son
+    propre sous-dossier, ou interroger `nextflow log`. Mieux vaut que chaque tâche porte
+    le nom de sa tuile dès le départ.
+  en: >
+    The separator treated zone C, but the console only mentions "SEPARATE (1)",
+    "SEPARATE (2)", "SEPARATE (3)". Which of these tasks handled the marsh tile? To find
+    out, you have to dig through the work/ folder, where each task has its own
+    subfolder, or ask `nextflow log`. Better to have each task carry the name of its tile
+    from the start.
+goal:
+  fr: Fais porter à chaque tâche du séparateur le nom de sa tuile (C01, C02, C03).
+  en: Make each separator task carry the name of its tile (C01, C02, C03).
+concepts: [tag, work-dir, nextflow-log]
+map:
+  threshold: 5
+  tiles:
+    - { tile: C01, zone: C, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: C02, zone: C, terrain: clay, pollutants: { oil: 18, metals: 6 } }
+    - { tile: C03, zone: C, terrain: marsh, pollutants: { oil: 25, solvents: 12 } }
+starter: |
+  process SEPARATE {
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      SEPARATE(tiles)
+      SEPARATE.out.treated.map { f -> f.name }.view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - C01.treated.json
+        - C02.treated.json
+        - C03.treated.json
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/main.nf.test: |
+    nextflow_pipeline {
+
+        name "Each separator task carries its tile"
+        script "main.nf"
+
+        test("tasks are named after their tile") {
+            then {
+                assert workflow.success
+                assert workflow.trace.tasks()*.name.sort() == ["SEPARATE (C01)", "SEPARATE (C02)", "SEPARATE (C03)"]
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lance `nextflow run main.nf` dans le dossier de l'exercice, puis `nextflow log last -f name,workdir` :
+      chaque tâche y est listée avec son dossier dans work/. Ouvre-en un : la tuile reçue s'y trouve.
+    en: >
+      Run `nextflow run main.nf` in the exercise folder, then `nextflow log last -f name,workdir`:
+      each task is listed with its folder in work/. Open one: the tile it received is there.
+  - fr: La directive `tag`, placée en tête du process, ajoute un libellé au nom de chaque tâche.
+    en: The `tag` directive, placed at the top of the process, adds a label to the name of each task.
+  - fr: 'Ajoute `tag "${reading.baseName}"` juste après `process SEPARATE {`.'
+    en: 'Add `tag "${reading.baseName}"` right after `process SEPARATE {`.'
+solution: |
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path "${reading.baseName}.treated.json", emit: treated
+      path "${reading.baseName}.sludge.json", emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+      """
+  }
+
+  workflow {
+      tiles = channel.fromPath("${projectDir}/map/tiles/*.json")
+      SEPARATE(tiles)
+      SEPARATE.out.treated.map { f -> f.name }.view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/process.html#tag
+  - https://www.nextflow.io/docs/latest/cache-and-resume.html#work-directory
+  - https://www.nextflow.io/docs/latest/reference/cli.html#log

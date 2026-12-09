@@ -119,6 +119,20 @@ La formule et la commande sont fixées par l'ADR 0011. Les valeurs ci-dessous so
 
 Les sorties du pipeline, à droite de l'écran de niveau (ADR 0015). Un bidon est une sortie de workflow du joueur (ADR 0018) ; il porte son nom et une règle d'acceptation (« hydrocarbures + solvants seulement », « sans hydrocarbures », « boues seulement »). Conforme, il est rendu ; un jeton refusé le fait échouer.
 
+### Agents de dépollution
+
+Décidé (ADR 0019). À côté des stations, des agents inspirés de techniques réelles, simplifiées. Un agent se **prépare** (process qui le fabrique) puis s'**applique** (process à deux entrées : le relevé et l'agent). Il **capture** (la matière captée est éliminée par un autre agent ou stockée) ou il **élimine**. Valeurs d'équilibrage à fixer avec l'implémentation.
+
+| Identifiant | Nom affiché | Cible | Préparation | Effet | Laisse |
+| --- | --- | --- | --- | --- | --- |
+| `hair_boom` | Boudins de cheveux | Hydrocarbures | Tresser (rapide) | Capture ; un boudin par tuile, consommé | Boudins imbibés |
+| `oil_bacteria` | Bactéries mangeuses d'hydrocarbures | Hydrocarbures | Cultiver (lent) | Élimine, lentement, mieux en marais | Rien |
+| `oyster_mushroom` | Pleurotes | Boudins imbibés | Cultiver (lent) | Élimine ce que les boudins ont capturé | Compost |
+| `metal_bacteria` | Bactéries fixatrices | Métaux lourds | Cultiver | Capture ; une culture sert toute une zone | Biomasse chargée, à stocker |
+| `hyperaccumulator` | Plantes accumulatrices | Métaux lourds | Semer (très lent) | Capture, pas cher, très lent | Récolte chargée, à stocker |
+
+Aucun agent ne vient à bout des polluants éternels : c'est l'affaire de l'incinérateur et du filtre à charbon. Un agent est une donnée (fiche, icône), jamais un être dessiné sur la carte.
+
 ### Documents de mission
 
 Des CSV, distincts des relevés JSON des tuiles ; `splitCsv` en fait une **fiche** par ligne.
@@ -127,6 +141,7 @@ Des CSV, distincts des relevés JSON des tuiles ; `splitCsv` en fait une **fiche
 | --- | --- | --- | --- |
 | `mission.csv` | Feuille de mission | Les tuiles confiées au joueur : identifiant, zone, priorité | La coordinatrice de mission |
 | `cadastre.csv` | Cadastre | Le terrain de chaque tuile, quand les relevés ne le notent pas | Le service de cartographie |
+| `agents.csv` | Catalogue de l'atelier | Les agents disponibles : identifiant, cible, durée de préparation | L'atelier de la vallée |
 
 ## Direction artistique
 

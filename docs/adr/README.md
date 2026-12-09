@@ -22,6 +22,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0016](0016-trace-execution.md) | Trace d'exécution du simulateur | Accepté |
 | [0017](0017-progression-locale.md) | Progression locale, export, pénalité des indices | Accepté |
 | [0018](0018-bidons-sorties-workflow.md) | Les bidons sont des sorties de workflow | Accepté |
+| [0019](0019-agents-depollution.md) | Agents de dépollution et chaînes de fabrication | Accepté |
 
 ## Gabarit
 

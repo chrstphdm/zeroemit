@@ -27,38 +27,43 @@ Trois types de niveaux :
 
 ## Acte 3 — Trier et assembler (la parcelle · opérateurs · navigateur · ~7 niveaux)
 
+Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque tuile circule avec sa fiche, `[meta, relevé]`.
+
 1. **A** Ignorer les tuiles propres : `filter`.
-2. **A** Charger la liste des tuiles depuis un CSV : `splitCsv(header: true)` et meta map.
-3. **A** Un polluant par tuyau : `branch`.
-4. **A** Le relevé et le type de terrain arrivent séparément : `join` sur l'identifiant de tuile.
-5. **A** Préparer une barrière par zone : `groupTuple`.
-6. **A** Tester chaque station sur chaque terrain : `combine`.
+2. **A** La feuille de mission : `splitCsv(header: true)`, et la fiche de chaque tuile devient une meta map, `[meta, relevé]`.
+3. **A** Un polluant par tuyau : `branch` sur le relevé, sans perdre la meta.
+4. **A** Les relevés de cette parcelle ne notent pas le terrain : `join` avec le cadastre sur l'identifiant de tuile, puis enrichir la meta (`meta + [terrain: …]`).
+5. **A** Préparer une barrière par zone : `groupTuple` sur `meta.zone`.
+6. **A** Le catalogue de l'atelier : quel agent essayer sur quelle tuile ? `splitCsv` sur `agents.csv`, `filter` sur la cible, `combine` avec les tuiles.
 7. **A** Le bilan de la parcelle : `collect`, `flatten`, `toList`.
 
-## Acte 4 — Les stations (la vallée · process · navigateur · ~6 niveaux)
+## Acte 4 — Les stations (la vallée · process · navigateur · ~8 niveaux)
 
 1. **A** Première station : un process qui prend une tuile et publie son relevé traité ; la tuile change de couleur.
-2. **A** Le motif `tuple val(meta), path(tile)`.
+2. **A** La fiche voyage avec le relevé : `tuple val(meta), path(reading)`.
 3. **A** Plusieurs tuiles se nettoient en même temps : parallélisme implicite ; `maxForks` quand la station est limitée.
-4. **A** La station laisse des résidus : sorties nommées (`emit: treated`, `emit: residue`).
-5. **R** Une station échoue sur certaines tuiles : lire `.command.sh` et `.command.err` dans `work/`.
-6. **O** Choisir la bonne station par polluant pour maximiser la dépollution au moindre coût.
+4. **A** La station laisse des résidus : sorties nommées (`emit: treated`, `emit: residue`), et le stock des boues dans un bidon.
+5. **A** Les boudins de cheveux : un process qui en tresse plusieurs (`flatten`), un boudin consommé par tuile ; en tresser assez (channel de file).
+6. **R** Une seule tuile traitée : la culture de bactéries, issue d'une ligne du catalogue, est consommée par la première tâche ; `first()` en fait un channel de valeur, partagé par toutes.
+7. **R** Une station échoue sur certaines tuiles : lire `.command.sh` et `.command.err` dans `work/`.
+8. **O** Choisir la bonne station ou le bon agent par polluant, pour maximiser la dépollution au moindre coût.
 
 ## Acte 5 — La chaîne de traitement (la vallée · pipelines · navigateur · ~5 niveaux)
 
 1. **A** Enchaîner tamis, séparateur et digesteur : les résidus de l'un nourrissent l'autre.
-2. **A** Paramètres : seuil et budget en `params`, modifiables en ligne de commande.
-3. **A** Ranger chaque station dans `modules/` et l'inclure.
-4. **A** Un sous-workflow « traiter une zone » avec `take` / `main` / `emit`.
-5. **O** Publier le rapport de la vallée et atteindre zéro résidu (*zero emit*).
+2. **A** Capturer, puis éliminer : les boudins absorbent pendant que les pleurotes poussent, en parallèle ; `collect`, puis un process à deux entrées.
+3. **A** Paramètres : seuil et budget en `params`, modifiables en ligne de commande.
+4. **A** La recette : le collègue de l'autre région la demande. Ranger chaque station dans `modules/` et l'inclure ; la préparation devient un workflow nommé (`take` / `main` / `emit`). Le catalogue de modules commence.
+5. **O** Zéro émission sur toute la vallée : machines, agents ou un mélange ; le passage à l'échelle décide (*zero emit*).
 
-## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~5 niveaux)
+## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~6 niveaux)
 
 1. **A** Premier `zeroemit watch` : le même pipeline tourne avec le vrai Nextflow ; lire la vraie console.
 2. **A** Explorer le vrai `work/` ; `nextflow log`.
 3. **A** Une station change en fin de chaîne : `-resume` ne retraite que ce qui doit l'être.
 4. **A** Configuration : `nextflow.config`, sélecteurs `withName` / `withLabel`, profils.
 5. **R** `nextflow lint` signale des erreurs : les corriger.
+6. **A** La vallée voisine publie son pipeline : le lancer depuis son dépôt, à une révision précise (`nextflow run <dépôt> -r <révision>`).
 
 ## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 

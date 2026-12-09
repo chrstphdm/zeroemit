@@ -6,7 +6,7 @@
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (brief de l'écran, ADR 0015 à 0018 acceptés). Prochaine : étape 2, simulateur de l'acte 1.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018).
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -28,6 +28,25 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-09 — Agents de dépollution (ADR 0019 accepté)
+
+- **Contexte** : l'utilisateur doutait de la métaphore (on ne fabrique rien, on ne combine rien). L'esquisse `docs/esquisses/valorisation.md` teste une réponse sans changer de monde : des agents inspirés de techniques réelles, qu'on prépare puis qu'on applique, qui capturent ou éliminent.
+- **Vérifié avec Nextflow 26.10.7** (pipelines de `docs/esquisses/valorisation/`, qui passent `nextflow lint`) :
+  - avec `collect()`, une seule tâche de préparation sert toutes les tâches suivantes ;
+  - un process qui reçoit un channel de file d'un seul élément ne tourne qu'une fois, et `first()` corrige ;
+  - 3 boudins pour 4 tuiles donnent 3 tâches seulement, sans erreur ;
+  - sans `collect`, les tâches appariées reçoivent l'agent d'une autre tuile, au hasard ;
+  - les tâches d'un workflow nommé sont préfixées (`CULTIVATE:CULTURE`).
+- **Décidé avec l'utilisateur** :
+  - machines et agents coexistent ;
+  - catalogue de modules pour le jalon des actes 4 et 5 ;
+  - meta maps en fil continu dès l'acte 3 ;
+  - un niveau sur les pipelines distants (6.6) ;
+  - rien sur nf-core pour l'instant.
+- **Comparaison avec le catalogue des formations officielles** : bien couverts (Hello Nextflow, configuration et exécution, découpage et regroupement, workflows de workflows, nf-test, débogage). Manques comblés : meta maps, pipelines distants. Hors périmètre : nf-core, Seqera Platform, plugins, formations scientifiques.
+- **Mis à jour** : curriculum des actes 3 à 6, glossaire (agents, catalogue de l'atelier).
+- **À faire** : un ADR sur le contrat de station à deux entrées, au moment de l'implémentation ; le dépôt public du pipeline de la vallée voisine.
 
 ### 2026-12-09 — Jalon 2, étape 1c : trace, progression, bidons
 

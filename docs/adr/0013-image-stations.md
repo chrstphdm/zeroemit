@@ -1,6 +1,6 @@
 # 0013 — Image de conteneur des stations et champ `environment`
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

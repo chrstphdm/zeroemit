@@ -1,6 +1,6 @@
 # 0014 — Vérifier les tests écrits par le joueur : stations défaillantes
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

@@ -1,102 +1,143 @@
-# Esquisse — La valorisation : récupérer, stocker, combiner, éliminer
+# Esquisse — Les agents de dépollution : préparer, appliquer, capturer, éliminer
 
 > **Statut : esquisse, rien n'est décidé.** On veut savoir si l'univers actuel (ADR 0006) peut porter des chaînes de fabrication en plusieurs étapes, ou s'il faut changer de métaphore. Si l'esquisse convainc, elle deviendra un ADR et des changements au glossaire (`02-univers.md`) et au curriculum (`06-curriculum.md`).
 >
-> Les pipelines du dossier [`valorisation/`](valorisation/) passent `nextflow lint` et ont tourné avec Nextflow 26.10.7. Leurs scripts (`cat`, `echo`) remplacent les stations, qui n'existent pas encore.
+> Les pipelines du dossier [`valorisation/`](valorisation/) passent `nextflow lint` et ont tourné avec Nextflow 26.10.7. Leurs scripts (`echo`, `cat`) remplacent les stations, qui n'existent pas encore.
 
 ## L'idée
 
-Aujourd'hui, ce qu'une station retire devient un **résidu**, à traiter à son tour (ADR 0011). On ne fabrique rien. Or les vrais pipelines Nextflow fabriquent constamment des produits intermédiaires : un index construit une fois puis lu par chaque échantillon, des résultats regroupés puis combinés.
+Aujourd'hui, le joueur envoie des tuiles à des machines (les stations) et traite leurs résidus. Il ne fabrique rien. Or les vrais pipelines Nextflow fabriquent sans cesse des produits intermédiaires : un index construit une fois puis lu par chaque échantillon, des résultats regroupés puis combinés.
 
-**La valorisation** : ce qu'on récupère n'est plus seulement un déchet, c'est une **matière**. L'atelier combine des matières pour fabriquer des **agents**. Certaines stations ne marchent qu'avec un agent. On combine donc des matières récupérées, jamais des pollutions entre elles. Le ton reste celui du jeu : rien ne se perd.
+**Les agents de dépollution** : à côté des machines, le joueur dispose d'agents inspirés de techniques réelles. Il doit les **préparer** (cultiver, tresser) avant de les **appliquer**. Certains **capturent** un polluant sans le détruire, et ce qu'ils ont capturé doit ensuite être **éliminé** par un autre agent, ou **stocké**.
+
+Les techniques existent, et le jeu les simplifie sans les trahir :
+- des boudins de cheveux absorbent le pétrole et ont servi lors de vraies marées noires ;
+- des bactéries dégradent les hydrocarbures ;
+- d'autres bactéries fixent les métaux lourds ;
+- des champignons (les pleurotes) sont étudiés pour dégrader les hydrocarbures ;
+- des plantes accumulent les métaux.
+
+C'est un univers concret, plein d'espoir, qui n'exige aucune connaissance : un agent est un nom, une cible, un temps de préparation.
+
+**Ce que les agents apportent à l'enseignement** : une intuition physique des deux sortes de channels.
+- **Un boudin s'use** : une tuile par boudin. C'est un channel de file, dont chaque élément est consommé.
+- **Une culture de bactéries se partage** : préparée une fois, elle sert à toutes les tuiles. C'est un channel de valeur.
+
+Le joueur n'a plus à mémoriser la règle : il la comprend.
+
+## Le catalogue des agents (`splitCsv`)
+
+Les agents arrivent par un document de mission de plus (voir `02-univers.md`) : **le catalogue de l'atelier**, `agents.csv`, une ligne par agent.
+
+```csv
+agent,target,prep_days
+hair_boom,oil,1
+metal_bacteria,metals,3
+oyster_mushroom,oil,10
+```
+
+Le joueur le lit avec `splitCsv(header: true)`, choisit les agents qui visent ses polluants avec `filter`, et compare les agents aux terrains avec `combine` (acte 3, « quel agent marche le mieux sur quel terrain ? »). Le catalogue sert donc dès l'acte 3, puis devient l'entrée des préparations aux actes 4 et 5.
 
 ## Termes proposés (à ajouter au glossaire si l'esquisse est retenue)
 
-| Identifiant | Nom affiché | Genre | D'où ça vient | À quoi ça sert |
-| --- | --- | --- | --- | --- |
-| `sludge` | Boues | Matière (existe déjà comme résidu) | Séparateur | Fabriquer du liant |
-| `stored_metals` | Métaux récupérés | Matière (existe déjà comme résidu) | Extracteur | Fabriquer un catalyseur |
-| `catalyst` | Catalyseur | Agent | Forge, à partir de métaux récupérés | Le réacteur en a besoin |
-| `binder` | Liant | Agent | Four, à partir de boues | La scelleuse en a besoin |
-| `sealed` | Bloc scellé | Stock final | Scelleuse : liant + métaux | Se stocke sans risque |
+| Identifiant | Nom affiché | Inspiré de | Cible | Préparation | Effet | Laisse |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hair_boom` | Boudins de cheveux | Barrages absorbants en cheveux | Hydrocarbures | Tresser (rapide), à partir des dons de cheveux | **Capture** ; un boudin par tuile, consommé | Boudins imbibés |
+| `oil_bacteria` | Bactéries mangeuses d'hydrocarbures | Biodégradation des marées noires | Hydrocarbures | Cultiver (lent) | **Élimine**, lentement, mieux en marais | Rien |
+| `oyster_mushroom` | Pleurotes | Mycoremédiation | Boudins imbibés | Cultiver (lent) | **Élimine** ce que les boudins ont capturé | Compost |
+| `metal_bacteria` | Bactéries fixatrices | Fixation des métaux par des bactéries | Métaux lourds | Cultiver | **Capture** ; une culture sert toute une zone | Biomasse chargée, à stocker |
+| `hyperaccumulator` | Plantes accumulatrices | Phytoextraction | Métaux lourds | Semer (très lent) | **Capture**, pas cher, très lent | Récolte chargée, à stocker |
 
-| Station proposée | Entrées | Sortie | Rôle |
-| --- | --- | --- | --- |
-| `forge` (Forge) | Des métaux récupérés (plusieurs fichiers) | Un catalyseur | Fabrique un agent |
-| `kiln` (Four) | Les boues d'une zone | Un liant | Fabrique un agent |
-| `reactor` (Réacteur) | Un relevé **et** un catalyseur | Un relevé traité | Élimine les polluants éternels sans émission, ce que seul l'incinérateur faisait |
-| `sealer` (Scelleuse) | Le liant et les métaux d'une zone | Un bloc scellé | Met en stock |
+La matière qui reste a deux issues :
+- **la capture puis l'élimination**, comme les boudins imbibés que les pleurotes dégradent ;
+- **le stock**, comme la biomasse chargée de métaux, qui ne se dégrade pas, conformément au glossaire, qui dit des métaux : « on l'extrait et on le stocke ».
 
-Les nouvelles stations prennent **plusieurs entrées**. Le contrat actuel (`station <id> --in … --out …`, ADR 0011) n'en prend qu'une : il faudra l'étendre, par un ADR.
+**Les polluants éternels restent l'affaire de l'incinérateur et du filtre à charbon.** Aucun agent ne les élimine. C'est fidèle à la réalité, et cela garde un défi pour la fin du jeu.
+
+**Esthétique** : les agents sont des **données** (une fiche, une icône, une ligne du catalogue), jamais des êtres dessinés sur la carte. On reste loin de Terra Nil (pas de biomes, pas de végétation qui pousse sur les tuiles).
+
+**Contrat des stations** : appliquer un agent demande deux entrées (le relevé et l'agent préparé). Le contrat actuel, `station <id> --in … --out …` (ADR 0011), n'en prend qu'une : il faudra l'étendre, par un ADR.
 
 ## Six esquisses de niveaux
 
-### E1 · Acte 4 · « Rien ne se perd » (A)
+### E1 · Acte 3 · « Le catalogue de l'atelier » (A)
 
-- **Sur la carte** : le séparateur laisse des boues. Jusqu'ici, elles partaient au digesteur. La coordinatrice demande de les **garder** : l'atelier en aura besoin.
-- **Chaîne** : `SEPARATE` émet `treated` et `sludge`. On publie les deux.
-- **Nextflow** : sorties nommées (`emit:`), puis `publish:`. C'est le premier niveau où une sortie de process va dans un bidon.
-- **Bidons** :
-  - `treated` (« hydrocarbures ≤ 10 ») ;
-  - `stock_boues` (« boues seulement », `tiles` : toutes les tuiles à hydrocarbures).
-- **Ce qui casse** : publier `SEPARATE.out.treated` dans le stock. Le bidon refuse ces jetons, qui contiennent encore des hydrocarbures.
-
-### E2 · Acte 5 · « Un catalyseur pour toute la zone » (A)
-
-- **Sur la carte** : la zone K a des polluants éternels. L'incinérateur s'en charge, mais il coûte cher et émet. Le réacteur, lui, n'émet rien, à condition d'avoir un catalyseur, et le catalyseur se fabrique avec les métaux de la zone elle-même.
-- **Chaîne** : `EXTRACT` sur chaque tuile, puis **tous** les métaux récupérés vont à **une** forge, puis le catalyseur est appliqué à chaque tuile par `REACT`.
+- **Sur la carte** : la coordinatrice envoie le catalogue des agents. Quel agent essayer sur quelles tuiles ?
 - **Nextflow** :
-  - `collect()` réunit les métaux en une seule entrée ;
-  - le process qui la reçoit ne tourne qu'une fois, et sa sortie se lit autant de fois qu'il le faut, par chaque tâche de `REACT`.
+  - `splitCsv(header: true)` sur `agents.csv` ;
+  - `filter` sur la cible ;
+  - `combine` avec les tuiles pour lister les essais (agent × tuile).
+- **Bidon** : `essais`, avec la règle « une paire par tuile polluée et par agent qui vise un de ses polluants ».
 
-  C'est le motif « construire l'index une fois, l'utiliser pour chaque échantillon » des vrais pipelines. Pipeline vérifié : [`valorisation/catalyseur.nf`](valorisation/catalyseur.nf).
-- **Vérifié avec Nextflow 26.10.7** : 5 tâches `EXTRACT`, **1** tâche `FORGE`, 5 tâches `REACT`.
-- **À l'écran** : un seul jeton de catalyseur sort de la forge, sur une ligne crème (un channel de valeur, ADR 0015). Il reste en place, et chaque poste du réacteur vient le lire.
-- **Bidon** : `treated` (« sans polluants éternels », `tiles` : K01 à K05).
+### E2 · Acte 4 · « Les boudins de cheveux » (A)
 
-### E3 · Acte 5 · « Trois tuiles sur cinq » (R, réparer)
-
-- **Sur la carte** : le code de départ oublie `collect()` et ne fabrique de catalyseur que pour les tuiles qui ont des métaux. Le pipeline réussit, mais deux tuiles ne sont pas traitées.
-- **Vérifié avec Nextflow 26.10.7** ([`valorisation/trois-sur-cinq.nf`](valorisation/trois-sur-cinq.nf)) :
-  - 3 forges, 3 catalyseurs, donc 3 tâches `REACT` seulement, sans erreur ;
-  - les tuiles traitées changent d'un lancement à l'autre (K02, K04, K05 lors d'un essai) ;
-  - même quand il y a autant de catalyseurs que de tuiles, chaque tuile reçoit le catalyseur d'une autre, au hasard de l'ordre d'arrivée.
-- **À l'écran** : 3 jetons de catalyseur sur une ligne pleine (un channel de file). Chacun est **consommé** par une tâche, et les deux dernières tuiles attendent devant le réacteur un catalyseur qui ne viendra jamais. Le bidon `treated` échoue : « il manque K01 et K03 ».
-- **Ce que le joueur apprend** : la différence entre un channel de file et un channel de valeur. Le jeu la **montre** au lieu de l'expliquer. C'est l'un des pièges les plus fréquents de Nextflow.
-
-### E4 · Acte 5 · « Sceller par zone » (A)
-
-- **Sur la carte** : deux zones, L et M. Pour stocker les métaux sans risque, il faut les sceller avec un liant, et **le liant d'une zone ne va qu'avec les métaux de la même zone**.
+- **Sur la carte** : du pétrole sur quatre tuiles de la zone N. Les salons de coiffure de la vallée ont donné des cheveux ; on tresse des boudins, un par tuile.
 - **Chaîne** :
-  - les boues, regroupées par zone, vont au four, qui donne un liant par zone ;
-  - les métaux, regroupés par zone, attendent leur liant ;
-  - la scelleuse reçoit un bloc par zone.
-- **Nextflow** : `groupTuple` par zone, puis `join` entre **deux sorties de process** sur la clé de zone. On combine des produits intermédiaires.
-- **Bidon** : `depot`, avec la règle de combinaison « liant + métaux seulement » et un bloc par zone. Un mauvais `join` (sur la tuile au lieu de la zone, ou sans regroupement) donne des blocs refusés ou un bidon vide.
-- **À vérifier en l'écrivant** : `groupTuple` puis `join` sur des sorties de process. Le principe est sûr, mais on n'a pas encore fait tourner ce pipeline.
+  - `BRAID` tresse N boudins ;
+  - `ABSORB` applique un boudin à chaque tuile ;
+  - les boudins imbibés partent au stock.
+- **Nextflow** : un process qui produit plusieurs fichiers (`path 'boom_*.txt'`), `flatten`, puis un process à deux entrées qui **consomme** un boudin par tâche. Pipeline vérifié : [`valorisation/boudins/main.nf`](valorisation/boudins/main.nf).
+- **Vérifié avec Nextflow 26.10.7** : avec 3 boudins pour 4 tuiles, 3 tâches `ABSORB` seulement, sans erreur ; la quatrième tuile attend. Le joueur doit compter les tuiles pour tresser assez de boudins (`count`, ou une valeur calculée).
+- **Bidons** :
+  - `absorbed` : toutes les tuiles N, « sans hydrocarbures » ;
+  - `stock_boudins` : « boudins imbibés seulement ».
 
-### E5 · Acte 5 · « La recette de l'atelier » (A)
+### E3 · Acte 4 · « Une seule tuile traitée » (R, réparer)
 
-- **Sur la carte** : le collègue de l'autre région (personnage de `02-univers.md`) n'obtient jamais les mêmes résultats et demande **la recette** du catalyseur. Le `main.nf` du joueur fait 120 lignes ; impossible de lui envoyer juste « la partie forge ».
-- **Chaîne** : la même que E2, rangée autrement :
-  - chaque station dans son fichier (`modules/forge.nf`…), incluse par `include` ;
-  - la fabrication du catalyseur devient un workflow nommé `MAKE_CATALYST` :
-    - `take:` les relevés (ce qui entre) ;
+- **Sur la carte** : la zone M a des métaux lourds. On cultive des bactéries fixatrices, une seule fois pour toute la zone. Le code de départ lit l'agent dans le catalogue, prépare la culture et l'applique… et une seule tuile est traitée.
+- **Vérifié avec Nextflow 26.10.7** ([`valorisation/culture/une-seule-tuile.nf`](valorisation/culture/une-seule-tuile.nf)) :
+  - la ligne du catalogue sort de `splitCsv` dans un channel de file ;
+  - la culture aussi est donc un channel de file, d'un seul élément ;
+  - `FIX` ne tourne qu'une fois, sans erreur.
+
+  La correction (`culture.first()`, qui donne un channel de valeur) traite les quatre tuiles ([`toute-la-zone.nf`](valorisation/culture/toute-la-zone.nf)).
+- **À l'écran** : la culture est un jeton sur une ligne pleine. La première tâche le **consomme**, et les trois autres tuiles attendent devant `FIX`. Une fois corrigée, la ligne devient crème (channel de valeur, ADR 0015) : le jeton reste en place, et chaque poste vient le lire.
+- **Bidon** : `fixed`, avec `tiles: [M01, M02, M03, M04]`. Il échoue avec « il manque M01, M03, M04 » (ou d'autres : cela dépend de l'ordre).
+- **Ce que le joueur apprend** : la différence entre channel de file et channel de valeur, l'un des pièges les plus fréquents de Nextflow, rendu évident par l'image : une culture se partage, un boudin s'use.
+
+### E4 · Acte 5 · « Capturer, puis éliminer » (A)
+
+- **Sur la carte** : les boudins imbibés du stock (E2) ne peuvent pas rester là. Les pleurotes les dégradent, mais leur culture est lente.
+- **Chaîne** :
+  - pendant que les boudins absorbent, tuile par tuile, la culture de pleurotes pousse **en parallèle** ;
+  - quand tous les boudins sont imbibés (`collect`), on les met **ensemble** sous les pleurotes ;
+  - il en sort du compost.
+- **Nextflow** :
+  - deux branches indépendantes qui tournent en même temps ;
+  - `collect` ;
+  - un process à deux entrées (le lot de boudins et la culture).
+- **À l'écran** : la file des tuiles et la culture avancent côte à côte, puis se rejoignent. Le joueur voit que Nextflow n'attend pas la culture pour commencer à absorber.
+- **Bidons** :
+  - `compost` : « compost seulement » ;
+  - `stock_boudins` : il doit rester **vide**, la règle d'une sortie qu'on ne veut plus.
+- **À vérifier en l'écrivant** : le pipeline complet n'a pas encore tourné.
+
+### E5 · Acte 5 · « La recette » (A)
+
+- **Sur la carte** : le collègue de l'autre région (personnage de `02-univers.md`) n'obtient jamais les mêmes résultats. Il demande **la recette** de la culture. Le `main.nf` du joueur fait 120 lignes ; impossible de lui envoyer juste « la partie culture ».
+- **Chaîne** : la même que E3, rangée autrement :
+  - chaque process dans son fichier (`modules/culture.nf`, `modules/fix.nf`), inclus par `include` ;
+  - la préparation devient un workflow nommé `CULTIVATE` :
+    - `take:` le catalogue et la cible (ce qui entre) ;
     - `main:` les étapes ;
-    - `emit:` le catalyseur (ce qui sort).
-- **Nextflow** : modules et workflows nommés. Pipeline vérifié : [`valorisation/recette/`](valorisation/recette/main.nf).
-- **Vérifié avec Nextflow 26.10.7** :
-  - le lint passe sur les 4 fichiers ;
-  - les tâches portent le nom de la recette (`MAKE_CATALYST:EXTRACT`, `MAKE_CATALYST:FORGE`) ;
-  - l'index `results/treated.json` a ses 5 éléments.
-- **Bidons** : les mêmes qu'en E2. Le résultat ne change pas, seule l'organisation change, et c'est ce qu'on vérifie : `treated` identique, et une vérification qui constate l'emploi de `include` et d'un workflow nommé (à spécifier : `uses_operator` ne couvre que les opérateurs).
+    - `emit:` la culture (ce qui sort).
+- **Vérifié avec Nextflow 26.10.7** ([`valorisation/recette/`](valorisation/recette/main.nf)) :
+  - le lint passe sur les 3 fichiers ;
+  - la tâche porte le nom de la recette (`CULTIVATE:CULTURE`) ;
+  - l'index `results/fixed.json` a ses 4 éléments.
+- **Bidon** : `fixed`, identique à E3. Le résultat ne change pas, seule l'organisation change. Il faudra aussi une vérification qui constate l'emploi de `include` et d'un workflow nommé (à spécifier : `uses_operator` ne couvre que les opérateurs).
 
 ### E6 · Acte 5 · « Zéro émission » (O, optimiser)
 
-- **Sur la carte** : toute la vallée. Deux voies pour les polluants éternels :
-  - l'incinérateur : rapide, cher, et il émet ;
-  - la chaîne de l'atelier : il faut d'abord fabriquer, mais ensuite elle ne coûte presque rien et ne laisse aucun résidu.
-- **Le passage à l'échelle décide** : sur 4 tuiles, l'incinérateur gagne en durée. Sur 40, la chaîne gagne en coût et en résidus, parce que le catalyseur est fabriqué une fois pour toutes. Le classement rejoue la solution sur des variantes cachées de tailles différentes (ADR 0008).
+- **Sur la carte** : toute la vallée, avec trois voies :
+  - les machines : rapides et chères ; l'incinérateur émet ;
+  - les agents : préparation lente, puis presque gratuits, sans résidu une fois la chaîne bouclée ;
+  - un mélange des deux.
+- **Le passage à l'échelle décide** :
+  - sur 4 tuiles, les machines gagnent en durée ;
+  - sur 40, une culture préparée une fois gagne en coût et en résidus.
+
+  Le classement rejoue la solution sur des variantes cachées de tailles différentes (ADR 0008).
 - **Nextflow** : tout l'acte réuni. C'est le niveau qui porte le nom du jeu.
 
 ## Workflows et modules dans le jeu
@@ -105,36 +146,34 @@ Oui, c'est central. La documentation de Nextflow consacre aux workflows et aux m
 
 1. **Le workflow d'entrée, dès l'acte 2.** Avec les bidons (ADR 0018), le joueur écrit `main:` et `publish:` très tôt. Il apprend sans effort que son pipeline est un workflow, avec ce qu'il fait (`main:`) et ce qu'il rend (`publish:`).
 2. **Le workflow nommé est une recette.** `take:` donne les ingrédients, `main:` les étapes, `emit:` les produits ; le mot `emit` est dans le nom du jeu (ADR 0007). Il arrive quand le joueur a une recette à transmettre (E5), pas « pour faire propre ».
-3. **À l'écran, un workflow nommé est un cadre** dans le flux, qui porte son nom, comme le vrai Nextflow préfixe ses tâches (`MAKE_CATALYST:FORGE`). Le cadre **se replie** en une seule grande station, avec ses entrées (`take`) et ses sorties (`emit`). Replier, c'est la leçon d'abstraction elle-même.
+3. **À l'écran, un workflow nommé est un cadre** dans le flux, qui porte son nom, comme le vrai Nextflow préfixe ses tâches (`CULTIVATE:CULTURE`). Le cadre **se replie** en une seule grande station, avec ses entrées (`take`) et ses sorties (`emit`). Replier, c'est la leçon d'abstraction elle-même.
 4. **Un module est une fiche de l'atelier**, dans un fichier de `modules/`.
    - **Le catalogue.** L'écran de campagne garde le catalogue des modules que le joueur a écrits. Des niveaux plus loin lui proposent de les inclure, comme on inclut un module nf-core. Le joueur se construit sa propre bibliothèque.
    - **Question ouverte** : un niveau ne peut pas dépendre d'un module mal écrit par le joueur. Il fournira sans doute une version de référence, que le joueur peut remplacer par la sienne.
 5. **Les tests suivent** : l'acte 7 certifie déjà un workflow nommé (`CLEAN_ZONE`, niveau 7.4). Avec les recettes, le joueur certifie *sa* recette.
 
-**Acte 5 proposé** (environ 7 niveaux au lieu de 5) :
+**Parcours proposé** :
 
 | Niveau | Contenu |
 | --- | --- |
+| 3.x | E1 rejoint l'acte 3, à la place de « tester chaque station sur chaque terrain » |
+| 4.x | E2 et E3 rejoignent l'acte 4, après la première station et le parallélisme |
 | 5.1 | Enchaîner (existant) |
-| 5.2 | E2, le catalyseur et le channel de valeur |
-| 5.3 | E3, trois tuiles sur cinq |
-| 5.4 | E4, sceller par zone |
-| 5.5 | `params` (existant) |
-| 5.6 | E5, la recette : modules et workflow nommé |
-| 5.7 | E6, zéro émission |
-
-E1 rejoint l'acte 4.
+| 5.2 | E4, capturer puis éliminer |
+| 5.3 | `params` (existant) |
+| 5.4 | E5, la recette : modules et workflow nommé |
+| 5.5 | E6, zéro émission |
 
 ## Ce que l'esquisse coûterait
 
-- Un ADR sur la valorisation : matières, agents, nouvelles stations, et un contrat de station à plusieurs entrées (extension de l'ADR 0011).
-- Le glossaire et `packages/stations` : quatre stations, valeurs d'équilibrage.
-- Le curriculum de l'acte 5, et un niveau de l'acte 4.
+- Un ADR sur les agents : la liste, la préparation, la capture, l'élimination, le stock, et un contrat de station à deux entrées (extension de l'ADR 0011).
+- Le glossaire : agents, catalogue de l'atelier, matières capturées. Puis `packages/stations` : les agents comme commandes, avec leurs valeurs d'équilibrage.
+- Le curriculum des actes 3 à 5.
 - Les actes 6 et 7 restent tels quels : ils utilisent le séparateur, le digesteur et le filtre, qui ne changent pas.
-- Le simulateur avait déjà besoin de `collect`, des process, des channels de valeur et des workflows nommés pour l'acte 5. Rien de nouveau, sauf les stations à plusieurs entrées.
+- Le simulateur avait déjà besoin de `collect`, `first`, `flatten`, des process, des channels de valeur et des workflows nommés pour les actes 4 et 5. Rien de nouveau, sauf les stations à deux entrées.
 
 ## Questions pour décider
 
-1. Ces chaînes (fabriquer, stocker, combiner, éliminer) donnent-elles ce que tu cherchais ? Sinon, qu'est-ce qui manque ?
-2. Faut-il une ou deux matières de plus, pour avoir plus de combinaisons ? Par exemple les microplastiques captés par le tamis, ou les filtres saturés.
+1. Les agents (préparer, appliquer, capturer, éliminer, stocker) donnent-ils ce que tu cherchais ?
+2. Les machines restent-elles à côté des agents, ou les agents les remplacent-ils peu à peu au fil des actes ?
 3. Le catalogue de modules sur l'écran de campagne : bonne idée, ou trop ambitieux pour le jalon 2 ?

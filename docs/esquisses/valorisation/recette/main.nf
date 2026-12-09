@@ -1,33 +1,35 @@
-include { EXTRACT } from './modules/extract.nf'
-include { FORGE } from './modules/forge.nf'
-include { REACT } from './modules/react.nf'
+include { CULTURE } from './modules/culture.nf'
+include { FIX } from './modules/fix.nf'
 
-workflow MAKE_CATALYST {
+workflow CULTIVATE {
     take:
-    readings
+    catalogue
+    target
 
     main:
-    metals = EXTRACT(readings)
-    catalyst = FORGE(metals.collect())
+    agent = catalogue
+        .splitCsv(header: true)
+        .filter { row -> row.target == target }
+    culture = CULTURE(agent).first()
 
     emit:
-    catalyst = catalyst
+    culture = culture
 }
 
 workflow {
     main:
     tiles = channel.fromPath('map/tiles/*.json')
-    MAKE_CATALYST(tiles.filter { f -> f.text.contains('metals') })
-    treated = REACT(tiles, MAKE_CATALYST.out.catalyst)
+    CULTIVATE(channel.fromPath('agents.csv'), 'metals')
+    fixed = FIX(tiles, CULTIVATE.out.culture)
 
     publish:
-    treated = treated
+    fixed = fixed
 }
 
 output {
-    treated {
+    fixed {
         index {
-            path 'treated.json'
+            path 'fixed.json'
         }
     }
 }

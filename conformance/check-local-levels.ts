@@ -2,9 +2,11 @@
  * Checks every local level of levels/ with the real tools (rule 6 of
  * docs/07-format-niveau.md):
  * - solution: `nextflow lint` without error or warning, `nextflow run`
- *   passes the level's checks, `nf-test test` passes;
+ *   passes the level's checks, `nf-test test` passes, and fails again with
+ *   each station of a `catches_fault` check out of order (ADR 0014);
  * - starter: `nextflow lint` without error (a `fix` level may start with
- *   lint errors: they are what the player repairs), `nf-test test` fails.
+ *   lint errors: they are what the player repairs), and `nf-test test`
+ *   fails or lets a `catches_fault` station's fault through.
  *
  * Requires the pinned Nextflow, nf-test, Node and a build (pnpm build).
  * Levels whose stations run in a container (ADR 0013) also need Docker: the
@@ -21,6 +23,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Level } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack } from "../packages/levels/dist/node.js";
+import { FAULTY_STATION_ENV } from "../packages/stations/dist/index.js";
 import { evaluateChecks } from "../packages/cli/dist/checks.js";
 import { needsImage, writeExercise } from "../packages/cli/dist/exercise.js";
 import { ensureImage, type ImageResult } from "../packages/cli/dist/image.js";
@@ -30,8 +33,8 @@ const nextflow = process.env["NEXTFLOW"] ?? "nextflow";
 const nfTest = process.env["NF_TEST"] ?? "nf-test";
 const env = { ...process.env, NXF_AGENT_MODE: "false", NXF_ANSI_LOG: "false" };
 
-function run(command: string, args: string[], cwd: string) {
-  const result = spawnSync(command, args, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+function run(command: string, args: string[], cwd: string, extraEnv: Record<string, string> = {}) {
+  const result = spawnSync(command, args, { cwd, env: { ...env, ...extraEnv }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   if (result.error !== undefined) throw new Error(`${command}: ${result.error.message}`);
   return { exit: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
 }
@@ -43,6 +46,10 @@ function lint(dir: string): { errors: number; warnings: string[] } {
     warnings: { filename: string; startLine: number; message: string }[];
   };
   return { errors: report.summary.errors, warnings: report.warnings.map((w) => `${w.filename}:${w.startLine}: ${w.message}`) };
+}
+
+function faults(level: Level): string[] {
+  return level.checks.flatMap((check) => ("catches_fault" in check ? [check.catches_fault] : []));
 }
 
 async function check(level: Level): Promise<string[]> {
@@ -65,7 +72,10 @@ async function check(level: Level): Promise<string[]> {
       }
       const tested = run(nfTest, ["test"], dir);
       if (code === "solution" && tested.exit !== 0) problems.push(`solution: nf-test fails\n${tested.stdout}`);
-      if (code === "starter" && tested.exit === 0) problems.push("starter: nf-test passes, it should fail");
+      // A fault caught means: the tests fail when the station is out of order.
+      const missed = tested.exit !== 0 ? [] : faults(level).filter((station) => run(nfTest, ["test"], dir, { [FAULTY_STATION_ENV]: station }).exit === 0);
+      if (code === "solution" && missed.length > 0) problems.push(`solution: nf-test passes with ${missed.join(", ")} out of order`);
+      if (code === "starter" && tested.exit === 0 && missed.length === 0) problems.push("starter: nf-test passes and catches every fault, it should fail");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

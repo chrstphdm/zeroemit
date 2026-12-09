@@ -26,11 +26,13 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 ## `zeroemit watch` (en place)
 
 - Agit sur l'exercice du dossier courant, sinon sur l'exercice en cours.
-- **Un cycle** enchaîne quatre étapes et s'arrête à la première qui échoue, avec un message dans la langue du joueur :
+- **Un cycle** enchaîne quatre étapes, plus une cinquième pour certains niveaux, et s'arrête à la première qui échoue, avec un message dans la langue du joueur :
   1. `nextflow lint` : erreurs avec `fichier:ligne:colonne`. Les avertissements sont affichés sans bloquer.
   2. `nextflow -q run main.nf` : en cas d'échec, le message complet de Nextflow (dont « Command error » et le dossier `work/`).
   3. Les `checks` du niveau, sur la sortie standard.
   4. `nf-test test` : sa sortie en cas d'échec.
+  5. Pour chaque vérification `catches_fault` (ADR 0014) : `nf-test test` relancé avec `ZEROEMIT_FAULTY_STATION=<station>`. Les tests doivent alors échouer ; s'ils passent, le message explique qu'ils ne certifient rien.
+- **Image des stations** : pour un exercice `environment.station: container`, `watch` construit d'abord l'image si elle manque (ADR 0013).
 - **Relance** : un nouveau cycle part à chaque sauvegarde dans le dossier de l'exercice, après 300 ms sans autre modification. Les fichiers écrits par les outils (`work/`, fichiers et dossiers cachés, `bin/`) ne déclenchent rien.
 - **Réussite** : l'exercice est marqué terminé dans `.zeroemit/state.json`, la commande indique l'exercice suivant et s'arrête.
 - `zeroemit watch --once` fait un seul cycle et rend le code 0 si l'exercice passe, 1 sinon.

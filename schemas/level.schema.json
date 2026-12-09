@@ -285,6 +285,25 @@
               }
             },
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "catches_fault"
+            ],
+            "properties": {
+              "catches_fault": {
+                "enum": [
+                  "sieve",
+                  "separator",
+                  "filter",
+                  "extractor",
+                  "digester",
+                  "incinerator"
+                ]
+              }
+            },
+            "additionalProperties": false
           }
         ]
       },

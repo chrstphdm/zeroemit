@@ -138,6 +138,14 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
   if (level.mode === "browser" && level.tests !== undefined) {
     out.push(issue(["tests"], "'tests' is for local levels only: a browser level is checked by its 'checks'"));
   }
+  level.checks.forEach((check, i) => {
+    if (!("catches_fault" in check)) return;
+    if (level.mode === "browser") {
+      out.push(issue(["checks", i, "catches_fault"], "'catches_fault' is for local levels only: it reruns the nf-test tests with a faulty station"));
+    } else if (level.environment?.station === "container") {
+      out.push(issue(["checks", i, "catches_fault"], "'catches_fault' needs the stations of bin/: Docker does not pass ZEROEMIT_FAULTY_STATION to the container (ADR 0014)"));
+    }
+  });
   if (level.mode === "browser" && level.environment !== undefined) {
     out.push(issue(["environment"], "'environment' is for local levels only: the browser simulates the stations"));
   }

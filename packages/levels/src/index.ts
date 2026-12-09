@@ -2,7 +2,7 @@
  * Zero Emit level format: types, JSON schema, YAML parsing and the files a
  * level provides. Browser-safe: Node helpers live in `@zeroemit/levels/node`.
  */
-export { POLLUTANTS, TERRAINS, type Pollutant, type Terrain } from "./glossary.js";
+export { POLLUTANTS, STATIONS, TERRAINS, type Pollutant, type Station, type Terrain } from "./glossary.js";
 export {
   Level,
   RESERVED_CHECKS,

@@ -2,15 +2,16 @@
 import { spawn } from "node:child_process";
 import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
+import { FAULTY_STATION_ENV } from "@zeroemit/stations";
 import type { CycleTools, LintMessage } from "./cycle.js";
 import { ensureImage } from "./image.js";
 
 /** Agent mode changes Nextflow's output (docs/07-format-niveau.md); no ANSI log in captured output. */
 const env = { ...process.env, NXF_AGENT_MODE: "false", NXF_ANSI_LOG: "false" };
 
-function exec(command: string, args: string[], cwd: string): Promise<{ exit: number; stdout: string; stderr: string }> {
+function exec(command: string, args: string[], cwd: string, extraEnv: Record<string, string> = {}): Promise<{ exit: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(command, args, { cwd, env: { ...env, ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d: Buffer) => (stdout += d.toString()));
@@ -37,8 +38,8 @@ export const realTools: CycleTools = {
     const stdout = result.stdout.split(prefix).join("").replace(/\n$/, "");
     return { exit: result.exit, stdout: stdout === "" ? [] : stdout.split("\n"), stderr: result.stderr || result.stdout };
   },
-  async test(dir) {
-    const result = await exec("nf-test", ["test"], dir);
+  async test(dir, faultyStation) {
+    const result = await exec("nf-test", ["test"], dir, faultyStation === undefined ? {} : { [FAULTY_STATION_ENV]: faultyStation });
     return { exit: result.exit, output: `${result.stdout}${result.stderr}` };
   },
   readScript: (dir) => readFile(join(dir, "main.nf"), "utf8"),

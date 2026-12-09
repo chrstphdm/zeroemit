@@ -3,13 +3,14 @@ import { EXIT_INVALID, EXIT_USAGE, runStation } from "./command.js";
 
 const tile = '{\n  "tile": "A01",\n  "zone": "A",\n  "terrain": "sand",\n  "pollutants": {\n    "oil": 42\n  }\n}\n';
 
-function station(argv: string, files: Record<string, string> = { "A01.json": tile }) {
+function station(argv: string, files: Record<string, string> = { "A01.json": tile }, faultyStation?: string) {
   const written: Record<string, string> = {};
   const stderr: string[] = [];
   const code = runStation(argv.split(" ").filter((a) => a !== ""), {
     readFile: (path) => files[path] ?? null,
     writeFile: (path, content) => (written[path] = content),
     stderr: (line) => stderr.push(line),
+    faultyStation,
   });
   return { code, written, stderr };
 }
@@ -20,6 +21,20 @@ describe("station command", () => {
     expect([code, stderr]).toEqual([0, []]);
     expect(JSON.parse(written["A01.treated.json"]!)).toEqual({ tile: "A01", zone: "A", terrain: "sand", pollutants: { oil: 9 } });
     expect(JSON.parse(written["A01.sludge.json"]!).pollutants).toEqual({ sludge: 33 });
+  });
+
+  it("fails silently when ZEROEMIT_FAULTY_STATION names it (ADR 0014)", () => {
+    const { code, written, stderr } = station("separator --in A01.json --out A01.treated.json --residue A01.sludge.json", undefined, "separator");
+    expect([code, stderr]).toEqual([0, []]);
+    expect(written["A01.treated.json"]).toBe(tile);
+    expect(JSON.parse(written["A01.sludge.json"]!).pollutants).toEqual({ sludge: 0 });
+    const digester = station("digester --in A01.json --out A01.final.json", undefined, "digester");
+    expect(digester.written["A01.final.json"]).toBe(tile);
+  });
+
+  it("works normally when another station is out of order", () => {
+    const { written } = station("separator --in A01.json --out t.json --residue s.json", undefined, "digester");
+    expect(JSON.parse(written["t.json"]!).pollutants).toEqual({ oil: 9 });
   });
 
   it("accepts options in any order", () => {

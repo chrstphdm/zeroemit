@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 en cours : 7a fusionnée (#19), 7b en PR (`feat/stations-image`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 en cours : 7a et 7b fusionnées (#19, #20), 7c en PR (`feat/faulty-stations`).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -24,12 +24,31 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
    - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`). En PR (`feat/act6-config-lint`).
 7. Acte 7 complet (5 niveaux), en quatre PR :
    - 7a. ADR 0013 (image des stations construite en local, champ `environment`) et ADR 0014 (panne simulée, vérification `catches_fault`). Acceptés et fusionnés (#19).
-   - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2. En PR (`feat/stations-image`).
-   - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4.
+   - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2. Fusionné (#20).
+   - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4. En PR (`feat/faulty-stations`).
    - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 7c : stations en panne et certificats
+
+- **Fait** :
+  - commande `station` : avec `ZEROEMIT_FAULTY_STATION=<id>`, la station ne retire rien et ne dit rien. Elle recopie le relevé, son résidu reste à 0 et elle sort avec le code 0. Le cœur `treat` est inchangé ;
+  - glossaire des stations (`STATIONS`) dans `packages/levels`. Un test le compare à la table des stations ;
+  - vérification `catches_fault`, réservée aux niveaux locaux à `station: bin` (règle sémantique). Le schéma est régénéré ;
+  - `watch` : après nf-test, une étape « panne » par `catches_fault`, avec des messages qui expliquent un test qui ne certifie rien ;
+  - `check-local-levels.ts` : la solution doit détecter chaque panne. Le code de départ doit échouer, ou laisser passer une panne ;
+  - niveaux 7.3 `station-certificate` (zone H : test de process, assertions sur `path(…).json`) et 7.4 `zone-certificate` (zone I : workflow nommé `CLEAN_ZONE` avec `emit:`, test de workflow, `snapshot(workflow.out).match()`, pannes du séparateur et du digesteur).
+- **Vérifié avec le vrai nf-test** :
+  - un test qui ne vérifie que le succès passe malgré la panne, alors qu'un test qui vérifie les valeurs la détecte ;
+  - nf-test trie les sorties dans le snapshot ;
+  - le premier passage crée le snapshot, même avec `CI=true`, et la panne le contredit ensuite ;
+  - `projectDir` et `path(…).json` marchent dans les blocs `when` et `then`.
+- **Piège** :
+  - un prototype dont le `bin/station` est copié d'un ancien prototype ne connaît pas la panne. Toujours repartir de `packages/stations/dist` ;
+  - le `sed` de macOS ne comprend pas `\|`.
+- **Remarque** : un fichier `.snap` écrit pendant un cycle de `watch` en relance un seul autre, sans boucle, car nf-test ne réécrit pas un snapshot inchangé.
 
 ### 2026-12-09 — Jalon 1, étape 7b : l'image des stations, niveaux 7.1 et 7.2
 

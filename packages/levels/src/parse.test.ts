@@ -110,6 +110,22 @@ describe("parseLevel", () => {
     ]);
   });
 
+  it("accepts catches_fault on local levels whose stations are in bin/ (ADR 0014)", () => {
+    const local = (edit: (l: Record<string, any>) => void) =>
+      variant((l) => {
+        Object.assign(l, { mode: "local", tests: { "tests/main.nf.test": "x" } });
+        l["checks"].push({ catches_fault: "separator" });
+        edit(l);
+      });
+    expect(parseLevel(local(() => {})).ok).toBe(true);
+    expect(issues(local((l) => (l["checks"].at(-1).catches_fault = "mixer"))).map((i) => i.path)).toEqual(["/checks/2/catches_fault"]);
+    expect(issues(local((l) => (l["environment"] = { station: "container" }))).map((i) => [i.path, i.message])).toEqual([
+      ["/checks/2/catches_fault", "'catches_fault' needs the stations of bin/: Docker does not pass ZEROEMIT_FAULTY_STATION to the container (ADR 0014)"],
+    ]);
+    const browser = issues(variant((l) => l["checks"].push({ catches_fault: "separator" })));
+    expect(browser.map((i) => i.message)).toEqual(["'catches_fault' is for local levels only: it reruns the nf-test tests with a faulty station"]);
+  });
+
   it("requires exactly three hints", () => {
     const found = issues(variant((l) => l["hints"].pop()));
     expect(found).toEqual([expect.objectContaining({ path: "/hints", message: "must not have fewer than 3 items" })]);

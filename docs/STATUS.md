@@ -6,7 +6,7 @@
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (brief de l'écran, ADR 0015 à 0018 acceptés). Prochaine : étape 2, simulateur de l'acte 1.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018).
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -29,7 +29,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
-### 2026-12-09 — Agents de dépollution (ADR 0019 proposé)
+### 2026-12-09 — Agents de dépollution (ADR 0019 accepté)
 
 - **Contexte** : l'utilisateur doutait de la métaphore (on ne fabrique rien, on ne combine rien). L'esquisse `docs/esquisses/valorisation.md` teste une réponse sans changer de monde : des agents inspirés de techniques réelles, qu'on prépare puis qu'on applique, qui capturent ou éliminent.
 - **Vérifié avec Nextflow 26.10.7** (pipelines de `docs/esquisses/valorisation/`, qui passent `nextflow lint`) :

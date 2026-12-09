@@ -121,7 +121,7 @@ Les sorties du pipeline, à droite de l'écran de niveau (ADR 0015). Un bidon es
 
 ### Agents de dépollution
 
-Proposé (ADR 0019). À côté des stations, des agents inspirés de techniques réelles, simplifiées. Un agent se **prépare** (process qui le fabrique) puis s'**applique** (process à deux entrées : le relevé et l'agent). Il **capture** (la matière captée est éliminée par un autre agent ou stockée) ou il **élimine**. Valeurs d'équilibrage à fixer avec l'implémentation.
+Décidé (ADR 0019). À côté des stations, des agents inspirés de techniques réelles, simplifiées. Un agent se **prépare** (process qui le fabrique) puis s'**applique** (process à deux entrées : le relevé et l'agent). Il **capture** (la matière captée est éliminée par un autre agent ou stockée) ou il **élimine**. Valeurs d'équilibrage à fixer avec l'implémentation.
 
 | Identifiant | Nom affiché | Cible | Préparation | Effet | Laisse |
 | --- | --- | --- | --- | --- | --- |

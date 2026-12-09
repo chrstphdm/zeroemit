@@ -1,6 +1,6 @@
 # 0019 — Agents de dépollution et chaînes de fabrication
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

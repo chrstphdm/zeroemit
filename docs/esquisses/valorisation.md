@@ -1,6 +1,6 @@
 # Esquisse — Les agents de dépollution : préparer, appliquer, capturer, éliminer
 
-> **Statut : esquisse retenue, décision proposée dans l'ADR 0019** (machines et agents coexistent ; catalogue de modules pour le jalon des actes 4 et 5 ; meta maps en fil continu ; un niveau sur les pipelines distants ; rien sur nf-core pour l'instant). Le curriculum à jour est dans `06-curriculum.md`.
+> **Statut : esquisse retenue, décision prise dans l'ADR 0019** (machines et agents coexistent ; catalogue de modules pour le jalon des actes 4 et 5 ; meta maps en fil continu ; un niveau sur les pipelines distants ; rien sur nf-core pour l'instant). Le curriculum à jour est dans `06-curriculum.md`.
 >
 > Texte d'origine : On veut savoir si l'univers actuel (ADR 0006) peut porter des chaînes de fabrication en plusieurs étapes, ou s'il faut changer de métaphore. Si l'esquisse convainc, elle deviendra un ADR et des changements au glossaire (`02-univers.md`) et au curriculum (`06-curriculum.md`).
 >

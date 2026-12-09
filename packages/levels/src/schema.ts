@@ -63,6 +63,20 @@ export const ViewCheck = Type.Object(
   closed,
 );
 
+/** Every line of the standard output (`println` and `view`), for levels without channels (act 1). */
+export const StdoutCheck = Type.Object(
+  {
+    stdout: Type.Object(
+      {
+        lines: Type.Array(Type.String(), { minItems: 1 }),
+        unordered: Type.Optional(Type.Boolean()),
+      },
+      closed,
+    ),
+  },
+  closed,
+);
+
 const Identifier = Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$" });
 
 export const UsesOperatorCheck = Type.Object({ uses_operator: Identifier }, closed);
@@ -75,7 +89,7 @@ export const ExitCheck = Type.Object(
 /** Local levels only (ADR 0014): the nf-test tests fail when this station is out of order. */
 export const CatchesFaultCheck = Type.Object({ catches_fault: Type.Enum([...STATIONS]) }, closed);
 
-export const Check = Type.Union([ViewCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck]);
+export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck]);
 
 export const Level = Type.Object(
   {

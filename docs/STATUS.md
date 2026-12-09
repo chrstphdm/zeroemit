@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (brief de l'écran, ADR 0015 à 0018 acceptés). Prochaine : étape 2, simulateur de l'acte 1.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (simulateur et niveaux de l'acte 1, PR #31 et suivante). Prochaine : étape 3, squelette de `packages/game`.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,29 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-09 — Jalon 2, étape 2 : l'acte 1 dans le simulateur
+
+- **Fait** :
+  - 2a (#31) : le simulateur apprend ce que demandent les six niveaux, et rien de plus :
+    - les fonctions de premier niveau ;
+    - `in` ;
+    - `List.sum`, `List.groupBy` ;
+    - `Map.each { k, v -> }`.
+
+    Cas de conformité `groovy-act1`.
+  - 2b : nouvelle vérification `stdout` (toute la sortie standard) pour les niveaux sans channel. Elle est prise en charge par le schéma, la CLI et la conformité.
+  - Niveaux 1.1 à 1.6 dans `levels/act-01-read-the-map/`. Ils sont jouables par les tests seulement, l'interface n'existant pas encore.
+- **Vérifié avec le vrai Nextflow 26.10.7** :
+  - `in` sur une map teste la **vérité de la valeur** (`'k' in [k: 0]` vaut `false`) ;
+  - `[].sum()` vaut `null` ;
+  - une fonction rend sa dernière expression ;
+  - `groupBy` garde l'ordre de première apparition ;
+  - en syntaxe stricte, le lint s'arrête à la première erreur de syntaxe (`switch`) ; `for` donne « `for` loops are no longer supported », `x++` « Unexpected input », et `it` un avertissement.
+
+  Pour les six niveaux, le simulateur donne les mêmes sorties, avertissements et erreurs que le vrai Nextflow, codes de départ compris.
+- **Piège** : la priorité de `?:`, plus faible que celle de `>`. `a ?: 0 > seuil` se lit `a ?: (0 > seuil)`. Il en est question dans un indice du niveau 1.5.
+- **Piège YAML** : une valeur non citée qui contient « : » casse le fichier. Les indices concernés sont entre guillemets.
 
 ### 2026-12-09 — Agents de dépollution (ADR 0019 accepté)
 

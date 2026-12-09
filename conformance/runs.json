@@ -226,6 +226,61 @@
         "[:]"
       ]
     },
+    "levels/act-01-read-the-map/01-a-tile-reading.yaml": {
+      "exit": 0,
+      "stdout": [
+        "Tile A01, zone A: 42 units of oil"
+      ]
+    },
+    "levels/act-01-read-the-map/02-pollutants-map.yaml": {
+      "exit": 0,
+      "stdout": [
+        "42",
+        "8",
+        "null",
+        "false"
+      ]
+    },
+    "levels/act-01-read-the-map/03-is-it-polluted.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: polluted",
+        "A02: clean",
+        "A03: clean",
+        "B01: clean",
+        "B02: below threshold",
+        "B03: clean"
+      ]
+    },
+    "levels/act-01-read-the-map/04-total-pollution.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 50",
+        "A02: 15",
+        "A03: 0",
+        "B01: 25",
+        "B02: 6",
+        "B03: 12",
+        "108"
+      ]
+    },
+    "levels/act-01-read-the-map/05-sort-the-plot.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01, A02, B01, B03",
+        "Zone A: 2",
+        "Zone B: 2"
+      ]
+    },
+    "levels/act-01-read-the-map/06-the-old-notebook.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 42",
+        "A02: clean",
+        "B01: 6",
+        "2"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

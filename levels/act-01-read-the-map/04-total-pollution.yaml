@@ -1,0 +1,83 @@
+# Acte 1 « Lire la carte », niveau 4.
+id: total-pollution
+act: 1
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: La pollution totale
+  en: Total pollution
+story:
+  fr: >
+    L'atelier veut un chiffre par tuile : la somme de tous ses polluants. Le même calcul
+    servira partout, alors autant l'écrire une seule fois, dans une fonction.
+  en: >
+    The workshop wants one number per tile: the sum of all its pollutants. The same
+    calculation will be used everywhere, so you might as well write it once, in a function.
+goal:
+  fr: "Complète la fonction `total` : affiche « <tuile>: <total> » pour chaque tuile (0 pour une tuile sans polluant), puis le total de la parcelle."
+  en: "Complete the `total` function: print “<tile>: <total>” for each tile (0 for a tile without pollutants), then the plot's total."
+concepts: [function, closure, collect, sum, elvis]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { oil: 0 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
+starter: |
+  def total(reading) {
+      return 0
+  }
+
+  workflow {
+      def readings = [
+          [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
+          [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [:]],
+          [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
+      ]
+      readings.each { r -> println("${r.tile}: ${total(r)}") }
+      println(readings.collect { r -> total(r) }.sum())
+  }
+checks:
+  - stdout:
+      lines:
+        - "A01: 50"
+        - "A02: 15"
+        - "A03: 0"
+        - "B01: 25"
+        - "B02: 6"
+        - "B03: 12"
+        - "108"
+hints:
+  - fr: Les concentrations sont les valeurs de la map `reading.pollutants`.
+    en: The concentrations are the values of the `reading.pollutants` map.
+  - fr: Une liste de nombres a une méthode qui les additionne. Attention, la somme d'une liste vide vaut `null`.
+    en: A list of numbers has a method that adds them up. Careful, the sum of an empty list is `null`.
+  - fr: "`return reading.pollutants.values().sum() ?: 0`"
+    en: "`return reading.pollutants.values().sum() ?: 0`"
+solution: |
+  def total(reading) {
+      return reading.pollutants.values().sum() ?: 0
+  }
+
+  workflow {
+      def readings = [
+          [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
+          [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [:]],
+          [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
+      ]
+      readings.each { r -> println("${r.tile}: ${total(r)}") }
+      println(readings.collect { r -> total(r) }.sum())
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html
+  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html

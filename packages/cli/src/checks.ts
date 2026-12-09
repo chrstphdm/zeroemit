@@ -1,7 +1,7 @@
 /**
  * The `checks` of a level, evaluated on a real run (docs/05-mode-local.md).
  * In local mode, `view` lines are compared with every line of the standard
- * output: the real Nextflow does not tell `view` and `println` apart.
+ * output, like `stdout`: the real Nextflow does not tell `view` and `println` apart.
  */
 import type { Level } from "@zeroemit/levels";
 import { lintScript } from "@zeroemit/sim";
@@ -29,24 +29,29 @@ function callsMethod(node: unknown, name: string): boolean {
   return Object.values(record).some((v) => callsMethod(v, name));
 }
 
+/** Compares output lines with the expected ones; null when they match. */
+function linesFailure(check: string, lines: string[], unordered: boolean | undefined, stdout: string[]): CheckFailure | null {
+  const got = unordered === true ? [...stdout].sort() : stdout;
+  const want = unordered === true ? [...lines].sort() : lines;
+  if (got.length === want.length && got.every((line, i) => line === want[i])) return null;
+  const expected = JSON.stringify(lines);
+  const shown = JSON.stringify(stdout);
+  return {
+    check,
+    message: {
+      fr: `lignes attendues ${expected}${unordered === true ? " (dans n'importe quel ordre)" : ""}, lignes affichées ${shown}`,
+      en: `expected ${expected}${unordered === true ? " (any order)" : ""}, got ${shown}`,
+    },
+  };
+}
+
 export function evaluateChecks(level: Level, script: string, run: RealRun): CheckFailure[] {
   const failures: CheckFailure[] = [];
   for (const check of level.checks) {
-    if ("view" in check) {
-      const { lines, unordered } = check.view;
-      const got = unordered === true ? [...run.stdout].sort() : run.stdout;
-      const want = unordered === true ? [...lines].sort() : lines;
-      if (got.length !== want.length || got.some((line, i) => line !== want[i])) {
-        const expected = JSON.stringify(lines);
-        const got = JSON.stringify(run.stdout);
-        failures.push({
-          check: "view",
-          message: {
-            fr: `lignes attendues ${expected}${unordered === true ? " (dans n'importe quel ordre)" : ""}, lignes affichées ${got}`,
-            en: `expected ${expected}${unordered === true ? " (any order)" : ""}, got ${got}`,
-          },
-        });
-      }
+    if ("view" in check || "stdout" in check) {
+      const [name, { lines, unordered }] = "view" in check ? ["view", check.view] : ["stdout", check.stdout];
+      const failure = linesFailure(name, lines, unordered, run.stdout);
+      if (failure !== null) failures.push(failure);
     } else if ("uses_operator" in check) {
       if (!callsMethod(lintScript(script).script, check.uses_operator)) {
         failures.push({

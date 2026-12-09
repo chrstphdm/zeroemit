@@ -1,0 +1,86 @@
+# Acte 1 « Lire la carte », niveau 3.
+id: is-it-polluted
+act: 1
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Polluée ou pas ?
+  en: Polluted or not?
+story:
+  fr: >
+    Six relevés de la parcelle sont arrivés. Le séparateur ne vaut la peine qu'au-dessus de
+    10 unités d'hydrocarbures. Petit souci : le relevé de A03 est arrivé vide, sans même
+    de liste de polluants.
+  en: >
+    Six readings from the plot have arrived. The separator is only worth it above 10 units
+    of oil. A small snag: A03's reading arrived empty, without even a list of pollutants.
+goal:
+  fr: "Pour chaque tuile, affiche « <tuile>: polluted » au-dessus du seuil, « <tuile>: below threshold » s'il y a des hydrocarbures sous le seuil, « <tuile>: clean » sinon."
+  en: "For each tile, print “<tile>: polluted” above the threshold, “<tile>: below threshold” when there is oil under the threshold, “<tile>: clean” otherwise."
+concepts: [if-else, comparison, safe-navigation, elvis, each]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { oil: 0 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
+starter: |
+  workflow {
+      def threshold = 10
+      def readings = [
+          [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
+          [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: null],
+          [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
+      ]
+      readings.each { r ->
+          def oil = r.pollutants.oil
+          println("${r.tile}: ${oil}")
+      }
+  }
+checks:
+  - stdout:
+      lines:
+        - "A01: polluted"
+        - "A02: clean"
+        - "A03: clean"
+        - "B01: clean"
+        - "B02: below threshold"
+        - "B03: clean"
+hints:
+  - fr: "Lance le code : il s'arrête sur A03, dont les polluants valent `null`."
+    en: "Run the code: it stops on A03, whose pollutants are `null`."
+  - fr: "`?.` lit une propriété sans erreur quand l'objet est `null` (le résultat est alors `null`), et `?:` donne une valeur de secours à ce qui est faux ou `null`."
+    en: "`?.` reads a property without an error when the object is `null` (the result is then `null`), and `?:` gives a fallback to whatever is false or `null`."
+  - fr: "`def oil = r.pollutants?.oil ?: 0`, puis `if (oil > threshold) { … } else if (oil > 0) { … } else { … }`."
+    en: "`def oil = r.pollutants?.oil ?: 0`, then `if (oil > threshold) { … } else if (oil > 0) { … } else { … }`."
+solution: |
+  workflow {
+      def threshold = 10
+      def readings = [
+          [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
+          [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: null],
+          [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
+      ]
+      readings.each { r ->
+          def oil = r.pollutants?.oil ?: 0
+          if (oil > threshold) {
+              println("${r.tile}: polluted")
+          } else if (oil > 0) {
+              println("${r.tile}: below threshold")
+          } else {
+              println("${r.tile}: clean")
+          }
+      }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html

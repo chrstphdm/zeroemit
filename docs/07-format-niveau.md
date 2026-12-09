@@ -85,6 +85,7 @@ Chaque vérification est un objet à une seule clé, son type.
 | Type | Exemple | Vérifie |
 | --- | --- | --- |
 | `view` | `{ unordered: true, lines: [...] }` | Les lignes affichées par `view` (`lines` non vide ; `unordered` vaut `false` par défaut) |
+| `stdout` | `{ lines: [...] }` ou `{ unordered: true, lines: [...] }` | Toutes les lignes de la sortie standard (`println` et `view`), pour les niveaux sans channel (acte 1) |
 | `published` (réservé) | `{ path: results/B07.json, json: { "pollutants.oil": { lt: 5 } } }` | Un fichier publié et son contenu |
 | `map` (réservé) | `{ clean_ratio: { gte: 0.9 } }` ou `{ tiles: [B07], state: clean }` | L'état final de la carte |
 | `score` (réservé) | `{ residue: { eq: 0 } }` | Un score à atteindre |

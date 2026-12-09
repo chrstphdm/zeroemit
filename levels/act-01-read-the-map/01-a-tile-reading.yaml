@@ -1,0 +1,53 @@
+# Acte 1 « Lire la carte », niveau 1 (docs/06-curriculum.md).
+id: a-tile-reading
+act: 1
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Un premier relevé
+  en: A first reading
+story:
+  fr: >
+    Bienvenue sur la parcelle A. La coordinatrice de mission t'a laissé le premier relevé
+    de l'équipe de terrain : la tuile A01, en zone A, contient 42 unités d'hydrocarbures.
+    Avant de dépolluer quoi que ce soit, il faut savoir le dire clairement.
+  en: >
+    Welcome to plot A. The mission coordinator left you the field team's first reading:
+    tile A01, in zone A, holds 42 units of oil. Before cleaning anything up,
+    you need to be able to say it clearly.
+goal:
+  fr: "Affiche la ligne « Tile A01, zone A: 42 units of oil » à partir des trois variables."
+  en: "Print the line “Tile A01, zone A: 42 units of oil” from the three variables."
+concepts: [def, gstring, println]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42 } }
+starter: |
+  workflow {
+      def tile = 'A01'
+      def zone = 'A'
+      def oil = 42
+      println('Tile ${tile}, zone ${zone}: ${oil} units of oil')
+  }
+checks:
+  - stdout:
+      lines:
+        - "Tile A01, zone A: 42 units of oil"
+hints:
+  - fr: "Lance le code tel quel et regarde la console : les valeurs n'apparaissent pas."
+    en: "Run the code as is and look at the console: the values do not show up."
+  - fr: Entre apostrophes, une chaîne est prise telle quelle. Les valeurs `${…}` ne sont remplacées que dans une autre sorte de chaîne.
+    en: Between single quotes, a string is taken as is. `${…}` values are only replaced in another kind of string.
+  - fr: Remplace les apostrophes de la chaîne par des guillemets doubles.
+    en: Replace the string's single quotes with double quotes.
+solution: |
+  workflow {
+      def tile = 'A01'
+      def zone = 'A'
+      def oil = 42
+      println("Tile ${tile}, zone ${zone}: ${oil} units of oil")
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html

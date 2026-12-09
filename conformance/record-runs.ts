@@ -84,7 +84,7 @@ for (const { file, level } of pack.levels) {
   if (level.mode !== "browser") continue;
   const key = `levels/${file}`;
   if (!wanted(key)) continue;
-  const unordered = level.checks.some((c) => "view" in c && c.view.unordered === true);
+  const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true));
   runs[key] = sortedIf(
     unordered,
     await run(async (dir) => {

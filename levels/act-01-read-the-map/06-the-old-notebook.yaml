@@ -1,0 +1,74 @@
+# Acte 1 « Lire la carte », niveau 6.
+id: the-old-notebook
+act: 1
+order: 6
+kind: fix
+mode: browser
+title:
+  fr: Le carnet de l'équipe précédente
+  en: The previous team's notebook
+story:
+  fr: >
+    L'équipe précédente a laissé un carnet de calcul. Il marchait avec l'ancienne syntaxe
+    de Nextflow ; la syntaxe stricte le refuse. Pas de panique : chaque erreur dit où
+    regarder, et chaque construction refusée a son équivalent.
+  en: >
+    The previous team left a notebook. It worked with Nextflow's old syntax; the strict
+    syntax refuses it. No panic: each error says where to look, and each refused
+    construction has an equivalent.
+goal:
+  fr: "Fais passer le carnet en syntaxe stricte, sans erreur ni avertissement, en gardant ce qu'il affiche."
+  en: "Bring the notebook to the strict syntax, with no error or warning, keeping what it prints."
+concepts: [strict-syntax, each, if-else, closure-parameter]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { oil: 0 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { oil: 6 } }
+starter: |
+  workflow {
+      def readings = [[tile: 'A01', oil: 42], [tile: 'A02', oil: 0], [tile: 'B01', oil: 6]]
+      def count = 0
+      for (r in readings) {
+          switch (r.oil) {
+              case 0:
+                  println("${r.tile}: clean")
+                  break
+              default:
+                  println("${r.tile}: ${r.oil}")
+                  count++
+          }
+      }
+      println(readings.findAll { it.oil > 0 }.size())
+  }
+checks:
+  - stdout:
+      lines:
+        - "A01: 42"
+        - "A02: clean"
+        - "B01: 6"
+        - "2"
+  - exit: success
+hints:
+  - fr: "Lis la première erreur, corrige-la, relance : la suivante apparaît. Il y a quatre constructions à remplacer."
+    en: "Read the first error, fix it, run again: the next one shows up. There are four constructions to replace."
+  - fr: "`switch` devient `if`/`else`, `for` devient `each`, `count++` disparaît (la variable `count` ne sert à rien), et `it` devient un paramètre nommé."
+    en: "`switch` becomes `if`/`else`, `for` becomes `each`, `count++` goes away (the `count` variable is useless), and `it` becomes a named parameter."
+  - fr: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, puis `readings.findAll { r -> r.oil > 0 }.size()`."
+    en: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, then `readings.findAll { r -> r.oil > 0 }.size()`."
+solution: |
+  workflow {
+      def readings = [[tile: 'A01', oil: 42], [tile: 'A02', oil: 0], [tile: 'B01', oil: 6]]
+      readings.each { r ->
+          if (r.oil == 0) {
+              println("${r.tile}: clean")
+          } else {
+              println("${r.tile}: ${r.oil}")
+          }
+      }
+      println(readings.findAll { r -> r.oil > 0 }.size())
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/strict-syntax.html
+  - https://www.nextflow.io/docs/latest/script.html

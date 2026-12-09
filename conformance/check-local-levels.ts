@@ -3,7 +3,8 @@
  * docs/07-format-niveau.md):
  * - solution: `nextflow lint` without error or warning, `nextflow run`
  *   passes the level's checks, `nf-test test` passes;
- * - starter: `nextflow lint` without error, `nf-test test` fails.
+ * - starter: `nextflow lint` without error (a `fix` level may start with
+ *   lint errors: they are what the player repairs), `nf-test test` fails.
  *
  * Requires the pinned Nextflow, nf-test, Node and a build (pnpm build).
  *
@@ -47,7 +48,8 @@ async function check(level: Level): Promise<string[]> {
     try {
       await writeExercise(level, dir, "en", code);
       const linted = lint(dir);
-      if (linted.errors > 0) problems.push(`${code}: nextflow lint reports ${linted.errors} error(s)`);
+      const errorsAllowed = code === "starter" && level.kind === "fix";
+      if (linted.errors > 0 && !errorsAllowed) problems.push(`${code}: nextflow lint reports ${linted.errors} error(s)`);
       if (code === "solution" && linted.warnings.length > 0) problems.push(`solution: nextflow lint warnings: ${linted.warnings.join("; ")}`);
       if (code === "solution") {
         const result = run(nextflow, ["-q", "run", "main.nf"], dir);

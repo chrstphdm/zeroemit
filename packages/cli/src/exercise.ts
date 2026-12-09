@@ -38,17 +38,21 @@ export async function writeStationCommand(dir: string): Promise<string[]> {
 
 export function readme(level: Level, lang: Lang): string {
   const fr = lang === "fr";
+  const files = (typeof level.starter === "string" ? ["main.nf"] : Object.keys(level.starter)).map((f) => `\`${f}\``);
+  const colon = fr ? " :" : ":";
+  const semi = fr ? " ;" : ";";
+  const edit = files.length === 1 ? files[0] : `${files.slice(0, -1).join(", ")} ${fr ? "et" : "and"} ${files.at(-1)}`;
   return `# ${level.title[lang]}
 
 ${level.story[lang].trim()}
 
-**${fr ? "Objectif" : "Goal"}** : ${level.goal[lang]}
+**${fr ? "Objectif" : "Goal"}**${colon} ${level.goal[lang].trim()}
 
-${fr ? "Modifie" : "Edit"} \`main.nf\`, ${fr ? "puis" : "then"}:
+${fr ? "Modifie" : "Edit"} ${edit}, ${fr ? "puis" : "then"}${colon}
 
-- \`zeroemit watch\` : ${fr ? "lance le lint, le pipeline et les tests à chaque sauvegarde" : "runs the lint, the pipeline and the tests on every save"} ;
-- \`zeroemit hint\` : ${fr ? "affiche l'indice suivant" : "shows the next hint"} ;
-- \`zeroemit reset\` : ${fr ? "remet le code de départ" : "restores the starting code"}.
+- \`zeroemit watch\`${colon} ${fr ? "lance le lint, le pipeline et les tests à chaque sauvegarde" : "runs the lint, the pipeline and the tests on every save"}${semi}
+- \`zeroemit hint\`${colon} ${fr ? "affiche l'indice suivant" : "shows the next hint"}${semi}
+- \`zeroemit reset\`${colon} ${fr ? "remet le code de départ" : "restores the starting code"}.
 
 ${fr ? "Les tests de l'exercice sont dans" : "The exercise's tests are in"} \`tests/\`.
 `;

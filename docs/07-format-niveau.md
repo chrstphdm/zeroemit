@@ -123,7 +123,7 @@ Voir [`levels/examples/04-join-terrain.yaml`](../levels/examples/04-join-terrain
 Pour chaque niveau :
 
 1. le YAML respecte le schéma ;
-2. `starter` et `solution` passent `nextflow lint` à la version épinglée : aucune erreur pour les deux, aucun avertissement pour la solution ; le code de départ peut avoir des avertissements dus au code inachevé (par exemple « Variable was declared but not used ») ;
+2. `starter` et `solution` passent `nextflow lint` à la version épinglée : aucune erreur pour les deux, aucun avertissement pour la solution ; le code de départ peut avoir des avertissements dus au code inachevé (par exemple « Variable was declared but not used »). Exception : le code de départ d'un niveau `fix` peut avoir des erreurs de lint, quand c'est la panne à réparer (acte 6, niveau 5) ;
 3. la solution réussit toutes les vérifications dans le simulateur, pour au moins 20 graines ;
 4. le code de départ échoue au moins une vérification (sinon le niveau est déjà résolu) ;
 5. niveaux navigateur : la solution donne les mêmes sorties dans le vrai Nextflow (conformité), lancé avec `NXF_AGENT_MODE=false` et `NXF_ANSI_LOG=false` (voir ci-dessous) ;

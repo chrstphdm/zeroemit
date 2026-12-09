@@ -27,8 +27,8 @@ button{font:inherit;cursor:pointer}
 .btn{height:42px;padding:0 18px;border-radius:21px;border:1.5px solid var(--ink);background:var(--paper);font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px}
 .btn.go{background:var(--treated);border-color:var(--treated);color:#fff;font-weight:600}
 .btn:focus-visible,.chip:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-aside{background:var(--paper);border-right:1px solid var(--hair);display:grid;grid-template-rows:1fr 230px;min-height:0}
-pre{font:12px/21px 'JetBrains Mono';padding:18px 20px;color:var(--ink2);overflow:hidden}
+aside{background:var(--paper);border-right:1px solid var(--hair);display:grid;grid-template-rows:1fr 170px;min-height:0}
+pre{font:12px/19px 'JetBrains Mono';padding:18px 20px;color:var(--ink2);overflow:hidden}
 pre .k{color:#7B4FA0}pre .s{color:var(--treated)}pre .f{color:var(--main)}
 .console{border-top:1px solid var(--hair);padding:14px 20px;font:13px/24px 'JetBrains Mono';overflow:hidden;font-variant-numeric:tabular-nums}
 .console h2{font:600 13px Jost;color:var(--ink2);margin-bottom:6px}
@@ -65,12 +65,10 @@ svg#stage{position:absolute;inset:0}
 <pre><span class="k">process</span> SEPARATE {
     maxForks <span class="f">3</span>
     …
-    output:
-    path <span class="s">'*.treated.json'</span>, emit: treated
-    path <span class="s">'*.sludge.json'</span>,  emit: sludge
 }
 
 <span class="k">workflow</span> {
+    <span class="k">main:</span>
     tiles = channel
         .<span class="f">fromPath</span>(<span class="s">'map/tiles/A0*.json'</span>)
         .<span class="f">filter</span> { f -> isPolluted(f) }
@@ -87,7 +85,14 @@ svg#stage{position:absolute;inset:0}
         .<span class="f">set</span> { sorted }
     SEPARATE(sorted.oil)
     sorted.other.<span class="f">view</span>()
-}</pre>
+
+    <span class="k">publish:</span>
+    other   = sorted.other
+    treated = SEPARATE.out.treated
+    sludge  = SEPARATE.out.sludge
+}
+
+<span class="k">output</span> { … }</pre>
 <div class="console" aria-live="polite"><h2>Console</h2><div id="out"></div></div>
 </aside>
 <main>
@@ -136,7 +141,7 @@ function drawStatic(){
   el("text",{x:L,y:56,class:"col-title"}).textContent="Départ";
   el("text",{x:L,y:74,class:"col-sub"}).textContent="map/tiles · A0*.json";
   el("text",{x:RX,y:56,class:"col-title"}).textContent="Bidons";
-  el("text",{x:RX,y:74,class:"col-sub"}).textContent="un bidon par sortie";
+  el("text",{x:RX,y:74,class:"col-sub"}).textContent="sorties du workflow";
   // collector from departure column to fromPath
   const cx=L+CW+26;
   line([[cx,chipY(0)+CH/2],[cx,chipY(8)+CH/2]],"#C9D3DD",5);
@@ -189,20 +194,22 @@ function station([x,y],name,sub,draw,below){
 const arrChip={}, depChip={};
 // Drums: one per named output channel, each with an acceptance rule the level defines.
 const DR={
-  other:{y:140,name:"sorted.other",rule:"sans hydrocarbures",ok:p=>!p.oil},
-  treated:{y:400,name:"SEPARATE.out.treated",rule:"hydrocarbures ≤ 10",ok:p=>(p.oil||0)<=10},
-  sludge:{y:580,name:"SEPARATE.out.sludge",rule:"boues seulement",ok:p=>Object.keys(p).every(k=>k==="sludge")},
+  other:{y:140,name:"other",chan:"sorted.other",rule:"sans hydrocarbures",ok:p=>!p.oil},
+  treated:{y:400,name:"treated",chan:"SEPARATE.out.treated",rule:"hydrocarbures ≤ 10",ok:p=>(p.oil||0)<=10},
+  sludge:{y:580,name:"sludge",chan:"SEPARATE.out.sludge",rule:"boues seulement",ok:p=>Object.keys(p).every(k=>k==="sludge")},
 };
 function drum(k){
-  const d=DR[k], g=el("g",{class:"chip",tabindex:0,role:"group","aria-label":`Bidon ${d.name}, règle : ${d.rule}`});
-  el("rect",{x:RX,y:d.y,width:DW,height:136,rx:14,fill:"#fff",stroke:"#1B2330","stroke-width":2},g);
+  const d=DR[k], g=el("g",{class:"chip",tabindex:0,role:"group","aria-label":`Bidon ${d.name} (${d.chan}), règle : ${d.rule}`});
+  el("rect",{x:RX,y:d.y,width:DW,height:140,rx:14,fill:"#fff",stroke:"#1B2330","stroke-width":2},g);
   el("rect",{x:RX,y:d.y,width:DW,height:34,rx:14,fill:"#1B2330"},g);
   el("rect",{x:RX,y:d.y+20,width:DW,height:14,fill:"#1B2330"},g);
-  el("text",{x:RX+12,y:d.y+22,class:"st-name",style:"font-size:11px;fill:#fff"},g).textContent=d.name;
-  el("text",{x:RX+12,y:d.y+54,class:"st-sub"},g).textContent=d.rule;
-  d.list=el("text",{x:RX+12,y:d.y+80,class:"st-name",style:"font-size:12px"},g);
-  d.count=el("text",{x:RX+DW-12,y:d.y+124,"text-anchor":"end",class:"st-name",style:"font-size:22px"},g); d.count.textContent="0";
-  d.state=el("text",{x:RX+12,y:d.y+124,class:"st-sub"},g); d.state.textContent="vide";
+  el("text",{x:RX+12,y:d.y+22,class:"st-name",style:"font-size:13px;fill:#fff"},g).textContent=d.name;
+  el("text",{x:RX+DW-12,y:d.y+22,"text-anchor":"end",class:"st-sub",style:"font-size:11px;fill:#C9D3DD"},g).textContent="publish";
+  el("text",{x:RX+12,y:d.y+50,class:"col-sub",style:"font-size:10px"},g).textContent=d.chan;
+  el("text",{x:RX+12,y:d.y+68,class:"st-sub"},g).textContent=d.rule;
+  d.list=el("text",{x:RX+12,y:d.y+88,class:"st-name",style:"font-size:12px"},g);
+  d.count=el("text",{x:RX+DW-12,y:d.y+128,"text-anchor":"end",class:"st-name",style:"font-size:22px"},g); d.count.textContent="0";
+  d.state=el("text",{x:RX+12,y:d.y+128,class:"st-sub"},g); d.state.textContent="vide";
   d.items=[]; d.box=g.querySelector("rect");
 }
 function intoDrum(k,t,p){

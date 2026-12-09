@@ -93,6 +93,7 @@ Chaque vérification est un objet à une seule clé, son type.
 | `not_uses` | `for` | Le code n'utilise pas une construction |
 | `exit` | `success` ou `error` | Le statut final |
 | `catches_fault` | `separator` | Niveaux locaux à `station: bin` seulement (ADR 0014) : les tests nf-test, qui passent, échouent quand cette station est en panne (`ZEROEMIT_FAULTY_STATION`, la station ne retire plus rien). Pour les niveaux où le joueur écrit ses tests |
+| `drum` (réservé, ADR 0018) | `{ output: oil, only: [oil, solvents], max: { oil: 10 } }` | Un bidon : l'index de la sortie de workflow `results/<output>.json` ; tuiles attendues (`tiles`), combinaison autorisée (`only`), exclusions (`without`), seuils (`max`) |
 | `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
 
 ## Niveaux locaux

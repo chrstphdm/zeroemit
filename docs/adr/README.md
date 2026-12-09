@@ -16,6 +16,8 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0010](0010-analyseur-syntaxique.md) | Analyseur syntaxique : grammaire ANTLR officielle | Accepté |
 | [0011](0011-stations.md) | Stations de traitement : contrat et modèle | Accepté |
 | [0012](0012-packs.md) | Packs de niveaux, version 1 | Accepté |
+| [0013](0013-image-stations.md) | Image de conteneur des stations et champ `environment` | Accepté |
+| [0014](0014-tests-du-joueur.md) | Vérifier les tests écrits par le joueur : stations défaillantes | Accepté |
 
 ## Gabarit
 

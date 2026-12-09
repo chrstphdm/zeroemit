@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 en cours : 7a et 7b fusionnées (#19, #20), 7c en PR (`feat/faulty-stations`).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 faite si la PR 7d est fusionnée : 7a à 7c fusionnées (#19 à #21), 7d en PR (`feat/snapshot-update`). Reste l'étape 8 (essai par un débutant).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -25,11 +25,26 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
 7. Acte 7 complet (5 niveaux), en quatre PR :
    - 7a. ADR 0013 (image des stations construite en local, champ `environment`) et ADR 0014 (panne simulée, vérification `catches_fault`). Acceptés et fusionnés (#19).
    - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2. Fusionné (#20).
-   - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4. En PR (`feat/faulty-stations`).
-   - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`.
+   - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4. Fusionné (#21).
+   - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`. En PR (`feat/snapshot-update`).
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 7d : le certificat périmé, acte 7 complet
+
+- **Fait** :
+  - niveau 7.5 `outdated-certificate` (zone J, `fix`). Le filtre à charbon (`POLISH`) a été ajouté après le séparateur, et le snapshot fourni date d'avant. Son diff montre deux sortes de changements :
+    - voulus : `treated` vient maintenant du filtre (`.polished.json`), et la sortie `spent_filters` est nouvelle ;
+    - pas voulus : `FINISH` a été rebranché sur `SEPARATE.out.treated` au lieu de `SEPARATE.out.sludge`, ce qui change `residues`.
+  - Le joueur répare le branchement, puis lance `nf-test test --update-snapshot`. Le test (dans `tests`, lu par le joueur) ajoute après le snapshot une assertion écrite à la main : les résidus finaux ne contiennent que des boues. Une mise à jour à l'aveugle réécrit donc le snapshot, mais le test échoue quand même. Le `.snap` est dans `starter` (l'ancien) et `solution` (le nouveau), si bien que `reset` remet l'ancien ;
+  - `watch` retire les codes de couleur ANSI de la sortie de nf-test et de Nextflow (`stripAnsi`, avec un test). nf-test n'a pas d'option pour s'en passer.
+- **Vérifié avec le vrai nf-test** (0.9.5) :
+  - le diff d'un snapshot s'affiche côte à côte : `|` pour une ligne changée, `>` pour une ligne ajoutée ;
+  - `--update-snapshot` réécrit le snapshot même si une assertion suivante échoue, et l'assertion fait quand même échouer le test ;
+  - `station filter` exige `--residue`, puisque le filtre laisse des filtres usés ;
+  - une fois le branchement corrigé, les empreintes de `residues` redeviennent celles de l'ancien certificat.
+- **Joué de bout en bout avec la CLI** (code de départ, mise à jour à l'aveugle, correction, mise à jour) : les messages attendus s'affichent, sans codes ANSI.
 
 ### 2026-12-09 — Jalon 1, étape 7c : stations en panne et certificats
 
@@ -93,7 +108,7 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
   - `options "-profile …"` marche dans un `nextflow_pipeline` ;
   - un profil inconnu fait échouer le lancement (« Unknown configuration profile ») ;
   - `params.threshold = 5` et le bloc `params` passent tous les deux le lint sans avertissement.
-- **À corriger plus tard** : dans `watch`, la sortie de nf-test garde ses codes de couleur ANSI (`[1m`…). Il faudra les retirer, ou lancer nf-test sans couleurs.
+- **À corriger plus tard** : dans `watch`, la sortie de nf-test garde ses codes de couleur ANSI (`[1m`…). Corrigé en 7d.
 - **Astuce de format** : une ancre YAML (`main.nf: &main |` … `main.nf: *main`) évite de recopier un fichier identique entre `starter` et `solution`.
 
 ### 2026-12-09 — Jalon 1, étape 6b : niveaux 6.2 et 6.3

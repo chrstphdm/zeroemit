@@ -82,6 +82,14 @@ const STATION_NAMES: Record<Station, { fr: string; en: string }> = {
   incinerator: { fr: "l'incinérateur", en: "the incinerator" },
 };
 
+/** Removes the terminal escape codes (colours, bold) that nf-test writes even when its output is not a terminal. */
+export function stripAnsi(text: string): string {
+  return text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, "");
+}
+
+/** Indented lines of a tool's output, without escape codes. */
+const indented = (text: string) => stripAnsi(text).trimEnd().split("\n").map((l) => `  ${l}`);
+
 const where = (m: LintMessage) => `  ${m.filename}:${m.startLine}:${m.startColumn}: ${m.message}`;
 
 export function formatCycle(result: CycleResult, lang: Lang): string[] {
@@ -92,12 +100,12 @@ export function formatCycle(result: CycleResult, lang: Lang): string[] {
   }
   if (result.warnings.length > 0) out.push(T.warnings[lang], ...result.warnings.map(where), "");
   if (result.stage === "run") {
-    out.push(T.run[lang].replace("{exit}", String(result.exit)), ...result.stderr.trimEnd().split("\n").map((l) => `  ${l}`));
+    out.push(T.run[lang].replace("{exit}", String(result.exit)), ...indented(result.stderr));
     return out;
   }
   out.push(...(result.stdout.length === 0 ? [T.noOutput[lang]] : [T.output[lang], ...result.stdout.map((l) => `  ${l}`)]), "");
   if (result.stage === "checks") out.push(T.checks[lang], ...result.failures.map((f) => `  ${f.check}: ${f.message[lang]}`));
-  else if (result.stage === "tests") out.push(T.tests[lang], ...result.output.trimEnd().split("\n").map((l) => `  ${l}`));
+  else if (result.stage === "tests") out.push(T.tests[lang], ...indented(result.output));
   else if (result.stage === "fault") out.push(T.fault[lang].replace("{station}", STATION_NAMES[result.station][lang]));
   else {
     for (const station of result.caught) out.push(T.caught[lang].replace("{station}", STATION_NAMES[station][lang]));

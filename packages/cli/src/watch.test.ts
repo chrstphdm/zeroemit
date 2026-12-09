@@ -69,6 +69,11 @@ describe("a watch cycle", () => {
     expect(formatCycle(await runCycle(level, "/x", tools()), "fr").at(-1)).toBe("Objectif atteint, tests verts : exercice réussi !");
   });
 
+  it("removes the colour codes of nf-test from its output", () => {
+    const output = "\u001b[1m\u001b[31mFAILURE: \u001b[0m\u001b[0mExecuted 1 tests\n  \u001b[31mAssertion failed\u001b[0m\n";
+    expect(formatCycle({ stage: "tests", warnings: [], stdout: [], output }, "en").slice(-2)).toEqual(["  FAILURE: Executed 1 tests", "    Assertion failed"]);
+  });
+
   it("reruns the tests with each faulty station of catches_fault (ADR 0014)", async () => {
     const certify = { ...level, checks: [...level.checks, { catches_fault: "separator" as const }] };
     const calls: string[] = [];

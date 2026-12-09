@@ -1,0 +1,311 @@
+# Acte 7 « Kits scellés et certificats », niveau 5 (format version 1, voir docs/07-format-niveau.md).
+id: outdated-certificate
+act: 7
+order: 5
+kind: fix
+mode: local
+title:
+  fr: Un certificat périmé
+  en: An outdated certificate
+story:
+  fr: >
+    Depuis le certificat de la zone J, l'équipe a ajouté le filtre à charbon (POLISH) après le
+    séparateur, pour les solvants qui restaient. Le certificat ne correspond plus : nf-test
+    montre l'ancien snapshot à gauche et la sortie d'aujourd'hui à droite. Le réécrire ne prend
+    qu'une commande, `nf-test test --update-snapshot`. Encore faut-il que chaque différence soit
+    voulue : un certificat réécrit à l'aveugle certifie aussi les erreurs.
+  en: >
+    Since zone J was certified, the team added the carbon filter (POLISH) after the separator,
+    for the solvents that remained. The certificate no longer matches: nf-test shows the old
+    snapshot on the left and today's output on the right. Rewriting it takes a single command,
+    `nf-test test --update-snapshot`. Still, every difference must be intended: a certificate
+    rewritten blindly certifies the mistakes too.
+goal:
+  fr: Explique chaque différence du snapshot, répare celle qui n'est pas voulue, puis mets le certificat à jour.
+  en: Explain every difference in the snapshot, repair the one that is not intended, then update the certificate.
+concepts: [nf-test, snapshot, update-snapshot]
+map:
+  threshold: 5
+  tiles:
+    - { tile: J01, zone: J, terrain: sand, pollutants: { oil: 20, solvents: 10 } }
+    - { tile: J02, zone: J, terrain: urban, pollutants: { oil: 12, solvents: 25 } }
+    - { tile: J03, zone: J, terrain: clay, pollutants: { oil: 30 } }
+starter:
+  main.nf: |
+    process SEPARATE {
+        tag "${reading.baseName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    process POLISH {
+        tag "${reading.simpleName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.simpleName}.polished.json", emit: polished
+        path "${reading.simpleName}.spent.json", emit: spent
+
+        script:
+        """
+        station filter --in ${reading} --out ${reading.simpleName}.polished.json --residue ${reading.simpleName}.spent.json
+        """
+    }
+
+    process FINISH {
+        tag "${sludge.simpleName}"
+
+        input:
+        path sludge
+
+        output:
+        path "${sludge.simpleName}.final.json", emit: cleaned
+
+        script:
+        """
+        station digester --in ${sludge} --out ${sludge.simpleName}.final.json
+        """
+    }
+
+    workflow CLEAN_ZONE {
+        take:
+        tiles
+
+        main:
+        SEPARATE(tiles)
+        POLISH(SEPARATE.out.treated)
+        FINISH(SEPARATE.out.treated)
+
+        emit:
+        treated = POLISH.out.polished
+        residues = FINISH.out.cleaned
+        spent_filters = POLISH.out.spent
+    }
+
+    workflow {
+        CLEAN_ZONE(channel.fromPath("${projectDir}/map/tiles/*.json"))
+        CLEAN_ZONE.out.treated.map { f -> f.name }.view()
+    }
+  tests/clean_zone.nf.test.snap: |
+    {
+        "zone J is cleaned, residues included": {
+            "content": [
+                {
+                    "0": [
+                        "J01.treated.json:md5,c5fc8a2a447c52dc32eecb6d435f0111",
+                        "J02.treated.json:md5,3d8f4b1ab5caadcb024a9823c9f8e752",
+                        "J03.treated.json:md5,9abe400c974efd98ac2b138f37f73776"
+                    ],
+                    "1": [
+                        "J01.final.json:md5,8153f62fe87060960db136cfe5d0f821",
+                        "J02.final.json:md5,44fbd3d1c83860a19dc20e5f14eaac8c",
+                        "J03.final.json:md5,0205cd76f7938986607cc570a4ca8034"
+                    ],
+                    "residues": [
+                        "J01.final.json:md5,8153f62fe87060960db136cfe5d0f821",
+                        "J02.final.json:md5,44fbd3d1c83860a19dc20e5f14eaac8c",
+                        "J03.final.json:md5,0205cd76f7938986607cc570a4ca8034"
+                    ],
+                    "treated": [
+                        "J01.treated.json:md5,c5fc8a2a447c52dc32eecb6d435f0111",
+                        "J02.treated.json:md5,3d8f4b1ab5caadcb024a9823c9f8e752",
+                        "J03.treated.json:md5,9abe400c974efd98ac2b138f37f73776"
+                    ]
+                }
+            ],
+            "timestamp": "2026-12-09T07:35:15.170155",
+            "meta": {
+                "nf-test": "0.9.5",
+                "nextflow": "26.10.7"
+            }
+        }
+    }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - J01.polished.json
+        - J02.polished.json
+        - J03.polished.json
+  - catches_fault: filter
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    // Configuration used by nf-test only.
+  tests/clean_zone.nf.test: |
+    nextflow_workflow {
+
+        name "Zone J certificate"
+        script "main.nf"
+        workflow "CLEAN_ZONE"
+
+        test("zone J is cleaned, residues included") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert snapshot(workflow.out).match()
+                // The digester only takes sludge: no pollutant may reach the final residues
+                workflow.out.residues.each { residue ->
+                    assert path(residue).json.pollutants.keySet() == ["sludge"] as Set
+                }
+            }
+        }
+    }
+hints:
+  - fr: >
+      Lis le diff ligne par ligne : `|` marque une ligne changée, `>` une ligne ajoutée. Le filtre
+      explique les nouveaux noms de `treated` (`.polished.json`) et la nouvelle sortie `spent_filters`.
+      Explique-t-il aussi les changements de `residues` ?
+    en: >
+      Read the diff line by line: `|` marks a changed line, `>` an added line. The filter explains the
+      new names in `treated` (`.polished.json`) and the new `spent_filters` output. Does it also explain
+      the changes in `residues`?
+  - fr: >
+      Le filtre ne touche pas aux boues : les résidus du digesteur auraient dû rester identiques.
+      Regarde ce que reçoit FINISH dans le workflow CLEAN_ZONE.
+    en: >
+      The filter does not touch the sludge: the digester's residues should have stayed the same.
+      Look at what FINISH receives in the CLEAN_ZONE workflow.
+  - fr: >
+      FINISH doit recevoir `SEPARATE.out.sludge`, pas `SEPARATE.out.treated`. Une fois corrigé, seules
+      les différences voulues restent : lance `nf-test test --update-snapshot` pour réécrire le certificat.
+    en: >
+      FINISH must receive `SEPARATE.out.sludge`, not `SEPARATE.out.treated`. Once fixed, only the intended
+      differences remain: run `nf-test test --update-snapshot` to rewrite the certificate.
+solution:
+  main.nf: |
+    process SEPARATE {
+        tag "${reading.baseName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+        path "${reading.baseName}.sludge.json", emit: sludge
+
+        script:
+        """
+        station separator --in ${reading} --out ${reading.baseName}.treated.json --residue ${reading.baseName}.sludge.json
+        """
+    }
+
+    process POLISH {
+        tag "${reading.simpleName}"
+
+        input:
+        path reading
+
+        output:
+        path "${reading.simpleName}.polished.json", emit: polished
+        path "${reading.simpleName}.spent.json", emit: spent
+
+        script:
+        """
+        station filter --in ${reading} --out ${reading.simpleName}.polished.json --residue ${reading.simpleName}.spent.json
+        """
+    }
+
+    process FINISH {
+        tag "${sludge.simpleName}"
+
+        input:
+        path sludge
+
+        output:
+        path "${sludge.simpleName}.final.json", emit: cleaned
+
+        script:
+        """
+        station digester --in ${sludge} --out ${sludge.simpleName}.final.json
+        """
+    }
+
+    workflow CLEAN_ZONE {
+        take:
+        tiles
+
+        main:
+        SEPARATE(tiles)
+        POLISH(SEPARATE.out.treated)
+        FINISH(SEPARATE.out.sludge)
+
+        emit:
+        treated = POLISH.out.polished
+        residues = FINISH.out.cleaned
+        spent_filters = POLISH.out.spent
+    }
+
+    workflow {
+        CLEAN_ZONE(channel.fromPath("${projectDir}/map/tiles/*.json"))
+        CLEAN_ZONE.out.treated.map { f -> f.name }.view()
+    }
+  tests/clean_zone.nf.test.snap: |
+    {
+        "zone J is cleaned, residues included": {
+            "content": [
+                {
+                    "0": [
+                        "J01.polished.json:md5,ca0d12472f56668cf2051b42bd2f06c5",
+                        "J02.polished.json:md5,6b0c685bb67e3900ca3143666cd06968",
+                        "J03.polished.json:md5,9abe400c974efd98ac2b138f37f73776"
+                    ],
+                    "1": [
+                        "J01.final.json:md5,8153f62fe87060960db136cfe5d0f821",
+                        "J02.final.json:md5,44fbd3d1c83860a19dc20e5f14eaac8c",
+                        "J03.final.json:md5,0205cd76f7938986607cc570a4ca8034"
+                    ],
+                    "2": [
+                        "J01.spent.json:md5,ed11bd4a1c714d998a928a193d56bd23",
+                        "J02.spent.json:md5,34bd7353a5685ea1fcaf41e082634428",
+                        "J03.spent.json:md5,b29d6252edfcc49aec4f8794e02ad0b8"
+                    ],
+                    "residues": [
+                        "J01.final.json:md5,8153f62fe87060960db136cfe5d0f821",
+                        "J02.final.json:md5,44fbd3d1c83860a19dc20e5f14eaac8c",
+                        "J03.final.json:md5,0205cd76f7938986607cc570a4ca8034"
+                    ],
+                    "spent_filters": [
+                        "J01.spent.json:md5,ed11bd4a1c714d998a928a193d56bd23",
+                        "J02.spent.json:md5,34bd7353a5685ea1fcaf41e082634428",
+                        "J03.spent.json:md5,b29d6252edfcc49aec4f8794e02ad0b8"
+                    ],
+                    "treated": [
+                        "J01.polished.json:md5,ca0d12472f56668cf2051b42bd2f06c5",
+                        "J02.polished.json:md5,6b0c685bb67e3900ca3143666cd06968",
+                        "J03.polished.json:md5,9abe400c974efd98ac2b138f37f73776"
+                    ]
+                }
+            ],
+            "timestamp": "2026-12-09T07:36:00.314143",
+            "meta": {
+                "nf-test": "0.9.5",
+                "nextflow": "26.10.7"
+            }
+        }
+    }
+docs:
+  - https://www.nf-test.com/docs/assertions/snapshots/
+  - https://www.nf-test.com/docs/cli/test/

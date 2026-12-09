@@ -14,20 +14,20 @@
 ## 2. La réussite
 
 - Après un lancement, le joueur explique ce qui s'est passé en regardant le flux, sans relire la console.
-- Il voit l'erreur avant de lire le message : une tuile qui manque à l'arrivée, un jeton bloqué devant `join`, une file trop longue devant un process.
+- Il voit l'erreur avant de lire le message : un bidon qui refuse un jeton, un bidon vide, un jeton bloqué devant `join`, une file trop longue devant un process.
 - **Honnêteté** : tout ce que le flux montre, le vrai Nextflow le fait aussi (principe 2 de `PRODUCT.md`). Par exemple, l'ordre d'arrivée varie, `join` abandonne les éléments sans correspondance et un process ne lance pas plus de `maxForks` tâches.
 
 ## 3. La direction retenue
 
 **Un plan de réseau sobre, dans l'esprit de Mini Metro** : lignes droites, stations rondes, beaucoup d'air, peu de couleurs. Ce sont les jetons qui bougent qui portent l'attention.
 
-### La structure d'un niveau : trois bandes
+### La structure d'un niveau : départ, flux, bidons
 
 | Bande | Ce qu'elle montre |
 | --- | --- |
 | **Départ** (à gauche) | Les tuiles du niveau, listées comme des fichiers. Une puce par tuile : identifiant, terrain en fond, barre de pollution. Un motif (`'map/tiles/A0*.json'`) met en évidence les tuiles qu'il sélectionne ; les fichiers hors motif sont listés à part. |
 | **Flux** (au centre) | Le pipeline du joueur, avec un signe par concept (voir section 4) et des jetons qui circulent. |
-| **Arrivée** (à droite) | Les mêmes tuiles après le lancement. Chacune est « en attente », puis « ✓ traité » ou « inchangé ». L'état est écrit en toutes lettres, jamais donné par la seule couleur. |
+| **Bidons** (à droite) | Les sorties du pipeline. Chaque bidon reçoit les jetons d'un channel nommé et n'accepte que ce que sa règle autorise (voir ci-dessous). |
 
 **La grande carte** (la parcelle, la vallée, la région…) quitte l'écran de niveau. Elle devient l'**écran de campagne**, entre deux niveaux : elle montre où l'on est, les zones dépolluées et le fil rouge de l'histoire. Elle sera conçue à part, avec son propre `shape`.
 
@@ -36,7 +36,21 @@
 Un jeton est une **copie du relevé** d'une tuile, pas la pollution aspirée hors de la tuile. C'est ce que fait Nextflow : il fait circuler des valeurs et des chemins de fichiers, sans toucher aux originaux.
 
 - **Actes 1 à 3** (pas encore de process) : rien ne change sur les tuiles. On trie, on regroupe, on affiche. L'arrivée montre ce qui est sorti du pipeline.
-- **À partir de l'acte 4** : un relevé traité par une station revient se poser sur sa tuile dans la bande d'arrivée, et les cases de pollution se vident. C'est le moment fort de l'écran, et le seul mouvement travaillé comme un temps de mise en scène.
+- **À partir de l'acte 4** : quand une station a traité un relevé, sa tuile se met à jour dans la bande Départ. Ses cases de pollution se vident et elle porte la mention « ✓ traité ». Le relevé traité et le résidu, eux, vont dans leurs bidons.
+
+### Les bidons cibles
+
+Un bidon est une **sortie nommée du pipeline du joueur**, déclarée par le niveau : une branche (`sorted.other`), un channel nommé avec `set`, ou une sortie de process (`SEPARATE.out.sludge`). Rien n'est rempli « par magie » : un jeton n'entre dans un bidon que si le code du joueur l'envoie sur ce channel.
+
+Chaque bidon a une **règle d'acceptation**, écrite sur son étiquette en toutes lettres. Exemples :
+- une combinaison autorisée : « hydrocarbures + solvants seulement » ;
+- une exclusion : « sans hydrocarbures » ;
+- un seuil : « hydrocarbures ≤ 10 » ;
+- un type de résidu : « boues seulement ».
+
+Les règles de combinaison obligent le joueur à coder des cas précis : une condition de `branch` à plusieurs polluants, un `filter` qui teste un ensemble de clés, l'ordre des branches. Un bidon conforme passe en « ✓ conforme ». Un jeton refusé est marqué « ✗ » et le bidon passe en « ✗ refusé ». C'est la vérification du niveau, rendue visible.
+
+Le bidon est le moment fort de l'écran : un jeton qui tombe dedans, le compteur qui monte, l'état qui change. C'est le seul mouvement travaillé comme un temps de mise en scène.
 
 ### Le terrain est un attribut
 
@@ -59,7 +73,8 @@ Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il appa
 | `combine` | Signe de grille : chaque paire sort comme un jeton. |
 | `collect`, `toList` | Un seul jeton sort, qui contient tous les autres. `flatten` fait l'inverse. |
 | `splitCsv` | Signe de registre (trois traits) : un document entre, une **fiche** par ligne en sort (voir ci-dessous). |
-| `view` | Un œil. Le jeton s'arrête et sa ligne s'écrit dans la console. |
+| `view` | Un œil. Sa ligne s'écrit dans la console et le jeton continue (`view` renvoie les mêmes éléments). |
+| Channel nommé, sortie (`emit:`) | Un **bidon** au bout de la ligne : nom du channel, règle, contenu, compteur, état. |
 | `process` | Un module rectangulaire à **N postes** (N = `maxForks` ou le parallélisme disponible), avec la file d'attente visible devant. Chaque sortie nommée (`emit:`) est une ligne de sortie qui porte son nom. |
 | Conteneur | Un cadre en pointillés autour du module : le kit scellé. |
 | Tuple | Des jetons accrochés les uns aux autres (le relevé, avec sa fiche de terrain accrochée). La meta map se lit au survol. |
@@ -82,7 +97,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - édition, avec le lint en direct ;
 - erreur de syntaxe ;
 - lancement en cours, en pause ou pas à pas ;
-- vérification échouée, avec un message qui dit quoi regarder dans le flux ;
+- vérification échouée : le bidon fautif est marqué, avec un message qui dit quel jeton il a refusé et pourquoi ;
 - réussite : un tampon « certifiée », puis la suite de l'histoire, puis le niveau suivant.
 
 **Les volumes :**
@@ -94,7 +109,9 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - un pipeline vide ou qui ne lit rien ;
 - un `view` qui écrit 50 lignes ;
 - une file très longue devant un process ;
-- un `join` dont rien ne correspond.
+- un `join` dont rien ne correspond ;
+- un bidon qui reste vide ;
+- plusieurs jetons refusés dans le même bidon.
 
 ## 6. Interaction et disposition
 
@@ -103,7 +120,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - **Le lint** tourne en direct ; **le lancement** se fait à la demande (Ctrl+Entrée).
 - **Les indices** viennent à la demande, un par un, et chacun réduit le score de progression locale (voir section 7).
 - **Le flux** se rejoue depuis la trace du simulateur : lecture, pause, pas à pas, rejouer, et une horloge simulée. À graine égale, le même rejeu.
-- **Survol ou focus clavier** sur une puce ou un jeton : son détail (16 cases de pollution, 1 case = 5 unités, et les valeurs exactes).
+- **Survol ou focus clavier** sur une puce ou un jeton : son détail (16 cases de pollution, 1 case = 5 unités, et les valeurs exactes). Sur un bidon : la liste de ses jetons, et pour un jeton refusé, la partie de la règle qu'il enfreint.
 - **Une couleur d'action** (le vert de Lancer et des tuiles traitées). Les lignes du flux sont neutres ou tirées de la teinte de l'acte. Les couleurs des polluants servent aux barres et aux cases, et chaque polluant a aussi un motif.
 - **Les nombres** sont en chiffres tabulaires. La police à chasse fixe est réservée au code, aux identifiants et aux données.
 
@@ -121,6 +138,8 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 **À décider plus tard, à ne pas inventer pendant la construction :**
 - **La trace d'exécution du simulateur** (ADR à écrire, étape 1c) : jetons par arête, tâches avec poste et horaires, attentes de `join`. Le flux ne montre que ce que la trace contient.
 - **La pénalité des indices** : elle ne peut porter que sur le score de progression locale, puisque le classement ne voit pas les indices (ADR à écrire, étape 1c, avec la progression locale).
+- **Les règles des bidons dans le format de niveau** : une nouvelle vérification (un bidon = un channel nommé, avec une règle). Elle change le format v1, donc ADR 0009 complété ou nouvel ADR, avec le schéma. Le vocabulaire des règles doit rester petit : combinaison autorisée, exclusion, seuil, type de résidu.
+- **Les sorties de workflow** (`output { }`, publication) : à vérifier dans la documentation de la version épinglée avant d'en faire des bidons dans les actes avancés.
 - **L'écran de campagne** : son propre `shape`.
 - **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
 - **Les signes non dessinés** dans la maquette (`map`, `groupTuple`, `combine`, `collect`, channel de valeur, tuple) : fixés dans `DESIGN.md`.
@@ -128,4 +147,4 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 
 ## La maquette
 
-[`maquettes/ecran-flux.html`](maquettes/ecran-flux.html) rejoue un pipeline d'exemple : `fromPath`, `filter`, `join` avec le cadastre, `branch`, puis `SEPARATE` (3 postes) et `view`. Elle mélange des concepts des actes 3 et 4 pour tout montrer d'un coup ; ce n'est pas un niveau. Ses données sont inventées et son animation est écrite à la main, sans le simulateur. Ajouter `#t=11` à l'adresse la fige à 11 s.
+[`maquettes/ecran-flux.html`](maquettes/ecran-flux.html) rejoue un pipeline d'exemple : `fromPath`, `filter`, `join` avec le cadastre, `branch`, puis `SEPARATE` (3 postes), `view`, et trois bidons (`sorted.other`, `SEPARATE.out.treated`, `SEPARATE.out.sludge`). Elle mélange des concepts des actes 3 et 4 pour tout montrer d'un coup ; ce n'est pas un niveau. Ses données sont inventées et son animation est écrite à la main, sans le simulateur. Ajouter `#t=11` à l'adresse la fige à 11 s.

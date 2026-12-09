@@ -33,12 +33,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 - **Fait** :
   - `/impeccable shape` de l'écran de niveau, après plusieurs rondes d'esquisses : carte isométrique, cases de pollution, tuyaux au-dessus de la carte, puis plateaux et flux ;
-  - le brief, dans `docs/12-ecran-de-jeu.md`. L'écran a trois bandes : Départ, Flux (façon plan de métro, avec un signe géométrique par concept), Arrivée. La grande carte devient l'écran de campagne. Les jetons sont des copies des relevés, et à partir de l'acte 4 le relevé traité revient sur sa tuile ;
+  - le brief, dans `docs/12-ecran-de-jeu.md`. L'écran a trois bandes : Départ, Flux (façon plan de métro, avec un signe géométrique par concept), Bidons. Un bidon est une sortie nommée avec une règle d'acceptation, ce qui rend la vérification visible. La grande carte devient l'écran de campagne. Les jetons sont des copies des relevés, et à partir de l'acte 4 la tuile traitée se met à jour au départ ;
   - ADR 0015 (proposé), qui modifie la direction artistique de `02-univers.md` ;
   - `02-univers.md` : documents de mission (feuille de mission, cadastre), ce qui donne un sens à `splitCsv` ;
   - la maquette animée, dans `docs/maquettes/ecran-flux.html` (écrite à la main, sans le simulateur).
 - **Ouvert** :
   - ADR sur la trace d'exécution (1c) : le flux ne pourra montrer que ce qu'elle contient ;
+  - les règles des bidons dans le format de niveau (nouvelle vérification, ADR 0009 complété ou nouvel ADR) ;
   - pénalité des indices sur le score local ;
   - l'écran de campagne ;
   - la vue agrégée des actes 8 et 9 ;

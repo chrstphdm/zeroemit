@@ -115,6 +115,10 @@ La formule et la commande sont fixées par l'ADR 0011. Les valeurs ci-dessous so
 
 `sand` (sable), `clay` (argile), `rock` (roche), `marsh` (marais), `urban` (urbain). Le terrain modifie l'efficacité de certaines stations (d'où les niveaux `join` et `combine`).
 
+### Bidons
+
+Les sorties du pipeline, à droite de l'écran de niveau (ADR 0015). Un bidon porte le nom d'un channel du joueur et une règle d'acceptation (« hydrocarbures + solvants seulement », « sans hydrocarbures », « boues seulement »). Conforme, il est rendu ; un jeton refusé le fait échouer.
+
 ### Documents de mission
 
 Des CSV, distincts des relevés JSON des tuiles ; `splitCsv` en fait une **fiche** par ligne.

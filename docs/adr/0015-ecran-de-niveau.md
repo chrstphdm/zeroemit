@@ -1,4 +1,4 @@
-# 0015 — Écran de niveau : départ, flux, arrivée
+# 0015 — Écran de niveau : départ, flux, bidons
 
 - Statut : proposé
 - Date : 2026-12-09
@@ -13,14 +13,17 @@
 
 ## Décision
 
-- **L'écran d'un niveau a trois bandes** : Départ (les tuiles du niveau en puces), Flux (le pipeline du joueur, un signe géométrique par concept, des jetons qui circulent), Arrivée (les tuiles après le lancement). Le détail est dans `12-ecran-de-jeu.md`.
+- **L'écran d'un niveau a trois bandes** : Départ (les tuiles du niveau en puces), Flux (le pipeline du joueur, un signe géométrique par concept, des jetons qui circulent), Bidons. Le détail est dans `12-ecran-de-jeu.md`.
+- **Un bidon est une sortie nommée du pipeline** (branche, channel nommé, sortie de process), déclarée par le niveau avec une règle d'acceptation : combinaison de polluants autorisée, exclusion, seuil, type de résidu. Le remplissage des bidons rend la vérification du niveau visible.
 - **La grande carte devient l'écran de campagne**, entre deux niveaux.
-- **Un jeton est une copie du relevé.** À partir de l'acte 4, un relevé traité revient sur sa tuile, dans la bande Arrivée.
+- **Un jeton est une copie du relevé.** À partir de l'acte 4, quand une station a traité un relevé, sa tuile se met à jour dans la bande Départ.
 - **Le terrain est un attribut** (fond des puces et des jetons), pas un paysage.
 - **Le flux est rejoué depuis la trace du simulateur**, jamais animé à la main : il ne montre que ce que le simulateur a calculé (ADR à venir sur la trace).
 
 ## Conséquences
 
+- Les règles des bidons sont une nouvelle vérification du format de niveau, à ajouter au schéma (ADR 0009 complété ou nouvel ADR).
+- Les règles de combinaison donnent aux niveaux un moyen simple d'obliger à coder des cas précis.
 - Chaque concept a un élément visuel, ce qui oblige à concevoir un vocabulaire de signes (`DESIGN.md`).
 - La trace du simulateur doit contenir assez d'information (jetons par arête, postes, horaires, attentes), ce qui fixe le contenu de l'ADR sur la trace.
 - `02-univers.md` est mis à jour : la carte et le pipeline ne sont plus côte à côte dans un niveau.
@@ -32,3 +35,4 @@
 - **La carte géographique au centre, des tuyaux par-dessus** : illisible dès qu'il y a plus de deux opérateurs, et trompeur (la pollution aspirée).
 - **Des tuiles isométriques remplies de cases de pollution** : belles, mais elles ne montrent rien du flux.
 - **Des signes de plomberie** (vannes, raccords) : plus chargés, et moins lisibles que des signes géométriques à petite taille.
+- **Une bande Arrivée qui répète les tuiles après traitement** : elle doublait la bande Départ et ne vérifiait rien.

@@ -65,6 +65,9 @@ svg#stage{position:absolute;inset:0}
 <pre><span class="k">process</span> SEPARATE {
     maxForks <span class="f">3</span>
     …
+    output:
+    path <span class="s">'*.treated.json'</span>, emit: treated
+    path <span class="s">'*.sludge.json'</span>,  emit: sludge
 }
 
 <span class="k">workflow</span> {
@@ -114,10 +117,10 @@ let rng;function seed(s){rng=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 // ---------- geometry
 const L=24, CW=112, CH=40, GAP=8, TOP=96;
 const chipY=i=>TOP+i*(CH+GAP);
-const RX=872;                       // arrival column x
+const RX=840, DW=152;               // drum column x and width
 const Y=230;                        // main line
 const S={from:[232,Y],filter:[350,Y],join:[478,Y],branch:[596,Y],view:[790,Y],csv:[478,560],purge:[350,360]};
-const SEP={x:690,y:440,w:150,h:150};
+const SEP={x:670,y:440,w:150,h:150};
 const QY=SEP.y+SEP.h/2;
 function line(pts,color,w=7,dash){return el("path",{d:"M"+pts.map(p=>p.join(" ")).join(" L"),stroke:color,"stroke-width":w,fill:"none","stroke-linecap":"round","stroke-linejoin":"round",...(dash?{"stroke-dasharray":dash}:{})})}
 const routes={
@@ -132,8 +135,8 @@ function drawStatic(){
   // columns
   el("text",{x:L,y:56,class:"col-title"}).textContent="Départ";
   el("text",{x:L,y:74,class:"col-sub"}).textContent="map/tiles · A0*.json";
-  el("text",{x:RX,y:56,class:"col-title"}).textContent="Arrivée";
-  el("text",{x:RX,y:74,class:"col-sub"}).textContent="après le run";
+  el("text",{x:RX,y:56,class:"col-title"}).textContent="Bidons";
+  el("text",{x:RX,y:74,class:"col-sub"}).textContent="un bidon par sortie";
   // collector from departure column to fromPath
   const cx=L+CW+26;
   line([[cx,chipY(0)+CH/2],[cx,chipY(8)+CH/2]],"#C9D3DD",5);
@@ -146,8 +149,9 @@ function drawStatic(){
   line(routes.other,"var(--other)");
   line(routes.oil,"var(--oil)");
   // treated line to arrival column
-  line([[SEP.x+SEP.w,QY],[RX-26,QY],[RX-26,chipY(0)+CH/2]],"var(--treated)");
-  line([[RX-26,QY],[RX-26,chipY(8)+CH/2]],"var(--treated)");
+  line([[S.view[0],Y],[RX,Y]],"var(--other)");
+  line([[SEP.x+SEP.w,DR.treated.y+56],[RX,DR.treated.y+56]],"var(--treated)");
+  line([[SEP.x+SEP.w,SEP.y+SEP.h-24],[RX-22,SEP.y+SEP.h-24],[RX-22,DR.sludge.y+56],[RX,DR.sludge.y+56]],"#8A6A3A");
   // view to console (left edge)
   // stations
   station(S.from,"fromPath","9 relevés",g=>{el("path",{d:"M0 7V-6M-5 -1L0 -6L5 -1",stroke:"#1B2330","stroke-width":2.4,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"},g)});
@@ -164,13 +168,13 @@ function drawStatic(){
   el("rect",{x:SEP.x,y:SEP.y,width:SEP.w,height:SEP.h,rx:12,fill:"#fff",stroke:"#1B2330","stroke-width":2.5},m);
   for(let b=0;b<3;b++) el("rect",{x:SEP.x+12,y:SEP.y+14+b*44,width:SEP.w-24,height:36,rx:8,fill:"#F1F5F8",stroke:"#D5DCE3"},m);
   el("text",{x:SEP.x,y:SEP.y+SEP.h+34,class:"st-name"}).textContent="SEPARATE";
-  el("text",{x:SEP.x,y:SEP.y+SEP.h+52,class:"st-sub"}).textContent="séparateur · 3 postes (maxForks 3)";
+  el("text",{x:SEP.x,y:SEP.y+SEP.h+52,class:"st-sub"}).textContent="séparateur · 3 postes";
   el("text",{x:S.branch[0]+12,y:Y+46,class:"st-sub",fill:"#1B2330"}).textContent="oil";
   el("text",{x:S.branch[0]+44,y:Y-14,class:"st-sub"}).textContent="other";
-  el("text",{x:RX-36,y:SEP.y-24,"text-anchor":"end",class:"st-name",fill:"#12806A"}).textContent="treated";
+
   // chips
   TILES.forEach((t,i)=>{ if(i<9) chip(L,chipY(i),t,i,"dep"); });
-  TILES.forEach((t,i)=>{ if(i<9) chip(RX,chipY(i),t,i,"arr"); });
+  for(const k in DR) drum(k);
   [9,10,11].forEach((i,k)=>{const y=chipY(9)+8+k*26; const g=el("text",{x:L,y:y+14,class:"col-sub"}); g.textContent=`${TILES[i][0]}.json — hors du motif`;});
   layer=el("g",{});
 }
@@ -182,7 +186,36 @@ function station([x,y],name,sub,draw,below){
   el("text",{x:x,y:y+ty,"text-anchor":"middle",class:"st-name"}).textContent=name;
   el("text",{x:x,y:y+ty+17,"text-anchor":"middle",class:"st-sub"}).textContent=sub;
 }
-const arrChip={};
+const arrChip={}, depChip={};
+// Drums: one per named output channel, each with an acceptance rule the level defines.
+const DR={
+  other:{y:140,name:"sorted.other",rule:"sans hydrocarbures",ok:p=>!p.oil},
+  treated:{y:400,name:"SEPARATE.out.treated",rule:"hydrocarbures ≤ 10",ok:p=>(p.oil||0)<=10},
+  sludge:{y:580,name:"SEPARATE.out.sludge",rule:"boues seulement",ok:p=>Object.keys(p).every(k=>k==="sludge")},
+};
+function drum(k){
+  const d=DR[k], g=el("g",{class:"chip",tabindex:0,role:"group","aria-label":`Bidon ${d.name}, règle : ${d.rule}`});
+  el("rect",{x:RX,y:d.y,width:DW,height:136,rx:14,fill:"#fff",stroke:"#1B2330","stroke-width":2},g);
+  el("rect",{x:RX,y:d.y,width:DW,height:34,rx:14,fill:"#1B2330"},g);
+  el("rect",{x:RX,y:d.y+20,width:DW,height:14,fill:"#1B2330"},g);
+  el("text",{x:RX+12,y:d.y+22,class:"st-name",style:"font-size:11px;fill:#fff"},g).textContent=d.name;
+  el("text",{x:RX+12,y:d.y+54,class:"st-sub"},g).textContent=d.rule;
+  d.list=el("text",{x:RX+12,y:d.y+80,class:"st-name",style:"font-size:12px"},g);
+  d.count=el("text",{x:RX+DW-12,y:d.y+124,"text-anchor":"end",class:"st-name",style:"font-size:22px"},g); d.count.textContent="0";
+  d.state=el("text",{x:RX+12,y:d.y+124,class:"st-sub"},g); d.state.textContent="vide";
+  d.items=[]; d.box=g.querySelector("rect");
+}
+function intoDrum(k,t,p){
+  const d=DR[k], ok=d.ok(p); d.items.push({id:t.id,ok});
+  const lines=[]; d.items.forEach((it,i)=>{ (lines[Math.floor(i/3)]??=[]).push(it.id+(it.ok?"":"✗")); });
+  d.list.innerHTML=""; lines.forEach((l,i)=>{ const ts=document.createElementNS(NS,"tspan"); ts.setAttribute("x",RX+12); ts.setAttribute("dy",i?18:0); ts.textContent=l.join("  "); d.list.appendChild(ts); });
+  d.count.textContent=d.items.length;
+  const bad=d.items.some(it=>!it.ok);
+  d.state.textContent=bad?"✗ refusé":"✓ conforme"; d.state.style.fill=bad?"#B3261E":"#0B6B58";
+  d.box.setAttribute("stroke",bad?"#B3261E":"#12806A"); d.box.setAttribute("stroke-width",3);
+  d.box.parentNode.animate([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],{duration:reduce?0:380,easing:"cubic-bezier(.16,1,.3,1)"});
+  kill(t);
+}
 function bar(g,x,y,w,p,scale=1){
   const tot=Object.values(p).reduce((a,b)=>a+b,0);
   el("rect",{x,y,width:w,height:6,rx:3,fill:"#E6EBF0"},g);
@@ -196,7 +229,8 @@ function chip(x,y,[id,ter,p],i,kind){
   el("text",{x:x+12,y:y+18,class:"st-name"},g).textContent=id;
   el("text",{x:x+CW-10,y:y+18,"text-anchor":"end",class:"st-sub"},g).textContent=TNAME[ter];
   const b=el("g",{},g); const tot=bar(b,x+12,y+26,CW-24,p);
-  if(!tot) el("text",{x:x+12,y:y+33,class:"st-sub",fill:"#12806A"},g).textContent="propre";
+  if(!tot) el("text",{x:x+12,y:y+33,class:"st-sub",style:"fill:#0B6B58"},g).textContent="propre";
+  if(kind==="dep") depChip[id]={g,b,x,y};
   if(kind==="arr"){ const r=g.querySelector("rect"); r.setAttribute("fill","#F6F8FA"); r.setAttribute("stroke","#9AA6B5"); r.setAttribute("stroke-dasharray","4 4"); b.style.display="none"; g.querySelectorAll("text")[1].textContent="en attente"; const pr=g.querySelectorAll("text")[2]; if(pr) pr.remove(); arrChip[id]={g,b,x,y,p:{...p},ter,done:false}; }
   g.addEventListener("mouseenter",()=>showPop(g,id,ter,kind==="arr"?arrChip[id].p:p));
   g.addEventListener("focus",()=>showPop(g,id,ter,kind==="arr"?arrChip[id].p:p));
@@ -220,6 +254,9 @@ function token(id,ter,p,x,y,kind="tile"){
     el("rect",{x:-22,y:-15,width:44,height:30,rx:8,fill:"#fff",stroke:"#1B2330","stroke-width":1.6},g);
     el("text",{x:0,y:3,"text-anchor":"middle",class:"st-name",style:"font-size:11px"},g).textContent=id;
     const b=el("g",{},g); bar(b,-15,7,30,p);
+  } else if(kind==="sludge"){
+    el("rect",{x:-16,y:-11,width:32,height:22,rx:11,fill:"#8A6A3A",stroke:"#1B2330","stroke-width":1.4},g);
+    el("text",{x:0,y:4,"text-anchor":"middle",class:"st-sub",style:"font-size:10px;fill:#fff"},g).textContent=id;
   } else {
     el("rect",{x:-16,y:-11,width:32,height:22,rx:6,fill:TCOL[ter],stroke:"#C98306","stroke-width":1.6},g);
     el("text",{x:0,y:4,"text-anchor":"middle",class:"st-sub",style:"font-size:10px"},g).textContent=id;
@@ -273,7 +310,7 @@ function merge(t,ter){
 }
 function atBranch(t){
   if(t.p.oil){ go(t,[[S.branch[0],QY],[SEP.x-26-queue.length*48,QY]],()=>enqueue(t)); }
-  else go(t,[[S.view[0],Y]],()=>{ printLine(`[${t.id}, /…/map/tiles/${t.id}.json, ${t.ter}]`); kill(t); });
+  else go(t,[[S.view[0],Y]],()=>{ printLine(`[${t.id}, /…/map/tiles/${t.id}.json, ${t.ter}]`); go(t,[[RX+20,Y]],()=>intoDrum("other",t,t.p)); });
 }
 function enqueue(t){ queue.push(t); pump(); }
 function pump(){
@@ -287,12 +324,14 @@ function finish(t){
   const b=t.bay; bays[b]=null; t.busyUntil=null;
   // treated reading: the separator removes most oil and solvents (synthetic values)
   const p={...t.p}; if(p.oil) p.oil=Math.round(p.oil*0.2); if(p.solvents) p.solvents=Math.round(p.solvents*0.4);
-  const a=arrChip[t.id];
+  // the separator's residue: sludge = oil and solvents removed (docs/02-univers.md)
+  const sl=(t.p.oil||0)-(p.oil||0)+(t.p.solvents||0)-(p.solvents||0);
   t.g.querySelector("g").innerHTML=""; bar(t.g.querySelector("g"),-15,7,30,p);
-  go(t,[[SEP.x+SEP.w+4,QY],[RX-26,QY],[RX-26,a.y+CH/2],[RX+10,a.y+CH/2]],()=>{
-    settle(a,p,true);
-    kill(t);
-  },200);
+  const ty=DR.treated.y+56, sy=DR.sludge.y+56, x0=SEP.x+SEP.w/2, y0=SEP.y+32+t.bay*44;
+  go(t,[[SEP.x+SEP.w+4,ty],[RX+20,ty]],()=>intoDrum("treated",t,p),200);
+  const r=token(t.id,"sand",{},x0,y0,"sludge");
+  go(r,[[SEP.x+SEP.w+4,SEP.y+SEP.h-24],[RX-22,SEP.y+SEP.h-24],[RX-22,sy],[RX+20,sy]],()=>intoDrum("sludge",r,{sludge:sl}),200);
+  const dc=depChip[t.id]; if(dc){ dc.b.innerHTML=""; bar(dc.b,dc.x+12,dc.y+26,CW-24,p); const tl=dc.g.querySelectorAll("text")[1]; tl.textContent="✓ traité"; tl.style.fill="#0B6B58"; dc.g.querySelector("rect").setAttribute("stroke","#12806A"); dc.g.querySelector("rect").setAttribute("stroke-width",3); }
   pump();
 }
 function settle(a,p,treated){
@@ -324,7 +363,6 @@ function tick(dt){
   // at the end, unmatched terrain rows are dropped, as join does by default
   if(!ended && time>4 && !events.length && !tokens.some(t=>t.alive&&t.kind==="tile")){ ended=true;
     for(const k in waitingTerrain){ kill(waitingTerrain[k]); delete waitingTerrain[k]; }
-    for(const id in arrChip) if(!arrChip[id].done) settle(arrChip[id],arrChip[id].p,false);
     }
 }
 let last=null;

@@ -62,10 +62,10 @@ Trois types de niveaux :
 
 ## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 
-1. **A** Deux régions n'obtiennent pas la même couleur avec le « même » traitement : directive `container`, profil docker.
-2. **R** Une station manque sur la machine : le conteneur règle le problème.
-3. **A** Certifier une station : premier test nf-test de process.
-4. **A** Certifier une zone : test de workflow et snapshot.
+1. **A** La machine de la région n'a pas les stations : directive `container`, profil `docker` (ADR 0013).
+2. **R** Une chaîne de deux process, un seul dans le conteneur : l'autre échoue (code 127) ; lire `.command.err` dans `work/`, mettre le conteneur sur tous les process.
+3. **A** Certifier une station : premier test nf-test de process, qui doit détecter une station en panne (ADR 0014).
+4. **A** Certifier une zone : test de workflow et snapshot, qui doit lui aussi détecter la panne.
 5. **R** Un certificat ne correspond plus : comprendre pourquoi, puis mettre à jour le snapshot sciemment.
 
 ## Acte 8 — Le centre régional (le pays · HPC · navigateur simulé + bonus local · ~6 niveaux)

@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) commencé.
-- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 : 6a et 6b fusionnées (#16, #17), 6c en PR (`feat/act6-config-lint`) ; ensuite étape 7 (acte 7).
+- **Jalon en cours** : jalon 1. Étape 1 faite (ADR 0011 accepté) ; étape 3 commencée (squelette de la CLI et `doctor`) ; étape 2 faite ; étape 3 faite (ADR 0012 accepté) ; étape 4 faite ; étape 5 faite ; étape 6 faite (acte 6 complet, #16 à #18) ; étape 7 commencée (ADR 0013 et 0014 proposés).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012).
 - **En attente** : framework du jeu (ADR 0003), disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -22,10 +22,23 @@ Jalon 1 (`09-roadmap.md`), dans cet ordre. Critère de passage : un débutant te
    - 6a. Job de CI `real-nextflow` (Java 21, Nextflow et nf-test épinglés) : `check-local-levels.ts` et `runs.json` à jour. Fusionné (#16).
    - 6b. Niveaux 6.2 (`tag`, `work/`, `nextflow log`) et 6.3 (`-resume`, digesteur en fin de chaîne). Fusionné (#17).
    - 6c. Niveaux 6.4 (configuration, `withName`/`withLabel`, profils) et 6.5 (corriger les erreurs de `nextflow lint`). En PR (`feat/act6-config-lint`).
-7. Acte 7 complet (5 niveaux) : image de conteneur avec `station`, premiers tests nf-test écrits par le joueur.
+7. Acte 7 complet (5 niveaux), en quatre PR :
+   - 7a. ADR 0013 (image des stations construite en local, champ `environment`) et ADR 0014 (panne simulée, vérification `catches_fault`). Proposés (`docs/adr-act7`).
+   - 7b. Image, `environment`, `doctor`, CI avec Docker ; niveaux 7.1 et 7.2.
+   - 7c. Panne simulée dans `station`, `catches_fault` dans `watch` et la validation ; niveaux 7.3 et 7.4.
+   - 7d. Niveau 7.5 (snapshot à mettre à jour sciemment) ; codes ANSI de nf-test retirés de `watch`.
 8. Essai par un débutant dans Codespaces (par l'utilisateur), corrections.
 
 ## Journal
+
+### 2026-12-09 — Jalon 1, étape 7a : ADR de l'acte 7
+
+- **Proposé** :
+  - ADR 0013 : l'image `localhost/zeroemit-stations:<n>` est construite en local par la CLI (pas de registre), et le champ `environment.station` vaut `bin` ou `container` ;
+  - ADR 0014 : `ZEROEMIT_FAULTY_STATION` met une station en panne silencieuse, et la vérification `catches_fault` exige que les tests du joueur la détectent.
+- **Curriculum** : les niveaux 7.1 et 7.2 sont réécrits (le conteneur, puis le code 127 lu dans `.command.err`). L'idée « deux régions, deux couleurs » est abandonnée.
+- **Vérifié** : une variable d'environnement passe de `nf-test test` aux tâches locales.
+- **Piège** : Docker n'est pas installé sur la machine de développement. Les niveaux à conteneurs ne seront vérifiés qu'en CI, tant que Docker (ou Colima) n'y est pas installé.
 
 ### 2026-12-09 — Jalon 1, étape 6c : niveaux 6.4 et 6.5, acte 6 complet
 

@@ -1,6 +1,6 @@
 # 0018 — Les bidons sont des sorties de workflow
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

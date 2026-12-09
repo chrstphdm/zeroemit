@@ -47,6 +47,10 @@ Tout le reste lève `UnsupportedFeature` (« … is not supported by the simulat
 
 Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregistrés avec le vrai Nextflow par `conformance/record-runs.ts` dans `conformance/runs.json`, avec la solution de chaque niveau en mode navigateur. `src/conformance.test.ts` rejoue chaque cas sur 20 graines et vérifie aussi les `checks` des niveaux (`view`, `uses_operator`, `exit`). Les comportements tirés des sources plutôt que de la doc (un `null` rendu par `map` n'est pas émis, `join` sur des éléments qui ne sont pas des listes émet la clé seule, `split` de Java qui supprime les chaînes vides finales) ont chacun leur cas.
 
+### Trace d'exécution
+
+Décidé (ADR 0016) : `run` rendra une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
+
 ## Sous-ensemble du langage
 
 ### Groovy utile (acte 1)

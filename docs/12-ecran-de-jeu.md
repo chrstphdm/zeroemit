@@ -138,7 +138,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 **À décider plus tard, à ne pas inventer pendant la construction :**
 - **La trace d'exécution du simulateur** (ADR à écrire, étape 1c) : jetons par arête, tâches avec poste et horaires, attentes de `join`. Le flux ne montre que ce que la trace contient.
 - **La pénalité des indices** : elle ne peut porter que sur le score de progression locale, puisque le classement ne voit pas les indices (ADR à écrire, étape 1c, avec la progression locale).
-- **Les règles des bidons** : proposées par l'ADR 0018 (vérification `drum` sur l'index d'une sortie de workflow).
+- **Les règles des bidons** : décidées par l'ADR 0018 (vérification `drum` sur l'index d'une sortie de workflow).
 - **L'écran de campagne** : son propre `shape`.
 - **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
 - **Les signes non dessinés** dans la maquette (`map`, `groupTuple`, `combine`, `collect`, channel de valeur, tuple) : fixés dans `DESIGN.md`.

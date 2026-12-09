@@ -7,6 +7,7 @@
 import type { Level } from "@zeroemit/levels";
 import { evaluateChecks, type CheckFailure } from "./checks.js";
 import type { Lang } from "./i18n.js";
+import type { ImageResult } from "./image.js";
 
 export interface LintMessage {
   filename: string;
@@ -21,6 +22,8 @@ export interface CycleTools {
   run: (dir: string) => Promise<{ exit: number; stdout: string[]; stderr: string }>;
   test: (dir: string) => Promise<{ exit: number; output: string }>;
   readScript: (dir: string) => Promise<string>;
+  /** Builds the stations image if missing (ADR 0013); `onBuild` is called before a build. */
+  ensureImage: (onBuild: () => void) => Promise<ImageResult>;
 }
 
 export type CycleResult =

@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import type { CycleTools, LintMessage } from "./cycle.js";
+import { ensureImage } from "./image.js";
 
 /** Agent mode changes Nextflow's output (docs/07-format-niveau.md); no ANSI log in captured output. */
 const env = { ...process.env, NXF_AGENT_MODE: "false", NXF_ANSI_LOG: "false" };
@@ -41,4 +42,5 @@ export const realTools: CycleTools = {
     return { exit: result.exit, output: `${result.stdout}${result.stderr}` };
   },
   readScript: (dir) => readFile(join(dir, "main.nf"), "utf8"),
+  ensureImage,
 };

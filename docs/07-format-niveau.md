@@ -45,7 +45,7 @@ levels/
 | `executor` | réservé | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
 | `scores` | réservé | tous | Axes notés (`depollution`, `wallTime`, `cost`, `residue`) et solutions de référence pour l'histogramme |
 | `tests` | oui en local, interdit en navigateur | local | Fichiers nf-test de l'exercice : chemin relatif → contenu (tests, `nf-test.config`, `tests/nextflow.config`). Écrits avec le code de départ ; le joueur les lit. Mêmes règles de chemin que `files`, sans recouvrement avec les autres fichiers du niveau |
-| `environment` | réservé | local | Outils requis, profil de conteneur |
+| `environment` | non | local | `station: bin` (par défaut) ou `container` : où les tâches trouvent la commande `station` (ADR 0013). Avec `container`, pas de `bin/station` dans l'exercice ; le niveau référence l'image `localhost/zeroemit-stations:<n>` à sa version courante (un test le vérifie) |
 
 Tout autre champ est refusé. Le YAML est lu strictement : une clé en double est une erreur.
 
@@ -97,6 +97,7 @@ Chaque vérification est un objet à une seule clé, son type.
 ## Niveaux locaux
 
 - Le dossier d'exercice contient les fichiers du niveau (`levelFiles`), la commande `station` dans `bin/` (Nextflow ajoute ce dossier au `PATH` des tâches) et un `README.md` (histoire, objectif).
+- **Stations en conteneur** (`environment.station: container`, ADR 0013) : pas de `bin/station`, qui masquerait la commande de l'image ; `zeroemit watch` construit l'image `localhost/zeroemit-stations:<n>` si elle manque. Les tâches qui tournent hors de l'image échouent avec le code 127 (`station: command not found`).
 - **Chemins** : nf-test lance le pipeline depuis son propre dossier (`.nf-test/tests/<hash>/`). Un chemin relatif au dossier de lancement (`'map/tiles/*.json'`) n'y trouve rien. Le code d'un niveau local part donc de `projectDir` : `channel.fromPath("${projectDir}/map/tiles/*.json")`.
 - **`checks` en local** : la CLI les évalue sur la vraie sortie. Une vérification `view` y est comparée à toutes les lignes de la sortie standard, puisque Nextflow ne sépare pas `view` de `println`.
 - **Vérification** : `pnpm levels:check-local` (`conformance/check-local-levels.ts`) applique la règle 6 ci-dessous avec le vrai Nextflow et nf-test.

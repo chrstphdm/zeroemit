@@ -7,6 +7,9 @@
  *   lint errors: they are what the player repairs), `nf-test test` fails.
  *
  * Requires the pinned Nextflow, nf-test, Node and a build (pnpm build).
+ * Levels whose stations run in a container (ADR 0013) also need Docker: the
+ * stations image is built first. Without Docker they are skipped, except on
+ * CI (CI=true), where that is a failure.
  *
  * Usage: node conformance/check-local-levels.ts [level.yaml...]
  *        NEXTFLOW=/path/to/nextflow NF_TEST=/path/to/nf-test node conformance/check-local-levels.ts
@@ -19,7 +22,8 @@ import { fileURLToPath } from "node:url";
 import type { Level } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack } from "../packages/levels/dist/node.js";
 import { evaluateChecks } from "../packages/cli/dist/checks.js";
-import { writeExercise } from "../packages/cli/dist/exercise.js";
+import { needsImage, writeExercise } from "../packages/cli/dist/exercise.js";
+import { ensureImage, type ImageResult } from "../packages/cli/dist/image.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const nextflow = process.env["NEXTFLOW"] ?? "nextflow";
@@ -73,9 +77,22 @@ const only = process.argv.slice(2).map((f) => resolve(f));
 const pack = await loadPack(join(root, "levels"));
 if (pack.issues.length > 0) throw new Error(pack.issues.map((i) => formatIssue(i.file, i.issue)).join("\n"));
 let failed = 0;
+let image: ImageResult | null = null;
 for (const { file, level } of pack.levels) {
   if (level.mode !== "local") continue;
   if (only.length > 0 && !only.includes(join(root, "levels", file))) continue;
+  if (needsImage(level)) {
+    image ??= await ensureImage(() => console.log("building the stations image..."));
+    if (image.status === "no-docker" && process.env["CI"] !== "true") {
+      console.log(`skip  levels/${file} (needs Docker)`);
+      continue;
+    }
+    if (image.status === "no-docker" || image.status === "failed") {
+      console.log(`FAIL  levels/${file}\n      stations image: ${image.status}\n      ${image.output.replace(/\n/g, "\n      ")}`);
+      failed++;
+      continue;
+    }
+  }
   const problems = await check(level);
   console.log(`${problems.length === 0 ? "ok  " : "FAIL"}  levels/${file}`);
   for (const p of problems) console.log(`      ${p.replace(/\n/g, "\n      ")}`);

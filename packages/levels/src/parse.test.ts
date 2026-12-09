@@ -98,6 +98,18 @@ describe("parseLevel", () => {
     ]);
   });
 
+  it("accepts environment.station on local levels only (ADR 0013)", () => {
+    const local = (station: unknown) =>
+      parseLevel(variant((l) => Object.assign(l, { mode: "local", tests: { "tests/main.nf.test": "x" }, environment: { station } })));
+    expect(local("container").ok).toBe(true);
+    expect(local("bin").ok).toBe(true);
+    expect(local("docker").ok).toBe(false);
+    const browser = issues(variant((l) => (l["environment"] = { station: "container" })));
+    expect(browser.map((i) => [i.path, i.message])).toEqual([
+      ["/environment", "'environment' is for local levels only: the browser simulates the stations"],
+    ]);
+  });
+
   it("requires exactly three hints", () => {
     const found = issues(variant((l) => l["hints"].pop()));
     expect(found).toEqual([expect.objectContaining({ path: "/hints", message: "must not have fewer than 3 items" })]);

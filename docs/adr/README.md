@@ -19,6 +19,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0013](0013-image-stations.md) | Image de conteneur des stations et champ `environment` | Accepté |
 | [0014](0014-tests-du-joueur.md) | Vérifier les tests écrits par le joueur : stations défaillantes | Accepté |
 | [0015](0015-ecran-de-niveau.md) | Écran de niveau : départ, flux, bidons | Accepté |
+| [0017](0017-progression-locale.md) | Progression locale, export, pénalité des indices | Proposé |
 
 ## Gabarit
 

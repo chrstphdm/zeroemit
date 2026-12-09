@@ -5,8 +5,8 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b faite (brief de l'écran, `12-ecran-de-jeu.md`, ADR 0015 proposé), 1c à faire.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014).
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b faite (brief de l'écran, `12-ecran-de-jeu.md`, ADR 0015 accepté), 1c à faire.
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -15,7 +15,7 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 
 1. **Cadrage**, sans code d'interface :
    - 1a. Ce plan ; ADR 0003 complété (framework du jeu : Svelte 5). Accepté (#25).
-   - 1b. `/impeccable shape` de l'écran principal : brief confirmé (`12-ecran-de-jeu.md`), ADR 0015 proposé, maquette animée dans `docs/maquettes/`.
+   - 1b. `/impeccable shape` de l'écran principal : brief confirmé (`12-ecran-de-jeu.md`), ADR 0015 accepté, maquette animée dans `docs/maquettes/`.
    - 1c. ADR sur la trace d'exécution du simulateur (ce que la carte montre aux actes 1 à 3, où il n'y a pas encore de process) et sur la progression locale (stockage, format d'export et d'import).
 2. **Simulateur, acte 1** (Groovy utile manquant : fonctions, `?:`, `?.`, `in`, `inject`, `groupBy`, `sum`, `sort`… voir `04-simulateur.md`), chaque construction avec ses tests et son cas de conformité ; niveaux 1.1 à 1.6. Jouables par les tests seulement, l'interface n'existant pas encore.
 3. **`packages/game`, squelette jouable** : Vite et le framework retenu, niveaux embarqués, éditeur CodeMirror avec les diagnostics de `lintScript`, console, simulateur dans un Web Worker, vérifications, indices, progression. L'acte 1 se joue de bout en bout. Déploiement sur GitHub Pages.
@@ -34,7 +34,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Fait** :
   - `/impeccable shape` de l'écran de niveau, après plusieurs rondes d'esquisses : carte isométrique, cases de pollution, tuyaux au-dessus de la carte, puis plateaux et flux ;
   - le brief, dans `docs/12-ecran-de-jeu.md`. L'écran a trois bandes : Départ, Flux (façon plan de métro, avec un signe géométrique par concept), Bidons. Un bidon est une sortie nommée avec une règle d'acceptation, ce qui rend la vérification visible. La grande carte devient l'écran de campagne. Les jetons sont des copies des relevés, et à partir de l'acte 4 la tuile traitée se met à jour au départ ;
-  - ADR 0015 (proposé), qui modifie la direction artistique de `02-univers.md` ;
+  - ADR 0015 (accepté), qui modifie la direction artistique de `02-univers.md` ;
   - `02-univers.md` : documents de mission (feuille de mission, cadastre), ce qui donne un sens à `splitCsv` ;
   - la maquette animée, dans `docs/maquettes/ecran-flux.html` (écrite à la main, sans le simulateur).
 - **Ouvert** :

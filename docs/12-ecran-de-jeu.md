@@ -1,6 +1,6 @@
 # 12 — L'écran de jeu
 
-> Brief de conception (`/impeccable shape`, jalon 2, étape 1b), confirmé avec l'utilisateur le 2026-12-09. Décision de fond : ADR 0015 (proposé). Maquette animée : [`maquettes/ecran-flux.html`](maquettes/ecran-flux.html), à ouvrir dans un navigateur.
+> Brief de conception (`/impeccable shape`, jalon 2, étape 1b), confirmé avec l'utilisateur le 2026-12-09. Décision de fond : ADR 0015 (accepté). Maquette animée : [`maquettes/ecran-flux.html`](maquettes/ecran-flux.html), à ouvrir dans un navigateur.
 >
 > Ce document fixe l'intention. Les valeurs (couleurs, tailles, typographie) seront fixées dans `DESIGN.md`, écrit à partir du premier écran construit (étape 4).
 

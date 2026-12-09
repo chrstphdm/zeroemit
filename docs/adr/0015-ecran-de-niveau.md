@@ -1,6 +1,6 @@
 # 0015 — Écran de niveau : départ, flux, bidons
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-09
 
 ## Contexte

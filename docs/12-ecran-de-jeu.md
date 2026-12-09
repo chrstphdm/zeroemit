@@ -27,7 +27,7 @@
 | --- | --- |
 | **Départ** (à gauche) | Les tuiles du niveau, listées comme des fichiers. Une puce par tuile : identifiant, terrain en fond, barre de pollution. Un motif (`'map/tiles/A0*.json'`) met en évidence les tuiles qu'il sélectionne ; les fichiers hors motif sont listés à part. |
 | **Flux** (au centre) | Le pipeline du joueur, avec un signe par concept (voir section 4) et des jetons qui circulent. |
-| **Bidons** (à droite) | Les sorties du pipeline. Chaque bidon reçoit les jetons d'un channel nommé et n'accepte que ce que sa règle autorise (voir ci-dessous). |
+| **Bidons** (à droite) | Les sorties du pipeline. Chaque bidon reçoit les éléments d'une sortie de workflow et n'accepte que ce que sa règle autorise (voir ci-dessous). |
 
 **La grande carte** (la parcelle, la vallée, la région…) quitte l'écran de niveau. Elle devient l'**écran de campagne**, entre deux niveaux : elle montre où l'on est, les zones dépolluées et le fil rouge de l'histoire. Elle sera conçue à part, avec son propre `shape`.
 
@@ -40,7 +40,7 @@ Un jeton est une **copie du relevé** d'une tuile, pas la pollution aspirée hor
 
 ### Les bidons cibles
 
-Un bidon est une **sortie nommée du pipeline du joueur**, déclarée par le niveau : une branche (`sorted.other`), un channel nommé avec `set`, ou une sortie de process (`SEPARATE.out.sludge`). Rien n'est rempli « par magie » : un jeton n'entre dans un bidon que si le code du joueur l'envoie sur ce channel.
+Un bidon est une **sortie de workflow** (`publish:` et `output { }`, ADR 0018), déclarée par le niveau. Il porte le nom de la sortie (`oil`), et la ligne qui y mène porte le nom du channel publié (`sorted.oil`, `SEPARATE.out.sludge`). Rien n'est rempli « par magie » : un jeton n'entre dans un bidon que si le code du joueur publie ce channel.
 
 Chaque bidon a une **règle d'acceptation**, écrite sur son étiquette en toutes lettres. Exemples :
 - une combinaison autorisée : « hydrocarbures + solvants seulement » ;
@@ -74,7 +74,7 @@ Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il appa
 | `collect`, `toList` | Un seul jeton sort, qui contient tous les autres. `flatten` fait l'inverse. |
 | `splitCsv` | Signe de registre (trois traits) : un document entre, une **fiche** par ligne en sort (voir ci-dessous). |
 | `view` | Un œil. Sa ligne s'écrit dans la console et le jeton continue (`view` renvoie les mêmes éléments). |
-| Channel nommé, sortie (`emit:`) | Un **bidon** au bout de la ligne : nom du channel, règle, contenu, compteur, état. |
+| Sortie de workflow (`publish:`) | Un **bidon** au bout de la ligne : nom de la sortie, règle, contenu, compteur, état. |
 | `process` | Un module rectangulaire à **N postes** (N = `maxForks` ou le parallélisme disponible), avec la file d'attente visible devant. Chaque sortie nommée (`emit:`) est une ligne de sortie qui porte son nom. |
 | Conteneur | Un cadre en pointillés autour du module : le kit scellé. |
 | Tuple | Des jetons accrochés les uns aux autres (le relevé, avec sa fiche de terrain accrochée). La meta map se lit au survol. |
@@ -138,8 +138,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 **À décider plus tard, à ne pas inventer pendant la construction :**
 - **La trace d'exécution du simulateur** (ADR à écrire, étape 1c) : jetons par arête, tâches avec poste et horaires, attentes de `join`. Le flux ne montre que ce que la trace contient.
 - **La pénalité des indices** : elle ne peut porter que sur le score de progression locale, puisque le classement ne voit pas les indices (ADR à écrire, étape 1c, avec la progression locale).
-- **Les règles des bidons dans le format de niveau** : une nouvelle vérification (un bidon = un channel nommé, avec une règle). Elle change le format v1, donc ADR 0009 complété ou nouvel ADR, avec le schéma. Le vocabulaire des règles doit rester petit : combinaison autorisée, exclusion, seuil, type de résidu.
-- **Les sorties de workflow** (`output { }`, publication) : à vérifier dans la documentation de la version épinglée avant d'en faire des bidons dans les actes avancés.
+- **Les règles des bidons** : proposées par l'ADR 0018 (vérification `drum` sur l'index d'une sortie de workflow).
 - **L'écran de campagne** : son propre `shape`.
 - **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
 - **Les signes non dessinés** dans la maquette (`map`, `groupTuple`, `combine`, `collect`, channel de valeur, tuple) : fixés dans `DESIGN.md`.

@@ -117,7 +117,7 @@ La formule et la commande sont fixées par l'ADR 0011. Les valeurs ci-dessous so
 
 ### Bidons
 
-Les sorties du pipeline, à droite de l'écran de niveau (ADR 0015). Un bidon porte le nom d'un channel du joueur et une règle d'acceptation (« hydrocarbures + solvants seulement », « sans hydrocarbures », « boues seulement »). Conforme, il est rendu ; un jeton refusé le fait échouer.
+Les sorties du pipeline, à droite de l'écran de niveau (ADR 0015). Un bidon est une sortie de workflow du joueur (ADR 0018) ; il porte son nom et une règle d'acceptation (« hydrocarbures + solvants seulement », « sans hydrocarbures », « boues seulement »). Conforme, il est rendu ; un jeton refusé le fait échouer.
 
 ### Documents de mission
 

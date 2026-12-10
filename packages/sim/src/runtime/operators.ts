@@ -3,6 +3,7 @@
  * Nextflow 26.10.7 source (modules/nextflow/.../extension, splitter) and
  * checked by a case in conformance/cases/.
  */
+import type { Position } from "../ast/nodes.js";
 import { Channel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Closure, format, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
@@ -11,8 +12,8 @@ import type { VirtualFs } from "./vfs.js";
 export interface OperatorContext {
   network: Network;
   fs: VirtualFs;
-  /** Prints a line produced by `view`. */
-  view: (line: string) => void;
+  /** Prints a line produced by `view`; returns its rank in the standard output. */
+  view: (line: string) => number;
   call: (closure: Closure, args: Value[]) => Value;
 }
 
@@ -33,18 +34,18 @@ function closureArg(name: string, args: Value[], optional = false): Closure | nu
 
 // -- factories ------------------------------------------------------------------
 
-export function channelFactory(ctx: OperatorContext, method: string, named: Named, args: Value[]): Channel {
+export function channelFactory(ctx: OperatorContext, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
   switch (method) {
     case "of":
       noOptions("channel.of", named);
-      return ctx.network.source(() => args);
+      return ctx.network.source("of", at, () => args);
     case "fromPath": {
       noOptions("channel.fromPath", named);
       const pattern = args[0];
       if (args.length !== 1 || typeof pattern !== "string") {
         throw new UnsupportedFeature("`channel.fromPath` with an argument that is not a single string");
       }
-      return ctx.network.source(() => ctx.fs.match(pattern));
+      return ctx.network.source("fromPath", at, () => ctx.fs.match(pattern));
     }
     default:
       throw new UnsupportedFeature(`\`channel.${method}\``);
@@ -53,41 +54,44 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
 
 // -- operators --------------------------------------------------------------------
 
-export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[]): Channel {
+export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
   switch (method) {
     case "map": {
       noOptions(method, named);
       const closure = closureArg(method, args)!;
       // MapOp: a null result is not emitted (conformance case map-null).
-      return simpleOperator(ctx.network, source, (value, out) => {
+      return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
         const result = ctx.call(closure, [value]);
-        if (result !== null) out.emit(result);
+        if (result !== null) out.emit(result, [item]);
+        else ctx.network.discard(out.node, item, "map-null");
       });
     }
     case "filter": {
       noOptions(method, named);
       const closure = closureArg(method, args)!;
-      return simpleOperator(ctx.network, source, (value, out) => {
-        if (truth(ctx.call(closure, [value]))) out.emit(value);
+      return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
+        if (truth(ctx.call(closure, [value]))) out.emit(value, [item]);
+        else ctx.network.discard(out.node, item, "filter");
       });
     }
     case "view": {
       noOptions(method, named);
       const closure = closureArg(method, args, true);
-      return simpleOperator(ctx.network, source, (value, out) => {
-        ctx.view(format(closure === null ? value : ctx.call(closure, [value])));
-        out.emit(value);
+      return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
+        const stdout = ctx.view(format(closure === null ? value : ctx.call(closure, [value])));
+        ctx.network.tracer.view(out.node, item, stdout);
+        out.emit(value, [item]);
       });
     }
     case "splitCsv":
       if (args.length > 0) throw new UnsupportedFeature("`splitCsv` with positional arguments");
-      return splitCsv(ctx, source, named);
+      return splitCsv(ctx, source, named, at);
     case "join": {
       noOptions(method, named);
       const right = args[0];
       if (args.length !== 1) throw new UnsupportedFeature("`join` without exactly one channel argument");
       if (!(right instanceof Channel)) throw new ScriptError("Invalid operator `join` argument -- it must be a channel type");
-      return join(ctx, source, right);
+      return join(ctx, source, right, at);
     }
     default:
       throw new UnsupportedFeature(`Operator \`${method}\``);
@@ -99,27 +103,36 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
  * when both sides hold an item for a key, the first of each is emitted as
  * `[key, left values..., right values...]`. Unmatched items are dropped.
  */
-function join(ctx: OperatorContext, left: Channel, right: Channel): Channel {
-  const out = ctx.network.channel();
-  // key -> side -> pending value lists
-  const buffer = new Map<string, Value[][][]>();
+function join(ctx: OperatorContext, left: Channel, right: Channel, at: Position | null): Channel {
+  const node = ctx.network.node("join", at);
+  const out = ctx.network.channel(node);
+  // key -> side -> pending value lists, with their trace items
+  const buffer = new Map<string, { values: Value[]; item: number }[][]>();
   let open = 2;
   const operator = {
-    onNext(port: number, item: Value) {
+    node,
+    onNext(port: number, item: Value, id: number) {
       // DataflowHelper.makeKey with pivot [0]
       const keys = Array.isArray(item) ? item.slice(0, 1) : [item];
       const values = Array.isArray(item) ? item.slice(1) : [];
       const hash = hashKey(keys);
       let sides = buffer.get(hash);
       if (sides === undefined) buffer.set(hash, (sides = [[], []]));
-      sides[port]!.push(values);
+      sides[port]!.push({ values, item: id });
       if (sides[0]!.length === 0 || sides[1]!.length === 0) return;
       // addToList spreads each list into the result
-      const result: Value[] = [...keys, ...sides[0]!.shift()!, ...sides[1]!.shift()!];
-      out.emit(result.length === 1 ? result[0]! : result);
+      const l = sides[0]!.shift()!;
+      const r = sides[1]!.shift()!;
+      const result: Value[] = [...keys, ...l.values, ...r.values];
+      out.emit(result.length === 1 ? result[0]! : result, [l.item, r.item]);
     },
     onComplete() {
-      if (--open === 0) out.close();
+      if (--open > 0) return;
+      // Items left without a partner are dropped when both inputs are done.
+      for (const sides of buffer.values()) {
+        for (const side of sides) for (const pending of side) ctx.network.discard(node, pending.item, "join-unmatched");
+      }
+      out.close();
     },
   };
   ctx.network.subscribe(left, operator, 0);
@@ -128,7 +141,7 @@ function join(ctx: OperatorContext, left: Channel, right: Channel): Channel {
 }
 
 /** `splitCsv` (CsvSplitter, CsvParser) with the options `header: true` and `sep`. */
-function splitCsv(ctx: OperatorContext, source: Channel, named: Named): Channel {
+function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Position | null): Channel {
   let header = false;
   let sep = ",";
   for (const [key, value] of named) {
@@ -136,7 +149,8 @@ function splitCsv(ctx: OperatorContext, source: Channel, named: Named): Channel 
     else if (key === "sep" && typeof value === "string" && value.length === 1) sep = value;
     else throw new UnsupportedFeature(`The \`splitCsv\` option ${key}: ${format(value)}`);
   }
-  return simpleOperator(ctx.network, source, (item, out) => {
+  return simpleOperator(ctx.network, source, "splitCsv", at, (item, id, out) => {
+    let rows = 0;
     if (!(item instanceof NfPath)) throw new UnsupportedFeature(`\`splitCsv\` on a ${typeName(item)}`);
     // BufferedReader.readLine: \n, \r and \r\n end a line; blank lines are skipped
     const lines = ctx.fs.read(item).split(/\r\n|\r|\n/);
@@ -153,14 +167,16 @@ function splitCsv(ctx: OperatorContext, source: Channel, named: Named): Channel 
       const line = lines[i]!;
       if (line === "") continue;
       const tokens = parseCsvLine(line, sep);
+      rows++;
       if (columns === null) {
-        out.emit(tokens);
+        out.emit(tokens, [id]);
       } else {
         const record: GMap = new Map();
         columns.forEach((column, c) => record.set(column, tokens[c] ?? null));
-        out.emit(record);
+        out.emit(record, [id]);
       }
     }
+    if (rows === 0) ctx.network.discard(out.node, id, "split-empty");
   });
 }
 

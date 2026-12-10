@@ -10,3 +10,13 @@ export { parseScript, type Diagnostic, type ParseOutput } from "./parser/parse.j
 export { lintScript, type LintOutput } from "./lint.js";
 export type * as Ast from "./ast/nodes.js";
 export { run, LAUNCH_DIR, type RunOptions, type RunResult, type RunError } from "./run.js";
+export {
+  TRACE_LIMIT,
+  type DiscardReason,
+  type Trace,
+  type TraceData,
+  type TraceEdge,
+  type TraceEvent,
+  type TraceNode,
+  type TraceValue,
+} from "./trace.js";

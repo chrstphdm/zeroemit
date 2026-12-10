@@ -9,6 +9,7 @@ import { Network, seededRandom } from "./runtime/dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./runtime/errors.js";
 import { Interpreter } from "./runtime/interpreter.js";
 import { VirtualFs } from "./runtime/vfs.js";
+import { Tracer, type Trace } from "./trace.js";
 
 /** Launch directory of the virtual file system. Printed paths are shown relative to it. */
 export const LAUNCH_DIR = "/launch";
@@ -38,11 +39,15 @@ export interface RunResult {
   diagnostics: Diagnostic[];
   error: RunError | null;
   seed: number;
+  /** Plan of the network and ordered events (ADR 0016); empty when the script does not run. */
+  trace: Trace;
 }
 
 export function run(script: string, options: RunOptions = {}): RunResult {
   const seed = options.seed ?? 0;
-  const result: RunResult = { status: "success", stdout: [], viewLines: [], diagnostics: [], error: null, seed };
+  const normalise = (text: string) => text.split(`${LAUNCH_DIR}/`).join("");
+  const tracer = new Tracer(normalise);
+  const result: RunResult = { status: "success", stdout: [], viewLines: [], diagnostics: [], error: null, seed, trace: tracer.finish() };
   const linted = lintScript(script);
   result.diagnostics = linted.diagnostics;
   if (linted.script === null || linted.diagnostics.some((d) => d.severity === "error")) {
@@ -50,16 +55,17 @@ export function run(script: string, options: RunOptions = {}): RunResult {
     return result;
   }
 
-  const normalise = (text: string) => text.split(`${LAUNCH_DIR}/`).join("");
-  const network = new Network(seededRandom(seed));
+  const network = new Network(seededRandom(seed), tracer);
   const interpreter = new Interpreter({
     network,
     fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
     println: (text) => result.stdout.push(...normalise(text).split("\n")),
     view: (text) => {
       const line = normalise(text);
+      const rank = result.stdout.length;
       result.viewLines.push(line);
       result.stdout.push(...line.split("\n"));
+      return rank;
     },
   });
   try {
@@ -75,6 +81,8 @@ export function run(script: string, options: RunOptions = {}): RunResult {
       line: at.line,
       column: at.column,
     };
+    tracer.error(at, error.message);
   }
+  result.trace = tracer.finish();
   return result;
 }

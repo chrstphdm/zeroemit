@@ -49,7 +49,22 @@ Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregis
 
 ### Trace d'exécution
 
-Décidé (ADR 0016) : `run` rendra une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
+Décidé (ADR 0016) : `run` rend une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
+
+Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sources et les opérateurs actuels :
+- **Nœuds** : `of`, `fromPath`, `map`, `filter`, `view`, `splitCsv`, `join`. Chacun est placé à la position du nom de la méthode.
+- **Liens** : un lien par abonnement. Un lien porte le nom de la première variable qui reçoit le channel (`tiles = …`). `set`, `branch` et les sorties de process viendront avec ces constructions.
+- **Événements** :
+  - chaque valeur émise reçoit un identifiant et ses parents ;
+  - `view` donne son rang dans `viewLines` et dans la sortie standard ;
+  - `close` est enregistré quand la fin d'un lien est délivrée ;
+  - une erreur d'exécution termine la trace.
+- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), et **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne. Ce dernier motif n'est pas listé dans l'ADR 0016 ; sans lui, le bilan ne tiendrait pas, car la valeur disparaîtrait sans événement.
+- **Garanties** vérifiées par `trace.test.ts`, sur tous les cas de conformité et cinq graines :
+  - même graine, même trace ;
+  - les `view` donnent exactement `viewLines` ;
+  - le bilan : toute valeur émise est délivrée sur chaque lien, puis consommée ou écartée ;
+  - le plafond de 100 000 événements.
 
 ## Sous-ensemble du langage
 

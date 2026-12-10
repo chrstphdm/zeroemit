@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (squelette de `packages/game`, l'acte 1 se joue de bout en bout). Prochaine : étape 4, `DESIGN.md` et la carte.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 en cours : 4a, la trace du simulateur ; 4b, la bande Flux du jeu.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,21 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 4a : la trace d'exécution
+
+- **Fait** : `run` rend la trace de l'ADR 0016 (`packages/sim/src/trace.ts`) :
+  - le plan : nœuds à leur position dans le script, liens nommés d'après leur variable ;
+  - les événements : `emit` avec les parents de la valeur, `deliver`, `discard`, `view` avec ses rangs, `close`, `error` ;
+  - un plafond de 100 000 événements.
+
+  Détail dans `04-simulateur.md`.
+- **Vérifié** par `trace.test.ts`, sur les 21 cas de conformité et 5 graines :
+  - même graine, même trace ;
+  - les lignes de `view` correspondent à la sortie ;
+  - aucune valeur ne disparaît sans événement.
+- **Écart avec l'ADR 0016** : le motif de rejet `split-empty`, pour un CSV sans ligne. Sans lui, le bilan serait faux. Noté dans `04-simulateur.md`.
+- **Découpage de l'étape 4** : `DESIGN.md` est fait (#33). La « carte animée » est désormais la bande Flux (ADR 0015) ; elle vient en 4b. L'écran de campagne (la grande carte) demandera son propre `shape`.
 
 ### 2026-12-11 — Jalon 2, étape 3 : le jeu navigateur, acte 1
 

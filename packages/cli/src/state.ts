@@ -4,24 +4,22 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import type { Lang } from "./i18n.js";
+import type { LevelProgress, Progress } from "@zeroemit/levels";
 
 export const STATE_FILE = ".zeroemit/state.json";
 
-export interface ExerciseState {
+/** One exercise: the shared format (ADR 0017), with its folder always set. */
+export interface ExerciseState extends LevelProgress {
   /** Folder relative to the workspace root. */
   dir: string;
-  done: boolean;
-  /** Hints shown so far (0 to 3). */
-  hints: number;
 }
 
-export interface State {
-  format: 1;
-  lang: Lang;
-  /** Extra packs (`--pack`), absolute paths, loaded again by every command. */
-  packs: string[];
-  /** Keyed by `<pack>/<level id>`, in playing order. */
+/**
+ * The shared progress format (packages/levels/src/progress.ts). Packs are
+ * absolute paths (`--pack`), loaded again by every command; exercises are
+ * in playing order.
+ */
+export interface State extends Progress {
   exercises: Record<string, ExerciseState>;
 }
 

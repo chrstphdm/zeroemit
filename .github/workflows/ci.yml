@@ -23,6 +23,8 @@ jobs:
         run: pnpm parser:generate && git diff --exit-code packages/sim/src/parser/generated
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Browser game (svelte-check, Vite build)
+        run: pnpm --filter @zeroemit/game check && pnpm --filter @zeroemit/game build
 
   # The real tools: local levels (lint, run, checks, nf-test) and the
   # recorded conformance runs that the simulator is compared with.

@@ -1,0 +1,71 @@
+/**
+ * The `checks` of a level, evaluated on a simulator run. The result keeps
+ * every check, passed or not, with a line-by-line comparison for the output
+ * checks, so the screen can say exactly what is missing.
+ */
+import type { Check } from "@zeroemit/levels";
+import type { Ast, RunResult } from "@zeroemit/sim";
+
+export type LineMark = { want: string; ok: boolean; got: string | null };
+
+export type CheckResult =
+  | { kind: "lines"; source: "stdout" | "view"; unordered: boolean; ok: boolean; lines: LineMark[]; extra: number }
+  | { kind: "uses"; op: string; negated: boolean; ok: boolean }
+  | { kind: "exit"; want: "success" | "error"; ok: boolean }
+  | { kind: "unsupported"; name: string; ok: false };
+
+/** True when the script calls a method named `name` (same walk as the CLI). */
+export function callsMethod(node: unknown, name: string): boolean {
+  if (Array.isArray(node)) return node.some((n) => callsMethod(n, name));
+  if (typeof node !== "object" || node === null) return false;
+  const record = node as Record<string, unknown>;
+  const method = record["method"] as { kind?: string; value?: unknown } | undefined;
+  if (record["kind"] === "call" && method?.kind === "constant" && method.value === name) return true;
+  return Object.values(record).some((v) => callsMethod(v, name));
+}
+
+/** Compares printed lines with the expected ones, line by line. */
+export function compareLines(want: readonly string[], got: readonly string[], unordered: boolean): { ok: boolean; lines: LineMark[]; extra: number } {
+  if (!unordered) {
+    const lines = want.map((w, i) => {
+      const g = got[i] ?? null;
+      return { want: w, ok: g === w, got: g };
+    });
+    const extra = Math.max(0, got.length - want.length);
+    return { ok: extra === 0 && lines.every((l) => l.ok), lines, extra };
+  }
+  const pool = [...got];
+  const lines = want.map((w) => {
+    const at = pool.indexOf(w);
+    if (at >= 0) pool.splice(at, 1);
+    return { want: w, ok: at >= 0, got: at >= 0 ? w : null };
+  });
+  return { ok: pool.length === 0 && lines.every((l) => l.ok), lines, extra: pool.length };
+}
+
+/**
+ * Evaluates the checks. `script` is the parsed AST of the player's code
+ * (null when it does not parse).
+ */
+export function evaluateChecks(checks: readonly Check[], script: Ast.ScriptNode | null, run: RunResult): CheckResult[] {
+  return checks.map((check): CheckResult => {
+    if ("stdout" in check || "view" in check) {
+      const [source, spec, got] = "stdout" in check ? (["stdout", check.stdout, run.stdout] as const) : (["view", check.view, run.viewLines] as const);
+      const unordered = spec.unordered === true;
+      return { kind: "lines", source, unordered, ...compareLines(spec.lines, got, unordered) };
+    }
+    if ("uses_operator" in check) return { kind: "uses", op: check.uses_operator, negated: false, ok: callsMethod(script, check.uses_operator) };
+    if ("not_uses" in check) return { kind: "uses", op: check.not_uses, negated: true, ok: script !== null && !callsMethod(script, check.not_uses) };
+    if ("exit" in check) return { kind: "exit", want: check.exit, ok: run.status === check.exit };
+    return { kind: "unsupported", name: Object.keys(check)[0] ?? "?", ok: false };
+  });
+}
+
+/** Tile ids (one zone letter, two digits) named in a printed line, in order. */
+export function tilesNamed(line: string, known: ReadonlySet<string>): string[] {
+  const out: string[] = [];
+  for (const match of line.matchAll(/(?<![A-Za-z0-9])[A-Z][0-9]{2}(?![0-9])/g)) {
+    if (known.has(match[0]) && !out.includes(match[0])) out.push(match[0]);
+  }
+  return out;
+}

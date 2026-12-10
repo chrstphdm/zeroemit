@@ -14,5 +14,8 @@
     "packages/*/scripts/**/*.ts",
     "conformance/**/*.ts",
     "vitest.config.ts"
+  ],
+  "exclude": [
+    "packages/game/**"
   ]
 }

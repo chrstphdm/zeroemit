@@ -1,0 +1,205 @@
+/*
+ * Zero Emit, level screen. Tokens from the confirmed brief
+ * (docs/12-ecran-de-jeu.md) and its mock-up; DESIGN.md records them.
+ */
+:root {
+  --ground: #edf1f4;
+  --paper: #ffffff;
+  --ink: #1b2330;
+  --ink2: #4a5566;
+  --mute: #5f6b78;
+  --hair: #d5dce3;
+  --hair2: #e6ebf0;
+  --wash: #f5f7f9;
+  --treated: #12806a;
+  --treated-deep: #0d6654;
+  --treated-wash: #e3f2ee;
+  --fault: #b3261e;
+  --fault-wash: #fbeceb;
+  --select: #cfe0f7;
+
+  /* One hue per story scale, on the act number. */
+  --act-plot: #2b59c3;
+  --act: var(--act-plot);
+  --act-wash: #e6edfa;
+
+  /* Pollutants (glossary, docs/02-univers.md). Each also has a pattern. */
+  --p-oil: #2a2623;
+  --p-metals: #7b4fa0;
+  --p-plastics: #2f6fb5;
+  --p-solvents: #e2b21c;
+  --p-forever: #c8372d;
+
+  /* Terrains: the tint behind a tile chip. */
+  --t-sand: #f3e7c4;
+  --t-clay: #e7cdb6;
+  --t-rock: #d9dee0;
+  --t-marsh: #cfe5db;
+  --t-urban: #e1e5ec;
+
+  --font-ui: "Jost Variable", "Jost", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-pill: 999px;
+  --radius: 10px;
+  --shadow-pop: 0 10px 30px rgb(27 35 48 / 0.14), 0 2px 6px rgb(27 35 48 / 0.08);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+  accent-color: var(--treated);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+#app {
+  height: 100%;
+}
+
+::selection {
+  background: var(--select);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--act);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code,
+kbd {
+  font-family: var(--font-code);
+  font-size: 0.9em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--act);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pills: the only button shape. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pill:hover:not(:disabled) {
+  background: var(--wash);
+}
+
+.pill:disabled {
+  cursor: default;
+  border-color: var(--hair);
+  color: var(--mute);
+}
+
+.pill.go {
+  background: var(--treated);
+  border-color: var(--treated);
+  color: #fff;
+  font-weight: 600;
+}
+
+.pill.go:hover:not(:disabled) {
+  background: var(--treated-deep);
+  border-color: var(--treated-deep);
+}
+
+.pill.go:disabled {
+  background: var(--treated-deep);
+  border-color: var(--treated-deep);
+  color: #fff;
+}
+
+.pill.quiet {
+  border-color: var(--hair);
+  height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.pill.quiet:hover:not(:disabled) {
+  border-color: var(--ink2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

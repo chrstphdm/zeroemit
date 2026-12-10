@@ -1,0 +1,674 @@
+<script lang="ts">
+  import { HINT_PENALTIES, type Lang } from "@zeroemit/levels";
+  import { tick, untrack } from "svelte";
+  import Checks from "./components/Checks.svelte";
+  import Console from "./components/Console.svelte";
+  import DepartureBand from "./components/DepartureBand.svelte";
+  import Editor from "./components/Editor.svelte";
+  import Icon from "./components/Icon.svelte";
+  import Nav from "./components/Nav.svelte";
+  import Patterns from "./components/Patterns.svelte";
+  import Rich from "./components/Rich.svelte";
+  import type { CheckResult } from "./lib/checks.js";
+  import { t } from "./lib/i18n.js";
+  import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
+  import { progress } from "./lib/progress.svelte.js";
+  import { SimClient, type RunOutcome } from "./lib/sim-client.js";
+
+  const sim = new SimClient();
+  /** Act 1 has no randomness; later acts will let the player change the seed. */
+  const SEED = 0;
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  const lang = $derived<Lang>(progress.value.lang);
+
+  function isDone(key: string): boolean {
+    return progress.level(key).done;
+  }
+
+  /** The first level of an act is open; each next one opens once the previous is certified. */
+  function isOpen(key: string): boolean {
+    const found = LEVELS.find((l) => l.key === key);
+    if (found === undefined) return false;
+    const act = levelsOfAct(found.level.act);
+    const i = act.findIndex((l) => l.key === key);
+    return i === 0 || isDone(key) || isDone(act[i - 1]?.key ?? "");
+  }
+
+  function fromHash(): GameLevel | null {
+    const id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    const found = LEVELS.find((l) => l.level.id === id);
+    return found !== undefined && isOpen(found.key) ? found : null;
+  }
+
+  function firstToPlay(): GameLevel {
+    const playable = LEVELS.filter((l) => isOpen(l.key));
+    const found = playable.find((l) => !isDone(l.key)) ?? playable.at(-1) ?? LEVELS[0];
+    if (found === undefined) throw new Error("no level embedded");
+    return found;
+  }
+
+  let current = $state<GameLevel>(fromHash() ?? firstToPlay());
+  const level = $derived(current.level);
+  const mine = $derived(progress.level(current.key));
+  const tileIds = $derived(new Set(level.map.tiles.map((tile) => tile.tile)));
+  const actLevels = $derived(levelsOfAct(level.act));
+  const next = $derived(actLevels[actLevels.findIndex((l) => l.key === current.key) + 1] ?? null);
+
+  let editor = $state<ReturnType<typeof Editor> | null>(null);
+  let outcome = $state<RunOutcome | null>(null);
+  let results = $state<CheckResult[] | null>(null);
+  let running = $state(false);
+  let success = $state<{ score: number } | null>(null);
+  let lit = $state<ReadonlySet<string>>(new Set());
+  let announce = $state("");
+  let briefingOpen = $state(false);
+  let side = $state<HTMLElement | null>(null);
+  let hintsSection = $state<HTMLElement | null>(null);
+  let nextButton = $state<HTMLButtonElement | null>(null);
+
+  // Reset the screen when the level changes.
+  $effect(() => {
+    const level = current;
+    // Only a level change resets the screen, not a progress save.
+    untrack(() => resetScreen(level));
+  });
+
+  function resetScreen(target: GameLevel): void {
+    outcome = null;
+    results = null;
+    success = null;
+    lit = new Set();
+    briefingOpen = progress.level(target.key).seenStory !== true;
+    if (location.hash !== `#/${target.level.id}`) history.replaceState(null, "", `#/${target.level.id}`);
+  }
+
+  $effect(() => {
+    document.title = `${level.act}.${level.order} · ${level.title[lang]} · Zero Emit`;
+  });
+
+  $effect(() => {
+    document.documentElement.lang = lang;
+  });
+
+  function code(): string {
+    return progress.level(current.key).draft ?? current.starter;
+  }
+
+  function pick(target: GameLevel): void {
+    if (!isOpen(target.key) || target.key === current.key) return;
+    progress.flush();
+    current = target;
+    progress.setAct(target.level.act);
+  }
+
+  async function runCode(): Promise<void> {
+    if (running) return;
+    running = true;
+    success = null;
+    // Running the code means the briefing was read: fold it away.
+    if (briefingOpen) {
+      briefingOpen = false;
+      progress.seeStory(current.key);
+    }
+    announce = t(lang, "running");
+    // Plain copies: Svelte state proxies cannot cross to the worker.
+    const ran = await sim.run(code(), $state.snapshot(current.files), SEED, $state.snapshot(level.checks));
+    running = false;
+    outcome = ran;
+    results = ran.kind === "done" ? ran.checks : null;
+    const error = ran.kind === "done" ? ran.result.error : null;
+    if (error !== null && error.line > 0) editor?.markRunError({ severity: "error", line: error.line, column: error.column, message: error.message });
+    const passed = results?.filter((r) => r.ok).length ?? 0;
+    const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
+    announce = t(lang, "summary", { lines, ok: passed, all: level.checks.length });
+    if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
+      const score = progress.succeed(current.key, code(), SEED);
+      success = { score };
+      announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
+      await tick();
+      side?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+
+  async function showHint(): Promise<void> {
+    if (mine.hints >= 3) return;
+    progress.showHint(current.key);
+    await tick();
+    hintsSection?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    hintsSection?.querySelector<HTMLElement>("li:last-child")?.focus();
+  }
+
+  function resetCode(): void {
+    if (!confirm(t(lang, "resetConfirm"))) return;
+    editor?.setCode(current.starter);
+    progress.clearDraft(current.key);
+  }
+
+  function startLevel(): void {
+    briefingOpen = false;
+    progress.seeStory(current.key);
+    editor?.goto(1, 1);
+  }
+
+  function pct(i: number): string {
+    return `−${Math.round((HINT_PENALTIES[i] ?? 0) * 100)} %`;
+  }
+
+  function onKey(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      void runCode();
+    }
+  }
+</script>
+
+<svelte:window onkeydown={onKey} onbeforeunload={() => progress.flush()} onhashchange={() => { const target = fromHash(); if (target !== null) pick(target); }} />
+
+<Patterns />
+<section class="narrow" aria-labelledby="narrow-title">
+  <p class="narrow-mark" aria-hidden="true">ZE</p>
+  <h1 id="narrow-title">{t(lang, "narrowTitle")}</h1>
+  <p>{t(lang, "narrowBody")}</p>
+</section>
+<a class="skip" href="#editor-section">{t(lang, "skip")}</a>
+
+<div class="screen" style:--act="var(--act-plot)">
+  <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} />
+
+  <header class="head">
+    <p class="num" aria-label="{t(lang, 'act')} {level.act}, {level.order}">{level.act}.{level.order}</p>
+    <div class="goal">
+      <h1 class="visually-hidden">{level.act}.{level.order} · {level.title[lang]}</h1>
+      <p><Rich text={level.goal[lang]} /></p>
+    </div>
+    <div class="actions">
+      {#if mine.hints < 3}
+        <button
+          type="button"
+          class="pill"
+          onclick={showHint}
+          aria-label="{t(lang, 'hint')} {mine.hints + 1}/3, {t(lang, 'hintCost', { pct: pct(mine.hints).replace('−', '') })}"
+        >
+          <Icon name="hint" />
+          {t(lang, "hint")}
+          <span class="cost">{mine.hints + 1}/3 · {pct(mine.hints)}</span>
+        </button>
+      {:else}
+        <button type="button" class="pill" disabled>{t(lang, "hintAll")}</button>
+      {/if}
+      <button type="button" class="pill go" onclick={runCode} disabled={running} aria-keyshortcuts={MAC ? "Meta+Enter" : "Control+Enter"}>
+        <Icon name="play" />
+        {running ? t(lang, "running") : outcome === null ? t(lang, "run") : t(lang, "rerun")}
+        <kbd>{MAC ? "⌘" : "Ctrl"} ↵</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="body">
+    <section class="code" id="editor-section" aria-label={t(lang, "editor")}>
+      <div class="file">
+        <span class="fname">main.nf</span>
+        <button type="button" class="pill quiet" onclick={resetCode}><Icon name="reset" size={14} />{t(lang, "reset")}</button>
+      </div>
+      {#key current.key}
+        <Editor
+          bind:this={editor}
+          code={code()}
+          label={t(lang, "editor")}
+          help={t(lang, "editorHelp")}
+          onchange={(text) => progress.setDraft(current.key, text)}
+          onrun={() => void runCode()}
+          lint={(text) => sim.lint(text)}
+        />
+      {/key}
+    </section>
+
+    <div class="side" bind:this={side}>
+      {#if success !== null}
+        <section class="success" aria-labelledby="success-title">
+          <div class="stamp" aria-hidden="true">
+            <span class="stamp-num">{level.act}.{level.order}</span>
+            <span class="stamp-word">{t(lang, "certified")}</span>
+          </div>
+          <div class="success-text">
+            <h2 id="success-title">{t(lang, "certifiedLead")}</h2>
+            <p class="score">{t(lang, "score")} <span class="mono">{success.score}</span><span class="of">/100</span></p>
+            <p class="note">{t(lang, "scoreNote")}</p>
+            <div class="success-actions">
+              {#if next !== null}
+                <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
+                  {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
+                  <Icon name="arrow" />
+                </button>
+              {:else}
+                <p class="note">{t(lang, "lastOfAct")}</p>
+              {/if}
+            </div>
+          </div>
+        </section>
+      {/if}
+
+      <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
+        <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
+        <div class="story">
+          <p><Rich text={level.story[lang]} /></p>
+          <p class="links">
+            <a href={level.docs[0]} target="_blank" rel="noopener">{t(lang, "docs")}</a>
+          </p>
+          {#if mine.seenStory !== true}
+            <button type="button" class="pill" onclick={startLevel}>{t(lang, "start")}</button>
+          {/if}
+        </div>
+      </details>
+
+      <DepartureBand tiles={level.map.tiles} threshold={level.map.threshold} {lang} {lit} />
+
+      {#if mine.hints > 0}
+        <section class="hints" aria-labelledby="hints-title" bind:this={hintsSection}>
+          <h2 id="hints-title">{t(lang, "hintsDone")} <span class="mono">{mine.hints}/3</span></h2>
+          <ol>
+            {#each level.hints.slice(0, mine.hints) as hint, i (i)}
+              <li tabindex="-1">
+                <span class="hint-num">{i + 1}</span>
+                <p><Rich text={hint[lang]} /></p>
+                <span class="hint-cost">{pct(i)}</span>
+              </li>
+            {/each}
+          </ol>
+        </section>
+      {/if}
+
+      <Console {outcome} {running} {lang} {tileIds} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+      <Checks checks={level.checks} {results} {lang} />
+    </div>
+  </main>
+</div>
+
+<p class="visually-hidden" role="status" aria-live="polite">{announce}</p>
+{#if !progress.persistent}
+  <p class="notice" role="status">{t(lang, "storageOff")}</p>
+{/if}
+
+<style>
+  .skip {
+    position: absolute;
+    left: 88px;
+    top: -60px;
+    z-index: 10;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .skip:focus {
+    top: 18px;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  /* Desktop only (docs/12-ecran-de-jeu.md, section 7): say so instead of a grid that scrolls sideways. */
+  @media (max-width: 1099px) {
+    .narrow {
+      display: grid;
+      align-content: center;
+      gap: 12px;
+      min-height: 100vh;
+      padding: 32px 28px;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .narrow h1 {
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #fff;
+      text-wrap: balance;
+    }
+
+    .narrow p {
+      max-width: 40ch;
+      font-size: 16px;
+      line-height: 1.55;
+      color: #c3ccd7;
+    }
+
+    .narrow .narrow-mark {
+      justify-self: start;
+      font: 600 14px var(--font-code);
+      color: #fff;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--treated);
+    }
+
+    .screen,
+    .skip {
+      display: none;
+    }
+  }
+
+  .screen {
+    display: grid;
+    grid-template-columns: 72px 240px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "rail list head"
+      "rail list body";
+    height: 100vh;
+    min-width: 1100px;
+  }
+
+  .head {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-height: 84px;
+    padding: 12px 24px 12px 28px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .num {
+    font: 600 30px/1 var(--font-code);
+    color: var(--act);
+    letter-spacing: -0.02em;
+  }
+
+  .goal {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .goal p {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.35;
+    max-width: 75ch;
+    text-wrap: pretty;
+  }
+
+  .goal :global(code),
+  .story :global(code),
+  .hints :global(code) {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--wash);
+    border: 1px solid var(--hair2);
+    font-size: 0.86em;
+    white-space: nowrap;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+
+  .cost {
+    font-size: 13px;
+    color: var(--mute);
+    font-family: var(--font-code);
+  }
+
+  kbd {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 0.18);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .body {
+    grid-area: body;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+    min-height: 0;
+  }
+
+  .code {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--paper);
+    border-right: 1px solid var(--hair);
+  }
+
+  .file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 10px 24px;
+    border-bottom: 1px solid var(--hair2);
+  }
+
+  .fname {
+    font: 600 13px var(--font-code);
+    color: var(--ink2);
+  }
+
+  .code :global(.editor) {
+    flex: 1;
+  }
+
+  /* Paper blocks on the cool grey ground, separated by ground, not hairlines. */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 8px 8px 0;
+    background: var(--ground);
+  }
+
+  .side > :global(*) {
+    flex: none;
+    background: var(--paper);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .side > .success {
+    background: var(--treated-wash);
+  }
+
+  .mono {
+    font-family: var(--font-code);
+  }
+
+  /* Briefing */
+  .briefing summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .briefing summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .briefing summary::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.75px solid var(--ink2);
+    border-bottom: 1.75px solid var(--ink2);
+    transform: rotate(-45deg);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .briefing[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .story {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    padding: 0 20px 18px;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 68ch;
+  }
+
+  .links {
+    font-size: 14px;
+  }
+
+  /* Hints */
+  .hints {
+    padding: 14px 20px 16px;
+  }
+
+  .hints h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .hints li {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 0;
+    font-size: 14px;
+    line-height: 1.55;
+    animation: settle 0.42s var(--ease-out);
+  }
+
+  .hints li + li {
+    border-top: 1px dashed var(--hair);
+  }
+
+  .hints li:focus {
+    outline: none;
+  }
+
+  .hint-num {
+    font: 600 13px var(--font-code);
+    color: var(--act);
+  }
+
+  .hint-cost {
+    font: 12px var(--font-code);
+    color: var(--mute);
+  }
+
+  /* Success: the one authored moment. */
+  .success {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 22px;
+    align-items: center;
+    padding: 22px 20px 22px 24px;
+    background: var(--treated-wash);
+  }
+
+  .stamp {
+    display: grid;
+    place-items: center;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    border: 3px solid var(--treated);
+    box-shadow:
+      inset 0 0 0 5px var(--treated-wash),
+      inset 0 0 0 6.5px var(--treated);
+    color: var(--treated-deep);
+    transform: rotate(-8deg);
+    animation: stamp 0.55s var(--ease-out) both;
+  }
+
+  .stamp-num {
+    font: 600 22px/1 var(--font-code);
+    align-self: end;
+  }
+
+  .stamp-word {
+    align-self: start;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: rotate(-22deg) scale(1.7);
+      filter: blur(3px);
+    }
+    60% {
+      opacity: 1;
+      transform: rotate(-6deg) scale(0.94);
+      filter: blur(0);
+    }
+    100% {
+      transform: rotate(-8deg) scale(1);
+    }
+  }
+
+  .success h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--treated-deep);
+  }
+
+  .score {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .score .mono {
+    font-size: 20px;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+
+  .of {
+    color: var(--ink2);
+    font-family: var(--font-code);
+  }
+
+  .note {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink2);
+    max-width: 52ch;
+  }
+
+  .success-actions {
+    margin-top: 12px;
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+
+  .notice {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+  }
+</style>

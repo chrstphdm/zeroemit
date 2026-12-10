@@ -53,6 +53,10 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       const { lines, unordered } = check.view;
       if (unordered === true) expect([...result.viewLines].sort()).toEqual([...lines].sort());
       else expect(result.viewLines).toEqual(lines);
+    } else if ("stdout" in check) {
+      const { lines, unordered } = check.stdout;
+      if (unordered === true) expect([...result.stdout].sort()).toEqual([...lines].sort());
+      else expect(result.stdout).toEqual(lines);
     } else if ("uses_operator" in check) {
       expect(callsMethod(lintScript(code).script, check.uses_operator), `uses_operator ${check.uses_operator}`).toBe(true);
     } else if ("exit" in check) {

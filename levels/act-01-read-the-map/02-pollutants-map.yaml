@@ -1,0 +1,56 @@
+# Acte 1 « Lire la carte », niveau 2.
+id: pollutants-map
+act: 1
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: Ce que contient une tuile
+  en: What a tile holds
+story:
+  fr: >
+    Un relevé complet est une map : des clés et des valeurs. Ses polluants sont eux-mêmes
+    une map, du nom du polluant à sa concentration. Avant de choisir une station,
+    l'atelier veut savoir ce qu'il y a dans A01, et ce qu'il n'y a pas.
+  en: >
+    A full reading is a map: keys and values. Its pollutants are a map too, from the
+    pollutant's name to its concentration. Before choosing a station, the workshop wants
+    to know what A01 holds, and what it does not.
+goal:
+  fr: "Affiche, une par ligne : les hydrocarbures de A01, ses métaux, ses solvants, puis `true` ou `false` selon que A01 contient la clé `solvents`."
+  en: "Print, one per line: A01's oil, its metals, its solvents, then `true` or `false` depending on whether A01 has the `solvents` key."
+concepts: [map, map-access, containsKey]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+starter: |
+  workflow {
+      def reading = [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]]
+      println(reading.tile)
+  }
+checks:
+  - stdout:
+      lines:
+        - "42"
+        - "8"
+        - "null"
+        - "false"
+hints:
+  - fr: "`reading.pollutants` est une map ; on lit une de ses valeurs avec un point, ou avec des crochets."
+    en: "`reading.pollutants` is a map; you read one of its values with a dot, or with square brackets."
+  - fr: "Une clé absente ne fait pas d'erreur : sa valeur est `null`. Pour savoir si une clé existe, une map a une méthode dédiée."
+    en: "A missing key is not an error: its value is `null`. To know whether a key exists, a map has a dedicated method."
+  - fr: "`reading.pollutants.oil`, puis `.metals`, puis `.solvents`, puis `reading.pollutants.containsKey('solvents')`."
+    en: "`reading.pollutants.oil`, then `.metals`, then `.solvents`, then `reading.pollutants.containsKey('solvents')`."
+solution: |
+  workflow {
+      def reading = [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]]
+      println(reading.pollutants.oil)
+      println(reading.pollutants.metals)
+      println(reading.pollutants.solvents)
+      println(reading.pollutants.containsKey('solvents'))
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html
+  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html

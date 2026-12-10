@@ -1,0 +1,78 @@
+# Acte 1 « Lire la carte », niveau 5.
+id: sort-the-plot
+act: 1
+order: 5
+kind: learn
+mode: browser
+title:
+  fr: Trier la parcelle
+  en: Sorting the plot
+story:
+  fr: >
+    Les barrières se construisent zone par zone. La coordinatrice veut la liste des tuiles
+    dont la pollution totale dépasse le seuil, puis leur nombre dans chaque zone.
+    Ici, pas de boucle `for` : on décrit ce qu'on veut garder et comment regrouper.
+  en: >
+    Barriers are built zone by zone. The coordinator wants the list of tiles whose total
+    pollution is above the threshold, then how many there are in each zone.
+    No `for` loop here: you describe what to keep and how to group.
+goal:
+  fr: "Affiche les tuiles au-dessus du seuil séparées par « , », puis « Zone <zone>: <nombre> » pour chaque zone qui en a."
+  en: "Print the tiles above the threshold separated by “, ”, then “Zone <zone>: <count>” for each zone that has some."
+concepts: [findAll, groupBy, collect, join, map-each]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { oil: 0 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
+starter: |
+  workflow {
+      def threshold = 10
+      def readings = [
+          [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
+          [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [:]],
+          [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
+      ]
+      def polluted = readings
+      println(polluted.collect { r -> r.tile }.join(', '))
+  }
+checks:
+  - stdout:
+      lines:
+        - "A01, A02, B01, B03"
+        - "Zone A: 2"
+        - "Zone B: 2"
+hints:
+  - fr: "`findAll` garde les éléments pour lesquels la closure est vraie ; `groupBy` range les éléments dans une map, par la valeur que rend la closure."
+    en: "`findAll` keeps the items for which the closure is true; `groupBy` puts the items in a map, by the value the closure returns."
+  - fr: "Attention à la priorité : `a ?: 0 > threshold` se lit `a ?: (0 > threshold)`. Mets des parenthèses."
+    en: "Mind the precedence: `a ?: 0 > threshold` reads as `a ?: (0 > threshold)`. Add parentheses."
+  - fr: "`readings.findAll { r -> (r.pollutants.values().sum() ?: 0) > threshold }`, puis `polluted.groupBy { r -> r.zone }.each { zone, rs -> … rs.size() … }`."
+    en: "`readings.findAll { r -> (r.pollutants.values().sum() ?: 0) > threshold }`, then `polluted.groupBy { r -> r.zone }.each { zone, rs -> … rs.size() … }`."
+solution: |
+  workflow {
+      def threshold = 10
+      def readings = [
+          [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
+          [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [:]],
+          [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
+      ]
+      def polluted = readings.findAll { r -> (r.pollutants.values().sum() ?: 0) > threshold }
+      println(polluted.collect { r -> r.tile }.join(', '))
+      polluted.groupBy { r -> r.zone }.each { zone, rs ->
+          println("Zone ${zone}: ${rs.size()}")
+      }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html
+  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html

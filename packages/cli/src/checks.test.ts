@@ -19,6 +19,14 @@ describe("evaluateChecks on a real run", () => {
     expect(failures[1]?.message.en).toBe("the code does not use the operator 'join'");
   });
 
+  it("compares every stdout line, in order unless unordered", () => {
+    const withStdout: Level = { ...level, checks: [{ stdout: { lines: ["a", "b"] } }] };
+    expect(evaluateChecks(withStdout, "", { exit: 0, stdout: ["a", "b"] })).toEqual([]);
+    expect(evaluateChecks(withStdout, "", { exit: 0, stdout: ["b", "a"] }).map((f) => f.check)).toEqual(["stdout"]);
+    const unordered: Level = { ...level, checks: [{ stdout: { lines: ["a", "b"], unordered: true } }] };
+    expect(evaluateChecks(unordered, "", { exit: 0, stdout: ["b", "a"] })).toEqual([]);
+  });
+
   it("compares the exit status", () => {
     const withExit: Level = { ...level, checks: [{ exit: "success" }] };
     expect(evaluateChecks(withExit, "", { exit: 1, stdout: [] }).map((f) => f.message.fr)).toEqual(["le lancement devait finir en success, il finit en error"]);

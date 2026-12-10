@@ -248,6 +248,34 @@
           {
             "type": "object",
             "required": [
+              "stdout"
+            ],
+            "properties": {
+              "stdout": {
+                "type": "object",
+                "required": [
+                  "lines"
+                ],
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  },
+                  "unordered": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
               "uses_operator"
             ],
             "properties": {

@@ -43,6 +43,35 @@
         "data/missing.txt"
       ]
     },
+    "cases/groovy-act1": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "50",
+        "null",
+        "5",
+        "50",
+        "0",
+        "low",
+        "high",
+        "high",
+        "[B:[[tile:B01, zone:B], [tile:B02, zone:B]], A:[[tile:A01, zone:A]]]",
+        "[B, A]",
+        "B: B01 B02",
+        "A: A01",
+        "[false:[1, 3], true:[2]]",
+        "[:]",
+        "0",
+        "a=1",
+        "b=2"
+      ]
+    },
     "cases/groovy-more": {
       "exit": 0,
       "stdout": [

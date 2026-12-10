@@ -76,6 +76,8 @@ export interface InterpreterHost {
 export class Interpreter {
   private readonly ops: OperatorContext;
   private readonly channelNamespace = new ChannelNamespace();
+  /** Top-level functions of the script (`def f(x) { ... }`), by name. */
+  private readonly functions = new Map<string, N.FunctionNode>();
 
   constructor(private readonly host: InterpreterHost) {
     this.ops = {
@@ -89,6 +91,13 @@ export class Interpreter {
   /** Runs the entry workflow body: wires the network. */
   runWorkflow(script: N.ScriptNode): void {
     refuseDeclarations(script);
+    for (const fn of script.functions) {
+      if (this.functions.has(fn.name)) throw new UnsupportedFeature(`Two functions named \`${fn.name}\``, fn.pos);
+      if (fn.returnType !== null || fn.params.some((p) => p.type !== null || p.defaultValue !== null)) {
+        throw new UnsupportedFeature("Functions with types or default values", fn.pos);
+      }
+      this.functions.set(fn.name, fn);
+    }
     const entry = script.entry;
     if (entry === null) throw new UnsupportedFeature("A script without an entry workflow");
     if (entry.emits.length > 0 || entry.publishers.length > 0) throw new UnsupportedFeature("`publish:` in the entry workflow", entry.pos);
@@ -263,6 +272,11 @@ export class Interpreter {
     const left = this.eval(expr.left, scope);
     const right = this.eval(expr.right, scope);
     switch (op) {
+      case "in":
+        // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
+        if (Array.isArray(right)) return right.some((item) => equals(item, left));
+        if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
+        break;
       case "==":
         return equals(left, right);
       case "!=":
@@ -324,11 +338,28 @@ export class Interpreter {
 
   private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {
     if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
+    const fn = this.functions.get(name);
+    if (fn !== undefined) return this.callUserFunction(fn, args, at);
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));
       return null;
     }
     throw new UnsupportedFeature(`The function \`${name}\``, at);
+  }
+
+  /** A function sees only its parameters and the other functions, not the workflow's variables. */
+  private callUserFunction(fn: N.FunctionNode, args: Value[], at: N.Position): Value {
+    if (args.length !== fn.params.length) {
+      throw new ScriptError(`No signature of method: ${fn.name}() is applicable for ${args.length} argument(s)`, at);
+    }
+    const scope = new Scope(null);
+    fn.params.forEach((p, i) => scope.declare(p.name, args[i]!));
+    try {
+      return this.exec(fn.body, scope);
+    } catch (signal) {
+      if (signal instanceof ReturnSignal) return signal.value;
+      throw signal;
+    }
   }
 }
 
@@ -336,7 +367,7 @@ export class Interpreter {
 
 function refuseDeclarations(script: N.ScriptNode): void {
   const first =
-    script.includes[0] ?? script.paramsV1[0] ?? script.params ?? script.processes[0] ?? script.functions[0] ??
+    script.includes[0] ?? script.paramsV1[0] ?? script.params ?? script.processes[0] ??
     script.outputs ?? script.opaque[0] ?? script.workflows.find((w) => !w.entry);
   if (first === undefined || first === null) return;
   const what: Record<N.Declaration["kind"], string> = {
@@ -524,6 +555,24 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         for (const item of object) interp.callClosure(closure, [item]);
         return object;
       }
+      case "sum": {
+        arity(0);
+        // An empty list sums to null; only integers are supported.
+        if (object.length === 0) return null;
+        if (!object.every((item) => typeof item === "number")) throw new UnsupportedFeature("`sum` of values that are not all integers");
+        return integer((object as number[]).reduce((a, b) => a + b, 0));
+      }
+      case "groupBy": {
+        const closure = closureArg(args, name);
+        const groups: GMap = new Map();
+        for (const item of object) {
+          const key = mapKey(interp.callClosure(closure, [item]), at);
+          const group = groups.get(key);
+          if (group === undefined) groups.set(key, [item]);
+          else (group as Value[]).push(item);
+        }
+        return groups;
+      }
     }
   } else if (isMap(object)) {
     switch (name) {
@@ -539,6 +588,12 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
       case "containsKey":
         arity(1);
         return object.has(mapKey(args[0]!, at));
+      case "each": {
+        const closure = closureArg(args, name);
+        if (closure.paramCount !== 2) throw new UnsupportedFeature("`each` on a map with a closure that does not take a key and a value");
+        for (const [k, v] of object) interp.callClosure(closure, [k, v]);
+        return object;
+      }
     }
   }
   throw new UnsupportedFeature(`The method \`${name}\` of a ${typeName(object)}`, at);

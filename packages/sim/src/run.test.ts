@@ -53,8 +53,31 @@ describe("run", () => {
     ["a regex separator", workflow("    println('a.b'.split('.'))")],
     ["a splitCsv option", workflow("    channel.fromPath('a.csv').splitCsv(quote: '\"').view()")],
     ["a glob with braces", workflow("    channel.fromPath('*.{csv,tsv}').view()")],
+    ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
+    ["`in` on a string", workflow("    println('a' in 'abc')")],
+    ["`sum` of strings", workflow("    println(['a', 'b'].sum())")],
+    ["`each` on a map with one parameter", workflow("    [a: 1].each { e -> println(e) }")],
   ])("refuses %s", (_name, script) => {
     expect(run(script, { files: { "a.csv": "x\n" } }).error?.kind).toBe("unsupported");
+  });
+
+  it("calls top-level functions, which do not see the workflow's variables", () => {
+    const script = "def shout(s) {\n    return s.toUpperCase()\n}\n\ndef both(s) {\n    shout(s) + s\n}\n" + workflow("    println(both('a'))");
+    expect(run(script).stdout).toEqual(["Aa"]);
+  });
+
+  it("evaluates `in` as Groovy's isCase: list membership, truth of a map value", () => {
+    const result = run(workflow("    println([1, 2].contains(2) == (2 in [1, 2]))\n    println('k' in [k: 0])\n    println('k' in [k: 3])"));
+    expect(result.stdout).toEqual(["true", "false", "true"]);
+  });
+
+  it("sums integers, and an empty list to null", () => {
+    expect(run(workflow("    println([1, 2, 3].sum())\n    println([].sum())")).stdout).toEqual(["6", "null"]);
+  });
+
+  it("groups by key in order of first appearance, and walks a map with key and value", () => {
+    const result = run(workflow("    [3, 1, 2].groupBy { n -> n % 2 }.each { k, v -> println(\"${k}:${v}\") }"));
+    expect(result.stdout).toEqual(["1:[3, 1]", "0:[2]"]);
   });
 
   it("reports a missing file read by an operator", () => {

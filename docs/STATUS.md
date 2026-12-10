@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (simulateur et niveaux de l'acte 1, PR #31 et suivante). Prochaine : étape 3, squelette de `packages/game`.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (squelette de `packages/game`, l'acte 1 se joue de bout en bout). Prochaine : étape 4, `DESIGN.md` et la carte.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,44 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 3 : le jeu navigateur, acte 1
+
+- **Fait** :
+  - `packages/game` : Vite 8, Svelte 5, CodeMirror 6 (mode Groovy). Le simulateur tourne dans un Web Worker, avec un arrêt au bout de 10 s.
+  - L'écran de niveau suit le contrat de direction (`packages/game/.impeccable/surfaces/src-app-svelte.md`) :
+    - le rail des actes et la liste des niveaux de l'acte ; un niveau s'ouvre quand le précédent est certifié ;
+    - l'en-tête : numéro, objectif, bascule FR/EN, Indice avec son coût annoncé (−5, −10, −20 %), Lancer (Ctrl+Entrée, ⌘+Entrée sur Mac) ;
+    - l'éditeur, avec le lint en direct ;
+    - le briefing, replié après le premier lancement ;
+    - la bande Départ : une puce par tuile, la teinte du terrain, une barre de pollution avec un motif par polluant, le détail en 16 cases au survol ou au focus ;
+    - la console : survoler ou focaliser une ligne allume les tuiles qu'elle nomme. Chaque position d'erreur est un lien vers l'éditeur ;
+    - les vérifications, ligne attendue par ligne affichée ;
+    - le tampon « certifiée », avec le score local et le niveau suivant.
+  - Progression (ADR 0017) : type, validation et fusion dans `packages/levels/src/progress.ts`, repris par la CLI (`state.ts`). Le jeu l'enregistre dans `localStorage` (`zeroemit:progress:v1`) et suit les autres onglets.
+  - Les vérifications sont évaluées dans le Worker (`packages/game/src/lib/checks.ts`). Un test joue les six niveaux : la solution passe, le code de départ échoue.
+  - CI : `svelte-check` et la construction du jeu. Nouveau workflow `pages.yml` qui publie `packages/game/dist` sur GitHub Pages depuis `main`.
+- **Pièges** :
+  - `svelte-check` ne prend pas TypeScript 7 : `packages/game` a son propre `typescript@^6` ;
+  - `tsconfig.test.json` exclut `packages/game`, qui a son propre tsconfig (`import.meta.glob`, `?worker`) ;
+  - un état Svelte (proxy) ne passe pas `postMessage` : il faut `$state.snapshot` ;
+  - un `$effect` qui lit la progression se relance à chaque sauvegarde : il faut `untrack` ;
+  - `@codemirror/view` 6.44.3, publié le jour même, était bloqué par le délai minimal de pnpm. On reste en 6.44.2, sans exemption.
+- **À faire** :
+  - activer GitHub Pages (source « GitHub Actions ») dans les réglages du dépôt ;
+  - alléger le paquet principal (685 Ko, dont YAML et typebox) en analysant les niveaux à la construction ;
+  - une phrase pédagogique après les messages d'erreur du simulateur (prévue par `CLAUDE.md`, pas encore faite) ;
+  - la carte à partir de la trace (étape 4), avec les signes du flux pas encore dessinés.
+- **Revue de finition impeccable** : verdict « à livrer après corrections », et les huit corrections sont faites :
+  - le texte affiché en chasse fixe dans les vérifications ;
+  - une phrase d'explication après une erreur d'exécution, et une marque dans la marge de l'éditeur ;
+  - plus de surtitre ;
+  - le choix de langue au pied de la liste des niveaux ;
+  - le retour à la ligne dans l'éditeur ;
+  - des blocs blancs sur le fond gris ;
+  - sous 1100 px, un message qui renvoie vers un ordinateur.
+- **Décidé** : la « suite de l'histoire » après le tampon est le briefing du niveau suivant (`12-ecran-de-jeu.md`). Pas de champ d'épilogue tant qu'aucun niveau n'en a besoin.
+- **`DESIGN.md`** : écrit à partir de l'écran construit.
 
 ### 2026-12-09 — Jalon 2, étape 2 : l'acte 1 dans le simulateur
 

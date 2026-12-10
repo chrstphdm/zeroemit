@@ -1,0 +1,163 @@
+/**
+ * Interface texts, in French and English. Level texts come from the level
+ * files (`fr`/`en` fields); names of pollutants and terrains follow the
+ * glossary of docs/02-univers.md.
+ */
+import type { Lang, Pollutant, Terrain } from "@zeroemit/levels";
+
+export type { Lang };
+
+type Dict = Record<string, { fr: string; en: string }>;
+
+const UI = {
+  acts: { fr: "Actes", en: "Acts" },
+  act: { fr: "Acte", en: "Act" },
+  levels: { fr: "Niveaux", en: "Levels" },
+  actLocked: { fr: "pas encore dans le navigateur", en: "not in the browser yet" },
+  stateDone: { fr: "certifié", en: "certified" },
+  certifiedOne: { fr: "certifié", en: "certified" },
+  certifiedMany: { fr: "certifiés", en: "certified" },
+  stateOpen: { fr: "ouvert", en: "open" },
+  stateLocked: { fr: "verrouillé", en: "locked" },
+  goal: { fr: "Objectif", en: "Goal" },
+  hint: { fr: "Indice", en: "Hint" },
+  hintsDone: { fr: "Indices", en: "Hints" },
+  hintCost: { fr: "coûte {pct} du score local", en: "costs {pct} of the local score" },
+  hintAll: { fr: "Tous les indices sont ouverts", en: "All hints are open" },
+  hintClose: { fr: "Fermer les indices", en: "Close the hints" },
+  run: { fr: "Lancer", en: "Run" },
+  running: { fr: "Lancement…", en: "Running…" },
+  rerun: { fr: "Relancer", en: "Run again" },
+  reset: { fr: "Remettre le code de départ", en: "Restore the starter code" },
+  resetConfirm: {
+    fr: "Remettre le code de départ ? Ton code actuel sera perdu (les indices déjà ouverts restent comptés).",
+    en: "Restore the starter code? Your current code will be lost (hints already opened still count).",
+  },
+  editor: { fr: "Éditeur, main.nf", en: "Editor, main.nf" },
+  editorHelp: {
+    fr: "Ctrl+Entrée (⌘+Entrée sur Mac) lance le code. Échap puis Tab pour sortir de l'éditeur.",
+    en: "Ctrl+Enter (⌘+Enter on Mac) runs the code. Escape then Tab to leave the editor.",
+  },
+  plot: { fr: "La parcelle", en: "The plot" },
+  plotHelp: { fr: "Les relevés du niveau. Survole une tuile pour le détail.", en: "This level's readings. Hover a tile for the detail." },
+  threshold: { fr: "seuil", en: "threshold" },
+  tile: { fr: "tuile", en: "tile" },
+  tiles: { fr: "tuiles", en: "tiles" },
+  legend: { fr: "Légende des polluants", en: "Pollutant key" },
+  units: { fr: "unités", en: "units" },
+  cellUnit: { fr: "1 case = 5 unités", en: "1 cell = 5 units" },
+  noPollutant: { fr: "aucun polluant relevé", en: "no pollutant recorded" },
+  console: { fr: "Console", en: "Console" },
+  consoleEmpty: { fr: "Lance le code : sa sortie s'affiche ici.", en: "Run the code: its output shows here." },
+  consoleNothing: { fr: "Le code n'a rien affiché.", en: "The code printed nothing." },
+  checks: { fr: "Vérifications", en: "Checks" },
+  checksPending: { fr: "pas encore lancé", en: "not run yet" },
+  checkStdout: { fr: "La sortie affiche exactement ces lignes", en: "The output shows exactly these lines" },
+  checkStdoutAny: { fr: "La sortie affiche ces lignes, dans n'importe quel ordre", en: "The output shows these lines, in any order" },
+  checkView: { fr: "`view` affiche exactement ces lignes", en: "`view` shows exactly these lines" },
+  checkViewAny: { fr: "`view` affiche ces lignes, dans n'importe quel ordre", en: "`view` shows these lines, in any order" },
+  checkUses: { fr: "Le code utilise `{op}`", en: "The code uses `{op}`" },
+  checkNotUses: { fr: "Le code n'utilise pas `{op}`", en: "The code does not use `{op}`" },
+  checkExitSuccess: { fr: "Le lancement se termine sans erreur", en: "The run ends without an error" },
+  checkExitError: { fr: "Le lancement se termine en erreur", en: "The run ends in an error" },
+  checkUnsupported: { fr: "Vérification pas encore prise en charge dans le navigateur", en: "Check not supported in the browser yet" },
+  lineMissing: { fr: "absente", en: "missing" },
+  linePrinted: { fr: "affiché :", en: "printed:" },
+  extraLines: { fr: "{n} ligne(s) de trop", en: "{n} extra line(s)" },
+  passed: { fr: "réussie", en: "passed" },
+  failed: { fr: "échouée", en: "failed" },
+  lintErrors: { fr: "Le code ne compile pas : corrige l'erreur soulignée.", en: "The code does not compile: fix the underlined error." },
+  unsupported: {
+    fr: "Le simulateur ne sait pas encore vérifier cette construction. Le vrai Nextflow l'accepte peut-être : le jeu préfère refuser que deviner.",
+    en: "The simulator cannot check this construct yet. The real Nextflow may accept it: the game would rather refuse than guess.",
+  },
+  explainNull: {
+    fr: "Une valeur vaut `null` à la ligne {line} : on ne peut pas lire sa propriété. Vérifie-la d'abord, ou lis-la avec `?.`.",
+    en: "A value is `null` on line {line}: its property cannot be read. Check it first, or read it with `?.`.",
+  },
+  explainScript: {
+    fr: "Le vrai Nextflow s'arrêterait aussi sur cette erreur. La position mène à la ligne en cause.",
+    en: "The real Nextflow would stop on this error too. The position leads to the line at fault.",
+  },
+  timeout: {
+    fr: "Le lancement a dépassé {s} secondes et a été arrêté. Une boucle sans fin ?",
+    en: "The run went past {s} seconds and was stopped. An endless loop?",
+  },
+  crash: { fr: "Le simulateur a planté : {msg}", en: "The simulator crashed: {msg}" },
+  summary: { fr: "{lines} ligne(s) affichée(s), {ok} vérification(s) sur {all} réussie(s).", en: "{lines} line(s) printed, {ok} of {all} check(s) passed." },
+  certified: { fr: "certifiée", en: "certified" },
+  certifiedLead: { fr: "Niveau certifié", en: "Level certified" },
+  score: { fr: "Score local", en: "Local score" },
+  scoreNote: {
+    fr: "Le score local compte les indices ouverts. Le classement ne voit que ta solution.",
+    en: "The local score counts the hints you opened. The leaderboard only sees your solution.",
+  },
+  next: { fr: "Niveau suivant", en: "Next level" },
+  lastOfAct: { fr: "Dernier niveau de l'acte. La suite arrive à l'acte 2.", en: "Last level of the act. The story goes on in act 2." },
+  stay: { fr: "Rester ici", en: "Stay here" },
+  docs: { fr: "Documentation Nextflow", en: "Nextflow documentation" },
+  briefing: { fr: "Briefing", en: "Briefing" },
+  start: { fr: "Au travail", en: "Get to work" },
+  showBriefing: { fr: "Relire le briefing", en: "Read the briefing again" },
+  language: { fr: "Langue", en: "Language" },
+  skip: { fr: "Aller à l'éditeur", en: "Skip to the editor" },
+  storageOff: {
+    fr: "Le navigateur refuse le stockage local : ta progression ne sera pas gardée.",
+    en: "The browser refuses local storage: your progress will not be kept.",
+  },
+  narrowTitle: { fr: "Zero Emit se joue sur ordinateur", en: "Zero Emit is played on a computer" },
+  narrowBody: {
+    fr: "On y écrit du vrai code, au clavier, avec l'éditeur et la console côte à côte. Reviens sur un écran d'au moins 1100 pixels de large. Ta progression reste dans le navigateur où tu as joué.",
+    en: "You write real code there, at the keyboard, with the editor and the console side by side. Come back on a screen at least 1100 pixels wide. Your progress stays in the browser you played in.",
+  },
+  otherTab: { fr: "Progression mise à jour depuis un autre onglet.", en: "Progress updated from another tab." },
+} satisfies Dict;
+
+export type UiKey = keyof typeof UI;
+
+export function t(lang: Lang, key: UiKey, vars: Record<string, string | number> = {}): string {
+  return UI[key][lang].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}
+
+export const POLLUTANT_NAMES: Record<Pollutant, { fr: string; en: string }> = {
+  oil: { fr: "hydrocarbures", en: "oil" },
+  metals: { fr: "métaux lourds", en: "heavy metals" },
+  plastics: { fr: "microplastiques", en: "microplastics" },
+  solvents: { fr: "solvants", en: "solvents" },
+  forever: { fr: "polluants éternels", en: "forever chemicals" },
+};
+
+export const TERRAIN_NAMES: Record<Terrain, { fr: string; en: string }> = {
+  sand: { fr: "sable", en: "sand" },
+  clay: { fr: "argile", en: "clay" },
+  rock: { fr: "roche", en: "rock" },
+  marsh: { fr: "marais", en: "marsh" },
+  urban: { fr: "urbain", en: "urban" },
+};
+
+/** Story scale of an act (docs/06-curriculum.md), named on the rail. */
+export const ACT_SCALES: Record<number, { fr: string; en: string }> = {
+  1: { fr: "la parcelle", en: "the plot" },
+  2: { fr: "la parcelle", en: "the plot" },
+  3: { fr: "la parcelle", en: "the plot" },
+  4: { fr: "la vallée", en: "the valley" },
+  5: { fr: "la vallée", en: "the valley" },
+  6: { fr: "la région", en: "the region" },
+  7: { fr: "la région", en: "the region" },
+  8: { fr: "le pays", en: "the country" },
+  9: { fr: "le continent", en: "the continent" },
+  10: { fr: "la source", en: "the source" },
+};
+
+export const ACT_TITLES: Record<number, { fr: string; en: string }> = {
+  1: { fr: "Lire la carte", en: "Read the map" },
+  2: { fr: "Les tuiles en mouvement", en: "Tiles on the move" },
+  3: { fr: "Trier et assembler", en: "Sort and assemble" },
+  4: { fr: "Les stations", en: "The stations" },
+  5: { fr: "La chaîne de traitement", en: "The treatment chain" },
+  6: { fr: "Sur le terrain", en: "In the field" },
+  7: { fr: "Kits scellés et certificats", en: "Sealed kits and certificates" },
+  8: { fr: "Le centre régional", en: "The regional centre" },
+  9: { fr: "La flotte mondiale", en: "The global fleet" },
+  10: { fr: "La source", en: "The source" },
+};

@@ -1,0 +1,38 @@
+<script lang="ts" module>
+  /** Authored icons: one 16px grid, 1.75 stroke, round caps. */
+  export type IconName = "check" | "cross" | "play" | "lock" | "reset" | "hint" | "arrow" | "dot";
+</script>
+
+<script lang="ts">
+  let { name, size = 16 }: { name: IconName; size?: number } = $props();
+</script>
+
+<svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" focusable="false" class="icon">
+  {#if name === "check"}
+    <path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  {:else if name === "cross"}
+    <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  {:else if name === "play"}
+    <path d="M5 3.2v9.6L12.6 8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+  {:else if name === "lock"}
+    <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75" />
+    <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.75" />
+  {:else if name === "reset"}
+    <path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+    <path d="M4.2 1.8v3h3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  {:else if name === "hint"}
+    <path d="M5.4 10.6a4.2 4.2 0 1 1 5.2 0c-.5.4-.8.9-.8 1.5H6.2c0-.6-.3-1.1-.8-1.5z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+    <path d="M6.4 14.2h3.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+  {:else if name === "arrow"}
+    <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  {:else if name === "dot"}
+    <circle cx="8" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.75" />
+  {/if}
+</svg>
+
+<style>
+  .icon {
+    flex: none;
+    display: block;
+  }
+</style>

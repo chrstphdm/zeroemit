@@ -98,7 +98,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - erreur de syntaxe ;
 - lancement en cours, en pause ou pas à pas ;
 - vérification échouée : le bidon fautif est marqué, avec un message qui dit quel jeton il a refusé et pourquoi ;
-- réussite : un tampon « certifiée », puis la suite de l'histoire, puis le niveau suivant.
+- réussite : un tampon « certifiée », puis la suite de l'histoire, puis le niveau suivant. Pour l'instant, la suite de l'histoire est le briefing du niveau suivant : le format de niveau n'a pas de champ d'épilogue, et on n'en ajoutera un que si un niveau en a besoin.
 
 **Les volumes :**
 - de 4 à environ 50 tuiles par niveau ; au-delà de 15 à 20, la bande Départ défile ou se replie par zone ;

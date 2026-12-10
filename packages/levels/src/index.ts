@@ -17,3 +17,16 @@ export {
 export { parseLevel, parseYaml, type Issuer, type LevelIssue, type ParseResult, type Segment } from "./parse.js";
 export { PACK_MANIFEST, PackManifest, packIssues, parsePack, type PackLevel, type PackParseResult } from "./pack.js";
 export { TILES_DIR, isSafeRelativePath, levelFiles, tileJson } from "./files.js";
+export {
+  HINT_PENALTIES,
+  PROGRESS_FORMAT,
+  emptyProgress,
+  localScore,
+  mergeProgress,
+  parseProgress,
+  type BestRun,
+  type Lang,
+  type LevelProgress,
+  type Progress,
+  type ProgressParse,
+} from "./progress.js";

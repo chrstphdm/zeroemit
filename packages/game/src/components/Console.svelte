@@ -1,0 +1,162 @@
+<script lang="ts">
+  import type { Diagnostic, RunResult } from "@zeroemit/sim";
+  import { tilesNamed } from "../lib/checks.js";
+  import { t, type Lang } from "../lib/i18n.js";
+  import type { RunOutcome } from "../lib/sim-client.js";
+  import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
+  import Rich from "./Rich.svelte";
+
+  interface Props {
+    outcome: RunOutcome | null;
+    running: boolean;
+    lang: Lang;
+    tileIds: ReadonlySet<string>;
+    /** Tiles named by the line under the pointer or the focus. */
+    onlight: (tiles: ReadonlySet<string>) => void;
+    ongoto: (line: number, column: number) => void;
+  }
+
+  let { outcome, running, lang, tileIds, onlight, ongoto }: Props = $props();
+
+  const EMPTY: ReadonlySet<string> = new Set();
+  const result = $derived<RunResult | null>(outcome?.kind === "done" ? outcome.result : null);
+  const errors = $derived<Diagnostic[]>(result?.diagnostics.filter((d) => d.severity === "error") ?? []);
+  const lines = $derived(result?.stdout.map((text) => ({ text, tiles: tilesNamed(text, tileIds) })) ?? []);
+</script>
+
+<section class="console" aria-labelledby="console-title" aria-busy={running}>
+  <h2 id="console-title">{t(lang, "console")}</h2>
+  <div class="out">
+    {#if outcome === null}
+      <p class="hint">{t(lang, "consoleEmpty")}</p>
+    {:else if outcome.kind === "timeout"}
+      <p class="err">{t(lang, "timeout", { s: RUN_TIMEOUT_S })}</p>
+    {:else if outcome.kind === "crash"}
+      <p class="err">{t(lang, "crash", { msg: outcome.message })}</p>
+    {:else}
+      {#key outcome}
+        <ol class="lines">
+          {#each lines as line, i (i)}
+            {#if line.tiles.length > 0}
+              <!-- Focusable so that the keyboard, like the pointer, lights the tiles a line names. -->
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+              <li
+                class="line named"
+                style:--i={Math.min(i, 30)}
+                tabindex="0"
+                onpointerenter={() => onlight(new Set(line.tiles))}
+                onpointerleave={() => onlight(EMPTY)}
+                onfocus={() => onlight(new Set(line.tiles))}
+                onblur={() => onlight(EMPTY)}
+              >{line.text}</li>
+            {:else}
+              <li class="line" style:--i={Math.min(i, 30)}>{line.text}</li>
+            {/if}
+          {/each}
+        </ol>
+        {#each errors as d (d)}
+          <p class="err">
+            <button type="button" class="where" onclick={() => ongoto(d.line, d.column)}>main.nf:{d.line}:{d.column}</button>
+            {d.message}
+          </p>
+        {/each}
+        {#if errors.length > 0}<p class="explain">{t(lang, "lintErrors")}</p>{/if}
+        {#if result?.error}
+          <p class="err">
+            ERROR ~ {result.error.message}
+            {#if result.error.line > 0}
+              <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>main.nf:{result.error.line}:{result.error.column}</button>
+            {/if}
+          </p>
+          <p class="explain"><Rich text={t(lang, result.error.kind === "unsupported" ? "unsupported" : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
+        {/if}
+        {#if lines.length === 0 && errors.length === 0 && !result?.error}
+          <p class="hint">{t(lang, "consoleNothing")}</p>
+        {/if}
+      {/key}
+    {/if}
+  </div>
+</section>
+
+<style>
+  .console {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 20px 16px;
+  }
+
+  h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .out {
+    font: 13px/22px var(--font-code);
+    overflow-wrap: anywhere;
+  }
+
+  .hint {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  .line {
+    padding: 0 8px;
+    margin: 0 -8px;
+    border-radius: 4px;
+    white-space: pre-wrap;
+    animation: settle 0.42s var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 28ms);
+  }
+
+  .line.named {
+    cursor: default;
+  }
+
+  .line.named:hover,
+  .line.named:focus-visible {
+    background: var(--act-wash);
+  }
+
+  .line.named:focus-visible {
+    outline-offset: 0;
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+
+  .err {
+    margin-top: 6px;
+    color: var(--fault);
+    white-space: pre-wrap;
+  }
+
+  .where {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--fault);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .explain :global(code) {
+    font-size: 0.9em;
+  }
+
+  .explain {
+    margin-top: 4px;
+    font: 14px/1.5 var(--font-ui);
+    color: var(--ink2);
+    max-width: 60ch;
+  }
+</style>

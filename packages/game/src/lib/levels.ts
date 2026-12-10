@@ -1,0 +1,45 @@
+/**
+ * The levels embedded in the game: the YAML files of the base pack, parsed
+ * at start-up with the same parser as the CLI and the CI.
+ */
+import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+
+export const PACK_ID = "zeroemit";
+
+/** Acts playable in the browser so far. */
+const sources = import.meta.glob<string>("../../../../levels/act-01-*/*.yaml", { query: "?raw", import: "default", eager: true });
+
+export interface GameLevel {
+  /** `<pack>/<level id>`, the progress key (ADR 0017). */
+  key: string;
+  level: Level;
+  /** Starter code of main.nf. */
+  starter: string;
+  /** The other files of the launch directory (tiles, data files, config). */
+  files: Record<string, string>;
+}
+
+function load(): GameLevel[] {
+  const out: GameLevel[] = [];
+  for (const [path, text] of Object.entries(sources)) {
+    const parsed = parseLevel(text);
+    if (!parsed.ok) throw new Error(`${path}: ${parsed.issues.map((i) => i.message).join("; ")}`);
+    const { level } = parsed;
+    if (level.mode !== "browser") continue;
+    const files = Object.fromEntries(levelFiles(level, "starter"));
+    const starter = files["main.nf"];
+    if (starter === undefined) throw new Error(`${path}: multi-file starters are not playable in the browser yet`);
+    delete files["main.nf"];
+    out.push({ key: `${PACK_ID}/${level.id}`, level, starter, files });
+  }
+  return out.sort((a, b) => a.level.act - b.level.act || a.level.order - b.level.order);
+}
+
+export const LEVELS: readonly GameLevel[] = load();
+
+/** Act number to its levels, in playing order. */
+export function levelsOfAct(act: number): GameLevel[] {
+  return LEVELS.filter((l) => l.level.act === act);
+}
+
+export const ACT_COUNT = 10;

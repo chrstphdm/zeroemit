@@ -11,9 +11,20 @@
     isOpen: (key: string) => boolean;
     onpick: (level: GameLevel) => void;
     onlang: (lang: Lang) => void;
+    /** Opens the act's first level still to play. */
+    onact: (act: number) => void;
+    onexport: () => void;
+    onimport: (file: File) => void;
   }
 
-  let { act, current, lang, isDone, isOpen, onpick, onlang }: Props = $props();
+  let { act, current, lang, isDone, isOpen, onpick, onlang, onact, onexport, onimport }: Props = $props();
+  let picker = $state<HTMLInputElement | null>(null);
+
+  function picked(): void {
+    const file = picker?.files?.[0];
+    if (picker !== null) picker.value = "";
+    if (file !== undefined) onimport(file);
+  }
 
   const acts = Array.from({ length: ACT_COUNT }, (_, i) => i + 1);
   const levels = $derived(levelsOfAct(act));
@@ -26,17 +37,26 @@
     {#each acts as n (n)}
       {@const playable = levelsOfAct(n).length > 0}
       <li>
-        <span
-          class="act"
-          class:now={n === act}
-          class:off={!playable}
-          aria-current={n === act ? "step" : undefined}
-          title={playable ? `${t(lang, "act")} ${n} · ${ACT_TITLES[n]?.[lang] ?? ""}` : `${t(lang, "act")} ${n} · ${t(lang, "actLocked")}`}
-        >
-          <span class="visually-hidden">{t(lang, "act")}</span>
-          {n}
-          {#if !playable}<span class="visually-hidden">, {t(lang, "actLocked")}</span>{/if}
-        </span>
+        {#if playable}
+          <button
+            type="button"
+            class="act"
+            class:now={n === act}
+            aria-current={n === act ? "step" : undefined}
+            title="{t(lang, 'act')} {n} · {ACT_TITLES[n]?.[lang] ?? ''}"
+            onclick={() => onact(n)}
+          >
+            <span class="visually-hidden">{t(lang, "act")}</span>
+            {n}
+            <span class="visually-hidden">, {ACT_TITLES[n]?.[lang]}</span>
+          </button>
+        {:else}
+          <span class="act off" title="{t(lang, 'act')} {n} · {t(lang, 'actLocked')}">
+            <span class="visually-hidden">{t(lang, "act")}</span>
+            {n}
+            <span class="visually-hidden">, {t(lang, "actLocked")}</span>
+          </span>
+        {/if}
       </li>
     {/each}
   </ol>
@@ -74,17 +94,62 @@
       </li>
     {/each}
   </ol>
-  <div class="langs" role="group" aria-label={t(lang, "language")}>
-    <button type="button" aria-pressed={lang === "fr"} lang="fr" onclick={() => onlang("fr")}>FR</button>
-    <button type="button" aria-pressed={lang === "en"} lang="en" onclick={() => onlang("en")}>EN</button>
+  <div class="foot">
+    <section class="keep" aria-labelledby="keep-title">
+      <h3 id="keep-title">{t(lang, "keepTitle")}</h3>
+      <p>{t(lang, "keepWhere")}</p>
+      <div class="keep-actions">
+        <button type="button" class="pill quiet" title={t(lang, "exportTip")} onclick={onexport}><Icon name="download" size={14} />{t(lang, "exportProgress")}</button>
+        <button type="button" class="pill quiet" title={t(lang, "importTip")} onclick={() => picker?.click()}><Icon name="upload" size={14} />{t(lang, "importProgress")}</button>
+        <input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={picked} />
+      </div>
+    </section>
+    <div class="langs" role="group" aria-label={t(lang, "language")}>
+      <button type="button" aria-pressed={lang === "fr"} lang="fr" onclick={() => onlang("fr")}>FR</button>
+      <button type="button" aria-pressed={lang === "en"} lang="en" onclick={() => onlang("en")}>EN</button>
+    </div>
   </div>
 </nav>
 
 <style>
+  .foot {
+    display: grid;
+    gap: 14px;
+    margin-top: auto;
+    padding: 16px 20px 20px;
+    border-top: 1px solid var(--hair2);
+  }
+
+  .keep h3 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .keep p {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--mute);
+  }
+
+  .keep-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .keep-actions .pill {
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
   .langs {
     display: flex;
-    align-self: start;
-    margin: auto 20px 20px;
+    justify-self: start;
     padding: 3px;
     border-radius: var(--radius-pill);
     background: var(--ground);
@@ -140,6 +205,23 @@
     border-radius: 50%;
     font: 500 14px var(--font-code);
     color: #c3ccd7;
+  }
+
+  button.act {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  button.act:hover:not(.now) {
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+
+  /* The act hue is too dark on the ink rail for a focus ring. */
+  button.act:focus-visible {
+    outline-color: #fff;
   }
 
   .act.off {

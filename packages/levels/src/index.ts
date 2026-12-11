@@ -20,8 +20,11 @@ export { TILES_DIR, isSafeRelativePath, levelFiles, tileJson } from "./files.js"
 export {
   HINT_PENALTIES,
   PROGRESS_FORMAT,
+  certifiedCount,
   emptyProgress,
+  exportProgress,
   localScore,
+  mergeImported,
   mergeProgress,
   parseProgress,
   type BestRun,

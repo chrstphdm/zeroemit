@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HINT_PENALTIES, type Lang } from "@zeroemit/levels";
+  import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import Checks from "./components/Checks.svelte";
   import Console from "./components/Console.svelte";
@@ -7,11 +7,12 @@
   import Editor from "./components/Editor.svelte";
   import Flow from "./components/Flow.svelte";
   import Icon from "./components/Icon.svelte";
+  import ImportDialog, { type ImportCheck } from "./components/ImportDialog.svelte";
   import Nav from "./components/Nav.svelte";
   import Patterns from "./components/Patterns.svelte";
   import Rich from "./components/Rich.svelte";
   import type { CheckResult } from "./lib/checks.js";
-  import { t } from "./lib/i18n.js";
+  import { levelsCertified, t } from "./lib/i18n.js";
   import { seedMatters } from "./lib/flow.js";
   import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
   import { progress } from "./lib/progress.svelte.js";
@@ -82,6 +83,13 @@
   let side = $state<HTMLElement | null>(null);
   let hintsSection = $state<HTMLElement | null>(null);
   let nextButton = $state<HTMLButtonElement | null>(null);
+  /** The progress file being imported, once read and checked. */
+  let importing = $state.raw<ImportCheck | null>(null);
+  /** Bumped when the progress is replaced from outside, to load the editor again. */
+  let loads = $state(0);
+  /** A short visible notice (import done, another tab), gone after a few seconds. */
+  let toast = $state<string | null>(null);
+  let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Reset the screen when the level changes.
   $effect(() => {
@@ -208,6 +216,71 @@
     editor?.goto(1, 1);
   }
 
+  /** The act's first level still to play, else its last one. */
+  function openAct(act: number): void {
+    const open = levelsOfAct(act).filter((l) => isOpen(l.key));
+    const target = open.find((l) => !isDone(l.key)) ?? open.at(-1);
+    if (target !== undefined) pick(target);
+  }
+
+  function say(text: string): void {
+    toast = text;
+    announce = text;
+    if (toastTimer !== null) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toast = null), 5000);
+  }
+
+  function exportProgress(): void {
+    const url = URL.createObjectURL(new Blob([progress.exported()], { type: "application/json" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "zeroemit-progression.json" });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  async function readImport(file: File): Promise<void> {
+    let value: unknown;
+    try {
+      value = JSON.parse(await file.text());
+    } catch (error) {
+      importing = { ok: false, newer: false, detail: error instanceof Error ? error.message : "JSON" };
+      return;
+    }
+    const parsed = parseProgress(value);
+    if (!parsed.ok) {
+      importing = { ok: false, newer: parsed.reason === "format-newer", detail: parsed.detail };
+      return;
+    }
+    const saved = (value as { exported?: unknown }).exported;
+    importing = { ok: true, file: parsed.progress, saved: typeof saved === "string" && !Number.isNaN(Date.parse(saved)) ? saved : (parsed.progress.saved ?? null) };
+  }
+
+  /** The progress changed from outside this screen: stay on the level if it is still open, and load its code again. */
+  function progressReplaced(): void {
+    if (isOpen(current.key)) {
+      resetScreen(current);
+      loads += 1;
+    } else {
+      current = firstToPlay();
+    }
+  }
+
+  function importChosen(how: "replace" | "merge"): void {
+    if (importing === null || !importing.ok) return;
+    // The dialog closes itself next, which clears `importing` and gives focus back to the Import button.
+    progress.import(importing.file, how);
+    progressReplaced();
+    say(t(lang, "importDone", { what: levelsCertified(lang, certifiedCount(progress.value)) }));
+  }
+
+  $effect(() => {
+    if (!progress.reloadedFromOtherTab) return;
+    untrack(() => {
+      progress.reloadedFromOtherTab = false;
+      progressReplaced();
+      say(t(lang, "otherTab"));
+    });
+  });
+
   function pct(i: number): string {
     return `−${Math.round((HINT_PENALTIES[i] ?? 0) * 100)} %`;
   }
@@ -231,7 +304,7 @@
 <a class="skip" href="#editor-section">{t(lang, "skip")}</a>
 
 <div class="screen" style:--act="var(--act-plot)">
-  <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} />
+  <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onexport={exportProgress} onimport={(file) => void readImport(file)} />
 
   <header class="head">
     <p class="num" aria-label="{t(lang, 'act')} {level.act}, {level.order}">{level.act}.{level.order}</p>
@@ -285,7 +358,7 @@
         <span class="fname">main.nf</span>
         <button type="button" class="pill quiet" onclick={resetCode}><Icon name="reset" size={14} />{t(lang, "reset")}</button>
       </div>
-      {#key current.key}
+      {#key `${current.key}:${loads}`}
         <Editor
           bind:this={editor}
           code={code()}
@@ -361,8 +434,12 @@
 </div>
 
 <p class="visually-hidden" role="status" aria-live="polite">{announce}</p>
-{#if !progress.persistent}
-  <p class="notice" role="status">{t(lang, "storageOff")}</p>
+<div class="notices">
+  {#if toast !== null}<p class="notice">{toast}</p>{/if}
+  {#if !progress.persistent}<p class="notice" role="status">{t(lang, "storageOff")}</p>{/if}
+</div>
+{#if importing !== null}
+  <ImportDialog {lang} check={importing} here={progress.value} onchoose={importChosen} onclose={() => (importing = null)} />
 {/if}
 
 <style>
@@ -776,11 +853,19 @@
     }
   }
 
-  .notice {
+  .notices {
     position: fixed;
     left: 50%;
     bottom: 18px;
     transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .notice {
+    animation: settle 0.3s var(--ease-out);
     padding: 10px 18px;
     border-radius: var(--radius-pill);
     background: var(--ink);

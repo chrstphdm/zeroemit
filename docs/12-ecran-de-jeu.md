@@ -117,6 +117,8 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 ## 6. Interaction et disposition
 
 - **Toujours visibles** : un rail des actes (avec la teinte de l'acte), un en-tête (numéro du niveau, objectif épinglé, Indice, Lancer).
+- **Le rail** : un acte jouable dans le navigateur est un bouton, qui ouvre son premier niveau encore à certifier (ou le dernier, si tout est certifié). La liste suit l'acte du niveau ouvert.
+- **Le pied de la liste** : « Ta progression », avec Exporter et Importer (ADR 0017), puis le choix de la langue. L'import vérifie le fichier avant tout changement et ouvre une boîte de dialogue : ce que contient le fichier, ce que contient le navigateur, puis Annuler, Remplacer ou Fusionner (le choix par défaut). Un fichier refusé le dit, avec la raison, et rien ne change.
 - **Avant le lancement**, l'éditeur domine et le flux montre le plan du pipeline, sans jetons. **Après le lancement**, le flux domine et l'éditeur se réduit sans disparaître. L'un ou l'autre peut être agrandi.
 - **Le lint** tourne en direct ; **le lancement** se fait à la demande (Ctrl+Entrée).
 - **Les indices** viennent à la demande, un par un, et chacun réduit le score de progression locale (voir section 7).

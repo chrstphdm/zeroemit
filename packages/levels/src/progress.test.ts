@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyProgress, localScore, mergeProgress, parseProgress, type Progress } from "./progress.js";
+import { certifiedCount, emptyProgress, exportProgress, localScore, mergeImported, mergeProgress, parseProgress, type Progress } from "./progress.js";
 
 describe("progress", () => {
   it("scores a success after the hints shown, -5, -10 and -20 %", () => {
@@ -34,5 +34,20 @@ describe("progress", () => {
     expect(merged.lang).toBe("en");
     expect(merged.exercises["core/a"]).toEqual({ done: true, hints: 2, draft: "new", best: { code: "x", seed: 0, score: 85 } });
     expect(merged.exercises["core/b"]).toEqual({ done: false, hints: 0 });
+  });
+
+  it("takes the drafts of an import from the side written last, and reads its own export back", () => {
+    const local: Progress = { ...emptyProgress("fr"), saved: "2026-12-10T10:00:00.000Z", exercises: { "core/a": { done: true, hints: 1, draft: "here" } } };
+    const file: Progress = { ...emptyProgress("en"), saved: "2026-12-11T10:00:00.000Z", exercises: { "core/a": { done: false, hints: 0, draft: "there" } } };
+    expect(mergeImported(local, file).exercises["core/a"]).toEqual({ done: true, hints: 1, draft: "there" });
+    expect(mergeImported({ ...local, saved: "2026-12-12T10:00:00.000Z" }, file).exercises["core/a"]!.draft).toBe("here");
+    const { saved: _saved, ...undated } = file;
+    expect(mergeImported(local, undated).exercises["core/a"]!.draft).toBe("here");
+
+    const exported = exportProgress(local, "0.1.0", new Date("2026-12-11T12:00:00.000Z"));
+    expect(exported).toMatchObject({ exported: "2026-12-11T12:00:00.000Z", game: "0.1.0" });
+    expect(parseProgress(JSON.parse(JSON.stringify(exported)))).toEqual({ ok: true, progress: local });
+    expect(certifiedCount(local)).toBe(1);
+    expect(parseProgress({ ...local, saved: "yesterday" })).toMatchObject({ ok: false, detail: "saved: not a date" });
   });
 });

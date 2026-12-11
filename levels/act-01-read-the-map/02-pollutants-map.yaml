@@ -17,8 +17,8 @@ story:
     pollutant's name to its concentration. Before choosing a station, the workshop wants
     to know what A01 holds, and what it does not.
 goal:
-  fr: "Affiche, une par ligne : les hydrocarbures de A01, ses métaux, ses solvants, puis `true` ou `false` selon que A01 contient la clé `solvents`."
-  en: "Print, one per line: A01's oil, its metals, its solvents, then `true` or `false` depending on whether A01 has the `solvents` key."
+  fr: "Le code n'affiche que `A01`. Affiche ses hydrocarbures, ses métaux, ses solvants, puis s'il a la clé `solvents`."
+  en: "The code only prints `A01`. Print its oil, its metals, its solvents, then whether it has the `solvents` key."
 concepts: [map, map-access, containsKey]
 map:
   threshold: 10

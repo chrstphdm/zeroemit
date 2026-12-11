@@ -18,8 +18,8 @@ story:
     For each oily tile, we want to try every agent that targets oil. `combine` forms every pair
     between two channels: each item on the left with each item on the right.
 goal:
-  fr: "Une ligne par essai, tuile à hydrocarbures et agent qui les cible : « A01 with hair_boom »."
-  en: "One line per trial, an oily tile and an agent that targets oil: “A01 with hair_boom”."
+  fr: "Aucune tuile n'a encore d'agent. Avec `combine`, forme chaque essai : une tuile à hydrocarbures avec un agent qui les cible."
+  en: "No tile has an agent yet. With `combine`, form each trial: an oily tile with an agent that targets oil."
 concepts: [combine, filter, splitCsv]
 map:
   threshold: 10

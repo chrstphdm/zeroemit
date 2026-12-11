@@ -19,8 +19,8 @@ story:
     tile's total pollution, but a tile that stays within the threshold of 10 is not worth sending
     a team for. `filter` only lets through the tokens for which the closure answers true.
 goal:
-  fr: N'affiche que les tuiles dont la pollution totale dépasse 10.
-  en: Print only the tiles whose total pollution is above 10.
+  fr: "Le pipeline affiche les six tuiles. Avec `filter`, ne laisse passer que celles dont la pollution totale dépasse 10."
+  en: "The pipeline shows all six tiles. With `filter`, let through only those whose total pollution is above 10."
 concepts: [filter, closure, json]
 map:
   threshold: 10

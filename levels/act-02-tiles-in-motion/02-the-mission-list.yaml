@@ -17,8 +17,8 @@ story:
     a channel, but the console shows a single line, with the whole list in it.
     Count the tokens leaving the first station: there should be three.
 goal:
-  fr: "Une ligne par tuile de la mission : « Mission: A01 », « Mission: A03 », « Mission: B02 »."
-  en: "One line per tile of the mission: “Mission: A01”, “Mission: A03”, “Mission: B02”."
+  fr: "Toute la liste sort en un seul jeton. Avec `fromList`, fais sortir une tuile par jeton."
+  en: "The whole list comes out as a single token. With `fromList`, make one token per tile."
 concepts: [channel-of, fromList, map]
 map:
   threshold: 10

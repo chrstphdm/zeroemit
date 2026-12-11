@@ -17,8 +17,8 @@ story:
     `map/pairs/`: one before, one after. On B02, the after reading is still missing. Each pair must
     be brought together, and anything that is not a pair left aside.
 goal:
-  fr: "Pour chaque tuile qui a ses deux relevés : « A01: before A01_before.json, after A01_after.json »."
-  en: "For each tile with both readings: “A01: before A01_before.json, after A01_after.json”."
+  fr: "Les relevés d'avant et d'après arrivent un par un. Avec `fromFilePairs`, réunis-les par tuile ; B02, sans relevé d'après, reste de côté."
+  en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."
 concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10

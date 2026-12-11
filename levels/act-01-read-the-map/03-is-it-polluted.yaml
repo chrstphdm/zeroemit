@@ -16,8 +16,8 @@ story:
     Six readings from the plot have arrived. The separator is only worth it above 10 units
     of oil. A small snag: A03's reading arrived empty, without even a list of pollutants.
 goal:
-  fr: "Pour chaque tuile, affiche « <tuile>: polluted » au-dessus du seuil, « <tuile>: below threshold » s'il y a des hydrocarbures sous le seuil, « <tuile>: clean » sinon."
-  en: "For each tile, print “<tile>: polluted” above the threshold, “<tile>: below threshold” when there is oil under the threshold, “<tile>: clean” otherwise."
+  fr: "Le code s'arrête sur A03, dont le relevé est vide. Classe chaque tuile selon ses hydrocarbures : `polluted`, `below threshold` ou `clean`."
+  en: "The code stops at A03, whose reading is empty. Sort each tile by its oil: `polluted`, `below threshold` or `clean`."
 concepts: [if-else, comparison, safe-navigation, elvis, each]
 map:
   threshold: 10

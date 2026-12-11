@@ -19,8 +19,8 @@ story:
     flattens the pairs: no way to tell which number goes with which tile. Another operator also
     gathers, without flattening anything.
 goal:
-  fr: "Une seule ligne, une paire par tuile : « [[A01, 50], [A03, 12], [B01, 25], [B03, 24]] »."
-  en: "A single line, one pair per tile: “[[A01, 50], [A03, 12], [B01, 25], [B03, 24]]”."
+  fr: "`collect` met les paires à plat : on ne sait plus quel nombre va avec quelle tuile. Rassemble-les sans rien déplier."
+  en: "`collect` flattens the pairs: no way to tell which number goes with which tile. Gather them without flattening anything."
 concepts: [collect, toList]
 map:
   threshold: 10

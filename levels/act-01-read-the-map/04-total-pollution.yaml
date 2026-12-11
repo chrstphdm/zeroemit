@@ -15,8 +15,8 @@ story:
     The workshop wants one number per tile: the sum of all its pollutants. The same
     calculation will be used everywhere, so you might as well write it once, in a function.
 goal:
-  fr: "Complète la fonction `total` : affiche « <tuile>: <total> » pour chaque tuile (0 pour une tuile sans polluant), puis le total de la parcelle."
-  en: "Complete the `total` function: print “<tile>: <total>” for each tile (0 for a tile without pollutants), then the plot's total."
+  fr: "La fonction `total` rend toujours 0. Fais-lui additionner tous les polluants d'une tuile."
+  en: "The `total` function always returns 0. Make it add up all of a tile's pollutants."
 concepts: [function, closure, collect, sum, elvis]
 map:
   threshold: 10

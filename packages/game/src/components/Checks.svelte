@@ -146,7 +146,7 @@
 
   .want li {
     display: grid;
-    grid-template-columns: 1ch minmax(0, auto) minmax(0, 1fr);
+    grid-template-columns: 1ch minmax(0, max-content) minmax(max-content, 1fr);
     column-gap: 10px;
     align-items: baseline;
   }

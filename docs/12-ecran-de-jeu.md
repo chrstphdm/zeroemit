@@ -64,7 +64,8 @@ Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il appa
 | --- | --- |
 | Channel (file) | Une ligne pleine. Chaque élément est un jeton qui la parcourt. |
 | Channel de valeur (`channel.value`) | Une ligne d'une autre matière (double trait, ton crème), avec un jeton unique qui reste en place : chaque tâche le lit sans le consommer. |
-| `fromPath`, `of`, `fromList` | Station de départ (flèche montante), branchée sur la bande Départ. |
+| `fromPath`, `of`, `fromList`, `fromFilePairs` | Station de départ (flèche montante), branchée sur la bande Départ. `fromFilePairs` émet un tuple : la clé, puis le groupe de fichiers, lu par ce qui les distingue (« after·before »). |
+| `mix` | Deux traits qui se rejoignent en un. Les jetons passent aussitôt, dans l'ordre de leur arrivée : une autre graine donne un autre ordre. |
 | `filter` | Triangle pointe en bas. Les jetons refusés partent sur une ligne en pointillés, « écartées ». |
 | `map` | Signe de transformation. Le jeton change de forme en passant (par exemple, il devient un tuple). |
 | `branch` | Fourche. Une ligne de sortie par branche, chacune nommée (`oil`, `other`). |
@@ -119,7 +120,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - **Avant le lancement**, l'éditeur domine et le flux montre le plan du pipeline, sans jetons. **Après le lancement**, le flux domine et l'éditeur se réduit sans disparaître. L'un ou l'autre peut être agrandi.
 - **Le lint** tourne en direct ; **le lancement** se fait à la demande (Ctrl+Entrée).
 - **Les indices** viennent à la demande, un par un, et chacun réduit le score de progression locale (voir section 7).
-- **Le flux** se rejoue depuis la trace du simulateur : lecture, pause, pas à pas, rejouer, et une horloge simulée. À graine égale, le même rejeu.
+- **Le flux** se rejoue depuis la trace du simulateur : lecture, pause, pas à pas, rejouer, et une horloge simulée. À graine égale, le même rejeu. Quand la graine peut changer le lancement (une station lit plusieurs channels, ou un channel est lu deux fois), « Autre graine » relance avec la suivante ; la graine retombe à 0 à chaque niveau, et la réussite garde celle du lancement.
 - **Survol ou focus clavier** sur une puce ou un jeton : son détail (16 cases de pollution, 1 case = 5 unités, et les valeurs exactes). Sur un bidon : la liste de ses jetons, et pour un jeton refusé, la partie de la règle qu'il enfreint.
 - **Une couleur d'action** (le vert de Lancer et des tuiles traitées). Les lignes du flux sont neutres ou tirées de la teinte de l'acte. Les couleurs des polluants servent aux barres et aux cases, et chaque polluant a aussi un motif.
 - **Les nombres** sont en chiffres tabulaires. La police à chasse fixe est réservée au code, aux identifiants et aux données.

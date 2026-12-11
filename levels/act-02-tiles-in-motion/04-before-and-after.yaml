@@ -1,0 +1,72 @@
+# Acte 2 « Les tuiles en mouvement », niveau 4.
+id: before-and-after
+act: 2
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: Avant, après
+  en: Before, after
+story:
+  fr: >
+    L'équipe de terrain a essayé un premier nettoyage sur quelques tuiles. Pour chacune, elle a
+    déposé deux relevés dans `map/pairs/` : un avant, un après. Sur B02, le relevé d'après manque
+    encore. Il faut réunir chaque paire, et laisser de côté ce qui n'en est pas une.
+  en: >
+    The field team tried a first clean-up on a few tiles. For each one, it dropped two readings in
+    `map/pairs/`: one before, one after. On B02, the after reading is still missing. Each pair must
+    be brought together, and anything that is not a pair left aside.
+goal:
+  fr: "Pour chaque tuile qui a ses deux relevés : « A01: before A01_before.json, after A01_after.json »."
+  en: "For each tile with both readings: “A01: before A01_before.json, after A01_after.json”."
+concepts: [fromFilePairs, map, tuple]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 16 } }
+files:
+  map/pairs/A01_before.json: |
+    {"tile": "A01", "pollutants": {"oil": 42, "metals": 8}}
+  map/pairs/A01_after.json: |
+    {"tile": "A01", "pollutants": {"oil": 12, "metals": 8}}
+  map/pairs/A02_before.json: |
+    {"tile": "A02", "pollutants": {"plastics": 15}}
+  map/pairs/A02_after.json: |
+    {"tile": "A02", "pollutants": {"plastics": 9}}
+  map/pairs/B01_before.json: |
+    {"tile": "B01", "pollutants": {"solvents": 20, "forever": 5}}
+  map/pairs/B01_after.json: |
+    {"tile": "B01", "pollutants": {"solvents": 6, "forever": 5}}
+  map/pairs/B02_before.json: |
+    {"tile": "B02", "pollutants": {"oil": 16}}
+starter: |
+  workflow {
+      channel.fromPath('map/pairs/*.json')
+          .view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "A01: before A01_before.json, after A01_after.json"
+        - "A02: before A02_before.json, after A02_after.json"
+        - "B01: before B01_before.json, after B01_after.json"
+  - uses_operator: fromFilePairs
+hints:
+  - fr: "Une fabrique réunit les fichiers par paires, d'après la partie commune de leur nom. Le motif dit où sont les deux variantes : `{before,after}`."
+    en: "A factory brings files together in pairs, by the common part of their names. The pattern says where the two variants are: `{before,after}`."
+  - fr: "Chaque élément est `[tuile, [fichier, fichier]]`, et les deux fichiers sont rangés par nom : `after` passe avant `before`. Regarde un jeton de près."
+    en: "Each item is `[tile, [file, file]]`, and the two files are sorted by name: `after` comes before `before`. Look closely at a token."
+  - fr: "`channel.fromFilePairs('map/pairs/*_{before,after}.json')`, puis `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
+    en: "`channel.fromFilePairs('map/pairs/*_{before,after}.json')`, then `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
+solution: |
+  workflow {
+      channel.fromFilePairs('map/pairs/*_{before,after}.json')
+          .map { tile, readings -> "${tile}: before ${readings[1].name}, after ${readings[0].name}" }
+          .view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/channel.html#fromfilepairs

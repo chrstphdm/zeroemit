@@ -12,14 +12,14 @@
   import Rich from "./components/Rich.svelte";
   import type { CheckResult } from "./lib/checks.js";
   import { t } from "./lib/i18n.js";
+  import { seedMatters } from "./lib/flow.js";
   import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
   import { progress } from "./lib/progress.svelte.js";
   import { SimClient, type RunOutcome } from "./lib/sim-client.js";
   import type { Diagnostic, Trace } from "@zeroemit/sim";
 
   const sim = new SimClient();
-  /** Act 1 has no randomness; later acts will let the player change the seed. */
-  const SEED = 0;
+
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 
   const lang = $derived<Lang>(progress.value.lang);
@@ -44,7 +44,7 @@
   }
 
   function firstToPlay(): GameLevel {
-    const playable = LEVELS.filter((l) => isOpen(l.key));
+    const playable = LEVELS.filter((l) => !l.example && isOpen(l.key));
     const found = playable.find((l) => !isDone(l.key)) ?? playable.at(-1) ?? LEVELS[0];
     if (found === undefined) throw new Error("no level embedded");
     return found;
@@ -54,8 +54,8 @@
   const level = $derived(current.level);
   const mine = $derived(progress.level(current.key));
   const tileIds = $derived(new Set(level.map.tiles.map((tile) => tile.tile)));
-  const actLevels = $derived(levelsOfAct(level.act));
-  const next = $derived(actLevels[actLevels.findIndex((l) => l.key === current.key) + 1] ?? null);
+  /** The level after this one, into the next act when this one ends it. */
+  const next = $derived(LEVELS.slice(LEVELS.findIndex((l) => l.key === current.key) + 1).find((l) => !l.example) ?? null);
 
   let editor = $state<ReturnType<typeof Editor> | null>(null);
   /** Replaced whole, never changed in place: kept raw (a trace can be large). */
@@ -70,6 +70,8 @@
   let flowBig = $state(false);
   /** The console line `view` is printing in the Flow band. */
   let flash = $state<number | null>(null);
+  /** Seed of the scheduler: 0 on arrival, changed by the player where it matters (Flow band). */
+  let seed = $state(0);
   let results = $state<CheckResult[] | null>(null);
   let running = $state(false);
   let success = $state<{ score: number } | null>(null);
@@ -95,6 +97,7 @@
     planSeq++;
     flowBig = false;
     flash = null;
+    seed = 0;
     results = null;
     success = null;
     lit = new Set();
@@ -121,7 +124,7 @@
     const diagnostics = await sim.lint(text);
     if (diagnostics !== null && !diagnostics.some((d) => d.severity === "error")) {
       const seq = ++planSeq;
-      const graph = await sim.plan(text, $state.snapshot(current.files), SEED);
+      const graph = await sim.plan(text, $state.snapshot(current.files), seed);
       if (seq === planSeq && graph !== null) plan = { code: text, trace: { graph, events: [], truncated: false } };
     }
     return diagnostics;
@@ -157,7 +160,7 @@
     announce = t(lang, "running");
     // Plain copies: Svelte state proxies cannot cross to the worker.
     const source = code();
-    const ran = await sim.run(source, $state.snapshot(current.files), SEED, $state.snapshot(level.checks));
+    const ran = await sim.run(source, $state.snapshot(current.files), seed, $state.snapshot(level.checks));
     running = false;
     outcome = ran;
     ranCode = source;
@@ -170,12 +173,18 @@
     const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
     announce = t(lang, "summary", { lines, ok: passed, all: level.checks.length });
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
-      const score = progress.succeed(current.key, code(), SEED);
+      const score = progress.succeed(current.key, code(), seed);
       success = { score };
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
       await tick();
       side?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
+  }
+
+  function reseed(): void {
+    if (running) return;
+    seed += 1;
+    void runCode();
   }
 
   async function showHint(): Promise<void> {
@@ -258,11 +267,13 @@
       <Flow
         trace={flow.trace}
         code={flow.code}
-        seed={SEED}
+        {seed}
         tiles={level.map.tiles}
         {lang}
         big={flowBig}
         ontoggle={() => (flowBig = !flowBig)}
+        onreseed={seedMatters(flow.trace.graph) ? reseed : undefined}
+        busy={running}
         onview={(line) => (flash = line)}
         onlight={(tiles) => (lit = tiles)}
         ongoto={(l, c) => editor?.goto(l, c)}

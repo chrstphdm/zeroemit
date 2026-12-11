@@ -329,6 +329,56 @@
         "2"
       ]
     },
+    "levels/act-02-tiles-in-motion/01-one-then-fifty.yaml": {
+      "exit": 0,
+      "stdout": [
+        "map/tiles/A01.json",
+        "map/tiles/A02.json",
+        "map/tiles/A03.json",
+        "map/tiles/A04.json",
+        "map/tiles/B01.json",
+        "map/tiles/B02.json",
+        "map/tiles/B03.json",
+        "map/tiles/B04.json"
+      ]
+    },
+    "levels/act-02-tiles-in-motion/02-the-mission-list.yaml": {
+      "exit": 0,
+      "stdout": [
+        "Mission: A01",
+        "Mission: A03",
+        "Mission: B02"
+      ]
+    },
+    "levels/act-02-tiles-in-motion/03-id-and-zone.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01 in zone A",
+        "A02 in zone A",
+        "B01 in zone B",
+        "B02 in zone B",
+        "C01 in zone C"
+      ]
+    },
+    "levels/act-02-tiles-in-motion/04-before-and-after.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: before A01_before.json, after A01_after.json",
+        "A02: before A02_before.json, after A02_after.json",
+        "B01: before B01_before.json, after B01_after.json"
+      ]
+    },
+    "levels/act-02-tiles-in-motion/05-two-teams.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01 (zone A)",
+        "A02 (zone A)",
+        "A03 (zone A)",
+        "B01 (zone B)",
+        "B02 (zone B)",
+        "B03 (zone B)"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

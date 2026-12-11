@@ -1,6 +1,6 @@
 <script lang="ts" module>
   /** Authored icons: one 16px grid, 1.75 stroke, round caps. */
-  export type IconName = "check" | "cross" | "play" | "lock" | "reset" | "hint" | "arrow" | "dot" | "pause" | "step" | "end" | "expand" | "shrink";
+  export type IconName = "check" | "cross" | "play" | "lock" | "reset" | "hint" | "arrow" | "dot" | "pause" | "step" | "end" | "expand" | "shrink" | "shuffle";
 </script>
 
 <script lang="ts">
@@ -37,6 +37,9 @@
     <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
   {:else if name === "shrink"}
     <path d="M13 7H9V3M3 9h4v4M9 7l4.5-4.5M7 9l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  {:else if name === "shuffle"}
+    <path d="M2 4.5h2.4c1.2 0 1.9.5 2.6 1.6l2 3.8c.7 1.1 1.4 1.6 2.6 1.6H13.5M2 11.5h2.4c1.2 0 1.9-.5 2.6-1.6l2-3.8c.7-1.1 1.4-1.6 2.6-1.6H13.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+    <path d="M11.8 2.6l1.9 1.9-1.9 1.9M11.8 9.6l1.9 1.9-1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
   {:else if name === "dot"}
     <circle cx="8" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.75" />
   {/if}

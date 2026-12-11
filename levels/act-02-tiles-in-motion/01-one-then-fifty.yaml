@@ -1,0 +1,65 @@
+# Acte 2 « Les tuiles en mouvement », niveau 1 (docs/06-curriculum.md).
+id: one-then-fifty
+act: 2
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Une tuile, puis toutes
+  en: One tile, then all of them
+story:
+  fr: >
+    À l'acte 1, tu tenais les relevés à la main, un par un. Ce matin, l'équipe de terrain a déposé
+    ceux de toute la parcelle dans `map/tiles/` : un fichier par tuile. Le code de départ n'en lit
+    qu'un. Un channel fait circuler les relevés un à un, et `view` montre chacun au passage.
+    Regarde la bande Flux : chaque jeton est une copie d'un relevé.
+  en: >
+    In act 1 you held the readings by hand, one at a time. This morning the field team dropped
+    the whole plot's readings in `map/tiles/`: one file per tile. The starter code reads only one.
+    A channel moves the readings along one by one, and `view` shows each as it goes by.
+    Watch the Flow band: each token is a copy of a reading.
+goal:
+  fr: Fais passer tous les relevés de `map/tiles/` dans le channel et affiche-les avec `view`.
+  en: Send every reading in `map/tiles/` through the channel and show them with `view`.
+concepts: [channel-of, fromPath, view]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 2 } }
+    - { tile: A04, zone: A, terrain: marsh, pollutants: { oil: 9 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
+    - { tile: B04, zone: B, terrain: clay, pollutants: { plastics: 4, oil: 3 } }
+starter: |
+  workflow {
+      channel.of('map/tiles/A01.json').view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - map/tiles/A01.json
+        - map/tiles/A02.json
+        - map/tiles/A03.json
+        - map/tiles/A04.json
+        - map/tiles/B01.json
+        - map/tiles/B02.json
+        - map/tiles/B03.json
+        - map/tiles/B04.json
+  - uses_operator: fromPath
+hints:
+  - fr: "`channel.of` émet exactement les valeurs qu'on lui donne : ici, un seul nom de fichier."
+    en: "`channel.of` emits exactly the values it is given: here, a single file name."
+  - fr: Une autre fabrique de channel part d'un motif de fichiers, avec `*` pour « n'importe quel nom ».
+    en: Another channel factory starts from a file pattern, with `*` for “any name”.
+  - fr: "`channel.fromPath('map/tiles/*.json')`, puis `view()`."
+    en: "`channel.fromPath('map/tiles/*.json')`, then `view()`."
+solution: |
+  workflow {
+      channel.fromPath('map/tiles/*.json').view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/channel.html#frompath

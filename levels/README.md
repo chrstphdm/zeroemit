@@ -4,7 +4,7 @@ Un fichier YAML par niveau, rangé par acte (`act-01-read-the-map/`, `act-02-til
 
 `pack.yaml` fait de ce dossier le pack `zeroemit` (ADR 0012) : tout autre `*.yaml` dessous est un niveau.
 
-Actes en mode navigateur : `act-01-read-the-map/` (vérifiés par la conformité de `pnpm test`).
+Actes en mode navigateur : `act-01-read-the-map/`, `act-02-tiles-in-motion/` (vérifiés par la conformité de `pnpm test`, et joués dans le jeu par `packages/game/src/lib/checks.test.ts`).
 
 Actes en mode local : `act-06-in-the-field/`, `act-07-sealed-kits/` (niveaux avec `tests`, vérifiés par `pnpm levels:check-local`).
 

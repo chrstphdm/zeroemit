@@ -145,6 +145,6 @@ Des CSV, distincts des relevés JSON des tuiles ; `splitCsv` en fait une **fiche
 
 ## Direction artistique
 
-- **Une esthétique de tableau de bord de données**, pas un paysage peint : grille de tuiles nettes, couleurs franches pour les états et les polluants, tuyaux et flux animés, typographie de console. On se distingue ainsi de Terra Nil (paysage qui reverdit) et du pixel art rétro de Gitvana. Essai en cours (2026-12-11, à la demande de l'utilisateur) : un style 16 bits limité au plan de la parcelle (plateau, cases en relief, motifs en pixels) ; ni personnage, ni décor, ni rien de Gitvana. S'il est gardé, un ADR le tranche et cette ligne change.
+- **Une esthétique de tableau de bord de données**, pas un paysage peint : grille de tuiles nettes, couleurs franches pour les états et les polluants, tuyaux et flux animés, typographie de console. On se distingue ainsi de Terra Nil (paysage qui reverdit) et du pixel art rétro de Gitvana. Les données se dessinent en 16 bits (ADR 0020) : plan de la parcelle, jetons du Flux et fiche d'une tuile (coins en escalier, relief, motifs en pixels) ; ni personnage, ni décor, ni rien de Gitvana.
 - Dans un niveau, l'écran montre les tuiles au départ, le flux du pipeline et les tuiles à l'arrivée ; la grande carte est l'écran de campagne, entre deux niveaux (ADR 0015, `12-ecran-de-jeu.md`).
 - Palette accessible (daltonisme) : la couleur n'est jamais la seule information (motif ou icône par polluant).

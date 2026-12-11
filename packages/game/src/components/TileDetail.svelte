@@ -34,7 +34,7 @@
 <p class="pop-title"><span class="mono">{tile.tile}</span> · zone <span class="mono">{tile.zone}</span> · {TERRAIN_NAMES[tile.terrain][lang]}</p>
 <div class="grid">
   {#each cells(tile) as cell, i (i)}
-    <svg viewBox="0 0 14 14"><rect width="14" height="14" rx="3" fill={cell === null ? "#eef2f5" : pollutantFill(cell)} /></svg>
+    <svg viewBox="0 0 14 14"><rect width="14" height="14" fill={cell === null ? "#eef2f5" : pollutantFill(cell)} /></svg>
   {/each}
 </div>
 {#if list.length === 0}
@@ -42,7 +42,7 @@
 {:else}
   <dl>
     {#each list as [p, v] (p)}
-      <div><dt><svg viewBox="0 0 10 10"><rect width="10" height="10" rx="2" fill={pollutantFill(p)} /></svg>{POLLUTANT_NAMES[p][lang]}</dt><dd class="mono">{v}</dd></div>
+      <div><dt><svg viewBox="0 0 10 10"><rect width="10" height="10" fill={pollutantFill(p)} /></svg>{POLLUTANT_NAMES[p][lang]}</dt><dd class="mono">{v}</dd></div>
     {/each}
   </dl>
 {/if}

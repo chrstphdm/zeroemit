@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 en cours : 7a, navigation entre actes, export et import de la progression (#41) ; 7b, hors ligne (PWA) ; 7c, `/impeccable audit` puis `polish`.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 en cours : 7a, navigation entre actes, export et import de la progression (#41) ; 7b, hors ligne (PWA, #42) ; 7c, `/impeccable audit` puis `polish`.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,23 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 7c : audit et polish de l'écran de niveau
+
+- **Audit** (`/impeccable audit`) : 14/20, soit 3 P1, 2 P2 et 2 P3. Le rapport est dans `packages/game/.impeccable/audit/`.
+  - *Outils* : axe-core 4 (WCAG 2.2 AA et bonnes pratiques) sur quatre états réels, le parcours clavier, la taille des cibles, le mouvement réduit, et les largeurs 1100, 1280 et 1920. Scripts hors du dépôt.
+  - *Détecteur impeccable* : aucun motif à proscrire.
+- **Corrigé** (polish) :
+  - **P1** : sous 1100px, l'avis « se joue sur ordinateur » cachait tout le jeu, même au zoom (dès 131 % sur un écran de 1440px), contre le critère WCAG 1.4.4. Il propose maintenant « Continuer quand même » : la grille garde sa taille minimale et la page défile, pour toute la session ;
+  - **P1** : le nom accessible du bouton Indice ne reprenait pas son texte visible (critère 2.5.3). Le texte visible devient le nom, et le coût passe en `aria-describedby` ;
+  - **P1** : les stations du Flux se nomment maintenant par tout ce qu'elles montrent (opérateur, appel, lignes affichées), puis par leur ligne ;
+  - **P2** : le raccourci du bouton Lancer n'avait qu'un contraste de 3,5:1. Avec un voile d'encre au lieu du blanc, il passe à environ 6,8:1 ;
+  - **P2** : l'éditeur n'avait pas d'indicateur de focus. Quand il a le focus, la barre du fichier prend la teinte d'acte.
+- **Après correction**, axe ne relève plus qu'un faux positif : `scrollable-region-focusable` sur `.cm-scroller`, alors que la zone éditable qu'il contient reçoit le focus avec Tab.
+- **Pas fait (P3)** :
+  - la fiche `.impeccable/design.json`, plus ancienne que DESIGN.md (`/impeccable document`) ;
+  - les polices cyrilliques et grecques, gardées hors ligne pour rien (environ 100 Ko).
+
 
 ### 2026-12-11 — Jalon 2, étape 7b : le jeu hors ligne
 

@@ -91,6 +91,18 @@
   /** A short visible notice (import done, another tab), gone after a few seconds. */
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Below 1100px (a small window, or a zoomed page), the player chose to go on: the grid keeps its width and the page scrolls. */
+  let anyway = $state(globalThis.sessionStorage?.getItem("zeroemit:narrow-anyway") === "1");
+
+  function goOnAnyway(): void {
+    anyway = true;
+    try {
+      sessionStorage.setItem("zeroemit:narrow-anyway", "1");
+    } catch {
+      // Session storage refused: the choice lasts until the page is reloaded.
+    }
+  }
+
   /** Set when a new version of the game waits to take over (offline play). */
   let update = $state<(() => void) | null>(null);
   registerOffline((apply) => {
@@ -308,14 +320,16 @@
 <svelte:window onkeydown={onKey} onbeforeunload={() => progress.flush()} onhashchange={() => { const target = fromHash(); if (target !== null) pick(target); }} />
 
 <Patterns />
-<section class="narrow" aria-labelledby="narrow-title">
+<section class="narrow" class:anyway aria-labelledby="narrow-title">
   <p class="narrow-mark" aria-hidden="true">ZE</p>
   <h1 id="narrow-title">{t(lang, "narrowTitle")}</h1>
   <p>{t(lang, "narrowBody")}</p>
+  <p>{t(lang, "narrowZoom")}</p>
+  <button type="button" class="pill" onclick={goOnAnyway}>{t(lang, "narrowAnyway")}</button>
 </section>
-<a class="skip" href="#editor-section">{t(lang, "skip")}</a>
+<a class="skip" class:anyway href="#editor-section">{t(lang, "skip")}</a>
 
-<div class="screen" style:--act="var(--act-plot)">
+<div class="screen" class:anyway style:--act="var(--act-plot)">
   <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onexport={exportProgress} onimport={(file) => void readImport(file)} />
 
   <header class="head">
@@ -330,12 +344,13 @@
           type="button"
           class="pill"
           onclick={showHint}
-          aria-label="{t(lang, 'hint')} {mine.hints + 1}/3, {t(lang, 'hintCost', { pct: pct(mine.hints).replace('−', '') })}"
+          aria-describedby="hint-cost"
         >
           <Icon name="hint" />
           {t(lang, "hint")}
           <span class="cost">{mine.hints + 1}/3 · {pct(mine.hints)}</span>
         </button>
+        <span id="hint-cost" class="visually-hidden">{t(lang, "hintCost", { pct: pct(mine.hints).replace("−", "") })}</span>
       {:else}
         <button type="button" class="pill" disabled>{t(lang, "hintAll")}</button>
       {/if}
@@ -512,8 +527,28 @@
       border-bottom: 2px solid var(--treated);
     }
 
-    .screen,
-    .skip {
+    .narrow .pill {
+      justify-self: start;
+      margin-top: 8px;
+      border-color: #fff;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .narrow .pill:hover {
+      background: var(--hair2);
+    }
+
+    .narrow .pill:focus-visible {
+      outline-color: #fff;
+    }
+
+    .narrow.anyway {
+      display: none;
+    }
+
+    .screen:not(.anyway),
+    .skip:not(.anyway) {
       display: none;
     }
   }
@@ -527,6 +562,7 @@
       "rail list body";
     height: 100vh;
     min-width: 1100px;
+    min-height: 600px;
   }
 
   .head {
@@ -586,7 +622,7 @@
   kbd {
     padding: 1px 6px;
     border-radius: 5px;
-    background: rgb(255 255 255 / 0.18);
+    background: rgb(27 35 48 / 0.3);
     font-size: 12px;
     font-weight: 500;
   }
@@ -658,6 +694,16 @@
   .fname {
     font: 600 13px var(--font-code);
     color: var(--ink2);
+  }
+
+  /* The editor hides CodeMirror's outline: its file bar shows the focus instead. */
+  .code:has(:global(.cm-editor.cm-focused)) .file {
+    border-bottom-color: var(--act);
+    box-shadow: inset 0 -1px 0 var(--act);
+  }
+
+  .code:has(:global(.cm-editor.cm-focused)) .fname {
+    color: var(--act);
   }
 
   .code :global(.editor) {

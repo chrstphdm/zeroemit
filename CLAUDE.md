@@ -43,7 +43,7 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 ### Propriété intellectuelle
 
 - **Ne jamais copier Gitvana** : ni code, ni textes, ni graphismes, ni sons, ni univers (monastère, moines, chat juge, noms d'actes, chemin de montagne, évolution du personnage). Gitvana est sous licence MIT, mais on revendique une inspiration de mécaniques, pas une reprise. Détails et liste blanche dans `docs/01-inspirations.md`.
-- **Ne pas imiter Terra Nil** : même thème (restaurer une terre polluée), donc aucune reprise de son esthétique (paysage peint qui reverdit, machines posées sur le terrain, biomes et animaux). Notre carte a une esthétique de tableau de bord de données (voir `docs/02-univers.md`).
+- **Ne rien copier de Terra Nil** : même thème (restaurer une terre polluée). La parcelle se dessine en pixel art isométrique, décor compris (ADR 0021), mais rien de Terra Nil : ni ses images ou son rendu peint, ni son interface, ni ses machines posées sur le terrain, ni sa mécanique (biomes à débloquer, animaux à réintroduire, recyclage des bâtiments). Pas d'animal mascotte ni de personnage sur la carte.
 - **Ne jamais recopier le texte de la formation officielle Nextflow** (training.nextflow.io, licence CC BY-NC-SA, incompatible avec notre licence de contenu). On peut y renvoyer par lien.
 - **Rien de propre à une organisation** dans ce dépôt : pas de code, pas de conventions internes, pas de données d'entreprise. Les packs privés (par exemple le template de pipeline d'une équipe) vivent dans leur propre dépôt et se chargent avec `--pack`.
 - Données des niveaux : toujours synthétiques et minuscules (des relevés JSON de tuiles, des CSV de quelques lignes). Pas de données biologiques dans le jeu principal.

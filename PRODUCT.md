@@ -54,7 +54,7 @@ Réussite (jalon 1) : un débutant termine l'acte 6 dans Codespaces sans aide ex
 - **Nom** : Zero Emit, jeu sur « zéro émission » et le mot-clé `emit:` (ADR 0007).
 - **Ton** : plein d'espoir, un peu d'humour, jamais moralisateur. La pollution est un problème à résoudre, pas un sermon.
 - **Personnages** : peu nombreux, humains, au service de l'histoire ; pas d'animal mascotte.
-- **Contraintes d'identité** (`docs/02-univers.md`, `docs/01-inspirations.md`) : une esthétique de tableau de bord de données, pas un paysage peint. Ne rien reprendre de Gitvana (monastère, moines, chat juge, chemin de montagne, pixel art rétro) ni de Terra Nil (paysage qui reverdit, machines posées sur le terrain, biomes, animaux). Ne jamais recopier le texte de la formation officielle Nextflow.
+- **Contraintes d'identité** (`docs/02-univers.md`, `docs/01-inspirations.md`) : une parcelle en pixel art isométrique (tuiles en bloc, terrains et décor discret, polluants en taches reconnaissables à leur forme ; ADR 0021) et une interface sobre autour. Ne rien reprendre de Gitvana (monastère, moines, chat juge, chemin de montagne, son personnage, ses images) ni de Terra Nil (ses images et son rendu peint, son interface, ses machines posées sur le terrain, ses biomes à débloquer et ses animaux à réintroduire). Ne jamais recopier le texte de la formation officielle Nextflow.
 
 ## Evidence on Hand
 

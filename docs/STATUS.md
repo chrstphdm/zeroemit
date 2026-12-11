@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 : 4a faite (#34), la trace du simulateur ; 4b, la bande Flux du jeu (#35).
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 en cours : 5a, le simulateur de l'acte 2 ; 5b, les niveaux 2.1 à 2.5 et le jeu.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,27 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 5a : le simulateur de l'acte 2
+
+- **Décidé avec l'utilisateur** (curriculum mis à jour) :
+  - le niveau 2.2 oppose `channel.fromList` à `channel.of`. `channel.value` passe au niveau 4.6 : sans process, rien ne le distingue de `channel.of` ;
+  - le niveau 2.5 montre l'ordre d'arrivée avec `mix` et un choix de la graine dans le jeu (étape 5b).
+- **Fait** :
+  - `channel.fromList` ;
+  - `channel.fromFilePairs`, avec ses options par défaut ;
+  - `mix` ;
+  - les accolades `{a,b}` dans les motifs glob.
+- **Cas de conformité** : `from-list`, `mix`, `from-file-pairs`, `from-path-braces`.
+- **Vérifié avec le vrai Nextflow 26.10.7** :
+  - `channel.of(liste)` émet un seul élément, la liste entière ;
+  - les fichiers d'une paire sont triés par nom : `A01_after` passe avant `A01_before`, un piège pour le niveau 2.4 ;
+  - un fichier sans partenaire est écarté ;
+  - la clé de `s1_R{1,2}` est `s1` : `readPrefix` retire le `_` final ;
+  - l'ordre de `mix` change d'un lancement à l'autre, et celui de `fromPath` aussi.
+- **Refusé plutôt que deviné** :
+  - les options de `fromFilePairs` (`size`, `flat`…), et plus de deux fichiers pour une clé ;
+  - les globs avec `[…]`, `**` ou des accolades imbriquées.
 
 ### 2026-12-11 — Jalon 2, étape 4b : la bande Flux
 

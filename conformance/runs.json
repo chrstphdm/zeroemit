@@ -29,6 +29,38 @@
         "b3"
       ]
     },
+    "cases/from-file-pairs": {
+      "exit": 0,
+      "stdout": [
+        "[A01, [data/A01_after.txt, data/A01_before.txt]]",
+        "[A02, [data/A02_after.txt, data/A02_before.txt]]",
+        "[B01, [data/B01_after.txt, data/B01_before.txt]]",
+        "s1: [s1_R1.txt, s1_R2.txt]",
+        "s2_x: [s2_x_R1.txt, s2_x_R2.txt]"
+      ]
+    },
+    "cases/from-list": {
+      "exit": 0,
+      "stdout": [
+        "[tile:A01, zone:A]",
+        "[tile:B01, zone:B]",
+        "fromList: A01",
+        "fromList: A02",
+        "fromList: B01",
+        "of: [A01, A02, B01]"
+      ]
+    },
+    "cases/from-path-braces": {
+      "exit": 0,
+      "stdout": [
+        "A01.json",
+        "A02.json",
+        "A03.json",
+        "notes.csv",
+        "picked A01.json",
+        "picked A02.json"
+      ]
+    },
     "cases/from-path-glob": {
       "exit": 0,
       "stdout": [
@@ -168,6 +200,22 @@
       "stdout": [
         "1",
         "3"
+      ]
+    },
+    "cases/mix": {
+      "exit": 0,
+      "stdout": [
+        "A01 zone A",
+        "A02 zone A",
+        "A03 zone A",
+        "B01 zone B",
+        "B02 zone B",
+        "C01 zone C",
+        "mixed A01",
+        "mixed A02",
+        "mixed A03",
+        "mixed B01",
+        "mixed B02"
       ]
     },
     "cases/println-values": {

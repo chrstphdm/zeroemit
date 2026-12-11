@@ -130,7 +130,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 ## 7. Contraintes et décisions ouvertes
 
 **Contraintes :**
-- ordinateur seulement (pas de tablette ni de téléphone) ;
+- ordinateur seulement (pas de tablette ni de téléphone). Sous 1100px de large, un avis le dit, et propose de continuer quand même, car un zoom à 200 % réduit aussi la largeur (WCAG 1.4.4) ;
 - Svelte 5 et SVG (ADR 0003), simulateur dans un Web Worker ;
 - WCAG 2.2 AA :
   - clavier complet, y compris sur les puces et les jetons ;

@@ -243,7 +243,7 @@ Avec la bande Flux, la colonne gauche devient une pile de deux blocs de papier s
 
 Colonne droite : panneaux de papier empilés sur le fond, séparés par 8px de fond et non par des filets ; ordre succès (quand il existe), briefing, parcelle, indices, console, vérifications. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
 
-Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (« bureau seulement ») au lieu d'une grille qui défile de côté.
+Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (« bureau seulement »). Comme un zoom réduit aussi la largeur, l'avis propose « Continuer quand même » (pilule de papier pleine, anneau de focus blanc) : la grille garde alors 1100 × 600px au minimum et la page défile. Le choix dure le temps de la session (WCAG 1.4.4).
 
 ## Elevation & Depth
 
@@ -264,13 +264,15 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 ## Components
 
-**Pilules.** La seule forme de bouton. Base : papier, contour encre 1.5px, 40px de haut, 500 15px ; survol en lavis ; désactivée en contour filet et texte sourdine. `go` : vert traité, texte blanc 600, survol et occupé en vert profond, raccourci clavier dans un `kbd` blanc à 18 %. `quiet` : contour filet, 34px, 14px, survol en contour encre 2. Le bouton Indice porte son coût en Mono sourdine.
+**Pilules.** La seule forme de bouton. Base : papier, contour encre 1.5px, 40px de haut, 500 15px ; survol en lavis ; désactivée en contour filet et texte sourdine. `go` : vert traité, texte blanc 600, survol et occupé en vert profond, raccourci clavier dans un `kbd` voilé d'encre à 30 % (blanc à 18 % ne donnait que 3,5:1). `quiet` : contour filet, 34px, 14px, survol en contour encre 2. Le bouton Indice porte son coût en Mono sourdine.
 
 **Puce de tuile (signature).** Identifiant Mono 600 14px, terrain en 12px, barre de pollution de 8px peinte avec les motifs ; fond à la teinte du terrain, contour encre 1.5px, rayon 8px, grille `auto-fill, minmax(112px, 1fr)`. Au survol ou au focus, une fiche (196px, `--shadow-pop`) montre la grille de 16 cases (14px, 1 case = 5 unités) et les valeurs exactes. Allumée par une ligne de console : levée, contour d'encre 3px, ombre. Une légende des polluants présents suit la bande.
 
 **Rail et liste.** Rail d'encre de 72px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte ; un acte jouable est un bouton (survol : voile blanc à 10 %, anneau de focus blanc, car la teinte d'acte est trop sombre sur l'encre). Liste de 240px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux de 44px minimum (numéro Mono, nom, état : check vert, cadenas sourdine). Pied de liste, sous un filet : « Ta progression » (14px, 600), une phrase en sourdine 13px, Exporter et Importer en pilules discrètes de 32px sur deux colonnes égales, puis le sélecteur FR/EN.
 
 **Boîte de dialogue.** `<dialog>` modale, seulement quand un choix détruit des données (l'import qui remplace) : papier, rayon 10px, `--shadow-pop`, fond voilé d'encre à 32 %. Titre 20px, un tableau de deux lignes entre filets, une explication en encre 2, puis les actions à droite : Annuler sans contour, l'action destructive en pilule à contour, le choix sûr en pilule d'encre pleine, focalisé à l'ouverture. Jamais de vert : ce n'est pas l'action principale du jeu.
+
+**Focus de l'éditeur.** CodeMirror n'a pas de contour : quand l'éditeur a le focus, la barre du fichier prend un filet de 2px à la teinte d'acte, et le nom `main.nf` passe à cette teinte.
 
 **Annonces.** Pilules d'encre en bas au centre, empilées (nouvelle version, import fait, autre onglet, stockage refusé), qui se posent avec `settle` ; les annonces passagères partent après 5 s et sont aussi lues par la région `aria-live`. Seule l'annonce de nouvelle version porte une action : un bouton « Recharger » en pilule de papier, à l'intérieur de la pilule d'encre, avec un anneau de focus blanc.
 

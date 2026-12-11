@@ -250,6 +250,13 @@
     onlight(EMPTY);
   }
 
+  /** The station's name for assistive tools: everything it shows (operator, call, lines printed), then where it is (WCAG 2.5.3). */
+  function stationName(node: PlacedNode): string {
+    const lines = node.kind === "view" ? (viewed.get(node.id) ?? 0) : 0;
+    const parts = [node.kind, node.detail, lines > 0 ? t(lang, "flowLines", { n: lines }) : ""].filter((p) => p !== "");
+    return t(lang, "flowStation", { name: parts.join(" "), line: node.line });
+  }
+
   function stationKey(event: KeyboardEvent, node: PlacedNode): void {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -347,7 +354,7 @@
           transform="translate({node.x} {node.y})"
           role="button"
           tabindex="0"
-          aria-label={t(lang, "flowStation", { kind: node.kind, line: node.line })}
+          aria-label={stationName(node)}
           onclick={() => ongoto(node.line, node.column)}
           onkeydown={(e) => stationKey(e, node)}
           onpointerenter={() => node.kind === "fromPath" && onlight(sourceTiles(node))}
@@ -355,7 +362,8 @@
           onfocus={() => node.kind === "fromPath" && onlight(sourceTiles(node))}
           onblur={() => node.kind === "fromPath" && onlight(EMPTY)}
         >
-          <text class="st-name" y={-STATION_R - 26} text-anchor="middle">{node.kind}</text>
+          <!-- The trailing space, collapsed on screen, keeps "kind detail" apart in the text that assistive tools read. -->
+          <text class="st-name" y={-STATION_R - 26} text-anchor="middle">{node.kind}{" "}</text>
           {#if node.detail !== ""}
             <text class="st-detail" y={-STATION_R - 10} text-anchor="middle">{node.detail}</text>
           {/if}

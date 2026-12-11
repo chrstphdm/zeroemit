@@ -141,7 +141,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - **Les règles des bidons** : décidées par l'ADR 0018 (vérification `drum` sur l'index d'une sortie de workflow).
 - **L'écran de campagne** : son propre `shape`.
 - **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
-- **Les signes non dessinés** dans la maquette (`map`, `groupTuple`, `combine`, `collect`, channel de valeur, tuple) : fixés dans `DESIGN.md`.
+- **Les signes non dessinés** dans la maquette : `map` (un rond qui devient carré), le tuple (des segments accrochés) et la fiche (une étiquette percée) sont dessinés depuis l'étape 4b. `groupTuple`, `combine`, `collect` et le channel de valeur viendront avec leurs opérateurs. Tous sont fixés dans `DESIGN.md`.
 - **Les motifs par polluant**, obligatoires pour l'accessibilité : fixés dans `DESIGN.md`.
 
 ## La maquette

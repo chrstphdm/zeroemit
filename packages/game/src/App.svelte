@@ -5,6 +5,7 @@
   import Console from "./components/Console.svelte";
   import DepartureBand from "./components/DepartureBand.svelte";
   import Editor from "./components/Editor.svelte";
+  import Flow from "./components/Flow.svelte";
   import Icon from "./components/Icon.svelte";
   import Nav from "./components/Nav.svelte";
   import Patterns from "./components/Patterns.svelte";
@@ -14,6 +15,7 @@
   import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
   import { progress } from "./lib/progress.svelte.js";
   import { SimClient, type RunOutcome } from "./lib/sim-client.js";
+  import type { Diagnostic, Trace } from "@zeroemit/sim";
 
   const sim = new SimClient();
   /** Act 1 has no randomness; later acts will let the player change the seed. */
@@ -56,7 +58,18 @@
   const next = $derived(actLevels[actLevels.findIndex((l) => l.key === current.key) + 1] ?? null);
 
   let editor = $state<ReturnType<typeof Editor> | null>(null);
-  let outcome = $state<RunOutcome | null>(null);
+  /** Replaced whole, never changed in place: kept raw (a trace can be large). */
+  let outcome = $state.raw<RunOutcome | null>(null);
+  /** The code of the last run, and the code in the editor now. */
+  let ranCode = $state<string | null>(null);
+  let codeNow = $state("");
+  /** The plan of the code in the editor, from a silent run after each clean lint. */
+  let plan = $state.raw<{ code: string; trace: Trace } | null>(null);
+  let planSeq = 0;
+  /** After a run the Flow band takes most of the column; typing gives it back to the code. */
+  let flowBig = $state(false);
+  /** The console line `view` is printing in the Flow band. */
+  let flash = $state<number | null>(null);
   let results = $state<CheckResult[] | null>(null);
   let running = $state(false);
   let success = $state<{ score: number } | null>(null);
@@ -76,6 +89,12 @@
 
   function resetScreen(target: GameLevel): void {
     outcome = null;
+    ranCode = null;
+    codeNow = progress.level(target.key).draft ?? target.starter;
+    plan = null;
+    planSeq++;
+    flowBig = false;
+    flash = null;
     results = null;
     success = null;
     lit = new Set();
@@ -90,6 +109,30 @@
   $effect(() => {
     document.documentElement.lang = lang;
   });
+
+  /** What the Flow band shows: the replay of the last run while the code is unchanged, else the plan. */
+  const flow = $derived.by((): { trace: Trace; code: string } | null => {
+    if (outcome?.kind === "done" && ranCode === codeNow && outcome.result.trace.graph.nodes.length > 0) return { trace: outcome.result.trace, code: ranCode };
+    if (plan !== null && plan.trace.graph.nodes.length > 0) return plan;
+    return null;
+  });
+
+  async function lintAndPlan(text: string): Promise<Diagnostic[] | null> {
+    const diagnostics = await sim.lint(text);
+    if (diagnostics !== null && !diagnostics.some((d) => d.severity === "error")) {
+      const seq = ++planSeq;
+      const graph = await sim.plan(text, $state.snapshot(current.files), SEED);
+      if (seq === planSeq && graph !== null) plan = { code: text, trace: { graph, events: [], truncated: false } };
+    }
+    return diagnostics;
+  }
+
+  function edited(text: string): void {
+    codeNow = text;
+    flowBig = false;
+    flash = null;
+    progress.setDraft(current.key, text);
+  }
 
   function code(): string {
     return progress.level(current.key).draft ?? current.starter;
@@ -113,9 +156,13 @@
     }
     announce = t(lang, "running");
     // Plain copies: Svelte state proxies cannot cross to the worker.
-    const ran = await sim.run(code(), $state.snapshot(current.files), SEED, $state.snapshot(level.checks));
+    const source = code();
+    const ran = await sim.run(source, $state.snapshot(current.files), SEED, $state.snapshot(level.checks));
     running = false;
     outcome = ran;
+    ranCode = source;
+    codeNow = source;
+    flowBig = ran.kind === "done" && ran.result.trace.graph.nodes.length > 0;
     results = ran.kind === "done" ? ran.checks : null;
     const error = ran.kind === "done" ? ran.result.error : null;
     if (error !== null && error.line > 0) editor?.markRunError({ severity: "error", line: error.line, column: error.column, message: error.message });
@@ -205,7 +252,22 @@
     </div>
   </header>
 
-  <main class="body">
+  <main class="body" class:flow-wide={flow !== null && flowBig}>
+    <div class="left" class:with-flow={flow !== null} class:flow-big={flowBig}>
+    {#if flow !== null}
+      <Flow
+        trace={flow.trace}
+        code={flow.code}
+        seed={SEED}
+        tiles={level.map.tiles}
+        {lang}
+        big={flowBig}
+        ontoggle={() => (flowBig = !flowBig)}
+        onview={(line) => (flash = line)}
+        onlight={(tiles) => (lit = tiles)}
+        ongoto={(l, c) => editor?.goto(l, c)}
+      />
+    {/if}
     <section class="code" id="editor-section" aria-label={t(lang, "editor")}>
       <div class="file">
         <span class="fname">main.nf</span>
@@ -217,12 +279,13 @@
           code={code()}
           label={t(lang, "editor")}
           help={t(lang, "editorHelp")}
-          onchange={(text) => progress.setDraft(current.key, text)}
+          onchange={edited}
           onrun={() => void runCode()}
-          lint={(text) => sim.lint(text)}
+          lint={lintAndPlan}
         />
       {/key}
     </section>
+    </div>
 
     <div class="side" bind:this={side}>
       {#if success !== null}
@@ -279,7 +342,7 @@
         </section>
       {/if}
 
-      <Console {outcome} {running} {lang} {tileIds} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+      <Console {outcome} {running} {lang} {tileIds} {flash} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
       <Checks checks={level.checks} {results} {lang} />
     </div>
   </main>
@@ -429,6 +492,48 @@
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
     min-height: 0;
+    transition: grid-template-columns 0.45s var(--ease-out);
+  }
+
+  /* A replay on screen: the flow takes width from the side column too. */
+  .body.flow-wide {
+    grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .body {
+      transition: none;
+    }
+  }
+
+  /* The left column: the code alone, or the Flow band above it (paper blocks on the ground). */
+  .left {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    border-right: 1px solid var(--hair);
+  }
+
+  .left.with-flow {
+    grid-template-rows: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 8px;
+    padding: 8px 0 0 8px;
+    background: var(--ground);
+    transition: grid-template-rows 0.45s var(--ease-out);
+  }
+
+  .left.with-flow.flow-big {
+    grid-template-rows: minmax(0, 64fr) minmax(0, 36fr);
+  }
+
+  .left.with-flow > :global(*) {
+    border-radius: var(--radius) 0 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .left.with-flow {
+      transition: none;
+    }
   }
 
   .code {
@@ -436,7 +541,6 @@
     flex-direction: column;
     min-height: 0;
     background: var(--paper);
-    border-right: 1px solid var(--hair);
   }
 
   .file {

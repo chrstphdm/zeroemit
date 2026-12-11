@@ -4,12 +4,14 @@
  * started again.
  */
 import type { Check } from "@zeroemit/levels";
-import type { Diagnostic, RunResult } from "@zeroemit/sim";
+import type { Diagnostic, RunResult, Trace } from "@zeroemit/sim";
 import type { CheckResult } from "./checks.js";
 import type { WorkerRequest, WorkerResponse } from "./sim.worker.js";
 import SimWorker from "./sim.worker.ts?worker";
 
 export const RUN_TIMEOUT_S = 10;
+/** A plan comes from a silent run: a short limit, it is only a preview. */
+const PLAN_TIMEOUT_S = 3;
 
 export type RunOutcome = { kind: "done"; result: RunResult; checks: CheckResult[] } | { kind: "timeout" } | { kind: "crash"; message: string };
 
@@ -57,6 +59,12 @@ export class SimClient {
   async lint(code: string): Promise<Diagnostic[] | null> {
     const response = await this.#send({ id: this.#next++, type: "lint", code }, null);
     return response?.type === "lint" ? response.diagnostics : null;
+  }
+
+  /** The plan of the network, wired by a silent run; null when it timed out or crashed. */
+  async plan(code: string, files: Record<string, string>, seed: number): Promise<Trace["graph"] | null> {
+    const response = await this.#send({ id: this.#next++, type: "plan", code, files, seed }, PLAN_TIMEOUT_S * 1000);
+    return response?.type === "plan" ? response.graph : null;
   }
 
   async run(code: string, files: Record<string, string>, seed: number, checks: Check[]): Promise<RunOutcome> {

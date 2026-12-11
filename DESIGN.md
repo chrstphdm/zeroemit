@@ -70,6 +70,18 @@ typography:
     fontSize: "13px"
     fontWeight: 400
     lineHeight: "22px"
+  station-name:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "13px"
+    fontWeight: 600
+  plan-label:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "11px"
+    fontWeight: 400
+  token-text:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "10.5px"
+    fontWeight: 600
 rounded:
   code: "4px"
   chip: "8px"
@@ -128,6 +140,26 @@ components:
   stamp:
     textColor: "{colors.treated-deep}"
     size: "118px"
+  flow-station:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "40px"
+  flow-token:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.token-text}"
+    height: "24px"
+  flow-controls:
+    backgroundColor: "{colors.wash}"
+    rounded: "{rounded.pill}"
+    padding: "4px"
+  flow-control:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    size: "32px"
+  flow-control-hover:
+    backgroundColor: "{colors.hair2}"
 ---
 
 # Design System: Zero Emit
@@ -181,6 +213,8 @@ Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, mé
 
 **The Pattern Twin Rule.** Une couleur de polluant n'apparaît jamais seule : on la peint toujours avec son motif (`url(#pat-<polluant>)`, `Patterns.svelte`).
 
+**The Act Line Rule.** Les liens de la bande Flux sont tracés dans la teinte d'acte mêlée au papier (`color-mix(in srgb, var(--act) 28%, var(--paper))`), jamais en vert : un lien transporte, il ne certifie rien.
+
 ## Typography
 
 **Interface :** Jost Variable (`@fontsource-variable/jost`), repli `system-ui`. Géométrique et calme, chiffres tabulaires sur tout le corps.
@@ -195,11 +229,17 @@ Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, mé
 - **Méta** (13px, sourdine) : compteurs, états, coûts ; 12px pour terrains et légende.
 - **Code** (Mono 14px dans l'éditeur ; console Mono 13px/22px ; attendus Mono 13px/21px).
 
+- **Données du plan** (Mono, dans le SVG de la bande Flux seulement) : nom de station 600 13px ; appel sous le nom, nom de lien (500), compte `+n` (600) et « n → console » en 11px ; texte des jetons 600 10.5px.
+
+**The Plan Data Exception Rule.** Le plancher de 12px vaut partout sauf pour les données dessinées dans le plan du Flux : 11px pour les étiquettes en Mono, 10.5px pour le texte d'un jeton. Ces tailles restent dans le SVG (qui ne descend pas sous 80 % de sa taille et défile au-delà) ; aucun texte HTML ne les reprend, et la valeur complète d'un jeton se lit dans sa fiche en Mono 12px.
+
 Seule capitale de l'interface : le mot « certifiée » du tampon (600, 13px, 0.14em). Elle appartient au tampon et ne se réutilise pas en titre.
 
 ## Layout
 
 Écran plein, sans défilement de page, grille `72px 240px minmax(0, 1fr)` : rail d'actes, liste des niveaux de l'acte, puis tête et corps. Tête de 84px minimum (padding 12px 24px 12px 28px). Corps en `minmax(0, 3fr) minmax(360px, 2fr)` : éditeur à gauche (environ 60 %), colonne de panneaux à droite qui défile seule.
+
+Avec la bande Flux, la colonne gauche devient une pile de deux blocs de papier sur le fond (écart 8px, padding `8px 0 0 8px`, coin haut gauche arrondi à 10px) : Flux au-dessus, code dessous, en `40fr / 60fr`. « Agrandir le flux » passe à `64fr / 36fr` et le corps à `minmax(0, 2fr) minmax(360px, 1fr)` : le flux prend aussi de la largeur à la colonne droite. Les deux bascules glissent en 0.45s `--ease-out`. Le plan SVG s'ajuste à la largeur de la bande, jamais au-dessus de sa taille réelle ni sous 80 % ; au-delà, la scène défile.
 
 Colonne droite : panneaux de papier empilés sur le fond, séparés par 8px de fond et non par des filets ; ordre succès (quand il existe), briefing, parcelle, indices, console, vérifications. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
 
@@ -208,7 +248,7 @@ Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (�
 ## Elevation & Depth
 
 Plat, par superposition tonale : fond, papier, lavis. Trois ombres seulement, toutes fonctionnelles :
-- `--shadow-pop` (`0 10px 30px rgb(27 35 48 / 0.14), 0 2px 6px rgb(27 35 48 / 0.08)`) : la fiche de détail d'une tuile.
+- `--shadow-pop` (`0 10px 30px rgb(27 35 48 / 0.14), 0 2px 6px rgb(27 35 48 / 0.08)`) : la fiche de détail d'une tuile, et la fiche d'un jeton du Flux (même contenu de tuile, `TileDetail.svelte`).
 - Puce allumée (`0 6px 14px rgb(27 35 48 / 0.18)`, levée de 2px) : quand une ligne de console nomme la tuile.
 - Bouton de langue actif (`0 1px 3px rgb(27 35 48 / 0.16)`).
 
@@ -218,7 +258,9 @@ Plat, par superposition tonale : fond, papier, lavis. Trois ombres seulement, to
 
 Pilule (999px) pour tous les boutons, le sélecteur de langue et les annonces. 10px (`--radius`) pour les panneaux de la colonne droite, arrondis à droite seulement (`0 10px 10px 0`) car ils touchent l'éditeur. 8px pour les puces et les entrées de la liste. 4px pour le code en ligne et les lignes de console. Cercle pour les actes du rail, les marques de vérification (22px) et le tampon (118px). Contours en encre 1.5px sur les pilules et les puces ; filets de 1px ailleurs.
 
-Icônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrémités rondes (check, cross, play, lock, reset, hint, arrow, dot).
+Icônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrémités rondes (check, cross, play, lock, reset, hint, arrow, dot ; pour le Flux : pause, step, end, expand, shrink).
+
+Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts ronds, paliers reliés par des diagonales à 45°, jetons de 24px de haut dont la silhouette dit le type de donnée (voir Components).
 
 ## Components
 
@@ -228,7 +270,7 @@ Icônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrém
 
 **Rail et liste.** Rail d'encre de 72px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte, sélecteur FR/EN en bas. Liste de 240px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux de 44px minimum (numéro Mono, nom, état : check vert, cadenas sourdine).
 
-**Console.** Lignes Mono 13px/22px qui se posent (`settle`, 0.42s, 28ms de décalage par ligne). Une ligne qui nomme une tuile prend le lavis d'acte au survol et au focus et allume les puces. Erreur en rouge, lien souligné vers la ligne fautive, puis une explication en Jost 14px.
+**Console.** Lignes Mono 13px/22px qui se posent (`settle`, 0.42s, 28ms de décalage par ligne). Une ligne qui nomme une tuile prend le lavis d'acte au survol et au focus et allume les puces. Erreur en rouge, lien souligné vers la ligne fautive, puis une explication en Jost 14px. La ligne que `view` imprime pendant une relecture du Flux prend le lavis d'acte et un anneau intérieur d'acte de 1.5px (`inset 0 0 0 1.5px var(--act)`).
 
 **Vérifications.** Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »). Attendus en Mono, ligne manquante en rouge.
 
@@ -238,8 +280,22 @@ Icônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrém
 
 **Éditeur.** CodeMirror sur papier, 14px, numéros de ligne en gouttière, ligne active #f3f6f9. Coloration : mots-clés #6c3f94 600, chaînes #0d6654, nombres #9a4a00, commentaires #5f6b78 italique, noms en encre, ponctuation en encre 2.
 
-### Flux (actes 2 et suivants) : prototype, non construit
-La maquette `docs/maquettes/ecran-flux.html` montre stations rondes à signes géométriques, jetons, modules de process à postes et bidons ; elle sert de référence, pas de règle. Le tableau des signes est dans `docs/12-ecran-de-jeu.md`, section 4. **Pas encore dessinés** : `map`, `groupTuple`, `combine`, `collect`/`toList`, channel de valeur, tuple. Ne pas les inventer : ils seront fixés ici quand le flux sera construit.
+### Bande Flux (signature)
+Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`Flow.svelte`, géométrie dans `lib/flow.ts`, jetons dans `lib/token.ts`). Panneau de papier au-dessus de l'éditeur ; tête « Flux » en titre de panneau 14px, méta 13px sourdine (« graine n · pas i/n », compte des pas en Mono), pilule `quiet` Agrandir le flux / Agrandir le code.
+
+- **Station :** anneau de 20px de rayon, papier, contour d'encre 2.75px ; survol en lavis ; focus clavier en contour d'acte 4px. Nom de l'opérateur en Mono 600 13px et appel en Mono 11px encre 2, tous deux au-dessus de la station. Un anneau d'acte (3.5px) marque la station qui agit ; un anneau de faute (3.5px, fond lavis de faute) marque l'erreur à la fin du lancement. Un clic ou Entrée mène à la ligne dans le code ; une source `fromPath` survolée allume les tuiles que son motif lit.
+- **Signes,** dessinés en encre (trait 2.3, bouts ronds) au centre de la station : `of`/`fromPath` une flèche montante ; `filter` un triangle plein pointe en bas ; `map` un cercle, un chevron, un carré plein ; `view` un œil ; `splitCsv` trois traits ; `join` deux anneaux ; tout autre opérateur un point plein. Sous `view`, « n → console » en Mono 11px sourdine.
+- **Liens :** trait de 7px en `color-mix(in srgb, var(--act) 28%, var(--paper))`, bouts et jonctions ronds, sous tout le reste ; un lien qui monte vers un palier plus haut le rejoint par une diagonale à 45° (plus raide quand la place manque, après 44 unités de palier) ; un lien qui descend vers un palier plus bas tombe à la verticale 36 unités après sa station de départ, puis court à plat jusqu'à sa cible, sous l'appel de celle-ci. Nom du lien en Mono 500 11px encre 2, juste après la station de départ, au-dessus des jetons en file. Toutes les étiquettes du SVG portent un halo de papier (contour papier 4px peint dessous) qui les garde lisibles là où un lien passe.
+- **Plan :** colonnes de 156 unités, couloirs de 176 (116 quand aucune station ne garde de colonne sous elle), marges 84 de côté, 70 en haut pour nom et appel ; une diagonale garde 44 unités de palier pour l'étiquette.
+- **Jetons :** copies des valeurs, 24px de haut, contour d'encre 1.4, texte Mono 600 10.5px. Cinq silhouettes : **relevé de tuile** (rectangle à 6px de rayon teinté du terrain, identifiant, barre de pollution de 3.5px peinte avec les motifs ; dans un tuple, document à coin plié) ; **fiche CSV** (étiquette percée d'un trou au fond gris, premier champ) ; **tuple** (segments accrochés par un trait de 1.6px, trois au plus puis « … ») ; **document** (fichier à coin plié, nom du fichier) ; **valeur** (pilule ; teintée du terrain quand la valeur est un nom de terrain). Largeur tirée du texte (6.4 unités par caractère).
+- **États des jetons :** « maintenant » (l'élément de l'événement courant) contour d'acte 2.6 ; focus clavier contour d'acte 3 ; écarté opacité 0.55 et contour pointillé (3 2).
+- **Colonne sous une station :** légende Jost 12px sourdine « en attente n · écartées n » (compte en Mono encre 2), un filet pointillé sourdine (trait 2, `2 5`, opacité 0.55) qui descend de la station, trois rangées de 28 unités, puis un compte « +n ».
+- **Pile :** au bout d'une ligne que personne ne lit, ce qui sort s'empile à droite de la dernière station : les trois derniers jetons, décalés de 4 unités, et « +n » pour ceux qu'on ne dessine pas. La place n'est réservée que s'il y a une pile, et sa largeur suit la plus large valeur qui y arrive dans ce lancement.
+- **Fiche d'un jeton :** au survol ou au focus, fiche de papier (filet, rayon 10px, `--shadow-pop`, 280px max) : valeur complète en Mono 12px, place du jeton en 13px encre 2, puis le détail de tuile partagé avec la puce (`TileDetail.svelte` : grille 4 × 4 de cases de 14px, valeurs exactes). Le jeton allume aussi les puces des tuiles que son texte nomme, comme une ligne de console.
+- **Commandes :** une pilule de lavis (filet clair, padding 4px) qui tient des boutons ronds de 32px à icône (lecture/pause, pas suivant, fin, rejouer), survol en filet clair, désactivés en `color-mix(in srgb, var(--mute) 55%, var(--paper))` ; puis la bascule de vitesse « ×1 / ×3 » en Mono 600 12px. À droite, la phrase du pas en 14px encre 2, code en puces (lavis, filet clair, rayon 4px) ; en rouge de faute quand le pas est une erreur. Avant tout lancement, la bande montre le plan seul, sans commandes.
+- **Mouvement :** les jetons glissent par une transition de `transform` à 0.85 fois la cadence du pas (`--step`, 460ms pour une livraison à ×1, divisé par la vitesse), en `--ease-out`. Un nouveau jeton sort de sa station (360ms au plus, `cubicOut`, opacité qui monte) ; un jeton consommé s'efface en 140ms. Mouvement réduit : aucune transition, et la relecture démarre en pause.
+
+**Pas encore dessinés :** `groupTuple`, `combine`, `collect`/`toList`, channel de valeur, modules de process (postes et bidons de la maquette `docs/maquettes/ecran-flux.html`). Aujourd'hui ils tomberaient sur le point générique ; ils seront fixés ici quand un niveau les amènera.
 
 ## Do's and Don'ts
 
@@ -251,6 +307,9 @@ La maquette `docs/maquettes/ecran-flux.html` montre stations rondes à signes g�
 - **Do** passer par `var(--act)` pour la teinte d'acte et par `:focus-visible` (anneau 3px `--act`, décalage 2px) pour le focus.
 - **Do** doubler chaque état de couleur d'une icône et d'un mot.
 - **Do** neutraliser animations et transitions sous `prefers-reduced-motion` (le tampon apparaît sans mouvement).
+- **Do** dessiner un jeton du Flux comme une copie de la donnée (son texte en Mono, sa silhouette selon le type, sa teinte de terrain et sa barre à motifs pour une tuile).
+- **Do** poser un halo de papier sous toute étiquette du SVG du Flux.
+- **Do** montrer la ligne de console que `view` imprime par le lavis d'acte et l'anneau intérieur d'acte 1.5px.
 
 ### Don't:
 - **Don't** utiliser le vert (#12806a) ailleurs que pour l'action principale et les états traités ou certifiés.
@@ -259,3 +318,7 @@ La maquette `docs/maquettes/ecran-flux.html` montre stations rondes à signes g�
 - **Don't** mettre une carte dans une carte, ni d'ombre au repos.
 - **Don't** ajouter de surtitre en capitales au-dessus d'un titre ; les capitales appartiennent au seul tampon.
 - **Don't** utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`.
+- **Don't** tracer en vert les liens, stations ou jetons du Flux.
+- **Don't** faire d'un jeton un pictogramme : un jeton est une copie de la donnée, jamais une icône qui la représente.
+- **Don't** descendre sous 12px hors du SVG du Flux ; 11px et 10.5px y restent l'exception des données du plan.
+- **Don't** inventer un signe de station : un opérateur sans signe fixé ici prend le point.

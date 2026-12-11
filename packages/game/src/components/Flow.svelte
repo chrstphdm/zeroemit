@@ -1,0 +1,821 @@
+<script lang="ts">
+  import type { Tile } from "@zeroemit/levels";
+  import type { Trace, TraceEvent } from "@zeroemit/sim";
+  import { untrack } from "svelte";
+  import { cubicOut } from "svelte/easing";
+  import { fade } from "svelte/transition";
+  import { COLUMN_TOP, layout, placeTokens, Replay, ROW_H, ROWS, STATION_R, tileOf, visibleSteps, waits, type FlowLayout, type PlacedNode, type Token } from "../lib/flow.js";
+  import { tilesNamed } from "../lib/checks.js";
+  import { t, type Lang, type UiKey } from "../lib/i18n.js";
+  import { shapeOf, TOKEN_H, type TokenShape } from "../lib/token.js";
+  import Icon from "./Icon.svelte";
+  import { pollutantFill } from "./Patterns.svelte";
+  import Rich from "./Rich.svelte";
+  import TileDetail, { BAR_FULL, entries } from "./TileDetail.svelte";
+
+  interface Props {
+    /** The trace of the last run, or a plan only (no events) before it. */
+    trace: Trace;
+    /** The code the trace comes from, to read each call's arguments. */
+    code: string;
+    seed: number;
+    tiles: readonly Tile[];
+    lang: Lang;
+    big: boolean;
+    ontoggle: () => void;
+    /** The console line `view` is printing now, or null. */
+    onview: (stdout: number | null) => void;
+    /** Tiles named by the token under the pointer or the focus. */
+    onlight: (tiles: ReadonlySet<string>) => void;
+    ongoto: (line: number, column: number) => void;
+  }
+
+  let { trace, code, seed, tiles, lang, big, ontoggle, onview, onlight, ongoto }: Props = $props();
+
+  const REDUCED = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  /** Time on screen of each kind of event, at speed 1 (ms). */
+  const PACE: Record<TraceEvent["type"], number> = { emit: 300, deliver: 460, discard: 560, view: 560, close: 0, error: 700 };
+  const SPEEDS = [1, 3] as const;
+  const EMPTY: ReadonlySet<string> = new Set();
+
+  const plan = $derived<FlowLayout>(layout(trace, code));
+  const planned = $derived(trace.events.length === 0);
+  const steps = $derived(visibleSteps(trace));
+  const tileMap = $derived(new Map(tiles.map((tile) => [tile.tile, tile])));
+  const nodeOf = $derived(new Map(plan.nodes.map((n) => [n.id, n])));
+  const error = $derived(trace.events.findLast((e) => e.type === "error") ?? null);
+  const tileIds = $derived(new Set(tiles.map((tile) => tile.tile)));
+  /** Room for the pile at the end of a line nobody reads: the widest value that lands there. */
+  const viewWidth = $derived.by(() => {
+    let width = plan.width;
+    const ends = new Set(plan.nodes.filter((n) => !plan.edges.some((e) => e.from === n.id)).map((n) => n.id));
+    for (const e of trace.events) {
+      if (e.type !== "emit" || !ends.has(e.node)) continue;
+      const n = nodeOf.get(e.node)!;
+      width = Math.max(width, n.x + STATION_R + 14 + shapeOf(e.value.data, tileMap).w + 8 + 36);
+    }
+    return width;
+  });
+
+  let replay = new Replay(untrack(() => trace));
+  let frame = $state(0);
+  let tokens = $state.raw<Token[]>([]);
+  let viewed = $state.raw<ReadonlyMap<number, number>>(new Map());
+  let playing = $state(false);
+  let speed = $state<(typeof SPEEDS)[number]>(1);
+  let hover = $state<{ token: Token; x: number; y: number; above: boolean } | null>(null);
+  let band = $state<HTMLElement | null>(null);
+
+  const current = $derived<TraceEvent | null>(frame > 0 ? (trace.events[steps[frame - 1]!] ?? null) : null);
+  const finished = $derived(!planned && frame >= steps.length);
+
+  // A new trace: back to the start; a run plays at once unless motion is reduced.
+  $effect(() => {
+    const next = trace;
+    untrack(() => {
+      replay = new Replay(next);
+      frame = 0;
+      tokens = [];
+      viewed = new Map();
+      hover = null;
+      onview(null);
+      playing = next.events.length > 0 && !REDUCED;
+    });
+  });
+
+  $effect(() => {
+    if (!playing) return;
+    if (frame >= steps.length) {
+      playing = false;
+      return;
+    }
+    const event = trace.events[steps[frame]!]!;
+    const timer = setTimeout(advance, frame === 0 ? 200 : PACE[event.type] / speed);
+    return () => clearTimeout(timer);
+  });
+
+  function advance(): void {
+    if (frame >= steps.length) return;
+    replay.advanceTo(steps[frame]!);
+    frame++;
+    tokens = replay.tokens();
+    viewed = new Map(replay.views());
+    const event = trace.events[steps[frame - 1]!]!;
+    onview(event.type === "view" ? event.stdout : null);
+  }
+
+  function toggle(): void {
+    if (finished) restart(true);
+    else playing = !playing;
+  }
+
+  function stepOnce(): void {
+    playing = false;
+    advance();
+  }
+
+  function toEnd(): void {
+    playing = false;
+    replay.advanceTo(trace.events.length - 1);
+    frame = steps.length;
+    tokens = replay.tokens();
+    viewed = new Map(replay.views());
+    onview(null);
+  }
+
+  function restart(play: boolean): void {
+    replay = new Replay(trace);
+    frame = 0;
+    tokens = [];
+    viewed = new Map();
+    onview(null);
+    playing = play && !REDUCED;
+  }
+
+  // -- drawing ---------------------------------------------------------------------
+
+  const shapes = $derived(new Map(tokens.map((tk) => [tk.key, shapeOf(tk.value.data, tileMap)])));
+  const shapeFor = (tk: Token): TokenShape => shapes.get(tk.key) ?? shapeOf(tk.value.data, tileMap);
+  const positions = $derived(placeTokens(plan, tokens, (tk) => shapeFor(tk).w));
+  /** The item the current event is about: drawn with a ring. */
+  const focusItem = $derived(!finished && current !== null && "item" in current ? current.item : null);
+  /** The station that acted on the current step. */
+  const focusNode = $derived.by((): number | null => {
+    if (finished || current === null) return null;
+    if (current.type === "deliver") return plan.edges.find((e) => e.id === current.edge)?.to ?? null;
+    return "node" in current ? current.node : null;
+  });
+  const binCount = (node: number): number => tokens.filter((tk) => tk.place.kind === "bin" && tk.place.node === node).length;
+  const waitCount = (node: number): number => (waits(plan, node) ? tokens.filter((tk) => tk.place.kind === "node" && tk.place.node === node).length : 0);
+
+  function path(points: readonly (readonly [number, number])[]): string {
+    return `M${points.map(([x, y]) => `${x} ${y}`).join(" L")}`;
+  }
+
+  /** A new token slides out of the station that emitted it. */
+  function enter(_el: Element, { from, to }: { from: [number, number]; to: [number, number] }) {
+    const duration = REDUCED ? 0 : Math.min(360, PACE.deliver / speed);
+    return {
+      duration,
+      easing: cubicOut,
+      css: (u: number) => `transform: translate(${from[0] + (to[0] - from[0]) * u}px, ${from[1] + (to[1] - from[1]) * u}px); opacity: ${Math.min(1, u * 2)}`,
+    };
+  }
+
+  function originOf(tk: Token): [number, number] {
+    const n = nodeOf.get(tk.origin);
+    return n === undefined ? [0, 0] : [n.x, n.y];
+  }
+
+  function value(tk: Token | null): string {
+    return tk === null ? "" : `\`${tk.value.text.length > 40 ? `${tk.value.text.slice(0, 39)}…` : tk.value.text}\``;
+  }
+
+  function quoted(text: string): string {
+    return `\`${text.length > 40 ? `${text.slice(0, 39)}…` : text}\``;
+  }
+
+  /** The sentence under the controls: what the current event did. */
+  function describe(event: TraceEvent | null): string {
+    if (planned) return t(lang, "flowPlan");
+    if (event === null) return t(lang, "flowReady");
+    const textOf = (item: number): string => {
+      for (const e of trace.events) if (e.type === "emit" && e.item === item) return quoted(e.value.text);
+      return "?";
+    };
+    switch (event.type) {
+      case "emit": {
+        const n = nodeOf.get(event.node);
+        return t(lang, event.parents.length === 0 ? "evEmitSource" : "evEmit", { kind: n?.kind ?? "?", value: quoted(event.value.text) });
+      }
+      case "deliver": {
+        const edge = plan.edges.find((e) => e.id === event.edge);
+        const n = edge === undefined ? undefined : nodeOf.get(edge.to);
+        return t(lang, n !== undefined && waits(plan, n.id) ? "evWait" : "evDeliver", { kind: n?.kind ?? "?", value: textOf(event.item) });
+      }
+      case "discard":
+        return t(lang, `discard-${event.reason}` as UiKey, { value: textOf(event.item) });
+      case "view":
+        return t(lang, "evView", { n: event.stdout + 1 });
+      case "error":
+        return t(lang, "evError", { msg: event.message });
+      case "close":
+        return "";
+    }
+  }
+
+  function placeText(tk: Token): string {
+    const p = tk.place;
+    if (p.kind === "edge") {
+      const edge = plan.edges.find((e) => e.id === p.edge);
+      return t(lang, "placeEdge", { name: edge?.name === null || edge === undefined ? t(lang, "link") : `\`${edge.name}\`` });
+    }
+    const kind = nodeOf.get(p.node)?.kind ?? "?";
+    if (p.kind === "bin") return t(lang, `discard-${p.reason}` as UiKey, { value: value(tk) });
+    if (p.kind === "out") return t(lang, "placeOut", { kind });
+    if (waits(plan, p.node)) {
+      const from = plan.edges.find((e) => e.to === p.node && e.port === p.port)?.name ?? null;
+      return from === null ? t(lang, "placeWait", { kind }) : t(lang, "placeWaitFrom", { kind, name: from });
+    }
+    return t(lang, "placeNode", { kind });
+  }
+
+  function show(tk: Token, event: Event): void {
+    const target = event.currentTarget as Element;
+    if (band === null) return;
+    const r = target.getBoundingClientRect();
+    const b = band.getBoundingClientRect();
+    // Below the token, or above it when the detail would pass the band's foot.
+    const above = r.bottom - b.top + 250 > b.height;
+    hover = { token: tk, x: r.left - b.left + r.width / 2, y: above ? r.top - b.top - 8 : r.bottom - b.top + 8, above };
+    // The same rule as the console: a token lights the tiles its text names.
+    onlight(new Set(tilesNamed(tk.value.text, tileIds)));
+  }
+
+  function hide(): void {
+    hover = null;
+    onlight(EMPTY);
+  }
+
+  function stationKey(event: KeyboardEvent, node: PlacedNode): void {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      ongoto(node.line, node.column);
+    }
+  }
+
+  const hoverTile = $derived.by(() => {
+    if (hover === null) return null;
+    const id = tileOf(hover.token.value.data) ?? tilesNamed(hover.token.value.text, tileIds)[0] ?? null;
+    return id === null ? null : (tileMap.get(id) ?? null);
+  });
+
+  /** A source reading files lights the tiles its pattern selects (the Départ band). */
+  function sourceTiles(node: PlacedNode): Set<string> {
+    if (node.kind !== "fromPath") return new Set();
+    const m = /^'([^']*)'|^"([^"]*)"/.exec(node.detail);
+    const glob = m?.[1] ?? m?.[2];
+    if (glob === undefined) return new Set();
+    const re = new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]")}$`);
+    return new Set(tiles.filter((tile) => re.test(`map/tiles/${tile.tile}.json`)).map((tile) => tile.tile));
+  }
+</script>
+
+<section class="flow" class:big aria-labelledby="flow-title" bind:this={band} style:--step="{REDUCED ? 0 : Math.round(PACE.deliver / speed * 0.85)}ms">
+  <div class="bar">
+    <h2 id="flow-title">{t(lang, "flow")}</h2>
+    <p class="meta">
+      {#if planned}
+        {t(lang, "flowPlan")}
+      {:else}
+        {t(lang, "flowSeed", { seed })} · {t(lang, "flowStep")} <span class="mono">{frame}/{steps.length}</span>
+      {/if}
+    </p>
+    <button type="button" class="pill quiet" onclick={ontoggle} aria-pressed={big}>
+      <Icon name={big ? "shrink" : "expand"} size={14} />
+      {big ? t(lang, "flowSmaller") : t(lang, "flowBigger")}
+    </button>
+  </div>
+
+  <div class="stage" style:--w={viewWidth} style:--h={plan.height}>
+    <svg viewBox="0 0 {viewWidth} {plan.height}" role="group" aria-label={t(lang, "flowLabel")}>
+      <!-- Links: light act tint, under everything. -->
+      {#each plan.edges as edge (edge.id)}
+        <path class="line" d={path(edge.points)} />
+      {/each}
+      {#each plan.edges as edge (edge.id)}
+        {#if edge.name !== null}
+          {@const [x0, y0] = edge.points[0]!}
+          <text class="edge-name" x={x0 + STATION_R + 8} y={y0 - 17}>{edge.name}</text>
+        {/if}
+      {/each}
+
+      <!-- The column under a station: what waits there, then what it dropped. -->
+      {#each plan.nodes as node (node.id)}
+        {@const waiting = waitCount(node.id)}
+        {@const dropped = binCount(node.id)}
+        {#if dropped > 0}
+          <path class="stub" d="M{node.x} {node.y + STATION_R + 5} V{node.y + COLUMN_TOP + (Math.min(ROWS, waiting + dropped) - 1) * ROW_H}" />
+        {/if}
+        {#if waiting > 0 || dropped > 0}
+          <text class="col-label" x={node.x + 12} y={node.y + STATION_R + 15}>
+            {#if waiting > 0}{t(lang, "flowWaiting")} <tspan class="count">{waiting}</tspan>{/if}{#if waiting > 0 && dropped > 0} · {/if}{#if dropped > 0}{t(lang, "flowBin")} <tspan class="count">{dropped}</tspan>{/if}
+          </text>
+        {/if}
+      {/each}
+
+      <!-- Stations: a sign per concept, the call above, a link to the code. -->
+      {#each plan.nodes as node (node.id)}
+        {@const fault = error !== null && finished && error.type === "error" && error.line === node.line}
+        <g
+          class="station"
+          class:fault
+          class:acting={focusNode === node.id}
+          transform="translate({node.x} {node.y})"
+          role="button"
+          tabindex="0"
+          aria-label={t(lang, "flowStation", { kind: node.kind, line: node.line })}
+          onclick={() => ongoto(node.line, node.column)}
+          onkeydown={(e) => stationKey(e, node)}
+          onpointerenter={() => node.kind === "fromPath" && onlight(sourceTiles(node))}
+          onpointerleave={() => node.kind === "fromPath" && onlight(EMPTY)}
+          onfocus={() => node.kind === "fromPath" && onlight(sourceTiles(node))}
+          onblur={() => node.kind === "fromPath" && onlight(EMPTY)}
+        >
+          <text class="st-name" y={-STATION_R - 26} text-anchor="middle">{node.kind}</text>
+          {#if node.detail !== ""}
+            <text class="st-detail" y={-STATION_R - 10} text-anchor="middle">{node.detail}</text>
+          {/if}
+          <circle class="ring" r={STATION_R} />
+          {#if node.kind === "of" || node.kind === "fromPath"}
+            <path class="sign" d="M0 7V-6M-5 -1L0 -6L5 -1" />
+          {:else if node.kind === "filter"}
+            <path class="sign fill" d="M-8 -5.5H8L0 7Z" />
+          {:else if node.kind === "map"}
+            <circle class="sign" cx="-6.5" cy="0" r="3.3" />
+            <path class="sign thin" d="M-1.6 -2.6L0.8 0L-1.6 2.6" />
+            <rect class="sign fill" x="3" y="-3.6" width="7.2" height="7.2" rx="1" />
+          {:else if node.kind === "view"}
+            <path class="sign" d="M-9 0Q0 -9 9 0Q0 9 -9 0Z" />
+            <circle class="sign fill" r="2.6" />
+          {:else if node.kind === "splitCsv"}
+            <path class="sign" d="M-7 -5H7M-7 0H7M-7 5H7" />
+          {:else if node.kind === "join"}
+            <circle class="sign" cx="-4" r="6" />
+            <circle class="sign" cx="4" r="6" />
+          {:else}
+            <circle class="sign fill" r="3" />
+          {/if}
+          {#if node.kind === "view" && (viewed.get(node.id) ?? 0) > 0}
+            <text class="st-count" y={STATION_R + 18} text-anchor="middle">{t(lang, "flowLines", { n: viewed.get(node.id) ?? 0 })}</text>
+          {/if}
+        </g>
+      {/each}
+
+      <!-- Tokens: copies of the values, moving between stations. -->
+      {#each positions.placed as { token, x, y } (token.key)}
+        {@const shape = shapeFor(token)}
+        {@const binned = token.place.kind === "bin"}
+        <!-- Focusable so that the keyboard, like the pointer, reads a token's value. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <g
+          class="token"
+          class:binned
+          class:now={focusItem === token.item}
+          style:transform="translate({x}px, {y}px)"
+          in:enter={{ from: originOf(token), to: [x, y] }}
+          out:fade={{ duration: REDUCED ? 0 : 140 }}
+          tabindex="0"
+          role="img"
+          aria-label="{token.value.text}, {placeText(token).replaceAll('`', '')}"
+          onpointerenter={(e) => show(token, e)}
+          onpointerleave={hide}
+          onfocus={(e) => show(token, e)}
+          onblur={hide}
+        >
+          {@render body(shape)}
+        </g>
+      {/each}
+      {#each positions.overflow as o (`${o.x},${o.y}`)}
+        <text class="more" x={o.x} y={o.y + 4}>+{o.count}</text>
+      {/each}
+    </svg>
+
+  </div>
+
+  {#if hover !== null}
+    <div class="pop" class:above={hover.above} style:left="{hover.x}px" style:top="{hover.y}px" aria-hidden="true">
+      <p class="pop-value">{hover.token.value.text}</p>
+      <p class="pop-place"><Rich text={placeText(hover.token)} /></p>
+      {#if hoverTile !== null}
+        <div class="pop-tile"><TileDetail tile={hoverTile} {lang} /></div>
+      {/if}
+    </div>
+  {/if}
+
+  {#if !planned}
+    <div class="controls">
+      <div class="buttons">
+        <button type="button" class="ic" onclick={toggle} aria-label={playing ? t(lang, "flowPause") : finished ? t(lang, "flowReplay") : t(lang, "flowPlay")}>
+          <Icon name={playing ? "pause" : finished ? "reset" : "play"} />
+        </button>
+        <button type="button" class="ic" onclick={stepOnce} disabled={finished} aria-label={t(lang, "flowNext")}><Icon name="step" /></button>
+        <button type="button" class="ic" onclick={toEnd} disabled={finished} aria-label={t(lang, "flowEnd")}><Icon name="end" /></button>
+        <button type="button" class="ic" onclick={() => restart(!REDUCED)} disabled={frame === 0} aria-label={t(lang, "flowReplay")}><Icon name="reset" /></button>
+        <button
+          type="button"
+          class="speed"
+          onclick={() => (speed = speed === 1 ? 3 : 1)}
+          aria-label="{t(lang, 'flowSpeed')} ×{speed}"
+        >×{speed}</button>
+      </div>
+      <p class="caption" class:fault={current?.type === "error"} aria-live={playing ? "off" : "polite"}>
+        {#if finished && current?.type !== "error"}
+          {t(lang, "flowDone")}
+        {:else}
+          <Rich text={describe(current)} />
+        {/if}
+        {#if trace.truncated}<span class="trunc">{t(lang, "flowTruncated", { n: trace.events.length })}</span>{/if}
+      </p>
+    </div>
+  {/if}
+</section>
+
+{#snippet bar(tile: Tile, x: number, bw: number)}
+  {@const list = entries(tile)}
+  <rect {x} y={TOKEN_H / 2 - 7} width={bw} height="3.5" rx="1" fill="rgb(27 35 48 / 0.1)" />
+  {#each list as [p, v], i (p)}
+    {@const before = list.slice(0, i).reduce((a, [, w]) => a + w, 0)}
+    {#if before < BAR_FULL}
+      <rect x={x + (before / BAR_FULL) * bw} y={TOKEN_H / 2 - 7} width={(Math.min(v, BAR_FULL - before) / BAR_FULL) * bw} height="3.5" fill={pollutantFill(p)} />
+    {/if}
+  {/each}
+{/snippet}
+
+{#snippet body(shape: TokenShape)}
+  {@const h = TOKEN_H}
+  {#if shape.kind === "tile"}
+    {@const seg = shape.segments[0]!}
+    <rect class="tk" x={-shape.w / 2} y={-h / 2} width={shape.w} height={h} rx="6" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+    <text class="tk-text" y="1.5" text-anchor="middle">{seg.text}</text>
+    {#if seg.tile !== null}{@render bar(seg.tile, -(shape.w - 12) / 2, shape.w - 12)}{/if}
+  {:else if shape.kind === "tuple"}
+    {@const starts = shape.segments.map((_, i) => shape.segments.slice(0, i).reduce((a, s) => a + s.w + 3, 0))}
+    {#each shape.segments as seg, i (i)}
+      {@const x = -shape.w / 2 + starts[i]!}
+      {#if i > 0}<path class="hook" d="M{x - 4} 0H{x + 1}" />{/if}
+      {#if seg.tile !== null}
+        <!-- The reading itself: a document with its terrain tint and its pollution bar. -->
+        <path class="tk" d="M{x} {-h / 2}H{x + seg.w - 6}L{x + seg.w} {-h / 2 + 6}V{h / 2}H{x}Z" style:--tint="var(--t-{seg.terrain})" />
+        <path class="fold" d="M{x + seg.w - 6} {-h / 2}V{-h / 2 + 6}H{x + seg.w}" />
+        <text class="tk-text" x={x + seg.w / 2} y="1.5" text-anchor="middle">{seg.text}</text>
+        {@render bar(seg.tile, x + 5, seg.w - 10)}
+      {:else}
+        <rect class="tk" x={x} y={-h / 2} width={seg.w} height={h} rx="5" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+        <text class="tk-text" x={x + seg.w / 2} y="3.5" text-anchor="middle">{seg.text}</text>
+      {/if}
+    {/each}
+  {:else if shape.kind === "record"}
+    <!-- A card: a label with its punched hole. -->
+    <path class="tk" d="M{-shape.w / 2 + 7} {-h / 2}H{shape.w / 2 - 4}a4 4 0 0 1 4 4V{h / 2 - 4}a4 4 0 0 1 -4 4H{-shape.w / 2 + 7}L{-shape.w / 2} {h / 2 - 7}V{-h / 2 + 7}Z" style:--tint="var(--paper)" />
+    <circle class="hole" cx={-shape.w / 2 + 7} cy="0" r="2.2" />
+    <text class="tk-text" x="4" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
+  {:else if shape.kind === "doc"}
+    <path class="tk" d="M{-shape.w / 2} {-h / 2}H{shape.w / 2 - 7}L{shape.w / 2} {-h / 2 + 7}V{h / 2}H{-shape.w / 2}Z" style:--tint="var(--paper)" />
+    <path class="fold" d="M{shape.w / 2 - 7} {-h / 2}V{-h / 2 + 7}H{shape.w / 2}" />
+    <text class="tk-text" x="-2" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
+  {:else}
+    <rect class="tk" x={-shape.w / 2} y={-h / 2} width={shape.w} height={h} rx={h / 2} style:--tint="var(--paper)" />
+    <text class="tk-text" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
+  {/if}
+{/snippet}
+
+<style>
+  .flow {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    background: var(--paper);
+  }
+
+  .bar {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 16px 0 24px;
+  }
+
+  h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .meta {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .mono {
+    font-family: var(--font-code);
+  }
+
+  .bar .pill {
+    align-self: center;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: safe center;
+    min-height: 0;
+    padding: 4px 16px;
+    overflow: auto;
+  }
+
+  /*
+   * Fit the band's width, never above full size nor below 80 %: past that,
+   * the stage scrolls. The height follows; the room under the last lane is
+   * mostly empty, so it may scroll rather than shrink the text.
+   */
+  svg {
+    width: 100%;
+    height: auto;
+    max-width: calc(var(--w) * 1px);
+    min-width: calc(var(--w) * 0.8px);
+    overflow: visible;
+  }
+
+  .line {
+    fill: none;
+    stroke: color-mix(in srgb, var(--act) 28%, var(--paper));
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* A paper halo keeps every label readable where a link crosses it. */
+  .edge-name,
+  .col-label,
+  .st-name,
+  .st-detail,
+  .st-count,
+  .more {
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .edge-name {
+    font: 500 11px var(--font-code);
+    fill: var(--ink2);
+  }
+
+  .col-label {
+    font: 12px var(--font-ui);
+    fill: var(--mute);
+  }
+
+  .col-label .count {
+    font-family: var(--font-code);
+    fill: var(--ink2);
+  }
+
+  .stub {
+    stroke: var(--mute);
+    stroke-opacity: 0.55;
+    stroke-width: 2;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+  }
+
+  .station {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .ring {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2.75;
+    transition: stroke 0.2s;
+  }
+
+  .station:hover .ring {
+    fill: var(--wash);
+  }
+
+  .station:focus-visible .ring {
+    stroke: var(--act);
+    stroke-width: 4;
+  }
+
+  .station.acting .ring {
+    stroke: var(--act);
+    stroke-width: 3.5;
+  }
+
+  .sign.thin {
+    stroke-width: 1.8;
+  }
+
+  .station.fault .ring {
+    stroke: var(--fault);
+    stroke-width: 3.5;
+    fill: var(--fault-wash);
+  }
+
+  .sign {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sign.fill {
+    fill: var(--ink);
+    stroke: none;
+  }
+
+  .st-name {
+    font: 600 13px var(--font-code);
+    fill: var(--ink);
+  }
+
+  .st-detail {
+    font: 11px var(--font-code);
+    fill: var(--ink2);
+  }
+
+  .st-count {
+    font: 11px var(--font-code);
+    fill: var(--mute);
+  }
+
+  .token {
+    transition: transform var(--step) var(--ease-out);
+    outline: none;
+  }
+
+  .tk {
+    fill: var(--tint);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    transition:
+      stroke 0.2s,
+      stroke-width 0.2s;
+  }
+
+  .tk-text {
+    font: 600 10.5px var(--font-code);
+    fill: var(--ink);
+    pointer-events: none;
+  }
+
+  .hook {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+
+  .hole {
+    fill: var(--ground);
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+
+  .fold {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  .token.now .tk {
+    stroke: var(--act);
+    stroke-width: 2.6;
+  }
+
+  .token:focus-visible .tk {
+    stroke: var(--act);
+    stroke-width: 3;
+  }
+
+  .token.binned {
+    opacity: 0.55;
+  }
+
+  .token.binned .tk {
+    stroke-dasharray: 3 2;
+  }
+
+  .more {
+    font: 600 11px var(--font-code);
+    fill: var(--ink2);
+  }
+
+  .pop {
+    position: absolute;
+    z-index: 5;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 280px;
+    padding: 10px 12px;
+    border: 1px solid var(--hair);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: var(--shadow-pop);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .pop.above {
+    transform: translate(-50%, -100%);
+  }
+
+  .pop-value {
+    font: 12px/1.45 var(--font-code);
+    overflow-wrap: anywhere;
+  }
+
+  .pop-place {
+    margin-top: 4px;
+    color: var(--ink2);
+    font-size: 13px;
+  }
+
+  .pop-place :global(code) {
+    font-size: 0.92em;
+  }
+
+  .pop-tile {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hair2);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px 12px;
+  }
+
+  .buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--wash);
+    border: 1px solid var(--hair2);
+  }
+
+  .ic,
+  .speed {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    min-width: 32px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .speed {
+    padding: 0 8px;
+    font: 600 12px var(--font-code);
+  }
+
+  .ic:hover:not(:disabled),
+  .speed:hover {
+    background: var(--hair2);
+  }
+
+  .ic:disabled {
+    color: color-mix(in srgb, var(--mute) 55%, var(--paper));
+    cursor: default;
+  }
+
+  .ic:focus-visible,
+  .speed:focus-visible {
+    outline: 3px solid var(--act);
+    outline-offset: 1px;
+  }
+
+  .caption {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--ink2);
+  }
+
+  .caption :global(code) {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--wash);
+    border: 1px solid var(--hair2);
+    font-size: 0.86em;
+    color: var(--ink);
+  }
+
+  .caption.fault {
+    color: var(--fault);
+  }
+
+  .trunc {
+    display: block;
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .token {
+      transition: none;
+    }
+  }
+</style>

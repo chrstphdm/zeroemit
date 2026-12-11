@@ -7,7 +7,10 @@ import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 export const PACK_ID = "zeroemit";
 
 /** Acts playable in the browser so far. */
-const sources = import.meta.glob<string>("../../../../levels/act-01-*/*.yaml", { query: "?raw", import: "default", eager: true });
+const played = import.meta.glob<string>("../../../../levels/act-01-*/*.yaml", { query: "?raw", import: "default", eager: true });
+/** In development only: the example level with channels, to try the Flow band before act 2 (#/sort-join-terrain). */
+const examples = import.meta.env.DEV ? import.meta.glob<string>("../../../../levels/examples/*.yaml", { query: "?raw", import: "default", eager: true }) : {};
+const sources = { ...played, ...examples };
 
 export interface GameLevel {
   /** `<pack>/<level id>`, the progress key (ADR 0017). */

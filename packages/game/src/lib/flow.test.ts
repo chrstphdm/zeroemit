@@ -1,0 +1,124 @@
+import { levelFiles, parseLevel } from "@zeroemit/levels";
+import { run } from "@zeroemit/sim";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+import { callDetail, layout, pointAt, Replay, route, tileOf, visibleSteps } from "./flow.js";
+
+const CASES = join(import.meta.dirname, "../../../../conformance/cases");
+const EXAMPLE = join(import.meta.dirname, "../../../../levels/examples/04-join-terrain.yaml");
+
+function caseFiles(dir: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+    const path = join(dir, file);
+    if (statSync(path).isFile()) files[relative(dir, path).split("\\").join("/")] = readFileSync(path, "utf8");
+  }
+  return files;
+}
+
+function example() {
+  const parsed = parseLevel(readFileSync(EXAMPLE, "utf8"));
+  if (!parsed.ok) throw new Error("example level does not parse");
+  const files = Object.fromEntries(levelFiles(parsed.level, "solution"));
+  const code = files["main.nf"]!;
+  return { code, result: run(code, { files, seed: 0 }) };
+}
+
+describe("layout", () => {
+  it("places each station right of its inputs, one per position, with named links", () => {
+    const { code, result } = example();
+    const plan = layout(result.trace, code);
+    const at = new Map(plan.nodes.map((n) => [n.id, n]));
+    for (const e of plan.edges) expect(at.get(e.to)!.x).toBeGreaterThan(at.get(e.from)!.x);
+    expect(new Set(plan.nodes.map((n) => `${n.x},${n.y}`)).size).toBe(plan.nodes.length);
+    expect(plan.nodes.map((n) => n.kind)).toEqual(["fromPath", "splitCsv", "map", "fromPath", "map", "join", "view"]);
+    expect(plan.edges.filter((e) => e.name !== null).map((e) => e.name).sort()).toEqual(["terrain", "tiles"]);
+    for (const n of plan.nodes) {
+      expect(n.x).toBeLessThan(plan.width);
+      expect(n.y).toBeLessThan(plan.height);
+    }
+  });
+
+  it("keeps a chain on one lane and gives a second reader of a channel its own", () => {
+    const code = "workflow {\n    ch = channel.of(1, 2)\n    ch.view()\n    ch.map { n -> n * 2 }.view()\n}\n";
+    const plan = layout(run(code, { seed: 0 }).trace, code);
+    const [of, view1, map, view2] = plan.nodes;
+    expect(view1!.y).toBe(of!.y);
+    expect(map!.y).toBeGreaterThan(of!.y);
+    expect(view2!.y).toBe(map!.y);
+  });
+
+  it("reads the arguments or the closure of each call from the code", () => {
+    const { code, result } = example();
+    const details = layout(result.trace, code).nodes.map((n) => n.detail);
+    expect(details).toEqual(["'map/terrain.csv'", "header: true", "{ row -> [row.tile, row…", "'map/tiles/*.json'", "{ f -> [f.baseName, f] }", "tiles", ""]);
+    expect(callDetail("x.map { a ->\n", { id: 1, kind: "map", line: 1, column: 3 })).toBe("{ … }");
+  });
+
+  it("routes level links straight and others with one 45° run", () => {
+    expect(route([0, 0], [200, 0])).toEqual([[0, 0], [200, 0]]);
+    const bent = route([0, 0], [300, 100]);
+    expect(bent).toHaveLength(4);
+    const [, b1, b2] = bent;
+    expect(b2![0] - b1![0]).toBe(b2![1] - b1![1]);
+    expect(pointAt([[0, 0], [10, 0], [10, 10]], 15)).toEqual([10, 5]);
+  });
+});
+
+describe("replay", () => {
+  for (const name of readdirSync(CASES)) {
+    it(`${name}: ends with nothing in transit, every view line accounted for`, () => {
+      const files = caseFiles(join(CASES, name));
+      const result = run(files["main.nf"]!, { files, seed: 3 });
+      const replay = new Replay(result.trace);
+      replay.advanceTo(result.trace.events.length - 1);
+      expect(replay.done).toBe(true);
+      if (result.status !== "success") return;
+      const left = replay.tokens().filter((t) => t.place.kind === "edge" || t.place.kind === "node");
+      expect(left).toEqual([]);
+      expect([...replay.views().values()].reduce((a, b) => a + b, 0)).toBe(result.viewLines.length);
+      const bins = replay.tokens().filter((t) => t.place.kind === "bin").length;
+      expect(bins).toBe(result.trace.events.filter((e) => e.type === "discard").length);
+    });
+  }
+
+  it("shows tokens waiting before join, then the unmatched ones in its bin", () => {
+    const code =
+      "workflow {\n    left = channel.of(['A01', 'sand'], ['C09', 'rock'])\n    right = channel.of(['A01', 42], ['B01', 12])\n    left.join(right).view()\n}\n";
+    const { trace } = run(code, { seed: 0 });
+    const join = trace.graph.nodes.find((n) => n.kind === "join")!.id;
+    const replay = new Replay(trace);
+    let waited = false;
+    for (const step of visibleSteps(trace)) {
+      replay.advanceTo(step);
+      if (replay.tokens().some((t) => t.place.kind === "node" && t.place.node === join)) waited = true;
+    }
+    expect(waited).toBe(true);
+    const binned = replay.tokens().filter((t) => t.place.kind === "bin");
+    expect(binned.map((t) => [t.value.text, t.place.kind === "bin" && t.place.reason]).sort()).toEqual([
+      ["[B01, 12]", "join-unmatched"],
+      ["[C09, rock]", "join-unmatched"],
+    ]);
+  });
+
+  it("gives an item read twice one token per link", () => {
+    const { trace } = run("workflow {\n    ch = channel.of(7)\n    ch.view()\n    ch.view()\n}\n", { seed: 0 });
+    const replay = new Replay(trace);
+    replay.advanceTo(0);
+    expect(replay.tokens().map((t) => t.key)).toEqual(["1:1", "1:2"]);
+  });
+
+  it("skips close events, which change nothing on screen", () => {
+    const { trace } = run("workflow {\n    channel.of(1).view()\n}\n", { seed: 0 });
+    const steps = visibleSteps(trace);
+    expect(steps.every((i) => trace.events[i]!.type !== "close")).toBe(true);
+    expect(steps.length).toBeLessThan(trace.events.length);
+  });
+
+  it("recognises tile readings by their path", () => {
+    expect(tileOf({ path: "map/tiles/A07.json" })).toBe("A07");
+    expect(tileOf({ path: "map/terrain.csv" })).toBeNull();
+    expect(tileOf("map/tiles/A07.json")).toBeNull();
+  });
+});

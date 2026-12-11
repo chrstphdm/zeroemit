@@ -1,0 +1,72 @@
+/**
+ * The shape of a token in the Flow band (docs/12-ecran-de-jeu.md, section 4):
+ * a tile reading carries its tile (terrain tint, pollution bar); a CSV row is
+ * a card ("fiche"); a tuple is segments hooked together; any other file is a
+ * document; anything else a value pill. Widths are in SVG units.
+ */
+import type { Terrain, Tile } from "@zeroemit/levels";
+import type { TraceData } from "@zeroemit/sim";
+import { tileOf } from "./flow.js";
+
+export const TOKEN_H = 24;
+/** Width of one character of the token text (JetBrains Mono at 10.5px). */
+const CHAR = 6.4;
+const TERRAINS = new Set<string>(["sand", "clay", "rock", "marsh", "urban"]);
+
+export interface Segment {
+  text: string;
+  w: number;
+  /** The tile when the segment is a tile reading. */
+  tile: Tile | null;
+  /** Terrain tint, for a tile or a terrain name. */
+  terrain: Terrain | null;
+}
+
+export interface TokenShape {
+  kind: "tile" | "record" | "tuple" | "doc" | "value";
+  w: number;
+  segments: Segment[];
+}
+
+function short(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+function textOf(data: TraceData): string {
+  if (data === null) return "null";
+  if (Array.isArray(data)) return `[${data.map(textOf).join(", ")}]`;
+  if (typeof data === "object") return "path" in data ? (data.path.split("/").at(-1) ?? data.path) : `[${data.map.map(([k, v]) => `${String(k)}:${textOf(v)}`).join(", ")}]`;
+  return String(data);
+}
+
+function segment(data: TraceData, tiles: ReadonlyMap<string, Tile>, max: number): Segment {
+  const id = tileOf(data);
+  const tile = id === null ? null : (tiles.get(id) ?? null);
+  if (id !== null) return { text: id, w: Math.max(40, id.length * CHAR + 14), tile, terrain: tile?.terrain ?? null };
+  const text = short(textOf(data), max);
+  const terrain = typeof data === "string" && TERRAINS.has(data) ? (data as Terrain) : null;
+  return { text, w: text.length * CHAR + 12, tile: null, terrain };
+}
+
+export function shapeOf(data: TraceData, tiles: ReadonlyMap<string, Tile>): TokenShape {
+  if (tileOf(data) !== null) {
+    const s = segment(data, tiles, 8);
+    return { kind: "tile", w: s.w + 6, segments: [s] };
+  }
+  if (Array.isArray(data) && data.length > 0) {
+    const parts = data.slice(0, 3).map((d) => segment(d, tiles, 5));
+    if (data.length > 3) parts.push({ text: "…", w: 16, tile: null, terrain: null });
+    return { kind: "tuple", w: parts.reduce((a, s) => a + s.w, 0) + 3 * (parts.length - 1), segments: parts };
+  }
+  if (data !== null && typeof data === "object" && !Array.isArray(data) && "map" in data) {
+    const first = data.map[0];
+    const text = short(first === undefined ? "[:]" : textOf(first[1]), 6);
+    return { kind: "record", w: text.length * CHAR + 24, segments: [{ text, w: text.length * CHAR + 24, tile: null, terrain: null }] };
+  }
+  if (data !== null && typeof data === "object" && "path" in data) {
+    const text = short(textOf(data), 12);
+    return { kind: "doc", w: text.length * CHAR + 20, segments: [{ text, w: text.length * CHAR + 20, tile: null, terrain: null }] };
+  }
+  const s = segment(data, tiles, 8);
+  return { kind: "value", w: s.w + 4, segments: [{ ...s, w: s.w + 4 }] };
+}

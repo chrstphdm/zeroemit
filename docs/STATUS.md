@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 en cours : 4a, la trace du simulateur ; 4b, la bande Flux du jeu.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 : 4a faite (#34), la trace du simulateur ; 4b, la bande Flux du jeu (en revue).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,21 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 4b : la bande Flux
+
+- **Fait** : la bande Flux (`packages/game/src/components/Flow.svelte`), au-dessus de l'éditeur, conçue avec impeccable à partir du brief (`12-ecran-de-jeu.md`) et de la maquette :
+  - **le plan** : une station ronde par opérateur, avec son signe (flèche montante pour `of` et `fromPath`, triangle pour `filter`, rond qui devient carré pour `map`, œil pour `view`, registre pour `splitCsv`, anneaux pour `join`). Son nom et son appel sont écrits au-dessus ; un clic ou Entrée mène à la ligne du code. Disposition en colonnes par profondeur, une voie par chaîne, des liens à 45° ;
+  - **avant le lancement**, le plan vient d'un lancement silencieux du Worker après chaque lint sans erreur (requête `plan`, arrêt au bout de 3 s) ;
+  - **après le lancement**, le rejeu de la trace (`lib/flow.ts`, `Replay`) : jetons en file sur les liens, en attente sous `join`, écartés dans la colonne de leur station (trait pointillé), en pile au bout d'une ligne que personne ne lit. La forme d'un jeton suit sa valeur (`lib/token.ts`) : relevé de tuile (teinte du terrain, barre de pollution), fiche pour une ligne de CSV, segments accrochés pour un tuple, document, valeur ;
+  - **les commandes** : lecture et pause, pas suivant, fin, rejouer, vitesse ×1 ou ×3, et une phrase qui dit ce que fait le pas. Un pas `view` allume sa ligne dans la console, et un jeton de tuile survolé allume sa puce ;
+  - **la disposition** : après un lancement, le flux prend les deux tiers de la colonne de gauche et la colonne s'élargit ; taper du code rend la place à l'éditeur ;
+  - avec « animations réduites », le flux démarre en pause et rien ne glisse.
+- **Pour l'essayer avant l'acte 2** : en développement seulement (`pnpm --filter @zeroemit/game dev`), le niveau d'exemple `#/sort-join-terrain`. Il n'entre pas dans la version publiée.
+- **Vérifié** par `lib/flow.test.ts` : la disposition, et le rejeu sur les 21 cas de conformité (à la fin, rien en transit, toutes les lignes `view` comptées, autant de jetons écartés que de rejets). Les attentes devant `join` et la fourche implicite ont leurs propres cas.
+- **Pas encore dans la bande** :
+  - les bidons (sorties de workflow, ADR 0018) et les modules de process : le simulateur ne les connaît pas encore ;
+  - les signes de `groupTuple`, `combine`, `collect` et du channel de valeur, qui viendront avec leurs opérateurs (actes 2 et 3).
 
 ### 2026-12-11 — Jalon 2, étape 4a : la trace d'exécution
 

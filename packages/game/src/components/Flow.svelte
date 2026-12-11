@@ -10,9 +10,14 @@
   import { t, type Lang, type UiKey } from "../lib/i18n.js";
   import { shapeOf, TOKEN_H, type TokenShape } from "../lib/token.js";
   import Icon from "./Icon.svelte";
+  import { barSegments, cardPath, docPath, ROUND, steppedRect } from "../lib/pixel.js";
   import { pollutantFill } from "./Patterns.svelte";
   import Rich from "./Rich.svelte";
   import TileDetail, { BAR_FULL, entries } from "./TileDetail.svelte";
+
+  /** The pollution bar of a tile token: 4 units high, under the id. */
+  const BAR_Y = 5;
+  const BAR_H = 4;
 
   interface Props {
     /** The trace of the last run, or a plan only (no events) before it. */
@@ -478,21 +483,32 @@
 </section>
 
 {#snippet bar(tile: Tile, x: number, bw: number)}
-  {@const list = entries(tile)}
-  <rect {x} y={TOKEN_H / 2 - 7} width={bw} height="3.5" rx="1" fill="rgb(27 35 48 / 0.1)" />
-  {#each list as [p, v], i (p)}
-    {@const before = list.slice(0, i).reduce((a, [, w]) => a + w, 0)}
-    {#if before < BAR_FULL}
-      <rect x={x + (before / BAR_FULL) * bw} y={TOKEN_H / 2 - 7} width={(Math.min(v, BAR_FULL - before) / BAR_FULL) * bw} height="3.5" fill={pollutantFill(p)} />
-    {/if}
+  <!-- The pollution bar, at the pixel: a recessed track, then each load with its still pattern and a light top edge. -->
+  {@const x0 = Math.round(x)}
+  {@const w = Math.round(bw)}
+  <rect x={x0} y={BAR_Y} width={w} height={BAR_H} fill="rgb(27 35 48 / 0.1)" />
+  <rect x={x0} y={BAR_Y} width={w} height="1" fill="rgb(27 35 48 / 0.18)" />
+  {#each barSegments(entries(tile), w, BAR_FULL) as seg (seg.key)}
+    <rect x={x0 + seg.x} y={BAR_Y} width={seg.w} height={BAR_H} fill={pollutantFill(seg.key)} />
+    <rect x={x0 + seg.x} y={BAR_Y} width={seg.w} height="1" fill="rgb(255 255 255 / 0.5)" />
   {/each}
+{/snippet}
+
+{#snippet lip(x0: number, x1: number)}
+  <!-- The 16-bit relief: a light band under the top edge, a dark one over the bottom edge. -->
+  {#if x1 > x0}
+    <rect class="lip-hi" x={x0} y={-TOKEN_H / 2 + 1} width={x1 - x0} height="2" />
+    <rect class="lip-lo" x={x0} y={TOKEN_H / 2 - 3} width={x1 - x0} height="2" />
+  {/if}
 {/snippet}
 
 {#snippet body(shape: TokenShape)}
   {@const h = TOKEN_H}
+  {@const top = -h / 2}
   {#if shape.kind === "tile"}
     {@const seg = shape.segments[0]!}
-    <rect class="tk" x={-shape.w / 2} y={-h / 2} width={shape.w} height={h} rx="6" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+    <path class="tk" d={steppedRect(-shape.w / 2, top, shape.w, h)} style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+    {@render lip(-shape.w / 2 + 3, shape.w / 2 - 3)}
     <text class="tk-text" y="1.5" text-anchor="middle">{seg.text}</text>
     {#if seg.tile !== null}{@render bar(seg.tile, -(shape.w - 12) / 2, shape.w - 12)}{/if}
   {:else if shape.kind === "tuple"}
@@ -502,32 +518,38 @@
       {#if i > 0}<path class="hook" d="M{x - 4} 0H{x + 1}" />{/if}
       {#if seg.tile !== null}
         <!-- The reading itself: a document with its terrain tint and its pollution bar. -->
-        <path class="tk" d="M{x} {-h / 2}H{x + seg.w - 6}L{x + seg.w} {-h / 2 + 6}V{h / 2}H{x}Z" style:--tint="var(--t-{seg.terrain})" />
-        <path class="fold" d="M{x + seg.w - 6} {-h / 2}V{-h / 2 + 6}H{x + seg.w}" />
+        <path class="tk" d={docPath(x, top, seg.w, h)} style:--tint="var(--t-{seg.terrain})" />
+        <path class="fold" d="M{x + seg.w - 6} {top}V{top + 6}H{x + seg.w}" />
+        {@render lip(x + 1, x + seg.w - 7)}
         <text class="tk-text" x={x + seg.w / 2} y="1.5" text-anchor="middle">{seg.text}</text>
         {@render bar(seg.tile, x + 5, seg.w - 10)}
       {:else if seg.card}
         <!-- A card (meta map): the label with its punched hole, as on its own. -->
-        <path class="tk" d="M{x + 7} {-h / 2}H{x + seg.w - 4}a4 4 0 0 1 4 4V{h / 2 - 4}a4 4 0 0 1 -4 4H{x + 7}L{x} {h / 2 - 7}V{-h / 2 + 7}Z" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
-        <circle class="hole" cx={x + 7} cy="0" r="2.2" />
+        <path class="tk" d={cardPath(x, top, seg.w, h)} style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+        {@render lip(x + 7, x + seg.w - 3)}
+        <rect class="hole" x={x + 5} y="-2" width="4" height="4" />
         <text class="tk-text" x={x + seg.w / 2 + 4} y="3.5" text-anchor="middle">{seg.text}</text>
       {:else}
-        <rect class="tk" x={x} y={-h / 2} width={seg.w} height={h} rx="5" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+        <path class="tk" d={steppedRect(x, top, seg.w, h)} style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+        {@render lip(x + 3, x + seg.w - 3)}
         <text class="tk-text" x={x + seg.w / 2} y="3.5" text-anchor="middle">{seg.text}</text>
       {/if}
     {/each}
   {:else if shape.kind === "record"}
     <!-- A card: a label with its punched hole. -->
     {@const tint = shape.segments[0]!.terrain}
-    <path class="tk" d="M{-shape.w / 2 + 7} {-h / 2}H{shape.w / 2 - 4}a4 4 0 0 1 4 4V{h / 2 - 4}a4 4 0 0 1 -4 4H{-shape.w / 2 + 7}L{-shape.w / 2} {h / 2 - 7}V{-h / 2 + 7}Z" style:--tint={tint === null ? "var(--paper)" : `var(--t-${tint})`} />
-    <circle class="hole" cx={-shape.w / 2 + 7} cy="0" r="2.2" />
+    <path class="tk" d={cardPath(-shape.w / 2, top, shape.w, h)} style:--tint={tint === null ? "var(--paper)" : `var(--t-${tint})`} />
+    {@render lip(-shape.w / 2 + 7, shape.w / 2 - 3)}
+    <rect class="hole" x={-shape.w / 2 + 5} y="-2" width="4" height="4" />
     <text class="tk-text" x="4" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
   {:else if shape.kind === "doc"}
-    <path class="tk" d="M{-shape.w / 2} {-h / 2}H{shape.w / 2 - 7}L{shape.w / 2} {-h / 2 + 7}V{h / 2}H{-shape.w / 2}Z" style:--tint="var(--paper)" />
-    <path class="fold" d="M{shape.w / 2 - 7} {-h / 2}V{-h / 2 + 7}H{shape.w / 2}" />
+    <path class="tk" d={docPath(-shape.w / 2, top, shape.w, h, 7)} style:--tint="var(--paper)" />
+    <path class="fold" d="M{shape.w / 2 - 7} {top}V{top + 7}H{shape.w / 2}" />
+    {@render lip(-shape.w / 2 + 1, shape.w / 2 - 8)}
     <text class="tk-text" x="-2" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
   {:else}
-    <rect class="tk" x={-shape.w / 2} y={-h / 2} width={shape.w} height={h} rx={h / 2} style:--tint="var(--paper)" />
+    <path class="tk" d={steppedRect(-shape.w / 2, top, shape.w, h, ROUND)} style:--tint="var(--paper)" />
+    {@render lip(-shape.w / 2 + 7, shape.w / 2 - 7)}
     <text class="tk-text" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
   {/if}
 {/snippet}
@@ -715,7 +737,8 @@
   .tk {
     fill: var(--tint);
     stroke: var(--ink);
-    stroke-width: 1.4;
+    stroke-width: 2;
+    stroke-linejoin: miter;
     transition:
       stroke 0.2s,
       stroke-width 0.2s;
@@ -738,20 +761,30 @@
     stroke-width: 1;
   }
 
+  .lip-hi {
+    fill: rgb(255 255 255 / 0.55);
+    pointer-events: none;
+  }
+
+  .lip-lo {
+    fill: rgb(27 35 48 / 0.14);
+    pointer-events: none;
+  }
+
   .fold {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 1.2;
+    stroke-width: 1.5;
   }
 
   .token.now .tk {
     stroke: var(--act);
-    stroke-width: 2.6;
+    stroke-width: 3;
   }
 
   .token:focus-visible .tk {
     stroke: var(--act);
-    stroke-width: 3;
+    stroke-width: 3.5;
   }
 
   .token.binned {

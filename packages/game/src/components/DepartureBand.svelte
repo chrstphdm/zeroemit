@@ -1,22 +1,4 @@
 <script lang="ts" module>
-  import type { Pollutant } from "@zeroemit/levels";
-
-  /**
-   * Pixel patterns of the plot plan (16-bit trial, DESIGN.md "Plan de la
-   * parcelle"): the same ground colour and the same idea as the page-wide
-   * patterns (Patterns.svelte), drawn on whole pixels. `live` is the stepped
-   * idle motion; forever pollutants have none, since they do not go away.
-   */
-  type PixelPattern = { size: number; bg: string; fg: string; px: [number, number][]; live: { values: string; dur: string } | null };
-
-  const PIXELS: Record<Pollutant, PixelPattern> = {
-    oil: { size: 6, bg: "var(--p-oil)", fg: "#6b625b", px: [[1, 0], [4, 3]], live: { values: "0 0;0 1;0 2;0 3;0 4;0 5", dur: "1.8s" } },
-    metals: { size: 4, bg: "#cbb7dd", fg: "var(--p-metals)", px: [[0, 0], [1, 0], [0, 1], [3, 1], [2, 2], [3, 2], [1, 3], [2, 3]], live: { values: "0 0;1 0;2 0;3 0", dur: "1.6s" } },
-    plastics: { size: 6, bg: "#bcd3ec", fg: "var(--p-plastics)", px: [[1, 1], [2, 1], [1, 2], [2, 2], [4, 4], [5, 4], [4, 5], [5, 5]], live: { values: "0 0;1 0;1 1;0 1", dur: "2.4s" } },
-    solvents: { size: 4, bg: "#f6e3a4", fg: "var(--p-solvents)", px: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1]], live: { values: "0 0;0 1;0 2;0 1", dur: "1.6s" } },
-    forever: { size: 4, bg: "#eebdb8", fg: "var(--p-forever)", px: [[0, 0], [1, 1], [2, 2], [3, 3], [3, 0], [2, 1], [1, 2], [0, 3]], live: null },
-  };
-
   /** One cell: 12px block and a 2px seam, four to a row. */
   const SIDE = 12;
   const STEP = 14;
@@ -24,9 +6,10 @@
 </script>
 
 <script lang="ts">
-  import { POLLUTANTS, type Tile } from "@zeroemit/levels";
+  import { POLLUTANTS, type Pollutant, type Tile } from "@zeroemit/levels";
   import { onMount } from "svelte";
   import { POLLUTANT_NAMES, TERRAIN_NAMES, t, type Lang } from "../lib/i18n.js";
+  import { PIXELS } from "./Patterns.svelte";
   import TileDetail, { CELL, CELLS, entries } from "./TileDetail.svelte";
 
   interface Props {
@@ -145,20 +128,18 @@
   }
 </script>
 
-<!-- The plan's pixel patterns: `pxs-` still (legend), `pxl-` alive (cells). -->
+<!-- The live twins of the pixel patterns (Patterns.svelte), for the cells: they move by steps. -->
 <svg class="defs" bind:this={defs} width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
     {#each POLLUTANTS as p (p)}
       {@const d = PIXELS[p]}
-      {#each ["pxs", "pxl"] as kind (kind)}
-        <pattern id="{kind}-{p}" width={d.size} height={d.size} patternUnits="userSpaceOnUse">
-          <rect width={d.size} height={d.size} fill={d.bg} />
-          {#each d.px as [x, y], k (k)}<rect {x} {y} width="1" height="1" fill={d.fg} />{/each}
-          {#if kind === "pxl" && d.live !== null && !reduced}
-            <animateTransform attributeName="patternTransform" type="translate" values={d.live.values} dur={d.live.dur} calcMode="discrete" repeatCount="indefinite" />
-          {/if}
-        </pattern>
-      {/each}
+      <pattern id="pxl-{p}" width={d.size} height={d.size} patternUnits="userSpaceOnUse">
+        <rect width={d.size} height={d.size} fill={d.bg} />
+        {#each d.px as [x, y], k (k)}<rect {x} {y} width="1" height="1" fill={d.fg} />{/each}
+        {#if d.live !== null && !reduced}
+          <animateTransform attributeName="patternTransform" type="translate" values={d.live.values} dur={d.live.dur} calcMode="discrete" repeatCount="indefinite" />
+        {/if}
+      </pattern>
     {/each}
   </defs>
 </svg>

@@ -22,8 +22,10 @@ On revendique ouvertement nos inspirations, dans le README public et dans l'écr
 
 [Terra Nil](https://store.epicgames.com/p/terra-nil-508d16) (Free Lives, Devolver Digital, 2023) est un « city builder inversé » : on restaure une terre toxique (sol, eau, biomes, animaux), puis on recycle ses bâtiments. C'est le jeu connu le plus proche par le thème. On ne lui reprend rien :
 
-- pas d'esthétique de paysage peint qui reverdit, pas de biomes ni d'animaux réintroduits, pas de machines posées sur le terrain, pas de recyclage final des bâtiments ;
-- notre carte est une grille de données, notre mécanique est l'écriture de code, notre progression est le passage à l'échelle.
+- ni ses images ni son rendu peint, ni son interface, pas de biomes à débloquer ni d'animaux réintroduits, pas de machines posées sur le terrain, pas de recyclage final des bâtiments ;
+- notre mécanique est l'écriture de code, notre progression est le passage à l'échelle.
+
+Depuis l'ADR 0021, notre parcelle se dessine en pixel art isométrique, avec ses terrains et un décor discret. C'est un genre partagé par de nombreux jeux, qui n'appartient ni à Terra Nil ni à Gitvana ; on n'y reprend aucune image de l'un ou de l'autre.
 
 ## Gitvana : ce qu'on ne copie jamais
 

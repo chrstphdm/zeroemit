@@ -11,7 +11,7 @@
 | La grammaire ANTLR change avec une version de Nextflow | Script de portage à adapter | Grammaire prise au tag épinglé ; corpus `conformance/parser/` rejoué à chaque montée de version (ADR 0010) |
 | Le simulateur absorbe tout le temps de développement | Le jeu tarde | Mode local livré tôt (jalon 1) |
 | Accusation de copie de Gitvana | Réputation | Règles de `01-inspirations.md` ; inspirations citées publiquement |
-| Confusion avec Terra Nil (même thème) | Le jeu paraît dérivé | Esthétique de tableau de bord de données, pas de paysage ; mécanique de code ; Terra Nil cité comme voisin thématique |
+| Confusion avec Terra Nil (même thème) | Le jeu paraît dérivé | Pixel art isométrique (genre partagé), aucune image ni mécanique de Terra Nil (ADR 0021) ; mécanique de code ; Terra Nil cité comme voisin thématique |
 | Triche au classement | Classement sans valeur | Rejeu sur variantes cachées ; aucun score accepté sans rejeu (`11-classement.md`) |
 | Code malveillant soumis au classement | Abus de l'Action GitHub | Le simulateur n'exécute que le sous-ensemble Nextflow et les stations virtuelles ; limites de temps et de tâches |
 | Le thème paraît moralisateur | Le joueur décroche | Ton plein d'espoir et d'humour ; la pollution est un problème à résoudre |

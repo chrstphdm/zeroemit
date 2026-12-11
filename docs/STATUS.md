@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 en cours : 7a, navigation entre actes, export et import de la progression (#41) ; 7b, hors ligne (PWA, #42) ; 7c, `/impeccable audit` puis `polish`.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,15 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2 : fusion de l'étape 7 et déploiement sur GitHub Pages
+
+- **Fusion** : #41, #42 et #43 sur `main`, chaque PR suivante basculée sur `main` avant la fusion de sa base.
+- **Déploiement** : GitHub Pages activé (source « GitHub Actions », par l'API). Le workflow `pages.yml` existant publie `packages/game/dist` à chaque poussée sur `main`. Le jeu est à https://chrstphdm.github.io/zeroemit/.
+- **Vérifié dans Chrome** (sans tête, sur le site publié) : la page répond, un niveau se lance, le service worker est actif avec la portée `/zeroemit/`, aucune erreur ni requête en échec. Les chemins relatifs (`base: "./"`, `sw.js`, manifeste, adresses en `#/`) suffisent sous un sous-chemin.
+- **Défaut corrigé** (vu sur le site publié, présent depuis l'acte 2) : dans une vérification de lignes en échec, la ligne attendue s'affichait une lettre par ligne quand la ligne affichée était longue. La ligne affichée couvrait les colonnes 2 et 3 de la grille, et la colonne 3 a pour minimum `max-content` : elle prenait toute la largeur. La ligne affichée reste maintenant en colonne 2. Vérifié sur les cas « affichée » et « absente ».
+- **Piège** : les workflows Pages lancés par les fusions avant l'activation de Pages ont été annulés par la concurrence ; seul le dernier a tourné, après l'activation.
+- **Avertissement CI** à suivre : les actions `checkout`, `setup-node`, `upload-artifact` et `pnpm/action-setup` en v4 visent Node 20, déprécié ; GitHub les force en Node 24.
 
 ### 2026-12-11 — Jalon 2, étape 7c : audit et polish de l'écran de niveau
 
@@ -54,7 +63,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Mise à jour** : une nouvelle version attend. La page l'annonce (« Une nouvelle version du jeu est prête · Recharger »). Le bouton enregistre la progression, active la version et recharge. On n'active jamais d'office : une page ouverte perdrait les fichiers de son build, comme le Web Worker du simulateur. Le message d'import d'un format plus récent renvoie à ce rechargement.
 - **Manifeste** (`public/manifest.webmanifest`), avec l'icône SVG. Chrome ne signale aucune erreur d'installabilité.
 - **Vérifié dans Chrome** (sans tête, par un script hors du dépôt, sur le build servi en statique) : première visite, puis rechargement et lancement hors ligne (le simulateur tourne), puis un nouveau build fait apparaître l'annonce, et « Recharger » passe au nouveau cache en supprimant l'ancien.
-- **Pas fait** : le déploiement sur GitHub Pages, toujours ouvert depuis l'étape 3.
+- **Pas fait** : le déploiement sur GitHub Pages (fait ensuite, voir l'entrée de fusion de l'étape 7).
 
 
 ### 2026-12-11 — Jalon 2, étape 7a : changer d'acte, exporter et importer la progression

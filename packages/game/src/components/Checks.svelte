@@ -156,8 +156,10 @@
     overflow-wrap: anywhere;
   }
 
+  /* Column 2 only: spanning into column 3, whose minimum is max-content,
+     would hand it the whole printed line and squeeze the wanted one to 0. */
   .printed {
-    grid-column: 2 / -1;
+    grid-column: 2;
     color: var(--ink);
   }
 

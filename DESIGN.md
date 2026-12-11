@@ -225,9 +225,9 @@ Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, mé
 - **Titre** (600, 20px, 1.2) : titre de l'acte dans la liste, titre du succès.
 - **Objectif** (500, 17px, 1.35, 75ch max) : la phrase d'objectif en tête.
 - **Corps** (400, 15px, 1.5) : briefing (1.6, 68ch max), boutons.
-- **Titre de panneau** (600, 14px) : Briefing, La parcelle, Indices, Console, Vérifications. Noms de niveaux en 14px.
+- **Titre de panneau** (600, 14px) : Briefing, La parcelle, Indices, Attendu, Console, Vérifications. Noms de niveaux en 14px.
 - **Méta** (13px, sourdine) : compteurs, états, coûts ; 12px pour terrains et légende.
-- **Code** (Mono 14px dans l'éditeur ; console Mono 13px/22px ; attendus Mono 13px/21px).
+- **Code** (Mono 14px dans l'éditeur ; console et lignes attendues Mono 13px/22px).
 
 - **Données du plan** (Mono, dans le SVG de la bande Flux seulement) : nom de station 600 13px ; appel sous le nom, nom de lien (500), compte `+n` (600) et « n → console » en 11px ; texte des jetons 600 10.5px.
 
@@ -241,7 +241,7 @@ Seule capitale de l'interface : le mot « certifiée » du tampon (600, 13px, 0.
 
 Avec la bande Flux, la colonne gauche devient une pile de deux blocs de papier sur le fond (écart 8px, padding `8px 0 0 8px`, coin haut gauche arrondi à 10px) : Flux au-dessus, code dessous, en `40fr / 60fr`. « Agrandir le flux » passe à `64fr / 36fr` et le corps à `minmax(0, 2fr) minmax(360px, 1fr)` : le flux prend aussi de la largeur à la colonne droite. Les deux bascules glissent en 0.45s `--ease-out`. Le plan SVG s'ajuste à la largeur de la bande, jamais au-dessus de sa taille réelle ni sous 80 % ; au-delà, la scène défile.
 
-Colonne droite : panneaux de papier empilés sur le fond, séparés par 8px de fond et non par des filets ; ordre succès (quand il existe), briefing, parcelle, indices, console, vérifications. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
+Colonne droite : panneaux de papier empilés sur le fond, séparés par 8px de fond et non par des filets ; ordre succès (quand il existe), briefing, parcelle, indices, attendu, console, vérifications (absent quand le niveau n'a pas de règle). Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
 
 Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (« bureau seulement »). Comme un zoom réduit aussi la largeur, l'avis propose « Continuer quand même » (pilule de papier pleine, anneau de focus blanc) : la grille garde alors 1100 × 600px au minimum et la page défile. Le choix dure le temps de la session (WCAG 1.4.4).
 
@@ -278,7 +278,9 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Console.** Lignes Mono 13px/22px qui se posent (`settle`, 0.42s, 28ms de décalage par ligne). Une ligne qui nomme une tuile prend le lavis d'acte au survol et au focus et allume les puces. Erreur en rouge, lien souligné vers la ligne fautive, puis une explication en Jost 14px. La ligne que `view` imprime pendant une relecture du Flux prend le lavis d'acte et un anneau intérieur d'acte de 1.5px (`inset 0 0 0 1.5px var(--act)`).
 
-**Vérifications.** Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »). Attendus en Mono, ligne manquante en rouge.
+**Attendu.** Les lignes que le niveau attend (`stdout` ou `view`), juste au-dessus de la console pour qu'on les compare sans changer de panneau. Sous le titre, la source et l'ordre en Jost 13px encre 2 (« Dans la console, dans cet ordre », « Affiché par `view`, dans n'importe quel ordre ») ; à droite, « pas encore lancé » en sourdine, puis le compte « 1/2 justes », vert foncé quand tout est juste, rouge sinon. Chaque ligne : une icône 14px (point sourdine, check vert foncé, croix rouge) et la ligne en Mono 13px/22px, toujours en encre, car la ligne attendue est la cible, jamais la faute. Sous une ligne fausse, « obtenu : » (Jost 13px encre 2) puis la ligne obtenue en Mono encre 2, en retrait suspendu ; le premier caractère qui diffère porte le lavis de faute, le rouge et un soulignement de 2px. Une ligne trop courte finit par une case vide de 1ch soulignée de rouge. Les lignes en trop sont comptées en rouge (« 1 ligne obtenue en trop, à voir dans la console »). Pour un lecteur d'écran, chaque ligne commence par « juste : » ou « fausse : ».
+
+**Vérifications.** Les règles seulement (opérateur utilisé ou non, fin du lancement). Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »).
 
 **Indices.** Numéro Mono à la teinte de l'acte, texte 14px, coût à droite ; filet pointillé entre deux indices ; chaque indice se pose à l'ouverture.
 

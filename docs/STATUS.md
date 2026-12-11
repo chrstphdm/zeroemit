@@ -29,6 +29,17 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-11 — Jalon 2 : retours sur le jeu publié, éditeur et bloc « Attendu »
+
+- **Retours de l'utilisateur** sur le jeu publié : on ne voit pas la sélection dans l'éditeur, un retour à la ligne ne garde pas le retrait, on ne comprend pas bien ce qu'on attend comme résultat.
+- **Éditeur** (#45) : la sélection était dessinée sous le fond opaque de la ligne active, qui est maintenant translucide ; `indentUnit` passe à 4 espaces (le mode Groovy indentait de 2).
+- **Bloc « Attendu »** (`/impeccable shape`, brief confirmé : deux panneaux voisins, libellés « Attendu » et « obtenu : ») :
+  - nouveau `Expected.svelte`, juste au-dessus de la console : source et ordre des lignes, compte « n/m justes », une ligne fausse suivie de la ligne obtenue, avec le premier caractère qui diffère souligné (`firstDiff` dans `lib/checks.ts`, testé) ; une ligne trop courte finit par une case soulignée ; les lignes en trop sont comptées ;
+  - `Checks.svelte` ne garde que les règles et disparaît quand un niveau n'en a pas ;
+  - vérifié dans Chrome (1.1 avant et après lancement, ligne trop courte et ligne en trop, 1.6 avant lancement, 3.3 en ordre libre avec le Flux ouvert, anglais, réussie) ; axe : rien de nouveau.
+- **À faire** : le second chantier, relire la consigne des 18 niveaux des actes 1 à 3 pour qu'elle dise le problème visible et ce qu'il faut obtenir (au 1.1, rien ne dit que le code affiche `${tile}`) ; le graphisme des parcelles.
+- **Piège** : une capture d'élément (puppeteer) peut saisir l'animation `settle` de la console en cours ; la pleine page la montre bien.
+
 ### 2026-12-11 — Jalon 2 : fusion de l'étape 7 et déploiement sur GitHub Pages
 
 - **Fusion** : #41, #42 et #43 sur `main`, chaque PR suivante basculée sur `main` avant la fusion de sa base.

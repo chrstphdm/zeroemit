@@ -3,7 +3,7 @@ import { lintScript, run } from "@zeroemit/sim";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { compareLines, evaluateChecks, tilesNamed } from "./checks.js";
+import { compareLines, evaluateChecks, firstDiff, tilesNamed } from "./checks.js";
 
 const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
 
@@ -22,6 +22,24 @@ describe("compareLines", () => {
   it("ignores the order when asked, each printed line matching once", () => {
     expect(compareLines(["a", "a", "b"], ["b", "a", "a"], true).ok).toBe(true);
     expect(compareLines(["a", "a"], ["a", "b"], true)).toMatchObject({ ok: false, extra: 1 });
+  });
+});
+
+describe("firstDiff", () => {
+  it("points at the first character that differs", () => {
+    expect(firstDiff("Tile A01, zone A", "Tile ${tile}, zone ${zone}")).toBe(5);
+  });
+  it("points past the end when the line stops short", () => {
+    expect(firstDiff("A01: 42", "A01:")).toBe(4);
+  });
+  it("points at the first extra character when the line runs long", () => {
+    expect(firstDiff("42", "42 ")).toBe(2);
+  });
+  it("is -1 for equal lines", () => {
+    expect(firstDiff("8", "8")).toBe(-1);
+  });
+  it("counts in UTF-16 units after a character outside the BMP", () => {
+    expect(firstDiff("\u{1F30D} a", "\u{1F30D} b")).toBe(3);
   });
 });
 

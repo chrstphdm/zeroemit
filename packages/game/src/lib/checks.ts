@@ -61,6 +61,20 @@ export function evaluateChecks(checks: readonly Check[], script: Ast.ScriptNode 
   });
 }
 
+/**
+ * Index of the first character where `got` stops matching `want`, so the
+ * screen can underline it: `got.length` when `got` is a strict prefix of
+ * `want` (the line stops short), -1 when the lines are equal.
+ */
+export function firstDiff(want: string, got: string): number {
+  if (want === got) return -1;
+  const a = [...want];
+  const b = [...got];
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return b.slice(0, i).join("").length;
+}
+
 /** Tile ids (one zone letter, two digits) named in a printed line, in order. */
 export function tilesNamed(line: string, known: ReadonlySet<string>): string[] {
   const out: string[] = [];

@@ -3,6 +3,7 @@
   import { tick, untrack } from "svelte";
   import Checks from "./components/Checks.svelte";
   import Console from "./components/Console.svelte";
+  import Expected from "./components/Expected.svelte";
   import DepartureBand from "./components/DepartureBand.svelte";
   import Editor from "./components/Editor.svelte";
   import Flow from "./components/Flow.svelte";
@@ -454,6 +455,7 @@
         </section>
       {/if}
 
+      <Expected checks={level.checks} {results} {lang} />
       <Console {outcome} {running} {lang} {tileIds} {flash} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
       <Checks checks={level.checks} {results} {lang} />
     </div>

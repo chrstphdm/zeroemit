@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 : 4a faite (#34), la trace du simulateur ; 4b, la bande Flux du jeu (en revue).
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 : 4a faite (#34), la trace du simulateur ; 4b, la bande Flux du jeu (#35).
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 

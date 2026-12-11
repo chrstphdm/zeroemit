@@ -6,14 +6,19 @@
  * seeded generator, one edge that has a pending message. Order is kept within
  * each edge, as in a dataflow queue; between edges it is random, as between
  * the threads of the real Nextflow.
+ *
+ * Every emission, delivery and closing is recorded in the trace (ADR 0016).
  */
+import type { Position } from "../ast/nodes.js";
+import type { DiscardReason, Tracer } from "../trace.js";
 import { UnsupportedFeature } from "./errors.js";
 import { RuntimeObject, type Value } from "./values.js";
 
 const END = Symbol("end");
-type Message = { value: Value } | typeof END;
+type Message = { value: Value; item: number } | typeof END;
 
 interface Edge {
+  id: number;
   queue: Message[];
   target: Operator;
   port: number;
@@ -22,8 +27,14 @@ interface Edge {
 /** A queue channel. Several subscribers each receive every item (implicit fork). */
 export class Channel extends RuntimeObject {
   readonly edges: Edge[] = [];
+  /** The name the code gives it (`tiles = ...`), first one wins. */
+  name: string | null = null;
 
-  constructor(readonly network: Network) {
+  constructor(
+    readonly network: Network,
+    /** The trace node that writes to this channel. */
+    readonly node: number,
+  ) {
     super();
   }
 
@@ -31,8 +42,13 @@ export class Channel extends RuntimeObject {
     return "channel";
   }
 
-  emit(value: Value): void {
-    for (const edge of this.edges) edge.queue.push({ value });
+  /** Emits a value; `parents` are the trace items it comes from. Returns its item id. */
+  emit(value: Value, parents: number[] = []): number {
+    const tracer = this.network.tracer;
+    const item = tracer.newItem();
+    tracer.emit(this.node, item, parents, value);
+    for (const edge of this.edges) edge.queue.push({ value, item });
+    return item;
   }
 
   close(): void {
@@ -41,8 +57,10 @@ export class Channel extends RuntimeObject {
 }
 
 export interface Operator {
-  /** Receives an item on input `port`. */
-  onNext(port: number, value: Value): void;
+  /** The trace node of this operator. */
+  node: number;
+  /** Receives an item on input `port`; `item` is its trace id. */
+  onNext(port: number, value: Value, item: number): void;
   /** Input `port` has no more items. */
   onComplete(port: number): void;
 }
@@ -63,23 +81,36 @@ export class Network {
   private readonly edges: Edge[] = [];
   private readonly sources: { channel: Channel; items: () => Value[] }[] = [];
 
-  constructor(private readonly random: () => number) {}
+  constructor(
+    private readonly random: () => number,
+    readonly tracer: Tracer,
+  ) {}
 
-  channel(): Channel {
-    return new Channel(this);
+  /** A new trace node, for an operator wired at `at`. */
+  node(kind: string, at: Position | null): number {
+    return this.tracer.node(kind, at);
+  }
+
+  channel(node: number): Channel {
+    return new Channel(this, node);
   }
 
   /** A channel that emits `items` (computed when the network starts), then closes. */
-  source(items: () => Value[]): Channel {
-    const channel = this.channel();
+  source(kind: string, at: Position | null, items: () => Value[]): Channel {
+    const channel = this.channel(this.node(kind, at));
     this.sources.push({ channel, items });
     return channel;
   }
 
   subscribe(channel: Channel, target: Operator, port = 0): void {
-    const edge: Edge = { queue: [], target, port };
+    const id = this.tracer.edge(channel.node, target.node, port, () => channel.name);
+    const edge: Edge = { id, queue: [], target, port };
     channel.edges.push(edge);
     this.edges.push(edge);
+  }
+
+  discard(node: number, item: number, reason: DiscardReason): void {
+    this.tracer.discard(node, item, reason);
   }
 
   run(): void {
@@ -92,17 +123,30 @@ export class Network {
       if (ready.length === 0) return;
       const edge = ready[Math.floor(this.random() * ready.length)]!;
       const message = edge.queue.shift()!;
-      if (message === END) edge.target.onComplete(edge.port);
-      else edge.target.onNext(edge.port, message.value);
+      if (message === END) {
+        this.tracer.close(edge.id);
+        edge.target.onComplete(edge.port);
+      } else {
+        this.tracer.deliver(edge.id, message.item);
+        edge.target.onNext(edge.port, message.value, message.item);
+      }
     }
   }
 }
 
 /** An operator with one input: `next` gets each item, the output closes with the input. */
-export function simpleOperator(network: Network, source: Channel, next: (value: Value, out: Channel) => void): Channel {
-  const out = network.channel();
+export function simpleOperator(
+  network: Network,
+  source: Channel,
+  kind: string,
+  at: Position | null,
+  next: (value: Value, item: number, out: Channel) => void,
+): Channel {
+  const node = network.node(kind, at);
+  const out = network.channel(node);
   network.subscribe(source, {
-    onNext: (_port, value) => next(value, out),
+    node,
+    onNext: (_port, value, item) => next(value, item, out),
     onComplete: () => out.close(),
   });
   return out;

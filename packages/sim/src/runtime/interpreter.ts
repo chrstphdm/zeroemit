@@ -32,6 +32,7 @@ class Scope {
   constructor(private readonly parent: Scope | null) {}
 
   declare(name: string, value: Value): void {
+    nameChannel(name, value);
     this.vars.set(name, value);
   }
 
@@ -46,11 +47,17 @@ class Scope {
   /** Assigns an existing variable; false when it does not exist. */
   set(name: string, value: Value): boolean {
     if (this.vars.has(name)) {
+      nameChannel(name, value);
       this.vars.set(name, value);
       return true;
     }
     return this.parent?.set(name, value) ?? false;
   }
+}
+
+/** A channel takes the name of the first variable it is given to (trace edge names). */
+function nameChannel(name: string, value: Value): void {
+  if (value instanceof Channel && value.name === null) value.name = name;
 }
 
 /** The `channel` namespace. */
@@ -69,8 +76,8 @@ export interface InterpreterHost {
   fs: VirtualFs;
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
-  /** Prints a line produced by `view`. */
-  view: (text: string) => void;
+  /** Prints a line produced by `view`; returns its rank in the standard output. */
+  view: (text: string) => number;
 }
 
 export class Interpreter {
@@ -327,8 +334,9 @@ export class Interpreter {
     if (object === null && expr.safe) return null;
     const args = expr.args.positional.map((a) => this.eval(a, scope));
     try {
-      if (object instanceof ChannelNamespace) return channelFactory(this.ops, name, named, args);
-      if (object instanceof Channel) return channelOperator(this.ops, object, name, named, args);
+      const at = expr.method.pos ?? expr.pos;
+      if (object instanceof ChannelNamespace) return channelFactory(this.ops, name, named, args, at);
+      if (object instanceof Channel) return channelOperator(this.ops, object, name, named, args, at);
       if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``);
       return method(object, name, args, this, expr.pos);
     } catch (error) {

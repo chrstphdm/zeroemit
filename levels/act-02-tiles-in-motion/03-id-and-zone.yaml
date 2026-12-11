@@ -1,0 +1,60 @@
+# Acte 2 « Les tuiles en mouvement », niveau 3.
+id: id-and-zone
+act: 2
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Le nom dit tout
+  en: The name says it all
+story:
+  fr: >
+    Les relevés circulent, mais un chemin de fichier ne dit rien à l'équipe qui construit les
+    barrières. Elle veut lire la tuile et sa zone. Bonne nouvelle : le nom du fichier contient les
+    deux, la zone étant la première lettre de la tuile. `map` transforme chaque jeton au passage.
+  en: >
+    The readings are moving, but a file path tells the barrier crew nothing. They want to read the
+    tile and its zone. Good news: the file name holds both, the zone being the tile's first letter.
+    `map` transforms each token as it goes by.
+goal:
+  fr: "Pour chaque relevé, affiche « <tuile> in zone <zone> », par exemple « A01 in zone A »."
+  en: "For each reading, print “<tile> in zone <zone>”, for example “A01 in zone A”."
+concepts: [map, closure, baseName]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: C01, zone: C, terrain: rock, pollutants: { metals: 11 } }
+starter: |
+  workflow {
+      channel.fromPath('map/tiles/*.json')
+          .view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - A01 in zone A
+        - A02 in zone A
+        - B01 in zone B
+        - B02 in zone B
+        - C01 in zone C
+  - uses_operator: map
+hints:
+  - fr: Un fichier qui circule a des propriétés, dont `baseName`, son nom sans l'extension.
+    en: A file in a channel has properties, among them `baseName`, its name without the extension.
+  - fr: "Une chaîne s'indexe comme une liste : `'A01'[0]` vaut `'A'`."
+    en: "A string can be indexed like a list: `'A01'[0]` is `'A'`."
+  - fr: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` avant `view()`."
+    en: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` before `view()`."
+solution: |
+  workflow {
+      channel.fromPath('map/tiles/*.json')
+          .map { f -> "${f.baseName} in zone ${f.baseName[0]}" }
+          .view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#map

@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 en cours : 5a, le simulateur de l'acte 2 ; 5b, les niveaux 2.1 à 2.5 et le jeu.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite : 5a, le simulateur de l'acte 2 (#36) ; 5b, les niveaux 2.1 à 2.5 et le jeu.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,32 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 5b : les niveaux de l'acte 2 et le jeu
+
+- **Niveaux** (`levels/act-02-tiles-in-motion/`) :
+  - 2.1 `fromPath` sur huit tuiles ;
+  - 2.2 `fromList` contre `of` : le code de départ n'émet qu'un jeton, la liste entière ;
+  - 2.3 `[tuile, zone]` tirés de `baseName` ;
+  - 2.4 `fromFilePairs` sur `map/pairs/*_{before,after}.json`, avec le piège du tri (`after` avant `before`) et B02 sans partenaire ;
+  - 2.5 deux équipes réunies par `mix`, vérification sans ordre.
+  
+  Codes de départ et solutions passés au `nextflow lint` de la version épinglée : aucune erreur. Le seul avertissement porte sur le code de départ du 2.5 (paramètre `f` inutilisé), et c'est justement ce que le joueur corrige. Les cinq niveaux sont enregistrés dans `conformance/runs.json` avec le vrai Nextflow.
+- **Jeu** :
+  - l'acte 2 est embarqué ;
+  - le niveau suivant passe d'un acte au suivant et ne propose jamais un niveau d'exemple ;
+  - « Autre graine » dans la barre du Flux, seulement quand la graine peut changer le lancement (`seedMatters`) ; la réussite garde la graine du lancement ;
+  - `waits()` ne vaut que pour `join` ;
+  - signes : flèche de départ pour `fromList` et `fromFilePairs`, traits qui se rejoignent pour `mix` ;
+  - un groupe de fichiers dans un jeton se lit « after·before » ;
+  - les tuiles allumées par une source utilisent le `globToRegex` du simulateur, accolades comprises.
+- **Pièges** :
+  - `import.meta.glob` de Vite ne prend pas les classes `[12]` : il faut une liste de motifs ;
+  - importer `globToRegex` par l'index de `@zeroemit/sim` faisait entrer tout le simulateur dans le fil principal (722 → 1 136 kB). Il vit maintenant dans `src/glob.ts`, sans dépendance, exporté par `@zeroemit/sim/glob` ;
+  - le schéma refuse une tuile sans polluant : une tuile « propre » porte une petite valeur.
+- **Corrigé au passage** :
+  - la grille des vérifications rognait « absente » quand la ligne attendue est longue ;
+  - la barre du Flux écrasait sa méta sur quatre lignes dans une colonne étroite.
 
 ### 2026-12-11 — Jalon 2, étape 5a : le simulateur de l'acte 2
 

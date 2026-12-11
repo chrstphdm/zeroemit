@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Tile } from "@zeroemit/levels";
   import type { Trace, TraceEvent } from "@zeroemit/sim";
+  import { globToRegex } from "@zeroemit/sim/glob";
   import { untrack } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { fade } from "svelte/transition";
@@ -23,6 +24,8 @@
     lang: Lang;
     big: boolean;
     ontoggle: () => void;
+    /** Run again with another seed; absent when the seed cannot change this pipeline. */
+    onreseed?: (() => void) | undefined;
     /** The console line `view` is printing now, or null. */
     onview: (stdout: number | null) => void;
     /** Tiles named by the token under the pointer or the focus. */
@@ -30,7 +33,7 @@
     ongoto: (line: number, column: number) => void;
   }
 
-  let { trace, code, seed, tiles, lang, big, ontoggle, onview, onlight, ongoto }: Props = $props();
+  let { trace, code, seed, tiles, lang, big, ontoggle, onreseed, onview, onlight, ongoto }: Props = $props();
 
   const REDUCED = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   /** Time on screen of each kind of event, at speed 1 (ms). */
@@ -256,7 +259,12 @@
     const m = /^'([^']*)'|^"([^"]*)"/.exec(node.detail);
     const glob = m?.[1] ?? m?.[2];
     if (glob === undefined) return new Set();
-    const re = new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]")}$`);
+    let re: RegExp;
+    try {
+      re = new RegExp(`^${globToRegex(glob, false)}$`);
+    } catch {
+      return new Set();
+    }
     return new Set(tiles.filter((tile) => re.test(`map/tiles/${tile.tile}.json`)).map((tile) => tile.tile));
   }
 </script>
@@ -271,6 +279,12 @@
         {t(lang, "flowSeed", { seed })} · {t(lang, "flowStep")} <span class="mono">{frame}/{steps.length}</span>
       {/if}
     </p>
+    {#if onreseed !== undefined && !planned}
+      <button type="button" class="pill quiet" onclick={onreseed} title={t(lang, "flowReseedTip")}>
+        <Icon name="shuffle" size={14} />
+        {t(lang, "flowReseed")}
+      </button>
+    {/if}
     <button type="button" class="pill quiet" onclick={ontoggle} aria-pressed={big}>
       <Icon name={big ? "shrink" : "expand"} size={14} />
       {big ? t(lang, "flowSmaller") : t(lang, "flowBigger")}
@@ -327,7 +341,7 @@
             <text class="st-detail" y={-STATION_R - 10} text-anchor="middle">{node.detail}</text>
           {/if}
           <circle class="ring" r={STATION_R} />
-          {#if node.kind === "of" || node.kind === "fromPath"}
+          {#if node.kind === "of" || node.kind === "fromPath" || node.kind === "fromList" || node.kind === "fromFilePairs"}
             <path class="sign" d="M0 7V-6M-5 -1L0 -6L5 -1" />
           {:else if node.kind === "filter"}
             <path class="sign fill" d="M-8 -5.5H8L0 7Z" />
@@ -340,6 +354,8 @@
             <circle class="sign fill" r="2.6" />
           {:else if node.kind === "splitCsv"}
             <path class="sign" d="M-7 -5H7M-7 0H7M-7 5H7" />
+          {:else if node.kind === "mix"}
+            <path class="sign" d="M-8 -6L0 0L-8 6M0 0H8" />
           {:else if node.kind === "join"}
             <circle class="sign" cx="-4" r="6" />
             <circle class="sign" cx="4" r="6" />
@@ -481,8 +497,9 @@
 
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 14px;
+    gap: 8px 14px;
     padding: 12px 16px 0 24px;
   }
 
@@ -492,7 +509,7 @@
   }
 
   .meta {
-    flex: 1;
+    flex: 1 1 12rem;
     min-width: 0;
     font-size: 13px;
     color: var(--mute);

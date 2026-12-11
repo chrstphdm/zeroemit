@@ -3,7 +3,7 @@ import { run } from "@zeroemit/sim";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { callDetail, layout, pointAt, Replay, route, tileOf, visibleSteps } from "./flow.js";
+import { callDetail, layout, pointAt, Replay, route, seedMatters, tileOf, visibleSteps, waits } from "./flow.js";
 
 const CASES = join(import.meta.dirname, "../../../../conformance/cases");
 const EXAMPLE = join(import.meta.dirname, "../../../../levels/examples/04-join-terrain.yaml");
@@ -114,6 +114,21 @@ describe("replay", () => {
     const steps = visibleSteps(trace);
     expect(steps.every((i) => trace.events[i]!.type !== "close")).toBe(true);
     expect(steps.length).toBeLessThan(trace.events.length);
+  });
+
+  it("lets mix pass its items on at once, unlike join", () => {
+    const code = "workflow {\n    channel.of(1, 2).mix(channel.of(3)).view()\n}\n";
+    const { trace } = run(code, { seed: 0 });
+    const plan = layout(trace, code);
+    const mix = trace.graph.nodes.find((n) => n.kind === "mix")!.id;
+    expect(waits(plan, mix)).toBe(false);
+  });
+
+  it("offers another seed only where the scheduler has a choice", () => {
+    const graph = (code: string) => run(code, { seed: 0 }).trace.graph;
+    expect(seedMatters(graph("workflow {\n    channel.of(1, 2).map { n -> n * 2 }.view()\n}\n"))).toBe(false);
+    expect(seedMatters(graph("workflow {\n    channel.of(1).mix(channel.of(2)).view()\n}\n"))).toBe(true);
+    expect(seedMatters(graph("workflow {\n    ch = channel.of(7)\n    ch.view()\n    ch.view()\n}\n"))).toBe(true);
   });
 
   it("recognises tile readings by their path", () => {

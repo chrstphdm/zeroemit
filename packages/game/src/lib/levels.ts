@@ -7,7 +7,7 @@ import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 export const PACK_ID = "zeroemit";
 
 /** Acts playable in the browser so far. */
-const played = import.meta.glob<string>("../../../../levels/act-01-*/*.yaml", { query: "?raw", import: "default", eager: true });
+const played = import.meta.glob<string>(["../../../../levels/act-01-*/*.yaml", "../../../../levels/act-02-*/*.yaml"], { query: "?raw", import: "default", eager: true });
 /** In development only: the example level with channels, to try the Flow band before act 2 (#/sort-join-terrain). */
 const examples = import.meta.env.DEV ? import.meta.glob<string>("../../../../levels/examples/*.yaml", { query: "?raw", import: "default", eager: true }) : {};
 const sources = { ...played, ...examples };
@@ -20,6 +20,8 @@ export interface GameLevel {
   starter: string;
   /** The other files of the launch directory (tiles, data files, config). */
   files: Record<string, string>;
+  /** A development example, reached by its address only: never the next level. */
+  example: boolean;
 }
 
 function load(): GameLevel[] {
@@ -33,7 +35,7 @@ function load(): GameLevel[] {
     const starter = files["main.nf"];
     if (starter === undefined) throw new Error(`${path}: multi-file starters are not playable in the browser yet`);
     delete files["main.nf"];
-    out.push({ key: `${PACK_ID}/${level.id}`, level, starter, files });
+    out.push({ key: `${PACK_ID}/${level.id}`, level, starter, files, example: path in examples });
   }
   return out.sort((a, b) => a.level.act - b.level.act || a.level.order - b.level.order);
 }

@@ -39,10 +39,21 @@ function textOf(data: TraceData): string {
   return String(data);
 }
 
+/** The part of a file name that tells files of a group apart: `A01_after.json` → `after`. */
+function variant(path: string): string {
+  const stem = (path.split("/").at(-1) ?? path).replace(/\.[^.]*$/, "");
+  return stem.split(/[_.-]/).at(-1) || stem;
+}
+
 function segment(data: TraceData, tiles: ReadonlyMap<string, Tile>, max: number): Segment {
   const id = tileOf(data);
   const tile = id === null ? null : (tiles.get(id) ?? null);
   if (id !== null) return { text: id, w: Math.max(40, id.length * CHAR + 14), tile, terrain: tile?.terrain ?? null };
+  // A group of files, as fromFilePairs makes: what tells them apart, in order (after·before).
+  if (Array.isArray(data) && data.length > 1 && data.every((d) => d !== null && typeof d === "object" && "path" in d)) {
+    const text = short(data.map((d) => variant((d as { path: string }).path)).join("·"), 14);
+    return { text, w: text.length * CHAR + 12, tile: null, terrain: null };
+  }
   const text = short(textOf(data), max);
   const terrain = typeof data === "string" && TERRAINS.has(data) ? (data as Terrain) : null;
   return { text, w: text.length * CHAR + 12, tile: null, terrain };

@@ -369,8 +369,27 @@ export interface Overflow {
   count: number;
 }
 
-/** A station with more than one input port keeps what it takes until it finds a partner (`join`). */
+/**
+ * Whether the seed can change a run: the scheduler keeps the order within a
+ * link and draws only between links that hold items at once, which happens
+ * when a station reads several channels (mix, join) or a channel is read twice.
+ */
+export function seedMatters(graph: Trace["graph"]): boolean {
+  const ins = new Map<number, number>();
+  const outs = new Map<number, number>();
+  for (const e of graph.edges) {
+    ins.set(e.to, (ins.get(e.to) ?? 0) + 1);
+    outs.set(e.from, (outs.get(e.from) ?? 0) + 1);
+  }
+  return [...ins.values(), ...outs.values()].some((n) => n > 1);
+}
+
+/**
+ * A station that keeps what it takes until it finds a partner: `join`, with
+ * its two inputs. `mix` also has several inputs but passes each item on at once.
+ */
 export function waits(layout: FlowLayout, node: number, edges: readonly TraceEdge[] = layout.edges): boolean {
+  if (layout.nodes.find((n) => n.id === node)?.kind !== "join") return false;
   return new Set(edges.filter((e) => e.to === node).map((e) => e.port)).size > 1;
 }
 

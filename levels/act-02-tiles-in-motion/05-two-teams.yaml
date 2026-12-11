@@ -1,0 +1,67 @@
+# Acte 2 « Les tuiles en mouvement », niveau 5.
+id: two-teams
+act: 2
+order: 5
+kind: learn
+mode: browser
+title:
+  fr: Deux équipes, un seul flux
+  en: Two teams, one flow
+story:
+  fr: >
+    Deux équipes relèvent la parcelle en même temps, l'une en zone A, l'autre en zone B. `mix`
+    réunit leurs relevés dans un seul channel, au fil de leur arrivée. Relance avec une autre
+    graine : l'ordre change, comme d'un lancement à l'autre dans le vrai Nextflow. La console
+    actuelle ne dit même pas de quelle tuile vient chaque ligne.
+  en: >
+    Two teams survey the plot at the same time, one in zone A, the other in zone B. `mix` brings
+    their readings into one channel, as they arrive. Run again with another seed: the order
+    changes, as it does from one run to the next in the real Nextflow. The current console does
+    not even say which tile each line comes from.
+goal:
+  fr: "Chaque ligne dit sa tuile et sa zone, « A01 (zone A) », pour se lire dans n'importe quel ordre."
+  en: "Each line says its tile and zone, “A01 (zone A)”, so it reads in any order."
+concepts: [mix, arrival-order, seed]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { solvents: 7 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
+starter: |
+  workflow {
+      teamA = channel.fromPath('map/tiles/A*.json')
+      teamB = channel.fromPath('map/tiles/B*.json')
+      teamA.mix(teamB)
+          .view { f -> 'Reading received' }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - A01 (zone A)
+        - A02 (zone A)
+        - A03 (zone A)
+        - B01 (zone B)
+        - B02 (zone B)
+        - B03 (zone B)
+  - uses_operator: mix
+hints:
+  - fr: La closure de `view` reçoit chaque fichier dans `f`, mais elle ne s'en sert pas.
+    en: The `view` closure receives each file in `f`, but does not use it.
+  - fr: Le niveau précédent tirait la tuile et la zone du nom du fichier. Ici, n'écris rien qui dépende de l'ordre d'arrivée.
+    en: The previous level drew the tile and zone from the file name. Here, write nothing that depends on the arrival order.
+  - fr: "`.view { f -> \"${f.baseName} (zone ${f.baseName[0]})\" }`."
+    en: "`.view { f -> \"${f.baseName} (zone ${f.baseName[0]})\" }`."
+solution: |
+  workflow {
+      teamA = channel.fromPath('map/tiles/A*.json')
+      teamB = channel.fromPath('map/tiles/B*.json')
+      teamA.mix(teamB)
+          .view { f -> "${f.baseName} (zone ${f.baseName[0]})" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#mix

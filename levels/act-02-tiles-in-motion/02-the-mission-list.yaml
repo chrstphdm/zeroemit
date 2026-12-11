@@ -1,0 +1,60 @@
+# Acte 2 « Les tuiles en mouvement », niveau 2.
+id: the-mission-list
+act: 2
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: La liste de mission
+  en: The mission list
+story:
+  fr: >
+    La coordinatrice a noté dans le code les trois tuiles à visiter aujourd'hui. Le code de départ
+    les met dans un channel, mais la console n'affiche qu'une ligne, avec toute la liste dedans.
+    Compte les jetons qui sortent de la première station : ils devraient être trois.
+  en: >
+    The coordinator wrote today's three tiles to visit in the code. The starter code puts them in
+    a channel, but the console shows a single line, with the whole list in it.
+    Count the tokens leaving the first station: there should be three.
+goal:
+  fr: "Une ligne par tuile de la mission : « Mission: A01 », « Mission: A03 », « Mission: B02 »."
+  en: "One line per tile of the mission: “Mission: A01”, “Mission: A03”, “Mission: B02”."
+concepts: [channel-of, fromList, map]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { solvents: 14 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { oil: 2 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 16, forever: 3 } }
+starter: |
+  workflow {
+      def mission = ['A01', 'A03', 'B02']
+      channel.of(mission)
+          .map { tile -> "Mission: ${tile}" }
+          .view()
+  }
+checks:
+  - view:
+      lines:
+        - "Mission: A01"
+        - "Mission: A03"
+        - "Mission: B02"
+  - uses_operator: fromList
+hints:
+  - fr: "`channel.of` émet chacun de ses arguments. Ici, il n'en a qu'un : la liste."
+    en: "`channel.of` emits each of its arguments. Here it has only one: the list."
+  - fr: Une autre fabrique prend une liste et émet chacun de ses éléments.
+    en: Another factory takes a list and emits each of its items.
+  - fr: Remplace `channel.of(mission)` par `channel.fromList(mission)`.
+    en: Replace `channel.of(mission)` with `channel.fromList(mission)`.
+solution: |
+  workflow {
+      def mission = ['A01', 'A03', 'B02']
+      channel.fromList(mission)
+          .map { tile -> "Mission: ${tile}" }
+          .view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/channel.html#fromlist

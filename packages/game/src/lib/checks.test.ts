@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareLines, evaluateChecks, tilesNamed } from "./checks.js";
 
-const ACT1 = join(import.meta.dirname, "../../../../levels/act-01-read-the-map");
+const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
 
 describe("compareLines", () => {
   it("marks each expected line, in order, and counts extra lines", () => {
@@ -32,10 +32,10 @@ describe("tilesNamed", () => {
   });
 });
 
-describe("act 1 in the game", () => {
-  for (const name of readdirSync(ACT1)) {
+describe("browser acts in the game", () => {
+  for (const [dir, name] of ACTS.flatMap((dir) => readdirSync(dir).map((name) => [dir, name] as const))) {
     it(`${name}: the solution passes every check and the starter does not`, () => {
-      const parsed = parseLevel(readFileSync(join(ACT1, name), "utf8"));
+      const parsed = parseLevel(readFileSync(join(dir, name), "utf8"));
       if (!parsed.ok) throw new Error(`${name}: invalid level`);
       for (const code of ["solution", "starter"] as const) {
         const files = Object.fromEntries(levelFiles(parsed.level, code));

@@ -438,7 +438,7 @@
         </div>
       </details>
 
-      <DepartureBand tiles={level.map.tiles} threshold={level.map.threshold} {lang} {lit} />
+      <DepartureBand tiles={level.map.tiles} threshold={level.map.threshold} {lang} {lit} cleaned={success !== null} />
 
       {#if mine.hints > 0}
         <section class="hints" aria-labelledby="hints-title" bind:this={hintsSection}>

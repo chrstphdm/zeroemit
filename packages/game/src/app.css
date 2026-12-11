@@ -39,6 +39,8 @@
 
   --font-ui: "Jost Variable", "Jost", system-ui, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
+  /* Plot plan only (16-bit trial): counter digits and zone letters. */
+  --font-pixel: "Silkscreen", var(--font-code);
 
   --radius-pill: 999px;
   --radius: 10px;

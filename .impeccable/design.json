@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T23:13:39+00:00",
+  "generatedAt": "2026-12-11T01:34:08+00:00",
   "title": "Design System: Zero Emit",
   "extensions": {
     "colorMeta": {
@@ -460,6 +460,18 @@
       "console": {
         "displayName": "Console",
         "purpose": "Printed console lines; expected lines use 13px/21px."
+      },
+      "station-name": {
+        "displayName": "Nom de station",
+        "purpose": "Operator name above a Flow station, inside the SVG plan."
+      },
+      "plan-label": {
+        "displayName": "Étiquette du plan",
+        "purpose": "Call, edge name (500), +n count (600) and 'n → console' inside the Flow SVG; documented exception to the 12px floor."
+      },
+      "token-text": {
+        "displayName": "Texte de jeton",
+        "purpose": "Text of a Flow token (10.5px); documented exception to the 12px floor, SVG plan only."
       }
     },
     "shadows": [
@@ -504,6 +516,31 @@
         "name": "reduced-motion",
         "value": "animation and transition durations 0.01ms",
         "purpose": "prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "flow-step",
+        "value": "transform transition, --step = round(460ms / speed × 0.85), var(--ease-out)",
+        "purpose": "Flow tokens sliding between places during a replay."
+      },
+      {
+        "name": "flow-enter",
+        "value": "min(360ms, 460ms / speed), cubicOut, translate from the emitting station, opacity to 1 by mid-way",
+        "purpose": "A new token emerging from its station."
+      },
+      {
+        "name": "flow-exit",
+        "value": "fade 140ms",
+        "purpose": "A consumed token leaving."
+      },
+      {
+        "name": "flow-resize",
+        "value": "0.45s var(--ease-out) on grid-template-rows and grid-template-columns",
+        "purpose": "Enlarge flow / enlarge code toggle."
+      },
+      {
+        "name": "flow-reduced",
+        "value": "--step 0ms, enter and exit 0ms, replay starts paused",
+        "purpose": "prefers-reduced-motion: reduce in the Flow band."
       }
     ],
     "breakpoints": [
@@ -536,15 +573,60 @@
       "gutter": "var(--mute) #5f6b78 (about 5.4:1 on white)"
     },
     "notYetDesigned": [
-      "flow view (act 2+): prototype only, docs/maquettes/ecran-flux.html",
-      "map sign",
       "groupTuple sign",
       "combine sign",
       "collect/toList sign",
       "value channel",
-      "tuple",
+      "process modules (stations and drums of docs/maquettes/ecran-flux.html)",
       "act hues other than act-plot"
-    ]
+    ],
+    "flowGeometry": {
+      "stationRadius": 20,
+      "stationStroke": 2.75,
+      "actingStroke": 3.5,
+      "focusStroke": 4,
+      "signStroke": 2.3,
+      "column": 156,
+      "lane": 176,
+      "laneTight": 116,
+      "marginX": 84,
+      "marginTop": 70,
+      "pileRoomMin": 150,
+      "labelClear": 44,
+      "columnTop": 52,
+      "rowHeight": 28,
+      "rows": 3,
+      "tokenHeight": 24,
+      "tokenStroke": 1.4,
+      "tokenChar": 6.4,
+      "lineStroke": 7,
+      "lineColour": "color-mix(in srgb, var(--act) 28%, var(--paper))",
+      "labelHalo": "stroke var(--paper) 4px, paint-order stroke",
+      "stub": "var(--mute), opacity 0.55, width 2, dash 2 5",
+      "disabledControl": "color-mix(in srgb, var(--mute) 55%, var(--paper))",
+      "consoleFlash": "background var(--act-wash); box-shadow inset 0 0 0 1.5px var(--act)",
+      "signs": {
+        "of/fromPath": "rising arrow",
+        "filter": "solid downward triangle",
+        "map": "circle, chevron, solid square",
+        "view": "eye",
+        "splitCsv": "three lines",
+        "join": "two rings",
+        "other": "solid dot"
+      },
+      "tokenShapes": {
+        "tile": "terrain tint, rx 6, patterned 3.5px pollution bar (document with folded corner inside a tuple)",
+        "record": "CSV card: label with punched hole",
+        "tuple": "segments hooked by 1.6px strokes, 3 max then …",
+        "doc": "document with folded corner",
+        "value": "pill"
+      },
+      "tokenStates": {
+        "now": "act stroke 2.6",
+        "focus": "act stroke 3",
+        "discarded": "opacity 0.55, dash 3 2"
+      }
+    }
   },
   "components": [
     {
@@ -610,6 +692,30 @@
       "description": "The one authored moment: the certified stamp landing on success.",
       "html": "<div class=\"ds-stamp\" role=\"img\" aria-label=\"1.1 certifiée\"><span class=\"ds-sn\">1.1</span><span class=\"ds-sw\">certifiée</span></div>",
       "css": ".ds-stamp{display:grid;place-items:center;width:118px;height:118px;border-radius:50%;border:3px solid var(--treated,#12806a);box-shadow:inset 0 0 0 5px var(--treated-wash,#e3f2ee),inset 0 0 0 6.5px var(--treated,#12806a);background:var(--treated-wash,#e3f2ee);color:var(--treated-deep,#0d6654);transform:rotate(-8deg);animation:ds-stamp .55s cubic-bezier(.16,1,.3,1) both}.ds-sn{font:600 22px/1 'JetBrains Mono',ui-monospace,monospace;align-self:end}.ds-sw{align-self:start;margin-top:6px;font:600 13px 'Jost Variable',Jost,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}@keyframes ds-stamp{0%{opacity:0;transform:rotate(-22deg) scale(1.7);filter:blur(3px)}60%{opacity:1;transform:rotate(-6deg) scale(.94);filter:blur(0)}100%{transform:rotate(-8deg) scale(1)}}@media (prefers-reduced-motion:reduce){.ds-stamp{animation:none}}"
+    },
+    {
+      "name": "Flow Station",
+      "kind": "custom",
+      "refersTo": "flow-station",
+      "description": "A pipeline operator in the Flow plan: paper ring, ink sign, name and call above; act ring when acting, fault ring on error.",
+      "html": "<svg class=\"ds-flow\" viewBox=\"0 0 360 110\" width=\"360\" height=\"110\"><path class=\"ds-line\" d=\"M60 70H300\"/><text class=\"ds-edge\" x=\"88\" y=\"58\">tiles</text><g transform=\"translate(60 70)\"><text class=\"ds-name\" y=\"-46\" text-anchor=\"middle\">fromPath</text><text class=\"ds-detail\" y=\"-30\" text-anchor=\"middle\">'*.json'</text><circle class=\"ds-ring\" r=\"20\"/><path class=\"ds-sign\" d=\"M0 7V-6M-5 -1L0 -6L5 -1\"/></g><g transform=\"translate(180 70)\" class=\"ds-acting\"><text class=\"ds-name\" y=\"-46\" text-anchor=\"middle\">filter</text><circle class=\"ds-ring\" r=\"20\"/><path class=\"ds-fill\" d=\"M-8 -5.5H8L0 7Z\"/></g><g transform=\"translate(300 70)\"><text class=\"ds-name\" y=\"-46\" text-anchor=\"middle\">view</text><circle class=\"ds-ring\" r=\"20\"/><path class=\"ds-sign\" d=\"M-9 0Q0 -9 9 0Q0 9 -9 0Z\"/><circle class=\"ds-fill\" r=\"2.6\"/></g></svg>",
+      "css": ".ds-flow{overflow:visible}.ds-line{fill:none;stroke:color-mix(in srgb,var(--act,#2b59c3) 28%,#fff);stroke-width:7;stroke-linecap:round}.ds-edge,.ds-name,.ds-detail{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.ds-edge{font:500 11px 'JetBrains Mono',ui-monospace,monospace;fill:#4a5566}.ds-name{font:600 13px 'JetBrains Mono',ui-monospace,monospace;fill:#1b2330}.ds-detail{font:11px 'JetBrains Mono',ui-monospace,monospace;fill:#4a5566}.ds-ring{fill:#fff;stroke:#1b2330;stroke-width:2.75;transition:stroke .2s}g:hover>.ds-ring{fill:#f5f7f9}.ds-acting .ds-ring{stroke:var(--act,#2b59c3);stroke-width:3.5}.ds-sign{fill:none;stroke:#1b2330;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.ds-fill{fill:#1b2330}"
+    },
+    {
+      "name": "Flow Tokens",
+      "kind": "custom",
+      "refersTo": "flow-token",
+      "description": "Copies of the data moving between stations: tile reading, CSV card, tuple, document, value; now, discarded states.",
+      "html": "<svg class=\"ds-tokens\" viewBox=\"0 0 400 40\" width=\"400\" height=\"40\"><g transform=\"translate(30 20)\" class=\"ds-now\"><rect class=\"ds-tk\" x=\"-26\" y=\"-12\" width=\"52\" height=\"24\" rx=\"6\" style=\"--tint:#f3e7c4\"/><text class=\"ds-tx\" y=\"1.5\" text-anchor=\"middle\">A01</text><rect x=\"-20\" y=\"5\" width=\"40\" height=\"3.5\" rx=\"1\" fill=\"rgb(27 35 48/.1)\"/><rect x=\"-20\" y=\"5\" width=\"22\" height=\"3.5\" fill=\"#2a2623\"/></g><g transform=\"translate(100 20)\"><path class=\"ds-tk\" d=\"M-23 -12H26a4 4 0 0 1 4 4V8a4 4 0 0 1 -4 4H-23L-30 5V-5Z\" style=\"--tint:#fff\"/><circle cx=\"-23\" cy=\"0\" r=\"2.2\" fill=\"#edf1f4\" stroke=\"#1b2330\"/><text class=\"ds-tx\" x=\"4\" y=\"3.5\" text-anchor=\"middle\">A01</text></g><g transform=\"translate(200 20)\"><path class=\"ds-tk\" d=\"M-35 -12H28L35 -5V12H-35Z\" style=\"--tint:#fff\"/><path class=\"ds-fold\" d=\"M28 -12V-5H35\"/><text class=\"ds-tx\" x=\"-2\" y=\"3.5\" text-anchor=\"middle\">A01.json</text></g><g transform=\"translate(290 20)\"><rect class=\"ds-tk\" x=\"-22\" y=\"-12\" width=\"44\" height=\"24\" rx=\"12\" style=\"--tint:#fff\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">42</text></g><g transform=\"translate(360 20)\" class=\"ds-binned\"><rect class=\"ds-tk\" x=\"-22\" y=\"-12\" width=\"44\" height=\"24\" rx=\"12\" style=\"--tint:#fff\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">B01</text></g></svg>",
+      "css": ".ds-tk{fill:var(--tint);stroke:#1b2330;stroke-width:1.4}.ds-tx{font:600 10.5px 'JetBrains Mono',ui-monospace,monospace;fill:#1b2330}.ds-fold{fill:none;stroke:#1b2330;stroke-width:1.2}.ds-now .ds-tk{stroke:var(--act,#2b59c3);stroke-width:2.6}.ds-binned{opacity:.55}.ds-binned .ds-tk{stroke-dasharray:3 2}"
+    },
+    {
+      "name": "Flow Controls",
+      "kind": "custom",
+      "refersTo": "flow-controls",
+      "description": "Replay controls: a wash pill of 32px round icon buttons and a ×1/×3 speed toggle, then the step sentence with code chips.",
+      "html": "<div class=\"ds-ctl\"><div class=\"ds-btns\"><button class=\"ds-ic\" aria-label=\"Pause\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M5.5 3.5v9M10.5 3.5v9\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button><button class=\"ds-ic\" aria-label=\"Pas suivant\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.5 3.8v8.4L10 8z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M12.5 3.5v9\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></button><button class=\"ds-ic\" disabled aria-label=\"Aller à la fin\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M2.5 4v8L7.5 8zM7.5 4v8l5-4z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M14 3.5v9\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"/></svg></button><button class=\"ds-ic ds-speed\">×1</button></div><p class=\"ds-cap\"><code>view</code> affiche la ligne 1 de la console</p></div>",
+      "css": ".ds-ctl{display:flex;align-items:center;gap:14px}.ds-btns{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:#f5f7f9;border:1px solid #e6ebf0}.ds-ic{display:grid;place-items:center;height:32px;min-width:32px;border:0;border-radius:999px;background:none;color:#1b2330;cursor:pointer}.ds-ic:hover:not(:disabled){background:#e6ebf0}.ds-ic:disabled{color:color-mix(in srgb,#5f6b78 55%,#fff);cursor:default}.ds-ic:focus-visible{outline:3px solid var(--act,#2b59c3);outline-offset:1px}.ds-speed{padding:0 8px;font:600 12px 'JetBrains Mono',ui-monospace,monospace}.ds-cap{font:14px 'Jost Variable',Jost,system-ui,sans-serif;color:#4a5566}.ds-cap code{padding:1px 4px;border-radius:4px;background:#f5f7f9;border:1px solid #e6ebf0;font:0.86em 'JetBrains Mono',ui-monospace,monospace;color:#1b2330}"
     }
   ],
   "narrative": {
@@ -753,6 +859,16 @@
         "name": "The Lift Means Named Rule",
         "body": "Une puce ne se soulève que parce qu'une ligne de console la nomme ; aucune ombre au repos.",
         "section": "elevation"
+      },
+      {
+        "name": "The Act Line Rule",
+        "body": "Les liens de la bande Flux sont tracés dans la teinte d'acte mêlée au papier (`color-mix(in srgb, var(--act) 28%, var(--paper))`), jamais en vert : un lien transporte, il ne certifie rien.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plan Data Exception Rule",
+        "body": "Le plancher de 12px vaut partout sauf pour les données dessinées dans le plan du Flux : 11px pour les étiquettes en Mono, 10.5px pour le texte d'un jeton. Ces tailles restent dans le SVG (qui ne descend pas sous 80 % de sa taille et défile au-delà) ; aucun texte HTML ne les reprend, et la valeur complète d'un jeton se lit dans sa fiche en Mono 12px.",
+        "section": "typography"
       }
     ],
     "dos": [
@@ -762,7 +878,10 @@
       "**Do** mettre code, identifiants de tuile, numéros et scores en JetBrains Mono, et tout le reste en Jost.",
       "**Do** passer par `var(--act)` pour la teinte d'acte et par `:focus-visible` (anneau 3px `--act`, décalage 2px) pour le focus.",
       "**Do** doubler chaque état de couleur d'une icône et d'un mot.",
-      "**Do** neutraliser animations et transitions sous `prefers-reduced-motion` (le tampon apparaît sans mouvement)."
+      "**Do** neutraliser animations et transitions sous `prefers-reduced-motion` (le tampon apparaît sans mouvement).",
+      "**Do** dessiner un jeton du Flux comme une copie de la donnée (son texte en Mono, sa silhouette selon le type, sa teinte de terrain et sa barre à motifs pour une tuile).",
+      "**Do** poser un halo de papier sous toute étiquette du SVG du Flux.",
+      "**Do** montrer la ligne de console que `view` imprime par le lavis d'acte et l'anneau intérieur d'acte 1.5px."
     ],
     "donts": [
       "**Don't** utiliser le vert (#12806a) ailleurs que pour l'action principale et les états traités ou certifiés.",
@@ -770,7 +889,11 @@
       "**Don't** dessiner de paysage : le terrain est une teinte de fond, rien de plus.",
       "**Don't** mettre une carte dans une carte, ni d'ombre au repos.",
       "**Don't** ajouter de surtitre en capitales au-dessus d'un titre ; les capitales appartiennent au seul tampon.",
-      "**Don't** utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`."
+      "**Don't** utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`.",
+      "**Don't** tracer en vert les liens, stations ou jetons du Flux.",
+      "**Don't** faire d'un jeton un pictogramme : un jeton est une copie de la donnée, jamais une icône qui la représente.",
+      "**Don't** descendre sous 12px hors du SVG du Flux ; 11px et 10.5px y restent l'exception des données du plan.",
+      "**Don't** inventer un signe de station : un opérateur sans signe fixé ici prend le point."
     ]
   }
 }

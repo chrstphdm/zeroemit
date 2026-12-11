@@ -14,9 +14,11 @@
     /** Tiles named by the line under the pointer or the focus. */
     onlight: (tiles: ReadonlySet<string>) => void;
     ongoto: (line: number, column: number) => void;
+    /** The line the Flow band's `view` is printing now (stdout rank). */
+    flash?: number | null;
   }
 
-  let { outcome, running, lang, tileIds, onlight, ongoto }: Props = $props();
+  let { outcome, running, lang, tileIds, onlight, ongoto, flash = null }: Props = $props();
 
   const EMPTY: ReadonlySet<string> = new Set();
   const result = $derived<RunResult | null>(outcome?.kind === "done" ? outcome.result : null);
@@ -42,6 +44,7 @@
               <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
               <li
                 class="line named"
+                class:flash={flash === i}
                 style:--i={Math.min(i, 30)}
                 tabindex="0"
                 onpointerenter={() => onlight(new Set(line.tiles))}
@@ -50,7 +53,7 @@
                 onblur={() => onlight(EMPTY)}
               >{line.text}</li>
             {:else}
-              <li class="line" style:--i={Math.min(i, 30)}>{line.text}</li>
+              <li class="line" class:flash={flash === i} style:--i={Math.min(i, 30)}>{line.text}</li>
             {/if}
           {/each}
         </ol>
@@ -123,6 +126,12 @@
 
   .line.named:focus-visible {
     outline-offset: 0;
+  }
+
+  /* The line `view` is printing in the Flow band. */
+  .line.flash {
+    background: var(--act-wash);
+    box-shadow: inset 0 0 0 1.5px var(--act);
   }
 
   @keyframes settle {

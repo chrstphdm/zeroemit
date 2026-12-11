@@ -3,16 +3,18 @@
  * demand. Messages are plain JSON (structured clone).
  */
 import type { Check } from "@zeroemit/levels";
-import { lintScript, run, type Diagnostic, type RunResult } from "@zeroemit/sim";
+import { lintScript, run, type Diagnostic, type RunResult, type Trace } from "@zeroemit/sim";
 import { evaluateChecks, type CheckResult } from "./checks.js";
 
 export type WorkerRequest =
   | { id: number; type: "lint"; code: string }
-  | { id: number; type: "run"; code: string; files: Record<string, string>; seed: number; checks: Check[] };
+  | { id: number; type: "run"; code: string; files: Record<string, string>; seed: number; checks: Check[] }
+  | { id: number; type: "plan"; code: string; files: Record<string, string>; seed: number };
 
 export type WorkerResponse =
   | { id: number; type: "lint"; diagnostics: Diagnostic[] }
   | { id: number; type: "run"; result: RunResult; checks: CheckResult[] }
+  | { id: number; type: "plan"; graph: Trace["graph"] }
   | { id: number; type: "crash"; message: string };
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
@@ -21,6 +23,9 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   try {
     if (request.type === "lint") {
       response = { id: request.id, type: "lint", diagnostics: lintScript(request.code).diagnostics };
+    } else if (request.type === "plan") {
+      // The plan of the network is wired by running the workflow body; only the plan is sent back.
+      response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed }).trace.graph };
     } else {
       const result = run(request.code, { files: request.files, seed: request.seed });
       const checks = evaluateChecks(request.checks, lintScript(request.code).script, result);

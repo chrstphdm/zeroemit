@@ -27,7 +27,7 @@ Trois types de niveaux :
 
 ## Acte 3 — Trier et assembler (la parcelle · opérateurs · navigateur · ~7 niveaux)
 
-Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque tuile circule avec sa fiche, `[meta, relevé]`.
+Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque tuile circule avec sa fiche, `[meta, relevé]`. Pour lire les polluants d'un relevé, le code de départ fournit une fonction déjà écrite, `def readTile(f) { new groovy.json.JsonSlurper().parseText(f.text) }` : l'idiome réel, sans demander au joueur de l'écrire (décidé avec l'utilisateur, jalon 2, étape 6).
 
 1. **A** Ignorer les tuiles propres : `filter`.
 2. **A** La feuille de mission : `splitCsv(header: true)`, et la fiche de chaque tuile devient une meta map, `[meta, relevé]`.
@@ -35,7 +35,7 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 4. **A** Les relevés de cette parcelle ne notent pas le terrain : `join` avec le cadastre sur l'identifiant de tuile, puis enrichir la meta (`meta + [terrain: …]`).
 5. **A** Préparer une barrière par zone : `groupTuple` sur `meta.zone`.
 6. **A** Le catalogue de l'atelier : quel agent essayer sur quelle tuile ? `splitCsv` sur `agents.csv`, `filter` sur la cible, `combine` avec les tuiles.
-7. **A** Le bilan de la parcelle : `collect`, `flatten`, `toList`.
+7. **A** Le bilan de la parcelle : `collect` contre `toList` (`collect` déplie les tuples d'un niveau, `toList` les garde). `flatten` attend un niveau qui en a besoin.
 
 ## Acte 4 — Les stations (la vallée · process · navigateur · ~8 niveaux)
 

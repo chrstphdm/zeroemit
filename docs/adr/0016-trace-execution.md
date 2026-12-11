@@ -95,3 +95,12 @@ La trace est plafonnée (100 000 événements pour commencer). Au-delà, elle es
 - **Un état par pas (instantanés complets)** : trop gros, et redondant avec des événements qu'on peut rejouer.
 - **Des durées inventées pour les opérateurs** : on afficherait une précision qui n'existe pas.
 - **Un simulateur qui connaît les tuiles** : il mélangerait le langage et le jeu, et gênerait les packs qui n'utilisent pas la carte.
+
+## Complément (2026-12-11, jalon 2, étape 6a)
+
+`branch` est le premier opérateur à plusieurs sorties. Le plan disait déjà qu'un lien porte le nom de sa branche (`sorted.oil`), sans dire comment un élément choisit son lien. Ajouts, sans rien changer au reste :
+
+- chaque lien porte **`output`**, la sortie du nœud qu'il lit (`branch` : une par étiquette, dans l'ordre des étiquettes ; 0 partout ailleurs) ;
+- chaque `emit` porte aussi **`output`** : l'élément part sur les liens qui lisent cette sortie, et seulement sur eux ;
+- deux motifs de rejet s'ajoutent à la liste : **`split-empty`** (déjà là, un fichier qui ne donne aucune ligne à `splitCsv`) et **`branch-none`** (aucune étiquette ne convient : `BranchOp` ne l'émet nulle part).
+

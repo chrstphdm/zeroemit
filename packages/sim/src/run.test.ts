@@ -36,11 +36,11 @@ describe("run", () => {
   });
 
   it("refuses what it does not implement, with the position", () => {
-    const result = run(workflow("    channel.of(1, 2).collect().view()"));
+    const result = run(workflow("    channel.of(1, 2).flatten().view()"));
     expect(result.status).toBe("error");
     expect(result.error).toEqual({
       kind: "unsupported",
-      message: "Operator `collect` is not supported by the simulator: play this level in local mode",
+      message: "Operator `flatten` is not supported by the simulator: play this level in local mode",
       line: 2,
       column: 5,
     });
@@ -61,6 +61,15 @@ describe("run", () => {
     ["`in` on a string", workflow("    println('a' in 'abc')")],
     ["`sum` of strings", workflow("    println(['a', 'b'].sum())")],
     ["`each` on a map with one parameter", workflow("    [a: 1].each { e -> println(e) }")],
+    ["`new` on another class", workflow("    println(new java.util.Random())")],
+    ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
+    ["a numeric JSON key", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"10\": 1}'))")],
+    ["`file` with a glob", workflow("    println(file('*.csv'))")],
+    ["`return` in a branch criteria", workflow("    channel.of(1).branch { n ->\n        a: n > 0\n            return n\n    }.a.view()")],
+    ["`groupTuple` on a value that is not a list", workflow("    channel.of(1, 2).groupTuple().view()")],
+    ["`groupTuple` with options", workflow("    channel.of([1, 2]).groupTuple(by: 1).view()")],
+    ["`combine` with a list", workflow("    channel.of(1).combine([2, 3]).view()")],
+    ["`collect` with a closure", workflow("    channel.of(1).collect { n -> n * 2 }.view()")],
   ])("refuses %s", (_name, script) => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
   });
@@ -87,6 +96,12 @@ describe("run", () => {
   it("reports a missing file read by an operator", () => {
     const result = run(workflow("    channel.fromPath('none.csv').splitCsv().view()"));
     expect(result.error).toMatchObject({ kind: "script", message: "No such file or directory: /launch/none.csv" });
+  });
+
+  it("reports a branch output that does not exist, with the real message", () => {
+    const result = run(workflow("    sorted = channel.of(1).branch { n ->\n        small: n < 2\n    }\n    sorted.huge.view()"));
+    expect(result.error).toMatchObject({ kind: "script", line: 5 });
+    expect(result.error?.message).toContain("No such property: huge for class: groovyx.gpars.dataflow.DataflowBroadcast");
   });
 
   it("reports a property read on null", () => {

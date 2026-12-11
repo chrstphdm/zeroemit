@@ -4,9 +4,9 @@
  * checked by a case in conformance/cases/.
  */
 import type { Position } from "../ast/nodes.js";
-import { Channel, requireChannel, simpleOperator, type Network } from "./dataflow.js";
+import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { Closure, format, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { Bag, Closure, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
 import { globToRegex, type VirtualFs } from "./vfs.js";
 
 export interface OperatorContext {
@@ -92,7 +92,7 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       noOptions(method, named);
       const closure = closureArg(method, args, true);
       return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
-        const stdout = ctx.view(format(closure === null ? value : ctx.call(closure, [value])));
+        const stdout = ctx.view(formatView(closure === null ? value : ctx.call(closure, [value])));
         ctx.network.tracer.view(out.node, item, stdout);
         out.emit(value, [item]);
       });
@@ -112,9 +112,148 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       if (!(right instanceof Channel)) throw new ScriptError("Invalid operator `join` argument -- it must be a channel type");
       return join(ctx, source, right, at);
     }
+    case "groupTuple":
+      noOptions(method, named);
+      if (args.length > 0) throw new UnsupportedFeature("`groupTuple` with arguments");
+      return groupTuple(ctx, source, at);
+    case "combine": {
+      noOptions(method, named);
+      const right = args[0];
+      if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel argument");
+      return combine(ctx, source, right, at);
+    }
+    case "collect":
+      noOptions(method, named);
+      if (args.length > 0) throw new UnsupportedFeature("`collect` with a closure");
+      return gather(ctx, source, "collect", at);
+    case "toList":
+      noOptions(method, named);
+      if (args.length > 0) throw new UnsupportedFeature("`toList` with arguments");
+      return gather(ctx, source, "toList", at);
     default:
       throw new UnsupportedFeature(`Operator \`${method}\``);
   }
+}
+
+export interface BranchChoice {
+  /** Index of the chosen label. */
+  choice: number;
+  value: Value;
+}
+
+/**
+ * `branch` (BranchOp): one output per label, in the order of the labels;
+ * each item goes to the first label whose condition holds, or nowhere
+ * (conformance case branch-basic). The criteria come from the interpreter,
+ * which rewrites the labelled closure as the strict parser does.
+ */
+export function branch(
+  ctx: OperatorContext,
+  source: Channel,
+  labels: string[],
+  choose: (value: Value) => BranchChoice | null,
+  at: Position | null,
+): ChannelOut {
+  const node = ctx.network.node("branch", at);
+  const outs = labels.map((_, i) => ctx.network.channel(node, i));
+  ctx.network.subscribe(source, {
+    node,
+    onNext: (_port, value, item) => {
+      const chosen = choose(value);
+      if (chosen === null) ctx.network.discard(node, item, "branch-none");
+      else outs[chosen.choice]!.emit(chosen.value, [item]);
+    },
+    onComplete: () => outs.forEach((out) => out.close()),
+  });
+  return new ChannelOut(new Map(labels.map((label, i) => [label, outs[i]!])));
+}
+
+/**
+ * `groupTuple` with its default options (GroupTupleOp, `by: 0`): the items
+ * of a key gather, each other position becomes the list of its values, in
+ * arrival order. The groups leave when the input is done, in the order their
+ * key first came (conformance cases group-tuple, group-tuple-shapes).
+ */
+function groupTuple(ctx: OperatorContext, source: Channel, at: Position | null): Channel {
+  const node = ctx.network.node("groupTuple", at);
+  const out = ctx.network.channel(node);
+  const groups = new Map<string, { key: Value; lists: Bag[]; items: number[] }>();
+  ctx.network.subscribe(source, {
+    node,
+    onNext: (_port, value, item) => {
+      if (!Array.isArray(value)) throw new UnsupportedFeature(`\`groupTuple\` on a ${typeName(value)}`);
+      if (value.length < 2) throw new UnsupportedFeature("`groupTuple` on a tuple of fewer than two elements");
+      const hash = hashKey(value[0]!);
+      let group = groups.get(hash);
+      if (group === undefined) groups.set(hash, (group = { key: value[0]!, lists: [], items: [] }));
+      if (group.lists.length > 0 && group.lists.length !== value.length - 1) throw new UnsupportedFeature("`groupTuple` on tuples of different sizes");
+      value.slice(1).forEach((v, i) => (group.lists[i] ??= new Bag()).push(v));
+      group.items.push(item);
+    },
+    onComplete: () => {
+      for (const group of groups.values()) out.emit([group.key, ...group.lists], group.items);
+      out.close();
+    },
+  });
+  return out;
+}
+
+/**
+ * `combine` without options (CombineOp): each item, as it comes, pairs with
+ * every item already received on the other side; lists are spread into the
+ * result, `[left..., right...]` (conformance case combine).
+ */
+function combine(ctx: OperatorContext, left: Channel, right: Channel, at: Position | null): Channel {
+  const node = ctx.network.node("combine", at);
+  const out = ctx.network.channel(node);
+  const seen: { value: Value; item: number }[][] = [[], []];
+  let open = 2;
+  const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
+  const operator = {
+    node,
+    onNext(port: number, value: Value, item: number) {
+      for (const other of seen[1 - port]!) {
+        const [l, r] = port === 0 ? [value, other.value] : [other.value, value];
+        const result = [...spread(l), ...spread(r)];
+        out.emit(result.length === 1 ? result[0]! : result, port === 0 ? [item, other.item] : [other.item, item]);
+      }
+      seen[port]!.push({ value, item });
+    },
+    onComplete() {
+      if (--open === 0) out.close();
+    },
+  };
+  ctx.network.subscribe(left, operator, 0);
+  ctx.network.subscribe(right, operator, 1);
+  return out;
+}
+
+/**
+ * `collect` (CollectOp) and `toList` (ToListOp): one item when the input is
+ * done. `collect` spreads list items one level, gives a bag (which `view`
+ * prints quoted) and emits nothing for an empty input; `toList` keeps the
+ * items as they are and emits `[]` for an empty input (conformance cases
+ * collect-to-list, collect-display).
+ */
+function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList", at: Position | null): Channel {
+  const node = ctx.network.node(kind, at);
+  const out = ctx.network.channel(node);
+  const values: Value[] = [];
+  const items: number[] = [];
+  ctx.network.subscribe(source, {
+    node,
+    onNext: (_port, value, item) => {
+      if (kind === "collect" && Array.isArray(value)) values.push(...value);
+      else values.push(value);
+      items.push(item);
+    },
+    onComplete: () => {
+      if (kind === "toList") out.emit(values, items);
+      else if (values.length > 0) out.emit(toBag(values), items);
+      out.close();
+    },
+  });
+  return out;
 }
 
 /**

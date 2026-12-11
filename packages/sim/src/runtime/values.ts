@@ -5,14 +5,15 @@
  *
  * Mapping: Groovy String, Integer, Boolean and null are JS primitives
  * (decimals are refused), List is a JS array, LinkedHashMap is a JS Map with
- * primitive keys, Path is `NfPath`, Closure is `Closure`.
+ * primitive keys, Path is `NfPath`, Closure is `Closure`. Nextflow's
+ * ArrayBag (what `collect` and `groupTuple` make) is `Bag`, a JS array.
  */
-import { UnsupportedFeature } from "./errors.js";
+import { ScriptError, UnsupportedFeature } from "./errors.js";
 
 export type MapKey = string | number | boolean;
 export type GMap = Map<MapKey, Value>;
 
-export type Value = null | string | number | boolean | Value[] | GMap | NfPath | Closure | RuntimeObject;
+export type Value = null | string | number | boolean | Value[] | GMap | NfPath | Closure | RuntimeObject | JsonSlurper;
 
 /** A file path, absolute in the virtual file system. */
 export class NfPath {
@@ -29,6 +30,31 @@ export class Closure {
     readonly paramCount: number,
     readonly invoke: (args: Value[]) => Value,
   ) {}
+}
+
+/**
+ * Nextflow's ArrayBag: a List in every way (equality, methods, `"${...}"`),
+ * except that its own `toString` is Groovy's `inspect`, which `view` prints
+ * for a bag at the top level (conformance case collect-display). Methods that
+ * make a new list (`collect`, `slice`) return a plain List, as in Groovy.
+ */
+export class Bag extends Array<Value> {
+  static override get [Symbol.species](): ArrayConstructor {
+    return Array;
+  }
+}
+
+export function toBag(items: readonly Value[]): Bag {
+  const bag = new Bag();
+  bag.push(...items);
+  return bag;
+}
+
+/** `groovy.json.JsonSlurper`, the only class `new` may build: `parseText` reads a JSON text. */
+export class JsonSlurper {
+  describe(): string {
+    return "JsonSlurper";
+  }
 }
 
 /** Other runtime objects (channels, the `channel` namespace): no Groovy value semantics. */
@@ -50,6 +76,52 @@ export function typeName(value: Value): string {
   if (value instanceof NfPath) return "Path";
   if (value instanceof Closure) return "Closure";
   return value.describe();
+}
+
+/** What `view` prints for a value: its `toString`, which is `inspect` for a bag. */
+export function formatView(value: Value): string {
+  return value instanceof Bag ? inspect(value) : format(value);
+}
+
+/** Groovy's `InvokerHelper.inspect`: strings quoted, at every depth. */
+export function inspect(value: Value): string {
+  if (typeof value === "string") return `'${value.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+  if (Array.isArray(value)) return `[${value.map(inspect).join(", ")}]`;
+  if (isMap(value)) {
+    if (value.size === 0) return "[:]";
+    return `[${[...value].map(([k, v]) => `${inspect(k)}:${inspect(v)}`).join(", ")}]`;
+  }
+  return format(value);
+}
+
+/**
+ * `JsonSlurper.parseText`: objects become maps in the order of the text,
+ * arrays lists. Decimal and long numbers are refused (Groovy would give a
+ * BigDecimal or a Long), and so are numeric keys, which a JS object would
+ * reorder.
+ */
+export function parseJson(text: string): Value {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    throw new ScriptError(`groovy.json.JsonException: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const convert = (node: unknown): Value => {
+    if (node === null || typeof node === "string" || typeof node === "boolean") return node;
+    if (typeof node === "number") {
+      if (!Number.isInteger(node)) throw new UnsupportedFeature("A decimal number in a JSON text");
+      return integer(node);
+    }
+    if (Array.isArray(node)) return node.map(convert);
+    const map: GMap = new Map();
+    for (const [key, item] of Object.entries(node as Record<string, unknown>)) {
+      if (/^\d+$/.test(key)) throw new UnsupportedFeature(`The numeric JSON key '${key}'`);
+      map.set(key, convert(item));
+    }
+    return map;
+  };
+  return convert(data);
 }
 
 /** Groovy's `toString()` (via `InvokerHelper`), as printed by `println` and `view`. */

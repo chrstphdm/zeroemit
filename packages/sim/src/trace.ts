@@ -5,14 +5,14 @@
  * adds no behaviour.
  */
 import type { Position } from "./ast/nodes.js";
-import { format, isMap, NfPath, type Value } from "./runtime/values.js";
+import { formatView, isMap, NfPath, type Value } from "./runtime/values.js";
 
 /** Events kept at most; past it the trace is truncated and says so. */
 export const TRACE_LIMIT = 100_000;
 
 export interface TraceNode {
   id: number;
-  /** The factory or operator: `of`, `fromPath`, `map`, `filter`, `view`, `splitCsv`, `join`. */
+  /** The factory or operator: `of`, `fromPath`, `map`, `filter`, `view`, `splitCsv`, `join`, `branch`… */
   kind: string;
   /** Position of the call in the script (1-based). */
   line: number;
@@ -25,6 +25,8 @@ export interface TraceEdge {
   to: number;
   /** Input port of the target (`join`: 0 left, 1 right). */
   port: number;
+  /** Output of the source the link reads (`branch`: one per label, in order; else 0). */
+  output: number;
   /** The channel's name when the code gives it one (`tiles = ...`). */
   name: string | null;
 }
@@ -38,10 +40,10 @@ export interface TraceValue {
   data: TraceData;
 }
 
-export type DiscardReason = "filter" | "map-null" | "join-unmatched" | "split-empty";
+export type DiscardReason = "filter" | "map-null" | "join-unmatched" | "split-empty" | "branch-none";
 
 export type TraceEvent =
-  | { step: number; type: "emit"; node: number; item: number; parents: number[]; value: TraceValue }
+  | { step: number; type: "emit"; node: number; output: number; item: number; parents: number[]; value: TraceValue }
   | { step: number; type: "deliver"; edge: number; item: number }
   | { step: number; type: "discard"; node: number; item: number; reason: DiscardReason }
   | { step: number; type: "view"; node: number; item: number; index: number; stdout: number }
@@ -75,9 +77,9 @@ export class Tracer {
     return id;
   }
 
-  edge(from: number, to: number, port: number, name: () => string | null): number {
+  edge(from: number, output: number, to: number, port: number, name: () => string | null): number {
     const id = this.edges.length + 1;
-    this.edges.push({ edge: { id, from, to, port, name: null }, name });
+    this.edges.push({ edge: { id, from, to, port, output, name: null }, name });
     return id;
   }
 
@@ -93,12 +95,12 @@ export class Tracer {
     this.events.push({ ...event, step: this.events.length } as TraceEvent);
   }
 
-  emit(node: number, item: number, parents: number[], value: Value): void {
+  emit(node: number, output: number, item: number, parents: number[], value: Value): void {
     if (this.events.length >= TRACE_LIMIT) {
       this.truncated = true;
       return;
     }
-    this.record({ type: "emit", node, item, parents, value: { text: this.text(value), data: this.data(value) } });
+    this.record({ type: "emit", node, output, item, parents, value: { text: this.text(value), data: this.data(value) } });
   }
 
   deliver(edge: number, item: number): void {
@@ -129,7 +131,7 @@ export class Tracer {
 
   private text(value: Value): string {
     try {
-      return this.normalise(format(value));
+      return this.normalise(formatView(value));
     } catch {
       return "?";
     }

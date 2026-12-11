@@ -11,7 +11,7 @@
  */
 import type { Position } from "../ast/nodes.js";
 import type { DiscardReason, Tracer } from "../trace.js";
-import { UnsupportedFeature } from "./errors.js";
+import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { RuntimeObject, type Value } from "./values.js";
 
 const END = Symbol("end");
@@ -34,6 +34,8 @@ export class Channel extends RuntimeObject {
     readonly network: Network,
     /** The trace node that writes to this channel. */
     readonly node: number,
+    /** Which output of that node it is (`branch`: one per label). */
+    readonly output = 0,
   ) {
     super();
   }
@@ -46,7 +48,7 @@ export class Channel extends RuntimeObject {
   emit(value: Value, parents: number[] = []): number {
     const tracer = this.network.tracer;
     const item = tracer.newItem();
-    tracer.emit(this.node, item, parents, value);
+    tracer.emit(this.node, this.output, item, parents, value);
     for (const edge of this.edges) edge.queue.push({ value, item });
     return item;
   }
@@ -91,8 +93,8 @@ export class Network {
     return this.tracer.node(kind, at);
   }
 
-  channel(node: number): Channel {
-    return new Channel(this, node);
+  channel(node: number, output = 0): Channel {
+    return new Channel(this, node, output);
   }
 
   /** A channel that emits `items` (computed when the network starts), then closes. */
@@ -103,7 +105,7 @@ export class Network {
   }
 
   subscribe(channel: Channel, target: Operator, port = 0): void {
-    const id = this.tracer.edge(channel.node, target.node, port, () => channel.name);
+    const id = this.tracer.edge(channel.node, channel.output, target.node, port, () => channel.name);
     const edge: Edge = { id, queue: [], target, port };
     channel.edges.push(edge);
     this.edges.push(edge);
@@ -150,6 +152,32 @@ export function simpleOperator(
     onComplete: () => out.close(),
   });
   return out;
+}
+
+/**
+ * The named outputs of an operator (`branch`): `out.oil` is a channel, named
+ * after its label for the trace.
+ */
+export class ChannelOut extends RuntimeObject {
+  constructor(readonly channels: ReadonlyMap<string, Channel>) {
+    super();
+    for (const [name, channel] of channels) channel.name = name;
+  }
+
+  describe(): string {
+    return "ChannelOut";
+  }
+
+  get(name: string): Channel {
+    const channel = this.channels.get(name);
+    // The real message (Nextflow 26.10.7), word for word.
+    if (channel === undefined) {
+      throw new ScriptError(
+        `No such variable: Exception evaluating property '${name}' for nextflow.script.ChannelOut, Reason: groovy.lang.MissingPropertyException: No such property: ${name} for class: groovyx.gpars.dataflow.DataflowBroadcast`,
+      );
+    }
+    return channel;
+  }
 }
 
 export function requireChannel(value: Value, operator: string): Channel {

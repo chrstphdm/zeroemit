@@ -7,16 +7,18 @@
  * other one raises `UnsupportedFeature`.
  */
 import type * as N from "../ast/nodes.js";
-import { Channel, type Network } from "./dataflow.js";
+import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { channelFactory, channelOperator, type Named, type OperatorContext } from "./operators.js";
+import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
   equals,
   format,
   integer,
   isMap,
+  JsonSlurper,
   NfPath,
+  parseJson,
   RuntimeObject,
   truth,
   typeName,
@@ -231,7 +233,9 @@ export class Interpreter {
       case "instanceof":
         throw new UnsupportedFeature("`instanceof`", expr.pos);
       case "new":
-        throw new UnsupportedFeature("`new`", expr.pos);
+        // Only the JSON reader the levels give the player (ADR 0019, act 3).
+        if (expr.type.name === "groovy.json.JsonSlurper" && expr.args.positional.length === 0 && expr.args.named.length === 0) return new JsonSlurper();
+        throw new UnsupportedFeature(`\`new ${expr.type.name}\``, expr.pos);
       case "mapEntry":
       case "tuple":
         throw new UnsupportedFeature(`A ${expr.kind} expression`, expr.pos);
@@ -249,16 +253,8 @@ export class Interpreter {
     if (expr.params.some((p) => p.defaultValue !== null || p.type !== null)) {
       throw new UnsupportedFeature("Closure parameters with a type or a default value", expr.pos);
     }
-    const names = expr.params.length === 0 ? ["it"] : expr.params.map((p) => p.name);
     return new Closure(expr.params.length, (args) => {
-      const inner = new Scope(scope);
-      let values = args;
-      // A closure with several parameters called with one list spreads it.
-      if (names.length > 1 && args.length === 1 && Array.isArray(args[0])) values = args[0];
-      if (names.length > 1 && values.length !== names.length) {
-        throw new ScriptError(`Closure expects ${names.length} parameters, got ${values.length}: ${format(values)}`, expr.pos);
-      }
-      names.forEach((name, i) => inner.declare(name, values[i] ?? null));
+      const inner = this.bind(expr, args, scope);
       try {
         return this.exec(expr.body, inner);
       } catch (signal) {
@@ -266,6 +262,73 @@ export class Interpreter {
         throw signal;
       }
     });
+  }
+
+  /** A scope with the closure's parameters bound; a closure with several parameters called with one list spreads it. */
+  private bind(expr: N.ClosureExpr, args: Value[], scope: Scope): Scope {
+    const names = expr.params.length === 0 ? ["it"] : expr.params.map((p) => p.name);
+    const inner = new Scope(scope);
+    let values = args;
+    if (names.length > 1 && args.length === 1 && Array.isArray(args[0])) values = args[0];
+    if (names.length > 1 && values.length !== names.length) {
+      throw new ScriptError(`Closure expects ${names.length} parameters, got ${values.length}: ${format(values)}`, expr.pos);
+    }
+    names.forEach((name, i) => inner.declare(name, values[i] ?? null));
+    return inner;
+  }
+
+  /**
+   * The closure of `branch`, as the strict parser rewrites it
+   * (OpCriteriaVisitor.BranchTransformer): the statements before the first
+   * label run first; then the first label whose condition holds gives the
+   * choice, and the value is the last expression of its block, or the
+   * parameters (a list when there are several).
+   */
+  private branchCriteria(expr: N.ClosureExpr, scope: Scope): { labels: string[]; choose: (value: Value) => BranchChoice | null } {
+    if (expr.params.some((p) => p.defaultValue !== null || p.type !== null)) {
+      throw new UnsupportedFeature("Closure parameters with a type or a default value", expr.pos);
+    }
+    const preamble: N.Stmt[] = [];
+    const blocks: { label: string; condition: N.Expr; code: N.Stmt[] }[] = [];
+    for (const stmt of expr.body.statements) {
+      const labels = stmt.kind === "expr" ? stmt.labels : [];
+      if (labels.length > 1) throw new UnsupportedFeature("Several labels on one statement", stmt.pos);
+      if (stmt.kind === "expr" && labels.length === 1) {
+        if (blocks.some((b) => b.label === labels[0])) throw new ScriptError(`Branch label already declared: ${labels[0]}`, stmt.pos);
+        blocks.push({ label: labels[0]!, condition: stmt.expr, code: [] });
+      } else if (stmt.kind === "return") {
+        throw new UnsupportedFeature("`return` in a branch criteria", stmt.pos);
+      } else if (blocks.length > 0) {
+        blocks.at(-1)!.code.push(stmt);
+      } else {
+        preamble.push(stmt);
+      }
+    }
+    if (blocks.length === 0) throw new ScriptError("Branch criteria should declare at least one branch", expr.pos);
+    for (const block of blocks) {
+      const last = block.code.at(-1);
+      if (last !== undefined && last.kind !== "expr") throw new ScriptError("Unexpected statement in branch condition", last.pos);
+    }
+    const names = expr.params.length === 0 ? ["it"] : expr.params.map((p) => p.name);
+    return {
+      labels: blocks.map((b) => b.label),
+      choose: (value) => {
+        const inner = this.bind(expr, [value], scope);
+        for (const stmt of preamble) this.exec(stmt, inner);
+        for (const [choice, block] of blocks.entries()) {
+          if (!truth(this.eval(block.condition, inner))) continue;
+          const body = new Scope(inner);
+          let result: Value = null;
+          for (const stmt of block.code) result = this.exec(stmt, body);
+          if (block.code.length === 0) {
+            const params = names.map((n) => inner.get(n) ?? null);
+            result = params.length === 1 ? params[0]! : params;
+          }
+          return { choice, value: result };
+        }
+        return null;
+      },
+    };
   }
 
   callClosure(closure: Closure, args: Value[]): Value {
@@ -301,6 +364,8 @@ export class Interpreter {
       case "+":
         if (typeof left === "number" && typeof right === "number") return integer(left + right);
         if (typeof left === "string") return left + format(right);
+        // Map.plus: a new map, the right one's entries override (conformance case map-plus).
+        if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
         break;
       case "-":
       case "*":
@@ -332,6 +397,16 @@ export class Interpreter {
     }
     const object = this.eval(expr.object, scope);
     if (object === null && expr.safe) return null;
+    if (object instanceof Channel && name === "branch") {
+      const [criteria, ...rest] = expr.args.positional;
+      if (criteria?.kind !== "closure" || rest.length > 0 || named.size > 0) throw new UnsupportedFeature("`branch` without a closure as its only argument", expr.pos);
+      try {
+        const { labels, choose } = this.branchCriteria(criteria, scope);
+        return branch(this.ops, object, labels, choose, expr.method.pos ?? expr.pos);
+      } catch (error) {
+        throw located(error, expr.pos);
+      }
+    }
     const args = expr.args.positional.map((a) => this.eval(a, scope));
     try {
       const at = expr.method.pos ?? expr.pos;
@@ -348,6 +423,12 @@ export class Interpreter {
     if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
     const fn = this.functions.get(name);
     if (fn !== undefined) return this.callUserFunction(fn, args, at);
+    if (name === "file") {
+      const path = args[0];
+      if (args.length !== 1 || typeof path !== "string") throw new UnsupportedFeature("`file` with an argument that is not a single string", at);
+      if (/[*?{[]/.test(path)) throw new UnsupportedFeature("`file` with a glob pattern", at);
+      return new NfPath(this.host.fs.resolve(path));
+    }
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));
       return null;
@@ -425,6 +506,13 @@ function destructure(value: Value, count: number, at: N.Position): Value[] {
 function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
+  if (object instanceof ChannelOut) {
+    try {
+      return object.get(name);
+    } catch (error) {
+      throw located(error, at);
+    }
+  }
   if (object instanceof NfPath) {
     const fileName = object.name;
     const dot = fileName.lastIndexOf(".");
@@ -481,6 +569,15 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
   };
+  if (object instanceof JsonSlurper) {
+    const text = args[0];
+    if (name !== "parseText" || args.length !== 1 || typeof text !== "string") throw new UnsupportedFeature(`The method \`${name}\` of a JsonSlurper other than \`parseText(text)\``, at);
+    try {
+      return parseJson(text);
+    } catch (error) {
+      throw located(error, at);
+    }
+  }
   if (typeof object === "string") {
     switch (name) {
       case "size":

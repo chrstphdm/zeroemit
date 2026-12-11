@@ -172,12 +172,12 @@ Relevé sur l'écran de niveau construit (`packages/game/src`, acte 1), captures
 
 Le code du joueur est le héros ; les données de la parcelle sont posées à côté, sous forme de vraies tuiles. L'écran refuse l'IDE à onglets (consignes, code, sortie dans des onglets séparés) et la console sombre de hacker. Fond gris froid, panneaux de papier blanc, rail d'encre à gauche. Une seule couleur d'action, le vert de Lancer et des états certifiés ; une teinte par échelle de l'histoire, portée par le numéro d'acte.
 
-Le terrain reste une donnée : une teinte derrière une puce, jamais un paysage peint (pas d'esthétique Terra Nil). Les polluants sont des barres fines, chacune avec sa couleur et son motif. Le mouvement est rare : les lignes de console se posent, et un seul moment est écrit, le tampon « certifiée ».
+Le terrain reste une donnée : une teinte derrière une tuile, jamais un paysage peint (pas d'esthétique Terra Nil). Les polluants sont des cases, chacune avec sa couleur et son motif. Le plan de la parcelle est un essai de style 16 bits (2026-12-11, à confirmer) : plateau d'encre, cases en relief, motifs en pixels qui bougent par paliers, score de pollution à faire tomber. Le mouvement est rare : les lignes de console se posent, et un seul moment est écrit, le tampon « certifiée ».
 
 **Key Characteristics:**
 - Clair uniquement (`color-scheme: light`), bureau uniquement (1100px minimum).
 - Jost pour la voix de l'interface ; JetBrains Mono pour le code, les identifiants de tuile et les nombres.
-- Boutons en pilule, puces de tuile à contour d'encre, séparateurs en filet, pas de carte dans une carte.
+- Boutons en pilule, tuiles posées sur un plateau d'encre, séparateurs en filet, pas de carte dans une carte.
 - La couleur n'est jamais seule : motif par polluant, icône et mot pour chaque état de vérification.
 
 ## Colors
@@ -199,19 +199,19 @@ Une palette froide et sourde où trois couleurs seulement prennent la parole : l
 ### Neutral
 - **Fond** (#edf1f4, `--ground`) : le sol gris froid ; sépare les panneaux de la colonne droite.
 - **Papier** (#ffffff, `--paper`) : tête, liste, éditeur, panneaux.
-- **Encre** (#1b2330, `--ink`) : texte, rail, contour des pilules et des puces. **Encre 2** (#4a5566) : texte secondaire. **Sourdine** (#5f6b78) : méta, coûts, états verrouillés.
+- **Encre** (#1b2330, `--ink`) : texte, rail, contour des pilules, plateau de la parcelle. **Encre 2** (#4a5566) : texte secondaire. **Sourdine** (#5f6b78) : méta, coûts, états verrouillés.
 - **Filet** (#d5dce3, `--hair`) et **filet clair** (#e6ebf0, `--hair2`) : séparateurs. **Lavis** (#f5f7f9, `--wash`) : survol des pilules et des niveaux, fond du code en ligne. **Sélection** (#cfe0f7).
 - Sur le rail d'encre : texte #c3ccd7, actes non ouverts #8592a3.
 
 ### Polluants et terrains
-Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, métaux `metals` #7b4fa0, plastiques `plastics` #2f6fb5, solvants `solvents` #e2b21c, polluants éternels `forever` #c8372d. Terrains, teinte de fond d'une puce : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
+Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, métaux `metals` #7b4fa0, plastiques `plastics` #2f6fb5, solvants `solvents` #e2b21c, polluants éternels `forever` #c8372d. Terrains, teinte de fond d'une tuile : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
 
 ### Named Rules
 **The One Action Colour Rule.** Le vert ne sert qu'à l'action principale et à ce qui est traité ou certifié. Rien de décoratif n'est vert.
 
 **The Act Hue Rule.** La teinte d'acte se lit via `--act` uniquement ; un nouvel acte change la valeur de `--act`, jamais les composants. Seule `act-plot` existe aujourd'hui ; les teintes des autres échelles ne sont pas encore fixées.
 
-**The Pattern Twin Rule.** Une couleur de polluant n'apparaît jamais seule : on la peint toujours avec son motif (`url(#pat-<polluant>)`, `Patterns.svelte`).
+**The Pattern Twin Rule.** Une couleur de polluant n'apparaît jamais seule : on la peint toujours avec son motif (`url(#pat-<polluant>)`, `Patterns.svelte`). Dans le plan de la parcelle, ses jumeaux en pixels (`pxs-<polluant>` fixes pour la légende, `pxl-<polluant>` vivants pour les cases, `DepartureBand.svelte`) gardent le même fond et la même idée de motif.
 
 **The Act Line Rule.** Les liens de la bande Flux sont tracés dans la teinte d'acte mêlée au papier (`color-mix(in srgb, var(--act) 28%, var(--paper))`), jamais en vert : un lien transporte, il ne certifie rien.
 
@@ -219,6 +219,7 @@ Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, mé
 
 **Interface :** Jost Variable (`@fontsource-variable/jost`), repli `system-ui`. Géométrique et calme, chiffres tabulaires sur tout le corps.
 **Code et nombres :** JetBrains Mono 400 et 600 (`@fontsource/jetbrains-mono`), repli `ui-monospace`. Réservée au code, aux identifiants de tuile, aux numéros de niveau et d'acte, aux scores et aux coûts.
+**Pixel (essai 16 bits, plan de la parcelle seulement) :** Silkscreen 400 (`@fontsource/silkscreen`, latin, licence OFL), variable `--font-pixel`. Pour le score de pollution (28px), les totaux des tuiles (13px) et les lettres de zone (14px), jamais pour un texte. Pixelify Sans a été écartée : son 5 se lit S et son B se lit G.
 
 ### Hierarchy
 - **Numéro de niveau** (Mono 600, 30px, 1, -0.02em) : en tête, couleur de l'acte. Le tampon reprend le numéro en Mono 600 22px.
@@ -249,14 +250,14 @@ Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (�
 
 Plat, par superposition tonale : fond, papier, lavis. Trois ombres seulement, toutes fonctionnelles :
 - `--shadow-pop` (`0 10px 30px rgb(27 35 48 / 0.14), 0 2px 6px rgb(27 35 48 / 0.08)`) : la fiche de détail d'une tuile, et la fiche d'un jeton du Flux (même contenu de tuile, `TileDetail.svelte`).
-- Puce allumée (`0 6px 14px rgb(27 35 48 / 0.18)`, levée de 2px) : quand une ligne de console nomme la tuile.
+- Relief des tuiles du plan (16 bits) : biseau intérieur de 2px, clair en haut à gauche (`rgb(255 255 255 / 0.55)`), sombre en bas à droite (`rgb(27 35 48 / 0.14)`) ; les cases de pollution ont le même biseau sur 1px, les cases vides sont en creux. Au survol, la tuile monte de 2px sur une ombre d'encre de 2px, par paliers (`steps(2)`). Allumée, elle monte de 4px, avec un anneau d'encre de 3px et une ombre pleine de 7px.
 - Bouton de langue actif (`0 1px 3px rgb(27 35 48 / 0.16)`).
 
-**The Lift Means Named Rule.** Une puce ne se soulève que parce qu'une ligne de console la nomme ; aucune ombre au repos.
+**The Lift Means Named Rule.** Une tuile ne quitte vraiment le plateau (4px, anneau d'encre) que parce qu'une ligne de console la nomme ; le survol ne la fait monter que d'un cran ; aucune ombre au repos.
 
 ## Shapes
 
-Pilule (999px) pour tous les boutons, le sélecteur de langue et les annonces. 10px (`--radius`) pour les panneaux de la colonne droite, arrondis à droite seulement (`0 10px 10px 0`) car ils touchent l'éditeur. 8px pour les puces et les entrées de la liste. 4px pour le code en ligne et les lignes de console. Cercle pour les actes du rail, les marques de vérification (22px) et le tampon (118px). Contours en encre 1.5px sur les pilules et les puces ; filets de 1px ailleurs.
+Pilule (999px) pour tous les boutons, le sélecteur de langue et les annonces. 10px (`--radius`) pour les panneaux de la colonne droite, arrondis à droite seulement (`0 10px 10px 0`) car ils touchent l'éditeur. 8px pour les entrées de la liste ; coins droits pour les tuiles du plan (essai 16 bits). 4px pour le code en ligne et les lignes de console. Cercle pour les actes du rail, les marques de vérification (22px) et le tampon (118px). Contours en encre 1.5px sur les pilules ; filets de 1px ailleurs.
 
 Icônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrémités rondes (check, cross, play, lock, reset, hint, arrow, dot ; pour le Flux : pause, step, end, expand, shrink).
 
@@ -266,7 +267,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Pilules.** La seule forme de bouton. Base : papier, contour encre 1.5px, 40px de haut, 500 15px ; survol en lavis ; désactivée en contour filet et texte sourdine. `go` : vert traité, texte blanc 600, survol et occupé en vert profond, raccourci clavier dans un `kbd` voilé d'encre à 30 % (blanc à 18 % ne donnait que 3,5:1). `quiet` : contour filet, 34px, 14px, survol en contour encre 2. Le bouton Indice porte son coût en Mono sourdine.
 
-**Puce de tuile (signature).** Identifiant Mono 600 14px, terrain en 12px, barre de pollution de 8px peinte avec les motifs ; fond à la teinte du terrain, contour encre 1.5px, rayon 8px, grille `auto-fill, minmax(112px, 1fr)`. Au survol ou au focus, une fiche (196px, `--shadow-pop`) montre la grille de 16 cases (14px, 1 case = 5 unités) et les valeurs exactes. Allumée par une ligne de console : levée, contour d'encre 3px, ombre. Une légende des polluants présents suit la bande.
+**Plan de la parcelle (signature, essai 16 bits).** `DepartureBand.svelte`. Un plateau : cadre et joints d'encre de 2px, une rangée par zone, sa lettre en Silkscreen 14px gris clair sur l'encre, une colonne par numéro de tuile (92px au plus). Une place sans tuile reste en creux, couleur du fond. Une tuile : fond à la teinte du terrain, coins droits, biseau de 2px ; en haut l'identifiant (Mono 600 13px) et son total (Silkscreen 13px, encre 2) ; au centre la grille de 16 cases de 12px à joints de 2px (1 case = 5 unités), rendue au pixel (`crispEdges`), cases pleines peintes avec le motif vivant et un biseau de 1px, cases vides en creux ; un trait d'encre de 2px dans le joint marque le seuil (après 2 cases pour 10) ; en bas le terrain en 12px. Les motifs vivants bougent par paliers (`calcMode="discrete"`) : hydrocarbures qui suintent, métaux qui avancent, microplastiques qui dérivent, solvants qui ondulent ; les polluants éternels ne bougent pas. Arrêtés hors de la vue et absents en mouvement réduit. En tête du panneau, le score : pollution totale de la parcelle en Silkscreen 28px, « unités de pollution » en 12px dessous, vert foncé à 0. À la réussite du niveau, les cases polluées s'effacent une à une (45ms par case, un éclair blanc d'un pas), les totaux des tuiles et le score descendent avec elles ; en mouvement réduit, le plan est propre d'un coup. Au survol ou au focus, la fiche (196px, `--shadow-pop`) donne les valeurs exactes. Légende : polluants présents (motifs fixes) et repère du seuil.
 
 **Rail et liste.** Rail d'encre de 72px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte ; un acte jouable est un bouton (survol : voile blanc à 10 %, anneau de focus blanc, car la teinte d'acte est trop sombre sur l'encre). Liste de 240px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux de 44px minimum (numéro Mono, nom, état : check vert, cadenas sourdine). Pied de liste, sous un filet : « Ta progression » (14px, 600), une phrase en sourdine 13px, Exporter et Importer en pilules discrètes de 32px sur deux colonnes égales, puis le sélecteur FR/EN.
 
@@ -276,7 +277,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Annonces.** Pilules d'encre en bas au centre, empilées (nouvelle version, import fait, autre onglet, stockage refusé), qui se posent avec `settle` ; les annonces passagères partent après 5 s et sont aussi lues par la région `aria-live`. Seule l'annonce de nouvelle version porte une action : un bouton « Recharger » en pilule de papier, à l'intérieur de la pilule d'encre, avec un anneau de focus blanc.
 
-**Console.** Lignes Mono 13px/22px qui se posent (`settle`, 0.42s, 28ms de décalage par ligne). Une ligne qui nomme une tuile prend le lavis d'acte au survol et au focus et allume les puces. Erreur en rouge, lien souligné vers la ligne fautive, puis une explication en Jost 14px. La ligne que `view` imprime pendant une relecture du Flux prend le lavis d'acte et un anneau intérieur d'acte de 1.5px (`inset 0 0 0 1.5px var(--act)`).
+**Console.** Lignes Mono 13px/22px qui se posent (`settle`, 0.42s, 28ms de décalage par ligne). Une ligne qui nomme une tuile prend le lavis d'acte au survol et au focus et allume les tuiles du plan. Erreur en rouge, lien souligné vers la ligne fautive, puis une explication en Jost 14px. La ligne que `view` imprime pendant une relecture du Flux prend le lavis d'acte et un anneau intérieur d'acte de 1.5px (`inset 0 0 0 1.5px var(--act)`).
 
 **Attendu.** Les lignes que le niveau attend (`stdout` ou `view`), juste au-dessus de la console pour qu'on les compare sans changer de panneau. Sous le titre, la source et l'ordre en Jost 13px encre 2 (« Dans la console, dans cet ordre », « Affiché par `view`, dans n'importe quel ordre ») ; à droite, « pas encore lancé » en sourdine, puis le compte « 1/2 justes », vert foncé quand tout est juste, rouge sinon. Chaque ligne : une icône 14px (point sourdine, check vert foncé, croix rouge) et la ligne en Mono 13px/22px, toujours en encre, car la ligne attendue est la cible, jamais la faute. Sous une ligne fausse, « obtenu : » (Jost 13px encre 2) puis la ligne obtenue en Mono encre 2, en retrait suspendu ; le premier caractère qui diffère porte le lavis de faute, le rouge et un soulignement de 2px. Une ligne trop courte finit par une case vide de 1ch soulignée de rouge. Les lignes en trop sont comptées en rouge (« 1 ligne obtenue en trop, à voir dans la console »). Pour un lecteur d'écran, chaque ligne commence par « juste : » ou « fausse : ».
 
@@ -289,7 +290,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 **Éditeur.** CodeMirror sur papier, 14px, numéros de ligne en gouttière, ligne active #f3f6f9. Coloration : mots-clés #6c3f94 600, chaînes #0d6654, nombres #9a4a00, commentaires #5f6b78 italique, noms en encre, ponctuation en encre 2.
 
 ### Bande Flux (signature)
-Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`Flow.svelte`, géométrie dans `lib/flow.ts`, jetons dans `lib/token.ts`). Panneau de papier au-dessus de l'éditeur ; tête « Flux » en titre de panneau 14px, méta 13px sourdine (« graine n · pas i/n », compte des pas en Mono), pilule `quiet` « Autre graine » (icône de chemins croisés, infobulle qui dit que l'ordre d'arrivée peut changer) quand la graine peut changer le lancement, puis pilule `quiet` Agrandir le flux / Agrandir le code. « Autre graine » est désactivée pendant un lancement. La barre passe à la ligne quand la colonne est étroite : la méta garde 12rem, les pilules descendent ensemble, alignées à droite.
+Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`Flow.svelte`, géométrie dans `packages/game/src/lib/flow.ts`, jetons dans `packages/game/src/lib/token.ts`). Panneau de papier au-dessus de l'éditeur ; tête « Flux » en titre de panneau 14px, méta 13px sourdine (« graine n · pas i/n », compte des pas en Mono), pilule `quiet` « Autre graine » (icône de chemins croisés, infobulle qui dit que l'ordre d'arrivée peut changer) quand la graine peut changer le lancement, puis pilule `quiet` Agrandir le flux / Agrandir le code. « Autre graine » est désactivée pendant un lancement. La barre passe à la ligne quand la colonne est étroite : la méta garde 12rem, les pilules descendent ensemble, alignées à droite.
 
 - **Station :** anneau de 20px de rayon, papier, contour d'encre 2.75px ; survol en lavis ; focus clavier en contour d'acte 4px. Nom de l'opérateur en Mono 600 13px et appel en Mono 11px encre 2, tous deux au-dessus de la station. Un anneau d'acte (3.5px) marque la station qui agit ; un anneau de faute (3.5px, fond lavis de faute) marque l'erreur à la fin du lancement. Un clic ou Entrée mène à la ligne dans le code ; une source `fromPath` survolée allume les tuiles que son motif lit. Gardent une colonne d'attente : `join` (un jeton y attend son partenaire), `combine` (un jeton y reste pour s'associer à chaque élément de l'autre channel, jusqu'à la fermeture des deux entrées), `groupTuple`, `collect` et `toList` (un jeton y attend la fin du channel). `mix` a plusieurs entrées mais laisse passer chaque jeton aussitôt. L'appel est coupé à 21 caractères (environ 139 unités en Mono 11px), pour que deux stations voisines ne se touchent pas.
 - **Signes,** dessinés en encre (trait 2.3, bouts ronds) au centre de la station : `of`, `fromPath`, `fromList` et `fromFilePairs` une flèche montante ; `mix` deux traits qui se rejoignent en un ; `filter` un triangle plein pointe en bas ; `map` un cercle, un chevron, un carré plein ; `view` un œil ; `splitCsv` trois traits ; `join` deux anneaux ; `branch` un trait qui se sépare en deux ; `groupTuple` une gerbe, trois traits liés par le haut ; `combine` un carré partagé en quatre ; `collect` et `toList` un bac ouvert qui tient trois points ; tout autre opérateur un point plein. Sous `view`, « n → console » en Mono 11px sourdine.
@@ -299,7 +300,7 @@ Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`F
 - **États des jetons :** « maintenant » (l'élément de l'événement courant) contour d'acte 2.6 ; focus clavier contour d'acte 3 ; écarté opacité 0.55 et contour pointillé (3 2).
 - **Colonne sous une station :** légende Jost 12px sourdine « en attente n · écartées n » (en attente d'un partenaire ou de la fin du channel, selon la station) (compte en Mono encre 2), un filet pointillé sourdine (trait 2, `2 5`, opacité 0.55) qui descend de la station dès que la colonne tient un jeton, en attente ou écarté, trois rangées de 28 unités, puis un compte « +n ».
 - **Pile :** au bout d'une ligne que personne ne lit, ce qui sort s'empile à droite de la dernière station : les trois derniers jetons, décalés de 4 unités, et « +n » pour ceux qu'on ne dessine pas. La place n'est réservée que s'il y a une pile, et sa largeur suit la plus large valeur qui y arrive dans ce lancement.
-- **Fiche d'un jeton :** au survol ou au focus, fiche de papier (filet, rayon 10px, `--shadow-pop`, 280px max) : valeur complète en Mono 12px, place du jeton en 13px encre 2, puis le détail de tuile partagé avec la puce (`TileDetail.svelte` : grille 4 × 4 de cases de 14px, valeurs exactes). Le jeton allume aussi les puces des tuiles que son texte nomme, comme une ligne de console.
+- **Fiche d'un jeton :** au survol ou au focus, fiche de papier (filet, rayon 10px, `--shadow-pop`, 280px max) : valeur complète en Mono 12px, place du jeton en 13px encre 2, puis le détail de tuile partagé avec le plan (`TileDetail.svelte` : grille 4 × 4 de cases de 14px, valeurs exactes). Le jeton allume aussi les tuiles du plan que son texte nomme, comme une ligne de console.
 - **Commandes :** une pilule de lavis (filet clair, padding 4px) qui tient des boutons ronds de 32px à icône (lecture/pause, pas suivant, fin, rejouer), survol en filet clair, désactivés en `color-mix(in srgb, var(--mute) 55%, var(--paper))` ; puis la bascule de vitesse « ×1 / ×3 » en Mono 600 12px. À droite, la phrase du pas en 14px encre 2, code en puces (lavis, filet clair, rayon 4px) ; en rouge de faute quand le pas est une erreur. Avant tout lancement, la bande montre le plan seul, sans commandes.
 - **Mouvement :** les jetons glissent par une transition de `transform` à 0.85 fois la cadence du pas (`--step`, 460ms pour une livraison à ×1, divisé par la vitesse), en `--ease-out`. Un nouveau jeton sort de sa station (360ms au plus, `cubicOut`, opacité qui monte) ; un jeton consommé s'efface en 140ms. Mouvement réduit : aucune transition, et la relecture démarre en pause.
 

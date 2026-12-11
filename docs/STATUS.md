@@ -29,6 +29,17 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-11 — Jalon 2 : le plan de la parcelle, essai 16 bits
+
+- **Consignes** fusionnées (#47). `/impeccable doctor` : deux chemins morts dans DESIGN.md (corrigés ici), DESIGN.md jugé volumineux (compactage proposé, pas fait : c'est un document lu par des humains), fiche `.impeccable/design.json` périmée (`/impeccable document` à lancer).
+- **Brief** (`/impeccable shape`, confirmé) : plan par zones, grille de 16 cases dans chaque tuile, repère de seuil. Puis `/impeccable bolder` sur la demande « plus jeu vidéo » : l'utilisateur a retenu plateau en relief et nettoyage à la réussite, polluants vivants et compteur façon score, « style 16 bits pour voir ».
+- **`DepartureBand.svelte` réécrit** : plateau d'encre, une rangée par zone, colonnes par numéro de tuile, places vides en creux ; tuile en relief avec identifiant, total, grille de cases au pixel et repère de seuil ; motifs en pixels animés par paliers (SMIL `discrete`), arrêtés hors de la vue, absents en mouvement réduit, immobiles pour les polluants éternels ; score de pollution en tête ; à la réussite, les cases s'effacent une à une et les totaux descendent. Police Silkscreen (OFL) pour les chiffres et les lettres de zone ; Pixelify Sans écartée (5 lu S, B lu G).
+- **Vérifié dans Chrome** : 1, 5 (zone C avec un trou), 6 et 8 tuiles ; tuile allumée par une ligne de console avec le Flux ouvert ; nettoyage en cours et terminé ; le mouvement existe et disparaît en mouvement réduit ; axe sans violation sur le panneau.
+- **À trancher** :
+  - garder ou non le style 16 bits ; `docs/02-univers.md` disait qu'on se distingue du pixel art rétro de Gitvana : l'essai reste limité au plan (ni personnage, ni décor), et un ADR tranchera s'il est gardé ;
+  - à l'acte 1, le niveau ne dépollue rien (on lit des relevés) : le nettoyage à la réussite est une récompense, pas un fait du simulateur ;
+  - les jetons du Flux et la fiche de détail gardent les motifs lisses.
+
 ### 2026-12-11 — Jalon 2 : les consignes des actes 1 à 3
 
 - **Bloc « Attendu »** fusionné (#46).

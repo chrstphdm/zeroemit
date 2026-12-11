@@ -52,13 +52,17 @@ describe("run", () => {
     ["a division with a decimal result", workflow("    println(1 / 2)")],
     ["a regex separator", workflow("    println('a.b'.split('.'))")],
     ["a splitCsv option", workflow("    channel.fromPath('a.csv').splitCsv(quote: '\"').view()")],
-    ["a glob with braces", workflow("    channel.fromPath('*.{csv,tsv}').view()")],
+    ["a glob with a character class", workflow("    channel.fromPath('[ab].csv').view()")],
+    ["a glob with nested braces", workflow("    channel.fromPath('{a,{b,c}}.csv').view()")],
+    ["`fromFilePairs` with options", workflow("    channel.fromFilePairs('*_{1,2}.csv', size: 3).view()")],
+    ["`fromFilePairs` with three files for a key", workflow("    channel.fromFilePairs('*_{1,2,3}.csv').view()")],
+    ["`fromList` on a string", workflow("    channel.fromList('abc').view()")],
     ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
     ["`sum` of strings", workflow("    println(['a', 'b'].sum())")],
     ["`each` on a map with one parameter", workflow("    [a: 1].each { e -> println(e) }")],
   ])("refuses %s", (_name, script) => {
-    expect(run(script, { files: { "a.csv": "x\n" } }).error?.kind).toBe("unsupported");
+    expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
   });
 
   it("calls top-level functions, which do not see the workflow's variables", () => {

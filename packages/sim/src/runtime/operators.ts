@@ -4,10 +4,10 @@
  * checked by a case in conformance/cases/.
  */
 import type { Position } from "../ast/nodes.js";
-import { Channel, simpleOperator, type Network } from "./dataflow.js";
+import { Channel, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Closure, format, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
-import type { VirtualFs } from "./vfs.js";
+import { globToRegex, type VirtualFs } from "./vfs.js";
 
 export interface OperatorContext {
   network: Network;
@@ -47,6 +47,20 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
       }
       return ctx.network.source("fromPath", at, () => ctx.fs.match(pattern));
     }
+    case "fromList": {
+      noOptions("channel.fromList", named);
+      const list = args[0];
+      if (args.length !== 1 || !Array.isArray(list)) throw new UnsupportedFeature("`channel.fromList` with an argument that is not a single list");
+      return ctx.network.source("fromList", at, () => [...list]);
+    }
+    case "fromFilePairs": {
+      noOptions("channel.fromFilePairs", named);
+      const pattern = args[0];
+      if (args.length !== 1 || typeof pattern !== "string") {
+        throw new UnsupportedFeature("`channel.fromFilePairs` with an argument that is not a single string");
+      }
+      return ctx.network.source("fromFilePairs", at, () => filePairs(ctx.fs, pattern));
+    }
     default:
       throw new UnsupportedFeature(`\`channel.${method}\``);
   }
@@ -83,6 +97,11 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
         out.emit(value, [item]);
       });
     }
+    case "mix": {
+      noOptions(method, named);
+      if (args.length === 0) throw new UnsupportedFeature("`mix` without a channel argument");
+      return mix(ctx, [source, ...args.map((a) => requireChannel(a, "mix"))], at);
+    }
     case "splitCsv":
       if (args.length > 0) throw new UnsupportedFeature("`splitCsv` with positional arguments");
       return splitCsv(ctx, source, named, at);
@@ -96,6 +115,55 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
     default:
       throw new UnsupportedFeature(`Operator \`${method}\``);
   }
+}
+
+/**
+ * `mix` (MixOp): every item of every source, as it arrives; the order within
+ * a source is kept, the interleaving is not (conformance case mix). Closes
+ * when all sources are done.
+ */
+function mix(ctx: OperatorContext, sources: Channel[], at: Position | null): Channel {
+  const node = ctx.network.node("mix", at);
+  const out = ctx.network.channel(node);
+  let open = sources.length;
+  const operator = {
+    node,
+    onNext: (_port: number, value: Value, item: number) => void out.emit(value, [item]),
+    onComplete: () => {
+      if (--open === 0) out.close();
+    },
+  };
+  sources.forEach((s, port) => ctx.network.subscribe(s, operator, port));
+  return out;
+}
+
+/**
+ * `channel.fromFilePairs` with its default options (size 2): the files the
+ * glob matches, grouped by the prefix Nextflow's readPrefix gives them (the
+ * name up to the end of the last `*` or `?`, without trailing `-`, `_` or
+ * `.`), each pair sorted by name. A file without its mate is dropped
+ * (conformance case from-file-pairs).
+ */
+function filePairs(fs: VirtualFs, pattern: string): Value[] {
+  let namePattern = pattern.slice(pattern.lastIndexOf("/") + 1);
+  if (!/[*?]/.test(namePattern)) namePattern = `*${namePattern}`;
+  const regex = new RegExp(`^${globToRegex(namePattern, true)}$`, "d");
+  const groups = new Map<string, NfPath[]>();
+  for (const path of fs.match(pattern)) {
+    const name = path.path.slice(path.path.lastIndexOf("/") + 1);
+    const m = regex.exec(name);
+    const end = m?.indices?.at(-1)?.[1];
+    if (m === null || end === undefined) continue;
+    const key = name.slice(0, end).replace(/[-_.]+$/, "");
+    groups.set(key, [...(groups.get(key) ?? []), path]);
+  }
+  const out: Value[] = [];
+  for (const [key, files] of groups) {
+    if (files.length > 2) throw new UnsupportedFeature(`\`channel.fromFilePairs\` with more than two files for '${key}'`);
+    if (files.length < 2) continue;
+    out.push([key, [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))]);
+  }
+  return out;
 }
 
 /**

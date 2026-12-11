@@ -20,10 +20,10 @@ Trois types de niveaux :
 ## Acte 2 — Les tuiles en mouvement (la parcelle · channels · navigateur · ~5 niveaux)
 
 1. **A** Une tuile, puis cinquante : `channel.of`, puis `channel.fromPath('map/tiles/*.json')`, `view`.
-2. **A** Le seuil de pollution est le même pour toutes : `channel.value` contre `channel.of`.
+2. **A** La liste de mission est déjà dans le code : `channel.fromList` contre `channel.of` (un jeton par tuile, ou un seul jeton qui porte toute la liste). `channel.value` attend l'acte 4 (niveau 6), où il change quelque chose : sans process, rien ne le distingue de `channel.of`.
 3. **A** Lire un relevé dans le flux : `map` avec une closure qui extrait l'identifiant et la zone.
 4. **A** Les relevés arrivent par paires (avant et après traitement) : `channel.fromFilePairs`.
-5. **A** L'ordre d'arrivée change d'un lancement à l'autre : le constater et écrire un code qui ne dépend pas de l'ordre.
+5. **A** L'ordre d'arrivée change d'un lancement à l'autre : les relevés de deux zones réunis par `mix` arrivent mêlés, autrement à chaque graine. Le constater en changeant la graine, puis écrire des lignes qui se lisent sans dépendre de leur ordre (chacune dit sa tuile et sa zone).
 
 ## Acte 3 — Trier et assembler (la parcelle · opérateurs · navigateur · ~7 niveaux)
 
@@ -44,7 +44,7 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 3. **A** Plusieurs tuiles se nettoient en même temps : parallélisme implicite ; `maxForks` quand la station est limitée.
 4. **A** La station laisse des résidus : sorties nommées (`emit: treated`, `emit: residue`), et le stock des boues dans un bidon.
 5. **A** Les boudins de cheveux : un process qui en tresse plusieurs (`flatten`), un boudin consommé par tuile ; en tresser assez (channel de file).
-6. **R** Une seule tuile traitée : la culture de bactéries, issue d'une ligne du catalogue, est consommée par la première tâche ; `first()` en fait un channel de valeur, partagé par toutes.
+6. **R** Une seule tuile traitée : la culture de bactéries, issue d'une ligne du catalogue, est consommée par la première tâche ; `first()` en fait un channel de valeur, partagé par toutes. C'est ici qu'arrive `channel.value` (le seuil, le même pour toutes les tâches).
 7. **R** Une station échoue sur certaines tuiles : lire `.command.sh` et `.command.err` dans `work/`.
 8. **O** Choisir la bonne station ou le bon agent par polluant, pour maximiser la dépollution au moindre coût.
 

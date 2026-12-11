@@ -15,6 +15,7 @@
   import { levelsCertified, t } from "./lib/i18n.js";
   import { seedMatters } from "./lib/flow.js";
   import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
+  import { registerOffline } from "./lib/offline.js";
   import { progress } from "./lib/progress.svelte.js";
   import { SimClient, type RunOutcome } from "./lib/sim-client.js";
   import type { Diagnostic, Trace } from "@zeroemit/sim";
@@ -90,6 +91,17 @@
   /** A short visible notice (import done, another tab), gone after a few seconds. */
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Set when a new version of the game waits to take over (offline play). */
+  let update = $state<(() => void) | null>(null);
+  registerOffline((apply) => {
+    update = apply;
+    announce = t(lang, "updateReady");
+  });
+
+  function applyUpdate(): void {
+    progress.flush();
+    update?.();
+  }
 
   // Reset the screen when the level changes.
   $effect(() => {
@@ -435,6 +447,9 @@
 
 <p class="visually-hidden" role="status" aria-live="polite">{announce}</p>
 <div class="notices">
+  {#if update !== null}
+    <p class="notice update">{t(lang, "updateReady")} <button type="button" onclick={applyUpdate}>{t(lang, "updateApply")}</button></p>
+  {/if}
   {#if toast !== null}<p class="notice">{toast}</p>{/if}
   {#if !progress.persistent}<p class="notice" role="status">{t(lang, "storageOff")}</p>{/if}
 </div>
@@ -871,5 +886,32 @@
     background: var(--ink);
     color: #fff;
     font-size: 14px;
+  }
+
+  .notice.update {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 6px 6px 18px;
+    pointer-events: auto;
+  }
+
+  .notice.update button {
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .notice.update button:hover {
+    background: var(--hair2);
+  }
+
+  .notice.update button:focus-visible {
+    outline-color: #fff;
   }
 </style>

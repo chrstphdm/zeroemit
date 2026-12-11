@@ -1,6 +1,6 @@
 <script lang="ts">
   import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-  import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, syntaxHighlighting } from "@codemirror/language";
+  import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
   import { groovy } from "@codemirror/legacy-modes/mode/groovy";
   import { forEachDiagnostic, linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
   import { EditorSelection, EditorState } from "@codemirror/state";
@@ -65,7 +65,9 @@
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection": {
       backgroundColor: "var(--select) !important",
     },
-    ".cm-activeLine": { backgroundColor: "#f3f6f9" },
+    // Translucent: the selection layer is drawn under the lines, so an opaque
+    // active line would hide a selection on the cursor's line.
+    ".cm-activeLine": { backgroundColor: "rgb(27 35 48 / 0.045)" },
     ".cm-gutters": { backgroundColor: "var(--paper)", color: "var(--mute)", border: "none", paddingLeft: "8px" },
     ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--ink)" },
     ".cm-lineNumbers .cm-gutterElement": { padding: "0 10px 0 6px", minWidth: "32px" },
@@ -116,6 +118,8 @@
           bracketMatching(),
           highlightActiveLine(),
           EditorState.tabSize.of(4),
+          // The levels indent by 4; the Groovy mode would otherwise indent new lines by 2.
+          indentUnit.of("    "),
           EditorView.lineWrapping,
           StreamLanguage.define(groovy),
           syntaxHighlighting(highlight),

@@ -36,6 +36,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Vérifié dans Chrome** (sans tête, sur le site publié) : la page répond, un niveau se lance, le service worker est actif avec la portée `/zeroemit/`, aucune erreur ni requête en échec. Les chemins relatifs (`base: "./"`, `sw.js`, manifeste, adresses en `#/`) suffisent sous un sous-chemin.
 - **Défaut corrigé** (vu sur le site publié, présent depuis l'acte 2) : dans une vérification de lignes en échec, la ligne attendue s'affichait une lettre par ligne quand la ligne affichée était longue. La ligne affichée couvrait les colonnes 2 et 3 de la grille, et la colonne 3 a pour minimum `max-content` : elle prenait toute la largeur. La ligne affichée reste maintenant en colonne 2. Vérifié sur les cas « affichée » et « absente ».
 - **Piège** : les workflows Pages lancés par les fusions avant l'activation de Pages ont été annulés par la concurrence ; seul le dernier a tourné, après l'activation.
+- **À faire (demande de l'utilisateur)** : retravailler le graphisme des parcelles (cartes de tuiles du panneau de droite), jugé « pas très sexy ». À mener avec `/impeccable critique` puis `shape`, dans l'esthétique tableau de bord de données de `02-univers.md` (rien de Terra Nil).
 - **Avertissement CI** à suivre : les actions `checkout`, `setup-node`, `upload-artifact` et `pnpm/action-setup` en v4 visent Node 20, déprécié ; GitHub les force en Node 24.
 
 ### 2026-12-11 — Jalon 2, étape 7c : audit et polish de l'écran de niveau

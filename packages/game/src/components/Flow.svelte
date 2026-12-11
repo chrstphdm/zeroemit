@@ -26,6 +26,8 @@
     ontoggle: () => void;
     /** Run again with another seed; absent when the seed cannot change this pipeline. */
     onreseed?: (() => void) | undefined;
+    /** A run is under way: another seed must wait for it. */
+    busy?: boolean;
     /** The console line `view` is printing now, or null. */
     onview: (stdout: number | null) => void;
     /** Tiles named by the token under the pointer or the focus. */
@@ -33,7 +35,7 @@
     ongoto: (line: number, column: number) => void;
   }
 
-  let { trace, code, seed, tiles, lang, big, ontoggle, onreseed, onview, onlight, ongoto }: Props = $props();
+  let { trace, code, seed, tiles, lang, big, ontoggle, onreseed, busy = false, onview, onlight, ongoto }: Props = $props();
 
   const REDUCED = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   /** Time on screen of each kind of event, at speed 1 (ms). */
@@ -279,16 +281,18 @@
         {t(lang, "flowSeed", { seed })} · {t(lang, "flowStep")} <span class="mono">{frame}/{steps.length}</span>
       {/if}
     </p>
-    {#if onreseed !== undefined && !planned}
-      <button type="button" class="pill quiet" onclick={onreseed} title={t(lang, "flowReseedTip")}>
-        <Icon name="shuffle" size={14} />
-        {t(lang, "flowReseed")}
+    <div class="tools">
+      {#if onreseed !== undefined && !planned}
+        <button type="button" class="pill quiet" onclick={onreseed} disabled={busy} title={t(lang, "flowReseedTip")}>
+          <Icon name="shuffle" size={14} />
+          {t(lang, "flowReseed")}
+        </button>
+      {/if}
+      <button type="button" class="pill quiet" onclick={ontoggle} aria-pressed={big}>
+        <Icon name={big ? "shrink" : "expand"} size={14} />
+        {big ? t(lang, "flowSmaller") : t(lang, "flowBigger")}
       </button>
-    {/if}
-    <button type="button" class="pill quiet" onclick={ontoggle} aria-pressed={big}>
-      <Icon name={big ? "shrink" : "expand"} size={14} />
-      {big ? t(lang, "flowSmaller") : t(lang, "flowBigger")}
-    </button>
+    </div>
   </div>
 
   <div class="stage" style:--w={viewWidth} style:--h={plan.height}>
@@ -519,7 +523,15 @@
     font-family: var(--font-code);
   }
 
-  .bar .pill {
+  /* The pills move together: they drop below the meta as one group, kept right. */
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: none;
+    max-width: 100%;
+    margin-left: auto;
     align-self: center;
   }
 

@@ -51,6 +51,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
   - `import.meta.glob` de Vite ne prend pas les classes `[12]` : il faut une liste de motifs ;
   - importer `globToRegex` par l'index de `@zeroemit/sim` faisait entrer tout le simulateur dans le fil principal (722 → 1 136 kB). Il vit maintenant dans `src/glob.ts`, sans dépendance, exporté par `@zeroemit/sim/glob` ;
   - le schéma refuse une tuile sans polluant : une tuile « propre » porte une petite valeur.
+- **Revue de finition** (impeccable), trois correctifs :
+  - les jetons des deux entrées de `mix` se superposaient avant la station : un lien venu d'un autre palier entre maintenant en diagonale jusqu'à l'anneau, avec un test qui échouait avant ;
+  - les deux pilules de la barre descendent ensemble ;
+  - « Autre graine » est désactivée pendant un lancement.
 - **Corrigé au passage** :
   - la grille des vérifications rognait « absente » quand la ligne attendue est longue ;
   - la barre du Flux écrasait sa méta sur quatre lignes dans une colonne étroite.

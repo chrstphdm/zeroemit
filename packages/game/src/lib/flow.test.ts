@@ -3,7 +3,7 @@ import { run } from "@zeroemit/sim";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { callDetail, layout, pointAt, Replay, route, seedMatters, tileOf, visibleSteps, waits } from "./flow.js";
+import { callDetail, layout, placeTokens, pointAt, Replay, route, seedMatters, tileOf, visibleSteps, waits } from "./flow.js";
 
 const CASES = join(import.meta.dirname, "../../../../conformance/cases");
 const EXAMPLE = join(import.meta.dirname, "../../../../levels/examples/04-join-terrain.yaml");
@@ -122,6 +122,23 @@ describe("replay", () => {
     const plan = layout(trace, code);
     const mix = trace.graph.nodes.find((n) => n.kind === "mix")!.id;
     expect(waits(plan, mix)).toBe(false);
+  });
+
+  it("never stacks the tokens of two inputs of mix on each other", () => {
+    const code = "workflow {\n    a = channel.of('A01', 'A02', 'A03')\n    b = channel.of('B01', 'B02', 'B03')\n    a.mix(b).view()\n}\n";
+    const { trace } = run(code, { seed: 0 });
+    const plan = layout(trace, code);
+    const replay = new Replay(trace);
+    const W = 48;
+    for (const step of visibleSteps(trace)) {
+      replay.advanceTo(step);
+      const onLinks = placeTokens(plan, replay.tokens(), () => W).placed.filter((p) => p.token.place.kind === "edge");
+      for (let i = 0; i < onLinks.length; i++)
+        for (let j = i + 1; j < onLinks.length; j++) {
+          const [p, q] = [onLinks[i]!, onLinks[j]!];
+          expect(Math.abs(p.x - q.x) < W && Math.abs(p.y - q.y) < 24, `${p.token.value.text} on ${q.token.value.text} at step ${step}`).toBe(false);
+        }
+    }
   });
 
   it("offers another seed only where the scheduler has a choice", () => {

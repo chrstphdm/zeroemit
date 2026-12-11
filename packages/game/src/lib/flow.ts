@@ -135,7 +135,7 @@ export function layout(trace: Trace, code: string): FlowLayout {
   const placedEdges = edges.map((edge): PlacedEdge => {
     const a = at.get(edge.from)!;
     const b = at.get(edge.to)!;
-    const points = route([a.x, a.y], [b.x, b.y]);
+    const points = route([a.x, a.y], [b.x, b.y], (inputs.get(edge.to)?.length ?? 0) > 1);
     return { ...edge, points, length: polylineLength(points) };
   });
   return {
@@ -146,13 +146,19 @@ export function layout(trace: Trace, code: string): FlowLayout {
   };
 }
 
-/** Straight when level; otherwise level, one 45° run into the target's lane, level. */
-export function route(a: Point, b: Point): Point[] {
+/**
+ * Straight when level; otherwise level, one 45° run into the target's lane, level.
+ * With `shared` (the target has several inputs), the 45° run goes into the station.
+ */
+export function route(a: Point, b: Point, shared = false): Point[] {
   const dy = b[1] - a[1];
   if (dy === 0) return [a, b];
   const run = Math.abs(dy);
   const lead = STATION_R + 16;
   const dx = b[0] - a[0];
+  // Into a station with several inputs, a link from another lane keeps its
+  // 45° run to the ring: its queue never shares the level entry of the others.
+  if (shared && dx >= run + lead) return [a, [b[0] - run, a[1]], b];
   if (dx < run + 2 * lead) {
     // Too close for 45°: a steeper run, still leaving and entering level.
     // Down to a lower lane: drop early, then run level under the target's call text.

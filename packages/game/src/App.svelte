@@ -273,6 +273,7 @@
         big={flowBig}
         ontoggle={() => (flowBig = !flowBig)}
         onreseed={seedMatters(flow.trace.graph) ? reseed : undefined}
+        busy={running}
         onview={(line) => (flash = line)}
         onlight={(tiles) => (lit = tiles)}
         ongoto={(l, c) => editor?.goto(l, c)}

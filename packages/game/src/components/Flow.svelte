@@ -196,7 +196,7 @@
       case "deliver": {
         const edge = plan.edges.find((e) => e.id === event.edge);
         const n = edge === undefined ? undefined : nodeOf.get(edge.to);
-        const key = n === undefined || !waits(plan, n.id) ? "evDeliver" : gathers(n.kind) ? "evGather" : "evWait";
+        const key = n === undefined || !waits(plan, n.id) ? "evDeliver" : gathers(n.kind) ? "evGather" : n.kind === "combine" ? "evKeep" : "evWait";
         return t(lang, key, { kind: n?.kind ?? "?", value: textOf(event.item) });
       }
       case "discard":
@@ -210,6 +210,11 @@
     }
   }
 
+  /** Whether the link's station has other outgoing links (a branch, or a channel read twice). */
+  function forks(edge: { from: number }): boolean {
+    return plan.edges.filter((e) => e.from === edge.from).length > 1;
+  }
+
   function placeText(tk: Token): string {
     const p = tk.place;
     if (p.kind === "edge") {
@@ -220,6 +225,7 @@
     if (p.kind === "bin") return t(lang, `discard-${p.reason}` as UiKey, { value: value(tk) });
     if (p.kind === "out") return t(lang, "placeOut", { kind });
     if (gathers(kind)) return t(lang, "placeGather", { kind });
+    if (kind === "combine") return t(lang, "placeKeep", { kind });
     if (waits(plan, p.node)) {
       const from = plan.edges.find((e) => e.to === p.node && e.port === p.port)?.name ?? null;
       return from === null ? t(lang, "placeWait", { kind }) : t(lang, "placeWaitFrom", { kind, name: from });
@@ -306,7 +312,14 @@
       {#each plan.edges as edge (edge.id)}
         {#if edge.name !== null}
           {@const [x0, y0] = edge.points[0]!}
-          <text class="edge-name" x={x0 + STATION_R + 8} y={y0 - 17}>{edge.name}</text>
+          {@const [x1, y1] = edge.points[1] ?? [x0, y0]}
+          {@const [, y2] = edge.points[2] ?? [x1, y1]}
+          {#if forks(edge) && y2 !== y1}
+            <!-- One of several outputs leaving its lane (a branch): named beside its run. -->
+            <text class="edge-name" x={x1 + 8} y={(y1 + y2) / 2 + 4}>{edge.name}</text>
+          {:else}
+            <text class="edge-name" x={x0 + STATION_R + 8} y={y0 - 17}>{edge.name}</text>
+          {/if}
         {/if}
       {/each}
 
@@ -314,7 +327,7 @@
       {#each plan.nodes as node (node.id)}
         {@const waiting = waitCount(node.id)}
         {@const dropped = binCount(node.id)}
-        {#if dropped > 0}
+        {#if waiting + dropped > 0}
           <path class="stub" d="M{node.x} {node.y + STATION_R + 5} V{node.y + COLUMN_TOP + (Math.min(ROWS, waiting + dropped) - 1) * ROW_H}" />
         {/if}
         {#if waiting > 0 || dropped > 0}
@@ -365,16 +378,16 @@
           {:else if node.kind === "branch"}
             <path class="sign" d="M-9 0H-2L7 -6.5M-2 0L7 6.5" />
           {:else if node.kind === "groupTuple"}
-            <path class="sign" d="M-6 -7V7M0 -7V7M6 -7V7" />
-            <path class="sign thin" d="M-8.5 0H8.5" />
+            <path class="sign" d="M-6 -3V7.5M0 -3V7.5M6 -3V7.5" />
+            <path class="sign thin" d="M-8.5 -3.5V-7.5H8.5V-3.5" />
           {:else if node.kind === "combine"}
             <rect class="sign" x="-7" y="-7" width="14" height="14" rx="1.5" />
             <path class="sign thin" d="M0 -7V7M-7 0H7" />
           {:else if node.kind === "collect" || node.kind === "toList"}
-            <rect class="sign" x="-8.5" y="-6.5" width="17" height="13" rx="3" />
-            <circle class="sign fill" cx="-3.6" r="1.7" />
-            <circle class="sign fill" cx="0" r="1.7" />
-            <circle class="sign fill" cx="3.6" r="1.7" />
+            <path class="sign" d="M-9 -5.5V6.5H9V-5.5" />
+            <circle class="sign fill" cx="-4" cy="2" r="1.8" />
+            <circle class="sign fill" cx="0" cy="-1.5" r="1.8" />
+            <circle class="sign fill" cx="4" cy="2" r="1.8" />
           {:else if node.kind === "join"}
             <circle class="sign" cx="-4" r="6" />
             <circle class="sign" cx="4" r="6" />
@@ -485,6 +498,11 @@
         <path class="fold" d="M{x + seg.w - 6} {-h / 2}V{-h / 2 + 6}H{x + seg.w}" />
         <text class="tk-text" x={x + seg.w / 2} y="1.5" text-anchor="middle">{seg.text}</text>
         {@render bar(seg.tile, x + 5, seg.w - 10)}
+      {:else if seg.card}
+        <!-- A card (meta map): the label with its punched hole, as on its own. -->
+        <path class="tk" d="M{x + 7} {-h / 2}H{x + seg.w - 4}a4 4 0 0 1 4 4V{h / 2 - 4}a4 4 0 0 1 -4 4H{x + 7}L{x} {h / 2 - 7}V{-h / 2 + 7}Z" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
+        <circle class="hole" cx={x + 7} cy="0" r="2.2" />
+        <text class="tk-text" x={x + seg.w / 2 + 4} y="3.5" text-anchor="middle">{seg.text}</text>
       {:else}
         <rect class="tk" x={x} y={-h / 2} width={seg.w} height={h} rx="5" style:--tint={seg.terrain === null ? "var(--paper)" : `var(--t-${seg.terrain})`} />
         <text class="tk-text" x={x + seg.w / 2} y="3.5" text-anchor="middle">{seg.text}</text>
@@ -492,7 +510,8 @@
     {/each}
   {:else if shape.kind === "record"}
     <!-- A card: a label with its punched hole. -->
-    <path class="tk" d="M{-shape.w / 2 + 7} {-h / 2}H{shape.w / 2 - 4}a4 4 0 0 1 4 4V{h / 2 - 4}a4 4 0 0 1 -4 4H{-shape.w / 2 + 7}L{-shape.w / 2} {h / 2 - 7}V{-h / 2 + 7}Z" style:--tint="var(--paper)" />
+    {@const tint = shape.segments[0]!.terrain}
+    <path class="tk" d="M{-shape.w / 2 + 7} {-h / 2}H{shape.w / 2 - 4}a4 4 0 0 1 4 4V{h / 2 - 4}a4 4 0 0 1 -4 4H{-shape.w / 2 + 7}L{-shape.w / 2} {h / 2 - 7}V{-h / 2 + 7}Z" style:--tint={tint === null ? "var(--paper)" : `var(--t-${tint})`} />
     <circle class="hole" cx={-shape.w / 2 + 7} cy="0" r="2.2" />
     <text class="tk-text" x="4" y="3.5" text-anchor="middle">{shape.segments[0]!.text}</text>
   {:else if shape.kind === "doc"}

@@ -48,6 +48,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
   - une liste de valeurs dans un jeton se lit « A01·A03 », et une fiche montre sa première valeur, teintée du terrain de la tuile ;
   - motif `branch-none` dans les fiches des jetons ;
   - les appels des stations sont coupés à 21 caractères : deux `map` voisins se chevauchaient.
+- **Revue de finition** (impeccable), corrections :
+  - les deux noms de sortie de `branch` se superposaient, et « other » se trouvait sur le tuyau d'« oil » : le nom d'un lien qui quitte son palier s'écrit maintenant à côté de sa descente ;
+  - `combine` : le rejeu retirait un élément après sa première paire, alors qu'il s'associe à chaque élément suivant de l'autre côté. Il reste sous la station jusqu'à la fermeture des deux entrées, avec sa propre phrase. Un test échouait avant la correction ;
+  - une fiche dans un tuple garde sa forme d'étiquette percée, et une liste d'un seul membre ses crochets (`token.test.ts`) ;
+  - le trait pointillé des colonnes apparaît aussi pour les stations qui rassemblent ;
+  - signes revus : `groupTuple` en gerbe liée par le haut (il ressemblait à un dièse), `collect`/`toList` en bac ouvert (la boîte à trois points ressemblait au menu « plus d'actions »).
 - **Niveau d'exemple** (`levels/examples/04-join-terrain.yaml`) : il gardait la place 3.4. Il passe en 3.8, reste la référence de format des tests, et sort de la liste de l'acte et du compte des certifiés. Il reste joignable en développement, à son adresse.
 - **À surveiller** : les plans de l'acte 3 ont six ou sept colonnes. Dans la colonne de gauche, ils dépassent la largeur et la scène défile, comme prévu par DESIGN.md. Si les testeurs ne voient pas le défilement, il faudra revoir la place du flux.
 

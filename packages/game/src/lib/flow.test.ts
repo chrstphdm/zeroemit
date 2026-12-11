@@ -141,6 +141,19 @@ describe("replay", () => {
     }
   });
 
+  it("keeps a combine item to pair with every later item of the other side, until both inputs close", () => {
+    const code = "workflow {\n    channel.of('A01').combine(channel.of('x', 'y')).view()\n}\n";
+    const { trace } = run(code, { seed: 0 });
+    const combine = trace.graph.nodes.find((n) => n.kind === "combine")!.id;
+    const a01 = trace.events.find((e) => e.type === "emit" && e.value.text === "A01")!;
+    const firstPair = trace.events.findIndex((e) => e.type === "emit" && e.node === combine && "parents" in e && e.parents.includes(a01.type === "emit" ? a01.item : -1));
+    const replay = new Replay(trace);
+    replay.advanceTo(firstPair);
+    expect(replay.tokens().some((t) => t.place.kind === "node" && t.place.node === combine && t.value.text === "A01")).toBe(true);
+    replay.advanceTo(trace.events.length - 1);
+    expect(replay.tokens().filter((t) => t.place.kind === "node")).toEqual([]);
+  });
+
   it("offers another seed only where the scheduler has a choice", () => {
     const graph = (code: string) => run(code, { seed: 0 }).trace.graph;
     expect(seedMatters(graph("workflow {\n    channel.of(1, 2).map { n -> n * 2 }.view()\n}\n"))).toBe(false);

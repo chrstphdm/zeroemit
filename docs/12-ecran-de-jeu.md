@@ -71,7 +71,7 @@ Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il appa
 | `branch` | Fourche (un trait qui se sépare en deux). Une ligne de sortie par branche, chacune nommée (`oil`, `other`) ; chaque jeton ne part que sur la ligne de sa branche, et celui qu'aucune étiquette ne prend est écarté. |
 | `join` | Deux anneaux entrelacés. Les jetons sans partenaire attendent à côté de la station, visibles ; à la fin, ceux qui n'ont pas trouvé de partenaire sont abandonnés. |
 | `groupTuple` | Trois traits liés. Les jetons attendent sous la station jusqu'à la fin du channel, puis chaque clé repart en un seul jeton, sa liste lue « A01·A03 ». |
-| `combine` | Signe de grille : chaque paire sort comme un jeton. Un jeton qui n'a pas encore de partenaire attend sous la station. |
+| `combine` | Signe de grille : chaque paire sort comme un jeton. Chaque jeton reste sous la station pour s'associer aux éléments à venir de l'autre channel, jusqu'à la fermeture des deux entrées. |
 | `collect`, `toList` | Une boîte qui tient trois points. Les jetons attendent sous la station jusqu'à la fin du channel ; un seul jeton sort, qui contient tous les autres. `flatten` fait l'inverse. |
 | `splitCsv` | Signe de registre (trois traits) : un document entre, une **fiche** par ligne en sort (voir ci-dessous). |
 | `view` | Un œil. Sa ligne s'écrit dans la console et le jeton continue (`view` renvoie les mêmes éléments). |

@@ -226,7 +226,8 @@ export function visibleSteps(trace: Trace): number[] {
 /** The state of the network after a prefix of the trace's events. */
 export class Replay {
   readonly #trace: Trace;
-  readonly #outgoing = new Map<number, number[]>();
+  /** Links by the output they read, `node:output` (`branch` has one output per label). */
+  readonly #outgoing = new Map<string, number[]>();
   readonly #target = new Map<number, TraceEdge>();
   readonly #values = new Map<number, TraceValue>();
   readonly #origin = new Map<number, number>();
@@ -242,7 +243,7 @@ export class Replay {
   constructor(trace: Trace) {
     this.#trace = trace;
     for (const e of trace.graph.edges) {
-      this.#outgoing.set(e.from, [...(this.#outgoing.get(e.from) ?? []), e.id]);
+      this.#outgoing.set(`${e.from}:${e.output}`, [...(this.#outgoing.get(`${e.from}:${e.output}`) ?? []), e.id]);
       this.#target.set(e.id, e);
     }
   }
@@ -271,7 +272,7 @@ export class Replay {
           event.node,
           here.filter((t) => !event.parents.includes(t.item)),
         );
-        const edges = this.#outgoing.get(event.node) ?? [];
+        const edges = this.#outgoing.get(`${event.node}:${event.output}`) ?? [];
         if (edges.length === 0) this.#out.set(event.node, [...(this.#out.get(event.node) ?? []), event.item]);
         for (const edge of edges) this.#queues.set(edge, [...(this.#queues.get(edge) ?? []), `${event.item}:${edge}`]);
         break;

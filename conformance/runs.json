@@ -1,11 +1,52 @@
 {
   "nextflow": "26.10.7",
   "runs": {
+    "cases/branch-basic": {
+      "exit": 0,
+      "stdout": [
+        "big: 30",
+        "big: 40",
+        "oil: A01 oil 42",
+        "oil: B01 oil 10",
+        "plastics: [A02, 0, 15]"
+      ]
+    },
     "cases/closure-groovy": {
       "exit": 0,
       "stdout": [
         "[A01, soft, 5, true]",
         "[B02, hard, 5, no]"
+      ]
+    },
+    "cases/collect-display": {
+      "exit": 0,
+      "stdout": [
+        "[['zone':'A', 'n':1], 'x', map/a.txt, 7, true, null, ['a'], ['k':'v']]",
+        "[[A01, A02], [a01, a02]]",
+        "gstring [A01, A02] size 2 first A01 join A01,A02",
+        "true"
+      ]
+    },
+    "cases/collect-to-list": {
+      "exit": 0,
+      "stdout": [
+        "['A01', 42, 'B01', 7]",
+        "[3, 1, 2]",
+        "[3, 1, 2]",
+        "[['a', 'b'], 'c']",
+        "[[A01, 42], [B01, 7]]",
+        "toList of nothing: []"
+      ]
+    },
+    "cases/combine": {
+      "exit": 0,
+      "stdout": [
+        "[1, x, y]",
+        "[2, x, y]",
+        "[A01, 42, skimmer]",
+        "[A01, 42, sorbent]",
+        "[B01, 7, skimmer]",
+        "[B01, 7, sorbent]"
       ]
     },
     "cases/filter-truth": {
@@ -139,6 +180,24 @@
         "null"
       ]
     },
+    "cases/group-tuple": {
+      "exit": 0,
+      "stdout": [
+        "[B, [B01, B02]]",
+        "[A, [A01, A02]]",
+        "[C, [C01]]"
+      ]
+    },
+    "cases/group-tuple-shapes": {
+      "exit": 0,
+      "stdout": [
+        "Zone A: [A01, A02]",
+        "['B01', 'B02']",
+        "[A, [A01, A02], [42, 7]]",
+        "[B, [B01], [3]]",
+        "[[zone:A], [A01, A02]]"
+      ]
+    },
     "cases/join-bare-key": {
       "exit": 0,
       "stdout": [
@@ -202,6 +261,15 @@
         "3"
       ]
     },
+    "cases/map-plus": {
+      "exit": 0,
+      "stdout": [
+        "[id:A01, zone:A, terrain:sand]",
+        "[id:A01, zone:A]",
+        "[id:A01, zone:B]",
+        "[id:A01, zone:A]"
+      ]
+    },
     "cases/mix": {
       "exit": 0,
       "stdout": [
@@ -226,6 +294,19 @@
         "tile A01 has 42 oil, 84 doubled",
         "[A01, true, null]",
         "no ${interpolation}"
+      ]
+    },
+    "cases/read-json": {
+      "exit": 0,
+      "stdout": [
+        "[tile:A01, zone:A, terrain:sand, pollutants:[oil:42, metals:8]]",
+        "50",
+        "[oil, metals]",
+        "B01.json",
+        "[:]",
+        "[1, two, true, null, [k:[3]]]",
+        "A01: sand",
+        "B01: urban"
       ]
     },
     "cases/split-csv-blank-line": {

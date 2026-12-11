@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite : 5a, le simulateur de l'acte 2 (#36) ; 5b, les niveaux 2.1 à 2.5 et le jeu.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 en cours : 6a, le simulateur de l'acte 3 ; 6b, les niveaux 3.1 à 3.7 et le jeu.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,23 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 6a : le simulateur de l'acte 3
+
+- **Décidé avec l'utilisateur** : les niveaux de l'acte 3 lisent un relevé par une fonction fournie dans le code de départ, `readTile(f)`, qui appelle `new groovy.json.JsonSlurper().parseText(f.text)`. Le vrai Nextflow 26.10.7 l'accepte en syntaxe stricte (lint propre). `splitJson` a été écarté : il découpe un objet en paires clé/valeur.
+- **Fait** :
+  - `branch`, avec sa closure à étiquettes réécrite comme le fait l'analyseur strict (`OpCriteriaVisitor`) ;
+  - `groupTuple`, `combine`, `collect`, `toList`, sans options ;
+  - `new groovy.json.JsonSlurper().parseText`, la fonction `file()`, `map + map`.
+- **Trace** (complément de l'ADR 0016) : `output` sur les liens et les `emit`, pour que l'élément d'une branche ne parte que sur ses liens ; motif de rejet `branch-none`. Le `Replay` du jeu suit `output`.
+- **Cas de conformité** : `read-json`, `branch-basic`, `group-tuple`, `group-tuple-shapes`, `combine`, `collect-to-list`, `collect-display`, `map-plus`.
+- **Vérifié avec le vrai Nextflow 26.10.7** :
+  - `collect` émet un `ArrayBag` : `view` l'affiche entre apostrophes (`['A01', 42, 'B01', 7]`), mais pas `"${…}"`, `println`, ni un sac dans une liste. `"Zone ${zone}: ${ids}"` après `groupTuple` affiche donc `Zone A: [A01, A02]` ;
+  - `collect` sur un channel vide n'émet rien, `toList` émet `[]` ;
+  - `groupTuple` émet ses groupes à la fin, dans l'ordre d'apparition de leur clé ;
+  - `combine` déplie les listes : `[A01, 42, skimmer]` ;
+  - une sortie de `branch` inconnue donne `No such variable: Exception evaluating property 'huge' for nextflow.script.ChannelOut…`, repris mot pour mot.
+- **Pas fait, faute de niveau qui en ait besoin** : `flatten`, les options de `join` (prévues dans le plan du jalon 2), et les options de `groupTuple`, `combine` et `collect`, qui sont refusées.
 
 ### 2026-12-11 — Jalon 2, étape 5b : les niveaux de l'acte 2 et le jeu
 

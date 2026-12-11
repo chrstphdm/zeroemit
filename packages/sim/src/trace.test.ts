@@ -28,15 +28,16 @@ function of<T extends TraceEvent["type"]>(trace: Trace, type: T): Extract<TraceE
 /** Every emitted item is delivered on each outgoing edge, and each delivery is consumed or discarded. */
 function balance(trace: Trace): string[] {
   const problems: string[] = [];
-  const outgoing = new Map<number, number[]>();
-  for (const edge of trace.graph.edges) outgoing.set(edge.from, [...(outgoing.get(edge.from) ?? []), edge.id]);
+  // An item leaves on every link that reads the output it was emitted on.
+  const outgoing = new Map<string, number[]>();
+  for (const edge of trace.graph.edges) outgoing.set(`${edge.from}:${edge.output}`, [...(outgoing.get(`${edge.from}:${edge.output}`) ?? []), edge.id]);
   const target = new Map(trace.graph.edges.map((e) => [e.id, e.to]));
   const delivered = new Set(of(trace, "deliver").map((d) => `${d.edge}:${d.item}`));
   const consumed = new Set<string>();
   for (const e of of(trace, "emit")) for (const parent of e.parents) consumed.add(`${e.node}:${parent}`);
   for (const d of of(trace, "discard")) consumed.add(`${d.node}:${d.item}`);
   for (const e of of(trace, "emit")) {
-    for (const edge of outgoing.get(e.node) ?? []) {
+    for (const edge of outgoing.get(`${e.node}:${e.output}`) ?? []) {
       if (!delivered.has(`${edge}:${e.item}`)) problems.push(`item ${e.item} never delivered on edge ${edge}`);
     }
   }
@@ -89,8 +90,8 @@ describe("trace content", () => {
       { id: 3, kind: "view", line: 3, column: 30 },
     ]);
     expect(t.graph.edges).toEqual([
-      { id: 1, from: 1, to: 2, port: 0, name: "tiles" },
-      { id: 2, from: 2, to: 3, port: 0, name: null },
+      { id: 1, from: 1, to: 2, port: 0, output: 0, name: "tiles" },
+      { id: 2, from: 2, to: 3, port: 0, output: 0, name: null },
     ]);
   });
 
@@ -120,6 +121,38 @@ describe("trace content", () => {
       ["left", 0],
       ["right", 1],
     ]);
+  });
+
+  it("branch: one output per label, each item on the output of its label, the others discarded", () => {
+    const { trace: t } = trace(
+      "workflow {\n    sorted = channel.of(1, 5, -1).branch { n ->\n        small: n < 3 && n > 0\n        big: n >= 3\n    }\n    sorted.small.view()\n    sorted.big.view()\n}\n",
+    );
+    const branch = t.graph.nodes.find((n) => n.kind === "branch")!;
+    const outs = t.graph.edges.filter((e) => e.from === branch.id).map((e) => [e.name, e.output]);
+    expect(outs).toEqual([
+      ["small", 0],
+      ["big", 1],
+    ]);
+    const emitted = of(t, "emit").filter((e) => e.node === branch.id).map((e) => [e.value.text, e.output]);
+    expect(emitted.sort()).toEqual([
+      ["1", 0],
+      ["5", 1],
+    ]);
+    expect(of(t, "discard").map((d) => d.reason)).toEqual(["branch-none"]);
+  });
+
+  it("groupTuple and collect: one item with every gathered item as its parents", () => {
+    const { trace: t } = trace("workflow {\n    channel.of(['A', 1], ['B', 2], ['A', 3]).groupTuple().collect().view()\n}\n");
+    const group = t.graph.nodes.find((n) => n.kind === "groupTuple")!;
+    const collect = t.graph.nodes.find((n) => n.kind === "collect")!;
+    const groups = of(t, "emit").filter((e) => e.node === group.id);
+    expect(groups.map((e) => [e.value.text, e.parents.length])).toEqual([
+      ["[A, [1, 3]]", 2],
+      ["[B, [2]]", 1],
+    ]);
+    const [all] = of(t, "emit").filter((e) => e.node === collect.id);
+    expect(all!.value.text).toBe("['A', [1, 3], 'B', [2]]");
+    expect(all!.parents.sort()).toEqual(groups.map((e) => e.item).sort());
   });
 
   it("a channel read twice delivers the same item on two edges (implicit fork)", () => {

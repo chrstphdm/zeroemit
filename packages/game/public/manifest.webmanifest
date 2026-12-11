@@ -1,0 +1,12 @@
+{
+  "name": "Zero Emit",
+  "short_name": "Zero Emit",
+  "description": "Apprendre Nextflow en dépolluant une carte.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf1f4",
+  "theme_color": "#1b2330",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

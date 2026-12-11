@@ -177,8 +177,8 @@ const UI = {
   cancel: { fr: "Annuler", en: "Cancel" },
   close: { fr: "Fermer", en: "Close" },
   importNewer: {
-    fr: "Ce fichier vient d'une version plus récente de Zero Emit. Recharge la page pour obtenir la dernière version, puis réessaie. Rien n'a changé ici.",
-    en: "This file comes from a newer version of Zero Emit. Reload the page to get the latest version, then try again. Nothing changed here.",
+    fr: "Ce fichier vient d'une version plus récente de Zero Emit. Recharge la page en ligne : le jeu proposera sa dernière version. Puis réessaie. Rien n'a changé ici.",
+    en: "This file comes from a newer version of Zero Emit. Reload the page while online: the game will offer its latest version. Then try again. Nothing changed here.",
   },
   importInvalid: {
     fr: "Ce fichier n'est pas une progression Zero Emit, ou il a été modifié à la main. Rien n'a changé ici.",
@@ -186,6 +186,8 @@ const UI = {
   },
   importRefused: { fr: "Import impossible", en: "Cannot import" },
   importDone: { fr: "Progression importée : {what}.", en: "Progress imported: {what}." },
+  updateReady: { fr: "Une nouvelle version du jeu est prête.", en: "A new version of the game is ready." },
+  updateApply: { fr: "Recharger", en: "Reload" },
   otherTab: { fr: "Progression mise à jour depuis un autre onglet.", en: "Progress updated from another tab." },
 } satisfies Dict;
 

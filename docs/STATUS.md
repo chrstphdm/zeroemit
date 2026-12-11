@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 en cours : 7a, navigation entre actes, export et import de la progression ; 7b, hors ligne (PWA) ; 7c, `/impeccable audit` puis `polish`.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 en cours : 7a, navigation entre actes, export et import de la progression (#41) ; 7b, hors ligne (PWA) ; 7c, `/impeccable audit` puis `polish`.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,17 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 7b : le jeu hors ligne
+
+- **Service worker** en TypeScript (`packages/game/src/sw/sw.ts`, son propre tsconfig avec la bibliothèque WebWorker, vérifié par `pnpm --filter @zeroemit/game check`). C'est une seconde entrée du build Vite, écrite en `sw.js` à côté d'`index.html`.
+- **Greffon maison** (`packages/game/vite-offline.ts`), sans Workbox : il remplit la liste des fichiers à garder (ceux du build et ceux de `public/`, sans les polices `.woff` de repli) et un nom de cache tiré de leur contenu. 16 fichiers, à peu près 1,4 Mo.
+- **Stratégie** : toute navigation reçoit l'`index.html` gardé, les fichiers viennent du cache, et le reste vient du réseau puis est gardé. L'activation supprime les anciens caches `zeroemit-*`.
+- **Mise à jour** : une nouvelle version attend. La page l'annonce (« Une nouvelle version du jeu est prête · Recharger »). Le bouton enregistre la progression, active la version et recharge. On n'active jamais d'office : une page ouverte perdrait les fichiers de son build, comme le Web Worker du simulateur. Le message d'import d'un format plus récent renvoie à ce rechargement.
+- **Manifeste** (`public/manifest.webmanifest`), avec l'icône SVG. Chrome ne signale aucune erreur d'installabilité.
+- **Vérifié dans Chrome** (sans tête, par un script hors du dépôt, sur le build servi en statique) : première visite, puis rechargement et lancement hors ligne (le simulateur tourne), puis un nouveau build fait apparaître l'annonce, et « Recharger » passe au nouveau cache en supprimant l'ancien.
+- **Pas fait** : le déploiement sur GitHub Pages, toujours ouvert depuis l'étape 3.
+
 
 ### 2026-12-11 — Jalon 2, étape 7a : changer d'acte, exporter et importer la progression
 

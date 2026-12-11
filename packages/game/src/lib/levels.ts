@@ -7,7 +7,7 @@ import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 export const PACK_ID = "zeroemit";
 
 /** Acts playable in the browser so far. */
-const played = import.meta.glob<string>(["../../../../levels/act-01-*/*.yaml", "../../../../levels/act-02-*/*.yaml"], { query: "?raw", import: "default", eager: true });
+const played = import.meta.glob<string>(["../../../../levels/act-01-*/*.yaml", "../../../../levels/act-02-*/*.yaml", "../../../../levels/act-03-*/*.yaml"], { query: "?raw", import: "default", eager: true });
 /** In development only: the example level with channels, to try the Flow band before act 2 (#/sort-join-terrain). */
 const examples = import.meta.env.DEV ? import.meta.glob<string>("../../../../levels/examples/*.yaml", { query: "?raw", import: "default", eager: true }) : {};
 const sources = { ...played, ...examples };
@@ -42,9 +42,9 @@ function load(): GameLevel[] {
 
 export const LEVELS: readonly GameLevel[] = load();
 
-/** Act number to its levels, in playing order. */
+/** Act number to its levels, in playing order; development examples are not part of an act. */
 export function levelsOfAct(act: number): GameLevel[] {
-  return LEVELS.filter((l) => l.level.act === act);
+  return LEVELS.filter((l) => l.level.act === act && !l.example);
 }
 
 export const ACT_COUNT = 10;

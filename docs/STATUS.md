@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 en cours : 6a, le simulateur de l'acte 3 ; 6b, les niveaux 3.1 à 3.7 et le jeu.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 en cours : 6a, le simulateur de l'acte 3 (#39) ; 6b, les niveaux 3.1 à 3.7 et le jeu.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,28 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 6b : les niveaux de l'acte 3 et le jeu
+
+- **Niveaux** (`levels/act-03-sort-and-assemble/`), sur une même parcelle de six tuiles :
+  - 3.1 `filter` sur la pollution totale, lue par `readTile` ;
+  - 3.2 la feuille de mission, `splitCsv(header: true)`, et la fiche `[meta, relevé]` avec `file()` ;
+  - 3.3 `branch` en deux tuyaux, `oil` et `other`, sans perdre la fiche ;
+  - 3.4 `join` avec le cadastre, puis `meta + [terrain: …]`, et une tuile du cadastre hors mission, écartée ;
+  - 3.5 `groupTuple` par zone ;
+  - 3.6 `combine` des tuiles à hydrocarbures avec les agents du catalogue qui les ciblent ;
+  - 3.7 `collect` contre `toList` : le code de départ met les paires à plat.
+  
+  Codes de départ et solutions passés au `nextflow lint` de la version épinglée : aucune erreur. Les deux avertissements portent sur des codes de départ (3.4 et 3.6 : `cadastre` et `agents` pas encore utilisés), et c'est justement ce que le joueur doit brancher. Les sept niveaux sont enregistrés avec le vrai Nextflow et se certifient dans le navigateur.
+- **Jeu** :
+  - l'acte 3 est embarqué ;
+  - signes de `branch`, `groupTuple`, `combine`, `collect` et `toList` ;
+  - `join`, `combine`, `groupTuple`, `collect` et `toList` gardent leurs jetons sous la station, avec la phrase qui convient (un partenaire, ou la fin du channel) ;
+  - une liste de valeurs dans un jeton se lit « A01·A03 », et une fiche montre sa première valeur, teintée du terrain de la tuile ;
+  - motif `branch-none` dans les fiches des jetons ;
+  - les appels des stations sont coupés à 21 caractères : deux `map` voisins se chevauchaient.
+- **Niveau d'exemple** (`levels/examples/04-join-terrain.yaml`) : il gardait la place 3.4. Il passe en 3.8, reste la référence de format des tests, et sort de la liste de l'acte et du compte des certifiés. Il reste joignable en développement, à son adresse.
+- **À surveiller** : les plans de l'acte 3 ont six ou sept colonnes. Dans la colonne de gauche, ils dépassent la largeur et la scène défile, comme prévu par DESIGN.md. Si les testeurs ne voient pas le défilement, il faudra revoir la place du flux.
 
 ### 2026-12-11 — Jalon 2, étape 6a : le simulateur de l'acte 3
 

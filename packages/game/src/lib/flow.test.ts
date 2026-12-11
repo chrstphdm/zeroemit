@@ -52,7 +52,7 @@ describe("layout", () => {
   it("reads the arguments or the closure of each call from the code", () => {
     const { code, result } = example();
     const details = layout(result.trace, code).nodes.map((n) => n.detail);
-    expect(details).toEqual(["'map/terrain.csv'", "header: true", "{ row -> [row.tile, row…", "'map/tiles/*.json'", "{ f -> [f.baseName, f] }", "tiles", ""]);
+    expect(details).toEqual(["'map/terrain.csv'", "header: true", "{ row -> [row.tile, …", "'map/tiles/*.json'", "{ f -> [f.baseName, …", "tiles", ""]);
     expect(callDetail("x.map { a ->\n", { id: 1, kind: "map", line: 1, column: 3 })).toBe("{ … }");
   });
 

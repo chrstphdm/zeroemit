@@ -42,7 +42,8 @@ const MARGIN_TOP = 70;
 /** Room below the last lane for the column under its stations. */
 const MARGIN_BOTTOM = 150;
 const MARGIN_BOTTOM_TIGHT = 44;
-const DETAIL_MAX = 24;
+/** Longest call text: 21 characters of Mono 11px (about 139 units) leave a gap within a 156-unit column. */
+const DETAIL_MAX = 21;
 /** A link leaving level runs past the station's call text before it turns. */
 const LABEL_CLEAR = 44;
 
@@ -391,12 +392,23 @@ export function seedMatters(graph: Trace["graph"]): boolean {
   return [...ins.values(), ...outs.values()].some((n) => n > 1);
 }
 
+/** Stations that keep everything until their input ends, then emit what they gathered. */
+const GATHER = new Set(["groupTuple", "collect", "toList"]);
+
+/** Whether a station keeps its items until its input ends (`groupTuple`, `collect`, `toList`). */
+export function gathers(kind: string | undefined): boolean {
+  return kind !== undefined && GATHER.has(kind);
+}
+
 /**
- * A station that keeps what it takes until it finds a partner: `join`, with
- * its two inputs. `mix` also has several inputs but passes each item on at once.
+ * A station that keeps what it takes: until it finds a partner (`join` and
+ * `combine`, with their two inputs), or until its input ends (`gathers`).
+ * `mix` also has several inputs but passes each item on at once.
  */
 export function waits(layout: FlowLayout, node: number, edges: readonly TraceEdge[] = layout.edges): boolean {
-  if (layout.nodes.find((n) => n.id === node)?.kind !== "join") return false;
+  const kind = layout.nodes.find((n) => n.id === node)?.kind;
+  if (gathers(kind)) return true;
+  if (kind !== "join" && kind !== "combine") return false;
   return new Set(edges.filter((e) => e.to === node).map((e) => e.port)).size > 1;
 }
 

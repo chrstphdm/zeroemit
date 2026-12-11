@@ -1,0 +1,88 @@
+# Acte 3 « Trier et assembler », niveau 3.
+id: one-pipe-per-pollutant
+act: 3
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Un tuyau par polluant
+  en: One pipe per pollutant
+story:
+  fr: >
+    Le séparateur traite les hydrocarbures, les autres tuiles partent ailleurs. Le code de départ
+    trouve les tuiles à hydrocarbures avec un `filter`, mais les autres se perdent en route.
+    `branch` envoie chaque jeton dans la première branche dont la condition est vraie : un
+    tuyau par branche, et rien ne se perd. Sans valeur écrite sous l'étiquette, le jeton part
+    tel quel, fiche comprise.
+  en: >
+    The separator handles oil, the other tiles go elsewhere. The starter code finds the oily tiles
+    with a `filter`, but the others get lost on the way. `branch` sends each token into the
+    first branch whose condition is true: one pipe per branch, and nothing is lost. With no value
+    written under the label, the token leaves as it is, card included.
+goal:
+  fr: "Deux tuyaux, « oil » et « other » : « oil: A01 (A01.json) », « other: A03 (A03.json) »…"
+  en: "Two pipes, “oil” and “other”: “oil: A01 (A01.json)”, “other: A03 (A03.json)”…"
+concepts: [branch, meta-map]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+files:
+  map/mission.csv: |
+    tile,zone,priority
+    A01,A,high
+    A03,A,low
+    B01,B,high
+    B03,B,medium
+starter: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      tiles = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+      tiles
+          .filter { _meta, reading -> readTile(reading).pollutants.containsKey('oil') }
+          .view { meta, reading -> "oil: ${meta.id} (${reading.name})" }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "oil: A01 (A01.json)"
+        - "oil: B03 (B03.json)"
+        - "other: A03 (A03.json)"
+        - "other: B01 (B01.json)"
+  - uses_operator: branch
+hints:
+  - fr: "`branch` prend une closure dont chaque ligne est `étiquette: condition`. Une dernière branche `other: true` attrape tout le reste."
+    en: "`branch` takes a closure in which each line is `label: condition`. A last branch, `other: true`, catches everything else."
+  - fr: "Le résultat de `branch` a une sortie par étiquette : `sorted.oil`, `sorted.other`. Chacune se lit comme un channel."
+    en: "The result of `branch` has one output per label: `sorted.oil`, `sorted.other`. Each reads like a channel."
+  - fr: "`sorted = tiles.branch { _meta, reading ->` puis `oil: readTile(reading).pollutants.containsKey('oil')` et `other: true` ; enfin un `view` sur `sorted.oil` et un sur `sorted.other`."
+    en: "`sorted = tiles.branch { _meta, reading ->` then `oil: readTile(reading).pollutants.containsKey('oil')` and `other: true`; finally a `view` on `sorted.oil` and one on `sorted.other`."
+solution: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      tiles = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+      sorted = tiles.branch { _meta, reading ->
+          oil: readTile(reading).pollutants.containsKey('oil')
+          other: true
+      }
+      sorted.oil.view { meta, reading -> "oil: ${meta.id} (${reading.name})" }
+      sorted.other.view { meta, reading -> "other: ${meta.id} (${reading.name})" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#branch

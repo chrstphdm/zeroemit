@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareLines, evaluateChecks, tilesNamed } from "./checks.js";
 
-const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
+const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
 
 describe("compareLines", () => {
   it("marks each expected line, in order, and counts extra lines", () => {

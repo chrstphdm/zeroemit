@@ -5,7 +5,7 @@
   import { untrack } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { fade } from "svelte/transition";
-  import { COLUMN_TOP, layout, placeTokens, Replay, ROW_H, ROWS, STATION_R, tileOf, visibleSteps, waits, type FlowLayout, type PlacedNode, type Token } from "../lib/flow.js";
+  import { COLUMN_TOP, gathers, layout, placeTokens, Replay, ROW_H, ROWS, STATION_R, tileOf, visibleSteps, waits, type FlowLayout, type PlacedNode, type Token } from "../lib/flow.js";
   import { tilesNamed } from "../lib/checks.js";
   import { t, type Lang, type UiKey } from "../lib/i18n.js";
   import { shapeOf, TOKEN_H, type TokenShape } from "../lib/token.js";
@@ -196,7 +196,8 @@
       case "deliver": {
         const edge = plan.edges.find((e) => e.id === event.edge);
         const n = edge === undefined ? undefined : nodeOf.get(edge.to);
-        return t(lang, n !== undefined && waits(plan, n.id) ? "evWait" : "evDeliver", { kind: n?.kind ?? "?", value: textOf(event.item) });
+        const key = n === undefined || !waits(plan, n.id) ? "evDeliver" : gathers(n.kind) ? "evGather" : "evWait";
+        return t(lang, key, { kind: n?.kind ?? "?", value: textOf(event.item) });
       }
       case "discard":
         return t(lang, `discard-${event.reason}` as UiKey, { value: textOf(event.item) });
@@ -218,6 +219,7 @@
     const kind = nodeOf.get(p.node)?.kind ?? "?";
     if (p.kind === "bin") return t(lang, `discard-${p.reason}` as UiKey, { value: value(tk) });
     if (p.kind === "out") return t(lang, "placeOut", { kind });
+    if (gathers(kind)) return t(lang, "placeGather", { kind });
     if (waits(plan, p.node)) {
       const from = plan.edges.find((e) => e.to === p.node && e.port === p.port)?.name ?? null;
       return from === null ? t(lang, "placeWait", { kind }) : t(lang, "placeWaitFrom", { kind, name: from });
@@ -360,6 +362,19 @@
             <path class="sign" d="M-7 -5H7M-7 0H7M-7 5H7" />
           {:else if node.kind === "mix"}
             <path class="sign" d="M-8 -6L0 0L-8 6M0 0H8" />
+          {:else if node.kind === "branch"}
+            <path class="sign" d="M-9 0H-2L7 -6.5M-2 0L7 6.5" />
+          {:else if node.kind === "groupTuple"}
+            <path class="sign" d="M-6 -7V7M0 -7V7M6 -7V7" />
+            <path class="sign thin" d="M-8.5 0H8.5" />
+          {:else if node.kind === "combine"}
+            <rect class="sign" x="-7" y="-7" width="14" height="14" rx="1.5" />
+            <path class="sign thin" d="M0 -7V7M-7 0H7" />
+          {:else if node.kind === "collect" || node.kind === "toList"}
+            <rect class="sign" x="-8.5" y="-6.5" width="17" height="13" rx="3" />
+            <circle class="sign fill" cx="-3.6" r="1.7" />
+            <circle class="sign fill" cx="0" r="1.7" />
+            <circle class="sign fill" cx="3.6" r="1.7" />
           {:else if node.kind === "join"}
             <circle class="sign" cx="-4" r="6" />
             <circle class="sign" cx="4" r="6" />

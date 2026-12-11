@@ -1,0 +1,95 @@
+# Acte 3 « Trier et assembler », niveau 6.
+id: the-workshop-catalogue
+act: 3
+order: 6
+kind: learn
+mode: browser
+title:
+  fr: Le catalogue de l'atelier
+  en: The workshop catalogue
+story:
+  fr: >
+    L'atelier de la vallée a envoyé son catalogue, `map/agents.csv` : chaque agent de dépollution
+    a sa cible. Pour chaque tuile à hydrocarbures, on veut essayer chacun des agents qui visent les
+    hydrocarbures. `combine` forme toutes les paires entre deux channels : chaque élément de
+    gauche avec chaque élément de droite.
+  en: >
+    The valley workshop sent its catalogue, `map/agents.csv`: each clean-up agent has its target.
+    For each oily tile, we want to try every agent that targets oil. `combine` forms every pair
+    between two channels: each item on the left with each item on the right.
+goal:
+  fr: "Une ligne par essai, tuile à hydrocarbures et agent qui les cible : « A01 with hair_boom »."
+  en: "One line per trial, an oily tile and an agent that targets oil: “A01 with hair_boom”."
+concepts: [combine, filter, splitCsv]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+files:
+  map/mission.csv: |
+    tile,zone,priority
+    A01,A,high
+    A03,A,low
+    B01,B,high
+    B03,B,medium
+  map/agents.csv: |
+    agent,target,prep
+    hair_boom,oil,fast
+    oil_bacteria,oil,slow
+    oyster_mushroom,soaked_booms,slow
+    metal_bacteria,metals,medium
+    hyperaccumulator,metals,very_slow
+starter: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      oily = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+          .filter { _meta, reading -> readTile(reading).pollutants.containsKey('oil') }
+      agents = channel.fromPath('map/agents.csv')
+          .splitCsv(header: true)
+      oily.view { meta, _reading -> "${meta.id} with no agent yet" }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - A01 with hair_boom
+        - A01 with oil_bacteria
+        - B03 with hair_boom
+        - B03 with oil_bacteria
+  - uses_operator: combine
+hints:
+  - fr: "D'abord, ne garder que les agents dont `target` vaut `'oil'`, et n'en garder que le nom."
+    en: "First, keep only the agents whose `target` is `'oil'`, and keep only their name."
+  - fr: "`oily.combine(agents)` rend chaque paire mise à plat : `[meta, reading, agent]`."
+    en: "`oily.combine(agents)` returns each pair flattened: `[meta, reading, agent]`."
+  - fr: "`.filter { row -> row.target == 'oil' }.map { row -> row.agent }` sur les agents, puis `oily.combine(agents).view { meta, _reading, agent -> \"${meta.id} with ${agent}\" }`."
+    en: "`.filter { row -> row.target == 'oil' }.map { row -> row.agent }` on the agents, then `oily.combine(agents).view { meta, _reading, agent -> \"${meta.id} with ${agent}\" }`."
+solution: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      oily = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+          .filter { _meta, reading -> readTile(reading).pollutants.containsKey('oil') }
+      agents = channel.fromPath('map/agents.csv')
+          .splitCsv(header: true)
+          .filter { row -> row.target == 'oil' }
+          .map { row -> row.agent }
+      oily.combine(agents)
+          .view { meta, _reading, agent -> "${meta.id} with ${agent}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#combine

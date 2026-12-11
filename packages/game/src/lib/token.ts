@@ -49,10 +49,18 @@ function segment(data: TraceData, tiles: ReadonlyMap<string, Tile>, max: number)
   const id = tileOf(data);
   const tile = id === null ? null : (tiles.get(id) ?? null);
   if (id !== null) return { text: id, w: Math.max(40, id.length * CHAR + 14), tile, terrain: tile?.terrain ?? null };
-  // A group of files, as fromFilePairs makes: what tells them apart, in order (after·before).
-  if (Array.isArray(data) && data.length > 1 && data.every((d) => d !== null && typeof d === "object" && "path" in d)) {
-    const text = short(data.map((d) => variant((d as { path: string }).path)).join("·"), 14);
+  // A group, as fromFilePairs or groupTuple makes: its members in order, a file by what tells it apart (after·before, A01·A03).
+  if (Array.isArray(data) && data.length > 0 && data.every((d) => d === null || typeof d !== "object" || "path" in d)) {
+    const files = data.length > 1 && data.every((d) => d !== null && typeof d === "object");
+    const text = short(data.map((d) => (files ? variant((d as { path: string }).path) : textOf(d))).join("·"), 14);
     return { text, w: text.length * CHAR + 12, tile: null, terrain: null };
+  }
+  // A card (meta map): its first value, tinted when it names a tile of the plot.
+  if (data !== null && typeof data === "object" && !Array.isArray(data) && "map" in data && data.map.length > 0) {
+    const first = data.map[0]![1];
+    const text = short(textOf(first), 6);
+    const card = typeof first === "string" ? (tiles.get(first) ?? null) : null;
+    return { text, w: Math.max(40, text.length * CHAR + 16), tile: null, terrain: card?.terrain ?? null };
   }
   const text = short(textOf(data), max);
   const terrain = typeof data === "string" && TERRAINS.has(data) ? (data as Terrain) : null;

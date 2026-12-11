@@ -32,6 +32,7 @@
   function isOpen(key: string): boolean {
     const found = LEVELS.find((l) => l.key === key);
     if (found === undefined) return false;
+    if (found.example) return true;
     const act = levelsOfAct(found.level.act);
     const i = act.findIndex((l) => l.key === key);
     return i === 0 || isDone(key) || isDone(act[i - 1]?.key ?? "");

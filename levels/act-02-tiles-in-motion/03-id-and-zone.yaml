@@ -17,8 +17,8 @@ story:
     tile and its zone. Good news: the file name holds both, the zone being the tile's first letter.
     `map` transforms each token as it goes by.
 goal:
-  fr: "Pour chaque relevé, affiche « <tuile> in zone <zone> », par exemple « A01 in zone A »."
-  en: "For each reading, print “<tile> in zone <zone>”, for example “A01 in zone A”."
+  fr: "La console n'affiche que des chemins de fichier. Avec `map`, transforme chaque jeton pour lire sa tuile et sa zone."
+  en: "The console only shows file paths. With `map`, turn each token into its tile and its zone."
 concepts: [map, closure, baseName]
 map:
   threshold: 10

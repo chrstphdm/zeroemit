@@ -20,8 +20,8 @@ story:
     tile, and nothing ties a row to its reading. From now on, each tile travels with its **card**:
     a map, the *meta*, followed by its reading file, `[meta, reading]`.
 goal:
-  fr: "Une ligne par tuile de la mission : « A01 (zone A, high): A01.json »."
-  en: "One line per tile of the mission: “A01 (zone A, high): A01.json”."
+  fr: "L'en-tête passe pour une tuile, et rien ne relie une ligne à son relevé. Fais de chaque ligne une fiche `[meta, relevé]`."
+  en: "The header passes for a tile, and nothing links a row to its reading. Turn each row into a card, `[meta, reading]`."
 concepts: [splitCsv, meta-map, file, tuple]
 map:
   threshold: 10

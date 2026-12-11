@@ -20,8 +20,8 @@ story:
     first branch whose condition is true: one pipe per branch, and nothing is lost. With no value
     written under the label, the token leaves as it is, card included.
 goal:
-  fr: "Deux tuyaux, « oil » et « other » : « oil: A01 (A01.json) », « other: A03 (A03.json) »…"
-  en: "Two pipes, “oil” and “other”: “oil: A01 (A01.json)”, “other: A03 (A03.json)”…"
+  fr: "Seules les tuiles à hydrocarbures arrivent, les autres se perdent. Avec `branch`, envoie chaque tuile dans le tuyau `oil` ou `other`."
+  en: "Only the oily tiles get through; the others are lost. With `branch`, send each tile into the `oil` or the `other` pipe."
 concepts: [branch, meta-map]
 map:
   threshold: 10

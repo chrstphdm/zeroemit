@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-11 — Jalon 2 : les consignes des actes 1 à 3
+
+- **Bloc « Attendu »** fusionné (#46).
+- **Consignes réécrites** (18 niveaux, FR et EN) : le problème que montre le code de départ, puis ce qu'il faut obtenir. Chaque constat a été vérifié en lançant le code de départ dans le simulateur (par exemple : 1.3 s'arrête sur A03, 2.2 sort un seul jeton, 3.4 affiche `terrain null`). La consigne nomme l'opérateur qu'exige une vérification `uses_operator`, sauf au 3.7 où le trouver est le but ; elle ne recopie plus les lignes attendues, que le bloc « Attendu » montre.
+- **Règle écrite** dans `docs/07-format-niveau.md` (champ `goal`).
+- **Mesuré** : 2 lignes d'en-tête à 1440px en français et en anglais ; 3 à 4 lignes à 1100px, la largeur minimale, sans rien couper.
+- **Reste** : le graphisme des parcelles ; l'étape 8 (essai par un non-biologiste).
+
 ### 2026-12-11 — Jalon 2 : retours sur le jeu publié, éditeur et bloc « Attendu »
 
 - **Retours de l'utilisateur** sur le jeu publié : on ne voit pas la sélection dans l'éditeur, un retour à la ligne ne garde pas le retrait, on ne comprend pas bien ce qu'on attend comme résultat.

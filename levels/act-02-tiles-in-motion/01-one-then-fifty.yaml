@@ -19,8 +19,8 @@ story:
     A channel moves the readings along one by one, and `view` shows each as it goes by.
     Watch the Flow band: each token is a copy of a reading.
 goal:
-  fr: Fais passer tous les relevés de `map/tiles/` dans le channel et affiche-les avec `view`.
-  en: Send every reading in `map/tiles/` through the channel and show them with `view`.
+  fr: "Le code ne lit que le relevé de A01. Avec `fromPath`, fais passer tous ceux de `map/tiles/` dans le channel."
+  en: "The code only reads A01's reading. With `fromPath`, send every reading in `map/tiles/` through the channel."
 concepts: [channel-of, fromPath, view]
 map:
   threshold: 10

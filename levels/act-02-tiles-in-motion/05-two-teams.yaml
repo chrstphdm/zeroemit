@@ -19,8 +19,8 @@ story:
     changes, as it does from one run to the next in the real Nextflow. The current console does
     not even say which tile each line comes from.
 goal:
-  fr: "Chaque ligne dit sa tuile et sa zone, « A01 (zone A) », pour se lire dans n'importe quel ordre."
-  en: "Each line says its tile and zone, “A01 (zone A)”, so it reads in any order."
+  fr: "Chaque ligne dit « Reading received » : impossible de savoir de quelle tuile elle vient. Fais-lui dire sa tuile et sa zone."
+  en: "Each line says “Reading received”: no way to tell which tile it comes from. Make it say its tile and its zone."
 concepts: [mix, arrival-order, seed]
 map:
   threshold: 10

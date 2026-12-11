@@ -27,7 +27,7 @@ levels/
 | `mode` | oui | tous | `browser` ou `local` |
 | `title` | oui | tous | `{ fr, en }`, textes non vides |
 | `story` | oui | tous | `{ fr, en }`, le problème visible sur la carte (`02-univers.md`) |
-| `goal` | oui | tous | `{ fr, en }`, l'objectif en une phrase |
+| `goal` | oui | tous | `{ fr, en }`, l'objectif épinglé en tête de l'écran : le problème que montre le code de départ, puis ce qu'il faut obtenir, en une ou deux phrases courtes ; il nomme l'opérateur qu'une vérification `uses_operator` exige, sauf si le trouver est le but du niveau ; les lignes attendues ne s'y recopient pas, l'écran les montre |
 | `concepts` | oui | tous | Liste non vide de concepts enseignés (`join`, `splitCsv`, `tuple-key`…) ; sert à l'index et aux statistiques |
 | `nextflow` | non | tous | Version minimale requise (`26.04.0`) si le niveau utilise une fonctionnalité récente |
 | `map` | oui | tous | La carte : `threshold` (seuil de propreté, > 0) et `tiles` (voir ci-dessous) |

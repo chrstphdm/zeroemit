@@ -18,8 +18,8 @@ story:
     announces one barrier per tile: twice as many posts as needed. `groupTuple` gathers the items
     that share their first element, and waits for the end of the channel to return each group.
 goal:
-  fr: "Une ligne par zone, avec ses tuiles : « Zone A: [A01, A03] »."
-  en: "One line per zone, with its tiles: “Zone A: [A01, A03]”."
+  fr: "Le code annonce une barrière par tuile. Avec `groupTuple`, annonce-en une par zone, avec ses tuiles."
+  en: "The code announces one barrier per tile. With `groupTuple`, announce one per zone, with its tiles."
 concepts: [groupTuple, meta-map]
 map:
   threshold: 10

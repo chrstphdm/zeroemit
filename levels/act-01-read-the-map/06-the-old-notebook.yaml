@@ -17,8 +17,8 @@ story:
     syntax refuses it. No panic: each error says where to look, and each refused
     construction has an equivalent.
 goal:
-  fr: "Fais passer le carnet en syntaxe stricte, sans erreur ni avertissement, en gardant ce qu'il affiche."
-  en: "Bring the notebook to the strict syntax, with no error or warning, keeping what it prints."
+  fr: "La syntaxe stricte refuse le carnet. Remplace une à une les constructions refusées, jusqu'à ce qu'il affiche de nouveau son bilan."
+  en: "The strict syntax refuses the notebook. Replace the refused constructs one by one, until it prints its summary again."
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10

@@ -17,8 +17,8 @@ story:
     pollution is above the threshold, then how many there are in each zone.
     No `for` loop here: you describe what to keep and how to group.
 goal:
-  fr: "Affiche les tuiles au-dessus du seuil séparées par « , », puis « Zone <zone>: <nombre> » pour chaque zone qui en a."
-  en: "Print the tiles above the threshold separated by “, ”, then “Zone <zone>: <count>” for each zone that has some."
+  fr: "Le code liste les six tuiles. Ne garde que celles dont la pollution totale dépasse le seuil, puis compte-les par zone."
+  en: "The code lists all six tiles. Keep only those whose total pollution is above the threshold, then count them per zone."
 concepts: [findAll, groupBy, collect, join, map-each]
 map:
   threshold: 10

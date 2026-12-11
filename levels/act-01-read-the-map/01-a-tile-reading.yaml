@@ -17,8 +17,8 @@ story:
     tile A01, in zone A, holds 42 units of oil. Before cleaning anything up,
     you need to be able to say it clearly.
 goal:
-  fr: "Affiche la ligne « Tile A01, zone A: 42 units of oil » à partir des trois variables."
-  en: "Print the line “Tile A01, zone A: 42 units of oil” from the three variables."
+  fr: "Le relevé affiche `${tile}` au lieu de `A01`. Corrige la chaîne pour qu'elle affiche les valeurs des variables."
+  en: "The reading prints `${tile}` instead of `A01`. Fix the string so it prints the variables' values."
 concepts: [def, gstring, println]
 map:
   threshold: 10

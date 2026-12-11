@@ -42,7 +42,8 @@ const MARGIN_TOP = 70;
 /** Room below the last lane for the column under its stations. */
 const MARGIN_BOTTOM = 150;
 const MARGIN_BOTTOM_TIGHT = 44;
-const DETAIL_MAX = 24;
+/** Longest call text: 21 characters of Mono 11px (about 139 units) leave a gap within a 156-unit column. */
+const DETAIL_MAX = 21;
 /** A link leaving level runs past the station's call text before it turns. */
 const LABEL_CLEAR = 44;
 
@@ -239,9 +240,12 @@ export class Replay {
   #closed = new Set<number>();
   #views = new Map<number, number>();
   #next = 0;
+  /** `combine` stations: an item stays to pair with every later item of the other side, until both inputs close. */
+  readonly #keeps = new Set<number>();
 
   constructor(trace: Trace) {
     this.#trace = trace;
+    for (const n of trace.graph.nodes) if (n.kind === "combine") this.#keeps.add(n.id);
     for (const e of trace.graph.edges) {
       this.#outgoing.set(`${e.from}:${e.output}`, [...(this.#outgoing.get(`${e.from}:${e.output}`) ?? []), e.id]);
       this.#target.set(e.id, e);
@@ -268,10 +272,12 @@ export class Replay {
         this.#values.set(event.item, event.value);
         this.#origin.set(event.item, event.node);
         const here = this.#atNode.get(event.node) ?? [];
-        this.#atNode.set(
-          event.node,
-          here.filter((t) => !event.parents.includes(t.item)),
-        );
+        if (!this.#keeps.has(event.node)) {
+          this.#atNode.set(
+            event.node,
+            here.filter((t) => !event.parents.includes(t.item)),
+          );
+        }
         const edges = this.#outgoing.get(`${event.node}:${event.output}`) ?? [];
         if (edges.length === 0) this.#out.set(event.node, [...(this.#out.get(event.node) ?? []), event.item]);
         for (const edge of edges) this.#queues.set(edge, [...(this.#queues.get(edge) ?? []), `${event.item}:${edge}`]);
@@ -298,9 +304,15 @@ export class Replay {
       case "view":
         this.#views.set(event.node, (this.#views.get(event.node) ?? 0) + 1);
         break;
-      case "close":
+      case "close": {
         this.#closed.add(event.edge);
+        const to = this.#target.get(event.edge)?.to;
+        // A combine station lets go of what it kept once all its inputs are done.
+        if (to !== undefined && this.#keeps.has(to) && this.#trace.graph.edges.filter((e) => e.to === to).every((e) => this.#closed.has(e.id))) {
+          this.#atNode.set(to, []);
+        }
         break;
+      }
       case "error":
         break;
     }
@@ -391,12 +403,23 @@ export function seedMatters(graph: Trace["graph"]): boolean {
   return [...ins.values(), ...outs.values()].some((n) => n > 1);
 }
 
+/** Stations that keep everything until their input ends, then emit what they gathered. */
+const GATHER = new Set(["groupTuple", "collect", "toList"]);
+
+/** Whether a station keeps its items until its input ends (`groupTuple`, `collect`, `toList`). */
+export function gathers(kind: string | undefined): boolean {
+  return kind !== undefined && GATHER.has(kind);
+}
+
 /**
- * A station that keeps what it takes until it finds a partner: `join`, with
- * its two inputs. `mix` also has several inputs but passes each item on at once.
+ * A station that keeps what it takes: until it finds a partner (`join` and
+ * `combine`, with their two inputs), or until its input ends (`gathers`).
+ * `mix` also has several inputs but passes each item on at once.
  */
 export function waits(layout: FlowLayout, node: number, edges: readonly TraceEdge[] = layout.edges): boolean {
-  if (layout.nodes.find((n) => n.id === node)?.kind !== "join") return false;
+  const kind = layout.nodes.find((n) => n.id === node)?.kind;
+  if (gathers(kind)) return true;
+  if (kind !== "join" && kind !== "combine") return false;
   return new Set(edges.filter((e) => e.to === node).map((e) => e.port)).size > 1;
 }
 

@@ -68,11 +68,11 @@ Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il appa
 | `mix` | Deux traits qui se rejoignent en un. Les jetons passent aussitôt, dans l'ordre de leur arrivée : une autre graine donne un autre ordre. |
 | `filter` | Triangle pointe en bas. Les jetons refusés partent sur une ligne en pointillés, « écartées ». |
 | `map` | Signe de transformation. Le jeton change de forme en passant (par exemple, il devient un tuple). |
-| `branch` | Fourche. Une ligne de sortie par branche, chacune nommée (`oil`, `other`). |
+| `branch` | Fourche (un trait qui se sépare en deux). Une ligne de sortie par branche, chacune nommée (`oil`, `other`) ; chaque jeton ne part que sur la ligne de sa branche, et celui qu'aucune étiquette ne prend est écarté. |
 | `join` | Deux anneaux entrelacés. Les jetons sans partenaire attendent à côté de la station, visibles ; à la fin, ceux qui n'ont pas trouvé de partenaire sont abandonnés. |
-| `groupTuple` | Les jetons d'une même clé se rangent en paquet, puis repartent en un seul jeton. |
-| `combine` | Signe de grille : chaque paire sort comme un jeton. |
-| `collect`, `toList` | Un seul jeton sort, qui contient tous les autres. `flatten` fait l'inverse. |
+| `groupTuple` | Trois traits liés. Les jetons attendent sous la station jusqu'à la fin du channel, puis chaque clé repart en un seul jeton, sa liste lue « A01·A03 ». |
+| `combine` | Signe de grille : chaque paire sort comme un jeton. Chaque jeton reste sous la station pour s'associer aux éléments à venir de l'autre channel, jusqu'à la fermeture des deux entrées. |
+| `collect`, `toList` | Une boîte qui tient trois points. Les jetons attendent sous la station jusqu'à la fin du channel ; un seul jeton sort, qui contient tous les autres. `flatten` fait l'inverse. |
 | `splitCsv` | Signe de registre (trois traits) : un document entre, une **fiche** par ligne en sort (voir ci-dessous). |
 | `view` | Un œil. Sa ligne s'écrit dans la console et le jeton continue (`view` renvoie les mêmes éléments). |
 | Sortie de workflow (`publish:`) | Un **bidon** au bout de la ligne : nom de la sortie, règle, contenu, compteur, état. |

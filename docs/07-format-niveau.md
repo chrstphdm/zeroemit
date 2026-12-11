@@ -121,7 +121,7 @@ Règles : identifiants de niveaux uniques dans le pack ; un seul niveau par coup
 
 ## Exemple
 
-Voir [`levels/examples/04-join-terrain.yaml`](../levels/examples/04-join-terrain.yaml) : l'acte 3, niveau 4 (le relevé et le type de terrain arrivent séparément, `join`).
+Voir [`levels/examples/04-join-terrain.yaml`](../levels/examples/04-join-terrain.yaml) : un niveau de l'acte 3 (le relevé et le type de terrain arrivent séparément, `join`), rangé en 3.8 pour ne pas prendre la place d'un niveau de la campagne. Le jeu ne le montre qu'en développement, à son adresse (`#/sort-join-terrain`).
 
 ## Validation en intégration continue
 

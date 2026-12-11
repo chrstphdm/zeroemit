@@ -20,6 +20,8 @@ export interface Segment {
   tile: Tile | null;
   /** Terrain tint, for a tile or a terrain name. */
   terrain: Terrain | null;
+  /** A card (meta map): drawn with its punched hole. */
+  card: boolean;
 }
 
 export interface TokenShape {
@@ -45,18 +47,30 @@ function variant(path: string): string {
   return stem.split(/[_.-]/).at(-1) || stem;
 }
 
+/** The terrain of the tile a card names by its first value, if it is one of the plot. */
+function cardTerrain(data: { map: [string | number | boolean, TraceData][] }, tiles: ReadonlyMap<string, Tile>): Terrain | null {
+  const first = data.map[0]?.[1];
+  return typeof first === "string" ? (tiles.get(first)?.terrain ?? null) : null;
+}
+
 function segment(data: TraceData, tiles: ReadonlyMap<string, Tile>, max: number): Segment {
   const id = tileOf(data);
   const tile = id === null ? null : (tiles.get(id) ?? null);
-  if (id !== null) return { text: id, w: Math.max(40, id.length * CHAR + 14), tile, terrain: tile?.terrain ?? null };
-  // A group of files, as fromFilePairs makes: what tells them apart, in order (after·before).
-  if (Array.isArray(data) && data.length > 1 && data.every((d) => d !== null && typeof d === "object" && "path" in d)) {
-    const text = short(data.map((d) => variant((d as { path: string }).path)).join("·"), 14);
-    return { text, w: text.length * CHAR + 12, tile: null, terrain: null };
+  if (id !== null) return { text: id, w: Math.max(40, id.length * CHAR + 14), tile, terrain: tile?.terrain ?? null, card: false };
+  // A group, as fromFilePairs or groupTuple makes: its members in order, a file by what tells it apart (after·before, A01·A03).
+  if (Array.isArray(data) && data.length > 1 && data.every((d) => d === null || typeof d !== "object" || "path" in d)) {
+    const files = data.every((d) => d !== null && typeof d === "object");
+    const text = short(data.map((d) => (files ? variant((d as { path: string }).path) : textOf(d))).join("·"), 14);
+    return { text, w: text.length * CHAR + 12, tile: null, terrain: null, card: false };
+  }
+  // A card (meta map): its first value, tinted when it names a tile of the plot.
+  if (data !== null && typeof data === "object" && !Array.isArray(data) && "map" in data && data.map.length > 0) {
+    const text = short(textOf(data.map[0]![1]), 6);
+    return { text, w: Math.max(40, text.length * CHAR + 22), tile: null, terrain: cardTerrain(data, tiles), card: true };
   }
   const text = short(textOf(data), max);
   const terrain = typeof data === "string" && TERRAINS.has(data) ? (data as Terrain) : null;
-  return { text, w: text.length * CHAR + 12, tile: null, terrain };
+  return { text, w: text.length * CHAR + 12, tile: null, terrain, card: false };
 }
 
 export function shapeOf(data: TraceData, tiles: ReadonlyMap<string, Tile>): TokenShape {
@@ -66,17 +80,17 @@ export function shapeOf(data: TraceData, tiles: ReadonlyMap<string, Tile>): Toke
   }
   if (Array.isArray(data) && data.length > 0) {
     const parts = data.slice(0, 3).map((d) => segment(d, tiles, 5));
-    if (data.length > 3) parts.push({ text: "…", w: 16, tile: null, terrain: null });
+    if (data.length > 3) parts.push({ text: "…", w: 16, tile: null, terrain: null, card: false });
     return { kind: "tuple", w: parts.reduce((a, s) => a + s.w, 0) + 3 * (parts.length - 1), segments: parts };
   }
   if (data !== null && typeof data === "object" && !Array.isArray(data) && "map" in data) {
     const first = data.map[0];
     const text = short(first === undefined ? "[:]" : textOf(first[1]), 6);
-    return { kind: "record", w: text.length * CHAR + 24, segments: [{ text, w: text.length * CHAR + 24, tile: null, terrain: null }] };
+    return { kind: "record", w: text.length * CHAR + 24, segments: [{ text, w: text.length * CHAR + 24, tile: null, terrain: cardTerrain(data, tiles), card: true }] };
   }
   if (data !== null && typeof data === "object" && "path" in data) {
     const text = short(textOf(data), 12);
-    return { kind: "doc", w: text.length * CHAR + 20, segments: [{ text, w: text.length * CHAR + 20, tile: null, terrain: null }] };
+    return { kind: "doc", w: text.length * CHAR + 20, segments: [{ text, w: text.length * CHAR + 20, tile: null, terrain: null, card: false }] };
   }
   const s = segment(data, tiles, 8);
   return { kind: "value", w: s.w + 4, segments: [{ ...s, w: s.w + 4 }] };

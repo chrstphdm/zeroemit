@@ -1,0 +1,78 @@
+# Acte 3 « Trier et assembler », niveau 7.
+id: the-plot-report
+act: 3
+order: 7
+kind: learn
+mode: browser
+title:
+  fr: Le bilan de la parcelle
+  en: The plot report
+story:
+  fr: >
+    La coordinatrice veut le bilan de la mission sur une seule ligne : chaque tuile avec sa
+    pollution totale. Le code de départ rassemble bien tout en un seul élément, mais `collect`
+    met les paires à plat : impossible de savoir quel nombre va avec quelle tuile. Un autre
+    opérateur rassemble aussi, sans rien déplier.
+  en: >
+    The coordinator wants the mission report on a single line: each tile with its total
+    pollution. The starter code does gather everything into a single item, but `collect`
+    flattens the pairs: no way to tell which number goes with which tile. Another operator also
+    gathers, without flattening anything.
+goal:
+  fr: "Une seule ligne, une paire par tuile : « [[A01, 50], [A03, 12], [B01, 25], [B03, 24]] »."
+  en: "A single line, one pair per tile: “[[A01, 50], [A03, 12], [B01, 25], [B03, 24]]”."
+concepts: [collect, toList]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+files:
+  map/mission.csv: |
+    tile,zone,priority
+    A01,A,high
+    A03,A,low
+    B01,B,high
+    B03,B,medium
+starter: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, readTile(file("map/tiles/${row.tile}.json")).pollutants.values().sum()] }
+          .collect()
+          .view()
+  }
+checks:
+  - view:
+      lines:
+        - "[[A01, 50], [A03, 12], [B01, 25], [B03, 24]]"
+  - uses_operator: toList
+hints:
+  - fr: "`collect` déplie d'un niveau chaque élément qui est une liste. C'est utile pour une liste de fichiers, pas pour des paires."
+    en: "`collect` flattens by one level each item that is a list. Useful for a list of files, not for pairs."
+  - fr: L'autre opérateur garde chaque élément tel qu'il arrive. Son nom dit ce qu'il fait du channel.
+    en: The other operator keeps each item as it comes. Its name says what it makes of the channel.
+  - fr: Remplace `collect()` par `toList()`.
+    en: Replace `collect()` with `toList()`.
+solution: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, readTile(file("map/tiles/${row.tile}.json")).pollutants.values().sum()] }
+          .toList()
+          .view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#tolist

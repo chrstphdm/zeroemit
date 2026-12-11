@@ -1,0 +1,71 @@
+# Acte 3 « Trier et assembler », niveau 2.
+id: the-mission-sheet
+act: 3
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: La feuille de mission
+  en: The mission sheet
+story:
+  fr: >
+    La coordinatrice a envoyé la feuille de mission, `map/mission.csv` : les tuiles confiées à
+    l'équipe, avec leur zone et leur priorité. Le code de départ la découpe en lignes, mais
+    l'en-tête passe pour une tuile, et rien ne relie une ligne à son relevé. Désormais, chaque
+    tuile voyage avec sa **fiche** : une map, la *meta*, suivie de son fichier de relevé,
+    `[meta, relevé]`.
+  en: >
+    The coordinator sent the mission sheet, `map/mission.csv`: the tiles given to the team, with
+    their zone and priority. The starter code splits it into rows, but the header passes for a
+    tile, and nothing ties a row to its reading. From now on, each tile travels with its **card**:
+    a map, the *meta*, followed by its reading file, `[meta, reading]`.
+goal:
+  fr: "Une ligne par tuile de la mission : « A01 (zone A, high): A01.json »."
+  en: "One line per tile of the mission: “A01 (zone A, high): A01.json”."
+concepts: [splitCsv, meta-map, file, tuple]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+files:
+  map/mission.csv: |
+    tile,zone,priority
+    A01,A,high
+    A03,A,low
+    B01,B,high
+    B03,B,medium
+starter: |
+  workflow {
+      channel.fromPath('map/mission.csv')
+          .splitCsv()
+          .view()
+  }
+checks:
+  - view:
+      lines:
+        - "A01 (zone A, high): A01.json"
+        - "A03 (zone A, low): A03.json"
+        - "B01 (zone B, high): B01.json"
+        - "B03 (zone B, medium): B03.json"
+  - uses_operator: splitCsv
+hints:
+  - fr: "Avec `header: true`, `splitCsv` lit la première ligne comme des noms de colonnes, et chaque ligne devient une map : `row.tile`, `row.zone`…"
+    en: "With `header: true`, `splitCsv` reads the first line as column names, and each row becomes a map: `row.tile`, `row.zone`…"
+  - fr: "`file('map/tiles/A01.json')` donne le fichier d'un relevé. Un `map` peut rendre `[meta, fichier]`, avec la meta écrite comme une map : `[id: row.tile, zone: row.zone, priority: row.priority]`."
+    en: "`file('map/tiles/A01.json')` gives a reading's file. A `map` can return `[meta, file]`, with the meta written as a map: `[id: row.tile, zone: row.zone, priority: row.priority]`."
+  - fr: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, puis `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
+    en: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, then `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
+solution: |
+  workflow {
+      channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file("map/tiles/${row.tile}.json")] }
+          .view { meta, reading -> "${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#splitcsv

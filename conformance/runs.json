@@ -460,6 +460,64 @@
         "B03 (zone B)"
       ]
     },
+    "levels/act-03-sort-and-assemble/01-skip-clean-tiles.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 50",
+        "A03: 12",
+        "B01: 25",
+        "B03: 24"
+      ]
+    },
+    "levels/act-03-sort-and-assemble/02-the-mission-sheet.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01 (zone A, high): A01.json",
+        "A03 (zone A, low): A03.json",
+        "B01 (zone B, high): B01.json",
+        "B03 (zone B, medium): B03.json"
+      ]
+    },
+    "levels/act-03-sort-and-assemble/03-one-pipe-per-pollutant.yaml": {
+      "exit": 0,
+      "stdout": [
+        "oil: A01 (A01.json)",
+        "oil: B03 (B03.json)",
+        "other: A03 (A03.json)",
+        "other: B01 (B01.json)"
+      ]
+    },
+    "levels/act-03-sort-and-assemble/04-the-land-register.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: zone A, terrain sand (A01.json)",
+        "A03: zone A, terrain rock (A03.json)",
+        "B01: zone B, terrain urban (B01.json)",
+        "B03: zone B, terrain sand (B03.json)"
+      ]
+    },
+    "levels/act-03-sort-and-assemble/05-one-barrier-per-zone.yaml": {
+      "exit": 0,
+      "stdout": [
+        "Zone A: [A01, A03]",
+        "Zone B: [B01, B03]"
+      ]
+    },
+    "levels/act-03-sort-and-assemble/06-the-workshop-catalogue.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01 with hair_boom",
+        "A01 with oil_bacteria",
+        "B03 with hair_boom",
+        "B03 with oil_bacteria"
+      ]
+    },
+    "levels/act-03-sort-and-assemble/07-the-plot-report.yaml": {
+      "exit": 0,
+      "stdout": [
+        "[[A01, 50], [A03, 12], [B01, 25], [B03, 24]]"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

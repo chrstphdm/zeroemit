@@ -1,0 +1,72 @@
+# Acte 3 « Trier et assembler », niveau 1 (docs/06-curriculum.md).
+id: skip-clean-tiles
+act: 3
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Laisser les tuiles propres
+  en: Leave the clean tiles
+story:
+  fr: >
+    Les équipes vont maintenant ouvrir les relevés. La fonction `readTile`, déjà écrite en haut
+    du code, lit le JSON d'un relevé et rend sa map. Le pipeline affiche la pollution totale de
+    chaque tuile, mais il n'y a pas de quoi déplacer une équipe pour une tuile qui ne dépasse pas
+    le seuil de 10. `filter` ne laisse passer que les jetons dont la closure répond vrai.
+  en: >
+    The teams are now going to open the readings. The `readTile` function, already written at
+    the top of the code, reads a reading's JSON and returns its map. The pipeline prints each
+    tile's total pollution, but a tile that stays within the threshold of 10 is not worth sending
+    a team for. `filter` only lets through the tokens for which the closure answers true.
+goal:
+  fr: N'affiche que les tuiles dont la pollution totale dépasse 10.
+  en: Print only the tiles whose total pollution is above 10.
+concepts: [filter, closure, json]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+starter: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      channel.fromPath('map/tiles/*.json')
+          .map { f -> readTile(f) }
+          .view { r -> "${r.tile}: ${r.pollutants.values().sum()}" }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "A01: 50"
+        - "A03: 12"
+        - "B01: 25"
+        - "B03: 24"
+  - uses_operator: filter
+hints:
+  - fr: Deux tuiles s'affichent alors qu'elles restent sous le seuil. Lesquelles ?
+    en: Two tiles are printed although they stay within the threshold. Which ones?
+  - fr: "`filter` reçoit chaque relevé, comme `view` : la même expression donne sa pollution totale."
+    en: "`filter` receives each reading, as `view` does: the same expression gives its total pollution."
+  - fr: "`.filter { r -> r.pollutants.values().sum() > 10 }`, avant `view`."
+    en: "`.filter { r -> r.pollutants.values().sum() > 10 }`, before `view`."
+solution: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  workflow {
+      channel.fromPath('map/tiles/*.json')
+          .map { f -> readTile(f) }
+          .filter { r -> r.pollutants.values().sum() > 10 }
+          .view { r -> "${r.tile}: ${r.pollutants.values().sum()}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#filter

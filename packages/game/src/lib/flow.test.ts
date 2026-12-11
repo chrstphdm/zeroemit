@@ -52,7 +52,7 @@ describe("layout", () => {
   it("reads the arguments or the closure of each call from the code", () => {
     const { code, result } = example();
     const details = layout(result.trace, code).nodes.map((n) => n.detail);
-    expect(details).toEqual(["'map/terrain.csv'", "header: true", "{ row -> [row.tile, row…", "'map/tiles/*.json'", "{ f -> [f.baseName, f] }", "tiles", ""]);
+    expect(details).toEqual(["'map/terrain.csv'", "header: true", "{ row -> [row.tile, …", "'map/tiles/*.json'", "{ f -> [f.baseName, …", "tiles", ""]);
     expect(callDetail("x.map { a ->\n", { id: 1, kind: "map", line: 1, column: 3 })).toBe("{ … }");
   });
 
@@ -139,6 +139,19 @@ describe("replay", () => {
           expect(Math.abs(p.x - q.x) < W && Math.abs(p.y - q.y) < 24, `${p.token.value.text} on ${q.token.value.text} at step ${step}`).toBe(false);
         }
     }
+  });
+
+  it("keeps a combine item to pair with every later item of the other side, until both inputs close", () => {
+    const code = "workflow {\n    channel.of('A01').combine(channel.of('x', 'y')).view()\n}\n";
+    const { trace } = run(code, { seed: 0 });
+    const combine = trace.graph.nodes.find((n) => n.kind === "combine")!.id;
+    const a01 = trace.events.find((e) => e.type === "emit" && e.value.text === "A01")!;
+    const firstPair = trace.events.findIndex((e) => e.type === "emit" && e.node === combine && "parents" in e && e.parents.includes(a01.type === "emit" ? a01.item : -1));
+    const replay = new Replay(trace);
+    replay.advanceTo(firstPair);
+    expect(replay.tokens().some((t) => t.place.kind === "node" && t.place.node === combine && t.value.text === "A01")).toBe(true);
+    replay.advanceTo(trace.events.length - 1);
+    expect(replay.tokens().filter((t) => t.place.kind === "node")).toEqual([]);
   });
 
   it("offers another seed only where the scheduler has a choice", () => {

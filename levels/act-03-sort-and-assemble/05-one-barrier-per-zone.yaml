@@ -1,0 +1,72 @@
+# Acte 3 « Trier et assembler », niveau 5.
+id: one-barrier-per-zone
+act: 3
+order: 5
+kind: learn
+mode: browser
+title:
+  fr: Une barrière par zone
+  en: One barrier per zone
+story:
+  fr: >
+    Avant de nettoyer, on pose une barrière autour de chaque zone pour que rien ne déborde. Le
+    code de départ annonce une barrière par tuile : c'est deux fois trop de piquets.
+    `groupTuple` réunit les éléments qui ont le même premier élément, et attend la fin du
+    channel pour rendre chaque groupe.
+  en: >
+    Before cleaning, a barrier goes around each zone so that nothing spills over. The starter code
+    announces one barrier per tile: twice as many posts as needed. `groupTuple` gathers the items
+    that share their first element, and waits for the end of the channel to return each group.
+goal:
+  fr: "Une ligne par zone, avec ses tuiles : « Zone A: [A01, A03] »."
+  en: "One line per zone, with its tiles: “Zone A: [A01, A03]”."
+concepts: [groupTuple, meta-map]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+files:
+  map/mission.csv: |
+    tile,zone,priority
+    A01,A,high
+    A03,A,low
+    B01,B,high
+    B03,B,medium
+starter: |
+  workflow {
+      tiles = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+      tiles.view { meta, _reading -> "Zone ${meta.zone}: ${meta.id}" }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "Zone A: [A01, A03]"
+        - "Zone B: [B01, B03]"
+  - uses_operator: groupTuple
+hints:
+  - fr: "`groupTuple` regroupe sur le premier élément. Il faut donc des éléments qui commencent par la zone."
+    en: "`groupTuple` groups on the first element, so the items must start with the zone."
+  - fr: "Un `map` rend `[meta.zone, meta.id]`. Après `groupTuple`, chaque élément vaut `[zone, [tuiles…]]`."
+    en: "A `map` returns `[meta.zone, meta.id]`. After `groupTuple`, each item is `[zone, [tiles…]]`."
+  - fr: "`tiles.map { meta, _reading -> [meta.zone, meta.id] }.groupTuple().view { zone, ids -> \"Zone ${zone}: ${ids}\" }`."
+    en: "`tiles.map { meta, _reading -> [meta.zone, meta.id] }.groupTuple().view { zone, ids -> \"Zone ${zone}: ${ids}\" }`."
+solution: |
+  workflow {
+      tiles = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+      tiles
+          .map { meta, _reading -> [meta.zone, meta.id] }
+          .groupTuple()
+          .view { zone, ids -> "Zone ${zone}: ${ids}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#grouptuple

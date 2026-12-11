@@ -1,0 +1,89 @@
+# Acte 3 « Trier et assembler », niveau 4.
+id: the-land-register
+act: 3
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: Le cadastre
+  en: The land register
+story:
+  fr: >
+    Le séparateur ne règle pas son débit de la même façon sur le sable et sur la roche, et la
+    feuille de mission ne note pas le terrain. Le service de cartographie a envoyé le cadastre,
+    `map/cadastre.csv`. `join` réunit deux channels sur leur premier élément : il faut donc
+    mettre l'identifiant de la tuile en tête. Le cadastre couvre aussi une tuile hors mission.
+  en: >
+    The separator does not run at the same rate on sand and on rock, and the mission sheet does
+    not record the terrain. The mapping service sent the land register, `map/cadastre.csv`.
+    `join` brings two channels together on their first element, so the tile id must come first.
+    The register also covers a tile outside the mission.
+goal:
+  fr: "Le terrain rejoint la fiche de chaque tuile : « A01: zone A, terrain sand (A01.json) »."
+  en: "The terrain joins each tile's card: “A01: zone A, terrain sand (A01.json)”."
+concepts: [join, meta-map, map-plus]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 4 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { metals: 12 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 15, plastics: 9 } }
+files:
+  map/mission.csv: |
+    tile,zone,priority
+    A01,A,high
+    A03,A,low
+    B01,B,high
+    B03,B,medium
+  map/cadastre.csv: |
+    tile,terrain
+    A01,sand
+    A03,rock
+    B01,urban
+    B03,sand
+    C07,clay
+starter: |
+  workflow {
+      tiles = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+      cadastre = channel.fromPath('map/cadastre.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.terrain] }
+      tiles.view { meta, reading -> "${meta.id}: zone ${meta.zone}, terrain ${meta.terrain} (${reading.name})" }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "A01: zone A, terrain sand (A01.json)"
+        - "A03: zone A, terrain rock (A03.json)"
+        - "B01: zone B, terrain urban (B01.json)"
+        - "B03: zone B, terrain sand (B03.json)"
+  - uses_operator: join
+hints:
+  - fr: "`join` apparie les éléments dont le premier élément est égal. Ici, c'est la meta qui est en tête, pas l'identifiant."
+    en: "`join` pairs items whose first element is equal. Here the meta comes first, not the id."
+  - fr: "Un `map` met l'identifiant devant, `[meta.id, meta, reading]`. Après le `join`, chaque élément vaut `[id, meta, reading, terrain]`, et `meta + [terrain: terrain]` donne une nouvelle fiche."
+    en: "A `map` puts the id in front, `[meta.id, meta, reading]`. After the `join`, each item is `[id, meta, reading, terrain]`, and `meta + [terrain: terrain]` gives a new card."
+  - fr: "`tiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }`, puis le même `view`."
+    en: "`tiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }`, then the same `view`."
+solution: |
+  workflow {
+      tiles = channel.fromPath('map/mission.csv')
+          .splitCsv(header: true)
+          .map { row -> [[id: row.tile, zone: row.zone], file("map/tiles/${row.tile}.json")] }
+      cadastre = channel.fromPath('map/cadastre.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.terrain] }
+      tiles
+          .map { meta, reading -> [meta.id, meta, reading] }
+          .join(cadastre)
+          .map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }
+          .view { meta, reading -> "${meta.id}: zone ${meta.zone}, terrain ${meta.terrain} (${reading.name})" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#join

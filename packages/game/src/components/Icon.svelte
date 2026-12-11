@@ -1,6 +1,6 @@
 <script lang="ts" module>
   /** Authored icons: one 16px grid, 1.75 stroke, round caps. */
-  export type IconName = "check" | "cross" | "play" | "lock" | "reset" | "hint" | "arrow" | "dot" | "pause" | "step" | "end" | "expand" | "shrink" | "shuffle";
+  export type IconName = "check" | "cross" | "play" | "lock" | "reset" | "hint" | "arrow" | "dot" | "pause" | "step" | "end" | "expand" | "shrink" | "shuffle" | "download" | "upload";
 </script>
 
 <script lang="ts">
@@ -40,6 +40,12 @@
   {:else if name === "shuffle"}
     <path d="M2 4.5h2.4c1.2 0 1.9.5 2.6 1.6l2 3.8c.7 1.1 1.4 1.6 2.6 1.6H13.5M2 11.5h2.4c1.2 0 1.9-.5 2.6-1.6l2-3.8c.7-1.1 1.4-1.6 2.6-1.6H13.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
     <path d="M11.8 2.6l1.9 1.9-1.9 1.9M11.8 9.6l1.9 1.9-1.9 1.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  {:else if name === "download"}
+    <path d="M8 2.5v8M4.6 7.2L8 10.5l3.4-3.3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M2.5 11v1.5c0 .8.7 1.5 1.5 1.5h8c.8 0 1.5-.7 1.5-1.5V11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+  {:else if name === "upload"}
+    <path d="M8 10.5v-8M4.6 5.8L8 2.5l3.4 3.3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M2.5 11v1.5c0 .8.7 1.5 1.5 1.5h8c.8 0 1.5-.7 1.5-1.5V11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
   {:else if name === "dot"}
     <circle cx="8" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.75" />
   {/if}

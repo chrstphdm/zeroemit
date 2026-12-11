@@ -35,6 +35,8 @@ export interface Progress {
   packs: string[];
   /** The act on screen (browser). */
   act?: number;
+  /** Last write, ISO 8601 (browser): tells which side of an import is newer. */
+  saved?: string;
   /** Keyed by `<pack>/<level id>`. */
   exercises: Record<string, LevelProgress>;
 }
@@ -58,7 +60,7 @@ export type ProgressParse = { ok: true; progress: Progress } | { ok: false; reas
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const LEVEL_KEYS = new Set(["dir", "done", "hints", "draft", "best", "seenStory"]);
-const TOP_KEYS = new Set(["format", "lang", "packs", "act", "exercises", "exported", "game"]);
+const TOP_KEYS = new Set(["format", "lang", "packs", "act", "saved", "exercises", "exported", "game"]);
 
 function levelIssue(key: string, value: unknown): string | null {
   if (!isRecord(value)) return `${key}: not an object`;
@@ -93,6 +95,9 @@ export function parseProgress(value: unknown): ProgressParse {
   if (value["act"] !== undefined && (typeof value["act"] !== "number" || !Number.isInteger(value["act"]))) {
     return { ok: false, reason: "invalid", detail: "act: not an integer" };
   }
+  if (value["saved"] !== undefined && (typeof value["saved"] !== "string" || Number.isNaN(Date.parse(value["saved"])))) {
+    return { ok: false, reason: "invalid", detail: "saved: not a date" };
+  }
   const exercises = value["exercises"];
   if (!isRecord(exercises)) return { ok: false, reason: "invalid", detail: "exercises: not an object" };
   for (const [key, level] of Object.entries(exercises)) {
@@ -101,6 +106,7 @@ export function parseProgress(value: unknown): ProgressParse {
   }
   const progress: Progress = { format: 1, lang: value["lang"], packs: packs as string[], exercises: exercises as Record<string, LevelProgress> };
   if (typeof value["act"] === "number") progress.act = value["act"];
+  if (typeof value["saved"] === "string") progress.saved = value["saved"];
   return { ok: true, progress };
 }
 
@@ -124,4 +130,23 @@ export function mergeProgress(older: Progress, newer: Progress): Progress {
     exercises[key] = merged;
   }
   return { ...newer, packs: [...new Set([...older.packs, ...newer.packs])], exercises };
+}
+
+/**
+ * Merges an imported file into the progress in place (ADR 0017): the side
+ * written last gives the drafts; a side without a date counts as older.
+ */
+export function mergeImported(local: Progress, file: Progress): Progress {
+  const time = (p: Progress): number => (p.saved === undefined ? -Infinity : Date.parse(p.saved));
+  return time(file) > time(local) ? mergeProgress(local, file) : mergeProgress(file, local);
+}
+
+/** The exported file: the progress, plus when and by which version of the game. */
+export function exportProgress(progress: Progress, game: string, now: Date): Progress & { exported: string; game: string } {
+  return { ...progress, exported: now.toISOString(), game };
+}
+
+/** Levels certified, for the summary of an import. */
+export function certifiedCount(progress: Progress): number {
+  return Object.values(progress.exercises).filter((l) => l.done).length;
 }

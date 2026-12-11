@@ -5,7 +5,7 @@
 ## État actuel
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
-- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 en cours : 6a, le simulateur de l'acte 3 (#39) ; 6b, les niveaux 3.1 à 3.7 et le jeu.
+- **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 en cours : 7a, navigation entre actes, export et import de la progression ; 7b, hors ligne (PWA) ; 7c, `/impeccable audit` puis `polish`.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
@@ -28,6 +28,20 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-11 — Jalon 2, étape 7a : changer d'acte, exporter et importer la progression
+
+- **Rail** : avec trois actes jouables, on ne pouvait revenir à l'acte 1 qu'en tapant l'adresse d'un niveau. Un acte jouable est maintenant un bouton : il ouvre le premier niveau de l'acte encore à certifier, ou son dernier niveau.
+- **Export et import** (ADR 0017, complété) :
+  - au pied de la liste des niveaux, « Ta progression » avec Exporter et Importer ;
+  - l'export télécharge `zeroemit-progression.json` (la progression, plus `exported` et `game`) ;
+  - l'import valide le fichier avant tout changement, puis propose Annuler, Remplacer ou Fusionner (par défaut) dans une `<dialog>` modale ;
+  - un fichier abîmé ou d'un format plus récent est refusé, avec la raison, et rien ne change.
+- **Le côté le plus récent** : la progression garde la date de sa dernière écriture (`saved`, facultatif, format toujours 1). La fusion prend les brouillons du côté écrit en dernier (`mergeImported`, dans `packages/levels`).
+- **Autre onglet** : l'événement `storage` rechargeait la progression sans le dire, et l'éditeur gardait l'ancien brouillon. Il recharge maintenant l'écran du niveau et l'annonce. L'import fait de même.
+- **Vérifié dans Chrome** (sans tête, piloté par un script hors du dépôt) : changer d'acte, exporter, importer et fusionner (niveau certifié, indices et brouillon restaurés), refus d'un format 2 et d'un JSON cassé, Échap, focus rendu au bouton Importer.
+- **Piège** : retirer la `<dialog>` du DOM avant de la fermer perd le focus. Il faut la fermer d'abord et laisser l'événement `close` la retirer.
+
 
 ### 2026-12-11 — Jalon 2, étape 6b : les niveaux de l'acte 3 et le jeu
 

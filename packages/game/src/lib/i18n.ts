@@ -156,6 +156,36 @@ const UI = {
   placeWaitFrom: { fr: "venu de `{name}`, attend son partenaire devant `{kind}`", en: "from `{name}`, waits for its partner at `{kind}`" },
   placeOut: { fr: "sorti de `{kind}`", en: "out of `{kind}`" },
   link: { fr: "le lien", en: "the link" },
+  keepTitle: { fr: "Ta progression", en: "Your progress" },
+  keepWhere: { fr: "Elle reste dans ce navigateur. Exporte-la pour la garder ailleurs.", en: "It stays in this browser. Export it to keep it elsewhere." },
+  exportProgress: { fr: "Exporter", en: "Export" },
+  exportTip: { fr: "Télécharger ta progression dans un fichier", en: "Download your progress as a file" },
+  importProgress: { fr: "Importer", en: "Import" },
+  importTip: { fr: "Reprendre une progression depuis un fichier", en: "Load your progress from a file" },
+  importTitle: { fr: "Importer une progression", en: "Import a progress file" },
+  importFromFile: { fr: "Dans le fichier", en: "In the file" },
+  importHere: { fr: "Dans ce navigateur", en: "In this browser" },
+  importSaved: { fr: "enregistré le {date}", en: "saved on {date}" },
+  levelsCertifiedOne: { fr: "{n} niveau certifié", en: "{n} level certified" },
+  levelsCertifiedMany: { fr: "{n} niveaux certifiés", en: "{n} levels certified" },
+  importExplain: {
+    fr: "Fusionner garde, niveau par niveau, le meilleur des deux : un niveau certifié d'un côté le reste, et les indices ouverts restent comptés. Remplacer efface la progression de ce navigateur.",
+    en: "Merging keeps the best of both, level by level: a level certified on either side stays certified, and opened hints still count. Replacing erases the progress in this browser.",
+  },
+  importMerge: { fr: "Fusionner", en: "Merge" },
+  importReplace: { fr: "Remplacer", en: "Replace" },
+  cancel: { fr: "Annuler", en: "Cancel" },
+  close: { fr: "Fermer", en: "Close" },
+  importNewer: {
+    fr: "Ce fichier vient d'une version plus récente de Zero Emit. Recharge la page pour obtenir la dernière version, puis réessaie. Rien n'a changé ici.",
+    en: "This file comes from a newer version of Zero Emit. Reload the page to get the latest version, then try again. Nothing changed here.",
+  },
+  importInvalid: {
+    fr: "Ce fichier n'est pas une progression Zero Emit, ou il a été modifié à la main. Rien n'a changé ici.",
+    en: "This file is not a Zero Emit progress file, or it was edited by hand. Nothing changed here.",
+  },
+  importRefused: { fr: "Import impossible", en: "Cannot import" },
+  importDone: { fr: "Progression importée : {what}.", en: "Progress imported: {what}." },
   otherTab: { fr: "Progression mise à jour depuis un autre onglet.", en: "Progress updated from another tab." },
 } satisfies Dict;
 
@@ -163,6 +193,12 @@ export type UiKey = keyof typeof UI;
 
 export function t(lang: Lang, key: UiKey, vars: Record<string, string | number> = {}): string {
   return UI[key][lang].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}
+
+/** "{n} levels certified", with French's singular for 0 and 1. */
+export function levelsCertified(lang: Lang, n: number): string {
+  const one = lang === "fr" ? n < 2 : n === 1;
+  return t(lang, one ? "levelsCertifiedOne" : "levelsCertifiedMany", { n });
 }
 
 export const POLLUTANT_NAMES: Record<Pollutant, { fr: string; en: string }> = {

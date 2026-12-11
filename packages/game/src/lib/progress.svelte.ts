@@ -3,7 +3,7 @@
  * localStorage, written on each success and hint, and shortly after typing.
  * Another tab's write reloads this one (`storage` event).
  */
-import { emptyProgress, localScore, parseProgress, type Lang, type LevelProgress, type Progress } from "@zeroemit/levels";
+import { emptyProgress, exportProgress, localScore, mergeImported, parseProgress, type Lang, type LevelProgress, type Progress } from "@zeroemit/levels";
 
 export const STORAGE_KEY = "zeroemit:progress:v1";
 const DRAFT_DELAY_MS = 600;
@@ -56,6 +56,7 @@ class ProgressStore {
   #save(): void {
     if (this.#draftTimer !== null) clearTimeout(this.#draftTimer);
     this.#draftTimer = null;
+    this.value.saved = new Date().toISOString();
     try {
       this.#storage?.setItem(STORAGE_KEY, JSON.stringify(this.value));
     } catch {
@@ -112,6 +113,18 @@ class ProgressStore {
     this.#update(key, (l) => ({ ...l, done: true, best }));
     this.#save();
     return score;
+  }
+
+  /** An imported file (already validated): replaces the progress, or is merged into it. */
+  import(file: Progress, how: "replace" | "merge"): void {
+    this.value = how === "replace" ? structuredClone(file) : mergeImported($state.snapshot(this.value), file);
+    this.#save();
+  }
+
+  /** The file to download: the progress, dated, with the game's version. */
+  exported(): string {
+    this.flush();
+    return `${JSON.stringify(exportProgress($state.snapshot(this.value), __GAME_VERSION__, new Date()), null, 2)}\n`;
   }
 
   flush(): void {

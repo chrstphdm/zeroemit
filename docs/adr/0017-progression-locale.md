@@ -65,3 +65,10 @@ S'y ajoutent, pour tout le jeu : la langue, les packs chargés et l'acte en cour
 - **Compter les indices dans le classement** : invérifiable, donc contraire à l'ADR 0008 (« jamais de confiance au score envoyé par le joueur »).
 - **Bloquer la pénalité côté serveur** : il n'y a pas de serveur.
 - **Un compte GitHub pour synchroniser la progression** : du travail en plus, et des données personnelles, sans besoin réel à ce stade.
+
+## Complément (2026-12-11, jalon 2, étape 7a)
+
+- Pour savoir quel côté d'un import est **le plus récent**, l'objet garde la date de sa dernière écriture dans le navigateur : champ facultatif `saved` (ISO 8601). Le format reste le 1 ; la CLI ne l'écrit pas, et un côté sans date compte comme le plus ancien.
+- Le fichier exporté contient aussi `exported` (la date de l'export) et `game` (la version du jeu). La boîte d'import montre la date d'export.
+- `mergeImported`, `exportProgress` et `certifiedCount` rejoignent `packages/levels/src/progress.ts`, sans Node ni DOM.
+

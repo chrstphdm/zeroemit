@@ -31,7 +31,8 @@ for(const density of [2,4]){
    const a=(x+.5-m.w/2)/(m.w/2),b=(y+.5-m.h/2)/(m.h/2),u=(a+b)/2+.5,v=(b-a)/2+.5,alpha=m.data[(y*m.w+x)*4+3];
    if(Math.abs(a)+Math.abs(b)>1){assert.equal(alpha,0);continue;}
    const flags=[u<.06&&v<.06,u>.94&&v<.06,u>.94&&v>.94,u<.06&&v>.94];
-   flags.forEach((v,i)=>{if(v)corners[i].push(alpha);});
+   // Test interior corner samples; edge pixels may have subpixel antialias coverage.
+   if(u>.02&&u<.98&&v>.02&&v<.98)flags.forEach((v,i)=>{if(v)corners[i].push(alpha);});
   }
   for(let i=0;i<4;i++){assert(corners[i].length>0);assert(corners[i].every(a=>a===(mask&(16<<i)?255:0)),name+" corner "+i);}
   checked++;

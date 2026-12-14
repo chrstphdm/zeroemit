@@ -25,6 +25,7 @@ export function executeStationTask({script,files,resource,resourceMode,threshold
   const output:Record<string,string>=Object.create(null),errors:string[]=[];
   const io:StationIo={readFile:p=>Object.hasOwn(files,p)?files[p]!:null,writeFile:(p,c)=>{output[p]=c;},stderr:l=>errors.push(l)};
   const status=runAgent(script.trim().split(" ").slice(1),io);
+  if(status===null)return {kind:"unsupported",message:"Unknown agent command"};
   const logs={exitCode:status,stdout:"",stderr:errors.length?errors.join("\n")+"\n":""};
  return status===0?{kind:"success",files:output,...logs}:{kind:"error",message:errors.join("\n"),...logs};
  }

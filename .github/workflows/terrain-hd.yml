@@ -1,0 +1,43 @@
+name: Illustrated HD terrain pack
+
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/build-substrates*.mjs'
+      - 'packages/game/artwork/verify-substrates-hd.mjs'
+      - 'packages/game/artwork/png-rgba.mjs'
+      - '.github/workflows/terrain-hd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terrain-hd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Checkout the BiomeRenderer alpha with native frame density (V6.6, PR #26)
+        uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 73d74c3503ef24e923e99a70b2ef8f5a261f561d
+          path: .zeroemit/biomerenderer-hd
+          persist-credentials: false
+      - run: npm --prefix .zeroemit/biomerenderer-hd install --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix .zeroemit/biomerenderer-hd run build
+      - run: node packages/game/artwork/build-substrates.mjs
+      - name: Generate the HD pack twice; it must be byte-identical
+        run: |
+          node packages/game/artwork/build-substrates-hd.mjs .zeroemit/terrain-pack-hd
+          node packages/game/artwork/build-substrates-hd.mjs .zeroemit/terrain-pack-hd-again
+          diff -r .zeroemit/terrain-pack-hd .zeroemit/terrain-pack-hd-again
+      - run: node packages/game/artwork/verify-substrates-hd.mjs .zeroemit/terrain-pack-hd .zeroemit/terrain-pack .zeroemit/biomerenderer-hd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zeroemit-terrain-pack-hd
+          path: .zeroemit/terrain-pack-hd/
+          if-no-files-found: error

@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disgusting — matières continues</title><style>body{background:#161b1c;color:#eee;font:16px system-ui;margin:0}main{max-width:1180px;padding:24px;margin:auto}h1{font-size:32px}h2{font-size:18px}p{color:#bac1bc;line-height:1.55}.row{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:8px;margin-bottom:16px}.cell{background:#232929;border:1px solid #404944;border-radius:8px;text-align:center;padding:8px}.cell canvas{width:100%;height:auto;image-rendering:pixelated}.wrap{overflow:auto}.note{font-size:13px}.eyebrow{color:#d8b962;letter-spacing:.1em;font-size:12px;text-transform:uppercase}</style><main><div class="eyebrow">Zero Emit · étude statique HD</div><h1>Disgusting — nappes connectées</h1><p>Les textures proviennent des masters V2. Les raccords changent quand une cellule cesse explicitement de porter la couche ; les terrains, les trous et les cellules propres restent intacts.</p><div id="rows" class="wrap"></div><p class="note">Composition Canvas 2D indépendante, à partir des ressources réelles. Elle ne constitue pas un test PixiJS, GPU ni une simulation. Motifs répétés : première exploration artistique, sans coulures latérales ni animation.</p></main><script>const D=__ATLAS_DATA__;
+const load=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src;});
+const cells=[[0,0],[1,0],[2,0],[0,1],[2,1]],key=(x,y)=>x+","+y,all=new Set(cells.map(([x,y])=>key(x,y))),neighbors=[[-1,0],[1,0],[0,-1],[0,1]];
+const states=[new Set(["0,0","1,0","2,0","2,1"]),new Set(["0,0","2,0","2,1"]),new Set()];
+const titles=["Nappe connectée","Rupture du raccord","Couche absente"];
+Promise.all([load(D.images.terrain),load(D.images.material)]).then(([ground,mat])=>{
+ const root=document.querySelector("#rows"),z=3;
+ for(let i=0;i<5;i++){
+  const title=document.createElement("h2");title.textContent=D.labels[i];root.append(title);
+  const row=document.createElement("div");row.className="row";root.append(row);
+  for(let n=0;n<3;n++){
+   const box=document.createElement("div"),caption=document.createElement("strong"),canvas=document.createElement("canvas");
+   box.className="cell";caption.textContent=titles[n];canvas.width=640;canvas.height=420;canvas.setAttribute("role","img");canvas.setAttribute("aria-label",D.labels[i]+": "+titles[n]);box.append(caption,canvas);row.append(box);
+   const c=canvas.getContext("2d");c.imageSmoothingEnabled=false;
+   const draw=(img,f,x,y,d)=>c.drawImage(img,f.x,f.y,f.width,f.height,x-f.anchor.x/d*z,y-f.anchor.y/d*z,f.width/d*z,f.height/d*z);
+   const position=(x,y)=>[275+(x-y)*32*z,125+(x+y)*16*z];
+   for(const [x,y] of [...cells].sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[0]-b[0])){
+    const e=(!all.has(key(x,y+1))?1:0)|(!all.has(key(x+1,y))?2:0);
+    draw(ground,D.terrain["ground/ze-"+D.grounds[i]+"/0/"+e+"/0"],...position(x,y),1);
+   }
+   for(const [x,y] of cells){if(!states[n].has(key(x,y)))continue;let mask=0;neighbors.forEach(([dx,dy],j)=>{if(states[n].has(key(x+dx,y+dy)))mask|=1<<j;});draw(mat,D.material["material/ze-"+D.layers[i]+"/"+mask],...position(x,y),4);}
+  }
+ }
+ document.body.dataset.ready="true";
+}).catch(e=>{document.body.dataset.error=String(e);const p=document.createElement("p");p.textContent="Erreur de chargement : "+String(e);document.querySelector("main").append(p);});</script>

@@ -1,0 +1,56 @@
+name: Disgusting material surfaces
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-materials.yml'
+      - 'docs/disgusting-materials.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  materials:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: ec66c0668da9b983bfa4e00d5fea114d440e5b83
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Reproduce surface atlas from the committed master
+        run: |
+          for target in .zeroemit/disgusting-v2 .zeroemit/materials-repeat; do
+            node packages/game/artwork/build-substrates.mjs "$target"
+            node packages/game/artwork/build-disgusting-v2.mjs "$target"
+            node packages/game/artwork/build-disgusting-materials.mjs "$target"
+          done
+          for name in disgusting-materials-2x.png disgusting-materials-4x.png disgusting-materials-2x-manifest.json disgusting-materials-4x-manifest.json combined-materials-2x-manifest.json combined-materials-4x-manifest.json material-study.json disgusting-materials-preview.html; do
+            cmp ".zeroemit/disgusting-v2/$name" ".zeroemit/materials-repeat/$name"
+          done
+      - name: Validate actual pixels and renderer material contract
+        run: node packages/game/artwork/verify-disgusting-materials.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disgusting-material-surfaces
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting-v2/disgusting-materials-*.png
+            .zeroemit/disgusting-v2/disgusting-materials-*-manifest.json
+            .zeroemit/disgusting-v2/combined-materials-*-manifest.json
+            .zeroemit/disgusting-v2/material-study.json
+            .zeroemit/disgusting-v2/disgusting-materials-preview.html
+            .zeroemit/disgusting-v2/disgusting-v2-2x.png
+            .zeroemit/disgusting-v2/disgusting-v2-4x.png
+            .zeroemit/disgusting-v2/substrates.png
+          if-no-files-found: error

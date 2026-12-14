@@ -356,6 +356,18 @@
                       "type": "string"
                     },
                     "minItems": 1
+                  },
+                  "metadata": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^.*$": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "minItems": 1
                   }
                 },
                 "additionalProperties": false

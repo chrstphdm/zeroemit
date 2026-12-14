@@ -1,0 +1,103 @@
+id: metadata-travels
+act: 4
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: La fiche voyage avec le relevé
+  en: Metadata travels with the reading
+story:
+  fr: "Les deux tâches écrivent un fichier nommé treated.json. Leur nom ne suffit donc plus à distinguer les tuiles dans le flux. La fiche de suivi doit rester attachée au fichier avant et après le tamisage."
+  en: "Both tasks write a file named treated.json. The filename no longer identifies the tile in the stream. Its tracking record must stay attached to the file before and after treatment."
+goal:
+  fr: "Associe à chaque fichier une fiche [id: f.baseName], fais passer le couple dans SIEVE et conserve la fiche en sortie. Affiche l'identifiant avec la concentration réellement obtenue."
+  en: "Associate each file with a record [id: f.baseName], send the pair through SIEVE and preserve the record in its output. Display the identifier together with the actual resulting concentration."
+concepts: [tuple, val, path-input, path-output]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 100, oil: 8}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {plastics: 100}
+starter: |
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+  
+      output:
+      tuple val(meta), path('treated.json')
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      tagged = readings.map { f -> [[id: 'unknown'], f] }
+      SIEVE(tagged).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["A01: 10", "A02: 28"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10,
+              "oil": 8
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 28
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+hints:
+  - fr: "Le tuple contient deux éléments : une valeur (la fiche) et un chemin vers un fichier. Le process renvoie le même type de couple."
+    en: "The tuple has two elements: a value (the record) and a file path. The process returns the same kind of pair."
+  - fr: "Dans le map, remplace l'identifiant inconnu par une propriété du fichier. baseName retire l'extension .json."
+    en: "In map, replace the unknown identifier with a file property. baseName removes the .json extension."
+  - fr: "Écris tagged = readings.map { f -> [[id: f.baseName], f] }. val(meta) conserve cette fiche sans la transformer en fichier."
+    en: "Write tagged = readings.map { f -> [[id: f.baseName], f] }. val(meta) preserves the record without staging it as a file."
+solution: |
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+  
+      output:
+      tuple val(meta), path('treated.json')
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      tagged = readings.map { f -> [[id: f.baseName], f] }
+      SIEVE(tagged).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html

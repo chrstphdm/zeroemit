@@ -105,7 +105,10 @@ export const TaskConcurrencyCheck = Type.Object({
     completed: Type.Integer({minimum:1}),
   }, closed),
 }, closed);
-export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck]);
+export const TaskResourcesCheck = Type.Object({
+  task_resources: Type.Object({producer:Type.String({minLength:1}),process:Type.String({minLength:1}),count:Type.Integer({minimum:1})},closed),
+},closed);
+export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck]);
 
 export const Level = Type.Object(
   {

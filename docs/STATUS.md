@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Protocole de coordination intersessions (#58)
+
+- **Protocole enregistré** dans `CLAUDE.md` (section « Protocole de coordination GitHub », avant « Commandes ») et dans les `AGENTS.md` de FlowRenderer (#4) et BiomeRenderer (#13) : GitHub source de vérité, `gh` pour issues, PR, commentaires et CI ; issue et périmètre annoncés avant tout chantier ; branche dédiée ; compte rendu structuré (modifications, SHA, tests, résultats, limites, prochaine action) dans l'issue et la PR ; aucune fusion sans accord explicite ; pas de relais des comptes rendus par l'utilisateur.
+- **Ajout seul**, placé hors des zones modifiées par les PR ouvertes (#54 ajoute `AGENTS.md`, qui renvoie à `CLAUDE.md`, et une section « Coordination et frontières » avant « Règles non négociables »).
+
 ### 2026-12-11 — Jalon 2 : le style 16 bits gardé, jetons du Flux alignés
 
 - **#48 fusionnée** : le joueur garde le style 16 bits. ADR 0020 l'acte (données en 16 bits, ni personnage ni décor, Silkscreen pour les nombres du plan seulement) ; la ligne de `docs/02-univers.md` sur Gitvana est mise à jour.

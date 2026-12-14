@@ -57,6 +57,16 @@ describe("trace guarantees, on every conformance case", () => {
         expect(run(script, { files, seed }).trace).toEqual(result.trace);
         expect(result.trace.truncated).toBe(false);
         expect(result.trace.events.map((e) => e.step)).toEqual(result.trace.events.map((_, i) => i));
+        expect(result.trace.schemaVersion).toBe(2);
+        let printed = 0;
+        for (const event of result.trace.events) {
+          if (event.type !== "view" && event.type !== "println") continue;
+          expect(event.stdout).toBe(printed);
+          expect(event.count).toBeGreaterThan(0);
+          if (event.type === "view") expect(result.stdout.slice(event.stdout, event.stdout + event.count!).join("\n")).toBe(result.viewLines[event.index]);
+          printed += event.count!;
+        }
+        expect(printed).toBe(result.stdout.length);
         const views = of(result.trace, "view");
         expect(views.map((v) => v.index)).toEqual(result.viewLines.map((_, i) => i));
         const texts = new Map(of(result.trace, "emit").map((e) => [e.item, e.value.text]));
@@ -77,9 +87,9 @@ function trace(script: string, files: Record<string, string> = {}, seed = 0): { 
 }
 
 describe("trace content", () => {
-  it("is empty for a script without channels (act 1)", () => {
+  it("records println even without channels (act 1)", () => {
     const { trace: t } = trace("workflow {\n    println('A01')\n}\n");
-    expect(t).toEqual({ graph: { nodes: [], edges: [] }, events: [], truncated: false });
+    expect(t).toEqual({ schemaVersion: 2, graph: { nodes: [], edges: [] }, events: [{ step: 0, type: "println", stdout: 0, count: 1 }], truncated: false });
   });
 
   it("records the plan: nodes at their call position, edges named after their variable", () => {

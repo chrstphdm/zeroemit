@@ -23,12 +23,13 @@
   --act: var(--act-plot);
   --act-wash: #e6edfa;
 
-  /* Pollutants (glossary, docs/02-univers.md). Each also has a pattern. */
-  --p-oil: #2a2623;
-  --p-metals: #7b4fa0;
-  --p-plastics: #2f6fb5;
-  --p-solvents: #e2b21c;
-  --p-forever: #c8372d;
+  /* Pollutants (glossary, docs/02-univers.md): the BiomeRenderer catalogue colours,
+     so a pollutant reads the same on the plot and in the Flow. Each also has a pattern. */
+  --p-oil: #30334a;
+  --p-metals: #a9b5c8;
+  --p-plastics: #f38cc9;
+  --p-solvents: #b66cf4;
+  --p-forever: #c4f9ef;
 
   /* Terrains: the tint behind a tile chip. */
   --t-sand: #f3e7c4;

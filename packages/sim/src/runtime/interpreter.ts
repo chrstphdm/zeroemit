@@ -78,8 +78,8 @@ export interface InterpreterHost {
   fs: VirtualFs;
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
-  /** Prints a line produced by `view`; returns its rank in the standard output. */
-  view: (text: string) => number;
+  /** Prints a line produced by `view`; returns its exact range in the standard output. */
+  view: (text: string) => { stdout: number; count: number };
 }
 
 export class Interpreter {

@@ -215,11 +215,11 @@ export interface Token {
   origin: number;
 }
 
-/** Trace events the band shows one at a time (`close` changes nothing visible). */
+/** Trace events the band shows one at a time, including channel closure. */
 export function visibleSteps(trace: Trace): number[] {
   const steps: number[] = [];
   trace.events.forEach((event, i) => {
-    if (event.type !== "close") steps.push(i);
+    steps.push(i);
   });
   return steps;
 }
@@ -313,6 +313,7 @@ export class Replay {
         }
         break;
       }
+      case "println":
       case "error":
         break;
     }

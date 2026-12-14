@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Diagnostic, RunResult } from "@zeroemit/sim";
-  import { tilesNamed } from "../lib/checks.js";
+  import type { ConsoleProjection } from "../lib/console-replay.js";
+  import { describeOutput, type ReferenceResolver } from "../lib/console-output.js";
   import { t, type Lang } from "../lib/i18n.js";
   import type { RunOutcome } from "../lib/sim-client.js";
   import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
@@ -10,20 +11,21 @@
     outcome: RunOutcome | null;
     running: boolean;
     lang: Lang;
-    tileIds: ReadonlySet<string>;
-    /** Tiles named by the line under the pointer or the focus. */
-    onlight: (tiles: ReadonlySet<string>) => void;
+    resolveReferences: ReferenceResolver;
+    /** Opaque references named by the line under the pointer or the focus. */
+    onlight: (references: ReadonlySet<string>) => void;
     ongoto: (line: number, column: number) => void;
     /** The line the Flow band's `view` is printing now (stdout rank). */
     flash?: number | null;
+    projection?: ConsoleProjection | null;
   }
 
-  let { outcome, running, lang, tileIds, onlight, ongoto, flash = null }: Props = $props();
+  let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null }: Props = $props();
 
   const EMPTY: ReadonlySet<string> = new Set();
   const result = $derived<RunResult | null>(outcome?.kind === "done" ? outcome.result : null);
   const errors = $derived<Diagnostic[]>(result?.diagnostics.filter((d) => d.severity === "error") ?? []);
-  const lines = $derived(result?.stdout.map((text) => ({ text, tiles: tilesNamed(text, tileIds) })) ?? []);
+  const lines = $derived(describeOutput((result?.stdout ?? []).slice(0, projection?.count ?? result?.stdout.length ?? 0), resolveReferences));
 </script>
 
 <section class="console" aria-labelledby="console-title" aria-busy={running}>
@@ -39,17 +41,17 @@
       {#key outcome}
         <ol class="lines">
           {#each lines as line, i (i)}
-            {#if line.tiles.length > 0}
-              <!-- Focusable so that the keyboard, like the pointer, lights the tiles a line names. -->
+            {#if line.references.length > 0}
+              <!-- Focusable so that the keyboard, like the pointer, highlights the references a line names. -->
               <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
               <li
                 class="line named"
                 class:flash={flash === i}
                 style:--i={Math.min(i, 30)}
                 tabindex="0"
-                onpointerenter={() => onlight(new Set(line.tiles))}
+                onpointerenter={() => onlight(new Set(line.references))}
                 onpointerleave={() => onlight(EMPTY)}
-                onfocus={() => onlight(new Set(line.tiles))}
+                onfocus={() => onlight(new Set(line.references))}
                 onblur={() => onlight(EMPTY)}
               >{line.text}</li>
             {:else}
@@ -64,7 +66,7 @@
           </p>
         {/each}
         {#if errors.length > 0}<p class="explain">{t(lang, "lintErrors")}</p>{/if}
-        {#if result?.error}
+        {#if result?.error && (projection === null || projection.errorVisible)}
           <p class="err">
             ERROR ~ {result.error.message}
             {#if result.error.line > 0}
@@ -73,7 +75,12 @@
           </p>
           <p class="explain"><Rich text={t(lang, result.error.kind === "unsupported" ? "unsupported" : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
         {/if}
-        {#if lines.length === 0 && errors.length === 0 && !result?.error}
+        {#if projection?.pending}
+          {#if lines.length === 0}<p class="hint">{t(lang, "consolePending")}</p>{/if}
+        {:else if projection?.partial}
+          <p class="hint">{t(lang, "consolePartial")}</p>
+          <details><summary>{t(lang, "consoleFull")}</summary><pre>{result?.stdout.join("\n")}</pre>{#if result?.error}<p class="err">{result.error.message}</p>{/if}</details>
+        {:else if lines.length === 0 && errors.length === 0 && !result?.error}
           <p class="hint">{t(lang, "consoleNothing")}</p>
         {/if}
       {/key}

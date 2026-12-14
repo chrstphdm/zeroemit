@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Objets et dangers explicites Disgusting (#89)
+
+- Huit masters supplémentaires, trois densités et 24 frames ; pack combiné de 524 frames en ×2/×4. Master binaire vérifié, galerie autonome, tests des pixels et des plans V6.6. Aucune inférence de danger à partir des couches, aucun changement de production. Voir `docs/disgusting-extra.md`.
+- Génération locale déterministe et contrôle des 24 frames réussis ; CI complète et revue graphique/GPU à confirmer.
+
 ### 2026-12-14 — Coulures Disgusting sur faces exposées (#86)
 
 - Pack expérimental des cinq matières, deux faces par matière aux densités ×2/×4, dérivées des masters V2. Moteur BiomeRenderer V6.6 alpha (#26) épinglé. Atlas, galerie comparative, tests des pixels et plans de rendu. Aucun changement de production ni simulation d'écoulement.

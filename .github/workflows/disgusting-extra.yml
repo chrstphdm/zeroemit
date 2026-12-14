@@ -1,0 +1,61 @@
+name: Disgusting extra objects
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-extra.yml'
+      - 'docs/disgusting-extra.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  objects:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 73d74c3503ef24e923e99a70b2ef8f5a261f561d
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Reproduce object atlases from committed master
+        run: |
+          echo '3f4783ac221607b0d56c33ba023ba48de182312078b43a3fca122114244fcc52  packages/game/artwork/disgusting-extra-objects/objects-master-4x.png' | sha256sum --check
+          for target in .zeroemit/disgusting-v2 .zeroemit/extra-repeat; do
+            node packages/game/artwork/build-substrates.mjs "$target"
+            node packages/game/artwork/build-disgusting-v2.mjs "$target"
+            node packages/game/artwork/build-disgusting-materials.mjs "$target"
+            node packages/game/artwork/build-disgusting-faces.mjs "$target"
+            node packages/game/artwork/build-disgusting-extra.mjs "$target"
+          done
+          for name in disgusting-extra-1x.png disgusting-extra-2x.png disgusting-extra-4x.png disgusting-extra-1x-manifest.json disgusting-extra-2x-manifest.json disgusting-extra-4x-manifest.json combined-extra-2x-manifest.json combined-extra-4x-manifest.json extra-objects-study.json disgusting-extra-preview.html; do
+            cmp ".zeroemit/disgusting-v2/$name" ".zeroemit/extra-repeat/$name"
+          done
+      - name: Verify actual object pixels and renderer plans
+        run: node packages/game/artwork/verify-disgusting-extra.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disgusting-extra-objects
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting-v2/disgusting-extra-*.png
+            .zeroemit/disgusting-v2/disgusting-extra-*-manifest.json
+            .zeroemit/disgusting-v2/combined-extra-*-manifest.json
+            .zeroemit/disgusting-v2/extra-objects-study.json
+            .zeroemit/disgusting-v2/disgusting-extra-preview.html
+            .zeroemit/disgusting-v2/disgusting-faces-*.png
+            .zeroemit/disgusting-v2/disgusting-materials-*.png
+            .zeroemit/disgusting-v2/disgusting-v2-2x.png
+            .zeroemit/disgusting-v2/disgusting-v2-4x.png
+            .zeroemit/disgusting-v2/substrates.png
+          if-no-files-found: error

@@ -550,6 +550,14 @@
         "treated A02: 44"
       ]
     },
+    "levels/act-04-the-stations/05-braid-enough.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 40",
+        "A02: 32",
+        "A03: 20"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

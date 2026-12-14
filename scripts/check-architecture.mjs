@@ -1,4 +1,4 @@
-// Initial manifest-level architecture guard. Source imports and theme independence
+// Manifest-level architecture guard. Source imports and theme independence
 // require separate checks; dev-only dependencies are not production dependencies.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -50,4 +50,5 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log("Architecture: " + manifests.length + " package manifests checked; six self-checks passed.");
+  await import("./check-source-boundaries.mjs");
 }

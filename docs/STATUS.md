@@ -31,7 +31,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ### 2026-12-14 — Frontières architecturales (proposition)
 
-- #53 : ADR 0022 proposé, protocole intersessions dans AGENTS.md et contrôle initial des dépendances de production des packages en CI. Pas de migration ni de séparation de dépôt effectuée. Vérification locale et CI à confirmer avant fusion ; imports et indépendance de thème restent à tester.
+- #53 : ADR 0022 proposé, protocole intersessions dans AGENTS.md et contrôle initial des dépendances de production des packages en CI. Pas de migration ni de séparation de dépôt effectuée. Première CI verte (49255518817). Deuxième incrément : analyse des imports statiques/littéraux TypeScript et Svelte, refus des imports de production non déclarés et des chemins inter-packages hors API ; extraction du résolveur métier de la console, test de substitution de thème avec deux scripts minimaux. Nouvelle CI à vérifier. Les imports dynamiques calculés et le découplage du graphe/jetons restent hors de ce contrôle.
 
 ### 2026-12-11 — Jalon 2 : le style 16 bits gardé, jetons du Flux alignés
 

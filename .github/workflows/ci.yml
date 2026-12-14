@@ -19,7 +19,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Architecture boundaries (package manifests)
+      - name: Architecture boundaries (manifests and source imports)
         run: pnpm architecture:check
       - name: Generated parser is up to date
         run: pnpm parser:generate && git diff --exit-code packages/sim/src/parser/generated

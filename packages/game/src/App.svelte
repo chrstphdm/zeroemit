@@ -12,7 +12,7 @@
   import Nav from "./components/Nav.svelte";
   import Patterns from "./components/Patterns.svelte";
   import Rich from "./components/Rich.svelte";
-  import type { CheckResult } from "./lib/checks.js";
+  import { tilesNamed, type CheckResult } from "./lib/checks.js";
   import { levelsCertified, t } from "./lib/i18n.js";
   import { seedMatters } from "./lib/flow.js";
   import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
@@ -456,7 +456,7 @@
       {/if}
 
       <Expected checks={level.checks} {results} {lang} />
-      <Console {outcome} {running} {lang} {tileIds} {flash} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+      <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
       <Checks checks={level.checks} {results} {lang} />
     </div>
   </main>

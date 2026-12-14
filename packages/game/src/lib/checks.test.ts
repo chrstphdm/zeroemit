@@ -418,3 +418,53 @@ describe("task work diagnostics and repair",()=>{
   expect(lint.taskDiagnostics??[]).toEqual([]);
  });
 });
+
+
+describe("open treatment strategy and budget",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/08-choose-treatment.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid optimization lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!,starter=Object.fromEntries(levelFiles(level,"starter"))["main.nf"]!;
+ const digestLine="DIGEST(oil).view { meta, f -> meta.id }";
+ const separator=solution.replace(digestLine,"separated = SEPARATE(oil)\n    separated.treated.view { meta, f -> meta.id }");
+ const boom=solution.replace(digestLine,"booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, f -> meta.id }");
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  const checks=evaluateChecks(level.checks,lintScript(script).script,result,files);
+  const score=checks.find(c=>c.kind==="treatment-budget");
+  if(!score||score.kind!=="treatment-budget")throw Error("Missing budget result");
+  return {result,checks,score};
+ }
+ it("accepts three different strategies with actual costs and residues over twenty seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   for(const [code,cost,remaining,residues] of [[solution,5,62,76],[separator,7,70,140],[boom,7,74,136]] as const){
+    const {result,checks,score}=exercise(code,seed);
+    expect(result.error).toBeNull();
+    expect(checks.every(c=>c.ok)).toBe(true);
+    expect(score).toMatchObject({ok:true,valid:true,cost,remaining,residues,covered:3,total:3,withinTarget:3,removed:300-remaining});
+    expect(projectTreatedTiles(level.map.tiles,result).reduce((sum,t)=>sum+Object.values(t.pollutants).reduce((a,v)=>a+v,0),0)).toBe(remaining);
+   }
+  }
+ });
+ it("rejects expensive complete work, incomplete work, wrong treatment and duplicate work",()=>{
+  const expensive=exercise(starter);
+  expect(expensive.result.status).toBe("success");
+  expect(expensive.score).toMatchObject({ok:false,valid:true,cost:45,covered:3,withinTarget:3,remaining:15,residues:141});
+  for(const code of [solution.replace(digestLine,""),solution.replace("DIGEST(oil)","DIGEST(solvents)"),solution.replace("SIEVE(plastics)","SIEVE(readings)")]){
+   const {score}=exercise(code);expect(score.ok).toBe(false);
+  }
+ });
+ it("rejects fabricated output, synthetic agent or hidden extra tasks",()=>{
+  const fake=exercise("workflow { channel.of('A01','A02','A03').view() }");
+  expect(fake.score.ok).toBe(false);
+  const synthetic=exercise(boom.replace("ABSORB(oil, booms)","ABSORB(oil, channel.of('boom-1'))"));
+  expect(synthetic.result.status).toBe("success");
+  expect(synthetic.score.ok).toBe(false);
+  const extra=exercise(solution.replace(digestLine,digestLine+"\n    CULTIVATE_FAKE = BRAID(channel.of('hair_boom'))"));
+  expect(extra.score.ok).toBe(true); // actual preparation is charged, even when unused
+  expect(extra.score.cost).toBe(6);
+  const tampered=exercise(solution);
+  const outputs=tampered.result.producedFiles!;
+  const changed={...tampered.result,producedFiles:outputs.map((f,i)=>i===0?{...f,content:"{}"}:f)};
+  expect(evaluateChecks(level.checks,lintScript(solution).script,changed,files).every(c=>c.ok)).toBe(false);
+ });
+});

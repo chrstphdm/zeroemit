@@ -10,14 +10,20 @@ title:
 story:
   fr: >
     La zone F dépend d'une nouvelle machine régionale, toute neuve… et vide : aucune
-    station n'y est installée, et le séparateur échoue avant même de commencer. Plutôt
+    station n'y est installée, et le séparateur échoue avant même de commencer. Ce n'est
+    pas le seul souci de machines : ton collègue de l'autre région a lancé le même pipeline
+    que toi, et ses résultats ne correspondent pas aux tiens, parce que ses stations n'ont
+    pas les mêmes versions. Plutôt
     que d'installer les stations à la main sur chaque machine, la région fournit un kit
     scellé : une image de conteneur qui contient la commande `station`, construite par
     `zeroemit` sous le nom `localhost/zeroemit-stations:1`. Il reste à dire à Nextflow de
     lancer les tâches dans ce kit.
   en: >
     Zone F depends on a new regional machine, brand new… and empty: no station is
-    installed on it, and the separator fails before it even starts. Rather than install
+    installed on it, and the separator fails before it even starts. That is not the only
+    machine trouble: your colleague from the other region ran the same pipeline as you, and
+    their results do not match yours, because their stations are not the same versions.
+    Rather than install
     the stations by hand on every machine, the region provides a sealed kit: a container
     image that holds the `station` command, built by `zeroemit` under the name
     `localhost/zeroemit-stations:1`. All that is left is to tell Nextflow to run the tasks

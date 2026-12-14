@@ -13,6 +13,8 @@ on:
       - 'conformance/check-boom-shortage.ts'
       - 'conformance/check-culture-queue.ts'
       - 'conformance/check-task-diagnostics.ts'
+      - 'conformance/native-treatment-budget.ts'
+      - 'conformance/check-treatment-budget.ts'
       - '.github/workflows/process-path.yml'
   workflow_dispatch:
 permissions:
@@ -46,17 +48,19 @@ jobs:
         run: node conformance/check-path-process.ts
 
       - name: Replay the actual new level in native Nextflow
-        run: node conformance/record-runs.ts levels/act-04-the-stations/01-first-treatment.yaml levels/act-04-the-stations/02-metadata-travels.yaml levels/act-04-the-stations/03-two-station-slots.yaml levels/act-04-the-stations/04-separate-residue.yaml levels/act-04-the-stations/05-braid-enough.yaml levels/act-04-the-stations/06-share-the-culture.yaml levels/act-04-the-stations/07-inspect-task-work.yaml && git diff --exit-code conformance/runs.json
+        run: node conformance/record-runs.ts levels/act-04-the-stations/01-first-treatment.yaml levels/act-04-the-stations/02-metadata-travels.yaml levels/act-04-the-stations/03-two-station-slots.yaml levels/act-04-the-stations/04-separate-residue.yaml levels/act-04-the-stations/05-braid-enough.yaml levels/act-04-the-stations/06-share-the-culture.yaml levels/act-04-the-stations/07-inspect-task-work.yaml levels/act-04-the-stations/08-choose-treatment.yaml && git diff --exit-code conformance/runs.json
       - name: Verify native resource shortage
         run: node conformance/check-boom-shortage.ts
       - name: Verify native queue culture
         run: node conformance/check-culture-queue.ts
       - name: Verify native task failure files
         run: node conformance/check-task-diagnostics.ts
+      - name: Verify native alternative treatment strategies
+        run: node conformance/check-treatment-budget.ts
       - name: Check and build the playable browser candidate
         run: pnpm --filter @zeroemit/game check && pnpm --filter @zeroemit/game build
       - uses: actions/upload-artifact@v4
         with:
-          name: act4-task-diagnostics-preview
+          name: act4-complete-preview
           path: packages/game/dist/
           if-no-files-found: error

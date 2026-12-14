@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Acte 4.2, la fiche voyage avec le relevé (#104)
+
+- Sous-ensemble tuple val/path symétrique, métadonnées chaînes conservées en sortie et dans les preuves de fichiers. Leçon FR/EN, contrôles exacts sur paires fichier/fiche, tests de métadonnées interverties, entrées mal formées et filiation. Validation native épinglée et build candidat par CI ; pas de nouveaux graphismes ni de déploiement.
+
 ### 2026-12-14 — Premier niveau de traitement (#101)
 
 - Socle #102 : test natif épinglé vert 49410188458, deux sorties identiques sur 20 graines. Le niveau 4.1, le contrôle `task_outputs`, la capacité sieve du worker et la projection des relevés réels sont préparés sur branche empilée. Aucun moteur graphique modifié. Certification distincte de l'état de la carte.

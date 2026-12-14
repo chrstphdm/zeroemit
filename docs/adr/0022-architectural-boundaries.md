@@ -1,13 +1,13 @@
 # 0022 — Frontières architecturales et indépendance de l'univers
 
-- Statut : proposé
+- Statut : accepté (2026-12-14, par l'utilisateur)
 - Date : 2026-12-14
 
 ## Contexte
 
 Zero Emit est le premier consommateur de deux moteurs graphiques expérimentaux. Un autre jeu d'apprentissage Nextflow, avec un univers culinaire par exemple, doit pouvoir réutiliser le socle sans embarquer le métier de la dépollution. Ce cas est un test de conception, pas un deuxième produit à développer.
 
-## Décision proposée
+## Décision
 
 - BiomeRenderer : rendu spatial et catalogues graphiques configurables. Ne connaît ni les règles de dépollution, ni Nextflow, ni Zero Emit.
 - FlowRenderer : visualisation spécialisée **Nextflow uniquement**, indépendante de l'univers et du simulateur concret. Connaît la sémantique documentée des opérateurs et projette des observations, ne réexécute pas le script, n'invente pas de résultats, d'états, d'ordre ou de temps. Un état non observable reste inconnu. Le format de trace et sa compatibilité sont versionnés.

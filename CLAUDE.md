@@ -40,7 +40,7 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 
 ## Coordination et frontières
 
-Lire aussi `AGENTS.md` pour le protocole intersessions GitHub et la proposition ADR 0022 (indépendance de l'univers, #53). Exécuter `pnpm architecture:check` après toute modification des dépendances. Les travaux graphiques et la validation sémantique restent coordonnés par les issues/PR dédiées.
+Lire aussi `AGENTS.md` pour le protocole intersessions GitHub et l'ADR 0022, accepté (frontières et indépendance de l'univers, #53) ; la trace v2 suit l'ADR 0023, accepté. Exécuter `pnpm architecture:check` après toute modification des dépendances. Les travaux graphiques et la validation sémantique restent coordonnés par les issues/PR dédiées.
 
 ## Règles non négociables
 

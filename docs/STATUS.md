@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Adaptateur BiomeRenderer (proposition)
+
+- #60 / ADR 0024 : projection pure des cartes, catalogue provisoire et diff de mises à jour ; contrat indépendant contre BiomeRenderer V6.2 épinglé, tests sur le pack. CI à vérifier. Pas de changement de l'interface ni de dépendance de production ; validation GPU et dessins des cinq terrains requis avant intégration.
+
 ### 2026-12-14 — Protocole de coordination intersessions (#58)
 
 - **Protocole enregistré** dans `CLAUDE.md` (section « Protocole de coordination GitHub », avant « Commandes ») et dans les `AGENTS.md` de FlowRenderer (#4) et BiomeRenderer (#13) : GitHub source de vérité, `gh` pour issues, PR, commentaires et CI ; issue et périmètre annoncés avant tout chantier ; branche dédiée ; compte rendu structuré (modifications, SHA, tests, résultats, limites, prochaine action) dans l'issue et la PR ; aucune fusion sans accord explicite ; pas de relais des comptes rendus par l'utilisateur.

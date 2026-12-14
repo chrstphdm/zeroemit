@@ -1,0 +1,44 @@
+name: BiomeRenderer contract
+
+on:
+  pull_request:
+    paths:
+      - 'packages/game/src/lib/biome-adapter*'
+      - 'packages/game/src/lib/i18n.ts'
+      - 'packages/game/contracts/**'
+      - 'packages/game/tsconfig.biomerenderer-contract.json'
+      - 'packages/levels/**'
+      - 'levels/**'
+      - '.github/workflows/biomerenderer-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zeroemit/levels build
+      - name: Checkout the exact public alpha under test
+        uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: d94c0b77b7731cef158352fc4e6e7ee5e1ee709e
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - run: npm --prefix .zeroemit/biomerenderer install --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix .zeroemit/biomerenderer run build
+      - name: Check structural adapter against real public declarations
+        run: pnpm --filter @zeroemit/game exec tsc -p tsconfig.biomerenderer-contract.json
+      - name: Check every level against the real public scene compiler
+        env:
+          ZEROEMIT_BIOME_RENDERER_DIR: ${{ github.workspace }}/.zeroemit/biomerenderer
+        run: pnpm exec vitest run packages/game/src/lib/biome-adapter.test.ts

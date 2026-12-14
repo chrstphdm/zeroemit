@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "biomerenderer": [
+        "../../.zeroemit/biomerenderer/dist/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "contracts/biomerenderer.ts"
+  ],
+  "exclude": []
+}

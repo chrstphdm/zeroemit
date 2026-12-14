@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Pack HD candidat (#97)
+
+- Assemblage indépendant sur `art/rc-hd-pack` à partir de #95, avec terrains et niveaux de main `9d065f2`, moteur V6.7 alpha `973d4cb`. 268 slots d'art retenus, repack physique, objets exclus absents des PNG distribuables ; bidon neutre redessiné, métaux rouille, microplastiques en fragments multicolores.
+- Contrats sur deux densités et cartes des niveaux jouables ; revue artistique, CI et intégration réelle restent des étapes distinctes. Voir `docs/rc-hd-pack.md`. Aucun déploiement.
+
 ### 2026-12-14 — Stabilisation RC, jonctions des nappes (#94)
 
 - Correctif des coins intérieurs : BiomeRenderer V6.7 alpha (#30), 47 masques canoniques, 155 slots supplémentaires par densité, pack complet de 679 frames. Tests pixels et moteur, galerie indépendante ; aucune donnée ou règle modifiée. Les anciens packs restent inchangés.

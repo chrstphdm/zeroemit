@@ -368,6 +368,10 @@
                       }
                     },
                     "minItems": 1
+                  },
+                  "emit": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                   }
                 },
                 "additionalProperties": false

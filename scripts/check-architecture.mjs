@@ -10,7 +10,7 @@ const allowed = new Map([
   ["@zeroemit/levels", []],
   ["@zeroemit/stations", []],
   ["@zeroemit/cli", ["@zeroemit/levels", "@zeroemit/stations", "@zeroemit/sim"]],
-  ["@zeroemit/game", ["@zeroemit/levels", "@zeroemit/sim"]],
+  ["@zeroemit/game", ["@zeroemit/levels", "@zeroemit/sim", "@zeroemit/stations"]],
 ]);
 
 function violations(manifests) {

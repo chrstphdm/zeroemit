@@ -80,6 +80,14 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
         else ctx.network.discard(out.node, item, "map-null");
       });
     }
+    case "flatten": {
+      noOptions(method,named);
+      if(args.length)throw new UnsupportedFeature("flatten with arguments");
+      return simpleOperator(ctx.network,source,method,at,(value,item,out)=>{
+        const emit=(v:Value):void=>{if(Array.isArray(v)){for(const member of v)emit(member);}else out.emit(v,[item]);};
+        emit(value);
+      });
+    }
     case "filter": {
       noOptions(method, named);
       const closure = closureArg(method, args)!;

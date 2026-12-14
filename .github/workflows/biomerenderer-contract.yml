@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'packages/game/src/lib/biome-adapter*'
+      - 'packages/game/src/lib/biome-substrates.ts'
+      - 'packages/game/artwork/**'
       - 'packages/game/src/lib/i18n.ts'
       - 'packages/game/contracts/**'
       - 'packages/game/tsconfig.biomerenderer-contract.json'
@@ -38,6 +40,15 @@ jobs:
       - run: npm --prefix .zeroemit/biomerenderer run build
       - name: Check structural adapter against real public declarations
         run: pnpm --filter @zeroemit/game exec tsc -p tsconfig.biomerenderer-contract.json
+      - name: Generate original substrate pack
+        run: node packages/game/artwork/build-substrates.mjs
+      - name: Verify all custom frames and real compiled draw plans
+        run: node packages/game/artwork/verify-substrates.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zeroemit-substrate-pack
+          path: .zeroemit/terrain-pack/
+          if-no-files-found: error
       - name: Check every level against the real public scene compiler
         env:
           ZEROEMIT_BIOME_RENDERER_DIR: ${{ github.workspace }}/.zeroemit/biomerenderer

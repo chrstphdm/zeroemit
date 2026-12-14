@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {join,resolve} from "node:path";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const dir=resolve(process.argv[2]??".zeroemit/terrain-pack"),engine=resolve(process.argv[3]??".zeroemit/biomerenderer");
+const pack=JSON.parse(readFileSync(join(dir,"manifest.json"),"utf8"));
+const png=readFileSync(join(dir,"substrates.png"));
+assert.equal(png.readUInt32BE(16),pack.pages[0].width);assert.equal(png.readUInt32BE(20),pack.pages[0].height);
+assert.equal(Object.keys(pack.frames).length,400);
+const api=require(join(engine,"dist/index.js")),assets=require(join(engine,"dist/assets.js"));
+const p=api.defineAssetPack(pack),a=assets.createAssets(p);
+const terrains=["sand","clay","rock","marsh","urban"];
+const catalog=api.defineCatalog({defaultBiome:"sand",biomes:Object.fromEntries(terrains.map(t=>[t,{label:t,sprite:"ze-"+t}])),layers:api.builtInCatalog.layers,objects:{}},p);
+for(const [name,frame] of Object.entries(pack.frames)){
+ const got=api.inspectAssetFrame(name,p);
+ assert.equal(got.source,"external",name);assert.deepEqual(got.anchor,frame.anchor);
+ assert.equal(got.width,frame.width);assert.equal(got.height,frame.height);
+}
+const s=require(join(engine,"dist/internal/scene.js"))(catalog,a),f=require(join(engine,"dist/internal/effects.js"))(catalog,a),l=require(join(engine,"dist/internal/lod.js"))(s,f);
+// All ordered neighboring pairs, both axes, each with a polluted cell.
+let plans=0;
+for(const t of terrains)for(const q of terrains)if(t!==q)for(const vertical of [false,true]){
+ const scene={width:vertical?1:2,height:vertical?2:1,biome:t,cells:[{x:0,y:0,biome:t,decoration:"none",pollutants:{pfas:7}},{x:vertical?0:1,y:vertical?1:0,biome:q,decoration:"none",pollutants:{metaux:3}}]};
+ for(const pollutionStyle of ["zones","map","stacks"]){
+ const options={pollutionStyle,grid:true,labels:true},base=l.prepare(s.compileScene(scene,options));
+ assert.equal(base.hits.length,2);
+ for(let lod=0;lod<4;lod++){
+   const plan=f.decorate(l.compile(base,lod,options),options);let ground=0,border=0;
+   for(const d of plan.draws)if(d.sprite){
+     const frame=a.resolve(d.sprite);
+     if(/^(ground|transition)\//.test(d.sprite)){assert.equal(frame.source,"external",d.sprite);if(d.sprite.startsWith("ground/"))ground++;else border++;}
+   }
+   assert.equal(ground,2);assert.equal(border,2);plans++;
+ }
+ }
+}
+console.log("400 external frames resolved; "+plans+" actual renderer plans verified; no GPU measurement.");

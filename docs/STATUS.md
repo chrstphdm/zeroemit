@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Terrains et décors illustrés en haute définition (#91)
+
+- **Fait** : `build-substrates-hd.mjs` génère les cinq terrains et leurs décors en illustration, à ×4 (environ 700 Ko) et ×2 (environ 230 Ko). Le pack fournit les mêmes emplacements que le pack ×1, avec une grille haute définition et des bords biseautés à la place des transitions. `verify-substrates-hd.mjs` passe contre BiomeRenderer 6.6 : emplacements, densité, géométrie logique, plans réels, décor sous les taches. Nouvelle CI `terrain-hd.yml`, avec une double génération identique. Vérifié dans Chrome avec le pack Disgusting : aucune erreur.
+- **Limites** : les terrains restent moins détaillés que les illustrations Disgusting ; deux variantes de dessus par terrain seulement ; le décor passe sur les nappes tant que le moteur ne change pas son ordre de dessin (biomerenderer#26).
+- **Reste** : revue artistique du propriétaire ; moteur ≥ 6.4 publié avant toute intégration.
+
 ### 2026-12-14 — ADR 0025 : la parcelle illustrée en haute définition (#91)
 
 - **Décision du propriétaire** (après la revue #88) : on garde les illustrations du pack Disgusting ; les terrains et les décors évoluent pour leur correspondre. L'ADR 0025 remplace le pixel art de l'ADR 0021 et garde ses autres règles (décor, une forme par polluant, certifier n'est pas dépolluer). Il ajoute un garde-fou Terra Nil : des blocs sur fond neutre, sans paysage continu, et une carte qui ne reverdit pas.

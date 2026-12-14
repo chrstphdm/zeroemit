@@ -135,3 +135,7 @@ Pour chaque niveau :
 6. niveaux locaux : les tests nf-test passent avec la solution et échouent avec le code de départ.
 
 **Mode agent de Nextflow.** Depuis la 26.04, Nextflow passe en « mode agent » quand la variable `AGENT` ou `CLAUDECODE` vaut vrai (cas d'une session Claude Code) : le journal est remplacé par des lignes `[PIPELINE]`, `[WORKDIR]`, `[SUCCESS]` sur la sortie standard, et en 26.10.7 les lignes de `view` n'y sont plus séparées par des retours à la ligne. Ce format est fait pour un agent, pas pour une comparaison ligne à ligne. Toute exécution dont on lit la sortie (conformité, classement, CLI) fixe donc `NXF_AGENT_MODE=false`, qui l'emporte sur la détection.
+
+### Fichiers effectivement produits par une tâche (acte 4.1)
+
+`task_outputs: { name, contents }` est un contrôle des niveaux navigateur. Le nom est un basename simple ; `contents` est une liste non vide des contenus textuels exacts attendus, comparés comme multiensemble des fichiers effectivement produits de ce nom. Les doublons et fichiers manquants sont comptés. Ni les chaînes imprimées ni une déclaration de process ne valent fichier produit. Un lancement en erreur ne certifie pas. La conformité native lit les fichiers réguliers dans les répertoires work des tâches, sans prendre les liens symboliques staged pour des sorties. Ce premier contrôle ne prétend pas vérifier publishDir ni les noms de répertoires natifs.

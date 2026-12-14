@@ -30,6 +30,8 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0024](0024-biomerenderer-adapter.md) | Adaptateur de parcelle vers BiomeRenderer | Accepté |
 | [0025](0025-parcelle-illustree-hd.md) | La parcelle illustrée en haute définition | Accepté |
 
+| [0026](0026-agent-consumables.md) | Fabrication et consommation des premiers agents | Proposé |
+
 ## Gabarit
 
 ```markdown

@@ -13,5 +13,5 @@ process SIEVE {
 
 workflow {
     readings = channel.fromPath('map/tiles/*.json')
-    SIEVE(readings).view { f -> f.text }
+    SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
 }

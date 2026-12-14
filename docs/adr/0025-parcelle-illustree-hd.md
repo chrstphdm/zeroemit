@@ -58,9 +58,15 @@ Tranchés le 2026-12-14 : voir l'amendement ci-dessous.
 
 - **Métaux en rouille** `#c8612b`, comme dans le pack Disgusting. La couleur remplace le gris argent `#a9b5c8` de l'amendement de l'ADR 0021 partout : jetons du Flux, fiche, légende et catalogue du plan (`DESIGN.md`, `app.css`, adaptateur). Elle atteint 4:1 contre le papier et 3:1 contre les hydrocarbures. Le motif en pixels reste obligatoire (Pattern Twin Rule) : pixels `#4a1d0c`, à 3,5:1 contre la rouille.
 - **Microplastiques en confettis**, comme le dit l'ADR 0021 : de petits éclats colorés et anguleux, et non des fibres. Le pack Disgusting est à redessiner sur ce point (symboles, nappes et faces).
-- **Ton des objets** : recommandation de Claude, retenue par le propriétaire. Le dégoût porte sur les matières et les déchets de l'activité humaine, avec un peu d'humour ; jamais sur le corps, la maladie ou la peur.
+- **Ton des objets** (révisé le même jour, voir l'amendement suivant) : recommandation de Claude, retenue par le propriétaire. Le dégoût porte sur les matières et les déchets de l'activité humaine, avec un peu d'humour ; jamais sur le corps, la maladie ou la peur.
   - **Gardés** : égout débordant, amas de graisse, batterie usagée, déchets électroniques, aliments putréfiés, pneu et eau croupie, canalisation fuyante, bidon corrosif. Le bidon ne porte aucun pictogramme réglementaire imité (danger, transport).
   - **Retirés** : couche souillée, toilettes insalubres (déchets corporels, hors du ton « un peu d'humour ») et sac biologique (déchet médical : il évoque la maladie et imite une signalétique réglementaire).
   - **À ne pas ajouter** : matières fécales, fûts radioactifs, caisses d'explosifs. Ils sont pour la même raison hors du ton : peur ou dégoût du corps plutôt qu'humour.
   - Inchangé : un objet n'apparaît que si le niveau le déclare. Il n'est jamais déduit d'une concentration, d'une certification ou d'un script.
 
+### 2026-12-14 (ton des objets, révision)
+
+Le propriétaire revient sur les exclusions : **aucun objet du pack Disgusting n'est exclu**. Les matières fécales, le fût radioactif, la caisse d'explosifs, le déchet biologique et l'objet sanitaire (#90) entrent dans le catalogue, comme les huit objets déjà retenus. La couche souillée, les toilettes insalubres et le sac biologique (#77, #87) sont donc rétablis.
+
+- Reste inchangé : un objet n'apparaît que si le niveau le déclare. Il n'est jamais déduit d'une concentration, d'une certification ou d'un script. Le choix d'un objet pour un niveau suit le ton de `PRODUCT.md` (plein d'espoir, un peu d'humour) ; c'est au niveau, pas au pack, d'en juger.
+- Point ouvert : les pictogrammes réglementaires (trèfle radioactif, danger biologique, explosif). Le bidon corrosif reste sans pictogramme imité ; pour les nouveaux objets, le propriétaire tranchera sur la revue des illustrations.

@@ -79,6 +79,34 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 - Un niveau = un seul objectif, vérifié automatiquement. Trois indices progressifs. Jamais la solution d'emblée.
 - Les messages d'erreur du simulateur reprennent la forme de ceux du vrai Nextflow, suivis d'une phrase d'explication pédagogique.
 
+## Protocole de coordination GitHub
+
+Plusieurs sessions indépendantes (Claude Code, ChatGPT) travaillent sur ce dépôt. GitHub est la source de vérité pour la coordination : utiliser directement GitHub CLI (`gh`) pour consulter, créer et mettre à jour les issues, les PR, les commentaires et les résultats de CI. Ce protocole complète les règles de ce fichier sans les remplacer.
+
+Avant chaque chantier :
+
+- consulter les issues et PR ouvertes, avec leurs commentaires ;
+- vérifier les branches et les derniers commits ;
+- identifier ou créer l'issue du chantier, et y annoncer le périmètre pris en charge ;
+- créer une branche dédiée, sans intervenir sur les branches actives d'une autre session.
+
+Pendant le développement :
+
+- relier chaque PR à son issue ;
+- documenter les décisions architecturales importantes (nouvel ADR dans `docs/adr/`) ;
+- consulter les résultats de CI et corriger les erreurs ;
+- signaler les dépendances entre PR et les blocages éventuels ;
+- ne pas modifier le périmètre d'une autre session sans coordination explicite, écrite sur l'issue ou la PR concernée.
+
+En fin de chantier :
+
+- publier un commentaire structuré dans l'issue et dans la PR : modifications, SHA, tests exécutés, résultats, limites, prochaine action ;
+- mettre à jour la documentation de suivi (`docs/STATUS.md`) ;
+- ne fermer une issue que lorsque ses critères d'acceptation sont satisfaits ;
+- ne fusionner aucune PR sans l'accord explicite du propriétaire du dépôt.
+
+Les comptes rendus sont publiés sur GitHub : ne jamais demander à l'utilisateur de transmettre un compte rendu à une autre session.
+
 ## Commandes
 
 pnpm 12 (épinglé par `packageManager`). Sans pnpm installé : `npx pnpm@12.26.0 <commande>`. Node 24, épinglé dans `.nvmrc` et `engines` (`nvm use`).

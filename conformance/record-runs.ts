@@ -16,10 +16,11 @@
  *                                                   merged into the existing runs.json)
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, lstatSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compareTaskOutputs, type Check } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -49,14 +50,26 @@ function sortedIf(unordered: boolean, run: RecordedRun): RecordedRun {
 }
 
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
-async function run(prepare: (dir: string) => Promise<void> | void): Promise<RecordedRun> {
+async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = []): Promise<RecordedRun> {
   // Real path: on macOS /tmp is a link to /private/tmp, and Nextflow prints real paths.
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-run-")));
   try {
     await prepare(dir);
+    const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
+    if (outputs.length) {
+      mkdirSync(join(dir,"bin"), {recursive:true});
+      const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
+      writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
+    }
     const result = spawnSync(nextflow, ["-q", "run", "main.nf"], { cwd: dir, env, encoding: "utf8" });
     const stdout = result.stdout.split(`${dir}/`).join("").replace(/\n$/, "");
     if (result.status !== 0) process.stderr.write(`${dir}: exit ${result.status}\n${result.stderr}${result.stdout}\n`);
+    if (outputs.length) {
+      if (result.status !== 0) throw new Error("Native treatment process failed");
+      const work=join(dir,"work");
+      const files=readdirSync(work,{recursive:true,encoding:"utf8"}).filter(p=>/^[^/]+\/[^/]+\/[^/]+$/.test(p)&&lstatSync(join(work,p)).isFile()).map(p=>({path:p,content:readFileSync(join(work,p),"utf8")}));
+      for(const check of outputs)if(!compareTaskOutputs(check,files).ok)throw new Error("Native task output check failed: "+check.name);
+    }
     return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -89,7 +102,7 @@ for (const { file, level } of pack.levels) {
     unordered,
     await run(async (dir) => {
       await writeLevelFiles(level, "solution", dir);
-    }),
+    }, level.checks),
   );
   console.log(`${key}: ${runs[key]!.stdout.length} lines`);
 }

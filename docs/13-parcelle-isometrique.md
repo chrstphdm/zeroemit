@@ -12,7 +12,7 @@ Brief de conception (`/impeccable shape`) du plan de la parcelle en pixel art is
 
 - **Moteur** : BiomeRenderer (PixiJS 8.23.0), consommé par l'adaptateur de Zero Emit (`biome-adapter.ts`, PR #61, ADR 0024). Pas de nouveau moteur, pas de catalogue concurrent.
 - **Images** : les cinq terrains du pack de Zero Emit (pixel art généré par code, atlas PNG, PR #63, `docs/terrain-pack.md`) ; les taches, nappes, intensités et pictogrammes des polluants viennent de l'atlas de référence de BiomeRenderer, avec ses couleurs (métaux gris argent `#a9b5c8`). Ressources supplémentaires éventuelles : par un pack de ressources (BiomeRenderer V6.1.1), propre à Zero Emit.
-- **Aucun décor en première version** (ni herbe, ni arbres, ni roseaux, ni pierres) : la lisibilité des terrains, des taches et des identifiants passe d'abord.
+- **Décor discret par terrain** (amendement du 2026-12-14 de l'ADR 0021, issue #78, qui lève l'ancienne règle « aucun décor en première version ») : dessiné dans le pack de Zero Emit, jamais sur une tache, un identifiant ou un marqueur, identique avant et après traitement, désactivable.
 - **Autour du canvas, du HTML** : le score, le seuil, la légende, les marqueurs de seuil et de certification, et le double accessible. Le reste de l'écran ne change pas ; le Flux, ses jetons et la fiche gardent le style de l'ADR 0020.
 
 ## 3. Place dans l'écran

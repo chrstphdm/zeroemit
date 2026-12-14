@@ -75,7 +75,25 @@ Deux règles s'y opposaient :
 - **Métaux en gris argent** `#a9b5c8`, la couleur du catalogue de BiomeRenderer, au lieu de la rouille orange des exemples. `DESIGN.md` suit.
 - **Rendu** : le plan est dessiné par BiomeRenderer, via l'adaptateur de Zero Emit (ADR 0024, PR #61), avec les terrains du pack de Zero Emit (PR #63). Si PixiJS ne s'initialise pas, le plan HTML actuel reste affiché.
 - **Certifier n'est pas dépolluer.** La récompense de fin de niveau est symbolique : de la présentation, sans changer les concentrations. Les taches ne rétrécissent que si le jeu fournit explicitement de nouvelles valeurs. Le seuil et la certification sont de la présentation côté Zero Emit, jamais des règles du moteur.
-- **Pas de décor en première version** : la lisibilité des terrains, des taches et des identifiants passe d'abord. Le décor reste permis plus tard, aux conditions ci-dessus.
+- ~~**Pas de décor en première version**~~ : levé le 2026-12-14 (amendement suivant).
+
+### 2026-12-14 (décor par terrain, issue #78)
+
+La validation de BiomeRenderer 6.3.1 (#64, PR #76) montre que la parcelle perd la richesse des exemples surtout faute de décor. La règle « pas de décor en première version » est levée. Le décor discret décrit plus haut est permis dès la première version, aux conditions suivantes :
+
+- **Un décor propre à chaque terrain, dessiné pour Zero Emit** dans le pack des terrains (`build-substrates.mjs`, `docs/terrain-pack.md`) :
+  - le **sable** : touffes d'herbe sèche, galets ;
+  - l'**argile** : mottes, herbe rase ;
+  - la **roche** : pierres, lichen ;
+  - le **marais** : roseaux ;
+  - l'**urbain** : bornes, bordures, rares arbres d'alignement.
+
+  On n'utilise pas les décors de l'atlas de référence de BiomeRenderer (les rochers gris du sol nu couvrent les taches et ne disent pas notre terrain).
+- **Il ne cache jamais une tache, un identifiant ni un marqueur** : il reste sur les tuiles sans polluant ou en bord de tuile, et la vérification dans Chrome le prouve avec les cinq polluants.
+- **Il ne porte aucune donnée et ne change pas avec elles** : placé par une graine fixe par tuile, il est le même avant et après traitement. Dépolluer efface les taches ; la carte ne « reverdit » pas (Terra Nil).
+- **Il ne prend pas la forme d'un polluant** : rien de noir irisé, de gris argent, de violet ni de blanc mousseux en décor.
+- **Ni personnage, ni animal, ni machine, ni bâtiment** (ADR 0020, `PRODUCT.md`).
+- **Il se coupe** : un réglage d'affichage le retire (lisibilité, mouvement réduit si un décor s'anime).
 
 ## Conséquences
 

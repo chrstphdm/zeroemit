@@ -270,3 +270,49 @@ describe("named treatment and residue outputs",()=>{
   }
  });
 });
+
+
+describe("manufactured consumable queue items",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/05-braid-enough.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid boom lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  return {result,checks:evaluateChecks(level.checks,lintScript(script).script,result)};
+ }
+ it("pairs only available resources, preserves both parents and accounts for captured oil across 20 seeds",()=>{
+  for(let seed=0;seed<20;seed++)for(const count of [1,2,3,4]){
+   const {result,checks}=exercise(solution.replace("--count 3","--count "+count),seed);
+   expect(result.error).toBeNull();
+   const treated=result.producedFiles!.filter(f=>f.output==="treated");
+   const residue=result.producedFiles!.filter(f=>f.output==="residue");
+   expect(treated).toHaveLength(Math.min(count,3));expect(residue).toHaveLength(treated.length);
+   expect(new Set(treated.map(f=>f.resource?.value)).size).toBe(treated.length);
+   for(const file of treated){
+    const original=level.map.tiles.find(t=>t.tile===file.metadata?.id)!;
+    const waste=residue.find(f=>f.input===file.input)!;
+    expect(waste.resource).toEqual(file.resource);
+    expect(JSON.parse(file.content).pollutants.oil+JSON.parse(waste.content).pollutants.soaked_booms).toBe(original.pollutants.oil);
+    const emit=result.trace.events.find(e=>e.type==="emit"&&e.item===file.item);
+    expect(emit?.type).toBe("emit");if(emit?.type==="emit"){expect(emit.parents).toHaveLength(2);expect(emit.parents).toContain(file.resource?.item);}
+   }
+   expect(projectTreatedTiles(level.map.tiles,result).filter((t,i)=>t.pollutants.oil!==level.map.tiles[i]!.pollutants.oil)).toHaveLength(treated.length);
+   expect(checks.every(c=>c.ok)).toBe(count===3);
+  }
+ });
+ it("rejects duplicated or synthetic tokens even when all treatment files are correct",()=>{
+  for(const fake of ["channel.of('boom-1','boom-1','boom-1')","channel.of('boom-1','boom-2','boom-3')"]){
+   const code=solution.replace("ABSORB(readings, booms)","ABSORB(readings, "+fake+")");
+   const {result,checks}=exercise(code);
+   expect(result.status).toBe("success");
+   expect(checks.filter(c=>c.kind==="task-outputs").every(c=>c.ok)).toBe(true);
+   expect(checks.find(c=>c.kind==="task-resources")?.ok).toBe(false);
+  }
+ });
+ it("refuses a list in place of separate items, and a hardcoded boom instead of the consumed one",()=>{
+  for(const code of [solution.replace(".flatten()",""),solution.replace("--boom "+String.fromCharCode(36)+"{boom}","--boom boom-1")]){
+   const {result,checks}=exercise(code);
+   expect(result.status).toBe("error");expect(checks.every(c=>c.ok)).toBe(false);
+  }
+ });
+});

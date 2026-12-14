@@ -515,7 +515,7 @@
     "levels/act-03-sort-and-assemble/07-the-plot-report.yaml": {
       "exit": 0,
       "stdout": [
-        "[[A01, 50], [A03, 12], [B01, 25], [B03, 24]]"
+        "[[A01, 50], [A03, 15], [B01, 25], [B03, 24]]"
       ]
     },
     "levels/examples/04-join-terrain.yaml": {

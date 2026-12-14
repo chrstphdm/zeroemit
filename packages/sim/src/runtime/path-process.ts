@@ -13,8 +13,8 @@ export interface TaskRequest {
   readonly threshold?:number;
 }
 export type TaskResponse =
-  | { readonly kind: "success"; readonly files: Readonly<Record<string, string>> }
-  | { readonly kind: "error"; readonly message: string }
+  | { readonly kind: "success"; readonly files: Readonly<Record<string, string>>; readonly exitCode?:number; readonly stdout?:string; readonly stderr?:string }
+  | { readonly kind: "error"; readonly message: string; readonly exitCode?:number; readonly stdout?:string; readonly stderr?:string }
   | { readonly kind: "unsupported"; readonly message: string };
 export type TaskExecutor = (request: TaskRequest) => TaskResponse;
 export interface ProducedFile {
@@ -30,6 +30,20 @@ export interface ProducedFile {
   readonly metadata?: Readonly<Record<string, string>>;
 }
 
+/** Snapshot of one observed virtual command. Not a native Nextflow work directory. */
+export interface TaskDiagnostic {
+ readonly task:number;
+ readonly process:string;
+ readonly directory:string;
+ readonly input:string;
+ readonly staged:readonly string[];
+ readonly command:string;
+ readonly exitCode:number|null;
+ readonly stdout:string|null;
+ readonly stderr:string|null;
+ state:"success"|"error"|"unsupported";
+ message?:string;
+}
 export interface TaskScheduleEvent {
   readonly process: string;
   readonly task: number;
@@ -136,7 +150,7 @@ export class PathProcesses {
   private readonly invoked = new Set<string>();
   private task = 0;
   constructor(private readonly network: Network, private readonly fs: VirtualFs,
-              private readonly execute: TaskExecutor, private readonly produced: ProducedFile[], private readonly schedules: TaskSchedule[]) {}
+              private readonly execute: TaskExecutor, private readonly produced: ProducedFile[], private readonly schedules: TaskSchedule[], private readonly diagnostics: TaskDiagnostic[]) {}
   add(p: ProcessNode): void { this.definitions.set(p.name, compile(p)); }
   has(name: string): boolean { return this.definitions.has(name); }
   call(name: string, args: Value[], at: Position): Channel | ChannelOut {
@@ -188,6 +202,13 @@ export class PathProcesses {
       let script=p.script[0]??"";
       for(const [i,name] of p.interpolations.entries())script+=bindings[name]!+(p.script[i+1]??"");
       const response=this.execute({script,files:Object.freeze(staged),...(consumed?{resource:consumed.value,resourceMode:consumed.mode}:{}),...(sharedThreshold?{threshold:sharedThreshold.value}:{})});
+      const diagnostic:TaskDiagnostic={task,process:name,directory:"work/sim/"+task,input:inputPath,staged:Object.keys(staged),command:script.trim()+"\n",
+        exitCode:response.kind==="unsupported"?null:response.exitCode??null,
+        stdout:response.kind==="unsupported"?null:response.stdout??null,
+        stderr:response.kind==="unsupported"?null:response.stderr??null,
+        state:response.kind==="unsupported"?"unsupported":"error"};
+      this.diagnostics.push(diagnostic);
+      try {
       if (response.kind === "unsupported") throw new UnsupportedFeature(response.message,at);
       if (response.kind === "error") throw new ScriptError(response.message,at);
       const files=p.outputs.map(o=>{
@@ -201,6 +222,11 @@ export class PathProcesses {
         const value=new NfPath(f.path);
         const emitted=outs[index]!.emit(p.meta===null?value:[new Map(Object.entries(metadata!)),value],[item,...(consumed?[consumed.item]:[]),...(sharedThreshold?[sharedThreshold.item]:[])]);
         this.produced.push({path:f.path,content:f.content,input:inputPath,process:name,item:emitted,...(consumed?{resource:consumed}:{}),...(sharedThreshold?{threshold:sharedThreshold}:{}),...(f.output.label===null?{}:{output:f.output.label}),...(metadata===undefined?{}:{metadata:{...metadata}})});
+      }
+      diagnostic.state="success";
+      } catch(error) {
+        diagnostic.message=error instanceof Error?error.message:String(error);
+        throw error;
       }
     };
     const closeIfDone=()=>{if(ended&&active===0&&pending.length===0&&!closed){closed=true;for(const out of outs)out.close();}};

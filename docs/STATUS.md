@@ -6,7 +6,7 @@
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020), parcelle en pixel art isométrique (0021, essai), frontières architecturales et indépendance de l'univers (0022), trace v2 et console synchronisée (0023).
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020), parcelle en pixel art isométrique (0021, essai), frontières architecturales et indépendance de l'univers (0022), trace v2 et console synchronisée (0023), adaptateur de parcelle vers BiomeRenderer (0024).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -28,6 +28,11 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-14 — ADR 0024 accepté
+
+- **Décision de l'utilisateur** : l'ADR 0024 (adaptateur de parcelle vers BiomeRenderer) passe à « accepté ». Section « Amendements » : le pack de terrains (#63) remplace le catalogue provisoire, la palette est arbitrée (#67), et les réglages recommandés par la maquette (`surfaceTint: "off"`, sans `markerDensity: "sparse"`, `labels: false`) restent à appliquer.
+- **Reste** : version publiée et verrouillée du moteur avant toute dépendance de production ; validation artistique et GPU (#64).
 
 ### 2026-12-14 — ADR 0022 et 0023 acceptés
 

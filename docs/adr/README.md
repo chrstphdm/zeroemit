@@ -27,7 +27,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0021](0021-parcelle-pixel-iso.md) | La parcelle en pixel art isométrique | Accepté (essai) |
 | [0022](0022-architectural-boundaries.md) | Frontières architecturales et indépendance de l'univers | Accepté |
 | [0023](0023-trace-console-replay.md) | Trace v2 et console synchronisée | Accepté |
-| [0024](0024-biomerenderer-adapter.md) | Adaptateur de parcelle vers BiomeRenderer | Proposé |
+| [0024](0024-biomerenderer-adapter.md) | Adaptateur de parcelle vers BiomeRenderer | Accepté |
 
 ## Gabarit
 

@@ -21,14 +21,12 @@ type Level = { id: string; act: number; order: number; title: { fr: string }; go
 const levels = LEVELS as unknown as Level[];
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const lang = "fr" as const;
-/** The plot's own options: the host draws the labels (crisper, accessible, our type). */
-// surfaceTint "off": the top face keeps its terrain; the stains alone say the pollution (brief, section 2).
+/** The adapter's options (labels false, surfaceTint off) are the recommended ones. */
 // ?tint=blend&opacity=0.35 compares the engine's surface tint (intensity) with terrain readability.
 const query = new URLSearchParams(location.search);
 const OPTIONS: RenderOptions = {
   ...PLOT_OPTIONS,
-  labels: false,
-  surfaceTint: (query.get("tint") as RenderOptions["surfaceTint"]) ?? "off",
+  ...(query.has("tint") ? { surfaceTint: query.get("tint") as RenderOptions["surfaceTint"] } : {}),
   ...(query.has("opacity") ? { tintOpacity: Number(query.get("opacity")) } : {}),
 };
 const TOKEN: Record<Pollutant, string> = { oil: "#2a2623", metals: "#7b4fa0", plastics: "#2f6fb5", solvents: "#e2b21c", forever: "#c8372d" };
@@ -343,10 +341,7 @@ async function main(): Promise<void> {
   const manifest = await (await fetch("./terrain/manifest.json")).json();
   manifest.pages = manifest.pages.map((pg: { src: string }) => ({ ...pg, src: new URL(`./terrain/${pg.src.replace(/^\.\//, "")}`, location.href).href }));
   pack = defineAssetPack(manifest);
-  // Every polluted tile shows its own stain: no "sparse" thinning of connected surfaces (recommended to the adapter, PR #61).
-  const base = substrateCatalog(lang);
-  const layers = Object.fromEntries(Object.entries(base.layers).map(([id, def]) => [id, { ...def, markerDensity: undefined }]));
-  catalog = defineCatalog({ ...base, layers } as Parameters<typeof defineCatalog>[0], pack);
+  catalog = defineCatalog(substrateCatalog(lang) as Parameters<typeof defineCatalog>[0], pack);
   const sel = $("level") as HTMLSelectElement;
   sel.innerHTML = levels
     .filter((l) => l.map.tiles.length > 0)

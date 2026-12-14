@@ -26,6 +26,10 @@ Les ADR 0021 (direction isométrique, PR #50) et 0022 (frontières, PR #54) sont
 - **Présentation** : le brief `docs/13-parcelle-isometrique.md` et la maquette (`docs/maquettes/parcelle-iso/`) recommandent `surfaceTint: "off"`, une tache par tuile polluée (sans `markerDensity: "sparse"`) et `labels: false`. Ces réglages restent à appliquer dans `PLOT_OPTIONS` et le catalogue, dans une PR dédiée.
 - **Inchangé** : pas de dépendance de production avant une version publiée et verrouillée du moteur ; validation artistique et GPU à faire (#64).
 
+### 2026-12-14 (réglages de présentation)
+
+- **Appliqués** : `PLOT_OPTIONS` passe à `labels: false` et `surfaceTint: "off"` ; le catalogue ne déclare plus `markerDensity: "sparse"` (hydrocarbures, métaux). Le jeu dessine les identifiants ; chaque tuile polluée montre sa tache. Le contrat contre le moteur épinglé (`d94c0b7`) accepte toujours les 29 niveaux. La maquette n'a plus de surcharge propre.
+
 ## Conséquences
 
 DepartureBand, App et le rejeu sont inchangés. Cette PR ne change pas le site déployé. Restent à faire : consolidation des PR parentes du moteur, vérification GPU, vrai pack graphique des cinq terrains, brief impeccable shape/audit/polish, vue isométrique optionnelle avec alternative clavier/texte, synchronisation des surbrillances et du résultat métier réel. Comparer les coûts au nombre de tuiles des niveaux réels avant d'optimiser.

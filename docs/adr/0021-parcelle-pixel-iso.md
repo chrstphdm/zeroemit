@@ -37,7 +37,7 @@ Deux règles s'y opposaient :
   - Les cinq terrains du glossaire restent ceux du jeu : on n'en ajoute pas pour le décor.
 - **Les polluants deviennent des taches, et chaque polluant a sa forme :**
   - les **hydrocarbures** : une flaque noire au reflet irisé ;
-  - les **métaux** : de la rouille orange qui s'étale ;
+  - les **métaux** : des éclats gris argent (`#a9b5c8`, catalogue de BiomeRenderer ; amendement du 2026-12-14) ;
   - les **microplastiques** : des confettis ;
   - les **solvants** : une nappe violette ;
   - les **polluants éternels** : une mousse blanche.
@@ -67,6 +67,15 @@ Deux règles s'y opposaient :
 - **Les données gardent leur exactitude :**
   - le seuil, les totaux et le score restent lisibles ;
   - le plan reste un plan : une tuile par identifiant, une rangée par zone.
+
+## Amendements
+
+### 2026-12-14 (brief `docs/13-parcelle-isometrique.md`, issue #64)
+
+- **Métaux en gris argent** `#a9b5c8`, la couleur du catalogue de BiomeRenderer, au lieu de la rouille orange des exemples. `DESIGN.md` suit.
+- **Rendu** : le plan est dessiné par BiomeRenderer, via l'adaptateur de Zero Emit (ADR 0024, PR #61), avec les terrains du pack de Zero Emit (PR #63). Si PixiJS ne s'initialise pas, le plan HTML actuel reste affiché.
+- **Certifier n'est pas dépolluer.** La récompense de fin de niveau est symbolique : de la présentation, sans changer les concentrations. Les taches ne rétrécissent que si le jeu fournit explicitement de nouvelles valeurs. Le seuil et la certification sont de la présentation côté Zero Emit, jamais des règles du moteur.
+- **Pas de décor en première version** : la lisibilité des terrains, des taches et des identifiants passe d'abord. Le décor reste permis plus tard, aux conditions ci-dessus.
 
 ## Conséquences
 

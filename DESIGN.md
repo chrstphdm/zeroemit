@@ -214,6 +214,8 @@ Une palette froide et sourde où trois couleurs seulement prennent la parole : l
 ### Polluants et terrains
 Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, métaux `metals` #7b4fa0, plastiques `plastics` #2f6fb5, solvants `solvents` #e2b21c, polluants éternels `forever` #c8372d. Terrains, teinte de fond d'une tuile : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
 
+Plan isométrique (ADR 0021, brief `docs/13-parcelle-isometrique.md`, pas encore construit) : les taches prennent les couleurs du catalogue de BiomeRenderer, pas les jetons ci-dessus. Hydrocarbures #30334a, **métaux gris argent #a9b5c8** (décision du 2026-12-14, au lieu de la rouille des exemples), microplastiques #f38cc9, solvants #b66cf4, polluants éternels #c4f9ef. La forme de la tache dit le polluant ; la couleur ne le dit jamais seule. Les jetons `p-*` restent ceux du Flux, de la fiche et de la légende tant que l'écart entre les deux palettes n'est pas tranché (le violet dit « métaux » dans le Flux, « solvants » sur le plan).
+
 ### Named Rules
 **The One Action Colour Rule.** Le vert ne sert qu'à l'action principale et à ce qui est traité ou certifié. Rien de décoratif n'est vert.
 

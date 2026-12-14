@@ -11,11 +11,13 @@ story:
   fr: >
     L'équipe de terrain a essayé un premier nettoyage sur quelques tuiles. Pour chacune, elle a
     déposé deux relevés dans `map/pairs/` : un avant, un après. Sur B02, le relevé d'après manque
-    encore. Il faut réunir chaque paire, et laisser de côté ce qui n'en est pas une.
+    encore. Il faut réunir chaque paire, et laisser de côté ce qui n'en est pas une. Une fois
+    les paires réunies, compare-les : une valeur n'a bougé dans aucune.
   en: >
     The field team tried a first clean-up on a few tiles. For each one, it dropped two readings in
     `map/pairs/`: one before, one after. On B02, the after reading is still missing. Each pair must
-    be brought together, and anything that is not a pair left aside.
+    be brought together, and anything that is not a pair left aside. Once the pairs are
+    together, compare them: one value did not move in any of them.
 goal:
   fr: "Les relevés d'avant et d'après arrivent un par un. Avec `fromFilePairs`, réunis-les par tuile ; B02, sans relevé d'après, reste de côté."
   en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."
@@ -23,19 +25,19 @@ concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10
   tiles:
-    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
-    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8, forever: 3 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15, forever: 2 } }
     - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
     - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 16 } }
 files:
   map/pairs/A01_before.json: |
-    {"tile": "A01", "pollutants": {"oil": 42, "metals": 8}}
+    {"tile": "A01", "pollutants": {"oil": 42, "metals": 8, "forever": 3}}
   map/pairs/A01_after.json: |
-    {"tile": "A01", "pollutants": {"oil": 12, "metals": 8}}
+    {"tile": "A01", "pollutants": {"oil": 12, "metals": 2, "forever": 3}}
   map/pairs/A02_before.json: |
-    {"tile": "A02", "pollutants": {"plastics": 15}}
+    {"tile": "A02", "pollutants": {"plastics": 15, "forever": 2}}
   map/pairs/A02_after.json: |
-    {"tile": "A02", "pollutants": {"plastics": 9}}
+    {"tile": "A02", "pollutants": {"plastics": 9, "forever": 2}}
   map/pairs/B01_before.json: |
     {"tile": "B01", "pollutants": {"solvents": 20, "forever": 5}}
   map/pairs/B01_after.json: |

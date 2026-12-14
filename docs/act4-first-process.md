@@ -1,0 +1,13 @@
+# Acte 4.1 — première tâche de traitement (socle)
+
+Suivi : #101. Premier incrément, avant le niveau jouable. Respect de l'ADR 0022 : le simulateur ne connaît aucune station. L'hôte injecte une capacité pure `taskExecutor` qui reçoit le texte de la commande et une copie des fichiers staged de la tâche. Elle répond avec les fichiers effectivement produits, une erreur, ou un refus explicite. Aucun shell, accès système ou réseau fourni par le simulateur. La conformité utilise l'implémentation unique de `runStation` (ADR 0011). L'injection est optionnelle ; sans elle les process restent refusés.
+
+## Sous-ensemble proposé
+
+Une déclaration process non typée : une entrée `path` variable, une sortie `path` littérale (nom simple), un script constitué d'une chaîne ou d'une GString interpolant uniquement le nom staged de l'entrée. Un appel depuis le workflow avec un channel de file. L'appel produit le channel de sorties. Chaque livraison déclenche une tâche synchrone, isolée, sans modifier le fichier d'entrée. La sortie annoncée doit réellement exister dans la réponse de la capacité ; une erreur ou une sortie manquante arrête le run. Les collisions de noms et les autres constructions sont refusées. La trace existante note l'émission de la sortie et son parent ; aucun temps, hash de tâche natif ou parallélisme inventé. `producedFiles` expose le contenu et l'origine des fichiers produits par les tâches ; chemins absolus virtuels `/launch/work/sim/<n>/...`, pas des chemins Nextflow natifs.
+
+Le cas `conformance/process-path/main.nf` transmet deux relevés à un tamis. Documentation de référence : https://www.nextflow.io/docs/latest/process.html (entrées/sorties path, appels de process). Le harnais `conformance/check-path-process.ts` exécute le vrai Nextflow épinglé, avec la vraie commande station et les mêmes entrées, puis compare les octets des deux sorties et le stdout à vingt graines du simulateur. Il ne compare ni les chemins work ni l'ordre non garanti. Les tests unitaires vérifient l'isolation, la filiation, l'absence de capacité, le refus des constructions hors périmètre et les sorties manquantes.
+
+## Suite nécessaire avant le niveau 4.1
+
+Brancher une capacité de station strictement allowlistée dans le worker, vérifier les sorties produites (ne pas certifier un stdout écrit en dur), écrire le niveau bilingue, intégrer sa vérification au harnais des niveaux et afficher uniquement l'état de traitement effectivement produit. Aucune activation dans le jeu dans cette PR. Les modèles de parallélisme, canaux de valeur, tuples, résidus et directives restent hors périmètre. Revue du contrat et résultats natifs exigés avant fusion. Pas de modification des graphismes.

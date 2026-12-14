@@ -5,3 +5,5 @@ export { EXIT_INVALID, EXIT_USAGE, FAULTY_STATION_ENV, runStation, USAGE, type S
 export { STATIONS_IMAGE, STATIONS_IMAGE_VERSION } from "./image.js";
 
 export { executeStationTask, type VirtualStationRequest, type VirtualStationResponse } from "./virtual-task.js";
+
+export { runAgent, MAX_BOOMS, BOOM_CAPTURE_PERCENT } from "./agents.js";

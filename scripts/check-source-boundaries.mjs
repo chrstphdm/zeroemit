@@ -6,10 +6,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import ts from "typescript";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const requireGame = createRequire(join(root, "packages/game/package.json"));
+// TypeScript 7 at the workspace root is the native compiler, not the JS AST API.
+// The game already pins the classic TypeScript 6 compiler for Svelte tooling.
+const ts = requireGame("typescript");
 const { parse: parseSvelte } = requireGame("svelte/compiler");
 
 function imports(source, file) {
@@ -47,7 +49,7 @@ function packageName(spec) {
 }
 
 function importViolation(spec, from, packages, resolved) {
-  const clean = spec.replace(/[?#].*$/, "");
+  const clean = spec.replace(/\?.*$/, "");
   const targetName = packageName(clean);
   const named = packages.find((p) => p.manifest.name === targetName);
   if (named && named !== from) {
@@ -102,7 +104,7 @@ for (const from of packages) {
   for (const file of sources(join(from.folder,"src"))) {
     count++;
     for (const spec of sourceImports(readFileSync(file,"utf8"),file)) {
-      const clean = spec.replace(/[?#].*$/, "");
+      const clean = spec.replace(/\?.*$/, "");
       const target = clean.startsWith(".") || isAbsolute(clean)
         ? resolve(dirname(file),clean)
         : ts.resolveModuleName(clean,file,from.options,ts.sys).resolvedModule?.resolvedFileName;

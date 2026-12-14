@@ -558,6 +558,14 @@
         "A03: 20"
       ]
     },
+    "levels/act-04-the-stations/06-share-the-culture.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 30",
+        "A02: 24",
+        "A03: 15"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

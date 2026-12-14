@@ -29,11 +29,20 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Règle « pas de décor en v1 » levée (#78)
+
+- **Fait** : à la demande de l'utilisateur, après la validation 6.3.1 (#76), amendement de l'ADR 0021 : le décor discret est permis dès la première version, un par terrain, dessiné dans le pack de Zero Emit, jamais sur une tache, un identifiant ou un marqueur, identique avant et après traitement (pas de carte qui reverdit), sans forme de polluant, désactivable. Brief `docs/13`, `docs/terrain-pack.md` et ADR 0024 alignés. Documentation seule.
+- **Reste** : dessiner les décors `ze-*` dans `build-substrates.mjs` et activer `decoration` dans l'adaptateur (PR suivante) ; vérifier dans Chrome qu'aucun décor ne couvre une tache. À vérifier : la façon dont BiomeRenderer place un décor sur une tuile polluée (sinon, l'adaptateur passe `decoration:"none"` sur ces tuiles).
+
+### 2026-12-14 — Tableau des palettes de la maquette corrigé
+
+- **Fait** : le tableau « palettes » de la maquette de parcelle lit les couleurs du Flux dans les jetons du jeu (`--p-*` de `app.css`) au lieu d'une copie figée d'avant #67, et affiche l'accord en texte (« identique » / « différent »). Les cinq polluants sont identiques au catalogue BiomeRenderer. Le piège noté pour #72 est levé.
+
 ### 2026-12-14 — Validation graphique de BiomeRenderer 6.3.1 dans Chrome
 
 - **Fait** (#64, biomerenderer#20) : validation sur WebGL réel (Apple M5). Parité V5.9 → 6.3.1 conforme ; maquette identique au pixel près sur 6.3.1 ; mouvement réduit dynamique, taille selon la valeur et `renderFrame` conformes ; pas de fuite du moteur (PixiJS garde un shader par application : réutiliser une instance). Rapport et captures : `docs/maquettes/parcelle-iso/validation-6.3.1/`.
 - **Constat** : la richesse de V5.9 (décors, halos) se perd sur la parcelle, faute de décors dans le pack Zero Emit et parce que la teinte de surface est coupée. Pistes à arbitrer : décors originaux par terrain, réglage de teinte, règle « pas de décor en v1 ».
-- **Reste** : revue artistique du propriétaire ; comparaison visuelle de FlowRenderer 0.6.4 avec le prototype SVG.
+- **Reste** : revue artistique du propriétaire ; comparaison visuelle de FlowRenderer 0.6.4 avec le prototype SVG (faite, flowrenderer#24).
 
 ### 2026-12-14 — Réglages recommandés appliqués à l'adaptateur de parcelle
 
@@ -61,7 +70,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ### 2026-12-14 — Plan isométrique : brief confirmé (#64)
 
-- **`/impeccable shape`** du plan isométrique : brief `docs/13-parcelle-isometrique.md`, confirmé par l'utilisateur avec ses corrections. Moteur BiomeRenderer via l'adaptateur (#61, ADR 0024), terrains du pack de #63, taches de l'atlas de BiomeRenderer ; vue compacte dans la colonne de droite et « Agrandir la parcelle » ; double HTML accessible ; plan HTML actuel si PixiJS échoue ; pas de décor en v1.
+- **`/impeccable shape`** du plan isométrique : brief `docs/13-parcelle-isometrique.md`, confirmé par l'utilisateur avec ses corrections. Moteur BiomeRenderer via l'adaptateur (#61, ADR 0024), terrains du pack de #63, taches de l'atlas de BiomeRenderer ; vue compacte dans la colonne de droite et « Agrandir la parcelle » ; double HTML accessible ; plan HTML actuel si PixiJS échoue ; pas de décor en v1 (règle levée le 2026-12-14, #78).
 - **Certifier n'est pas dépolluer** : récompense symbolique d'un côté, nouvelles valeurs explicites du jeu (`updateCells`) de l'autre. Seuil et certification : présentation côté Zero Emit.
 - **Métaux en gris argent `#a9b5c8`** sur le plan : amendement de l'ADR 0021 et `DESIGN.md`.
 - **Volumes réels** : 29 niveaux, 1 à 8 tuiles (3 ou 6 le plus souvent), 3 zones et 4 colonnes au plus. Les grandes cartes restent une hypothèse.

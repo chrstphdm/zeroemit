@@ -38,6 +38,10 @@ Architecture hybride (détails dans `docs/03-architecture.md`) :
 2. Mettre à jour `docs/STATUS.md` : ce qui a été fait, ce qui reste, les questions ouvertes, les pièges rencontrés.
 3. Si une décision a été prise : ADR.
 
+## Coordination et frontières
+
+Lire aussi `AGENTS.md` pour le protocole intersessions GitHub et la proposition ADR 0022 (indépendance de l'univers, #53). Exécuter `pnpm architecture:check` après toute modification des dépendances. Les travaux graphiques et la validation sémantique restent coordonnés par les issues/PR dédiées.
+
 ## Règles non négociables
 
 ### Propriété intellectuelle

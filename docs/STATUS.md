@@ -46,6 +46,19 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Besoins publiés** : BiomeRenderer #17 (mouvement réduit : `pulse` ignoré, changement de préférence non appliqué, mesuré dans Chrome), #18 (taille des taches selon la valeur), #19 (image d'un symbole pour la légende) ; recommandations pour l'adaptateur sur #61.
 - **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; validation artistique et GPU.
 
+### 2026-12-14 — Consolidation architecture et rejeu (#54)
+
+- #56 fusionnée dans la branche de #54 par Claude Code (cfd567d), pas dans main. Sa validation locale a passé 424 tests, le contrôle d'architecture, le typecheck et le build ; Nextflow 26.10.7 a laissé conformance/runs.json identique. Sur 660 traces, la projection v2 vers v1 est identique après retrait des ajouts du contrat (compte rendu de #56). FlowRenderer V0.5.1 refuse encore les traces avec println : adapter le contrat avant intégration (#51).
+- Réconciliation avec main : conservation de toutes les entrées, des ADR 0021 à 0023 et des deux sections de coordination. Les ADR 0022 et 0023 restent proposés. CI de la branche consolidée à vérifier ; revue interactive/accessibilité de la console et extraction du contrôleur de rejeu restent à faire. Aucune fusion vers main sans accord explicite.
+
+### 2026-12-14 — Trace console v2 (proposition)
+
+- #55 : plages stdout enregistrées pour println et view, curseur partagé avec la console, accès distinct au résultat hors rejeu si trace incomplète et fermeture visible. Tests proposés ; conformité native, CI et revue interactive à vérifier. FlowRenderer V0.5.1 reste à adapter avant intégration.
+
+### 2026-12-14 — Frontières architecturales (proposition)
+
+- #53 : ADR 0022 proposé, protocole intersessions dans AGENTS.md et contrôle initial des dépendances de production des packages en CI. Pas de migration ni de séparation de dépôt effectuée. Première CI verte (49255518817). Deuxième incrément : analyse des imports statiques/littéraux TypeScript et Svelte, refus des imports de production non déclarés et des chemins inter-packages hors API ; extraction du résolveur métier de la console, test de substitution de thème avec deux scripts minimaux. Nouvelle CI à vérifier. Les imports dynamiques calculés et le découplage du graphe/jetons restent hors de ce contrôle.
+
 ### 2026-12-14 — Protocole de coordination intersessions (#58)
 
 - **Protocole enregistré** dans `CLAUDE.md` (section « Protocole de coordination GitHub », avant « Commandes ») et dans les `AGENTS.md` de FlowRenderer (#4) et BiomeRenderer (#13) : GitHub source de vérité, `gh` pour issues, PR, commentaires et CI ; issue et périmètre annoncés avant tout chantier ; branche dédiée ; compte rendu structuré (modifications, SHA, tests, résultats, limites, prochaine action) dans l'issue et la PR ; aucune fusion sans accord explicite ; pas de relais des comptes rendus par l'utilisateur.

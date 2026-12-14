@@ -12,8 +12,8 @@ import { globToRegex, type VirtualFs } from "./vfs.js";
 export interface OperatorContext {
   network: Network;
   fs: VirtualFs;
-  /** Prints a line produced by `view`; returns its rank in the standard output. */
-  view: (line: string) => number;
+  /** Prints a line produced by `view`; returns its exact range in the standard output. */
+  view: (line: string) => { stdout: number; count: number };
   call: (closure: Closure, args: Value[]) => Value;
 }
 
@@ -92,8 +92,8 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       noOptions(method, named);
       const closure = closureArg(method, args, true);
       return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
-        const stdout = ctx.view(formatView(closure === null ? value : ctx.call(closure, [value])));
-        ctx.network.tracer.view(out.node, item, stdout);
+        const printed = ctx.view(formatView(closure === null ? value : ctx.call(closure, [value])));
+        ctx.network.tracer.view(out.node, item, printed.stdout, printed.count);
         out.emit(value, [item]);
       });
     }

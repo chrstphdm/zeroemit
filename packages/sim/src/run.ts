@@ -59,13 +59,19 @@ export function run(script: string, options: RunOptions = {}): RunResult {
   const interpreter = new Interpreter({
     network,
     fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
-    println: (text) => result.stdout.push(...normalise(text).split("\n")),
+    println: (text) => {
+      const lines = normalise(text).split("\n");
+      const stdout = result.stdout.length;
+      result.stdout.push(...lines);
+      tracer.println(stdout, lines.length);
+    },
     view: (text) => {
       const line = normalise(text);
       const rank = result.stdout.length;
       result.viewLines.push(line);
-      result.stdout.push(...line.split("\n"));
-      return rank;
+      const lines = line.split("\n");
+      result.stdout.push(...lines);
+      return { stdout: rank, count: lines.length };
     },
   });
   try {

@@ -12,8 +12,9 @@
   import Nav from "./components/Nav.svelte";
   import Patterns from "./components/Patterns.svelte";
   import Rich from "./components/Rich.svelte";
-  import type { CheckResult } from "./lib/checks.js";
+  import { tilesNamed, type CheckResult } from "./lib/checks.js";
   import { levelsCertified, t } from "./lib/i18n.js";
+  import { consoleTimeline } from "./lib/console-replay.js";
   import { seedMatters } from "./lib/flow.js";
   import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
   import { registerOffline } from "./lib/offline.js";
@@ -74,6 +75,7 @@
   let flowBig = $state(false);
   /** The console line `view` is printing in the Flow band. */
   let flash = $state<number | null>(null);
+  let replayPosition = $state.raw<{ trace: Trace; step: number } | null>(null);
   /** Seed of the scheduler: 0 on arrival, changed by the player where it matters (Flow band). */
   let seed = $state(0);
   let results = $state<CheckResult[] | null>(null);
@@ -131,6 +133,7 @@
     planSeq++;
     flowBig = false;
     flash = null;
+    replayPosition = null;
     seed = 0;
     results = null;
     success = null;
@@ -153,6 +156,13 @@
     if (plan !== null && plan.trace.graph.nodes.length > 0) return plan;
     return null;
   });
+
+  const timeline = $derived.by(() => outcome?.kind === "done" ? consoleTimeline(outcome.result.trace, outcome.result.stdout, outcome.result.viewLines) : null);
+  const consoleProjection = $derived.by(() => {
+    if (outcome?.kind !== "done" || flow?.trace !== outcome.result.trace || timeline === null) return null;
+    return timeline(replayPosition?.trace === flow.trace ? replayPosition.step : -1);
+  });
+  const visibleResults = $derived(consoleProjection?.pending ? null : results);
 
   async function lintAndPlan(text: string): Promise<Diagnostic[] | null> {
     const diagnostics = await sim.lint(text);
@@ -377,6 +387,7 @@
         onreseed={seedMatters(flow.trace.graph) ? reseed : undefined}
         busy={running}
         onview={(line) => (flash = line)}
+        onposition={(trace, step) => (replayPosition = { trace, step })}
         onlight={(tiles) => (lit = tiles)}
         ongoto={(l, c) => editor?.goto(l, c)}
       />
@@ -455,9 +466,9 @@
         </section>
       {/if}
 
-      <Expected checks={level.checks} {results} {lang} />
-      <Console {outcome} {running} {lang} {tileIds} {flash} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
-      <Checks checks={level.checks} {results} {lang} />
+      <Expected checks={level.checks} results={visibleResults} {lang} />
+      <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+      <Checks checks={level.checks} results={visibleResults} {lang} />
     </div>
   </main>
 </div>

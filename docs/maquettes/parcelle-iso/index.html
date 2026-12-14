@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maquette — le plan isométrique de la parcelle</title>
+  </head>
+  <body>
+    <div class="screen" id="screen">
+      <nav class="rail" aria-label="Actes"><span class="mark">ZE</span><span class="act on">1</span><span class="act">2</span><span class="act">3</span></nav>
+      <aside class="list" aria-label="Niveaux"><h2>Lire la carte</h2><p class="mute">Liste des niveaux : inchangée</p></aside>
+      <main class="main">
+        <header class="top">
+          <span class="num" id="num"></span>
+          <p class="goal" id="goal"></p>
+          <span class="pill quiet">Indice <span class="cost">−1</span></span>
+          <span class="pill go">Lancer <kbd>Ctrl ↵</kbd></span>
+        </header>
+        <section class="editor" aria-label="Éditeur (inchangé)">
+          <div class="file">main.nf</div>
+          <pre id="code"></pre>
+        </section>
+        <div class="right">
+          <section class="plot" id="plot" aria-labelledby="plot-title">
+            <div class="plot-head">
+              <div>
+                <h2 id="plot-title">La parcelle</h2>
+                <p class="threshold" id="threshold"></p>
+              </div>
+              <div class="score"><span class="score-n" id="score"></span><span class="score-u">unités de pollution</span></div>
+            </div>
+            <p class="certified" id="certified" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" /><circle cx="10" cy="10" r="5.5" /><path d="M6.8 10.2l2.2 2.2 4.2-4.6" /></svg>
+              <span><strong>Niveau certifié.</strong> <span id="certified-text"></span></span>
+            </p>
+            <p class="treated" id="treated" hidden>Valeurs après traitement fournies par le jeu (exemple de la maquette).</p>
+            <div class="stage" id="stage">
+              <div class="canvas" id="canvas"></div>
+              <div class="overlay" id="overlay" role="grid" aria-label="Tuiles de la parcelle"></div>
+              <div class="fallback" id="fallback" hidden></div>
+              <button class="pill quiet small grow" id="grow" type="button">Agrandir la parcelle</button>
+            </div>
+            <div class="plot-foot">
+              <ul class="legend" id="legend" aria-label="Légende"></ul>
+              <div class="fiche static" id="fiche" role="status" hidden></div>
+            </div>
+          </section>
+          <section class="console" aria-labelledby="console-title">
+            <h2 id="console-title">Console</h2>
+            <ol id="console"></ol>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="big" id="big" aria-labelledby="big-title">
+      <header><h2 id="big-title">La parcelle</h2><p class="mute">Molette : zoom sous le pointeur. Clic droit glissé : déplacer. Clic ou Entrée sur une tuile : sa fiche.</p><button class="pill quiet small" id="shrink" type="button">Fermer <kbd>Échap</kbd></button></header>
+      <div class="big-body">
+        <div class="stage big-stage" id="big-stage"><div class="canvas" id="big-canvas"></div><div class="overlay keys" id="big-overlay" role="grid" aria-label="Tuiles de la parcelle"></div></div>
+        <aside class="big-side"><div class="fiche static" id="big-fiche">Choisir une tuile.</div><ul class="legend col" id="big-legend" aria-label="Légende"></ul></aside>
+      </div>
+    </dialog>
+
+    <section class="mock" aria-label="Commandes de la maquette">
+      <h2>Maquette, pas le jeu</h2>
+      <label>Niveau réel <select id="level"></select></label>
+      <button type="button" id="b-cert">Certifier (récompense symbolique)</button>
+      <button type="button" id="b-treat">Fournir des valeurs traitées (exemple)</button>
+      <button type="button" id="b-reset">Revenir au départ</button>
+      <button type="button" id="b-fail">Simuler l'échec de PixiJS</button>
+      <label><input type="checkbox" id="b-palette" /> Comparer les palettes</label>
+      <output id="status"></output>
+      <div class="palettes" id="palettes" hidden></div>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

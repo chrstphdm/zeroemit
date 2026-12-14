@@ -51,6 +51,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Besoins publiés** : BiomeRenderer #17 (mouvement réduit : `pulse` ignoré, changement de préférence non appliqué, mesuré dans Chrome), #18 (taille des taches selon la valeur), #19 (image d'un symbole pour la légende) ; recommandations pour l'adaptateur sur #61.
 - **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; validation artistique et GPU.
 
+### 2026-12-14 — Pack graphique des cinq terrains (proposition)
+
+- #62 : générateur déterministe de 400 frames, planche et manifeste, tests du moteur épinglé sur les raccords et les LOD ; revue visuelle/GPU à effectuer avant intégration. Voir terrain-pack.md. Aucun changement de l'interface.
+
+
 ### 2026-12-14 — Adaptateur BiomeRenderer (proposition)
 
 - #60 / ADR 0024 : projection pure des cartes, catalogue provisoire et diff de mises à jour ; contrat indépendant contre BiomeRenderer V6.2 épinglé, tests sur le pack. CI à vérifier. Pas de changement de l'interface ni de dépendance de production ; validation GPU et dessins des cinq terrains requis avant intégration.

@@ -16,3 +16,6 @@ export function applyPlot(renderer:BiomeRenderer,map:LevelMap,previous:PlotProje
   }
   return next;
 }
+
+import { substrateCatalog } from "../src/lib/biome-substrates.js";
+export const artCatalog:VisualCatalog=substrateCatalog("fr");

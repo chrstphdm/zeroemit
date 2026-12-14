@@ -76,6 +76,7 @@ const UI = {
   checkNotUses: { fr: "Le code n'utilise pas `{op}`", en: "The code does not use `{op}`" },
   checkExitSuccess: { fr: "Le lancement se termine sans erreur", en: "The run ends without an error" },
   checkExitError: { fr: "Le lancement se termine en erreur", en: "The run ends in an error" },
+  checkTaskResources: { fr: "{n} boudins fabriqués et consommés une seule fois", en: "{n} booms made and consumed once" },
   checkTaskConcurrency: { fr: "Station `{name}` : au plus {n} tâches actives", en: "Station `{name}`: at most {n} active tasks" },
   taskPeak: { fr: "Pic simulé : {n}", en: "Simulated peak: {n}" },
   taskCompleted: { fr: "terminées", en: "completed" },

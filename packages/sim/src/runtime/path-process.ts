@@ -9,6 +9,8 @@ export interface TaskRequest {
   readonly script: string;
   readonly files: Readonly<Record<string, string>>;
   readonly resource?:string;
+  readonly resourceMode?:"queue"|"value";
+  readonly threshold?:number;
 }
 export type TaskResponse =
   | { readonly kind: "success"; readonly files: Readonly<Record<string, string>> }
@@ -21,7 +23,8 @@ export interface ProducedFile {
   readonly input: string;
   readonly process: string;
   readonly output?: string;
-  readonly resource?: {readonly value:string;readonly item:number};
+  readonly resource?: {readonly value:string;readonly item:number;readonly mode?:"queue"|"value"};
+  readonly threshold?: {readonly value:number;readonly item:number};
   readonly item?:number;
   /** Snapshot of the supported metadata map carried in this output tuple. */
   readonly metadata?: Readonly<Record<string, string>>;
@@ -43,6 +46,7 @@ interface PathProcess {
   input: string;
   inputKind: 'path'|'val';
   resource: string|null;
+  threshold: string|null;
   outputs: {name:string;label:string|null}[];
   meta: string | null;
   maxForks: number | null;
@@ -62,7 +66,7 @@ function declaration(stmt: Stmt | undefined): Expr | undefined {
   return stmt?.kind === "expr" && stmt.labels.length === 0 ? stmt.expr : undefined;
 }
 function compile(p: ProcessNode): PathProcess {
-  if (p.directives.length > 1 || (p.inputs.length < 1 || p.inputs.length > 2) || (p.outputs.length < 1 || p.outputs.length > 2) || p.when !== null ||
+  if (p.directives.length > 1 || (p.inputs.length < 1 || p.inputs.length > 3) || (p.outputs.length < 1 || p.outputs.length > 2) || p.when !== null ||
       p.stub !== null || p.type !== "script" || p.exec.statements.length !== 1) return unsupported(p);
   let maxForks:number|null=null;
   if(p.directives.length){
@@ -81,9 +85,12 @@ function compile(p: ProcessNode): PathProcess {
   const pathInput=argsOf(inTuple?inTuple[1]:inDecl,"path",1)?.[0];
   const valInput=inTuple?undefined:argsOf(inDecl,"val",1)?.[0];
   const input=pathInput??valInput,inputKind=pathInput?"path" as const:"val" as const;
-  const second=p.inputs.length===2?argsOf(declaration(p.inputs[1]),"val",1)?.[0]:undefined;
-  if(p.inputs.length===2&&(inputKind!=="path"||second?.kind!=="variable"||second.type!==null||second.name===meta||second.name===(input?.kind==="variable"?input.name:null)))return unsupported(p);
+  const second=p.inputs.length>=2?argsOf(declaration(p.inputs[1]),"val",1)?.[0]:undefined;
+  if(p.inputs.length>=2&&(inputKind!=="path"||second?.kind!=="variable"||second.type!==null||second.name===meta||second.name===(input?.kind==="variable"?input.name:null)))return unsupported(p);
   const resource=second?.kind==="variable"?second.name:null;
+  const third=p.inputs.length===3?argsOf(declaration(p.inputs[2]),"val",1)?.[0]:undefined;
+  if(p.inputs.length===3&&(third?.kind!=="variable"||third.type!==null||third.name===resource||third.name===meta||third.name===(input?.kind==="variable"?input.name:null)))return unsupported(p);
+  const threshold=third?.kind==="variable"?third.name:null;
   if(input?.kind!=="variable"||input.type!==null||input.name===meta||body?.kind!=="expr"||body.labels.length)return unsupported(p);
   const outputs:PathProcess["outputs"]=[];
   for(const stmt of p.outputs){
@@ -117,9 +124,9 @@ function compile(p: ProcessNode): PathProcess {
   if(outputs.length===1?outputs[0]!.label!==null:outputs.some(o=>o.label===null))return unsupported(p);
   const expr = body.expr;
   if (expr.kind === "constant" && typeof expr.value === "string")
-    return {name:p.name,input:input.name,inputKind,resource,outputs,meta,maxForks,script:[expr.value],interpolations:[]};
-  if (expr.kind === "gstring" && expr.values.every(v=>v.kind==="variable" && (v.name===input.name||v.name===resource)))
-    return {name:p.name,input:input.name,inputKind,resource,outputs,meta,maxForks,script:expr.strings,interpolations:expr.values.map(v=>v.kind==='variable'?v.name:'')};
+    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,script:[expr.value],interpolations:[]};
+  if (expr.kind === "gstring" && expr.values.every(v=>v.kind==="variable" && (v.name===input.name||v.name===resource||v.name===threshold)))
+    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,script:expr.strings,interpolations:expr.values.map(v=>v.kind==='variable'?v.name:'')};
   return unsupported(p);
 }
 
@@ -134,16 +141,19 @@ export class PathProcesses {
   has(name: string): boolean { return this.definitions.has(name); }
   call(name: string, args: Value[], at: Position): Channel | ChannelOut {
     const p = this.definitions.get(name)!;
-    if (args.length !== (p.resource===null?1:2) || args.some(a=>!(a instanceof Channel)))
-      throw new UnsupportedFeature("Process calls without the required queue channels", at);
+    if (args.length !== (p.threshold!==null?3:p.resource!==null?2:1) || args.some(a=>!(a instanceof Channel)))
+      throw new UnsupportedFeature("Process calls without the required channels", at);
     if (this.invoked.has(name)) throw new ScriptError("Process '" + name + "' has been already used", at);
     this.invoked.add(name);
-    const node=this.network.node(name,at),outs=p.outputs.map((_,i)=>this.network.channel(node,i));
+    const channels=args as Channel[];
+    if(channels[2]&&channels[2].mode!=="value")throw new UnsupportedFeature("Third val input requires a value channel",at);
+    const allValues=channels.every(c=>c.mode==="value");
+    const node=this.network.node(name,at),outs=p.outputs.map((_,i)=>this.network.channel(node,i,allValues?"value":"queue"));
     const schedule:TaskSchedule={process:name,maxForks:p.maxForks,events:[]};
     this.schedules.push(schedule);
-    const pending:{value:Value;item:number;resource?:{value:Value;item:number}}[]=[];
+    const pending:{value:Value;item:number;resource?:{value:Value;item:number};threshold?:{value:Value;item:number}}[]=[];
     let active=0,ended=false,closed=false;
-    const complete=(value:Value,item:number,task:number,resource?:{value:Value;item:number})=>{
+    const complete=(value:Value,item:number,task:number,resource?:{value:Value;item:number},threshold?:{value:Value;item:number})=>{
       let metadata:Record<string,string>|undefined;
       let file:Value=value;
       if(p.meta!==null){
@@ -165,14 +175,19 @@ export class PathProcesses {
         if(typeof file!=="string"||!basename(file))throw new UnsupportedFeature("Process val input must be a simple string",at);
         bindings[p.input]=file;inputPath="val:"+file;
       }
-      let consumed:{value:string;item:number}|undefined;
+      let consumed:{value:string;item:number;mode:"queue"|"value"}|undefined;
       if(p.resource!==null){
         if(!resource||typeof resource.value!=="string"||!basename(resource.value))throw new UnsupportedFeature("Process resource val must be a simple string",at);
-        bindings[p.resource]=resource.value;consumed={value:resource.value,item:resource.item};
+        bindings[p.resource]=resource.value;consumed={value:resource.value,item:resource.item,mode:channels[1]!.mode};
+      }
+      let sharedThreshold:{value:number;item:number}|undefined;
+      if(p.threshold!==null){
+        if(!threshold||typeof threshold.value!=="number"||!Number.isSafeInteger(threshold.value)||threshold.value<0)throw new UnsupportedFeature("Third val input must be a nonnegative integer",at);
+        bindings[p.threshold]=String(threshold.value);sharedThreshold={value:threshold.value,item:threshold.item};
       }
       let script=p.script[0]??"";
       for(const [i,name] of p.interpolations.entries())script+=bindings[name]!+(p.script[i+1]??"");
-      const response=this.execute({script,files:Object.freeze(staged),...(consumed?{resource:consumed.value}:{})});
+      const response=this.execute({script,files:Object.freeze(staged),...(consumed?{resource:consumed.value,resourceMode:consumed.mode}:{}),...(sharedThreshold?{threshold:sharedThreshold.value}:{})});
       if (response.kind === "unsupported") throw new UnsupportedFeature(response.message,at);
       if (response.kind === "error") throw new ScriptError(response.message,at);
       const files=p.outputs.map(o=>{
@@ -184,18 +199,18 @@ export class PathProcesses {
       this.fs.writeBatchNew(files.map(f=>({path:f.path,content:f.content})));
       for(const [index,f] of files.entries()){
         const value=new NfPath(f.path);
-        const emitted=outs[index]!.emit(p.meta===null?value:[new Map(Object.entries(metadata!)),value],consumed?[item,consumed.item]:[item]);
-        this.produced.push({path:f.path,content:f.content,input:inputPath,process:name,item:emitted,...(consumed?{resource:consumed}:{}),...(f.output.label===null?{}:{output:f.output.label}),...(metadata===undefined?{}:{metadata:{...metadata}})});
+        const emitted=outs[index]!.emit(p.meta===null?value:[new Map(Object.entries(metadata!)),value],[item,...(consumed?[consumed.item]:[]),...(sharedThreshold?[sharedThreshold.item]:[])]);
+        this.produced.push({path:f.path,content:f.content,input:inputPath,process:name,item:emitted,...(consumed?{resource:consumed}:{}),...(sharedThreshold?{threshold:sharedThreshold}:{}),...(f.output.label===null?{}:{output:f.output.label}),...(metadata===undefined?{}:{metadata:{...metadata}})});
       }
     };
     const closeIfDone=()=>{if(ended&&active===0&&pending.length===0&&!closed){closed=true;for(const out of outs)out.close();}};
     const admit=()=>{
       while(pending.length&&active<(p.maxForks??Infinity)){
-        const {value,item,resource}=pending.shift()!,task=++this.task;
+        const {value,item,resource,threshold}=pending.shift()!,task=++this.task;
         active++;
         schedule.events.push({process:name,task,phase:"start",active});
         this.network.deferTask(()=>{
-          try{complete(value,item,task,resource);}
+          try{complete(value,item,task,resource,threshold);}
           catch(error){active--;schedule.events.push({process:name,task,phase:"error",active});throw error;}
           active--;
           schedule.events.push({process:name,task,phase:"finish",active});
@@ -203,19 +218,27 @@ export class PathProcesses {
         });
       }
     };
-    const queues:{value:Value;item:number}[][]=args.map(()=>[]),done=args.map(()=>false);
+    type Input={value:Value;item:number};
+    const queues:Input[][]=channels.map(()=>[]),done=channels.map(()=>false);
+    const values:(Input|undefined)[]=channels.map(()=>undefined);
+    let singleFired=false;
     const pair=()=>{
-      while(queues.every(q=>q.length>0)){
-        const reading=queues[0]!.shift()!,resource=queues[1]?.shift();
-        pending.push({...reading,...(resource?{resource}:{})});
+      while(!singleFired&&channels.every((c,i)=>c.mode==="value"?values[i]!==undefined:queues[i]!.length>0)){
+        const inputs=channels.map((c,i)=>c.mode==="value"?values[i]!:queues[i]!.shift()!);
+        pending.push({...inputs[0]!,...(inputs[1]?{resource:inputs[1]}:{}),...(inputs[2]?{threshold:inputs[2]}:{})});
+        if(allValues)singleFired=true;
       }
-      // Continue draining both input edges for trace consistency. Unpaired items
-      // never launch tasks and are not represented as fabricated output.
       if(done.every(Boolean))ended=true;
       admit();closeIfDone();
     };
-    const operator={node,onNext:(port:number,value:Value,item:number)=>{queues[port]!.push({value,item});pair();},onComplete:(port:number)=>{done[port]=true;pair();}};
-    args.forEach((arg,port)=>this.network.subscribe(arg as Channel,operator,port));
+    const operator={node,onNext:(port:number,value:Value,item:number)=>{
+      if(channels[port]!.mode==="value"){
+        if(values[port]!==undefined)throw new ScriptError("Value channel assigned twice",at);
+        values[port]={value,item};
+      }else queues[port]!.push({value,item});
+      pair();
+    },onComplete:(port:number)=>{done[port]=true;pair();}};
+    channels.forEach((arg,port)=>this.network.subscribe(arg,operator,port));
     return p.outputs.length===1?outs[0]!:new ChannelOut(new Map(p.outputs.map((o,i)=>[o.label!,outs[i]!])));
   }
 }

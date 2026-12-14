@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Acte 4.1, socle process (#101)
+
+- Première capacité de tâche virtuelle injectée, process à une entrée et sortie path, résultats et filiation réels. Aucun métier dans le simulateur, aucune exécution shell ; ancien refus conservé sans capacité. Cas de comparaison native sur deux relevés, 20 graines, tests négatifs. Voir `docs/act4-first-process.md`.
+- CI et revue du contrat à confirmer ; le niveau bilingue et son intégration au worker et à la vérification des fichiers restent à réaliser. Pas de travaux graphiques.
+
 ### 2026-12-14 — Points ouverts de l'ADR 0025 tranchés
 
 - **Décisions du propriétaire** :

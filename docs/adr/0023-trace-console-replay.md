@@ -1,13 +1,13 @@
 # 0023 — Trace v2 et console synchronisée
 
-- Statut : proposé
+- Statut : accepté (2026-12-14, par l'utilisateur)
 - Date : 2026-12-14
 
 ## Contexte
 
 L'ADR 0016 introduit la trace du simulateur, mais seul view identifie un rang stdout, et println ne possède aucun événement. La console présente actuellement tout le résultat avant le rejeu.
 
-## Décision proposée
+## Décision
 
 La trace observée est versionnée (schemaVersion: 2). Une trace sans version est historique (v1) ou un aperçu du plan. En v2, view porte stdout et count (rang de départ et nombre de lignes) et println porte les mêmes champs, émis par le simulateur au moment où il ajoute ces lignes à stdout. view conserve sa filiation et son index dans viewLines ; aucune réécriture de la valeur. Le consommateur utilise la sortie exacte du RunResult, pas le texte des jetons. Un consommateur qui ne reconnaît pas la version ne doit pas interpréter la chronologie comme complète.
 

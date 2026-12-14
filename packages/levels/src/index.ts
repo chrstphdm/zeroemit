@@ -33,3 +33,5 @@ export {
   type Progress,
   type ProgressParse,
 } from "./progress.js";
+
+export { compareTaskOutputs, type TaskOutputFile } from "./task-outputs.js";

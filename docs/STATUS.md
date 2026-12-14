@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Jetons de polluants alignés sur BiomeRenderer (#67)
+
+- **Décision de l'utilisateur** : les jetons du Flux, la fiche, la légende et le plan actuel prennent les couleurs du catalogue de BiomeRenderer (hydrocarbures #30334a, métaux #a9b5c8, microplastiques #f38cc9, solvants #b66cf4, polluants éternels #c4f9ef). Un polluant a la même couleur sur le plan isométrique et dans le Flux.
+- **Motifs** (`Patterns.svelte`) : la couleur du catalogue devient le fond, les pixels une teinte sombre de la même famille ; dispositions inchangées. Chaque motif garde une partie à 3:1 contre le papier, et 3:1 entre ses deux teintes. `DESIGN.md`, sa sidecar, le glossaire (`02-univers.md`) et la maquette `ecran-flux.html` suivent.
+- **Vérifié dans Chrome** (niveau 2.1) : plan, fiche, légende, jetons du Flux ; typecheck, 419 tests, svelte-check verts.
+- **À faire, noté par l'utilisateur** : retravailler le scénario pour qu'il ne soit pas décousu et serve vraiment l'apprentissage (issue dédiée).
+
 ### 2026-12-14 — Plan isométrique : brief confirmé (#64)
 
 - **`/impeccable shape`** du plan isométrique : brief `docs/13-parcelle-isometrique.md`, confirmé par l'utilisateur avec ses corrections. Moteur BiomeRenderer via l'adaptateur (#61, ADR 0024), terrains du pack de #63, taches de l'atlas de BiomeRenderer ; vue compacte dans la colonne de droite et « Agrandir la parcelle » ; double HTML accessible ; plan HTML actuel si PixiJS échoue ; pas de décor en v1.

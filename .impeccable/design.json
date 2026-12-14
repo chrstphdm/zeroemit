@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T16:51:24+00:00",
+  "generatedAt": "2026-12-14T13:56:42+00:00",
   "title": "Design System: Zero Emit",
   "extensions": {
     "colorMeta": {
@@ -280,7 +280,7 @@
       "p-oil": {
         "role": "pollutant",
         "displayName": "Hydrocarbures",
-        "canonical": "#2a2623",
+        "canonical": "#30334a",
         "tonalRamp": [
           "#282624",
           "#463f3a",
@@ -295,7 +295,7 @@
       "p-metals": {
         "role": "pollutant",
         "displayName": "Métaux",
-        "canonical": "#7b4fa0",
+        "canonical": "#a9b5c8",
         "tonalRamp": [
           "#271e2e",
           "#422a55",
@@ -310,7 +310,7 @@
       "p-plastics": {
         "role": "pollutant",
         "displayName": "Plastiques",
-        "canonical": "#2f6fb5",
+        "canonical": "#f38cc9",
         "tonalRamp": [
           "#192634",
           "#1a3e65",
@@ -325,7 +325,7 @@
       "p-solvents": {
         "role": "pollutant",
         "displayName": "Solvants",
-        "canonical": "#e2b21c",
+        "canonical": "#b66cf4",
         "tonalRamp": [
           "#382f14",
           "#71590e",
@@ -340,7 +340,7 @@
       "p-forever": {
         "role": "pollutant",
         "displayName": "Polluants éternels",
-        "canonical": "#c8372d",
+        "canonical": "#c4f9ef",
         "tonalRamp": [
           "#351a18",
           "#681d17",
@@ -563,11 +563,11 @@
       "purpose": "Global :focus-visible ring."
     },
     "pollutantPatterns": {
-      "oil": "pixel drops #6b625b on --p-oil, 6px tile; seeps down by 1px steps (1.8s)",
-      "metals": "pixel diagonal steps --p-metals on #cbb7dd, 4px tile; marches right (1.6s)",
-      "plastics": "pixel pellets --p-plastics on #bcd3ec, 6px tile; drifts in a square (2.4s)",
-      "solvents": "pixel band --p-solvents on #f6e3a4, 4px tile; ripples up and down (1.6s)",
-      "forever": "pixel cross --p-forever on #eebdb8, 4px tile; never moves",
+      "oil": "pixel drops #7fc8b8 (iridescent sheen) on --p-oil, 6px tile; seeps down by 1px steps (1.8s)",
+      "metals": "pixel diagonal steps #4a5670 on --p-metals, 4px tile; marches right (1.6s)",
+      "plastics": "pixel pellets #8e2f6c on --p-plastics, 6px tile; drifts in a square (2.4s)",
+      "solvents": "pixel band #4b1f78 on --p-solvents, 4px tile; ripples up and down (1.6s)",
+      "forever": "pixel cross #1f7a72 on --p-forever, 4px tile; never moves",
       "still": "url(#pxs-<pollutant>) via pollutantFill(), Patterns.svelte: legend, Flow tokens, tile detail",
       "live": "url(#pxl-<pollutant>), DepartureBand.svelte: plot cells only; paused off screen, absent under reduced motion",
       "source": "packages/game/src/components/Patterns.svelte (PIXELS)"
@@ -684,7 +684,7 @@
       "kind": "custom",
       "refersTo": "plot-tile",
       "description": "Signature (16-bit): a tile on the ink board, bevelled, id and pixel total, 4x4 grid of 12px cells (1 cell = 5 units), ink seam at the threshold; lifts 4px with an ink ring when a console line names it.",
-      "html": "<div class=\"ds-board\"><span class=\"ds-zone\">A</span><button class=\"ds-tile\" style=\"--tint:#f3e7c4\"><span class=\"ds-id\">A01</span><span class=\"ds-sum\">42</span><span class=\"ds-grid\"><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-seam\"></span></span><span class=\"ds-terrain\">sable</span></button></div>",
+      "html": "<div class=\"ds-board\"><span class=\"ds-zone\">A</span><button class=\"ds-tile\" style=\"--tint:#f3e7c4\"><span class=\"ds-id\">A01</span><span class=\"ds-sum\">42</span><span class=\"ds-grid\"><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell\" style=\"--c:#30334a\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-seam\"></span></span><span class=\"ds-terrain\">sable</span></button></div>",
       "css": ".ds-board{display:inline-grid;grid-template-columns:22px 92px;gap:2px;padding:2px;background:#1b2330}.ds-zone{display:grid;place-items:center;font:14px 'Silkscreen','JetBrains Mono',monospace;color:#c3ccd7}.ds-tile{display:grid;grid-template-columns:1fr auto;row-gap:4px;padding:6px;border:0;border-radius:0;background:var(--tint);color:#1b2330;box-shadow:inset 2px 2px 0 rgb(255 255 255 / .55),inset -2px -2px 0 rgb(27 35 48 / .14);text-align:left;transition:transform .2s steps(2)}.ds-tile:hover{transform:translateY(-2px);box-shadow:inset 2px 2px 0 rgb(255 255 255 / .55),inset -2px -2px 0 rgb(27 35 48 / .14),0 2px 0 #1b2330}.ds-tile:focus-visible{outline:3px solid #2b59c3;outline-offset:2px}.ds-id{font:600 13px 'JetBrains Mono',monospace}.ds-sum{font:13px 'Silkscreen','JetBrains Mono',monospace;color:#4a5566}.ds-grid{position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,12px);gap:2px}.ds-cell{width:12px;height:12px;background:var(--c);box-shadow:inset 1px 1px 0 rgb(255 255 255 / .5),inset -1px -1px 0 rgb(27 35 48 / .35)}.ds-empty{background:rgb(27 35 48 / .07);box-shadow:inset 1px 1px 0 rgb(27 35 48 / .16)}.ds-seam{position:absolute;left:26px;top:-1px;width:2px;height:14px;background:#1b2330}.ds-terrain{grid-column:1/-1;font:12px 'Jost Variable',system-ui,sans-serif;color:#4a5566}"
     },
     {
@@ -732,7 +732,7 @@
       "kind": "custom",
       "refersTo": "flow-token",
       "description": "Copies of the data moving between stations, in 16-bit: stepped corners (never arcs), a light/dark lip, 2-unit ink outline, pixel pollution bar. Shapes: tile reading, value pill, document; now and discarded states.",
-      "html": "<svg class=\"ds-tokens\" viewBox=\"0 0 260 40\" width=\"260\" height=\"40\"><g transform=\"translate(34 20)\" class=\"ds-now\"><path class=\"ds-tk\" d=\"M23 -12L23 -10L25 -10L25 -8L26 -8L26 8L25 8L25 10L23 10L23 12L-23 12L-23 10L-25 10L-25 8L-26 8L-26 -8L-25 -8L-25 -10L-23 -10L-23 -12Z\" style=\"--tint:#f3e7c4\"/><rect class=\"ds-hi\" x=\"-23\" y=\"-11\" width=\"46\" height=\"2\"/><rect class=\"ds-lo\" x=\"-23\" y=\"9\" width=\"46\" height=\"2\"/><text class=\"ds-tx\" y=\"1.5\" text-anchor=\"middle\">A01</text><rect x=\"-20\" y=\"5\" width=\"40\" height=\"4\" fill=\"rgb(27 35 48 / .1)\"/><rect x=\"-20\" y=\"5\" width=\"21\" height=\"4\" fill=\"#2a2623\"/><rect x=\"1\" y=\"5\" width=\"9\" height=\"4\" fill=\"#7b4fa0\"/></g><g transform=\"translate(120 20)\"><path class=\"ds-tk\" d=\"M33 -12L33 -10L36 -10L36 -8L38 -8L38 -6L39 -6L39 -4L40 -4L40 4L39 4L39 6L38 6L38 8L36 8L36 10L33 10L33 12L-33 12L-33 10L-36 10L-36 8L-38 8L-38 6L-39 6L-39 4L-40 4L-40 -4L-39 -4L-39 -6L-38 -6L-38 -8L-36 -8L-36 -10L-33 -10L-33 -12Z\" style=\"--tint:#fff\"/><rect class=\"ds-hi\" x=\"-33\" y=\"-11\" width=\"66\" height=\"2\"/><rect class=\"ds-lo\" x=\"-33\" y=\"9\" width=\"66\" height=\"2\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">A01 in zone A</text></g><g transform=\"translate(218 20)\" class=\"ds-binned\"><path class=\"ds-tk\" d=\"M-30 -12L24 -12L24 -10L26 -10L26 -8L28 -8L28 -6L30 -6L30 12L-30 12Z\" style=\"--tint:#fff\"/><path class=\"ds-fold\" d=\"M24 -12V-6H30\"/><text class=\"ds-tx\" x=\"-2\" y=\"3.5\" text-anchor=\"middle\">A01.json</text></g></svg>",
+      "html": "<svg class=\"ds-tokens\" viewBox=\"0 0 260 40\" width=\"260\" height=\"40\"><g transform=\"translate(34 20)\" class=\"ds-now\"><path class=\"ds-tk\" d=\"M23 -12L23 -10L25 -10L25 -8L26 -8L26 8L25 8L25 10L23 10L23 12L-23 12L-23 10L-25 10L-25 8L-26 8L-26 -8L-25 -8L-25 -10L-23 -10L-23 -12Z\" style=\"--tint:#f3e7c4\"/><rect class=\"ds-hi\" x=\"-23\" y=\"-11\" width=\"46\" height=\"2\"/><rect class=\"ds-lo\" x=\"-23\" y=\"9\" width=\"46\" height=\"2\"/><text class=\"ds-tx\" y=\"1.5\" text-anchor=\"middle\">A01</text><rect x=\"-20\" y=\"5\" width=\"40\" height=\"4\" fill=\"rgb(27 35 48 / .1)\"/><rect x=\"-20\" y=\"5\" width=\"21\" height=\"4\" fill=\"#30334a\"/><rect x=\"1\" y=\"5\" width=\"9\" height=\"4\" fill=\"#a9b5c8\"/></g><g transform=\"translate(120 20)\"><path class=\"ds-tk\" d=\"M33 -12L33 -10L36 -10L36 -8L38 -8L38 -6L39 -6L39 -4L40 -4L40 4L39 4L39 6L38 6L38 8L36 8L36 10L33 10L33 12L-33 12L-33 10L-36 10L-36 8L-38 8L-38 6L-39 6L-39 4L-40 4L-40 -4L-39 -4L-39 -6L-38 -6L-38 -8L-36 -8L-36 -10L-33 -10L-33 -12Z\" style=\"--tint:#fff\"/><rect class=\"ds-hi\" x=\"-33\" y=\"-11\" width=\"66\" height=\"2\"/><rect class=\"ds-lo\" x=\"-33\" y=\"9\" width=\"66\" height=\"2\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">A01 in zone A</text></g><g transform=\"translate(218 20)\" class=\"ds-binned\"><path class=\"ds-tk\" d=\"M-30 -12L24 -12L24 -10L26 -10L26 -8L28 -8L28 -6L30 -6L30 12L-30 12Z\" style=\"--tint:#fff\"/><path class=\"ds-fold\" d=\"M24 -12V-6H30\"/><text class=\"ds-tx\" x=\"-2\" y=\"3.5\" text-anchor=\"middle\">A01.json</text></g></svg>",
       "css": ".ds-tk{fill:var(--tint);stroke:#1b2330;stroke-width:2;stroke-linejoin:miter}.ds-hi{fill:rgb(255 255 255 / .55)}.ds-lo{fill:rgb(27 35 48 / .14)}.ds-tx{font:600 10.5px 'JetBrains Mono',ui-monospace,monospace;fill:#1b2330}.ds-fold{fill:none;stroke:#1b2330;stroke-width:1.5}.ds-now .ds-tk{stroke:var(--act,#2b59c3);stroke-width:3}.ds-binned{opacity:.55}.ds-binned .ds-tk{stroke-dasharray:3 2}"
     },
     {

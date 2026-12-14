@@ -541,6 +541,15 @@
         "A04: 14"
       ]
     },
+    "levels/act-04-the-stations/04-separate-residue.yaml": {
+      "exit": 0,
+      "stdout": [
+        "residue A01: 110",
+        "residue A02: 77",
+        "treated A01: 20",
+        "treated A02: 44"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

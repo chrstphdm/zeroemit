@@ -1,0 +1,39 @@
+name: Native path process conformance
+on:
+  pull_request:
+    paths:
+      - 'packages/sim/**'
+      - 'packages/stations/**'
+      - 'conformance/process-path/**'
+      - 'conformance/check-path-process.ts'
+      - '.github/workflows/process-path.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-process:
+    runs-on: ubuntu-latest
+    env:
+      NXF_AGENT_MODE: "false"
+      NXF_ANSI_LOG: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Pinned Nextflow
+        run: bash .devcontainer/install-nextflow.sh
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm architecture:check
+      - run: pnpm exec vitest run packages/sim/src/path-process.test.ts
+      - name: Compare real output files with simulator
+        run: node conformance/check-path-process.ts

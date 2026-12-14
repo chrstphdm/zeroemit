@@ -139,6 +139,9 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     out.push(issue(["tests"], "'tests' is for local levels only: a browser level is checked by its 'checks'"));
   }
   level.checks.forEach((check, i) => {
+    if ("task_outputs" in check && level.mode !== "browser") {
+      out.push(issue(["checks", i, "task_outputs"], "'task_outputs' is for browser levels only"));
+    }
     if (!("catches_fault" in check)) return;
     if (level.mode === "browser") {
       out.push(issue(["checks", i, "catches_fault"], "'catches_fault' is for local levels only: it reruns the nf-test tests with a faulty station"));

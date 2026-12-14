@@ -2,6 +2,8 @@
 
 Dix actes, environ 50 niveaux. Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution (voir `02-univers.md`). Les titres sont provisoires ; les nombres de niveaux sont des cibles.
 
+Le fil rouge (les polluants éternels qui reviennent, `02-univers.md`) donne à chaque acte un indice, révélé par son dernier niveau.
+
 Trois types de niveaux :
 
 - **A — apprendre** : un problème nouveau, un concept nouveau, un objectif simple ;
@@ -9,6 +11,8 @@ Trois types de niveaux :
 - **O — optimise** : réussir, puis améliorer un score (dépollution, durée, coût, résidus) ; histogramme façon Zachtronics, et niveau éligible au classement.
 
 ## Acte 1 — Lire la carte (la parcelle · Groovy utile · navigateur · ~6 niveaux)
+
+Indice : des traces de polluants éternels sous le seuil, dans plusieurs zones (1.5).
 
 1. **A** Un relevé de tuile : `def`, chaînes interpolées (`"Tuile ${id}"`).
 2. **A** Les polluants d'une tuile sont une map : y accéder, tester une clé.
@@ -19,6 +23,8 @@ Trois types de niveaux :
 
 ## Acte 2 — Les tuiles en mouvement (la parcelle · channels · navigateur · ~5 niveaux)
 
+Indice : avant/après le premier nettoyage, tout baisse sauf les polluants éternels (2.4).
+
 1. **A** Une tuile, puis cinquante : `channel.of`, puis `channel.fromPath('map/tiles/*.json')`, `view`.
 2. **A** La liste de mission est déjà dans le code : `channel.fromList` contre `channel.of` (un jeton par tuile, ou un seul jeton qui porte toute la liste). `channel.value` attend l'acte 4 (niveau 6), où il change quelque chose : sans process, rien ne le distingue de `channel.of`.
 3. **A** Lire un relevé dans le flux : `map` avec une closure qui extrait l'identifiant et la zone.
@@ -26,6 +32,8 @@ Trois types de niveaux :
 5. **A** L'ordre d'arrivée change d'un lancement à l'autre : les relevés de deux zones réunis par `mix` arrivent mêlés, autrement à chaque graine. Le constater en changeant la graine, puis écrire des lignes qui se lisent sans dépendre de leur ordre (chacune dit sa tuile et sa zone).
 
 ## Acte 3 — Trier et assembler (la parcelle · opérateurs · navigateur · ~7 niveaux)
+
+Indice : le bilan les trouve dans toutes les zones ; la coordinatrice ouvre la vallée (3.7).
 
 Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque tuile circule avec sa fiche, `[meta, relevé]`. Pour lire les polluants d'un relevé, le code de départ fournit une fonction déjà écrite, `def readTile(f) { new groovy.json.JsonSlurper().parseText(f.text) }` : l'idiome réel, sans demander au joueur de l'écrire (décidé avec l'utilisateur, jalon 2, étape 6).
 
@@ -39,6 +47,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 
 ## Acte 4 — Les stations (la vallée · process · navigateur · ~8 niveaux)
 
+Indice : aucune station ni aucun agent ne les efface (4.8). Le premier niveau annonce la vallée et le premier vrai nettoyage.
+
 1. **A** Première station : un process qui prend une tuile et publie son relevé traité ; la tuile change de couleur.
 2. **A** La fiche voyage avec le relevé : `tuple val(meta), path(reading)`.
 3. **A** Plusieurs tuiles se nettoient en même temps : parallélisme implicite ; `maxForks` quand la station est limitée.
@@ -50,6 +60,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 
 ## Acte 5 — La chaîne de traitement (la vallée · pipelines · navigateur · ~5 niveaux)
 
+Indice : zéro émission sur la vallée, puis ils reviennent en aval (5.5). Le collègue de l'autre région entre en 5.4.
+
 1. **A** Enchaîner tamis, séparateur et digesteur : les résidus de l'un nourrissent l'autre.
 2. **A** Capturer, puis éliminer : les boudins absorbent pendant que les pleurotes poussent, en parallèle ; `collect`, puis un process à deux entrées.
 3. **A** Paramètres : seuil et budget en `params`, modifiables en ligne de commande.
@@ -57,6 +69,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 5. **O** Zéro émission sur toute la vallée : machines, agents ou un mélange ; le passage à l'échelle décide (*zero emit*).
 
 ## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~6 niveaux)
+
+Indice : leur concentration monte d'une zone à la suivante, vers l'amont. Le pipeline de 6.5 est celui du collègue.
 
 1. **A** Premier `zeroemit watch` : le même pipeline tourne avec le vrai Nextflow ; lire la vraie console.
 2. **A** Explorer le vrai `work/` ; `nextflow log`.
@@ -67,6 +81,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 
 ## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 
+Indice : une zone certifiée s'est de nouveau salie. En 7.1, le collègue n'obtient pas les mêmes résultats avec le même pipeline.
+
 1. **A** La machine de la région n'a pas les stations : directive `container`, `docker.enabled` (ADR 0013). Docker est activé sans profil : `zeroemit watch` lance le pipeline sans `-profile`, et les vérifications doivent voir le pipeline réparé.
 2. **R** Une chaîne de deux process, un seul dans le conteneur : l'autre échoue (code 127) ; lire `.command.err` dans `work/`, mettre le conteneur sur tous les process.
 3. **A** Certifier une station : premier test nf-test de process, qui doit détecter une station en panne (ADR 0014).
@@ -74,6 +90,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 5. **R** Un certificat ne correspond plus : comprendre pourquoi, puis mettre à jour le snapshot sciemment. Le diff mêle un changement voulu (le filtre à charbon ajouté) et une régression (le digesteur rebranché sur les relevés traités) ; une assertion écrite à la main fait échouer une mise à jour à l'aveugle (`--update-snapshot`).
 
 ## Acte 8 — Le centre régional (le pays · HPC · navigateur simulé + bonus local · ~6 niveaux)
+
+Indice : à l'échelle du pays, un gradient vers l'amont.
 
 1. **A** 2 000 tuiles : passer à l'exécuteur `slurm` par un profil, sans toucher au pipeline.
 2. **A** Demander les bonnes ressources par station : `cpus`, `memory`, `time`, `queue`.
@@ -84,6 +102,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 
 ## Acte 9 — La flotte mondiale (le continent · cloud · navigateur simulé · ~6 niveaux)
 
+Indice : la flotte remonte le gradient ; le budget oblige à choisir.
+
 1. **A** Le centre régional est saturé : exécuteur batch cloud, `workDir` sur stockage objet.
 2. **R** Le pipeline échoue faute de conteneur : comprendre pourquoi le cloud l'exige.
 3. **A** Unités mobiles à prix cassé, mais rappelables : instances spot et relances.
@@ -92,6 +112,8 @@ Les meta maps commencent ici et ne quittent plus le joueur (ADR 0019) : chaque t
 6. **O** Compromis durée / coût : deux histogrammes, deux solutions différentes.
 
 ## Acte 10 — La source (le dénouement · pipeline final · local · ~3 niveaux)
+
+Dénouement : la source.
 
 1. **A** Les résultats de tous les actes pointent vers l'amont : construire le pipeline complet (modules, sous-workflows, conteneurs, tests).
 2. **A** Le lancer avec trois profils : local, slurm (simulé ou cluster en conteneurs), cloud (configuration validée, exécution simulée).

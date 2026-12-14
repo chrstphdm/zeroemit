@@ -3,7 +3,7 @@
  * every check, passed or not, with a line-by-line comparison for the output
  * checks, so the screen can say exactly what is missing.
  */
-import { compareTaskOutputs, type Check } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, type Check } from "@zeroemit/levels";
 import type { Ast, RunResult } from "@zeroemit/sim";
 
 export type LineMark = { want: string; ok: boolean; got: string | null };
@@ -13,6 +13,7 @@ export type CheckResult =
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
   | { kind: "exit"; want: "success" | "error"; ok: boolean }
   | { kind: "task-outputs"; name: string; matched: number; expected: number; actual: number; ok: boolean }
+  | { kind: "task-concurrency"; peak: number; completed: number; limit: number | null; ok: boolean }
   | { kind: "unsupported"; name: string; ok: false };
 
 /** True when the script calls a method named `name` (same walk as the CLI). */
@@ -54,6 +55,10 @@ export function evaluateChecks(checks: readonly Check[], script: Ast.ScriptNode 
       const [source, spec, got] = "stdout" in check ? (["stdout", check.stdout, run.stdout] as const) : (["view", check.view, run.viewLines] as const);
       const unordered = spec.unordered === true;
       return { kind: "lines", source, unordered, ...compareLines(spec.lines, got, unordered) };
+    }
+    if ("task_concurrency" in check) {
+      const match=checkTaskConcurrency(check.task_concurrency,run.taskSchedules??[]);
+      return {kind:"task-concurrency",...match,ok:run.status==="success"&&match.ok};
     }
     if ("task_outputs" in check) {
       const match = compareTaskOutputs(check.task_outputs, run.producedFiles ?? []);

@@ -43,11 +43,11 @@ jobs:
         run: node conformance/check-path-process.ts
 
       - name: Replay the actual new level in native Nextflow
-        run: node conformance/record-runs.ts levels/act-04-the-stations/01-first-treatment.yaml levels/act-04-the-stations/02-metadata-travels.yaml levels/act-04-the-stations/03-two-station-slots.yaml && git diff --exit-code conformance/runs.json
+        run: node conformance/record-runs.ts levels/act-04-the-stations/01-first-treatment.yaml levels/act-04-the-stations/02-metadata-travels.yaml levels/act-04-the-stations/03-two-station-slots.yaml levels/act-04-the-stations/04-separate-residue.yaml && git diff --exit-code conformance/runs.json
       - name: Check and build the playable browser candidate
         run: pnpm --filter @zeroemit/game check && pnpm --filter @zeroemit/game build
       - uses: actions/upload-artifact@v4
         with:
-          name: act4-concurrency-preview
+          name: act4-residue-preview
           path: packages/game/dist/
           if-no-files-found: error

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Arc narratif décidé (#68)
+
+- **Décisions du propriétaire** : polluants éternels comme fil rouge, collègue de l'autre région comme second personnage récurrent (personnages sans nom pour l'instant), dernier niveau de chaque acte révélateur, retouches en une PR par acte.
+- **Fait** : arc reporté dans `02-univers.md` (section « L'histoire », indice par acte ; couleur des métaux du glossaire passée en rouille) et `06-curriculum.md` (un indice par acte).
+- **Reste** : retouches des actes 1, 2, 3, 6, 7 ; 4.1 et 4.2 côté ChatGPT (#103, #105).
+
 ### 2026-12-15 — Revue narrative et proposition d'arc (#68)
 
 - **Fait** : revue des `story`/`goal` des 27 niveaux de main et de 4.1/4.2 (#103, #105, lus sans modification), face à `02-univers.md` et `06-curriculum.md`. Rapport : `docs/revues/narration/README.md`.

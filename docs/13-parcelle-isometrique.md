@@ -1,6 +1,6 @@
 # 13 — Le plan isométrique de la parcelle (brief)
 
-Brief de conception (`/impeccable shape`) du plan de la parcelle en pixel art isométrique (ADR 0021), confirmé par l'utilisateur le 2026-12-14 avec ses corrections. Suivi : issue #64. Ce document fixe l'intention ; la maquette (`docs/maquettes/`) et l'intégration viendront ensuite, chacune dans sa PR.
+Brief de conception (`/impeccable shape`) du plan isométrique de la parcelle (ADR 0021 ; illustré en haute définition depuis l'ADR 0025), confirmé par l'utilisateur le 2026-12-14 avec ses corrections. Suivi : issue #64. Ce document fixe l'intention ; la maquette (`docs/maquettes/`) et l'intégration viendront ensuite, chacune dans sa PR.
 
 ## 1. Pour qui, pour quoi
 
@@ -11,7 +11,7 @@ Brief de conception (`/impeccable shape`) du plan de la parcelle en pixel art is
 ## 2. Direction retenue
 
 - **Moteur** : BiomeRenderer (PixiJS 8.23.0), consommé par l'adaptateur de Zero Emit (`biome-adapter.ts`, PR #61, ADR 0024). Pas de nouveau moteur, pas de catalogue concurrent.
-- **Images** : les cinq terrains du pack de Zero Emit (pixel art généré par code, atlas PNG, PR #63, `docs/terrain-pack.md`) ; les taches, nappes, intensités et pictogrammes des polluants viennent de l'atlas de référence de BiomeRenderer, avec ses couleurs (métaux gris argent `#a9b5c8`). Ressources supplémentaires éventuelles : par un pack de ressources (BiomeRenderer V6.1.1), propre à Zero Emit.
+- **Images** : les cinq terrains du pack de Zero Emit (pixel art généré par code, atlas PNG, PR #63, `docs/terrain-pack.md`), à redessiner en illustration haute définition dans le style du pack Disgusting (ADR 0025, issue #91) ; les taches, nappes, intensités et pictogrammes des polluants viennent de l'atlas de référence de BiomeRenderer, avec ses couleurs (métaux gris argent `#a9b5c8`). Ressources supplémentaires éventuelles : par un pack de ressources (BiomeRenderer V6.1.1), propre à Zero Emit.
 - **Décor discret par terrain** (amendement du 2026-12-14 de l'ADR 0021, issue #78, qui lève l'ancienne règle « aucun décor en première version ») : dessiné dans le pack de Zero Emit, jamais sur une tache, un identifiant ou un marqueur, identique avant et après traitement, désactivable.
 - **Autour du canvas, du HTML** : le score, le seuil, la légende, les marqueurs de seuil et de certification, et le double accessible. Le reste de l'écran ne change pas ; le Flux, ses jetons et la fiche gardent le style de l'ADR 0020.
 

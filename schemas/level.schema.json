@@ -410,6 +410,38 @@
               "task_concurrency"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "task_resources": {
+                "type": "object",
+                "properties": {
+                  "producer": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "process": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "producer",
+                  "process",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "task_resources"
+            ],
+            "additionalProperties": false
           }
         ]
       },

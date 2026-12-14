@@ -7,7 +7,7 @@
 /** Pollutants of the glossary (docs/02-univers.md). */
 export const POLLUTANTS = ["oil", "metals", "plastics", "solvents", "forever"] as const;
 /** Residues left by stations (ADR 0011); a residue reading can be treated too. */
-export const RESIDUES = ["sludge", "spent_filters", "stored_metals", "emissions"] as const;
+export const RESIDUES = ["sludge", "spent_filters", "stored_metals", "emissions", "soaked_booms"] as const;
 export const SUBSTANCES = [...POLLUTANTS, ...RESIDUES] as const;
 export type Substance = (typeof SUBSTANCES)[number];
 
@@ -59,9 +59,9 @@ export const STATIONS: Record<StationId, StationSpec> = {
   },
   digester: { efficacy: { oil: 60, sludge: 80 }, terrain: { marsh: 120, urban: 80 }, residues: [], duration: 90, cost: 1 },
   incinerator: {
-    efficacy: everythingBut(["metals", "stored_metals"], 95),
+    efficacy: everythingBut(["metals", "stored_metals", "soaked_booms"], 95),
     terrain: {},
-    residues: [{ id: "emissions", from: [...SUBSTANCES], factor: 50 }],
+    residues: [{ id: "emissions", from: SUBSTANCES.filter(s=>s!=="soaked_booms"), factor: 50 }],
     duration: 5,
     cost: 15,
   },

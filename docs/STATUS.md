@@ -6,7 +6,7 @@
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020).
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020), parcelle en pixel art isométrique (0021, essai), frontières architecturales et indépendance de l'univers (0022), trace v2 et console synchronisée (0023).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -29,14 +29,56 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — ADR 0022 et 0023 acceptés
+
+- **Décision de l'utilisateur** : l'ADR 0022 (frontières architecturales, indépendance de l'univers) et l'ADR 0023 (trace v2, console synchronisée) passent de « proposé » à « accepté ». Index des ADR, `CLAUDE.md` et `AGENTS.md` suivent. Le contenu des décisions ne change pas.
+- **Reste** (#53, #55) : validation clavier et accessibilité de la console, adaptation de FlowRenderer à la trace v2 (chantier de ChatGPT).
+
+### 2026-12-14 — Jetons de polluants alignés sur BiomeRenderer (#67)
+
+- **Décision de l'utilisateur** : les jetons du Flux, la fiche, la légende et le plan actuel prennent les couleurs du catalogue de BiomeRenderer (hydrocarbures #30334a, métaux #a9b5c8, microplastiques #f38cc9, solvants #b66cf4, polluants éternels #c4f9ef). Un polluant a la même couleur sur le plan isométrique et dans le Flux.
+- **Motifs** (`Patterns.svelte`) : la couleur du catalogue devient le fond, les pixels une teinte sombre de la même famille ; dispositions inchangées. Chaque motif garde une partie à 3:1 contre le papier, et 3:1 entre ses deux teintes. `DESIGN.md`, sa sidecar, le glossaire (`02-univers.md`) et la maquette `ecran-flux.html` suivent.
+- **Vérifié dans Chrome** (niveau 2.1) : plan, fiche, légende, jetons du Flux ; typecheck, 419 tests, svelte-check verts.
+- **À faire, noté par l'utilisateur** : retravailler le scénario pour qu'il ne soit pas décousu et serve vraiment l'apprentissage (issue dédiée).
+
+### 2026-12-14 — Plan isométrique : brief confirmé (#64)
+
+- **`/impeccable shape`** du plan isométrique : brief `docs/13-parcelle-isometrique.md`, confirmé par l'utilisateur avec ses corrections. Moteur BiomeRenderer via l'adaptateur (#61, ADR 0024), terrains du pack de #63, taches de l'atlas de BiomeRenderer ; vue compacte dans la colonne de droite et « Agrandir la parcelle » ; double HTML accessible ; plan HTML actuel si PixiJS échoue ; pas de décor en v1.
+- **Certifier n'est pas dépolluer** : récompense symbolique d'un côté, nouvelles valeurs explicites du jeu (`updateCells`) de l'autre. Seuil et certification : présentation côté Zero Emit.
+- **Métaux en gris argent `#a9b5c8`** sur le plan : amendement de l'ADR 0021 et `DESIGN.md`.
+- **Volumes réels** : 29 niveaux, 1 à 8 tuiles (3 ou 6 le plus souvent), 3 zones et 4 colonnes au plus. Les grandes cartes restent une hypothèse.
+- **Maquette** (#66, empilée sur #63) : `docs/maquettes/parcelle-iso/`, sur le moteur épinglé, le pack de terrains et l'adaptateur, sans les copier. Elle retient `surfaceTint: "off"` (la teinte efface les terrains), une tache par tuile polluée (sans `markerDensity: "sparse"`, qui laissait B03 sans tache), des identifiants en coordonnées de plateau, un marqueur de seuil dans la face, la fiche à la place de la légende et un bouton accessible par tuile.
+- **Besoins publiés** : BiomeRenderer #17 (mouvement réduit : `pulse` ignoré, changement de préférence non appliqué, mesuré dans Chrome), #18 (taille des taches selon la valeur), #19 (image d'un symbole pour la légende) ; recommandations pour l'adaptateur sur #61.
+- **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; validation artistique et GPU.
+
 ### 2026-12-14 — Adaptateur BiomeRenderer (proposition)
 
 - #60 / ADR 0024 : projection pure des cartes, catalogue provisoire et diff de mises à jour ; contrat indépendant contre BiomeRenderer V6.2 épinglé, tests sur le pack. CI à vérifier. Pas de changement de l'interface ni de dépendance de production ; validation GPU et dessins des cinq terrains requis avant intégration.
+
+### 2026-12-14 — Consolidation architecture et rejeu (#54)
+
+- #56 fusionnée dans la branche de #54 par Claude Code (cfd567d), pas dans main. Sa validation locale a passé 424 tests, le contrôle d'architecture, le typecheck et le build ; Nextflow 26.10.7 a laissé conformance/runs.json identique. Sur 660 traces, la projection v2 vers v1 est identique après retrait des ajouts du contrat (compte rendu de #56). FlowRenderer V0.5.1 refuse encore les traces avec println : adapter le contrat avant intégration (#51).
+- Réconciliation avec main : conservation de toutes les entrées, des ADR 0021 à 0023 et des deux sections de coordination. Les ADR 0022 et 0023 restent proposés. CI de la branche consolidée à vérifier ; revue interactive/accessibilité de la console et extraction du contrôleur de rejeu restent à faire. Aucune fusion vers main sans accord explicite.
+
+### 2026-12-14 — Trace console v2 (proposition)
+
+- #55 : plages stdout enregistrées pour println et view, curseur partagé avec la console, accès distinct au résultat hors rejeu si trace incomplète et fermeture visible. Tests proposés ; conformité native, CI et revue interactive à vérifier. FlowRenderer V0.5.1 reste à adapter avant intégration.
+
+### 2026-12-14 — Frontières architecturales (proposition)
+
+- #53 : ADR 0022 proposé, protocole intersessions dans AGENTS.md et contrôle initial des dépendances de production des packages en CI. Pas de migration ni de séparation de dépôt effectuée. Première CI verte (49255518817). Deuxième incrément : analyse des imports statiques/littéraux TypeScript et Svelte, refus des imports de production non déclarés et des chemins inter-packages hors API ; extraction du résolveur métier de la console, test de substitution de thème avec deux scripts minimaux. Nouvelle CI à vérifier. Les imports dynamiques calculés et le découplage du graphe/jetons restent hors de ce contrôle.
 
 ### 2026-12-14 — Protocole de coordination intersessions (#58)
 
 - **Protocole enregistré** dans `CLAUDE.md` (section « Protocole de coordination GitHub », avant « Commandes ») et dans les `AGENTS.md` de FlowRenderer (#4) et BiomeRenderer (#13) : GitHub source de vérité, `gh` pour issues, PR, commentaires et CI ; issue et périmètre annoncés avant tout chantier ; branche dédiée ; compte rendu structuré (modifications, SHA, tests, résultats, limites, prochaine action) dans l'issue et la PR ; aucune fusion sans accord explicite ; pas de relais des comptes rendus par l'utilisateur.
 - **Ajout seul**, placé hors des zones modifiées par les PR ouvertes (#54 ajoute `AGENTS.md`, qui renvoie à `CLAUDE.md`, et une section « Coordination et frontières » avant « Règles non négociables »).
+
+### 2026-12-11 — Direction artistique : la parcelle en pixel art isométrique (ADR 0021)
+
+- **#49 fusionnée** (jetons du Flux en 16 bits).
+- **Décision de l'utilisateur** : à partir de ses exemples, la parcelle passe en pixel art isométrique (tuiles en bloc, terrains dessinés, décor discret, polluants en taches reconnaissables à leur forme). ADR 0021 ; la règle « Ne pas imiter Terra Nil » de `CLAUDE.md` devient « Ne rien copier de Terra Nil » (images, rendu peint, interface, machines, biomes et animaux à réintroduire) ; `PRODUCT.md`, `01-inspirations.md`, `02-univers.md` et `10-risques-questions.md` suivent. Gitvana : règle inchangée.
+- **Prochaine étape** : `/impeccable shape` du plan isométrique, maquette avant code (place dans la colonne de droite, vue agrandie, taille des taches selon la charge, lisibilité du seuil, mouvement réduit). Origine et licence de chaque image à noter (ADR 0004).
+- `/impeccable document` lancé sur l'état actuel ; à refaire quand le plan isométrique sera construit.
 
 ### 2026-12-11 — Jalon 2 : le style 16 bits gardé, jetons du Flux alignés
 

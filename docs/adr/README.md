@@ -23,7 +23,10 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0017](0017-progression-locale.md) | Progression locale, export, pénalité des indices | Accepté |
 | [0018](0018-bidons-sorties-workflow.md) | Les bidons sont des sorties de workflow | Accepté |
 | [0019](0019-agents-depollution.md) | Agents de dépollution et chaînes de fabrication | Accepté |
-| [0020](0020-style-16-bits.md) | Style 16 bits pour la parcelle et les jetons | Accepté |
+| [0020](0020-style-16-bits.md) | Style 16 bits pour la parcelle et les jetons | Accepté, en partie remplacé par 0021 (décor) |
+| [0021](0021-parcelle-pixel-iso.md) | La parcelle en pixel art isométrique | Accepté (essai) |
+| [0022](0022-architectural-boundaries.md) | Frontières architecturales et indépendance de l'univers | Accepté |
+| [0023](0023-trace-console-replay.md) | Trace v2 et console synchronisée | Accepté |
 | [0024](0024-biomerenderer-adapter.md) | Adaptateur de parcelle vers BiomeRenderer | Proposé |
 
 ## Gabarit

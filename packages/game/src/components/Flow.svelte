@@ -35,16 +35,18 @@
     busy?: boolean;
     /** The console line `view` is printing now, or null. */
     onview: (stdout: number | null) => void;
+    /** The single event cursor observed by all host views. */
+    onposition: (trace: Trace, step: number) => void;
     /** Tiles named by the token under the pointer or the focus. */
     onlight: (tiles: ReadonlySet<string>) => void;
     ongoto: (line: number, column: number) => void;
   }
 
-  let { trace, code, seed, tiles, lang, big, ontoggle, onreseed, busy = false, onview, onlight, ongoto }: Props = $props();
+  let { trace, code, seed, tiles, lang, big, ontoggle, onreseed, busy = false, onview, onposition, onlight, ongoto }: Props = $props();
 
   const REDUCED = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   /** Time on screen of each kind of event, at speed 1 (ms). */
-  const PACE: Record<TraceEvent["type"], number> = { emit: 300, deliver: 460, discard: 560, view: 560, close: 0, error: 700 };
+  const PACE: Record<TraceEvent["type"], number> = { emit: 300, deliver: 460, discard: 560, view: 560, println: 420, close: 180, error: 700 };
   const SPEEDS = [1, 3] as const;
   const EMPTY: ReadonlySet<string> = new Set();
 
@@ -89,6 +91,7 @@
       viewed = new Map();
       hover = null;
       onview(null);
+      onposition(next, -1);
       playing = next.events.length > 0 && !REDUCED;
     });
   });
@@ -112,6 +115,7 @@
     viewed = new Map(replay.views());
     const event = trace.events[steps[frame - 1]!]!;
     onview(event.type === "view" ? event.stdout : null);
+    onposition(trace, steps[frame - 1]!);
   }
 
   function toggle(): void {
@@ -131,6 +135,7 @@
     tokens = replay.tokens();
     viewed = new Map(replay.views());
     onview(null);
+    onposition(trace, trace.events.length - 1);
   }
 
   function restart(play: boolean): void {
@@ -139,6 +144,7 @@
     tokens = [];
     viewed = new Map();
     onview(null);
+    onposition(trace, -1);
     playing = play && !REDUCED;
   }
 
@@ -208,10 +214,12 @@
         return t(lang, `discard-${event.reason}` as UiKey, { value: textOf(event.item) });
       case "view":
         return t(lang, "evView", { n: event.stdout + 1 });
+      case "println":
+        return t(lang, "evPrintln", { n: event.stdout + 1 });
       case "error":
         return t(lang, "evError", { msg: event.message });
       case "close":
-        return "";
+        return t(lang, "evClose");
     }
   }
 
@@ -471,7 +479,7 @@
         >×{speed}</button>
       </div>
       <p class="caption" class:fault={current?.type === "error"} aria-live={playing ? "off" : "polite"}>
-        {#if finished && current?.type !== "error"}
+        {#if finished && current?.type !== "error" && !trace.truncated}
           {t(lang, "flowDone")}
         {:else}
           <Rich text={describe(current)} />

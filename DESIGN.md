@@ -20,11 +20,11 @@ colors:
   act-wash: "#e6edfa"
   rail-text: "#c3ccd7"
   rail-text-off: "#8592a3"
-  p-oil: "#2a2623"
-  p-metals: "#7b4fa0"
-  p-plastics: "#2f6fb5"
-  p-solvents: "#e2b21c"
-  p-forever: "#c8372d"
+  p-oil: "#30334a"
+  p-metals: "#a9b5c8"
+  p-plastics: "#f38cc9"
+  p-solvents: "#b66cf4"
+  p-forever: "#c4f9ef"
   t-sand: "#f3e7c4"
   t-clay: "#e7cdb6"
   t-rock: "#d9dee0"
@@ -82,6 +82,15 @@ typography:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "10.5px"
     fontWeight: 600
+  pixel-score:
+    fontFamily: "Silkscreen, JetBrains Mono, monospace"
+    fontSize: "28px"
+    fontWeight: 400
+    lineHeight: 1
+  pixel-count:
+    fontFamily: "Silkscreen, JetBrains Mono, monospace"
+    fontSize: "13px"
+    fontWeight: 400
 rounded:
   code: "4px"
   chip: "8px"
@@ -117,11 +126,10 @@ components:
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "34px"
-  tile-chip:
+  plot-tile:
     textColor: "{colors.ink}"
     typography: "{typography.code}"
-    rounded: "{rounded.chip}"
-    padding: "8px 10px 9px"
+    width: "92px"
   side-panel:
     backgroundColor: "{colors.paper}"
     rounded: "{rounded.panel}"
@@ -172,7 +180,7 @@ Relevé sur l'écran de niveau construit (`packages/game/src`, acte 1), captures
 
 Le code du joueur est le héros ; les données de la parcelle sont posées à côté, sous forme de vraies tuiles. L'écran refuse l'IDE à onglets (consignes, code, sortie dans des onglets séparés) et la console sombre de hacker. Fond gris froid, panneaux de papier blanc, rail d'encre à gauche. Une seule couleur d'action, le vert de Lancer et des états certifiés ; une teinte par échelle de l'histoire, portée par le numéro d'acte.
 
-Le terrain reste une donnée : une teinte derrière une tuile, jamais un paysage peint (pas d'esthétique Terra Nil). Les polluants sont des cases, chacune avec sa couleur et son motif. Les données se dessinent en style 16 bits (ADR 0020) : le plan de la parcelle, plateau d'encre, cases en relief, motifs en pixels qui bougent par paliers, score de pollution à faire tomber. Le mouvement est rare : les lignes de console se posent, et un seul moment est écrit, le tampon « certifiée ».
+Aujourd'hui, le terrain est une teinte derrière une tuile. L'ADR 0021 (essai, maquette à faire) fera passer la parcelle en pixel art isométrique : tuiles en bloc, terrains dessinés, décor discret, polluants en taches ; ce document sera refait quand elle sera construite. Rien de Terra Nil (images, rendu peint, machines, biomes et animaux à réintroduire). Les polluants sont des cases, chacune avec sa couleur et son motif. Les données se dessinent en style 16 bits (ADR 0020) : le plan de la parcelle, plateau d'encre, cases en relief, motifs en pixels qui bougent par paliers, score de pollution à faire tomber. Le mouvement est rare : les lignes de console se posent, et un seul moment est écrit, le tampon « certifiée ».
 
 **Key Characteristics:**
 - Clair uniquement (`color-scheme: light`), bureau uniquement (1100px minimum).
@@ -204,7 +212,9 @@ Une palette froide et sourde où trois couleurs seulement prennent la parole : l
 - Sur le rail d'encre : texte #c3ccd7, actes non ouverts #8592a3.
 
 ### Polluants et terrains
-Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, métaux `metals` #7b4fa0, plastiques `plastics` #2f6fb5, solvants `solvents` #e2b21c, polluants éternels `forever` #c8372d. Terrains, teinte de fond d'une tuile : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
+Polluants (glossaire de `docs/02-univers.md`), couleurs du catalogue de BiomeRenderer, les mêmes sur le plan et dans le Flux (décision du 2026-12-14, #67) : hydrocarbures `oil` #30334a, métaux `metals` gris argent #a9b5c8, microplastiques `plastics` #f38cc9, solvants `solvents` #b66cf4, polluants éternels `forever` #c4f9ef. Dans un motif en pixels, la couleur est le fond, et les pixels une teinte sombre de la même famille (#7fc8b8 reflet irisé sur les hydrocarbures, #4a5670, #8e2f6c, #4b1f78, #1f7a72) : chaque motif garde une partie à 3:1 contre le papier, et 3:1 entre ses deux teintes. Terrains, teinte de fond d'une tuile : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
+
+Plan isométrique (ADR 0021, brief `docs/13-parcelle-isometrique.md`, maquette #66) : les taches viennent du catalogue de BiomeRenderer, avec les mêmes couleurs que les jetons ci-dessus. La forme de la tache dit le polluant ; la couleur ne le dit jamais seule.
 
 ### Named Rules
 **The One Action Colour Rule.** Le vert ne sert qu'à l'action principale et à ce qui est traité ou certifié. Rien de décoratif n'est vert.
@@ -323,7 +333,7 @@ Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`F
 ### Don't:
 - **Don't** utiliser le vert (#12806a) ailleurs que pour l'action principale et les états traités ou certifiés.
 - **Don't** construire d'onglets consignes/code/sortie ni de thème sombre de console.
-- **Don't** dessiner de paysage : le terrain est une teinte de fond, rien de plus.
+- **Don't** dessiner de paysage hors de la parcelle : panneaux, Flux et fiches restent des données ; le décor (ADR 0021) n'appartient qu'au plan de la parcelle et ne porte jamais de donnée.
 - **Don't** mettre une carte dans une carte, ni d'ombre au repos.
 - **Don't** ajouter de surtitre en capitales au-dessus d'un titre ; les capitales appartiennent au seul tampon.
 - **Don't** utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`.

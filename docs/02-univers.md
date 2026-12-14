@@ -68,11 +68,11 @@ Le jeu fonctionne avec des polluants abstraits identifiés par une couleur ; les
 
 | Identifiant | Nom affiché | Couleur | Particularité |
 | --- | --- | --- | --- |
-| `oil` | Hydrocarbures | Noir | Se traite bien, mais laisse des boues |
-| `metals` | Métaux lourds | Violet | Ne se dégrade pas : on l'extrait et on le stocke |
-| `plastics` | Microplastiques | Bleu | Retient parfois d'autres polluants : à séparer en premier |
-| `solvents` | Solvants | Jaune | Volatils : les traiter vite |
-| `forever` | Polluants éternels | Rouge | Très difficiles : seule la station la plus chère en vient à bout |
+| `oil` | Hydrocarbures | Bleu nuit, reflet irisé | Se traite bien, mais laisse des boues |
+| `metals` | Métaux lourds | Gris argent | Ne se dégrade pas : on l'extrait et on le stocke |
+| `plastics` | Microplastiques | Rose | Retient parfois d'autres polluants : à séparer en premier |
+| `solvents` | Solvants | Violet | Volatils : les traiter vite |
+| `forever` | Polluants éternels | Blanc menthe (mousse) | Très difficiles : seule la station la plus chère en vient à bout |
 
 ### Stations de traitement
 
@@ -145,6 +145,6 @@ Des CSV, distincts des relevés JSON des tuiles ; `splitCsv` en fait une **fiche
 
 ## Direction artistique
 
-- **Une esthétique de tableau de bord de données**, pas un paysage peint : grille de tuiles nettes, couleurs franches pour les états et les polluants, tuyaux et flux animés, typographie de console. On se distingue ainsi de Terra Nil (paysage qui reverdit) et du pixel art rétro de Gitvana. Les données se dessinent en 16 bits (ADR 0020) : plan de la parcelle, jetons du Flux et fiche d'une tuile (coins en escalier, relief, motifs en pixels) ; ni personnage, ni décor, ni rien de Gitvana.
+- **Une parcelle en pixel art isométrique** (ADR 0021, essai à confirmer sur maquette) : tuiles en bloc avec leur tranche de terre, chaque terrain dessiné (sable, argile craquelée, dalles de roche, eau et roseaux du marais, dalles urbaines), un décor discret qui ne porte aucune donnée, et des polluants en taches reconnaissables à leur forme (flaque noire irisée, rouille, confettis, nappe violette, mousse blanche) dont la taille suit la charge. Dépolluer efface les taches. Autour, une interface sobre de données : jetons et fiche en 16 bits (ADR 0020), typographie de console. Rien de Terra Nil (images, rendu peint, machines, biomes et animaux à réintroduire), rien de Gitvana, ni personnage ni animal mascotte sur la carte.
 - Dans un niveau, l'écran montre les tuiles au départ, le flux du pipeline et les tuiles à l'arrivée ; la grande carte est l'écran de campagne, entre deux niveaux (ADR 0015, `12-ecran-de-jeu.md`).
 - Palette accessible (daltonisme) : la couleur n'est jamais la seule information (motif ou icône par polluant).

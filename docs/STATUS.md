@@ -6,7 +6,7 @@
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
-- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020).
+- **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020), parcelle en pixel art isométrique (0021, essai).
 - **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
 
 ## Prochaine étape
@@ -33,6 +33,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 - **Protocole enregistré** dans `CLAUDE.md` (section « Protocole de coordination GitHub », avant « Commandes ») et dans les `AGENTS.md` de FlowRenderer (#4) et BiomeRenderer (#13) : GitHub source de vérité, `gh` pour issues, PR, commentaires et CI ; issue et périmètre annoncés avant tout chantier ; branche dédiée ; compte rendu structuré (modifications, SHA, tests, résultats, limites, prochaine action) dans l'issue et la PR ; aucune fusion sans accord explicite ; pas de relais des comptes rendus par l'utilisateur.
 - **Ajout seul**, placé hors des zones modifiées par les PR ouvertes (#54 ajoute `AGENTS.md`, qui renvoie à `CLAUDE.md`, et une section « Coordination et frontières » avant « Règles non négociables »).
+
+### 2026-12-11 — Direction artistique : la parcelle en pixel art isométrique (ADR 0021)
+
+- **#49 fusionnée** (jetons du Flux en 16 bits).
+- **Décision de l'utilisateur** : à partir de ses exemples, la parcelle passe en pixel art isométrique (tuiles en bloc, terrains dessinés, décor discret, polluants en taches reconnaissables à leur forme). ADR 0021 ; la règle « Ne pas imiter Terra Nil » de `CLAUDE.md` devient « Ne rien copier de Terra Nil » (images, rendu peint, interface, machines, biomes et animaux à réintroduire) ; `PRODUCT.md`, `01-inspirations.md`, `02-univers.md` et `10-risques-questions.md` suivent. Gitvana : règle inchangée.
+- **Prochaine étape** : `/impeccable shape` du plan isométrique, maquette avant code (place dans la colonne de droite, vue agrandie, taille des taches selon la charge, lisibilité du seuil, mouvement réduit). Origine et licence de chaque image à noter (ADR 0004).
+- `/impeccable document` lancé sur l'état actuel ; à refaire quand le plan isométrique sera construit.
 
 ### 2026-12-11 — Jalon 2 : le style 16 bits gardé, jetons du Flux alignés
 

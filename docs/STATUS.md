@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Plan isométrique : brief confirmé (#64)
+
+- **`/impeccable shape`** du plan isométrique : brief `docs/13-parcelle-isometrique.md`, confirmé par l'utilisateur avec ses corrections. Moteur BiomeRenderer via l'adaptateur (#61, ADR 0024), terrains du pack de #63, taches de l'atlas de BiomeRenderer ; vue compacte dans la colonne de droite et « Agrandir la parcelle » ; double HTML accessible ; plan HTML actuel si PixiJS échoue ; pas de décor en v1.
+- **Certifier n'est pas dépolluer** : récompense symbolique d'un côté, nouvelles valeurs explicites du jeu (`updateCells`) de l'autre. Seuil et certification : présentation côté Zero Emit.
+- **Métaux en gris argent `#a9b5c8`** sur le plan : amendement de l'ADR 0021 et `DESIGN.md`.
+- **Volumes réels** : 29 niveaux, 1 à 8 tuiles (3 ou 6 le plus souvent), 3 zones et 4 colonnes au plus. Les grandes cartes restent une hypothèse.
+- **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; mouvement réduit de la V6.2 (`pulse`, changement de préférence) à signaler dans BiomeRenderer. Maquette à suivre.
+
 ### 2026-12-14 — Protocole de coordination intersessions (#58)
 
 - **Protocole enregistré** dans `CLAUDE.md` (section « Protocole de coordination GitHub », avant « Commandes ») et dans les `AGENTS.md` de FlowRenderer (#4) et BiomeRenderer (#13) : GitHub source de vérité, `gh` pour issues, PR, commentaires et CI ; issue et périmètre annoncés avant tout chantier ; branche dédiée ; compte rendu structuré (modifications, SHA, tests, résultats, limites, prochaine action) dans l'issue et la PR ; aucune fusion sans accord explicite ; pas de relais des comptes rendus par l'utilisateur.

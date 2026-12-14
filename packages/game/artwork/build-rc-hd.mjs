@@ -15,14 +15,14 @@ const sourcePack=read(source,"combined-corners-4x-manifest.json");
 const masks=read(source,"corner-study.json").masks;
 assert.equal(masks.length,47);
 const ids=["hydrocarbures","metaux","microplastiques","solvants","pfas"];
-const approved=["sewer","fatberg","battery","electronics","rotten-food","stagnant-tire","leaking-pipe","chemical-jerrycan"];
+const approved=["sewer","fatberg","battery","electronics","rotten-food","stagnant-tire","leaking-pipe","chemical-jerrycan","fecal-waste","radioactive-drum","explosive-crate","biohazard-bin","sanitary-waste"];
 const slots=[
  ...ids.flatMap(id=>["","/1","/2"].map(v=>"symbol/"+id+v)),
  ...approved.map(id=>"agent/ze-"+id),
  ...ids.flatMap(id=>masks.map(mask=>"material/ze-"+id+"/"+mask)),
  ...ids.flatMap(id=>["x","y"].map(face=>"material-side/ze-"+id+"/"+face))
 ];
-assert.equal(slots.length,268);assert.equal(new Set(slots).size,slots.length);
+assert.equal(slots.length,273);assert.equal(new Set(slots).size,slots.length);
 const pages=new Map();
 function sourceFrame(name){
  const f=sourcePack.frames[name];assert(f,name);assert.equal(f.density,4);
@@ -115,9 +115,9 @@ for(const density of [2,4]){
   const name="rc-art-"+density+"x-"+pageIndex+".png";
   writeFileSync(join(out,name),png(page));pack.pages.push({src:"./"+name,width:page.w,height:page.h});
  }
- assert.equal(Object.keys(pack.frames).length,Object.keys(terrain.frames).length+268);
+ assert.equal(Object.keys(pack.frames).length,Object.keys(terrain.frames).length+273);
  writeFileSync(join(out,"manifest-"+density+"x.json"),JSON.stringify(pack,null,2)+"\n");
  report.variants[density]={frames:Object.keys(pack.frames).length,pages:pack.pages.map(p=>({src:p.src,width:p.width,height:p.height,sha256:sha(readFileSync(join(out,p.src)))}))};
 }
 writeFileSync(join(out,"rc-study.json"),JSON.stringify(report,null,2)+"\n");
-console.log("RC: 268 approved art slots per density; isolated PNG pages; no experimental object pixels copied.");
+console.log("RC: 273 approved art slots per density; isolated PNG pages; only explicitly selected object pixels copied.");

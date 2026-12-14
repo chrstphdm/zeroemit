@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Acte 4.8, premier défi ouvert (#125)
+
+- Huit leçons implémentées sur branches empilées : sélection de traitements et budget réel du modèle, trois stratégies de référence, coûts/quantités/résidus calculés à partir des tâches et sorties. CI native et recette interactive à confirmer. Coûts boudin provisoires dans ADR 0026. Pas de classement, de fusion ou déploiement.
+
 ### 2026-12-15 — Acte 4.7, diagnostic des tâches (#121)
 
 - Instantanés des commandes effectivement soumises, logs et codes de sortie fournis par le host, inspecteur work virtuel bilingue, niveau de réparation du nom staged. Cas d'erreur native et solution vérifiés en CI ; recette interactive à confirmer. Aucun renderer modifié.

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Ton des objets révisé (ADR 0025)
+
+- **Décision du propriétaire** : aucun objet du pack Disgusting n'est exclu. Matières fécales, fût radioactif, explosifs, déchet biologique, sanitaire (#90), et couche souillée, toilettes, sac biologique (#77, #87) rétablis. Inchangé : un objet n'apparaît que si le niveau le déclare.
+- **Point ouvert** : pictogrammes réglementaires sur les nouveaux objets (le bidon corrosif reste sans pictogramme).
+- **Reste** : le pack RC (#98) doit élargir sa liste fermée d'objets.
+
 ### 2026-12-14 — Points ouverts de l'ADR 0025 tranchés
 
 - **Décisions du propriétaire** :

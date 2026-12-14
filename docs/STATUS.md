@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Acte 4.4, sorties nommées et résidus (#108)
+
+- Deux sorties `emit`, fichiers atomiques, ports/parents réels, capacité separator du paquet stations. Niveau FR/EN, contrôles exacts sur fichiers/labels/fiches et bilan du modèle (300 = 113 + 187), stock textuel des boues issu des sorties. Validation native et recette CI ; aucun développement graphique ni déploiement.
+
 ### 2026-12-14 — Acte 4.3, concurrence bornée (#106)
 
 - Ordonnanceur logique d'admissions et terminaisons, directive `maxForks` littérale, contrôles de lifecycle et sorties réelles, troisième exercice FR/EN. Trace V2 inchangée, pas de temps physique simulé. Contrôle natif indépendant des intervalles de tâche. CI et recette à confirmer ; aucun moteur graphique modifié.

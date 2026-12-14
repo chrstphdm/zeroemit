@@ -94,6 +94,7 @@ export const TaskOutputsCheck = Type.Object({
   task_outputs: Type.Object({
     name: Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$" }),
     contents: Type.Array(Type.String(), { minItems: 1 }),
+    metadata: Type.Optional(Type.Array(Type.Record(Type.String(), Type.String()), { minItems: 1 })),
   }, closed),
 }, closed);
 export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck]);

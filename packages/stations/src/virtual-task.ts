@@ -9,10 +9,12 @@ export type VirtualStationResponse =
  | {readonly kind:"error";readonly message:string}
  | {readonly kind:"unsupported";readonly message:string};
 export function executeStationTask({script,files}:VirtualStationRequest):VirtualStationResponse {
- const m=/^station sieve --in ([A-Za-z0-9][A-Za-z0-9_.-]*) --out ([A-Za-z0-9][A-Za-z0-9_.-]*)$/.exec(script.trim());
- if(!m)return {kind:"unsupported",message:"Task command outside first lesson"};
+ const m=/^station (sieve|separator) --in ([A-Za-z0-9][A-Za-z0-9_.-]*) --out ([A-Za-z0-9][A-Za-z0-9_.-]*)(?: --residue ([A-Za-z0-9][A-Za-z0-9_.-]*))?$/.exec(script.trim());
+ if(!m)return {kind:"unsupported",message:"Task command outside supported treatment lessons"};
+ const names=m.slice(2).filter((v):v is string=>v!==undefined);
+ if(new Set(names).size!==names.length)return {kind:"error",message:"Station files must have distinct names"};
  const output:Record<string,string>=Object.create(null),errors:string[]=[];
- const status=runStation(["sieve","--in",m[1]!,"--out",m[2]!],{
+ const status=runStation([m[1]!,"--in",m[2]!,"--out",m[3]!,...(m[4]===undefined?[]:["--residue",m[4]])],{
   readFile:p=>Object.hasOwn(files,p)?files[p]!:null,
   writeFile:(p,c)=>{output[p]=c;},stderr:l=>errors.push(l)
  });

@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Revue narrative et proposition d'arc (#68)
+
+- **Fait** : revue des `story`/`goal` des 27 niveaux de main et de 4.1/4.2 (#103, #105, lus sans modification), face à `02-univers.md` et `06-curriculum.md`. Rapport : `docs/revues/narration/README.md`.
+- **Constats** : chaque niveau part bien d'un besoin concret et le ton est juste ; mais le fil rouge est absent, le passage à l'échelle n'est pas annoncé, la première dépollution (4.1) n'est pas mise en scène, 4.2 n'a pas de problème visible sur la carte, le collègue de l'autre région n'existe pas ; 3.4 contredit le glossaire (séparateur et roche).
+- **Proposition** : les polluants éternels comme fil rouge, un indice par acte lu dans les sorties du joueur, deux personnages récurrents, huit petites retouches.
+- **Reste** : quatre décisions du propriétaire, puis une PR de retouches par acte ; arc validé à reporter dans `02-univers.md` et `06-curriculum.md`.
+
 ### 2026-12-14 — Revue Chrome du pack RC (#98)
 
 - **Fait** : revue en lecture seule de #98 (`a4e232f`) sur BiomeRenderer 6.7 (`973d4cb`), vrai GPU, 19 niveaux navigateur et deux fixtures. Rapport et captures : `docs/revues/rc-hd/`.

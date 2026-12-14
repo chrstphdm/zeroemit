@@ -5,8 +5,8 @@ import { join,resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { run,type TaskExecutor } from "../packages/sim/dist/index.js";
-import { runStation } from "../packages/stations/dist/index.js";
+import { run } from "../packages/sim/dist/index.js";
+import { executeStationTask } from "../packages/stations/dist/index.js";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const fixture=join(root,"conformance/process-path"),dir=realpathSync(mkdtempSync(join(tmpdir(),"zeroemit-path-process-")));
 const env={...process.env,NXF_AGENT_MODE:"false",NXF_ANSI_LOG:"false",ZEROEMIT_FAULTY_STATION:""};
@@ -20,16 +20,6 @@ function invoke(args:string[],cwd:string){
 const entries=(base:string)=>readdirSync(base,{recursive:true,encoding:"utf8"}).filter(f=>statSync(join(base,f)).isFile());
 const files=Object.fromEntries(entries(fixture).filter(f=>f!=="main.nf").map(f=>[f,readFileSync(join(fixture,f),"utf8")]));
 const script=readFileSync(join(fixture,"main.nf"),"utf8");
-const executor:TaskExecutor=({script,files})=>{
- // Exact allowlist, not a shell parser; the real station implementation is reused.
- const match=/^station sieve --in ([A-Za-z0-9][A-Za-z0-9_.-]*) --out ([A-Za-z0-9][A-Za-z0-9_.-]*)$/.exec(script.trim());
- if(!match)return {kind:"unsupported",message:"Task command outside first lesson"};
- const output:Record<string,string>={},errors:string[]=[];
- const status=runStation(["sieve","--in",match[1]!,"--out",match[2]!],{
-  readFile:p=>Object.hasOwn(files,p)?files[p]!:null,writeFile:(p,c)=>{output[p]=c;},stderr:l=>errors.push(l)
- });
- return status===0?{kind:"success",files:output}:{kind:"error",message:errors.join("\n")};
-};
 try{
  const pinned=readFileSync(join(root,".nextflow-version"),"utf8").trim();
  assert(invoke(["-v"],dir).includes("version "+pinned));
@@ -44,7 +34,7 @@ try{
  assert.equal(nativeFiles.length,2);
  assert.deepEqual(stdout,["10","28"]);
  for(let seed=0;seed<20;seed++){
-  const result=run(script,{files,seed,taskExecutor:executor});
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
   assert.equal(result.error,null,JSON.stringify(result.error));
   assert.deepEqual([...result.stdout].sort(),stdout);
   assert.deepEqual(result.producedFiles?.map(f=>f.content).sort(),nativeFiles);

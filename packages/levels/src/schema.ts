@@ -89,7 +89,14 @@ export const ExitCheck = Type.Object(
 /** Local levels only (ADR 0014): the nf-test tests fail when this station is out of order. */
 export const CatchesFaultCheck = Type.Object({ catches_fault: Type.Enum([...STATIONS]) }, closed);
 
-export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck]);
+/** Browser task results, compared byte-for-byte as an unordered multiset. */
+export const TaskOutputsCheck = Type.Object({
+  task_outputs: Type.Object({
+    name: Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$" }),
+    contents: Type.Array(Type.String(), { minItems: 1 }),
+  }, closed),
+}, closed);
+export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck]);
 
 export const Level = Type.Object(
   {

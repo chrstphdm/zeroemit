@@ -109,11 +109,11 @@ describe("replay", () => {
     expect(replay.tokens().map((t) => t.key)).toEqual(["1:1", "1:2"]);
   });
 
-  it("skips close events, which change nothing on screen", () => {
+  it("includes close events so the replay reaches the observed end", () => {
     const { trace } = run("workflow {\n    channel.of(1).view()\n}\n", { seed: 0 });
     const steps = visibleSteps(trace);
-    expect(steps.every((i) => trace.events[i]!.type !== "close")).toBe(true);
-    expect(steps.length).toBeLessThan(trace.events.length);
+    expect(steps.some((i) => trace.events[i]!.type === "close")).toBe(true);
+    expect(steps.length).toBe(trace.events.length);
   });
 
   it("lets mix pass its items on at once, unlike join", () => {

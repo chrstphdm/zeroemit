@@ -9,6 +9,8 @@ import { formatView, isMap, NfPath, type Value } from "./runtime/values.js";
 
 /** Events kept at most; past it the trace is truncated and says so. */
 export const TRACE_LIMIT = 100_000;
+/** Unversioned traces are legacy v1; v2 records exact stdout ranges. */
+export const TRACE_SCHEMA_VERSION = 2 as const;
 
 export interface TraceNode {
   id: number;
@@ -46,7 +48,8 @@ export type TraceEvent =
   | { step: number; type: "emit"; node: number; output: number; item: number; parents: number[]; value: TraceValue }
   | { step: number; type: "deliver"; edge: number; item: number }
   | { step: number; type: "discard"; node: number; item: number; reason: DiscardReason }
-  | { step: number; type: "view"; node: number; item: number; index: number; stdout: number }
+  | { step: number; type: "view"; node: number; item: number; index: number; stdout: number; count?: number }
+  | { step: number; type: "println"; stdout: number; count: number }
   | { step: number; type: "close"; edge: number }
   | { step: number; type: "error"; line: number; column: number; message: string };
 
@@ -54,6 +57,8 @@ export type TraceEvent =
 type EventInput = TraceEvent extends infer E ? (E extends TraceEvent ? Omit<E, "step"> : never) : never;
 
 export interface Trace {
+  /** Absent in legacy traces and graph-only previews. */
+  schemaVersion?: typeof TRACE_SCHEMA_VERSION;
   graph: { nodes: TraceNode[]; edges: TraceEdge[] };
   events: TraceEvent[];
   /** True when the run produced more than TRACE_LIMIT events. */
@@ -112,8 +117,12 @@ export class Tracer {
   }
 
   /** A line printed by `view`; `stdout` is its rank in the standard output. */
-  view(node: number, item: number, stdout: number): void {
-    this.record({ type: "view", node, item, index: this.views++, stdout });
+  view(node: number, item: number, stdout: number, count: number): void {
+    this.record({ type: "view", node, item, index: this.views++, stdout, count });
+  }
+
+  println(stdout: number, count: number): void {
+    this.record({ type: "println", stdout, count });
   }
 
   close(edge: number): void {
@@ -126,7 +135,7 @@ export class Tracer {
 
   finish(): Trace {
     const edges = this.edges.map(({ edge, name }) => ({ ...edge, name: name() }));
-    return { graph: { nodes: this.nodes, edges }, events: this.events, truncated: this.truncated };
+    return { schemaVersion: TRACE_SCHEMA_VERSION, graph: { nodes: this.nodes, edges }, events: this.events, truncated: this.truncated };
   }
 
   private text(value: Value): string {

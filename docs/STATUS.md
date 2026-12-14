@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Trace console v2 (proposition)
+
+- #55 : plages stdout enregistrées pour println et view, curseur partagé avec la console, accès distinct au résultat hors rejeu si trace incomplète et fermeture visible. Tests proposés ; conformité native, CI et revue interactive à vérifier. FlowRenderer V0.5.1 reste à adapter avant intégration.
+
 ### 2026-12-14 — Frontières architecturales (proposition)
 
 - #53 : ADR 0022 proposé, protocole intersessions dans AGENTS.md et contrôle initial des dépendances de production des packages en CI. Pas de migration ni de séparation de dépôt effectuée. Première CI verte (49255518817). Deuxième incrément : analyse des imports statiques/littéraux TypeScript et Svelte, refus des imports de production non déclarés et des chemins inter-packages hors API ; extraction du résolveur métier de la console, test de substitution de thème avec deux scripts minimaux. Nouvelle CI à vérifier. Les imports dynamiques calculés et le découplage du graphe/jetons restent hors de ce contrôle.

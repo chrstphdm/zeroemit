@@ -24,6 +24,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0018](0018-bidons-sorties-workflow.md) | Les bidons sont des sorties de workflow | Accepté |
 | [0019](0019-agents-depollution.md) | Agents de dépollution et chaînes de fabrication | Accepté |
 | [0020](0020-style-16-bits.md) | Style 16 bits pour la parcelle et les jetons | Accepté |
+| [0022](0022-architectural-boundaries.md) | Frontières architecturales et indépendance de l'univers | Proposé |
 
 ## Gabarit
 

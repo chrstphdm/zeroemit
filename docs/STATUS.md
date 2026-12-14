@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Frontières architecturales (proposition)
+
+- #53 : ADR 0022 proposé, protocole intersessions dans AGENTS.md et contrôle initial des dépendances de production des packages en CI. Pas de migration ni de séparation de dépôt effectuée. Vérification locale et CI à confirmer avant fusion ; imports et indépendance de thème restent à tester.
+
 ### 2026-12-11 — Jalon 2 : le style 16 bits gardé, jetons du Flux alignés
 
 - **#48 fusionnée** : le joueur garde le style 16 bits. ADR 0020 l'acte (données en 16 bits, ni personnage ni décor, Silkscreen pour les nombres du plan seulement) ; la ligne de `docs/02-univers.md` sur Gitvana est mise à jour.

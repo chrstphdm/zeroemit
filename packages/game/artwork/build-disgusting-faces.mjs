@@ -14,7 +14,7 @@ const master=decode(masterBytes),ids=["hydrocarbures","metaux","microplastiques"
 const labels=["Hydrocarbures","Métaux","Microplastiques","Solvants","PFAS"],grounds=["sand","rock","urban","clay","marsh"];
 const samples=study.rectangles.map(([x,y,w,h],i)=>crop(master,(i%4)*192+x,Math.floor(i/4)*176+y,w,h));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const gauss=(x,c,w)=>Math.exp(-((x-c)/w)**2);
+const gauss=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
 const mirror=t=>1-Math.abs(2*(t-Math.floor(t))-1);
 const w4=256,h4=188;
 function allowed(x,y,face){

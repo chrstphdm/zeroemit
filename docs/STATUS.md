@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Disgusting V2, masters artistiques haute définition (#75/#77)
+
+- **Fait** : après retour du propriétaire (« dégoût trop faible »), 16 masters originaux (5 matières + 11 objets) et 26 slots graphiques ; source PNG vérifiée, build déterministe Node, atlas ×1/×2/×4, galerie autonome sur les cinq terrains et 426 frames combinées. Les 3 résolutions de la galerie ont été testées dans Chromium local, et deux générations sont identiques à l'octet près. Commit `a09a044` (empreintes des six fichiers vérifiées avant écriture).
+- **Frontières** : ×1 seul compatible avec l'API actuelle ; ×2/×4 études à taille logique fixe. Objets fournis explicitement, aucune déduction d'un danger ou d'une dépollution à partir des concentrations. Pas de modification de moteur, gameplay, maquette, décors ni production. Voir `docs/disgusting-v2.md`.
+- **Reste** : CI réelle du moteur, GPU et revue artistique par le propriétaire. Matières de surface pleine tuile, résolution logique distincte, autres objets et animations sont des chantiers ultérieurs. Pas de fusion ni publication.
+
 ### 2026-12-14 — Variante artistique disgusting (#75, prototype)
 
 - Décision de l'utilisateur : une variante optionnelle plus répugnante, sans gore ni changement des règles métier. Le thème standard reste par défaut.

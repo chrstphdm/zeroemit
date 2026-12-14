@@ -102,7 +102,7 @@ export function combinePacks(a,b){
  const pages=[...(a.pages??[]),...(b.pages??[])],combined={...a.frames};
  for(const [name,frame] of Object.entries(b.frames??{})){assert(!Object.hasOwn(combined,name),"Duplicate frame "+name);combined[name]={...frame,page:frame.page+(a.pages?.length??0)};}
  const families={};
- for(const kind of ["biomes","layers","objects"]){const fa=a.families?.[kind]??{},fb=b.families?.[kind]??{};for(const k of Object.keys(fb))assert(!Object.hasOwn(fa,k),"Duplicate family "+k);families[k]={...fa,...fb};}
+ for(const kind of ["biomes","layers","objects"]){const fa=a.families?.[kind]??{},fb=b.families?.[kind]??{};for(const k of Object.keys(fb))assert(!Object.hasOwn(fa,k),"Duplicate family "+k);families[kind]={...fa,...fb};}
  return {version:1,pages,families,frames:combined};
 }
 const terrain=JSON.parse(readFileSync(join(out,"manifest.json"),"utf8"));

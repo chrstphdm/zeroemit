@@ -1,6 +1,6 @@
 # 0021 — La parcelle en pixel art isométrique
 
-- Statut : accepté (essai, à confirmer sur une maquette)
+- Statut : accepté (essai, à confirmer sur une maquette) ; le pixel art est remplacé par l'ADR 0025 (illustration haute définition)
 - Date : 2026-12-11
 - Remplace en partie : ADR 0006 (« esthétique de tableau de bord de données ») et ADR 0020 (« ni décor »)
 

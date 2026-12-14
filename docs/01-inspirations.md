@@ -25,7 +25,7 @@ On revendique ouvertement nos inspirations, dans le README public et dans l'écr
 - ni ses images ni son rendu peint, ni son interface, pas de biomes à débloquer ni d'animaux réintroduits, pas de machines posées sur le terrain, pas de recyclage final des bâtiments ;
 - notre mécanique est l'écriture de code, notre progression est le passage à l'échelle.
 
-Depuis l'ADR 0021, notre parcelle se dessine en pixel art isométrique, avec ses terrains et un décor discret. C'est un genre partagé par de nombreux jeux, qui n'appartient ni à Terra Nil ni à Gitvana ; on n'y reprend aucune image de l'un ou de l'autre.
+Depuis l'ADR 0021, notre parcelle se dessine en blocs isométriques, avec ses terrains et un décor discret ; depuis l'ADR 0025, ces blocs sont illustrés en haute définition. La vue isométrique en blocs est un genre partagé par de nombreux jeux, qui n'appartient ni à Terra Nil ni à Gitvana ; on n'y reprend aucune image de l'un ou de l'autre. Contrairement à Terra Nil, pas de paysage peint continu ni de carte qui reverdit : des blocs isolés sur fond neutre, dont seuls les polluants disparaissent.
 
 ## Gitvana : ce qu'on ne copie jamais
 

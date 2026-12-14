@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask } from "../../stations/dist/index.js";
@@ -58,6 +58,8 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       const { lines, unordered } = check.stdout;
       if (unordered === true) expect([...result.stdout].sort()).toEqual([...lines].sort());
       else expect(result.stdout).toEqual(lines);
+    } else if ("shared_resource" in check) {
+      expect(checkSharedResource(check.shared_resource,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("task_resources" in check) {
       expect(checkTaskResources(check.task_resources,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("task_concurrency" in check) {

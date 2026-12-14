@@ -3,3 +3,5 @@ export * from "./table.js";
 export { hasResidue, InvalidReading, isStationId, parseReading, readingJson, treat, type Reading, type Treatment } from "./treat.js";
 export { EXIT_INVALID, EXIT_USAGE, FAULTY_STATION_ENV, runStation, USAGE, type StationIo } from "./command.js";
 export { STATIONS_IMAGE, STATIONS_IMAGE_VERSION } from "./image.js";
+
+export { executeStationTask, type VirtualStationRequest, type VirtualStationResponse } from "./virtual-task.js";

@@ -70,7 +70,7 @@ Indice : zéro émission sur la vallée, puis ils reviennent en aval (5.5). Le c
 
 ## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~6 niveaux)
 
-Indice : leur concentration monte d'une zone à la suivante, vers l'amont. Le pipeline de 6.5 est celui du collègue.
+Indice : en 6.4, les relevés traités montrent la mousse que le séparateur laisse et que le filtre réduit à peine ; en 6.5, le collègue la voit plus épaisse vers l'amont. Le pipeline de 6.5 est le sien.
 
 1. **A** Premier `zeroemit watch` : le même pipeline tourne avec le vrai Nextflow ; lire la vraie console.
 2. **A** Explorer le vrai `work/` ; `nextflow log`.

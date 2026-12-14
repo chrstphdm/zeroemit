@@ -70,7 +70,7 @@ Décidé avec le propriétaire le 2026-12-15 (#68, revue `docs/revues/narration/
 | 3 | Le bilan : ils sont dans toutes les zones. La coordinatrice ouvre la vallée. |
 | 4 | Aucune station ni aucun agent ne les efface ; le filtre à charbon les réduit. |
 | 5 | Zéro émission sur la vallée, puis le relevé du lendemain : ils sont revenus en aval. |
-| 6 | `nextflow log` et les relevés de zone : la concentration monte d'une zone à la suivante, vers l'amont. |
+| 6 | Les relevés traités de la zone D (6.4) : le séparateur laisse la mousse intacte, le filtre à charbon n'en retire qu'une partie. Le collègue (6.5) : chez lui aussi, plus épaisse vers l'amont. |
 | 7 | Une zone certifiée s'est de nouveau salie. |
 | 8 | À l'échelle du pays, leur carte dessine un gradient vers l'amont. |
 | 9 | La flotte remonte le gradient ; le budget oblige à choisir où chercher. |

@@ -37,6 +37,12 @@ export class VirtualFs {
     return content;
   }
 
+  /** A task output must never overwrite an input or a previous output. */
+  writeNew(path: string, content: string): void {
+    if (this.files.has(path)) throw new ScriptError(`Task output already exists: ${path}`);
+    this.files.set(path, content);
+  }
+
   /**
    * `channel.fromPath` with its default options: files only, hidden files
    * excluded. A pattern without glob characters is returned as is, even when

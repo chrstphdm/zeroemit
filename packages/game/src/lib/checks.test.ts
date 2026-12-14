@@ -105,3 +105,51 @@ describe("first treatment level, no fake cleanup", () => {
     expect(projectTreatedTiles(level.map.tiles,{...result,producedFiles:[first,first]})).toEqual(before);
   });
 });
+
+
+describe("metadata travels with the actual produced file",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/02-metadata-travels.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid metadata lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  return {result,checks:evaluateChecks(level.checks,lintScript(script).script,result)};
+ }
+ it("preserves each metadata map and the associated output across 20 seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   const {result,checks}=exercise(solution,seed);
+   expect(result.error).toBeNull();
+   expect(checks.every(c=>c.ok)).toBe(true);
+   const produced=result.producedFiles!;
+   expect(produced.map(f=>[f.metadata?.id,JSON.parse(f.content).tile]).sort()).toEqual([["A01","A01"],["A02","A02"]]);
+   const node=result.trace.graph.nodes.find(n=>n.kind==="SIEVE")!;
+   const emits=result.trace.events.filter(e=>e.type==="emit"&&e.node===node.id);
+   expect(emits).toHaveLength(2);
+   for(const e of emits)if(e.type==="emit"){
+    expect(e.parents).toHaveLength(1);
+    const parent=result.trace.events.find(p=>p.type==="emit"&&p.item===e.parents[0]);
+    if(parent?.type!=="emit")throw Error("Missing tuple parent");
+    expect(Array.isArray(e.value.data)).toBe(true);
+    expect(Array.isArray(parent.value.data)).toBe(true);
+    if(Array.isArray(e.value.data)&&Array.isArray(parent.value.data))expect(e.value.data[0]).toEqual(parent.value.data[0]);
+   }
+  }
+ });
+ it("rejects swapped metadata even when the real files and printed lines are correct",()=>{
+  const bad=solution.replace("id: f.baseName","id: f.baseName == 'A01' ? 'A02' : 'A01'")
+   .replace('meta.id}', 'new groovy.json.JsonSlurper().parseText(f.text).tile}');
+  const {result,checks}=exercise(bad);
+  expect(result.status).toBe("success");
+  expect(checks.find(c=>c.kind==="lines")?.ok).toBe(true);
+  expect(checks.find(c=>c.kind==="task-outputs")?.ok).toBe(false);
+ });
+ it("refuses malformed tuple inputs without manufacturing outputs",()=>{
+  for(const expr of ["f","[[id: 42], f]","[[id: f.baseName], f, 'extra']"]){
+   const bad=solution.replace("[[id: f.baseName], f]",expr);
+   const {result,checks}=exercise(bad);
+   expect(result.error?.kind).toBe("unsupported");
+   expect(result.producedFiles).toEqual([]);
+   expect(checks.every(c=>c.ok)).toBe(false);
+  }
+ });
+});

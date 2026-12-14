@@ -1,6 +1,6 @@
 import { parseLevel, levelFiles } from "@zeroemit/levels";
 import { executeStationTask } from "@zeroemit/stations";
-import { projectTreatedTiles } from "./treated-tiles.js";
+import { projectTreatedTiles, projectResidueStock } from "./treated-tiles.js";
 import { lintScript, run } from "@zeroemit/sim";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -204,5 +204,69 @@ describe("bounded task scheduling",()=>{
   expect(result.producedFiles).toEqual([]);
   expect(result.taskSchedules?.[0]?.events.some(e=>e.phase==="error")).toBe(true);
   expect(evaluateChecks(level.checks,lintScript(solution).script,result).find(c=>c.kind==="task-concurrency")?.ok).toBe(false);
+ });
+});
+
+
+describe("named treatment and residue outputs",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/04-separate-residue.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid residue lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  return {result,checks:evaluateChecks(level.checks,lintScript(script).script,result)};
+ }
+ it("emits separate files with shared lineage and preserves the separator model balance across 20 seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   const {result,checks}=exercise(solution,seed);
+   expect(result.error).toBeNull();expect(checks.every(c=>c.ok)).toBe(true);
+   const produced=result.producedFiles!;
+   expect(produced).toHaveLength(4);
+   const node=result.trace.graph.nodes.find(n=>n.kind==="SEPARATE")!;
+   const emits=result.trace.events.filter(e=>e.type==="emit"&&e.node===node.id);
+   expect(emits).toHaveLength(4);
+   expect(result.trace.graph.edges.filter(e=>e.from===node.id).map(e=>[e.name,e.output]).sort()).toEqual([["residue",1],["treated",0]]);
+   for(const tile of level.map.tiles){
+    const pair=produced.filter(f=>f.metadata?.id===tile.tile);
+    expect(pair).toHaveLength(2);
+    const treated=pair.find(f=>f.output==="treated")!,residue=pair.find(f=>f.output==="residue")!;
+    expect(treated.input).toBe(residue.input);
+    expect(treated.path.split("/").slice(0,-1)).toEqual(residue.path.split("/").slice(0,-1));
+    const a=JSON.parse(treated.content).pollutants,b=JSON.parse(residue.content).pollutants;
+    expect(a.oil+a.solvents+b.sludge).toBe((tile.pollutants.oil??0)+(tile.pollutants.solvents??0));
+   }
+   const parents=new Map<number,number[]>();
+   for(const e of emits)if(e.type==="emit"){expect(e.parents).toHaveLength(1);const p=e.parents[0]!;parents.set(p,[...(parents.get(p)??[]),e.output]);}
+   expect([...parents.values()]).toEqual([[0,1],[0,1]]);
+   expect(projectTreatedTiles(level.map.tiles,result).map(t=>t.pollutants)).toEqual([{oil:20,solvents:20},{oil:44,solvents:29}]);
+   expect(projectResidueStock(level.map.tiles,result)).toBe(187);
+  }
+ });
+ it("rejects swapped output labels even with correct file bytes and corrected view wiring",()=>{
+  const swapped=solution.replace("emit: treated","emit: temp").replace("emit: residue","emit: treated").replace("emit: temp","emit: residue")
+   .replace("outputs.treated.view","outputs.temp.view").replace("outputs.residue.view","outputs.treated.view").replace("outputs.temp.view","outputs.residue.view");
+  const {result,checks}=exercise(swapped);
+  expect(result.status).toBe("success");
+  expect(checks.find(c=>c.kind==="lines")?.ok).toBe(true);
+  expect(checks.filter(c=>c.kind==="task-outputs").every(c=>!c.ok)).toBe(true);
+ });
+ it("rejects missing declarations, duplicate labels, duplicate names and missing output files",()=>{
+  for(const code of [solution.replace(", emit: residue",", emit: treated"),solution.replace("path('residue.json')","path('treated.json')"),solution.replace(", emit: residue",""),solution.replace("--residue residue.json","--residue wrong.json")]){
+   const {result,checks}=exercise(code);
+   expect(result.status).toBe("error");expect(result.producedFiles??[]).toEqual([]);
+   expect(checks.every(c=>c.ok)).toBe(false);
+  }
+ });
+ it("does not commit one output when its sibling is missing or collides",()=>{
+  for(const extra of [{},{"work/sim/1/residue.json":"existing","work/sim/2/residue.json":"existing"}]){
+   const result=run(solution,{files:{...files,...extra},taskExecutor:req=>{
+    const real=executeStationTask(req);
+    return Object.keys(extra).length||real.kind!=="success"?real:{kind:"success",files:{"treated.json":real.files["treated.json"]!}};
+   }});
+   expect(result.status).toBe("error");expect(result.producedFiles).toEqual([]);
+   const node=result.trace.graph.nodes.find(n=>n.kind==="SEPARATE");
+   expect(result.trace.events.filter(e=>e.type==="emit"&&e.node===node?.id)).toHaveLength(0);
+   expect(projectResidueStock(level.map.tiles,result)).toBeNull();
+  }
  });
 });

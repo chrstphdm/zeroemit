@@ -78,7 +78,7 @@ export function projectPlot(map: PlotInput, lit: ReadonlySet<string> = new Set()
   const width=Math.max(...tiles.map(t=>Number(t.tile.slice(1))))-firstColumn+1;
   const height=zones.length;
   const mask=Array.from({length:height},()=>Array<string>(width).fill("0"));
-  const cells:PlotCell[]=tiles.map(tile=>{
+  const cells:PlotCell[]=tiles.map<PlotCell>(tile=>{
     const x=Number(tile.tile.slice(1))-firstColumn,y=zones.indexOf(tile.zone);
     mask[y]![x]="1";
     const layers:Partial<Record<Pollutant,number>>={};

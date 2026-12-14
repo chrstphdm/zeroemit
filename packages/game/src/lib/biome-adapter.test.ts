@@ -41,7 +41,7 @@ describe("plot projection",()=>{
     const fr=plotCatalog("fr"),en=plotCatalog("en");
     expect(Object.keys(fr.biomes)).toEqual(["sand","clay","rock","marsh","urban"]);
     expect(Object.keys(fr.layers)).toEqual(["oil","metals","plastics","solvents","forever"]);
-    expect(fr.layers["metals"]?.color).toBe("#a9b5c8");
+    expect(fr.layers["metals"]?.color).toBe("#c8612b");
     expect(fr.layers["oil"]?.label).not.toBe(en.layers["oil"]?.label);
     expect(fr.layers["oil"]?.sprite).toBe(en.layers["oil"]?.sprite);
   });

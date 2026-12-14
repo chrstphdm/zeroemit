@@ -37,7 +37,7 @@ Deux règles s'y opposaient :
   - Les cinq terrains du glossaire restent ceux du jeu : on n'en ajoute pas pour le décor.
 - **Les polluants deviennent des taches, et chaque polluant a sa forme :**
   - les **hydrocarbures** : une flaque noire au reflet irisé ;
-  - les **métaux** : des éclats gris argent (`#a9b5c8`, catalogue de BiomeRenderer ; amendement du 2026-12-14) ;
+  - les **métaux** : des éclats gris argent (`#a9b5c8`, catalogue de BiomeRenderer ; amendement du 2026-12-14), puis de la rouille `#c8612b` (ADR 0025, amendement du 2026-12-14) ;
   - les **microplastiques** : des confettis ;
   - les **solvants** : une nappe violette ;
   - les **polluants éternels** : une mousse blanche.

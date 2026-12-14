@@ -22,7 +22,7 @@ Les ADR 0021 (direction isométrique, PR #50) et 0022 (frontières, PR #54) sont
 ### 2026-12-14 (acceptation)
 
 - **Terrains** : le catalogue provisoire (sol nu, lac) est remplacé par le pack des cinq terrains de Zero Emit (PR #63, `docs/terrain-pack.md`, `substrateCatalog`). Les références de BiomeRenderer restent des replis déclarés pour les frames non fournies.
-- **Palette** : arbitrée. Les jetons de Zero Emit prennent les couleurs du catalogue de BiomeRenderer, métaux en gris argent `#a9b5c8` (#67, ADR 0021 amendé, `DESIGN.md`).
+- **Palette** : arbitrée. Les jetons de Zero Emit prennent les couleurs du catalogue de BiomeRenderer, métaux en gris argent `#a9b5c8` (#67, ADR 0021 amendé, `DESIGN.md`), puis en rouille `#c8612b` (ADR 0025, amendement du 2026-12-14).
 - **Présentation** : le brief `docs/13-parcelle-isometrique.md` et la maquette (`docs/maquettes/parcelle-iso/`) recommandent `surfaceTint: "off"`, une tache par tuile polluée (sans `markerDensity: "sparse"`) et `labels: false`. Ces réglages restent à appliquer dans `PLOT_OPTIONS` et le catalogue, dans une PR dédiée.
 - **Inchangé** : pas de dépendance de production avant une version publiée et verrouillée du moteur ; validation artistique et GPU à faire (#64).
 

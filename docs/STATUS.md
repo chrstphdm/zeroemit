@@ -29,6 +29,16 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Points ouverts de l'ADR 0025 tranchés
+
+- **Décisions du propriétaire** :
+  - métaux en rouille `#c8612b` ;
+  - microplastiques en confettis ;
+  - ton des objets selon la recommandation de Claude : on garde l'égout, la graisse, la batterie, les déchets électroniques, les aliments putréfiés, le pneu, la canalisation et le bidon ; on retire la couche, les toilettes et le sac biologique ; on n'ajoute ni matières fécales, ni radioactivité, ni explosifs.
+- **Fait** : amendement de l'ADR 0025 ; rouille appliquée aux jetons (`app.css`, `Patterns.svelte`, pixels `#4a1d0c`), à l'adaptateur et à son test, à `DESIGN.md` et aux ADR 0021 et 0024.
+- **Reste** : le pack Disgusting (ChatGPT) doit dessiner les microplastiques en confettis et retirer les trois objets.
+- **Piège** : sur la maquette ×1, les taches de métaux restent les éclats gris de l'atlas de référence, alors que les jetons passent en rouille. L'accord visuel viendra avec le pack Disgusting.
+
 ### 2026-12-14 — Terrains et décors illustrés en haute définition (#91)
 
 - **Fait** : `build-substrates-hd.mjs` génère les cinq terrains et leurs décors en illustration, à ×4 (environ 700 Ko) et ×2 (environ 230 Ko). Le pack fournit les mêmes emplacements que le pack ×1, avec une grille haute définition et des bords biseautés à la place des transitions. `verify-substrates-hd.mjs` passe contre BiomeRenderer 6.6 : emplacements, densité, géométrie logique, plans réels, décor sous les taches. Nouvelle CI `terrain-hd.yml`, avec une double génération identique. Vérifié dans Chrome avec le pack Disgusting : aucune erreur.

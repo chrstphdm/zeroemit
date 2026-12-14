@@ -15,7 +15,7 @@
 
   export const PIXELS: Record<Pollutant, PixelPattern> = {
     oil: { size: 6, bg: "var(--p-oil)", fg: "#7fc8b8", px: [[1, 0], [4, 3]], live: { values: "0 0;0 1;0 2;0 3;0 4;0 5", dur: "1.8s" } },
-    metals: { size: 4, bg: "var(--p-metals)", fg: "#4a5670", px: [[0, 0], [1, 0], [0, 1], [3, 1], [2, 2], [3, 2], [1, 3], [2, 3]], live: { values: "0 0;1 0;2 0;3 0", dur: "1.6s" } },
+    metals: { size: 4, bg: "var(--p-metals)", fg: "#4a1d0c", px: [[0, 0], [1, 0], [0, 1], [3, 1], [2, 2], [3, 2], [1, 3], [2, 3]], live: { values: "0 0;1 0;2 0;3 0", dur: "1.6s" } },
     plastics: { size: 6, bg: "var(--p-plastics)", fg: "#8e2f6c", px: [[1, 1], [2, 1], [1, 2], [2, 2], [4, 4], [5, 4], [4, 5], [5, 5]], live: { values: "0 0;1 0;1 1;0 1", dur: "2.4s" } },
     solvents: { size: 4, bg: "var(--p-solvents)", fg: "#4b1f78", px: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1]], live: { values: "0 0;0 1;0 2;0 1", dur: "1.6s" } },
     forever: { size: 4, bg: "var(--p-forever)", fg: "#1f7a72", px: [[0, 0], [1, 1], [2, 2], [3, 3], [3, 0], [2, 1], [1, 2], [0, 3]], live: null },

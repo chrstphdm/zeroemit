@@ -1,0 +1,6 @@
+{
+  "tile": "A01",
+  "zone": "A",
+  "terrain": "sand",
+  "pollutants": {"plastics": 100, "oil": 8}
+}

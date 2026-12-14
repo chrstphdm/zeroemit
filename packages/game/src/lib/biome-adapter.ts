@@ -8,7 +8,7 @@ const terrainArt = {
 } as const satisfies Record<Terrain, string>;
 const layerArt = {
   oil: { sprite: "hydrocarbures", color: "#30334a", ambient: true },
-  metals: { sprite: "metaux", color: "#a9b5c8", ambient: true },
+  metals: { sprite: "metaux", color: "#c8612b", ambient: true },
   plastics: { sprite: "microplastiques", color: "#f38cc9" },
   solvents: { sprite: "solvants", color: "#b66cf4" },
   forever: { sprite: "pfas", color: "#c4f9ef", ambient: true },

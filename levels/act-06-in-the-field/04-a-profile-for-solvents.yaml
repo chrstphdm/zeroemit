@@ -14,13 +14,15 @@ story:
     région ne veut pas d'une copie du pipeline par zone. Bonne nouvelle : `main.nf` ne
     choisit pas sa station, il la lit dans `task.ext.station`, et c'est `nextflow.config`
     qui la fixe. Il suffit d'y ajouter un profil, qu'on active au lancement avec
-    `-profile`.
+    `-profile`. Sur D01, la mousse blanche est encore là : compare ce que chaque station
+    en laisse.
   en: >
     Zone D is soaked in solvents. The separator removes a little more than half of them;
     the carbon filter does much better. But the other zones keep the separator, and the
     region does not want one copy of the pipeline per zone. Good news: `main.nf` does not
     pick its station, it reads it from `task.ext.station`, and `nextflow.config` sets it.
     All you need is to add a profile there, which you turn on at launch with `-profile`.
+    On D01, the white foam is still there: compare what each station leaves of it.
 goal:
   fr: >
     Dans nextflow.config, ajoute un profil `solvents` qui fait passer TREAT au filtre à
@@ -32,7 +34,7 @@ concepts: [config, process-selectors, profiles]
 map:
   threshold: 5
   tiles:
-    - { tile: D01, zone: D, terrain: urban, pollutants: { solvents: 40 } }
+    - { tile: D01, zone: D, terrain: urban, pollutants: { solvents: 40, forever: 8 } }
     - { tile: D02, zone: D, terrain: sand, pollutants: { oil: 10, solvents: 30 } }
     - { tile: D03, zone: D, terrain: clay, pollutants: { solvents: 24 } }
 starter:
@@ -70,7 +72,7 @@ checks:
   - view:
       unordered: true
       lines:
-        - '{"tile":"D01","zone":"D","terrain":"urban","pollutants":{"solvents":16}}'
+        - '{"tile":"D01","zone":"D","terrain":"urban","pollutants":{"solvents":16,"forever":8}}'
         - '{"tile":"D02","zone":"D","terrain":"sand","pollutants":{"oil":2,"solvents":12}}'
         - '{"tile":"D03","zone":"D","terrain":"clay","pollutants":{"solvents":14}}'
 tests:
@@ -92,7 +94,7 @@ tests:
             then {
                 assert workflow.success
                 assert workflow.stdout.sort() == [
-                    '{"tile":"D01","zone":"D","terrain":"urban","pollutants":{"solvents":10}}',
+                    '{"tile":"D01","zone":"D","terrain":"urban","pollutants":{"solvents":10,"forever":6}}',
                     '{"tile":"D02","zone":"D","terrain":"sand","pollutants":{"oil":10,"solvents":5}}',
                     '{"tile":"D03","zone":"D","terrain":"clay","pollutants":{"solvents":4}}',
                 ]

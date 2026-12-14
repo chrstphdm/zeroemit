@@ -316,3 +316,60 @@ describe("manufactured consumable queue items",()=>{
   }
  });
 });
+
+
+describe("shared value channels and culture reuse",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/06-share-the-culture.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid culture lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  return {result,checks:evaluateChecks(level.checks,lintScript(script).script,result)};
+ }
+ it("shares one actual culture and threshold over all three tasks across twenty seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   const {result,checks}=exercise(solution,seed);
+   expect(result.error).toBeNull();expect(checks.every(c=>c.ok)).toBe(true);
+   const treated=result.producedFiles!.filter(f=>f.process==="BIOREMEDIATE");
+   expect(treated).toHaveLength(3);
+   expect(new Set(treated.map(f=>f.resource?.item)).size).toBe(1);
+   expect(new Set(treated.map(f=>f.threshold?.item)).size).toBe(1);
+   expect(treated.every(f=>f.resource?.mode==="value"&&f.threshold?.value===15)).toBe(true);
+   for(const f of treated){
+    const e=result.trace.events.find(e=>e.type==="emit"&&e.item===f.item);
+    expect(e?.type).toBe("emit");if(e?.type==="emit"){expect(e.parents).toHaveLength(3);expect(e.parents).toContain(f.resource?.item);expect(e.parents).toContain(f.threshold?.item);}
+   }
+   expect(projectTreatedTiles(level.map.tiles,result).map(t=>t.pollutants.oil)).toEqual([30,24,15]);
+  }
+ });
+ it("one queue item treats one tile, and an empty first launches no tasks",()=>{
+  for(let seed=0;seed<20;seed++){
+   const {result,checks}=exercise(solution.replace(".first()",""),seed);
+   expect(result.error).toBeNull();
+   expect(result.producedFiles!.filter(f=>f.process==="BIOREMEDIATE")).toHaveLength(1);
+   expect(projectTreatedTiles(level.map.tiles,result).filter((t,i)=>t.pollutants.oil!==level.map.tiles[i]!.pollutants.oil)).toHaveLength(1);
+   expect(checks.find(c=>c.kind==="shared-resource")?.ok).toBe(false);
+  }
+  const {result,checks}=exercise(solution.replace("row.id == 'oil_bacteria'","row.id == 'absent'"));
+  expect(result.error).toBeNull();expect(result.producedFiles).toEqual([]);expect(checks.every(c=>c.ok)).toBe(false);
+ });
+ it("rejects synthetic shared cultures, repeated queue values and incorrect thresholds",()=>{
+  for(const replacement of ["channel.value('culture-1')","channel.of('culture-1','culture-1','culture-1')"]){
+   const {result,checks}=exercise(solution.replace("BIOREMEDIATE(readings, culture, threshold)","BIOREMEDIATE(readings, "+replacement+", threshold)"));
+   expect(result.status).toBe("success");
+   expect(checks.filter(c=>c.kind==="task-outputs").every(c=>c.ok)).toBe(true);
+   expect(checks.find(c=>c.kind==="shared-resource")?.ok).toBe(false);
+  }
+  const wrong=exercise(solution.replace("channel.value(15)","channel.value(16)"));
+  expect(wrong.checks.find(c=>c.kind==="shared-resource")?.ok).toBe(false);
+  const queued=exercise(solution.replace("channel.value(15)","channel.of(15)"));
+  expect(queued.result.error?.kind).toBe("unsupported");
+ });
+ it("all value inputs run once and value outputs stay reusable after map",()=>{
+  const changed=solution.replace("CULTIVATE(agents)","CULTIVATE(agents.first())");
+  const {result,checks}=exercise(changed);
+  expect(result.error).toBeNull();expect(checks.every(c=>c.ok)).toBe(true);
+  expect(result.producedFiles!.filter(f=>f.process==="CULTIVATE")).toHaveLength(1);
+  expect(result.producedFiles!.filter(f=>f.process==="BIOREMEDIATE")).toHaveLength(3);
+ });
+});

@@ -1,13 +1,13 @@
 # 0024 — Adaptateur de parcelle vers BiomeRenderer
 
-- Statut : proposé
+- Statut : accepté (2026-12-14, par l'utilisateur)
 - Date : 2026-12-14
 
 ## Contexte
 
 Les ADR 0021 (direction isométrique, PR #50) et 0022 (frontières, PR #54) sont en cours de consolidation. Le moteur externe BiomeRenderer V6.2 permet catalogues, packs de ressources et mises à jour explicites. Le premier consommateur doit vérifier ce contrat avant de remplacer le plan de jeu actuel.
 
-## Décision proposée
+## Décision
 
 - Projection pure dans packages/game/src/lib/biome-adapter.ts, sans import de BiomeRenderer en production, sans modification de packages/levels ou packages/sim. Le format YAML reste inchangé.
 - Une cellule par identifiant de tuile ; zones existantes triées en lignes, numéros en colonnes, trous conservés. Si un identifiant 00 existe (autorisé par le schéma), la première colonne est 0, sinon 1. Les cellules et les détails sont indépendants des données originales.
@@ -16,6 +16,15 @@ Les ADR 0021 (direction isométrique, PR #50) et 0022 (frontières, PR #54) sont
 - La carte représente exactement les données fournies. lit n'affecte que highlight. Une certification, un view ou une sortie console ne démontre pas à lui seul un changement de concentration. La récompense symbolique de fin de niveau sera traitée séparément ; aucune remise à zéro implicite. Les valeurs traitées devront provenir d'un état métier explicite.
 - Diff entre projections : setScene si la topologie ou les identifiants changent ; updateCells pour valeurs, terrain ou surbrillance ; aucun travail si rien ne change. Le seuil et la certification restent côté hôte. Changement de langue ou de catalogue : recréer l'instance ou convenir d'une API de remplacement ultérieure.
 - Contrat indépendant vérifié contre le SHA d94c0b77b7731cef158352fc4e6e7ee5e1ee709e public (BiomeRenderer 6.2.0-alpha.0, PR #12). Compilation des types réels et inspection de toutes les cartes du pack. Pas de dépendance npm de production, pas de fork, pas de copie du moteur. Le SHA est temporaire ; remplacer par une version publiée et lockée avant intégration.
+
+## Amendements
+
+### 2026-12-14 (acceptation)
+
+- **Terrains** : le catalogue provisoire (sol nu, lac) est remplacé par le pack des cinq terrains de Zero Emit (PR #63, `docs/terrain-pack.md`, `substrateCatalog`). Les références de BiomeRenderer restent des replis déclarés pour les frames non fournies.
+- **Palette** : arbitrée. Les jetons de Zero Emit prennent les couleurs du catalogue de BiomeRenderer, métaux en gris argent `#a9b5c8` (#67, ADR 0021 amendé, `DESIGN.md`).
+- **Présentation** : le brief `docs/13-parcelle-isometrique.md` et la maquette (`docs/maquettes/parcelle-iso/`) recommandent `surfaceTint: "off"`, une tache par tuile polluée (sans `markerDensity: "sparse"`) et `labels: false`. Ces réglages restent à appliquer dans `PLOT_OPTIONS` et le catalogue, dans une PR dédiée.
+- **Inchangé** : pas de dépendance de production avant une version publiée et verrouillée du moteur ; validation artistique et GPU à faire (#64).
 
 ## Conséquences
 

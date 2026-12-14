@@ -38,6 +38,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 - **Fait** : le tableau « palettes » de la maquette de parcelle lit les couleurs du Flux dans les jetons du jeu (`--p-*` de `app.css`) au lieu d'une copie figée d'avant #67, et affiche l'accord en texte (« identique » / « différent »). Les cinq polluants sont identiques au catalogue BiomeRenderer. Le piège noté pour #72 est levé.
 
+### 2026-12-14 — Validation graphique de BiomeRenderer 6.3.1 dans Chrome
+
+- **Fait** (#64, biomerenderer#20) : validation sur WebGL réel (Apple M5). Parité V5.9 → 6.3.1 conforme ; maquette identique au pixel près sur 6.3.1 ; mouvement réduit dynamique, taille selon la valeur et `renderFrame` conformes ; pas de fuite du moteur (PixiJS garde un shader par application : réutiliser une instance). Rapport et captures : `docs/maquettes/parcelle-iso/validation-6.3.1/`.
+- **Constat** : la richesse de V5.9 (décors, halos) se perd sur la parcelle, faute de décors dans le pack Zero Emit et parce que la teinte de surface est coupée. Pistes à arbitrer : décors originaux par terrain, réglage de teinte, règle « pas de décor en v1 ».
+- **Reste** : revue artistique du propriétaire ; comparaison visuelle de FlowRenderer 0.6.4 avec le prototype SVG (faite, flowrenderer#24).
+
 ### 2026-12-14 — Réglages recommandés appliqués à l'adaptateur de parcelle
 
 - **Fait** : `PLOT_OPTIONS` passe à `labels: false` et `surfaceTint: "off"` ; `markerDensity: "sparse"` retiré du catalogue. Test unitaire dédié ; ADR 0024 amendé ; la maquette perd ses surcharges et rend à l'identique (captures vérifiées).

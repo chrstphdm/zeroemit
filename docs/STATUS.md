@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Contrat HD de Disgusting V2 (#80)
+
+- Branche de test indépendante de #77 : génération des manifestes ×1/×2/×4 à géométrie logique identique contre BiomeRenderer V6.4 alpha (#22). 1 620 plans et 1 080 comparaisons exactes attendus, dont culling et carte mixte avec trou. Les masters et le test V6.3.1 restent inchangés.
+- CI et revue GPU à vérifier ; pas de dépendance de production. Voir `docs/disgusting-hd.md`.
+
 ### 2026-12-14 — Disgusting V2, masters artistiques haute définition (#75/#77)
 
 - **Fait** : après retour du propriétaire (« dégoût trop faible »), 16 masters originaux (5 matières + 11 objets) et 26 slots graphiques ; source PNG vérifiée, build déterministe Node, atlas ×1/×2/×4, galerie autonome sur les cinq terrains et 426 frames combinées. Les 3 résolutions de la galerie ont été testées dans Chromium local, et deux générations sont identiques à l'octet près. Commit `a09a044` (empreintes des six fichiers vérifiées avant écriture).

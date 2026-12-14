@@ -1,0 +1,46 @@
+name: Disgusting HD contract
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-hd.yml'
+      - 'docs/disgusting-hd.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  density:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 63f7bff88733ddf49b2d4f78bb463d34cfc508e8
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Generate the committed V2 artwork
+        run: |
+          echo '6023b388e9a2c49c32425b57f85f21991af05c9aaf503d9277c505bff22ebed6  packages/game/artwork/disgusting-v2/masters-4x.png' | sha256sum --check
+          node packages/game/artwork/build-substrates.mjs .zeroemit/disgusting-v2
+          node packages/game/artwork/build-disgusting-v2.mjs .zeroemit/disgusting-v2
+      - name: Verify native density against actual renderer
+        run: node packages/game/artwork/verify-disgusting-hd.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disgusting-hd-contract
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting-v2/combined-v2-*x-manifest.json
+            .zeroemit/disgusting-v2/disgusting-v2-*x.png
+            .zeroemit/disgusting-v2/substrates.png
+          if-no-files-found: error

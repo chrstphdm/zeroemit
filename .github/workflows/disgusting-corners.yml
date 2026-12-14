@@ -1,0 +1,54 @@
+name: Disgusting corner junctions
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-corners.yml'
+      - 'docs/disgusting-corners.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corners:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 973d4cbe2d7bd7751a2a15f1cc5fd44aa7a7b56d
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Reproduce canonical material atlas
+        run: |
+          for target in .zeroemit/disgusting-v2 .zeroemit/corners-repeat; do
+            for stage in substrates disgusting-v2 disgusting-materials disgusting-faces disgusting-extra disgusting-corners; do
+              node "packages/game/artwork/build-${stage}.mjs" "$target"
+            done
+          done
+          for name in disgusting-corners-2x.png disgusting-corners-4x.png combined-corners-2x-manifest.json combined-corners-4x-manifest.json corner-study.json disgusting-corners-preview.html; do
+            cmp ".zeroemit/disgusting-v2/$name" ".zeroemit/corners-repeat/$name"
+          done
+      - name: Verify actual junction pixels and engine contract
+        run: node packages/game/artwork/verify-disgusting-corners.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disgusting-corner-junctions
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting-v2/disgusting-*-2x.png
+            .zeroemit/disgusting-v2/disgusting-*-4x.png
+            .zeroemit/disgusting-v2/combined-corners-*-manifest.json
+            .zeroemit/disgusting-v2/corner-study.json
+            .zeroemit/disgusting-v2/disgusting-corners-preview.html
+            .zeroemit/disgusting-v2/substrates.png
+          if-no-files-found: error

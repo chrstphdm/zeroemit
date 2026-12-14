@@ -68,7 +68,17 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
       if (result.status !== 0) throw new Error("Native treatment process failed");
       const work=join(dir,"work");
       const files=readdirSync(work,{recursive:true,encoding:"utf8"}).filter(p=>/^[^/]+\/[^/]+\/[^/]+$/.test(p)&&lstatSync(join(work,p)).isFile()).map(p=>({path:p,content:readFileSync(join(work,p),"utf8")}));
-      for(const check of outputs)if(!compareTaskOutputs(check,files).ok)throw new Error("Native task output check failed: "+check.name);
+      for(const check of outputs)if(!compareTaskOutputs({name:check.name,contents:check.contents},files).ok)throw new Error("Native task output check failed: "+check.name);
+      // The file system cannot attest channel metadata. For tuple lessons the native
+      // stdout check explicitly observes the metadata and the contents together.
+      if(outputs.some(c=>c.metadata!==undefined)){
+        const view=checks.find(c=>"view" in c);
+        if(!view||!("view" in view))throw Error("Native tuple check requires an explicit view observation");
+        const actual=stdout===""?[]:stdout.split("\n");
+        const want=[...view.view.lines];
+        if(view.view.unordered){actual.sort();want.sort();}
+        if(JSON.stringify(actual)!==JSON.stringify(want))throw Error("Native tuple observation failed");
+      }
     }
     return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n") };
   } finally {

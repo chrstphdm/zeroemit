@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Tableau des palettes de la maquette corrigé
+
+- **Fait** : le tableau « palettes » de la maquette de parcelle lit les couleurs du Flux dans les jetons du jeu (`--p-*` de `app.css`) au lieu d'une copie figée d'avant #67, et affiche l'accord en texte (« identique » / « différent »). Les cinq polluants sont identiques au catalogue BiomeRenderer. Le piège noté pour #72 est levé.
+
 ### 2026-12-14 — Réglages recommandés appliqués à l'adaptateur de parcelle
 
 - **Fait** : `PLOT_OPTIONS` passe à `labels: false` et `surfaceTint: "off"` ; `markerDensity: "sparse"` retiré du catalogue. Test unitaire dédié ; ADR 0024 amendé ; la maquette perd ses surcharges et rend à l'identique (captures vérifiées).

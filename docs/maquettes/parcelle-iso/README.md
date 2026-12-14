@@ -42,7 +42,7 @@ Publiées sur #64 et dans les issues de BiomeRenderer.
 1. La taille d'une tache ne suit pas la charge en style `zones` : elle dépend seulement du nombre de polluants sur la tuile (A03 à 2 unités et B03 à 12 ont la même).
 2. Mouvement réduit : l'effet `pulse` (`animate`) l'ignore, et un changement de préférence en cours de session n'est pas appliqué.
 3. Pas d'API publique pour obtenir l'image d'un symbole (légende) : la maquette la dessine avec une instance cachée et la copie.
-4. Écart des palettes de polluants entre le plan (catalogue) et le Flux (`DESIGN.md`), à trancher.
+4. ~~Écart des palettes de polluants entre le plan (catalogue) et le Flux (`DESIGN.md`)~~ : tranché (#67) ; le tableau des palettes lit désormais les jetons du jeu et affiche l'accord ligne par ligne.
 
 ## Captures
 

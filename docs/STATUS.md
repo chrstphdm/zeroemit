@@ -29,9 +29,21 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Disgusting V2, masters artistiques haute définition (#75/#77)
+
+- **Fait** : après retour du propriétaire (« dégoût trop faible »), 16 masters originaux (5 matières + 11 objets) et 26 slots graphiques ; source PNG vérifiée, build déterministe Node, atlas ×1/×2/×4, galerie autonome sur les cinq terrains et 426 frames combinées. Les 3 résolutions de la galerie ont été testées dans Chromium local, et deux générations sont identiques à l'octet près. Commit `a09a044` (empreintes des six fichiers vérifiées avant écriture).
+- **Frontières** : ×1 seul compatible avec l'API actuelle ; ×2/×4 études à taille logique fixe. Objets fournis explicitement, aucune déduction d'un danger ou d'une dépollution à partir des concentrations. Pas de modification de moteur, gameplay, maquette, décors ni production. Voir `docs/disgusting-v2.md`.
+- **Reste** : CI réelle du moteur, GPU et revue artistique par le propriétaire. Matières de surface pleine tuile, résolution logique distincte, autres objets et animations sont des chantiers ultérieurs. Pas de fusion ni publication.
+
 ### 2026-12-14 — Tableau des palettes de la maquette corrigé
 
 - **Fait** : le tableau « palettes » de la maquette de parcelle lit les couleurs du Flux dans les jetons du jeu (`--p-*` de `app.css`) au lieu d'une copie figée d'avant #67, et affiche l'accord en texte (« identique » / « différent »). Les cinq polluants sont identiques au catalogue BiomeRenderer. Le piège noté pour #72 est levé.
+
+### 2026-12-14 — Variante artistique disgusting (#75, prototype)
+
+- Décision de l'utilisateur : une variante optionnelle plus répugnante, sans gore ni changement des règles métier. Le thème standard reste par défaut.
+- Générateur indépendant : 15 symboles originaux (5 couches × 3 variantes), atlas PNG, composition avec le pack de terrains et planche autonome. CI dédiée contre BiomeRenderer 0569c4f6 ; aucun changement du moteur, de la maquette de Claude ou de l'interface de production. Voir `docs/disgusting-art.md`.
+- Reste : validation CI et revue artistique par le propriétaire, puis lisibilité et GPU réel. Aucun changement de concentration déduit du rendu, du rejeu ou de la certification.
 
 ### 2026-12-14 — Réglages recommandés appliqués à l'adaptateur de parcelle
 

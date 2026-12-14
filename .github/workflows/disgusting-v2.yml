@@ -1,0 +1,57 @@
+name: Disgusting V2 art pack
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-v2.yml'
+      - 'docs/disgusting-art.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  artwork-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 0569c4f6e3ce67833cf102f0a46192f763eeb80a
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Generate the V2 pack twice from the committed master
+        run: |
+          echo '6023b388e9a2c49c32425b57f85f21991af05c9aaf503d9277c505bff22ebed6  packages/game/artwork/disgusting-v2/masters-4x.png' | sha256sum --check
+          for target in .zeroemit/disgusting-v2 .zeroemit/disgusting-v2-repeat; do
+            node packages/game/artwork/build-substrates.mjs "$target"
+            node packages/game/artwork/build-disgusting-v2.mjs "$target"
+          done
+          for name in disgusting-v2-1x.png disgusting-v2-2x.png disgusting-v2-4x.png disgusting-v2-manifest.json combined-v2-manifest.json resolution-study.json disgusting-v2-preview.html; do
+            cmp ".zeroemit/disgusting-v2/$name" ".zeroemit/disgusting-v2-repeat/$name"
+          done
+      - name: Verify the actual renderer contract
+        run: node packages/game/artwork/verify-disgusting-v2.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disgusting-v2-art-preview
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting-v2/disgusting-v2-1x.png
+            .zeroemit/disgusting-v2/disgusting-v2-2x.png
+            .zeroemit/disgusting-v2/disgusting-v2-4x.png
+            .zeroemit/disgusting-v2/disgusting-v2-manifest.json
+            .zeroemit/disgusting-v2/substrates.png
+            .zeroemit/disgusting-v2/combined-v2-manifest.json
+            .zeroemit/disgusting-v2/resolution-study.json
+            .zeroemit/disgusting-v2/disgusting-v2-preview.html
+          if-no-files-found: error

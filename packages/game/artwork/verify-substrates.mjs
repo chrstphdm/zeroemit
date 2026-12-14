@@ -7,7 +7,7 @@ const dir=resolve(process.argv[2]??".zeroemit/terrain-pack"),engine=resolve(proc
 const pack=JSON.parse(readFileSync(join(dir,"manifest.json"),"utf8"));
 const png=readFileSync(join(dir,"substrates.png"));
 assert.equal(png.readUInt32BE(16),pack.pages[0].width);assert.equal(png.readUInt32BE(20),pack.pages[0].height);
-assert.equal(Object.keys(pack.frames).length,400);
+assert.equal(Object.keys(pack.frames).length,400+5*97*2);
 const api=require(join(engine,"dist/index.js")),assets=require(join(engine,"dist/assets.js"));
 const p=api.defineAssetPack(pack),a=assets.createAssets(p);
 const terrains=["sand","clay","rock","marsh","urban"];
@@ -35,4 +35,26 @@ for(const t of terrains)for(const q of terrains)if(t!==q)for(const vertical of [
  }
  }
 }
-console.log("400 external frames resolved; "+plans+" actual renderer plans verified; no GPU measurement.");
+// Decor (#83): every slot the engine asks is ours, and every decor is drawn before every stain.
+let decorPlans=0;const coarse=new Set();
+for(const t of terrains)for(const decoration of ["compact","auto","full"]){
+ const cells=[];for(let y=0;y<4;y++)for(let x=0;x<6;x++)cells.push({x,y,biome:terrains[(x+y)%5],decoration,pollutants:(x+y)%2?{pfas:4,metaux:9}:{}});
+ cells[0].biome=t;
+ const options={pollutionStyle:"zones",grid:true,labels:false},base=l.prepare(s.compileScene({width:6,height:4,biome:t,cells},options));
+ for(let lod=0;lod<4;lod++){
+   const plan=f.decorate(l.compile(base,lod,options),options);let decor=0,lastDecor=-1,firstSymbol=Infinity;
+   plan.draws.forEach((d,i)=>{
+     if(d.sprite?.startsWith("decor/")){assert.equal(a.resolve(d.sprite).source,"external",d.sprite);decor++;lastDecor=i;}
+     if(d.sprite?.startsWith("symbol/"))firstSymbol=Math.min(firstSymbol,i);
+   });
+   if(lod===0)assert.equal(decor,24,"one decor per cell at full detail");
+   // Full detail: decor is a ground decal, always under stains. Coarser levels (a tile under
+   // ~34 px on screen) keep one enlarged decor per group, depth-sorted with the markers: reported.
+   if(decoration==="compact"&&lod===0)assert.ok(lastDecor<firstSymbol,"decor under stains: "+t);
+   if(decoration==="compact"&&lod>0&&lastDecor>firstSymbol)coarse.add(lod);
+   decorPlans++;
+ }
+}
+for(let n=0;n<97;n++)for(const t of terrains)for(const m of [0,1])assert.equal(a.resolve("decor/ze-"+t+"/"+n+"/"+m).source,"external");
+if(coarse.size)console.log("note: at LOD "+[...coarse].join(",")+" the engine depth-sorts one enlarged decor per group with the markers.");
+console.log(Object.keys(pack.frames).length+" external frames resolved; "+plans+" terrain plans and "+decorPlans+" decor plans verified; no GPU measurement.");

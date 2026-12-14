@@ -40,7 +40,8 @@ export interface PlotCell {
   readonly layers: Readonly<Partial<Record<Pollutant,number>>>;
   readonly label: string;
   readonly highlight: boolean;
-  readonly decoration: "none";
+  /** "compact": a ground decal under the stains, the same whether the tile is polluted or not. */
+  readonly decoration: "none" | "compact";
 }
 export interface PlotScene {
   readonly width: number;
@@ -59,13 +60,18 @@ export interface PlotProjection {
   readonly firstColumn: 0 | 1;
 }
 type PlotInput = {readonly tiles: readonly Tile[];readonly threshold: LevelMap["threshold"]};
+/**
+ * decor: draw the Zero Emit terrain decor (ADR 0021, 2026-12-14 amendment). Only with
+ * substrateCatalog and its pack: the reference art would put grey rocks over the stains.
+ */
+export interface PlotDisplay {readonly decor?: boolean}
 
 /**
  * Rows are sorted existing zones, columns are tile numbers; holes are retained.
  * The current format permits A00; reserve column zero when present.
  * Values are observed inputs. No inference from output, success or threshold.
  */
-export function projectPlot(map: PlotInput, lit: ReadonlySet<string> = new Set(), label = "Zero Emit"): PlotProjection {
+export function projectPlot(map: PlotInput, lit: ReadonlySet<string> = new Set(), label = "Zero Emit", display: PlotDisplay = {}): PlotProjection {
   if(!map.tiles.length) throw new RangeError("Cannot display an empty plot");
   if(!Number.isFinite(map.threshold)||map.threshold<=0) throw new RangeError("Invalid plot threshold");
   const tiles = structuredClone([...map.tiles]);
@@ -91,7 +97,7 @@ export function projectPlot(map: PlotInput, lit: ReadonlySet<string> = new Set()
       const value=tile.pollutants[p];
       if(value!==undefined)layers[p]=value;
     }
-    return {x,y,biome:tile.terrain,layers,label:tile.tile,highlight:lit.has(tile.tile),decoration:"none"};
+    return {x,y,biome:tile.terrain,layers,label:tile.tile,highlight:lit.has(tile.tile),decoration:display.decor===true?"compact":"none"};
   }).sort((a,b)=>a.y-b.y||a.x-b.x);
   return {scene:{width,height,shape:mask.map(row=>row.join("")),cells,label,seed:42},threshold:map.threshold,tiles:tiles.sort((a,b)=>a.tile.localeCompare(b.tile)),zones,firstColumn};
 }
@@ -112,7 +118,7 @@ export function diffPlot(previous:PlotProjection|null,next:PlotProjection):PlotC
     a.cells.some((c,i)=>c.label!==b.cells[i]?.label||c.x!==b.cells[i]?.x||c.y!==b.cells[i]?.y))return {kind:"replace",scene:b};
   const updates=b.cells.flatMap((cell,i)=>{
     const old=a.cells[i]!;
-    return old.biome!==cell.biome||old.highlight!==cell.highlight||
+    return old.biome!==cell.biome||old.highlight!==cell.highlight||old.decoration!==cell.decoration||
       POLLUTANTS.some(p=>old.layers[p]!==cell.layers[p])?[{op:"replace" as const,cell}]:[];
   });
   return updates.length?{kind:"patch",updates}:{kind:"none"};

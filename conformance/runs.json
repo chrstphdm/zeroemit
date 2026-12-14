@@ -525,6 +525,13 @@
         "28"
       ]
     },
+    "levels/act-04-the-stations/02-metadata-travels.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 10",
+        "A02: 28"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

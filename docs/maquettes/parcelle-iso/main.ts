@@ -29,7 +29,8 @@ const OPTIONS: RenderOptions = {
   ...(query.has("tint") ? { surfaceTint: query.get("tint") as RenderOptions["surfaceTint"] } : {}),
   ...(query.has("opacity") ? { tintOpacity: Number(query.get("opacity")) } : {}),
 };
-const TOKEN: Record<Pollutant, string> = { oil: "#2a2623", metals: "#7b4fa0", plastics: "#2f6fb5", solvents: "#e2b21c", forever: "#c8372d" };
+/** Flux and fiche colours, read from the game's own tokens (app.css) so this table cannot drift. */
+const token = (p: Pollutant): string => getComputedStyle(document.documentElement).getPropertyValue(`--p-${p}`).trim().toLowerCase() || "?";
 
 const total = (t: Tile): number => POLLUTANTS.reduce((a, p) => a + (t.pollutants[p] ?? 0), 0);
 const over = (t: Tile, threshold: number): boolean => total(t) > threshold;
@@ -331,9 +332,10 @@ async function load(l: Level): Promise<void> {
 }
 
 function palettes(): void {
-  $("palettes").innerHTML = `<table><thead><tr><th>Polluant</th><th>Plan (catalogue BiomeRenderer)</th><th>Flux, fiche (DESIGN.md)</th></tr></thead><tbody>${POLLUTANTS.map((p) => {
-    const map = (catalog.layers[p] as { color?: string } | undefined)?.color ?? "?";
-    return `<tr><th>${POLLUTANT_NAMES[p][lang]}</th><td><span class="sw" style="background:${map}"></span>${map}</td><td><span class="sw" style="background:${TOKEN[p]}"></span>${TOKEN[p]}</td></tr>`;
+  $("palettes").innerHTML = `<table><thead><tr><th>Polluant</th><th>Plan (catalogue BiomeRenderer)</th><th>Flux, fiche (DESIGN.md)</th><th>Accord</th></tr></thead><tbody>${POLLUTANTS.map((p) => {
+    const map = ((catalog.layers[p] as { color?: string } | undefined)?.color ?? "?").toLowerCase();
+    const flux = token(p);
+    return `<tr><th>${POLLUTANT_NAMES[p][lang]}</th><td><span class="sw" style="background:${map}"></span>${map}</td><td><span class="sw" style="background:${flux}"></span>${flux}</td><td>${map === flux ? "identique" : "différent"}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 

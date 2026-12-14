@@ -35,6 +35,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Frontières** : ×1 seul compatible avec l'API actuelle ; ×2/×4 études à taille logique fixe. Objets fournis explicitement, aucune déduction d'un danger ou d'une dépollution à partir des concentrations. Pas de modification de moteur, gameplay, maquette, décors ni production. Voir `docs/disgusting-v2.md`.
 - **Reste** : CI réelle du moteur, GPU et revue artistique par le propriétaire. Matières de surface pleine tuile, résolution logique distincte, autres objets et animations sont des chantiers ultérieurs. Pas de fusion ni publication.
 
+### 2026-12-14 — Tableau des palettes de la maquette corrigé
+
+- **Fait** : le tableau « palettes » de la maquette de parcelle lit les couleurs du Flux dans les jetons du jeu (`--p-*` de `app.css`) au lieu d'une copie figée d'avant #67, et affiche l'accord en texte (« identique » / « différent »). Les cinq polluants sont identiques au catalogue BiomeRenderer. Le piège noté pour #72 est levé.
+
 ### 2026-12-14 — Variante artistique disgusting (#75, prototype)
 
 - Décision de l'utilisateur : une variante optionnelle plus répugnante, sans gore ni changement des règles métier. Le thème standard reste par défaut.

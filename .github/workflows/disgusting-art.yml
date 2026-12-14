@@ -1,0 +1,53 @@
+name: Disgusting art pack
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-art.yml'
+      - 'docs/disgusting-art.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 0569c4f6e3ce67833cf102f0a46192f763eeb80a
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Generate the original pixel atlas twice
+        run: |
+          for target in .zeroemit/disgusting .zeroemit/disgusting-repeat; do
+            node packages/game/artwork/build-substrates.mjs "$target"
+            node packages/game/artwork/build-disgusting.mjs "$target"
+          done
+          for name in disgusting.png disgusting-manifest.json combined-manifest.json disgusting-preview.html; do
+            cmp ".zeroemit/disgusting/$name" ".zeroemit/disgusting-repeat/$name"
+          done
+      - name: Verify the actual renderer contract
+        run: node packages/game/artwork/verify-disgusting.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disgusting-art-preview
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting/disgusting.png
+            .zeroemit/disgusting/disgusting-manifest.json
+            .zeroemit/disgusting/substrates.png
+            .zeroemit/disgusting/combined-manifest.json
+            .zeroemit/disgusting/disgusting-preview.html
+          if-no-files-found: error

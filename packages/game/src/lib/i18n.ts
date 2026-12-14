@@ -79,6 +79,8 @@ const UI = {
   checkTaskConcurrency: { fr: "Station `{name}` : au plus {n} tâches actives", en: "Station `{name}`: at most {n} active tasks" },
   taskPeak: { fr: "Pic simulé : {n}", en: "Simulated peak: {n}" },
   taskCompleted: { fr: "terminées", en: "completed" },
+  residueStock: { fr: "Boues collectées", en: "Collected sludge" },
+  residueUnits: { fr: "unités du modèle", en: "model units" },
   checkTaskOutputs: { fr: "Fichiers produits : `{name}` ({n} attendus)", en: "Produced files: `{name}` ({n} expected)" },
   checkUnsupported: { fr: "Vérification pas encore prise en charge dans le navigateur", en: "Check not supported in the browser yet" },
   lineMissing: { fr: "absente", en: "missing" },

@@ -10,6 +10,7 @@ export function projectTreatedTiles(initial:readonly Tile[],run:RunResult):reado
  const changes=new Map<string,Tile>();
  const seen=new Set<string>();
  for(const file of run.producedFiles){
+  if(file.output!==undefined&&file.output!=="treated")continue;
   // This lesson accepts exactly one treatment of an original reading per tile.
   const source=/^\/launch\/map\/tiles\/([A-Z][0-9]{2})\.json$/.exec(file.input);
   if(!source)continue;

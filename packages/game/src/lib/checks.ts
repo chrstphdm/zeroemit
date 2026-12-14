@@ -3,7 +3,7 @@
  * every check, passed or not, with a line-by-line comparison for the output
  * checks, so the screen can say exactly what is missing.
  */
-import type { Check } from "@zeroemit/levels";
+import { compareTaskOutputs, type Check } from "@zeroemit/levels";
 import type { Ast, RunResult } from "@zeroemit/sim";
 
 export type LineMark = { want: string; ok: boolean; got: string | null };
@@ -12,6 +12,7 @@ export type CheckResult =
   | { kind: "lines"; source: "stdout" | "view"; unordered: boolean; ok: boolean; lines: LineMark[]; extra: number }
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
   | { kind: "exit"; want: "success" | "error"; ok: boolean }
+  | { kind: "task-outputs"; name: string; matched: number; expected: number; actual: number; ok: boolean }
   | { kind: "unsupported"; name: string; ok: false };
 
 /** True when the script calls a method named `name` (same walk as the CLI). */
@@ -53,6 +54,10 @@ export function evaluateChecks(checks: readonly Check[], script: Ast.ScriptNode 
       const [source, spec, got] = "stdout" in check ? (["stdout", check.stdout, run.stdout] as const) : (["view", check.view, run.viewLines] as const);
       const unordered = spec.unordered === true;
       return { kind: "lines", source, unordered, ...compareLines(spec.lines, got, unordered) };
+    }
+    if ("task_outputs" in check) {
+      const match = compareTaskOutputs(check.task_outputs, run.producedFiles ?? []);
+      return { kind: "task-outputs", name: check.task_outputs.name, ...match, ok: run.status === "success" && match.ok };
     }
     if ("uses_operator" in check) return { kind: "uses", op: check.uses_operator, negated: false, ok: callsMethod(script, check.uses_operator) };
     if ("not_uses" in check) return { kind: "uses", op: check.not_uses, negated: true, ok: script !== null && !callsMethod(script, check.not_uses) };

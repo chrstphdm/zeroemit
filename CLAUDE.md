@@ -47,7 +47,7 @@ Lire aussi `AGENTS.md` pour le protocole intersessions GitHub et la proposition 
 ### Propriété intellectuelle
 
 - **Ne jamais copier Gitvana** : ni code, ni textes, ni graphismes, ni sons, ni univers (monastère, moines, chat juge, noms d'actes, chemin de montagne, évolution du personnage). Gitvana est sous licence MIT, mais on revendique une inspiration de mécaniques, pas une reprise. Détails et liste blanche dans `docs/01-inspirations.md`.
-- **Ne pas imiter Terra Nil** : même thème (restaurer une terre polluée), donc aucune reprise de son esthétique (paysage peint qui reverdit, machines posées sur le terrain, biomes et animaux). Notre carte a une esthétique de tableau de bord de données (voir `docs/02-univers.md`).
+- **Ne rien copier de Terra Nil** : même thème (restaurer une terre polluée). La parcelle se dessine en pixel art isométrique, décor compris (ADR 0021), mais rien de Terra Nil : ni ses images ou son rendu peint, ni son interface, ni ses machines posées sur le terrain, ni sa mécanique (biomes à débloquer, animaux à réintroduire, recyclage des bâtiments). Pas d'animal mascotte ni de personnage sur la carte.
 - **Ne jamais recopier le texte de la formation officielle Nextflow** (training.nextflow.io, licence CC BY-NC-SA, incompatible avec notre licence de contenu). On peut y renvoyer par lien.
 - **Rien de propre à une organisation** dans ce dépôt : pas de code, pas de conventions internes, pas de données d'entreprise. Les packs privés (par exemple le template de pipeline d'une équipe) vivent dans leur propre dépôt et se chargent avec `--pack`.
 - Données des niveaux : toujours synthétiques et minuscules (des relevés JSON de tuiles, des CSV de quelques lignes). Pas de données biologiques dans le jeu principal.
@@ -82,6 +82,34 @@ Lire aussi `AGENTS.md` pour le protocole intersessions GitHub et la proposition 
 - Les noms des polluants, stations et lieux viennent du glossaire de `docs/02-univers.md` ; on y ajoute les nouveaux termes plutôt que d'en inventer au fil des niveaux.
 - Un niveau = un seul objectif, vérifié automatiquement. Trois indices progressifs. Jamais la solution d'emblée.
 - Les messages d'erreur du simulateur reprennent la forme de ceux du vrai Nextflow, suivis d'une phrase d'explication pédagogique.
+
+## Protocole de coordination GitHub
+
+Plusieurs sessions indépendantes (Claude Code, ChatGPT) travaillent sur ce dépôt. GitHub est la source de vérité pour la coordination : utiliser directement GitHub CLI (`gh`) pour consulter, créer et mettre à jour les issues, les PR, les commentaires et les résultats de CI. Ce protocole complète les règles de ce fichier sans les remplacer.
+
+Avant chaque chantier :
+
+- consulter les issues et PR ouvertes, avec leurs commentaires ;
+- vérifier les branches et les derniers commits ;
+- identifier ou créer l'issue du chantier, et y annoncer le périmètre pris en charge ;
+- créer une branche dédiée, sans intervenir sur les branches actives d'une autre session.
+
+Pendant le développement :
+
+- relier chaque PR à son issue ;
+- documenter les décisions architecturales importantes (nouvel ADR dans `docs/adr/`) ;
+- consulter les résultats de CI et corriger les erreurs ;
+- signaler les dépendances entre PR et les blocages éventuels ;
+- ne pas modifier le périmètre d'une autre session sans coordination explicite, écrite sur l'issue ou la PR concernée.
+
+En fin de chantier :
+
+- publier un commentaire structuré dans l'issue et dans la PR : modifications, SHA, tests exécutés, résultats, limites, prochaine action ;
+- mettre à jour la documentation de suivi (`docs/STATUS.md`) ;
+- ne fermer une issue que lorsque ses critères d'acceptation sont satisfaits ;
+- ne fusionner aucune PR sans l'accord explicite du propriétaire du dépôt.
+
+Les comptes rendus sont publiés sur GitHub : ne jamais demander à l'utilisateur de transmettre un compte rendu à une autre session.
 
 ## Commandes
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T01:34:08+00:00",
+  "generatedAt": "2026-12-11T16:51:24+00:00",
   "title": "Design System: Zero Emit",
   "extensions": {
     "colorMeta": {
@@ -472,6 +472,14 @@
       "token-text": {
         "displayName": "Texte de jeton",
         "purpose": "Text of a Flow token (10.5px); documented exception to the 12px floor, SVG plan only."
+      },
+      "pixel-score": {
+        "displayName": "Score pixel",
+        "purpose": "Plot pollution score (Silkscreen 28px), green-deep at 0. Numbers only, never text."
+      },
+      "pixel-count": {
+        "displayName": "Total pixel",
+        "purpose": "Tile totals (13px) and zone letters (14px) on the plot board. Numbers and single letters only."
       }
     },
     "shadows": [
@@ -555,12 +563,14 @@
       "purpose": "Global :focus-visible ring."
     },
     "pollutantPatterns": {
-      "oil": "solid",
-      "metals": "diagonal hatch, 45deg, on #cbb7dd",
-      "plastics": "dots on #bcd3ec",
-      "solvents": "horizontal stripes on #f6e3a4",
-      "forever": "cross-hatch on #eebdb8",
-      "source": "packages/game/src/components/Patterns.svelte"
+      "oil": "pixel drops #6b625b on --p-oil, 6px tile; seeps down by 1px steps (1.8s)",
+      "metals": "pixel diagonal steps --p-metals on #cbb7dd, 4px tile; marches right (1.6s)",
+      "plastics": "pixel pellets --p-plastics on #bcd3ec, 6px tile; drifts in a square (2.4s)",
+      "solvents": "pixel band --p-solvents on #f6e3a4, 4px tile; ripples up and down (1.6s)",
+      "forever": "pixel cross --p-forever on #eebdb8, 4px tile; never moves",
+      "still": "url(#pxs-<pollutant>) via pollutantFill(), Patterns.svelte: legend, Flow tokens, tile detail",
+      "live": "url(#pxl-<pollutant>), DepartureBand.svelte: plot cells only; paused off screen, absent under reduced motion",
+      "source": "packages/game/src/components/Patterns.svelte (PIXELS)"
     },
     "syntaxColours": {
       "keyword": "#6c3f94 (600)",
@@ -626,6 +636,22 @@
         "focus": "act stroke 3",
         "discarded": "opacity 0.55, dash 3 2"
       }
+    },
+    "pixelGeometry": {
+      "source": "packages/game/src/lib/pixel.ts",
+      "rise": "2 units per stair",
+      "cornerRect": [
+        3,
+        1
+      ],
+      "cornerPill": [
+        7,
+        4,
+        2,
+        1
+      ],
+      "lip": "light band rgb(255 255 255 / 0.55) under the top edge, dark band rgb(27 35 48 / 0.14) over the bottom edge, 2 units each",
+      "futureDirection": "ADR 0021 (trial): isometric pixel-art plot, block tiles, drawn terrains, pollutant blobs; not built yet"
     }
   },
   "components": [
@@ -654,12 +680,12 @@
       "css": ".ds-quiet{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--hair,#d5dce3);background:var(--paper,#fff);color:var(--ink,#1b2330);font:500 14px 'Jost Variable',Jost,system-ui,sans-serif;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-quiet:hover{background:var(--wash,#f5f7f9);border-color:var(--ink2,#4a5566)}.ds-quiet:focus-visible{outline:3px solid var(--act,#2b59c3);outline-offset:2px}.ds-quiet:active{background:var(--hair2,#e6ebf0)}"
     },
     {
-      "name": "Tile Chip",
+      "name": "Plot Tile",
       "kind": "custom",
-      "refersTo": "tile-chip",
-      "description": "Signature: a tile with terrain tint, ink outline and patterned pollution bar; lit when a console line names it.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" style=\"--tint:#f3e7c4\"><span class=\"ds-id\">A01</span><span class=\"ds-terrain\">sable</span><svg class=\"ds-bar\" viewBox=\"0 0 100 8\" preserveAspectRatio=\"none\"><rect width=\"100\" height=\"8\" fill=\"#eef2f5\"/><rect width=\"52\" height=\"8\" fill=\"#2a2623\"/></svg></button><button class=\"ds-chip ds-lit\" style=\"--tint:#cfe5db\"><span class=\"ds-id\">A02</span><span class=\"ds-terrain\">marais</span><svg class=\"ds-bar\" viewBox=\"0 0 100 8\" preserveAspectRatio=\"none\"><defs><pattern id=\"ds-pat-metals\" width=\"5\" height=\"5\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"5\" height=\"5\" fill=\"#cbb7dd\"/><rect width=\"2.6\" height=\"5\" fill=\"#7b4fa0\"/></pattern></defs><rect width=\"100\" height=\"8\" fill=\"#eef2f5\"/><rect width=\"70\" height=\"8\" fill=\"url(#ds-pat-metals)\"/></svg></button></div>",
-      "css": ".ds-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-width:260px}.ds-chip{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px;row-gap:6px;width:100%;padding:8px 10px 9px;border:1.5px solid var(--ink,#1b2330);border-radius:8px;background:var(--tint);text-align:left;color:var(--ink,#1b2330);outline:3px solid transparent;outline-offset:1px;transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s cubic-bezier(.16,1,.3,1),outline-color .25s}.ds-chip:hover{outline-color:var(--hair,#d5dce3)}.ds-chip:focus-visible{outline:3px solid var(--act,#2b59c3);outline-offset:2px}.ds-chip:active{transform:translateY(1px)}.ds-lit{transform:translateY(-2px);outline-color:var(--ink,#1b2330);box-shadow:0 6px 14px rgb(27 35 48/.18)}.ds-id{font:600 14px/1 'JetBrains Mono',ui-monospace,monospace}.ds-terrain{font:12px/1 'Jost Variable',Jost,system-ui,sans-serif;color:var(--ink2,#4a5566);justify-self:end}.ds-bar{grid-column:1/-1;width:100%;height:8px;display:block}"
+      "refersTo": "plot-tile",
+      "description": "Signature (16-bit): a tile on the ink board, bevelled, id and pixel total, 4x4 grid of 12px cells (1 cell = 5 units), ink seam at the threshold; lifts 4px with an ink ring when a console line names it.",
+      "html": "<div class=\"ds-board\"><span class=\"ds-zone\">A</span><button class=\"ds-tile\" style=\"--tint:#f3e7c4\"><span class=\"ds-id\">A01</span><span class=\"ds-sum\">42</span><span class=\"ds-grid\"><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell\" style=\"--c:#2a2623\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-cell ds-empty\"></span><span class=\"ds-seam\"></span></span><span class=\"ds-terrain\">sable</span></button></div>",
+      "css": ".ds-board{display:inline-grid;grid-template-columns:22px 92px;gap:2px;padding:2px;background:#1b2330}.ds-zone{display:grid;place-items:center;font:14px 'Silkscreen','JetBrains Mono',monospace;color:#c3ccd7}.ds-tile{display:grid;grid-template-columns:1fr auto;row-gap:4px;padding:6px;border:0;border-radius:0;background:var(--tint);color:#1b2330;box-shadow:inset 2px 2px 0 rgb(255 255 255 / .55),inset -2px -2px 0 rgb(27 35 48 / .14);text-align:left;transition:transform .2s steps(2)}.ds-tile:hover{transform:translateY(-2px);box-shadow:inset 2px 2px 0 rgb(255 255 255 / .55),inset -2px -2px 0 rgb(27 35 48 / .14),0 2px 0 #1b2330}.ds-tile:focus-visible{outline:3px solid #2b59c3;outline-offset:2px}.ds-id{font:600 13px 'JetBrains Mono',monospace}.ds-sum{font:13px 'Silkscreen','JetBrains Mono',monospace;color:#4a5566}.ds-grid{position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,12px);gap:2px}.ds-cell{width:12px;height:12px;background:var(--c);box-shadow:inset 1px 1px 0 rgb(255 255 255 / .5),inset -1px -1px 0 rgb(27 35 48 / .35)}.ds-empty{background:rgb(27 35 48 / .07);box-shadow:inset 1px 1px 0 rgb(27 35 48 / .16)}.ds-seam{position:absolute;left:26px;top:-1px;width:2px;height:14px;background:#1b2330}.ds-terrain{grid-column:1/-1;font:12px 'Jost Variable',system-ui,sans-serif;color:#4a5566}"
     },
     {
       "name": "Level List Item",
@@ -705,9 +731,9 @@
       "name": "Flow Tokens",
       "kind": "custom",
       "refersTo": "flow-token",
-      "description": "Copies of the data moving between stations: tile reading, CSV card, tuple, document, value; now, discarded states.",
-      "html": "<svg class=\"ds-tokens\" viewBox=\"0 0 400 40\" width=\"400\" height=\"40\"><g transform=\"translate(30 20)\" class=\"ds-now\"><rect class=\"ds-tk\" x=\"-26\" y=\"-12\" width=\"52\" height=\"24\" rx=\"6\" style=\"--tint:#f3e7c4\"/><text class=\"ds-tx\" y=\"1.5\" text-anchor=\"middle\">A01</text><rect x=\"-20\" y=\"5\" width=\"40\" height=\"3.5\" rx=\"1\" fill=\"rgb(27 35 48/.1)\"/><rect x=\"-20\" y=\"5\" width=\"22\" height=\"3.5\" fill=\"#2a2623\"/></g><g transform=\"translate(100 20)\"><path class=\"ds-tk\" d=\"M-23 -12H26a4 4 0 0 1 4 4V8a4 4 0 0 1 -4 4H-23L-30 5V-5Z\" style=\"--tint:#fff\"/><circle cx=\"-23\" cy=\"0\" r=\"2.2\" fill=\"#edf1f4\" stroke=\"#1b2330\"/><text class=\"ds-tx\" x=\"4\" y=\"3.5\" text-anchor=\"middle\">A01</text></g><g transform=\"translate(200 20)\"><path class=\"ds-tk\" d=\"M-35 -12H28L35 -5V12H-35Z\" style=\"--tint:#fff\"/><path class=\"ds-fold\" d=\"M28 -12V-5H35\"/><text class=\"ds-tx\" x=\"-2\" y=\"3.5\" text-anchor=\"middle\">A01.json</text></g><g transform=\"translate(290 20)\"><rect class=\"ds-tk\" x=\"-22\" y=\"-12\" width=\"44\" height=\"24\" rx=\"12\" style=\"--tint:#fff\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">42</text></g><g transform=\"translate(360 20)\" class=\"ds-binned\"><rect class=\"ds-tk\" x=\"-22\" y=\"-12\" width=\"44\" height=\"24\" rx=\"12\" style=\"--tint:#fff\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">B01</text></g></svg>",
-      "css": ".ds-tk{fill:var(--tint);stroke:#1b2330;stroke-width:1.4}.ds-tx{font:600 10.5px 'JetBrains Mono',ui-monospace,monospace;fill:#1b2330}.ds-fold{fill:none;stroke:#1b2330;stroke-width:1.2}.ds-now .ds-tk{stroke:var(--act,#2b59c3);stroke-width:2.6}.ds-binned{opacity:.55}.ds-binned .ds-tk{stroke-dasharray:3 2}"
+      "description": "Copies of the data moving between stations, in 16-bit: stepped corners (never arcs), a light/dark lip, 2-unit ink outline, pixel pollution bar. Shapes: tile reading, value pill, document; now and discarded states.",
+      "html": "<svg class=\"ds-tokens\" viewBox=\"0 0 260 40\" width=\"260\" height=\"40\"><g transform=\"translate(34 20)\" class=\"ds-now\"><path class=\"ds-tk\" d=\"M23 -12L23 -10L25 -10L25 -8L26 -8L26 8L25 8L25 10L23 10L23 12L-23 12L-23 10L-25 10L-25 8L-26 8L-26 -8L-25 -8L-25 -10L-23 -10L-23 -12Z\" style=\"--tint:#f3e7c4\"/><rect class=\"ds-hi\" x=\"-23\" y=\"-11\" width=\"46\" height=\"2\"/><rect class=\"ds-lo\" x=\"-23\" y=\"9\" width=\"46\" height=\"2\"/><text class=\"ds-tx\" y=\"1.5\" text-anchor=\"middle\">A01</text><rect x=\"-20\" y=\"5\" width=\"40\" height=\"4\" fill=\"rgb(27 35 48 / .1)\"/><rect x=\"-20\" y=\"5\" width=\"21\" height=\"4\" fill=\"#2a2623\"/><rect x=\"1\" y=\"5\" width=\"9\" height=\"4\" fill=\"#7b4fa0\"/></g><g transform=\"translate(120 20)\"><path class=\"ds-tk\" d=\"M33 -12L33 -10L36 -10L36 -8L38 -8L38 -6L39 -6L39 -4L40 -4L40 4L39 4L39 6L38 6L38 8L36 8L36 10L33 10L33 12L-33 12L-33 10L-36 10L-36 8L-38 8L-38 6L-39 6L-39 4L-40 4L-40 -4L-39 -4L-39 -6L-38 -6L-38 -8L-36 -8L-36 -10L-33 -10L-33 -12Z\" style=\"--tint:#fff\"/><rect class=\"ds-hi\" x=\"-33\" y=\"-11\" width=\"66\" height=\"2\"/><rect class=\"ds-lo\" x=\"-33\" y=\"9\" width=\"66\" height=\"2\"/><text class=\"ds-tx\" y=\"3.5\" text-anchor=\"middle\">A01 in zone A</text></g><g transform=\"translate(218 20)\" class=\"ds-binned\"><path class=\"ds-tk\" d=\"M-30 -12L24 -12L24 -10L26 -10L26 -8L28 -8L28 -6L30 -6L30 12L-30 12Z\" style=\"--tint:#fff\"/><path class=\"ds-fold\" d=\"M24 -12V-6H30\"/><text class=\"ds-tx\" x=\"-2\" y=\"3.5\" text-anchor=\"middle\">A01.json</text></g></svg>",
+      "css": ".ds-tk{fill:var(--tint);stroke:#1b2330;stroke-width:2;stroke-linejoin:miter}.ds-hi{fill:rgb(255 255 255 / .55)}.ds-lo{fill:rgb(27 35 48 / .14)}.ds-tx{font:600 10.5px 'JetBrains Mono',ui-monospace,monospace;fill:#1b2330}.ds-fold{fill:none;stroke:#1b2330;stroke-width:1.5}.ds-now .ds-tk{stroke:var(--act,#2b59c3);stroke-width:3}.ds-binned{opacity:.55}.ds-binned .ds-tk{stroke-dasharray:3 2}"
     },
     {
       "name": "Flow Controls",
@@ -720,124 +746,12 @@
   ],
   "narrative": {
     "northStar": "Le tableau de bord de la parcelle",
-    "overview": "Le code du joueur est le héros ; les données de la parcelle sont posées à côté, sous forme de vraies tuiles. L'écran refuse l'IDE à onglets (consignes, code, sortie dans des onglets séparés) et la console sombre de hacker. Fond gris froid, panneaux de papier blanc, rail d'encre à gauche. Une seule couleur d'action, le vert de Lancer et des états certifiés ; une teinte par échelle de l'histoire, portée par le numéro d'acte.\n\nLe terrain reste une donnée : une teinte derrière une puce, jamais un paysage peint (pas d'esthétique Terra Nil). Les polluants sont des barres fines, chacune avec sa couleur et son motif. Le mouvement est rare : les lignes de console se posent, et un seul moment est écrit, le tampon « certifiée ».",
+    "overview": "Le code du joueur est le héros ; les données de la parcelle sont posées à côté, sous forme de vraies tuiles. L'écran refuse l'IDE à onglets (consignes, code, sortie dans des onglets séparés) et la console sombre de hacker. Fond gris froid, panneaux de papier blanc, rail d'encre à gauche. Une seule couleur d'action, le vert de Lancer et des états certifiés ; une teinte par échelle de l'histoire, portée par le numéro d'acte.\n\nAujourd'hui, le terrain est une teinte derrière une tuile. L'ADR 0021 (essai, maquette à faire) fera passer la parcelle en pixel art isométrique : tuiles en bloc, terrains dessinés, décor discret, polluants en taches ; ce document sera refait quand elle sera construite. Rien de Terra Nil (images, rendu peint, machines, biomes et animaux à réintroduire). Les polluants sont des cases, chacune avec sa couleur et son motif. Les données se dessinent en style 16 bits (ADR 0020) : le plan de la parcelle, plateau d'encre, cases en relief, motifs en pixels qui bougent par paliers, score de pollution à faire tomber. Le mouvement est rare : les lignes de console se posent, et un seul moment est écrit, le tampon « certifiée ».",
     "keyCharacteristics": [
       "Clair uniquement (`color-scheme: light`), bureau uniquement (1100px minimum).",
       "Jost pour la voix de l'interface ; JetBrains Mono pour le code, les identifiants de tuile et les nombres.",
-      "Boutons en pilule, puces de tuile à contour d'encre, séparateurs en filet, pas de carte dans une carte.",
-      "La couleur n'est jamais seule : motif par polluant, icône et mot pour chaque état de vérification.",
-      "",
-      " Colors",
-      "",
-      "e palette froide et sourde où trois couleurs seulement prennent la parole : le vert d'action, le rouge de faute et la teinte de l'acte.",
-      "",
-      "# Primary",
-      "**Vert traité** (#12806a, `--treated`) : bouton Lancer, Niveau suivant, vérification réussie, niveau certifié, liseré de la marque. Aussi `accent-color`.",
-      "**Vert traité profond** (#0d6654, `--treated-deep`) : survol et état occupé du bouton vert, texte du tampon et du titre de succès, chaînes dans l'éditeur.",
-      "**Lavis traité** (#e3f2ee, `--treated-wash`) : fond du panneau de succès.",
-      "",
-      "# Secondary",
-      "**Bleu de la parcelle** (#2b59c3, `--act-plot`, exposé sous `--act`) : teinte de l'échelle « parcelle » (acte 1). Numéro du niveau, numéro des indices, acte courant du rail, liens, anneau de focus.",
-      "**Lavis d'acte** (#e6edfa, `--act-wash`) : niveau courant dans la liste, ligne de console survolée, crochet apparié dans l'éditeur.",
-      "",
-      "# Tertiary",
-      "**Rouge de faute** (#b3261e, `--fault`) et **lavis de faute** (#fbeceb) : vérification échouée, ligne manquante, erreur de console et son lien vers la ligne fautive.",
-      "",
-      "# Neutral",
-      "**Fond** (#edf1f4, `--ground`) : le sol gris froid ; sépare les panneaux de la colonne droite.",
-      "**Papier** (#ffffff, `--paper`) : tête, liste, éditeur, panneaux.",
-      "**Encre** (#1b2330, `--ink`) : texte, rail, contour des pilules et des puces. **Encre 2** (#4a5566) : texte secondaire. **Sourdine** (#5f6b78) : méta, coûts, états verrouillés.",
-      "**Filet** (#d5dce3, `--hair`) et **filet clair** (#e6ebf0, `--hair2`) : séparateurs. **Lavis** (#f5f7f9, `--wash`) : survol des pilules et des niveaux, fond du code en ligne. **Sélection** (#cfe0f7).",
-      "Sur le rail d'encre : texte #c3ccd7, actes non ouverts #8592a3.",
-      "",
-      "# Polluants et terrains",
-      "lluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, métaux `metals` #7b4fa0, plastiques `plastics` #2f6fb5, solvants `solvents` #e2b21c, polluants éternels `forever` #c8372d. Terrains, teinte de fond d'une puce : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.",
-      "",
-      "# Named Rules",
-      "The One Action Colour Rule.** Le vert ne sert qu'à l'action principale et à ce qui est traité ou certifié. Rien de décoratif n'est vert.",
-      "",
-      "The Act Hue Rule.** La teinte d'acte se lit via `--act` uniquement ; un nouvel acte change la valeur de `--act`, jamais les composants. Seule `act-plot` existe aujourd'hui ; les teintes des autres échelles ne sont pas encore fixées.",
-      "",
-      "The Pattern Twin Rule.** Une couleur de polluant n'apparaît jamais seule : on la peint toujours avec son motif (`url(#pat-<polluant>)`, `Patterns.svelte`).",
-      "",
-      " Typography",
-      "",
-      "Interface :** Jost Variable (`@fontsource-variable/jost`), repli `system-ui`. Géométrique et calme, chiffres tabulaires sur tout le corps.",
-      "Code et nombres :** JetBrains Mono 400 et 600 (`@fontsource/jetbrains-mono`), repli `ui-monospace`. Réservée au code, aux identifiants de tuile, aux numéros de niveau et d'acte, aux scores et aux coûts.",
-      "",
-      "# Hierarchy",
-      "**Numéro de niveau** (Mono 600, 30px, 1, -0.02em) : en tête, couleur de l'acte. Le tampon reprend le numéro en Mono 600 22px.",
-      "**Titre** (600, 20px, 1.2) : titre de l'acte dans la liste, titre du succès.",
-      "**Objectif** (500, 17px, 1.35, 75ch max) : la phrase d'objectif en tête.",
-      "**Corps** (400, 15px, 1.5) : briefing (1.6, 68ch max), boutons.",
-      "**Titre de panneau** (600, 14px) : Briefing, La parcelle, Indices, Console, Vérifications. Noms de niveaux en 14px.",
-      "**Méta** (13px, sourdine) : compteurs, états, coûts ; 12px pour terrains et légende.",
-      "**Code** (Mono 14px dans l'éditeur ; console Mono 13px/22px ; attendus Mono 13px/21px).",
-      "",
-      "ule capitale de l'interface : le mot « certifiée » du tampon (600, 13px, 0.14em). Elle appartient au tampon et ne se réutilise pas en titre.",
-      "",
-      " Layout",
-      "",
-      "ran plein, sans défilement de page, grille `72px 240px minmax(0, 1fr)` : rail d'actes, liste des niveaux de l'acte, puis tête et corps. Tête de 84px minimum (padding 12px 24px 12px 28px). Corps en `minmax(0, 3fr) minmax(360px, 2fr)` : éditeur à gauche (environ 60 %), colonne de panneaux à droite qui défile seule.",
-      "",
-      "lonne droite : panneaux de papier empilés sur le fond, séparés par 8px de fond et non par des filets ; ordre succès (quand il existe), briefing, parcelle, indices, console, vérifications. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.",
-      "",
-      "us 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (« bureau seulement ») au lieu d'une grille qui défile de côté.",
-      "",
-      " Elevation & Depth",
-      "",
-      "at, par superposition tonale : fond, papier, lavis. Trois ombres seulement, toutes fonctionnelles :",
-      "`--shadow-pop` (`0 10px 30px rgb(27 35 48 / 0.14), 0 2px 6px rgb(27 35 48 / 0.08)`) : la fiche de détail d'une tuile.",
-      "Puce allumée (`0 6px 14px rgb(27 35 48 / 0.18)`, levée de 2px) : quand une ligne de console nomme la tuile.",
-      "Bouton de langue actif (`0 1px 3px rgb(27 35 48 / 0.16)`).",
-      "",
-      "The Lift Means Named Rule.** Une puce ne se soulève que parce qu'une ligne de console la nomme ; aucune ombre au repos.",
-      "",
-      " Shapes",
-      "",
-      "lule (999px) pour tous les boutons, le sélecteur de langue et les annonces. 10px (`--radius`) pour les panneaux de la colonne droite, arrondis à droite seulement (`0 10px 10px 0`) car ils touchent l'éditeur. 8px pour les puces et les entrées de la liste. 4px pour le code en ligne et les lignes de console. Cercle pour les actes du rail, les marques de vérification (22px) et le tampon (118px). Contours en encre 1.5px sur les pilules et les puces ; filets de 1px ailleurs.",
-      "",
-      "ônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrémités rondes (check, cross, play, lock, reset, hint, arrow, dot).",
-      "",
-      " Components",
-      "",
-      "Pilules.** La seule forme de bouton. Base : papier, contour encre 1.5px, 40px de haut, 500 15px ; survol en lavis ; désactivée en contour filet et texte sourdine. `go` : vert traité, texte blanc 600, survol et occupé en vert profond, raccourci clavier dans un `kbd` blanc à 18 %. `quiet` : contour filet, 34px, 14px, survol en contour encre 2. Le bouton Indice porte son coût en Mono sourdine.",
-      "",
-      "Puce de tuile (signature).** Identifiant Mono 600 14px, terrain en 12px, barre de pollution de 8px peinte avec les motifs ; fond à la teinte du terrain, contour encre 1.5px, rayon 8px, grille `auto-fill, minmax(112px, 1fr)`. Au survol ou au focus, une fiche (196px, `--shadow-pop`) montre la grille de 16 cases (14px, 1 case = 5 unités) et les valeurs exactes. Allumée par une ligne de console : levée, contour d'encre 3px, ombre. Une légende des polluants présents suit la bande.",
-      "",
-      "Rail et liste.** Rail d'encre de 72px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte, sélecteur FR/EN en bas. Liste de 240px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux de 44px minimum (numéro Mono, nom, état : check vert, cadenas sourdine).",
-      "",
-      "Console.** Lignes Mono 13px/22px qui se posent (`settle`, 0.42s, 28ms de décalage par ligne). Une ligne qui nomme une tuile prend le lavis d'acte au survol et au focus et allume les puces. Erreur en rouge, lien souligné vers la ligne fautive, puis une explication en Jost 14px.",
-      "",
-      "Vérifications.** Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »). Attendus en Mono, ligne manquante en rouge.",
-      "",
-      "Indices.** Numéro Mono à la teinte de l'acte, texte 14px, coût à droite ; filet pointillé entre deux indices ; chaque indice se pose à l'ouverture.",
-      "",
-      "Tampon « certifiée ».** Le seul moment écrit : cercle de 118px, double anneau vert, incliné de -8°, numéro du niveau et mot en capitales ; il tombe en 0.55s (échelle 1.7 vers 1, flou levé). Sur le lavis traité, à côté du score local et du bouton Niveau suivant.",
-      "",
-      "Éditeur.** CodeMirror sur papier, 14px, numéros de ligne en gouttière, ligne active #f3f6f9. Coloration : mots-clés #6c3f94 600, chaînes #0d6654, nombres #9a4a00, commentaires #5f6b78 italique, noms en encre, ponctuation en encre 2.",
-      "",
-      "# Flux (actes 2 et suivants) : prototype, non construit",
-      " maquette `docs/maquettes/ecran-flux.html` montre stations rondes à signes géométriques, jetons, modules de process à postes et bidons ; elle sert de référence, pas de règle. Le tableau des signes est dans `docs/12-ecran-de-jeu.md`, section 4. **Pas encore dessinés** : `map`, `groupTuple`, `combine`, `collect`/`toList`, channel de valeur, tuple. Ne pas les inventer : ils seront fixés ici quand le flux sera construit.",
-      "",
-      " Do's and Don'ts",
-      "",
-      "# Do:",
-      "**Do** poser chaque nouveau panneau en papier sur le fond (#edf1f4), séparé par 8px de fond.",
-      "**Do** utiliser `.pill`, `.pill.go` ou `.pill.quiet` pour tout bouton.",
-      "**Do** peindre les polluants avec `pollutantFill()` (couleur et motif) et écrire leur nom dans une légende.",
-      "**Do** mettre code, identifiants de tuile, numéros et scores en JetBrains Mono, et tout le reste en Jost.",
-      "**Do** passer par `var(--act)` pour la teinte d'acte et par `:focus-visible` (anneau 3px `--act`, décalage 2px) pour le focus.",
-      "**Do** doubler chaque état de couleur d'une icône et d'un mot.",
-      "**Do** neutraliser animations et transitions sous `prefers-reduced-motion` (le tampon apparaît sans mouvement).",
-      "",
-      "# Don't:",
-      "**Don't** utiliser le vert (#12806a) ailleurs que pour l'action principale et les états traités ou certifiés.",
-      "**Don't** construire d'onglets consignes/code/sortie ni de thème sombre de console.",
-      "**Don't** dessiner de paysage : le terrain est une teinte de fond, rien de plus.",
-      "**Don't** mettre une carte dans une carte, ni d'ombre au repos.",
-      "**Don't** ajouter de surtitre en capitales au-dessus d'un titre ; les capitales appartiennent au seul tampon.",
-      "**Don't** utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`."
+      "Boutons en pilule, tuiles posées sur un plateau d'encre, séparateurs en filet, pas de carte dans une carte.",
+      "La couleur n'est jamais seule : motif par polluant, icône et mot pour chaque état de vérification."
     ],
     "rules": [
       {
@@ -852,13 +766,8 @@
       },
       {
         "name": "The Pattern Twin Rule",
-        "body": "Une couleur de polluant n'apparaît jamais seule : on la peint toujours avec son motif (`url(#pat-<polluant>)`, `Patterns.svelte`).",
+        "body": "Une couleur de polluant n'apparaît jamais seule : on la peint toujours avec son motif en pixels (`pollutantFill`, `url(#pxs-<polluant>)`, motifs fixes définis une fois dans `Patterns.svelte`, pour la légende, les jetons et la fiche). Les cases du plan prennent leurs jumeaux vivants (`pxl-<polluant>`, `DepartureBand.svelte`), même fond, mêmes pixels, qui bougent par paliers.",
         "section": "colors"
-      },
-      {
-        "name": "The Lift Means Named Rule",
-        "body": "Une puce ne se soulève que parce qu'une ligne de console la nomme ; aucune ombre au repos.",
-        "section": "elevation"
       },
       {
         "name": "The Act Line Rule",
@@ -869,31 +778,36 @@
         "name": "The Plan Data Exception Rule",
         "body": "Le plancher de 12px vaut partout sauf pour les données dessinées dans le plan du Flux : 11px pour les étiquettes en Mono, 10.5px pour le texte d'un jeton. Ces tailles restent dans le SVG (qui ne descend pas sous 80 % de sa taille et défile au-delà) ; aucun texte HTML ne les reprend, et la valeur complète d'un jeton se lit dans sa fiche en Mono 12px.",
         "section": "typography"
+      },
+      {
+        "name": "The Lift Means Named Rule",
+        "body": "Une tuile ne quitte vraiment le plateau (4px, anneau d'encre) que parce qu'une ligne de console la nomme ; le survol ne la fait monter que d'un cran ; aucune ombre au repos.",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** poser chaque nouveau panneau en papier sur le fond (#edf1f4), séparé par 8px de fond.",
-      "**Do** utiliser `.pill`, `.pill.go` ou `.pill.quiet` pour tout bouton.",
-      "**Do** peindre les polluants avec `pollutantFill()` (couleur et motif) et écrire leur nom dans une légende.",
-      "**Do** mettre code, identifiants de tuile, numéros et scores en JetBrains Mono, et tout le reste en Jost.",
-      "**Do** passer par `var(--act)` pour la teinte d'acte et par `:focus-visible` (anneau 3px `--act`, décalage 2px) pour le focus.",
-      "**Do** doubler chaque état de couleur d'une icône et d'un mot.",
-      "**Do** neutraliser animations et transitions sous `prefers-reduced-motion` (le tampon apparaît sans mouvement).",
-      "**Do** dessiner un jeton du Flux comme une copie de la donnée (son texte en Mono, sa silhouette selon le type, sa teinte de terrain et sa barre à motifs pour une tuile).",
-      "**Do** poser un halo de papier sous toute étiquette du SVG du Flux.",
-      "**Do** montrer la ligne de console que `view` imprime par le lavis d'acte et l'anneau intérieur d'acte 1.5px."
+      "Do poser chaque nouveau panneau en papier sur le fond (#edf1f4), séparé par 8px de fond.",
+      "Do utiliser `.pill`, `.pill.go` ou `.pill.quiet` pour tout bouton.",
+      "Do peindre les polluants avec `pollutantFill()` (couleur et motif) et écrire leur nom dans une légende.",
+      "Do mettre code, identifiants de tuile, numéros et scores en JetBrains Mono, et tout le reste en Jost.",
+      "Do passer par `var(--act)` pour la teinte d'acte et par `:focus-visible` (anneau 3px `--act`, décalage 2px) pour le focus.",
+      "Do doubler chaque état de couleur d'une icône et d'un mot.",
+      "Do neutraliser animations et transitions sous `prefers-reduced-motion` (le tampon apparaît sans mouvement).",
+      "Do dessiner un jeton du Flux comme une copie de la donnée (son texte en Mono, sa silhouette selon le type, sa teinte de terrain et sa barre à motifs pour une tuile).",
+      "Do poser un halo de papier sous toute étiquette du SVG du Flux.",
+      "Do montrer la ligne de console que `view` imprime par le lavis d'acte et l'anneau intérieur d'acte 1.5px."
     ],
     "donts": [
-      "**Don't** utiliser le vert (#12806a) ailleurs que pour l'action principale et les états traités ou certifiés.",
-      "**Don't** construire d'onglets consignes/code/sortie ni de thème sombre de console.",
-      "**Don't** dessiner de paysage : le terrain est une teinte de fond, rien de plus.",
-      "**Don't** mettre une carte dans une carte, ni d'ombre au repos.",
-      "**Don't** ajouter de surtitre en capitales au-dessus d'un titre ; les capitales appartiennent au seul tampon.",
-      "**Don't** utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`.",
-      "**Don't** tracer en vert les liens, stations ou jetons du Flux.",
-      "**Don't** faire d'un jeton un pictogramme : un jeton est une copie de la donnée, jamais une icône qui la représente.",
-      "**Don't** descendre sous 12px hors du SVG du Flux ; 11px et 10.5px y restent l'exception des données du plan.",
-      "**Don't** inventer un signe de station : un opérateur sans signe fixé ici prend le point."
+      "Don't utiliser le vert (#12806a) ailleurs que pour l'action principale et les états traités ou certifiés.",
+      "Don't construire d'onglets consignes/code/sortie ni de thème sombre de console.",
+      "Don't dessiner de paysage hors de la parcelle : panneaux, Flux et fiches restent des données ; le décor (ADR 0021) n'appartient qu'au plan de la parcelle et ne porte jamais de donnée.",
+      "Don't mettre une carte dans une carte, ni d'ombre au repos.",
+      "Don't ajouter de surtitre en capitales au-dessus d'un titre ; les capitales appartiennent au seul tampon.",
+      "Don't utiliser une police d'icônes ou des glyphes comme icônes : icônes SVG de `Icon.svelte`.",
+      "Don't tracer en vert les liens, stations ou jetons du Flux.",
+      "Don't faire d'un jeton un pictogramme : un jeton est une copie de la donnée, jamais une icône qui la représente.",
+      "Don't descendre sous 12px hors du SVG du Flux ; 11px et 10.5px y restent l'exception des données du plan.",
+      "Don't inventer un signe de station : un opérateur sans signe fixé ici prend le point."
     ]
   }
 }

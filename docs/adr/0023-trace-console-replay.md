@@ -15,6 +15,8 @@ Le curseur indexe les événements observés, -1 avant le premier. La console es
 
 ## Conséquences
 
+Les événements `println` et les autres événements observés partagent la limite `TRACE_LIMIT` de 100 000 événements. Une exécution très bavarde peut donc tronquer sa trace plus tôt qu'en v1 ; stdout reste disponible intégralement hors rejeu. Le champ `count` de `view` est facultatif dans le type pour la compatibilité historique, mais le producteur v2 le renseigne ; un consommateur v2 doit refuser une chronologie incomplète.
+
 FlowRenderer V0.5.1 nécessite une mise à jour de l'adaptateur/importateur pour v2 avant intégration. Le simulateur n'altère ni l'ordonnancement ni stdout. Les tests de conformité doivent le confirmer. Le transport du rejeu reste actuellement dans Flow ; le curseur est communiqué à l'application, première étape avant extraction d'un contrôleur unique. Les futurs événements de tâches ou de rétention nécessitent une décision séparée et des preuves.
 
 Suivi #55, en coordination avec #51 et #53.

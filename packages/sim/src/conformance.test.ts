@@ -8,9 +8,10 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { compareTaskOutputs, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
+import { executeStationTask } from "../../stations/dist/index.js";
 import { run, type RunResult } from "./run.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -57,6 +58,8 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       const { lines, unordered } = check.stdout;
       if (unordered === true) expect([...result.stdout].sort()).toEqual([...lines].sort());
       else expect(result.stdout).toEqual(lines);
+    } else if ("task_outputs" in check) {
+      expect(compareTaskOutputs(check.task_outputs,result.producedFiles??[]).ok).toBe(true);
     } else if ("uses_operator" in check) {
       expect(callsMethod(lintScript(code).script, check.uses_operator), `uses_operator ${check.uses_operator}`).toBe(true);
     } else if ("exit" in check) {
@@ -92,7 +95,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         const script = files["main.nf"]!;
         const unordered = parsed.level.checks.some((c) => "view" in c && c.view.unordered === true);
         for (const seed of SEEDS) {
-          const result = run(script, { files, seed });
+          const result = run(script, { files, seed, ...(parsed.level.checks.some(c=>"task_outputs" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
         }

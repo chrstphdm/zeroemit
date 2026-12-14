@@ -518,6 +518,13 @@
         "[[A01, 50], [A03, 12], [B01, 25], [B03, 24]]"
       ]
     },
+    "levels/act-04-the-stations/01-first-treatment.yaml": {
+      "exit": 0,
+      "stdout": [
+        "10",
+        "28"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

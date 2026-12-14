@@ -373,3 +373,48 @@ describe("shared value channels and culture reuse",()=>{
   expect(result.producedFiles!.filter(f=>f.process==="BIOREMEDIATE")).toHaveLength(3);
  });
 });
+
+
+describe("task work diagnostics and repair",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/07-inspect-task-work.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid task diagnosis lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ const starter=Object.fromEntries(levelFiles(level,"starter"))["main.nf"]!;
+ it("retains the actual failed command, staged file, stderr and exit code over twenty seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   const result=run(starter,{files,seed,taskExecutor:executeStationTask});
+   expect(result.status).toBe("error");
+   const failure=result.taskDiagnostics!.find(t=>t.state==="error")!;
+   expect(failure.input).toBe("/launch/map/tiles/A02.json");
+   expect(failure.staged).toEqual(["A02.json"]);
+   expect(failure.command).toBe("station sieve --in A01.json --out treated.json\n");
+   expect(failure.stderr).toBe("station: cannot read 'A01.json'\n");
+   expect(failure.stdout).toBe("");expect(failure.exitCode).toBe(3);
+   expect(result.producedFiles?.some(f=>f.input===failure.input)).toBe(false);
+   expect(evaluateChecks(level.checks,lintScript(starter).script,result).every(c=>c.ok)).toBe(false);
+  }
+ });
+ it("repairs both tasks on a fresh run, without retaining previous errors",()=>{
+  const result=run(solution,{files,taskExecutor:executeStationTask});
+  expect(result.error).toBeNull();
+  expect(result.taskDiagnostics).toHaveLength(2);
+  for(const t of result.taskDiagnostics!){
+   expect(t.state).toBe("success");expect(t.exitCode).toBe(0);
+   expect(t.stderr).toBe("");expect(t.stdout).toBe("");
+   expect(t.command).toContain("--in "+t.staged[0]+" ");
+  }
+  expect(evaluateChecks(level.checks,lintScript(solution).script,result).every(c=>c.ok)).toBe(true);
+ });
+ it("distinguishes actual command status, missing output and unsupported command",()=>{
+  const absent=run(solution.replace("--out treated.json","--out wrong.json"),{files,taskExecutor:executeStationTask});
+  expect(absent.status).toBe("error");expect(absent.taskDiagnostics?.[0]?.exitCode).toBe(0);
+  expect(absent.taskDiagnostics?.[0]?.state).toBe("error");expect(absent.taskDiagnostics?.[0]?.message).toContain("Missing output");
+  const unsupported=run(solution.replace("station sieve","unknown-tool"),{files,taskExecutor:executeStationTask});
+  expect(unsupported.error?.kind).toBe("unsupported");
+  expect(unsupported.taskDiagnostics?.[0]?.exitCode).toBeNull();
+  expect(unsupported.taskDiagnostics?.[0]?.stderr).toBeNull();
+  expect(unsupported.taskDiagnostics?.[0]?.state).toBe("unsupported");
+  const lint=run("workflow { println(missing) }",{files,taskExecutor:executeStationTask});
+  expect(lint.taskDiagnostics??[]).toEqual([]);
+ });
+});

@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Coulures Disgusting sur faces exposées (#86)
+
+- Pack expérimental des cinq matières, deux faces par matière aux densités ×2/×4, dérivées des masters V2. Moteur BiomeRenderer V6.6 alpha (#26) épinglé. Atlas, galerie comparative, tests des pixels et plans de rendu. Aucun changement de production ni simulation d'écoulement.
+- CI et revue visuelle/GPU à confirmer. Voir `docs/disgusting-faces.md`.
+
 ### 2026-12-14 — Nappes Disgusting connectées (#82)
 
 - Pack expérimental des cinq matières, 16 masques par matière en ×2/×4 à partir du master V2, profils de raccord concordants, atlas et galerie indépendante. BiomeRenderer V6.5 alpha (#24) épinglé, aucune dépendance de production.

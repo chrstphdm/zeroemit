@@ -1,0 +1,57 @@
+name: Disgusting exposed faces
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/disgusting-faces.yml'
+      - 'docs/disgusting-faces.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  faces:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 73d74c3503ef24e923e99a70b2ef8f5a261f561d
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Reproduce face atlas from the committed master
+        run: |
+          for target in .zeroemit/disgusting-v2 .zeroemit/faces-repeat; do
+            node packages/game/artwork/build-substrates.mjs "$target"
+            node packages/game/artwork/build-disgusting-v2.mjs "$target"
+            node packages/game/artwork/build-disgusting-materials.mjs "$target"
+            node packages/game/artwork/build-disgusting-faces.mjs "$target"
+          done
+          for name in disgusting-faces-2x.png disgusting-faces-4x.png combined-faces-2x-manifest.json combined-faces-4x-manifest.json face-study.json disgusting-faces-preview.html; do
+            cmp ".zeroemit/disgusting-v2/$name" ".zeroemit/faces-repeat/$name"
+          done
+      - name: Validate actual face pixels and renderer contract
+        run: node packages/game/artwork/verify-disgusting-faces.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disgusting-exposed-faces
+          include-hidden-files: true
+          path: |
+            .zeroemit/disgusting-v2/disgusting-faces-*.png
+            .zeroemit/disgusting-v2/combined-faces-*-manifest.json
+            .zeroemit/disgusting-v2/face-study.json
+            .zeroemit/disgusting-v2/disgusting-faces-preview.html
+            .zeroemit/disgusting-v2/disgusting-materials-*.png
+            .zeroemit/disgusting-v2/disgusting-v2-2x.png
+            .zeroemit/disgusting-v2/disgusting-v2-4x.png
+            .zeroemit/disgusting-v2/substrates.png
+          if-no-files-found: error

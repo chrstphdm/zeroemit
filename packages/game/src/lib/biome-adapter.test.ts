@@ -45,6 +45,10 @@ describe("plot projection",()=>{
     expect(fr.layers["oil"]?.label).not.toBe(en.layers["oil"]?.label);
     expect(fr.layers["oil"]?.sprite).toBe(en.layers["oil"]?.sprite);
   });
+  it("applies the mock-up presentation settings: host labels, no surface tint, one stain per tile",()=>{
+    expect(PLOT_OPTIONS).toMatchObject({labels:false,surfaceTint:"off",ambientEffects:false});
+    for(const def of Object.values(plotCatalog("fr").layers)) expect(def).not.toHaveProperty("markerDensity");
+  });
   it("only patches explicitly changed values and highlights; never derives treatment",()=>{
     const a=projectPlot(sample);
     expect(diffPlot(null,a)).toEqual({kind:"replace",scene:a.scene});

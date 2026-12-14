@@ -7,12 +7,13 @@ const terrainArt = {
   sand: "sol", clay: "sol", rock: "sol", marsh: "lac", urban: "sol",
 } as const satisfies Record<Terrain, string>;
 const layerArt = {
-  oil: { sprite: "hydrocarbures", color: "#30334a", markerDensity: "sparse", ambient: true },
-  metals: { sprite: "metaux", color: "#a9b5c8", markerDensity: "sparse", ambient: true },
+  oil: { sprite: "hydrocarbures", color: "#30334a", ambient: true },
+  metals: { sprite: "metaux", color: "#a9b5c8", ambient: true },
   plastics: { sprite: "microplastiques", color: "#f38cc9" },
   solvents: { sprite: "solvants", color: "#b66cf4" },
   forever: { sprite: "pfas", color: "#c4f9ef", ambient: true },
-} as const satisfies Record<Pollutant, {sprite:string;color:string;markerDensity?:"sparse";ambient?:boolean}>;
+} as const satisfies Record<Pollutant, {sprite:string;color:string;ambient?:boolean}>;
+// No markerDensity "sparse": every polluted tile shows its own stain (docs/13, ADR 0024 amendment).
 
 /** Structural contract; actual package types are checked separately against a pinned build. */
 export function plotCatalog(lang: Lang) {
@@ -23,9 +24,13 @@ export function plotCatalog(lang: Lang) {
     objects: {},
   };
 }
+/**
+ * labels false: the host draws tile identifiers (accessible, crisp, our type).
+ * surfaceTint off: the top face keeps its terrain; stains alone carry pollution.
+ */
 export const PLOT_OPTIONS = {
   layerStyle: "zones", lod: "auto", lodAggregate: "presence",
-  labels: true, ambientEffects: false, grid: true,
+  labels: false, surfaceTint: "off", ambientEffects: false, grid: true,
 } as const;
 
 export interface PlotCell {

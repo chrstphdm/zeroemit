@@ -22,6 +22,8 @@ Les commandes en bas de page (« Maquette, pas le jeu ») changent de niveau ré
 
 ## Ce que la maquette fixe
 
+Les trois réglages du moteur ci-dessous (teinte de surface, densité des taches, étiquettes) sont désormais ceux de l'adaptateur (`PLOT_OPTIONS`, `plotCatalog`) ; la maquette n'en surcharge plus aucun.
+
 - **Vue compacte** dans la colonne de droite, échelle entière (2 pour les plus grandes cartes réelles, 4 colonnes et 2 ou 3 zones) : le pixel art ne tombe jamais entre deux pixels de l'écran.
 - **Terrains lisibles** : `surfaceTint: "off"`. La teinte de surface du moteur, même à 35 %, efface le sable et l'argile (`captures/tint-*.png`). Les taches seules disent la pollution.
 - **Une tache par tuile polluée** : sans `markerDensity: "sparse"`. Avec, le moteur ne pose qu'un pictogramme par nappe connexe, et une tuile polluée (B03 du niveau 2.1, 12 unités de métaux) n'en montrait aucun.

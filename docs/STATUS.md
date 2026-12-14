@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Réglages recommandés appliqués à l'adaptateur de parcelle
+
+- **Fait** : `PLOT_OPTIONS` passe à `labels: false` et `surfaceTint: "off"` ; `markerDensity: "sparse"` retiré du catalogue. Test unitaire dédié ; ADR 0024 amendé ; la maquette perd ses surcharges et rend à l'identique (captures vérifiées).
+- **Vérifié** : contrat de types et `inspectScene` contre BiomeRenderer épinglé (`d94c0b7`) sur tous les niveaux ; pack de terrains vérifié (480 plans de rendu).
+- **Reste** : validation artistique et GPU (#64) ; version publiée et verrouillée du moteur avant toute dépendance de production.
+- **Piège** : le tableau « Flux, fiche » de la maquette (`TOKEN` dans `main.ts`) garde les anciennes couleurs des jetons, antérieures à #67 ; à corriger à part.
+
 ### 2026-12-14 — ADR 0024 accepté
 
 - **Décision de l'utilisateur** : l'ADR 0024 (adaptateur de parcelle vers BiomeRenderer) passe à « accepté ». Section « Amendements » : le pack de terrains (#63) remplace le catalogue provisoire, la palette est arbitrée (#67), et les réglages recommandés par la maquette (`surfaceTint: "off"`, sans `markerDensity: "sparse"`, `labels: false`) restent à appliquer.

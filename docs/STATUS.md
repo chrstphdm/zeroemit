@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Variante artistique disgusting (#75, prototype)
+
+- Décision de l'utilisateur : une variante optionnelle plus répugnante, sans gore ni changement des règles métier. Le thème standard reste par défaut.
+- Générateur indépendant : 15 symboles originaux (5 couches × 3 variantes), atlas PNG, composition avec le pack de terrains et planche autonome. CI dédiée contre BiomeRenderer 0569c4f6 ; aucun changement du moteur, de la maquette de Claude ou de l'interface de production. Voir `docs/disgusting-art.md`.
+- Reste : validation CI et revue artistique par le propriétaire, puis lisibilité et GPU réel. Aucun changement de concentration déduit du rendu, du rejeu ou de la certification.
+
 ### 2026-12-14 — Réglages recommandés appliqués à l'adaptateur de parcelle
 
 - **Fait** : `PLOT_OPTIONS` passe à `labels: false` et `surfaceTint: "off"` ; `markerDensity: "sparse"` retiré du catalogue. Test unitaire dédié ; ADR 0024 amendé ; la maquette perd ses surcharges et rend à l'identique (captures vérifiées).

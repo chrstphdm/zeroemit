@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Premier niveau de traitement (#101)
+
+- Socle #102 : test natif épinglé vert 49410188458, deux sorties identiques sur 20 graines. Le niveau 4.1, le contrôle `task_outputs`, la capacité sieve du worker et la projection des relevés réels sont préparés sur branche empilée. Aucun moteur graphique modifié. Certification distincte de l'état de la carte.
+- CI complète et parcours navigateur à vérifier ; pas de fusion. Voir `docs/act4-first-process.md`.
+
 ### 2026-12-14 — Acte 4.1, socle process (#101)
 
 - Première capacité de tâche virtuelle injectée, process à une entrée et sortie path, résultats et filiation réels. Aucun métier dans le simulateur, aucune exécution shell ; ancien refus conservé sans capacité. Cas de comparaison native sur deux relevés, 20 graines, tests négatifs. Voir `docs/act4-first-process.md`.

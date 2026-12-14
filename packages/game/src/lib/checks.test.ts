@@ -153,3 +153,56 @@ describe("metadata travels with the actual produced file",()=>{
   }
  });
 });
+
+
+describe("bounded task scheduling",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/03-two-station-slots.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid maxForks lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  return {result,checks:evaluateChecks(level.checks,lintScript(script).script,result)};
+ }
+ it("limits the active set without losing or duplicating output, across twenty seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   for(const limit of [1,2,4,null]){
+    const code=limit===null?solution.replace("    maxForks 2\n",""):solution.replace("maxForks 2","maxForks "+limit);
+    const {result,checks}=exercise(code,seed);
+    expect(result.error).toBeNull();
+    expect(result.producedFiles).toHaveLength(4);
+    expect(result.taskSchedules).toHaveLength(1);
+    const s=result.taskSchedules![0]!;
+    expect(s.maxForks).toBe(limit);
+    expect(s.events).toHaveLength(8);
+    const active=new Set<number>(),done=new Set<number>();
+    for(const e of s.events){
+     if(e.phase==="start"){expect(active.has(e.task)||done.has(e.task)).toBe(false);active.add(e.task);}
+     else{expect(e.phase).toBe("finish");expect(active.delete(e.task)).toBe(true);done.add(e.task);}
+     expect(e.active).toBe(active.size);
+     expect(e.active).toBeLessThanOrEqual(limit??4);
+    }
+    expect(active.size).toBe(0);expect(done.size).toBe(4);
+    expect(Math.max(...s.events.map(e=>e.active))).toBe(limit??4);
+    expect(checks.filter(c=>c.kind!=="task-concurrency").every(c=>c.ok)).toBe(true);
+    expect(checks.find(c=>c.kind==="task-concurrency")?.ok).toBe(limit===2);
+   }
+  }
+ });
+ it("refuses unsupported directives and cannot pass through an empty or incomplete schedule",()=>{
+  for(const directive of ["maxForks 0","maxForks -1","maxForks 1.5","cpus 2"]){
+   const {result,checks}=exercise(solution.replace("maxForks 2",directive));
+   expect(result.status).toBe("error");
+   expect(checks.find(c=>c.kind==="task-concurrency")?.ok).toBe(false);
+  }
+  const {result,checks}=exercise(solution.replace("map/tiles/*.json","map/tiles/A01.json"));
+  expect(result.producedFiles).toHaveLength(1);
+  expect(checks.find(c=>c.kind==="task-concurrency")?.ok).toBe(false);
+ });
+ it("does not certify interrupted tasks",()=>{
+  const result=run(solution,{files,taskExecutor:()=>({kind:"error",message:"station failed"})});
+  expect(result.status).toBe("error");
+  expect(result.producedFiles).toEqual([]);
+  expect(result.taskSchedules?.[0]?.events.some(e=>e.phase==="error")).toBe(true);
+  expect(evaluateChecks(level.checks,lintScript(solution).script,result).find(c=>c.kind==="task-concurrency")?.ok).toBe(false);
+ });
+});

@@ -97,7 +97,14 @@ export const TaskOutputsCheck = Type.Object({
     metadata: Type.Optional(Type.Array(Type.Record(Type.String(), Type.String()), { minItems: 1 })),
   }, closed),
 }, closed);
-export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck]);
+export const TaskConcurrencyCheck = Type.Object({
+  task_concurrency: Type.Object({
+    process: Type.String({minLength:1}),
+    max_forks: Type.Integer({minimum:1}),
+    completed: Type.Integer({minimum:1}),
+  }, closed),
+}, closed);
+export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck]);
 
 export const Level = Type.Object(
   {

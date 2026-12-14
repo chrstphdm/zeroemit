@@ -1,0 +1,7 @@
+# Stabilisation des jonctions intérieures — Disgusting
+
+Refs #94, #88/#90 et BiomeRenderer #29/#30 (V6.7 alpha, SHA `973d4cbe2d7bd7751a2a15f1cc5fd44aa7a7b56d`).
+
+Le premier atlas à seize masques laissait un trou au centre de quatre cellules contiguës portant une même matière. Le nouveau pack ajoute 31 configurations par matière aux densités ×2 et ×4. Les 524 slots antérieurs restent intacts ; 679 slots dans chaque manifeste combiné, 6 pages. Les diagonales ne sont activées que si les deux orthogonaux et le diagonal portent une valeur positive pour la même couche. Une cellule propre ou absente n'est jamais couverte. L'option `materialCorners: true` sélectionne ces ressources dans le catalogue. Le moteur ne simule aucun transfert de matière.
+
+La CI exécute les six générateurs successivement, deux fois, puis `verify-disgusting-corners.mjs` contre le moteur épinglé. Elle vérifie les profils d'arêtes compatibles, le clipping et les zones intérieures des quatre coins dans les vrais PNG, ainsi que les plans du moteur aux deux densités, trois styles, quatre LOD et filtres de couche. Le pack et les anciens tests restent distincts des terrains HD de Claude (#93). La galerie `disgusting-corners-preview.html` compare l'ancien raccord, le nouveau et une cellule redevenue propre. Canvas 2D indépendant : pas de preuve GPU ni de qualité artistique. La texture réfléchie et les ponts restent visibles ; la diversification sera à évaluer lors de la revue visuelle. Pas d'animation, de modification des règles ou de déploiement.

@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Stabilisation RC, jonctions des nappes (#94)
+
+- Correctif des coins intérieurs : BiomeRenderer V6.7 alpha (#30), 47 masques canoniques, 155 slots supplémentaires par densité, pack complet de 679 frames. Tests pixels et moteur, galerie indépendante ; aucune donnée ou règle modifiée. Les anciens packs restent inchangés.
+- CI et revue WebGL/artistique à confirmer. Voir `docs/disgusting-corners.md`. Les terrains HD de Claude restent dans sa branche.
+
 ### 2026-12-14 — Objets et dangers explicites Disgusting (#89)
 
 - Huit masters supplémentaires, trois densités et 24 frames ; pack combiné de 524 frames en ×2/×4. Master binaire vérifié, galerie autonome, tests des pixels et des plans V6.6. Aucune inférence de danger à partir des couches, aucun changement de production. Voir `docs/disgusting-extra.md`.

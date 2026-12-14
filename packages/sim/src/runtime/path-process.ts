@@ -99,8 +99,9 @@ function compile(p: ProcessNode): PathProcess {
       output=positional[0];
     }
     if(output?.kind!=="constant"||typeof output.value!=="string"||!basename(output.value))return unsupported(p);
-    if(outputs.some(o=>o.name===output.value||(label!==null&&o.label===label)))return unsupported(p);
-    outputs.push({name:output.value,label});
+    const name=output.value;
+    if(outputs.some(o=>o.name===name||(label!==null&&o.label===label)))return unsupported(p);
+    outputs.push({name,label});
   }
   if(outputs.length===1?outputs[0]!.label!==null:outputs.some(o=>o.label===null))return unsupported(p);
   const expr = body.expr;
@@ -143,7 +144,7 @@ export class PathProcesses {
         metadata=Object.fromEntries(entries) as Record<string,string>;
         file=value[1]!;
       }
-      if (!(file instanceof NfPath) || !basename(file.name) || p.outputs.some(o=>o.name===file.name))
+      if (!(file instanceof NfPath) || !basename(file.name) || p.outputs.some(o=>o.name===(file as NfPath).name))
         throw new UnsupportedFeature("Process input without a safe staged file name distinct from output", at);
       let script = p.script[0] ?? "";
       for (let i=0;i<p.interpolations;i++) script += file.name + (p.script[i+1] ?? "");

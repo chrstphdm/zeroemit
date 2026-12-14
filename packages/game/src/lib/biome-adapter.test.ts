@@ -60,6 +60,16 @@ describe("plot projection",()=>{
     expect(diffPlot(c,projectPlot({...sample,tiles:sample.tiles.slice(0,2)})).kind).toBe("replace");
     expect(diffPlot(a,projectPlot({...sample,threshold:8}))).toEqual({kind:"none"});
   });
+  it("draws decor only on request, the same on polluted and clean tiles, and patches the switch",()=>{
+    expect(projectPlot(sample).scene.cells.every(c=>c.decoration==="none")).toBe(true);
+    const on=projectPlot(sample,new Set(),"Zero Emit",{decor:true});
+    expect(on.scene.cells.map(c=>c.decoration)).toEqual(["compact","compact","compact"]);
+    const treated=projectPlot({...sample,tiles:sample.tiles.map(t=>({...t,pollutants:{}}))},new Set(),"Zero Emit",{decor:true});
+    expect(treated.scene.cells.map(c=>c.decoration)).toEqual(on.scene.cells.map(c=>c.decoration));
+    const off=diffPlot(on,projectPlot(sample));
+    expect(off.kind).toBe("patch");
+    expect(off.kind==="patch"&&off.updates.map(u=>u.cell.decoration)).toEqual(["none","none","none"]);
+  });
   it("projects every committed level without changing data",async()=>{
     const loaded=await loadPack(packDir);
     expect(loaded.issues).toEqual([]);
@@ -93,7 +103,7 @@ it.runIf(Boolean(rendererDir))("real pinned V6.2 contract: every level is accept
   const loaded=await loadPack(packDir);expect(loaded.issues).toEqual([]);
   const catalog=renderer.defineCatalog(plotCatalog("fr"));
   for(const {level} of loaded.levels){
-    const p=projectPlot(level.map),view=renderer.inspectScene(p.scene,PLOT_OPTIONS,catalog);
+    const p=projectPlot(level.map,new Set(),"Zero Emit",{decor:true}),view=renderer.inspectScene(p.scene,PLOT_OPTIONS,catalog);
     expect(view.activeCells,level.id).toBe(p.scene.cells.length);
     for(const c of view.cells){
       const original=tileAt(p,c.x,c.y)!;

@@ -47,6 +47,7 @@ let plot: PlotProjection | null = null;
 let small: BiomeRenderer | null = null;
 let big: BiomeRenderer | null = null;
 let failPixi = false;
+let decor = query.get("decor") !== "off";
 
 /** World centre of a cell's top face, from the public scene origin (64x32 isometric grid). */
 function centre(p: PlotProjection, x: number, y: number): { x: number; y: number } {
@@ -254,7 +255,7 @@ async function mountSmall(): Promise<void> {
 /** Only explicit data reaches updateCells, through the adapter's diff. */
 function apply(tiles: Tile[]): void {
   shown = tiles;
-  const next = projectPlot({ threshold: level.map.threshold, tiles }, lit);
+  const next = projectPlot({ threshold: level.map.threshold, tiles }, lit, undefined, { decor });
   const change = diffPlot(plot, next);
   plot = next;
   for (const r of [small, big]) {
@@ -309,7 +310,7 @@ async function load(l: Level): Promise<void> {
   level = l;
   lit = new Set();
   shown = structuredClone(l.map.tiles);
-  plot = projectPlot({ threshold: l.map.threshold, tiles: shown });
+  plot = projectPlot({ threshold: l.map.threshold, tiles: shown }, lit, undefined, { decor });
   $("num").textContent = `${l.act}.${l.order}`;
   $("goal").textContent = l.goal.fr.replace(/`/g, "");
   $("code").textContent = l.starter;
@@ -366,6 +367,13 @@ async function main(): Promise<void> {
   $("b-fail").onclick = () => {
     failPixi = !failPixi;
     void load(level);
+  };
+  // Terrain decor (ADR 0021, 2026-12-14 amendment): on by default, ?decor=off to start without it.
+  const decorBox = $("b-decor") as HTMLInputElement;
+  decorBox.checked = decor;
+  decorBox.onchange = () => {
+    decor = decorBox.checked;
+    apply(shown);
   };
   ($("b-palette") as HTMLInputElement).onchange = (e) => void ($("palettes").hidden = !(e.target as HTMLInputElement).checked);
   $("grow").onclick = () => void openBig();

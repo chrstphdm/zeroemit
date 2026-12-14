@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Décors originaux des cinq terrains (#83)
+
+- **Fait** : `build-substrates.mjs` dessine six variantes de décor par terrain (herbe sèche, galets, mottes, buissons secs, pierres, lichen, roseaux, nénuphars, bornes, rares arbres), sans forme ni couleur de polluant, et sert les 970 noms `decor/ze-*` du moteur. `verify-substrates.mjs` vérifie qu'ils sont tous externes et que le décor est dessiné avant toutes les taches au plein détail. Adaptateur : option `decor` (mode `compact`, désactivée par défaut, prise en compte par `diffPlot`). Maquette : décor activé, case « Décor des terrains », `?decor=off`. Vérifié dans Chrome (Apple M5, WebGL) sur 2.1 et deux équipes, avant et après traitement : aucune erreur.
+- **Piège** : au niveau de détail 1 et plus (tuile sous ~34 px), le moteur trie un décor agrandi avec les marqueurs ; la maquette n'y descend pas. À signaler à BiomeRenderer si le jeu doit afficher de grandes cartes.
+- **Reste** : revue artistique du propriétaire ; décor du jeu lui-même au moment de l'intégration de la parcelle.
+
 ### 2026-12-14 — Règle « pas de décor en v1 » levée (#78)
 
 - **Fait** : à la demande de l'utilisateur, après la validation 6.3.1 (#76), amendement de l'ADR 0021 : le décor discret est permis dès la première version, un par terrain, dessiné dans le pack de Zero Emit, jamais sur une tache, un identifiant ou un marqueur, identique avant et après traitement (pas de carte qui reverdit), sans forme de polluant, désactivable. Brief `docs/13`, `docs/terrain-pack.md` et ADR 0024 alignés. Documentation seule.

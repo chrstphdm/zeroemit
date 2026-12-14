@@ -51,6 +51,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Besoins publiés** : BiomeRenderer #17 (mouvement réduit : `pulse` ignoré, changement de préférence non appliqué, mesuré dans Chrome), #18 (taille des taches selon la valeur), #19 (image d'un symbole pour la légende) ; recommandations pour l'adaptateur sur #61.
 - **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; validation artistique et GPU.
 
+### 2026-12-14 — Adaptateur BiomeRenderer (proposition)
+
+- #60 / ADR 0024 : projection pure des cartes, catalogue provisoire et diff de mises à jour ; contrat indépendant contre BiomeRenderer V6.2 épinglé, tests sur le pack. CI à vérifier. Pas de changement de l'interface ni de dépendance de production ; validation GPU et dessins des cinq terrains requis avant intégration.
+
 ### 2026-12-14 — Consolidation architecture et rejeu (#54)
 
 - #56 fusionnée dans la branche de #54 par Claude Code (cfd567d), pas dans main. Sa validation locale a passé 424 tests, le contrôle d'architecture, le typecheck et le build ; Nextflow 26.10.7 a laissé conformance/runs.json identique. Sur 660 traces, la projection v2 vers v1 est identique après retrait des ajouts du contrat (compte rendu de #56). FlowRenderer V0.5.1 refuse encore les traces avec println : adapter le contrat avant intégration (#51).

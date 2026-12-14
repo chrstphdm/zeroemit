@@ -55,6 +55,10 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-run-")));
   try {
     await prepare(dir);
+    const concurrency = checks.flatMap(c => "task_concurrency" in c ? [c.task_concurrency] : []);
+    if(concurrency.length){
+      writeFileSync(join(dir,"nextflow.config"),"trace {\n  enabled = true\n  file = 'concurrency.tsv'\n  raw = true\n  fields = 'task_id,process,status,start,complete'\n}\n",{flag:"wx"});
+    }
     const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
     if (outputs.length) {
       mkdirSync(join(dir,"bin"), {recursive:true});
@@ -78,6 +82,27 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         const want=[...view.view.lines];
         if(view.view.unordered){actual.sort();want.sort();}
         if(JSON.stringify(actual)!==JSON.stringify(want))throw Error("Native tuple observation failed");
+      }
+    }
+    if(concurrency.length){
+      if(result.status!==0)throw Error("Native concurrency run failed");
+      const [header,...lines]=readFileSync(join(dir,"concurrency.tsv"),"utf8").trimEnd().split(/\r?\n/);
+      const fields=header!.split("\t");
+      for(const field of ["task_id","process","status","start","complete"])if(!fields.includes(field))throw Error("Missing native trace field "+field);
+      const tasks=lines.map(line=>Object.fromEntries(line.split("\t").map((value,i)=>[fields[i]!,value])));
+      for(const spec of concurrency){
+        const selected=tasks.filter(t=>t.process===spec.process);
+        if(selected.length!==spec.completed||new Set(selected.map(t=>t.task_id)).size!==spec.completed)throw Error("Native completed task count mismatch: "+spec.process);
+        const endpoints:{time:number;delta:number}[]=[];
+        for(const t of selected){
+          const start=Number(t.start),end=Number(t.complete);
+          if(t.status!=="COMPLETED"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<=start)throw Error("Invalid native task interval");
+          endpoints.push({time:start,delta:1},{time:end,delta:-1});
+        }
+        let active=0,peak=0;
+        for(const e of endpoints.sort((a,b)=>a.time-b.time||a.delta-b.delta)){active+=e.delta;peak=Math.max(peak,active);}
+        if(active!==0||peak>spec.max_forks)throw Error("Native concurrency exceeds expected bound: "+peak);
+        console.log("Native trace "+spec.process+": "+selected.length+" completed tasks, observed running peak "+peak+" <= "+spec.max_forks);
       }
     }
     return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n") };

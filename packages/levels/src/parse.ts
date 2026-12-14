@@ -142,6 +142,7 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     if ("task_outputs" in check && check.task_outputs.metadata !== undefined && check.task_outputs.metadata.length !== check.task_outputs.contents.length) {
       out.push(issue(["checks", i, "task_outputs", "metadata"], "metadata must have one map per expected file content"));
     }
+    if ("shared_resource" in check && level.mode !== "browser") out.push(issue(["checks",i,"shared_resource"],"shared_resource is for browser levels only"));
     if ("task_resources" in check && level.mode !== "browser") out.push(issue(["checks",i,"task_resources"],"task_resources is for browser levels only"));
     if ("task_concurrency" in check && level.mode !== "browser") out.push(issue(["checks", i, "task_concurrency"], "task_concurrency is for browser levels only"));
     if ("task_outputs" in check && level.mode !== "browser") {

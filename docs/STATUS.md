@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Acte 4.7, diagnostic des tâches (#121)
+
+- Instantanés des commandes effectivement soumises, logs et codes de sortie fournis par le host, inspecteur work virtuel bilingue, niveau de réparation du nom staged. Cas d'erreur native et solution vérifiés en CI ; recette interactive à confirmer. Aucun renderer modifié.
+
 ### 2026-12-15 — Acte 4.6, culture partageable (#119)
 
 - Canaux value, first, conservation du mode map/view, valeurs réutilisées par le process, seuil partagé, contrôle de provenance. Leçon FR/EN et modèle culture proposé dans ADR 0026. Validation native starter/solution et tests de non-régression à confirmer. Aucun nouveau graphisme ni déploiement.

@@ -1,11 +1,13 @@
 import { parseLevel, levelFiles } from "@zeroemit/levels";
+import { executeStationTask } from "@zeroemit/stations";
+import { projectTreatedTiles } from "./treated-tiles.js";
 import { lintScript, run } from "@zeroemit/sim";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareLines, evaluateChecks, firstDiff, tilesNamed } from "./checks.js";
 
-const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
+const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble", "act-04-the-stations"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
 
 describe("compareLines", () => {
   it("marks each expected line, in order, and counts extra lines", () => {
@@ -58,9 +60,48 @@ describe("browser acts in the game", () => {
       for (const code of ["solution", "starter"] as const) {
         const files = Object.fromEntries(levelFiles(parsed.level, code));
         const script = files["main.nf"]!;
-        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, run(script, { files, seed: 0 }));
+        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, run(script, { files, seed: 0, taskExecutor: executeStationTask }));
         expect(results.every((r) => r.ok), code).toBe(code === "solution");
       }
     });
   }
+});
+
+
+describe("first treatment level, no fake cleanup", () => {
+  const parsed = parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/01-first-treatment.yaml"),"utf8"));
+  if(!parsed.ok)throw Error("Invalid treatment level");
+  const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution"));
+  const solution=files["main.nf"]!;
+  const before=structuredClone(level.map.tiles);
+  function exercise(script:string){
+    const result=run(script,{files,seed:3,taskExecutor:executeStationTask});
+    return {result,checks:evaluateChecks(level.checks,lintScript(script).script,result)};
+  }
+  it("uses actual files, retains untreated pollutants and never mutates the level",()=>{
+    const {result,checks}=exercise(solution);
+    expect(checks.every(c=>c.ok)).toBe(true);
+    expect(projectTreatedTiles(level.map.tiles,result).map(t=>t.pollutants)).toEqual([{plastics:10,oil:8},{plastics:28}]);
+    expect(level.map.tiles).toEqual(before);
+  });
+  it("rejects printed expected values, absent/missing outputs, and incomplete treatment",()=>{
+    const scripts=[
+      'workflow { channel.of(10,28).view() }',
+      solution.replace('SIEVE(readings).view','readings.view'),
+      solution.replace('--out treated.json','--out wrong.json'),
+      solution.replace("map/tiles/*.json","map/tiles/A01.json"),
+    ];
+    for(const script of scripts){
+      const {result,checks}=exercise(script);
+      expect(checks.every(c=>c.ok)).toBe(false);
+      expect(checks.find(c=>c.kind==="task-outputs")?.ok).toBe(false);
+      if(!result.producedFiles?.length||result.status==="error")expect(projectTreatedTiles(level.map.tiles,result)).toEqual(before);
+    }
+  });
+  it("does not interpret a second treatment or a foreign reading as the original tile",()=>{
+    const {result}=exercise(solution);
+    const first=result.producedFiles![0]!;
+    expect(projectTreatedTiles(level.map.tiles,{...result,producedFiles:[{...first,input:"/launch/other/A01.json"}]})).toEqual(before);
+    expect(projectTreatedTiles(level.map.tiles,{...result,producedFiles:[first,first]})).toEqual(before);
+  });
 });

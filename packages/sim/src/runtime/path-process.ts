@@ -8,6 +8,7 @@ import type { VirtualFs } from "./vfs.js";
 export interface TaskRequest {
   readonly script: string;
   readonly files: Readonly<Record<string, string>>;
+  readonly resource?:string;
 }
 export type TaskResponse =
   | { readonly kind: "success"; readonly files: Readonly<Record<string, string>> }
@@ -171,7 +172,7 @@ export class PathProcesses {
       }
       let script=p.script[0]??"";
       for(const [i,name] of p.interpolations.entries())script+=bindings[name]!+(p.script[i+1]??"");
-      const response=this.execute({script,files:Object.freeze(staged)});
+      const response=this.execute({script,files:Object.freeze(staged),...(consumed?{resource:consumed.value}:{})});
       if (response.kind === "unsupported") throw new UnsupportedFeature(response.message,at);
       if (response.kind === "error") throw new ScriptError(response.message,at);
       const files=p.outputs.map(o=>{

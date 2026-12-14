@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Acte 4.5, agents consommables (#117)
+
+- Premier atelier BRAID et application ABSORB, flatten, deux entrées de file, preuves de provenance des jetons, résidu soaked_booms. Modèle provisoire et contrat proposé ADR 0026. Leçon FR/EN, validation de pénurie native et tests à confirmer. Aucun nouveau graphisme ni déploiement.
+
 ### 2026-12-14 — Acte 4.4, sorties nommées et résidus (#108)
 
 - Deux sorties `emit`, fichiers atomiques, ports/parents réels, capacité separator du paquet stations. Niveau FR/EN, contrôles exacts sur fichiers/labels/fiches et bilan du modèle (300 = 113 + 187), stock textuel des boues issu des sorties. Validation native et recette CI ; aucun développement graphique ni déploiement.

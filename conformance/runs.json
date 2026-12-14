@@ -566,6 +566,13 @@
         "A03: 15"
       ]
     },
+    "levels/act-04-the-stations/07-inspect-task-work.yaml": {
+      "exit": 0,
+      "stdout": [
+        "10",
+        "28"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

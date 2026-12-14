@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { parseLevel } from "../packages/levels/dist/index.js";
+import { parseLevel, type Tile } from "../packages/levels/dist/index.js";
 import { writeLevelFiles } from "../packages/levels/dist/node.js";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const p=parseLevel(readFileSync(join(root,"levels/act-04-the-stations/05-braid-enough.yaml"),"utf8"));
@@ -28,7 +28,7 @@ try{
  assert.equal(treated.length,2);assert.equal(residue.length,2);
  assert.equal(new Set(treated.map(f=>f.data.tile)).size,2);
  for(const t of treated){
-  const original=p.level.map.tiles.find(tile=>tile.tile===t.data.tile);
+  const original:Tile|undefined=p.level.map.tiles.find((tile:Tile)=>tile.tile===t.data.tile);
   const waste=residue.find(f=>f.dir===t.dir);
   assert(original&&waste);
   assert.equal(waste.data.tile,t.data.tile);

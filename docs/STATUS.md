@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Nappes Disgusting connectées (#82)
+
+- Pack expérimental des cinq matières, 16 masques par matière en ×2/×4 à partir du master V2, profils de raccord concordants, atlas et galerie indépendante. BiomeRenderer V6.5 alpha (#24) épinglé, aucune dépendance de production.
+- Contrats de pixels, LOD, culling, filtres et conservation des données ; CI et validation artistique/GPU à confirmer. Voir `docs/disgusting-materials.md`.
+
 ### 2026-12-14 — Contrat HD de Disgusting V2 (#80)
 
 - Branche de test indépendante de #77 : génération des manifestes ×1/×2/×4 à géométrie logique identique contre BiomeRenderer V6.4 alpha (#22). 1 620 plans et 1 080 comparaisons exactes attendus, dont culling et carte mixte avec trou. Les masters et le test V6.3.1 restent inchangés.

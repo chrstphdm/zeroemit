@@ -15,13 +15,13 @@ const {parseLevel}=await import(pathToFileURL(join(game,"packages/levels/dist/in
 const read=(d,n)=>JSON.parse(readFileSync(join(d,n),"utf8"));
 const sha=b=>createHash("sha256").update(b).digest("hex");
 const study=read(dir,"rc-study.json"),original=read(source,"combined-corners-4x-manifest.json");
-const allowed=["sewer","fatberg","battery","electronics","rotten-food","stagnant-tire","leaking-pipe","chemical-jerrycan"];
+const allowed=["sewer","fatberg","battery","electronics","rotten-food","stagnant-tire","leaking-pipe","chemical-jerrycan","fecal-waste","radioactive-drum","explosive-crate","biohazard-bin","sanitary-waste"];
 const map={oil:"hydrocarbures",metals:"metaux",plastics:"microplastiques",solvents:"solvants",forever:"pfas"};
 const colors={oil:"#30334a",metals:"#c8612b",plastics:"#f38cc9",solvents:"#b66cf4",forever:"#c4f9ef"};
 const grounds=["sand","clay","rock","marsh","urban"];
 assert.deepEqual(study.approved,allowed);
 const expected=[...Object.values(map).flatMap(id=>["","/1","/2"].map(v=>"symbol/"+id+v)),...allowed.map(id=>"agent/ze-"+id),...Object.values(map).flatMap(id=>study.materialMasks.map(mask=>"material/ze-"+id+"/"+mask)),...Object.values(map).flatMap(id=>["x","y"].map(face=>"material-side/ze-"+id+"/"+face))].sort();
-assert.equal(expected.length,268);
+assert.equal(expected.length,273);
 const contexts=[],sourcePages=new Map(),masters=new Map();
 for(const density of [4,2]){
  const raw=read(dir,"manifest-"+density+"x.json"),pack=api.defineAssetPack(raw);
@@ -100,6 +100,6 @@ function verify(scene){
 }
 for(const level of levels)verify(project(level));
 // Object fixture, explicitly supplied by the host. Current level format has no object declarations.
-verify({width:8,height:1,shape:["11111111"],cells:allowed.map((id,x)=>({x,y:0,biome:grounds[x%5],layers:{oil:2,plastics:5,metals:3},objects:[id],decoration:"compact"})),seed:42});
+verify({width:allowed.length,height:1,shape:["1".repeat(allowed.length)],cells:allowed.map((id,x)=>({x,y:0,biome:grounds[x%5],layers:{oil:2,plastics:5,metals:3},objects:[id],decoration:"compact"})),seed:42});
 assert.equal(plans,24*(levels.length+1));assert.equal(comparisons,12*(levels.length+1));
 console.log("RC pack: "+expected.length+" approved art slots, "+levels.length+" real browser levels, "+plans+" plans, "+comparisons+" exact density comparisons; isolated atlas pixels and explicit object fixture. No GPU or gameplay claim.");

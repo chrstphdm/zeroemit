@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Acte 4.6, culture partageable (#119)
+
+- Canaux value, first, conservation du mode map/view, valeurs réutilisées par le process, seuil partagé, contrôle de provenance. Leçon FR/EN et modèle culture proposé dans ADR 0026. Validation native starter/solution et tests de non-régression à confirmer. Aucun nouveau graphisme ni déploiement.
+
 ### 2026-12-15 — Acte 4.5, agents consommables (#117)
 
 - Premier atelier BRAID et application ABSORB, flatten, deux entrées de file, preuves de provenance des jetons, résidu soaked_booms. Modèle provisoire et contrat proposé ADR 0026. Leçon FR/EN, validation de pénurie native et tests à confirmer. Aucun nouveau graphisme ni déploiement.

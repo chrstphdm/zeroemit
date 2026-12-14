@@ -12,6 +12,7 @@ export type * as Ast from "./ast/nodes.js";
 export { run, LAUNCH_DIR, type RunOptions, type RunResult, type RunError } from "./run.js";
 export {
   TRACE_LIMIT,
+  TRACE_SCHEMA_VERSION,
   type DiscardReason,
   type Trace,
   type TraceData,

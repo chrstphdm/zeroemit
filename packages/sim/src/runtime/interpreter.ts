@@ -26,6 +26,7 @@ import {
   type MapKey,
   type Value,
 } from "./values.js";
+import { PathProcesses, type TaskExecutor, type ProducedFile } from "./path-process.js";
 import type { VirtualFs } from "./vfs.js";
 
 class Scope {
@@ -76,6 +77,8 @@ class ReturnSignal {
 export interface InterpreterHost {
   network: Network;
   fs: VirtualFs;
+  taskExecutor?: TaskExecutor;
+  produced?: ProducedFile[];
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
   /** Prints a line produced by `view`; returns its exact range in the standard output. */
@@ -84,11 +87,13 @@ export interface InterpreterHost {
 
 export class Interpreter {
   private readonly ops: OperatorContext;
+  private readonly processes: PathProcesses | null;
   private readonly channelNamespace = new ChannelNamespace();
   /** Top-level functions of the script (`def f(x) { ... }`), by name. */
   private readonly functions = new Map<string, N.FunctionNode>();
 
   constructor(private readonly host: InterpreterHost) {
+    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? []);
     this.ops = {
       network: host.network,
       fs: host.fs,
@@ -99,7 +104,8 @@ export class Interpreter {
 
   /** Runs the entry workflow body: wires the network. */
   runWorkflow(script: N.ScriptNode): void {
-    refuseDeclarations(script);
+    refuseDeclarations(script, this.processes !== null);
+    if (this.processes !== null) for (const p of script.processes) this.processes.add(p);
     for (const fn of script.functions) {
       if (this.functions.has(fn.name)) throw new UnsupportedFeature(`Two functions named \`${fn.name}\``, fn.pos);
       if (fn.returnType !== null || fn.params.some((p) => p.type !== null || p.defaultValue !== null)) {
@@ -421,6 +427,7 @@ export class Interpreter {
 
   private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {
     if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
+    if (this.processes?.has(name)) return this.processes.call(name,args,at);
     const fn = this.functions.get(name);
     if (fn !== undefined) return this.callUserFunction(fn, args, at);
     if (name === "file") {
@@ -454,9 +461,9 @@ export class Interpreter {
 
 // -- helpers ------------------------------------------------------------------------
 
-function refuseDeclarations(script: N.ScriptNode): void {
+function refuseDeclarations(script: N.ScriptNode, allowProcesses: boolean): void {
   const first =
-    script.includes[0] ?? script.paramsV1[0] ?? script.params ?? script.processes[0] ??
+    script.includes[0] ?? script.paramsV1[0] ?? script.params ?? (allowProcesses ? undefined : script.processes[0]) ??
     script.outputs ?? script.opaque[0] ?? script.workflows.find((w) => !w.entry);
   if (first === undefined || first === null) return;
   const what: Record<N.Declaration["kind"], string> = {

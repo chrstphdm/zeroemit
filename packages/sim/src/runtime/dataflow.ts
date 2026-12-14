@@ -81,6 +81,9 @@ export function seededRandom(seed: number): () => number {
 
 export class Network {
   private readonly edges: Edge[] = [];
+  private readonly completions: (() => void)[] = [];
+  /** Logical task completion, independent of wall-clock time. */
+  deferTask(complete: () => void): void { this.completions.push(complete); }
   private readonly sources: { channel: Channel; items: () => Value[] }[] = [];
 
   constructor(
@@ -122,7 +125,14 @@ export class Network {
     }
     for (;;) {
       const ready = this.edges.filter((edge) => edge.queue.length > 0);
-      if (ready.length === 0) return;
+      // Drain ready dataflow messages before completing a logical task.
+      // This allows waiting tasks to be admitted up to the process limit.
+      if (ready.length === 0) {
+        if (this.completions.length === 0) return;
+        const index=Math.floor(this.random()*this.completions.length);
+        this.completions.splice(index,1)[0]!();
+        continue;
+      }
       const edge = ready[Math.floor(this.random() * ready.length)]!;
       const message = edge.queue.shift()!;
       if (message === END) {

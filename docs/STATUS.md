@@ -35,7 +35,9 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Certifier n'est pas dépolluer** : récompense symbolique d'un côté, nouvelles valeurs explicites du jeu (`updateCells`) de l'autre. Seuil et certification : présentation côté Zero Emit.
 - **Métaux en gris argent `#a9b5c8`** sur le plan : amendement de l'ADR 0021 et `DESIGN.md`.
 - **Volumes réels** : 29 niveaux, 1 à 8 tuiles (3 ou 6 le plus souvent), 3 zones et 4 colonnes au plus. Les grandes cartes restent une hypothèse.
-- **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; mouvement réduit de la V6.2 (`pulse`, changement de préférence) à signaler dans BiomeRenderer. Maquette à suivre.
+- **Maquette** (#66, empilée sur #63) : `docs/maquettes/parcelle-iso/`, sur le moteur épinglé, le pack de terrains et l'adaptateur, sans les copier. Elle retient `surfaceTint: "off"` (la teinte efface les terrains), une tache par tuile polluée (sans `markerDensity: "sparse"`, qui laissait B03 sans tache), des identifiants en coordonnées de plateau, un marqueur de seuil dans la face, la fiche à la place de la légende et un bouton accessible par tuile.
+- **Besoins publiés** : BiomeRenderer #17 (mouvement réduit : `pulse` ignoré, changement de préférence non appliqué, mesuré dans Chrome), #18 (taille des taches selon la valeur), #19 (image d'un symbole pour la légende) ; recommandations pour l'adaptateur sur #61.
+- **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; validation artistique et GPU.
 
 ### 2026-12-14 — Protocole de coordination intersessions (#58)
 

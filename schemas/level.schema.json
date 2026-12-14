@@ -479,6 +479,33 @@
               "shared_resource"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "treatment_budget": {
+                "type": "object",
+                "properties": {
+                  "max_cost": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max_remaining": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "max_cost",
+                  "max_remaining"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "treatment_budget"
+            ],
+            "additionalProperties": false
           }
         ]
       },

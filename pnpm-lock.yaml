@@ -252,6 +252,9 @@ importers:
       '@zeroemit/sim':
         specifier: workspace:*
         version: link:../sim
+      '@zeroemit/stations':
+        specifier: workspace:*
+        version: link:../stations
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3

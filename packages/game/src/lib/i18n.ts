@@ -76,6 +76,7 @@ const UI = {
   checkNotUses: { fr: "Le code n'utilise pas `{op}`", en: "The code does not use `{op}`" },
   checkExitSuccess: { fr: "Le lancement se termine sans erreur", en: "The run ends without an error" },
   checkExitError: { fr: "Le lancement se termine en erreur", en: "The run ends in an error" },
+  checkTaskOutputs: { fr: "Fichiers produits : `{name}` ({n} attendus)", en: "Produced files: `{name}` ({n} expected)" },
   checkUnsupported: { fr: "Vérification pas encore prise en charge dans le navigateur", en: "Check not supported in the browser yet" },
   lineMissing: { fr: "absente", en: "missing" },
   passed: { fr: "réussie", en: "passed" },

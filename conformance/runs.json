@@ -532,6 +532,15 @@
         "A02: 28"
       ]
     },
+    "levels/act-04-the-stations/03-two-station-slots.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 10",
+        "A02: 28",
+        "A03: 5",
+        "A04: 14"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

@@ -85,6 +85,8 @@ const UI = {
   workUnsupported: { fr: "Non pris en charge", en: "Unsupported" },
   workUnavailable: { fr: "Information non disponible", en: "Information unavailable" },
   workEmpty: { fr: "Fichier vide", en: "Empty file" },
+  checkTreatmentBudget: { fr: "Toutes les tuiles à ≤ {n} par polluant, coût ≤ {cost}", en: "Every tile at ≤ {n} per pollutant, cost ≤ {cost}" },
+  budgetObserved: { fr: "Coût : {cost} · Traitées : {covered}/{total} · Pollution restante : {remaining} · Résidus : {residues}", en: "Cost: {cost} · Treated: {covered}/{total} · Remaining pollution: {remaining} · Residues: {residues}" },
   checkSharedResource: { fr: "Une culture et un seuil partagés par {n} tâches", en: "One culture and threshold shared by {n} tasks" },
   checkTaskResources: { fr: "{n} boudins fabriqués et consommés une seule fois", en: "{n} booms made and consumed once" },
   checkTaskConcurrency: { fr: "Station `{name}` : au plus {n} tâches actives", en: "Station `{name}`: at most {n} active tasks" },

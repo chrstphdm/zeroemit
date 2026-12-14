@@ -84,8 +84,9 @@ function compile(p: ProcessNode): PathProcess {
     if(named.length){
       if(named.length!==1)return unsupported(p);
       const n=named[0]!;
-      if(n.key.kind!=="constant"||n.key.value!=="emit"||n.value.kind!=="constant"||typeof n.value.value!=="string"||! /^[A-Za-z_][A-Za-z0-9_]*$/.test(n.value.value))return unsupported(p);
-      label=n.value.value;
+      const value=n.value.kind==="variable"?n.value.name:n.value.kind==="constant"?n.value.value:null;
+      if(n.key.kind!=="constant"||n.key.value!=="emit"||typeof value!=="string"||! /^[A-Za-z_][A-Za-z0-9_]*$/.test(value))return unsupported(p);
+      label=value;
     }
     const positional=decl.args.positional;
     let output:Expr|undefined;

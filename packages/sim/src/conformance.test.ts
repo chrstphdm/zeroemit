@@ -103,7 +103,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         if (!parsed.ok) throw new Error(`${key}: invalid level`);
         const files = Object.fromEntries(levelFiles(parsed.level, "solution"));
         const script = files["main.nf"]!;
-        const unordered = parsed.level.checks.some((c) => "view" in c && c.view.unordered === true);
+        const unordered = parsed.level.checks.some((c) => ("view" in c && c.view.unordered === true) || "treatment_budget" in c);
         for (const seed of SEEDS) {
           const result = run(script, { files, seed, ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);

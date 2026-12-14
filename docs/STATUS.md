@@ -42,6 +42,21 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Points ouverts** : couleur des métaux (rouille ou gris argent), forme des microplastiques, ton des objets.
 - **Reste** : terrains et décors illustrés en ×2/×4 (deuxième PR de #91) ; un moteur ≥ 6.4 publié avant toute intégration ; l'ordre de dessin du décor sous les nappes (biomerenderer#26).
 
+### 2026-12-14 — Revue du pack Disgusting dans Chrome (#88)
+
+- **Fait** : revue visuelle de la pile #77 → #87 sur BiomeRenderer 6.6.0-alpha.0, avec le vrai GPU (Apple M5), en lecture seule. Rapport et captures dans `docs/revues/disgusting-chrome/`.
+- **Constats** :
+  - haute définition conforme (même emprise) ;
+  - style presque photographique en rupture avec la parcelle en pixel art (ADR 0021) ;
+  - métaux en rouille orange au lieu du gris argent, microplastiques en fibres au lieu de confettis ;
+  - nappes trouées au coin intérieur d'un bloc de 2×2 ;
+  - décor compact dessiné par-dessus les nappes par V6.6 ;
+  - faces répétitives.
+- **Reste** :
+  - arbitrages du propriétaire : style, couleurs, ton ;
+  - corrections ChatGPT et BiomeRenderer : nappes, ordre de dessin, faces.
+- **Piège** : en mode `material`, le décor de #85 passerait sur les nappes tant que le moteur ne change pas son ordre de dessin.
+
 ### 2026-12-14 — Décors originaux des cinq terrains (#83)
 
 - **Fait** : `build-substrates.mjs` dessine six variantes de décor par terrain (herbe sèche, galets, mottes, buissons secs, pierres, lichen, roseaux, nénuphars, bornes, rares arbres), sans forme ni couleur de polluant, et sert les 970 noms `decor/ze-*` du moteur. `verify-substrates.mjs` vérifie qu'ils sont tous externes et que le décor est dessiné avant toutes les taches au plein détail. Adaptateur : option `decor` (mode `compact`, désactivée par défaut, prise en compte par `diffPlot`). Maquette : décor activé, case « Décor des terrains », `?decor=off`. Vérifié dans Chrome (Apple M5, WebGL) sur 2.1 et deux équipes, avant et après traitement : aucune erreur.

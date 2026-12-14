@@ -26,7 +26,7 @@ import {
   type MapKey,
   type Value,
 } from "./values.js";
-import { PathProcesses, type TaskExecutor, type ProducedFile } from "./path-process.js";
+import { PathProcesses, type TaskExecutor, type ProducedFile, type TaskSchedule } from "./path-process.js";
 import type { VirtualFs } from "./vfs.js";
 
 class Scope {
@@ -79,6 +79,7 @@ export interface InterpreterHost {
   fs: VirtualFs;
   taskExecutor?: TaskExecutor;
   produced?: ProducedFile[];
+  schedules?: TaskSchedule[];
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
   /** Prints a line produced by `view`; returns its exact range in the standard output. */
@@ -93,7 +94,7 @@ export class Interpreter {
   private readonly functions = new Map<string, N.FunctionNode>();
 
   constructor(private readonly host: InterpreterHost) {
-    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? []);
+    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? [],host.schedules ?? []);
     this.ops = {
       network: host.network,
       fs: host.fs,

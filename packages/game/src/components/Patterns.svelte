@@ -5,16 +5,20 @@
    * Pixel pattern of a pollutant (16-bit style, DESIGN.md "Pattern Twin"):
    * a ground colour and a few whole pixels, so colour is never the only
    * signal. `live` is the stepped idle motion of the plot plan; forever
-   * pollutants have none, since they do not go away.
+   * pollutants have none, since they do not go away. The ground is the
+   * pollutant's token (the BiomeRenderer catalogue colour); the pixels are a
+   * dark shade of it, like the outline of the stains on the plot, so each
+   * pattern keeps a part at 3:1 against the paper and 3:1 between its two
+   * colours (oil: its ground on the paper, an iridescent sheen as pixels).
    */
   export type PixelPattern = { size: number; bg: string; fg: string; px: [number, number][]; live: { values: string; dur: string } | null };
 
   export const PIXELS: Record<Pollutant, PixelPattern> = {
-    oil: { size: 6, bg: "var(--p-oil)", fg: "#6b625b", px: [[1, 0], [4, 3]], live: { values: "0 0;0 1;0 2;0 3;0 4;0 5", dur: "1.8s" } },
-    metals: { size: 4, bg: "#cbb7dd", fg: "var(--p-metals)", px: [[0, 0], [1, 0], [0, 1], [3, 1], [2, 2], [3, 2], [1, 3], [2, 3]], live: { values: "0 0;1 0;2 0;3 0", dur: "1.6s" } },
-    plastics: { size: 6, bg: "#bcd3ec", fg: "var(--p-plastics)", px: [[1, 1], [2, 1], [1, 2], [2, 2], [4, 4], [5, 4], [4, 5], [5, 5]], live: { values: "0 0;1 0;1 1;0 1", dur: "2.4s" } },
-    solvents: { size: 4, bg: "#f6e3a4", fg: "var(--p-solvents)", px: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1]], live: { values: "0 0;0 1;0 2;0 1", dur: "1.6s" } },
-    forever: { size: 4, bg: "#eebdb8", fg: "var(--p-forever)", px: [[0, 0], [1, 1], [2, 2], [3, 3], [3, 0], [2, 1], [1, 2], [0, 3]], live: null },
+    oil: { size: 6, bg: "var(--p-oil)", fg: "#7fc8b8", px: [[1, 0], [4, 3]], live: { values: "0 0;0 1;0 2;0 3;0 4;0 5", dur: "1.8s" } },
+    metals: { size: 4, bg: "var(--p-metals)", fg: "#4a5670", px: [[0, 0], [1, 0], [0, 1], [3, 1], [2, 2], [3, 2], [1, 3], [2, 3]], live: { values: "0 0;1 0;2 0;3 0", dur: "1.6s" } },
+    plastics: { size: 6, bg: "var(--p-plastics)", fg: "#8e2f6c", px: [[1, 1], [2, 1], [1, 2], [2, 2], [4, 4], [5, 4], [4, 5], [5, 5]], live: { values: "0 0;1 0;1 1;0 1", dur: "2.4s" } },
+    solvents: { size: 4, bg: "var(--p-solvents)", fg: "#4b1f78", px: [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1]], live: { values: "0 0;0 1;0 2;0 1", dur: "1.6s" } },
+    forever: { size: 4, bg: "var(--p-forever)", fg: "#1f7a72", px: [[0, 0], [1, 1], [2, 2], [3, 3], [3, 0], [2, 1], [1, 2], [0, 3]], live: null },
   };
 
   /** Still fill of a pollutant: its colour and its pixel pattern. */

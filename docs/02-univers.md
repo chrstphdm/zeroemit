@@ -68,11 +68,11 @@ Le jeu fonctionne avec des polluants abstraits identifiés par une couleur ; les
 
 | Identifiant | Nom affiché | Couleur | Particularité |
 | --- | --- | --- | --- |
-| `oil` | Hydrocarbures | Noir | Se traite bien, mais laisse des boues |
-| `metals` | Métaux lourds | Violet | Ne se dégrade pas : on l'extrait et on le stocke |
-| `plastics` | Microplastiques | Bleu | Retient parfois d'autres polluants : à séparer en premier |
-| `solvents` | Solvants | Jaune | Volatils : les traiter vite |
-| `forever` | Polluants éternels | Rouge | Très difficiles : seule la station la plus chère en vient à bout |
+| `oil` | Hydrocarbures | Bleu nuit, reflet irisé | Se traite bien, mais laisse des boues |
+| `metals` | Métaux lourds | Gris argent | Ne se dégrade pas : on l'extrait et on le stocke |
+| `plastics` | Microplastiques | Rose | Retient parfois d'autres polluants : à séparer en premier |
+| `solvents` | Solvants | Violet | Volatils : les traiter vite |
+| `forever` | Polluants éternels | Blanc menthe (mousse) | Très difficiles : seule la station la plus chère en vient à bout |
 
 ### Stations de traitement
 

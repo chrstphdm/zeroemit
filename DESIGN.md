@@ -20,11 +20,11 @@ colors:
   act-wash: "#e6edfa"
   rail-text: "#c3ccd7"
   rail-text-off: "#8592a3"
-  p-oil: "#2a2623"
-  p-metals: "#7b4fa0"
-  p-plastics: "#2f6fb5"
-  p-solvents: "#e2b21c"
-  p-forever: "#c8372d"
+  p-oil: "#30334a"
+  p-metals: "#a9b5c8"
+  p-plastics: "#f38cc9"
+  p-solvents: "#b66cf4"
+  p-forever: "#c4f9ef"
   t-sand: "#f3e7c4"
   t-clay: "#e7cdb6"
   t-rock: "#d9dee0"
@@ -212,7 +212,9 @@ Une palette froide et sourde où trois couleurs seulement prennent la parole : l
 - Sur le rail d'encre : texte #c3ccd7, actes non ouverts #8592a3.
 
 ### Polluants et terrains
-Polluants (glossaire de `docs/02-univers.md`) : hydrocarbures `oil` #2a2623, métaux `metals` #7b4fa0, plastiques `plastics` #2f6fb5, solvants `solvents` #e2b21c, polluants éternels `forever` #c8372d. Terrains, teinte de fond d'une tuile : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
+Polluants (glossaire de `docs/02-univers.md`), couleurs du catalogue de BiomeRenderer, les mêmes sur le plan et dans le Flux (décision du 2026-12-14, #67) : hydrocarbures `oil` #30334a, métaux `metals` gris argent #a9b5c8, microplastiques `plastics` #f38cc9, solvants `solvents` #b66cf4, polluants éternels `forever` #c4f9ef. Dans un motif en pixels, la couleur est le fond, et les pixels une teinte sombre de la même famille (#7fc8b8 reflet irisé sur les hydrocarbures, #4a5670, #8e2f6c, #4b1f78, #1f7a72) : chaque motif garde une partie à 3:1 contre le papier, et 3:1 entre ses deux teintes. Terrains, teinte de fond d'une tuile : `sand` #f3e7c4, `clay` #e7cdb6, `rock` #d9dee0, `marsh` #cfe5db, `urban` #e1e5ec.
+
+Plan isométrique (ADR 0021, brief `docs/13-parcelle-isometrique.md`, maquette #66) : les taches viennent du catalogue de BiomeRenderer, avec les mêmes couleurs que les jetons ci-dessus. La forme de la tache dit le polluant ; la couleur ne le dit jamais seule.
 
 ### Named Rules
 **The One Action Colour Rule.** Le vert ne sert qu'à l'action principale et à ce qui est traité ou certifié. Rien de décoratif n'est vert.

@@ -29,6 +29,23 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-14 — Jetons de polluants alignés sur BiomeRenderer (#67)
+
+- **Décision de l'utilisateur** : les jetons du Flux, la fiche, la légende et le plan actuel prennent les couleurs du catalogue de BiomeRenderer (hydrocarbures #30334a, métaux #a9b5c8, microplastiques #f38cc9, solvants #b66cf4, polluants éternels #c4f9ef). Un polluant a la même couleur sur le plan isométrique et dans le Flux.
+- **Motifs** (`Patterns.svelte`) : la couleur du catalogue devient le fond, les pixels une teinte sombre de la même famille ; dispositions inchangées. Chaque motif garde une partie à 3:1 contre le papier, et 3:1 entre ses deux teintes. `DESIGN.md`, sa sidecar, le glossaire (`02-univers.md`) et la maquette `ecran-flux.html` suivent.
+- **Vérifié dans Chrome** (niveau 2.1) : plan, fiche, légende, jetons du Flux ; typecheck, 419 tests, svelte-check verts.
+- **À faire, noté par l'utilisateur** : retravailler le scénario pour qu'il ne soit pas décousu et serve vraiment l'apprentissage (issue dédiée).
+
+### 2026-12-14 — Plan isométrique : brief confirmé (#64)
+
+- **`/impeccable shape`** du plan isométrique : brief `docs/13-parcelle-isometrique.md`, confirmé par l'utilisateur avec ses corrections. Moteur BiomeRenderer via l'adaptateur (#61, ADR 0024), terrains du pack de #63, taches de l'atlas de BiomeRenderer ; vue compacte dans la colonne de droite et « Agrandir la parcelle » ; double HTML accessible ; plan HTML actuel si PixiJS échoue ; pas de décor en v1.
+- **Certifier n'est pas dépolluer** : récompense symbolique d'un côté, nouvelles valeurs explicites du jeu (`updateCells`) de l'autre. Seuil et certification : présentation côté Zero Emit.
+- **Métaux en gris argent `#a9b5c8`** sur le plan : amendement de l'ADR 0021 et `DESIGN.md`.
+- **Volumes réels** : 29 niveaux, 1 à 8 tuiles (3 ou 6 le plus souvent), 3 zones et 4 colonnes au plus. Les grandes cartes restent une hypothèse.
+- **Maquette** (#66, empilée sur #63) : `docs/maquettes/parcelle-iso/`, sur le moteur épinglé, le pack de terrains et l'adaptateur, sans les copier. Elle retient `surfaceTint: "off"` (la teinte efface les terrains), une tache par tuile polluée (sans `markerDensity: "sparse"`, qui laissait B03 sans tache), des identifiants en coordonnées de plateau, un marqueur de seuil dans la face, la fiche à la place de la légende et un bouton accessible par tuile.
+- **Besoins publiés** : BiomeRenderer #17 (mouvement réduit : `pulse` ignoré, changement de préférence non appliqué, mesuré dans Chrome), #18 (taille des taches selon la valeur), #19 (image d'un symbole pour la légende) ; recommandations pour l'adaptateur sur #61.
+- **Ouvert** : écart des palettes de polluants entre le plan (catalogue de BiomeRenderer) et le Flux (`DESIGN.md`) ; validation artistique et GPU.
+
 ### 2026-12-14 — Consolidation architecture et rejeu (#54)
 
 - #56 fusionnée dans la branche de #54 par Claude Code (cfd567d), pas dans main. Sa validation locale a passé 424 tests, le contrôle d'architecture, le typecheck et le build ; Nextflow 26.10.7 a laissé conformance/runs.json identique. Sur 660 traces, la projection v2 vers v1 est identique après retrait des ajouts du contrat (compte rendu de #56). FlowRenderer V0.5.1 refuse encore les traces avec println : adapter le contrat avant intégration (#51).

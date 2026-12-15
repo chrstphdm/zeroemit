@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Champ de niveau `infrastructure`, modèle `local` (#137, ADR 0028/0029)
+- **Fait** : `infrastructure` n'est plus réservé : `model: local`, `cpus` (1 à 1024), `memory` (`'8 GB'`), niveaux navigateur seulement ; `slurm` et `cloud` restent réservés avec un message ; `schemas/level.schema.json` régénéré. Le simulateur ne le lit pas encore : sans champ, rien ne change (empreintes de l'ordonnanceur).
+- **Reste** : lire `infrastructure` dans `run()`, l'horloge simulée, l'admission selon les ressources.
+
 ### 2026-12-15 — `fromFilePairs` (`flat`, `size`), `toSortedList` sur listes (#137, mission opérateurs, 8)
 
 `fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.

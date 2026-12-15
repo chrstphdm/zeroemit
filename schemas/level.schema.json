@@ -249,6 +249,30 @@
       "additionalProperties": false,
       "minProperties": 1
     },
+    "infrastructure": {
+      "type": "object",
+      "required": [
+        "model",
+        "cpus",
+        "memory"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "const": "local"
+        },
+        "cpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "memory": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]* ?(KB|MB|GB|TB)$"
+        }
+      },
+      "additionalProperties": false
+    },
     "checks": {
       "type": "array",
       "items": {

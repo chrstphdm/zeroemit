@@ -188,7 +188,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | --- | --- | --- |
 | `Integer` : opérations de base | ✅ | voir syntaxe |
 | `Integer` : `abs`, `max`, `min`, `toString`, `intdiv`, `pow` | ⏳ | |
-| `Set`, `[1,2] as Set`, `toSet`, `intersect`, `union` | ⏳ | exige `as` |
+| `Set` : `toSet()` (un `HashSet`, affiché dans l'ordre de sa table, que `sets.ts` reproduit), `as Set` (un `LinkedHashSet`, dans l'ordre d'insertion), `size`, `isEmpty`, `contains`, `in`, `+`, `-`, `intersect`, `<<`, `add`, `==`, `each`, `findAll`, `collect`, `any`, `every`, `find`, `inject`, `sum`, `max`, `min`, `join`, `sort`, `toSorted`, `groupBy`, `first`, `last`, `toList`, `toSet` | ✅ | `sets` (30 listes tirées au hasard, dont `+`, `-`, `intersect`) |
+| `Set` : éléments décimaux, listes ou maps, `take`, `drop`, `unique`, `[i]`, `containsAll`, `!in`, `.class` | ⏳ | refusés avec un message ; un décimal ou une liste se range selon un `hashCode` de Java que le simulateur ne reproduit pas |
 | `Duration` (`1.h`) et `MemoryUnit` (`2.GB`) | ⏳ | arrivent avec les directives de process |
 | `Path` : `resolve`, `list`, `eachFile`, copie, écriture de fichier | ⏳ / 🚫 | lecture seule ⏳ ; écriture 🚫 ou virtuelle |
 | `Record`, `Tuple` | ⏳ | hors acte 1 à 4 |

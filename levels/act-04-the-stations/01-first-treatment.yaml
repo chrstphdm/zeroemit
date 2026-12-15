@@ -7,8 +7,8 @@ title:
   fr: Une première station
   en: A first treatment station
 story:
-  fr: "Les relevés sont enfin triés. La première station est prête : un tamis retire les microplastiques, mais son efficacité dépend du terrain. Les deux tuiles ont la même charge de plastique. Pour savoir ce qui restera après traitement, il faut faire passer leurs fichiers dans la station, et non simplement les lire."
-  en: "The readings are finally sorted. The first treatment station is ready: a sieve removes microplastics, but its efficiency depends on the terrain. Both tiles have the same plastic load. To find out what remains after treatment, send their files through the station instead of simply reading them."
+  fr: "La coordinatrice ouvre la vallée, en aval de la parcelle. Pour la première fois, ton code ne va pas seulement lire les tuiles : il va les nettoyer. On commence par le tamis, parce que les microplastiques retiennent d'autres polluants. Les deux tuiles portent la même charge de plastique, mais le tamis ne marche pas aussi bien sur tous les terrains : seul un passage dans la station dira ce qui reste."
+  en: "The mission coordinator opens the valley, downstream of the plot. For the first time, your code will not just read tiles: it will clean them. The sieve goes first, because microplastics hold on to other pollutants. Both tiles carry the same plastic load, but the sieve does not work equally well on every terrain: only a pass through the station will tell what remains."
 goal:
   fr: "Le flux affiche les concentrations initiales. Appelle le process SIEVE avec le canal readings et lis ses fichiers de sortie pour obtenir les concentrations après traitement."
   en: "The flow shows the initial concentrations. Call process SIEVE with channel readings and read its output files to obtain the concentrations after treatment."

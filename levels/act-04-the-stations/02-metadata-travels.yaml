@@ -7,8 +7,8 @@ title:
   fr: La fiche voyage avec le relevé
   en: Metadata travels with the reading
 story:
-  fr: "Les deux tâches écrivent un fichier nommé treated.json. Leur nom ne suffit donc plus à distinguer les tuiles dans le flux. La fiche de suivi doit rester attachée au fichier avant et après le tamisage."
-  en: "Both tasks write a file named treated.json. The filename no longer identifies the tile in the stream. Its tracking record must stay attached to the file before and after treatment."
+  fr: "Après le tamis, la console affiche « unknown » à la place des tuiles : les deux tâches rendent un fichier nommé treated.json, et ce nom ne dit plus d'où vient le relevé. Impossible de savoir quelle tuile vient d'être nettoyée. La fiche de suivi doit voyager avec le relevé, avant et après le tamis."
+  en: "After the sieve, the console prints “unknown” instead of tiles: both tasks return a file named treated.json, and that name no longer says where the reading came from. There is no telling which tile was just cleaned. The tracking record must travel with the reading, before and after the sieve."
 goal:
   fr: "Associe à chaque fichier une fiche [id: f.baseName], fais passer le couple dans SIEVE et conserve la fiche en sortie. Affiche l'identifiant avec la concentration réellement obtenue."
   en: "Associate each file with a record [id: f.baseName], send the pair through SIEVE and preserve the record in its output. Display the identifier together with the actual resulting concentration."

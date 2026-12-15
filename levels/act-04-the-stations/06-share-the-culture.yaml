@@ -7,8 +7,8 @@ title:
   fr: Une seule culture, trois tuiles
   en: One culture, three tiles
 story:
-  fr: "Après les consommables, l'atelier prépare une culture de bactéries. Dans notre modèle, une culture sert à toute la zone. Pourtant, une seule tuile est traitée : le pipeline manipule encore la culture comme un boudin consommable."
-  en: "After consumables, the workshop prepares a bacterial culture. In our model one culture serves the whole zone. Yet only one tile is treated: the pipeline still handles the culture like a consumable boom."
+  fr: "Après les consommables, l'atelier prépare une culture de bactéries. Une fois prête, une culture sert à toute la zone : elle ne s'use pas comme un boudin. Pourtant, une seule tuile est traitée : le pipeline manipule encore la culture comme un boudin consommable."
+  en: "After consumables, the workshop prepares a bacterial culture. Once ready, a culture serves the whole zone: it does not wear out like a boom. Yet only one tile is treated: the pipeline still handles the culture like a consumable boom."
 goal:
   fr: "Transforme le canal de la culture en canal de valeur avec first(). Conserve le seuil partagé via channel.value(15). Les trois tâches doivent utiliser la même culture et le même seuil."
   en: "Turn the culture channel into a value channel with first(). Keep the shared target via channel.value(15). All three tasks must use the same culture and target."

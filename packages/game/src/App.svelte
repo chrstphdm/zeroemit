@@ -112,8 +112,13 @@
   let anyway = $state(globalThis.sessionStorage?.getItem("zeroemit:narrow-anyway") === "1");
 
   function readConsoleHeight(): number {
-    const saved = Number(globalThis.localStorage?.getItem(CONSOLE_KEY));
-    return Number.isFinite(saved) && saved >= CONSOLE_MIN ? saved : CONSOLE_DEFAULT;
+    try {
+      const saved = Number(globalThis.localStorage?.getItem(CONSOLE_KEY));
+      return Number.isFinite(saved) && saved >= CONSOLE_MIN ? saved : CONSOLE_DEFAULT;
+    } catch {
+      // Storage refused (private mode, policy): the default height.
+      return CONSOLE_DEFAULT;
+    }
   }
 
   function setConsoleHeight(px: number): void {
@@ -123,6 +128,12 @@
     } catch {
       // Storage refused: the height lasts until the page is reloaded.
     }
+  }
+
+  /** The single-pointer alternative to dragging (WCAG 2.5.7): the console at its tallest, or back to the default. */
+  const consoleTall = $derived(consoleShown >= consoleMax);
+  function toggleConsole(): void {
+    setConsoleHeight(consoleTall ? CONSOLE_DEFAULT : consoleMax);
   }
 
   function dragConsole(event: PointerEvent): void {
@@ -296,7 +307,7 @@
   async function showHint(): Promise<void> {
     if (mine.hints >= 3) return;
     progress.showHint(current.key);
-    hintOpen = Array.from({ length: mine.hints }, (_, i) => i === mine.hints - 1);
+    hintOpen[mine.hints - 1] = true;
     await tick();
     hintsSection?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     hintsSection?.querySelector<HTMLElement>("li:last-child summary")?.focus();
@@ -484,12 +495,13 @@
       aria-valuemin={CONSOLE_MIN}
       aria-valuemax={consoleMax}
       aria-valuenow={consoleShown}
+      aria-valuetext="{consoleShown} px"
       title={t(lang, "consoleResizeHelp")}
       onpointerdown={dragConsole}
       onkeydown={keyConsole}
       ondblclick={() => setConsoleHeight(CONSOLE_DEFAULT)}
     ></div>
-    <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+    <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} tall={consoleTall} ontoggleheight={toggleConsole} />
     </div>
     </div>
 
@@ -544,7 +556,7 @@
               <li>
                 <details bind:open={hintOpen[i]}>
                   <summary>
-                    <span class="hint-num">{i + 1}</span>
+                    <span class="hint-num" aria-hidden="true">{i + 1}</span>
                     <span class="hint-name">{t(lang, "hintNumber", { n: i + 1 })}</span>
                     <span class="hint-cost">{pct(i)}</span>
                   </summary>
@@ -801,7 +813,7 @@
   .resize::before {
     content: "";
     position: absolute;
-    inset: -4px 0;
+    inset: -9px 0 -8px;
   }
 
   .resize::after {
@@ -823,6 +835,7 @@
   }
 
   .resize:focus-visible {
+    outline-color: color-mix(in oklab, var(--act) 45%, white);
     outline-offset: -3px;
   }
 

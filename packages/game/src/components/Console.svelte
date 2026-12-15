@@ -5,6 +5,8 @@
   import { t, type Lang } from "../lib/i18n.js";
   import type { RunOutcome } from "../lib/sim-client.js";
   import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
+  import { tick } from "svelte";
+  import Icon from "./Icon.svelte";
   import Rich from "./Rich.svelte";
 
   interface Props {
@@ -18,9 +20,25 @@
     /** The line the Flow band's `view` is printing now (stdout rank). */
     flash?: number | null;
     projection?: ConsoleProjection | null;
+    /** The console is at its tallest; the header button brings it back to the default height. */
+    tall?: boolean;
+    ontoggleheight?: () => void;
   }
 
-  let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null }: Props = $props();
+  let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
+
+  let out = $state<HTMLElement | null>(null);
+  /** After a run, bring the first error into view: a short console must not hide it. */
+  $effect(() => {
+    if (outcome === null || running) return;
+    void tick().then(() => out?.querySelector(".err")?.scrollIntoView({ block: "nearest" }));
+  });
+  /** The line `view` is printing in the Flow band stays in view. */
+  $effect(() => {
+    if (flash === null) return;
+    const index = flash;
+    void tick().then(() => out?.querySelectorAll(".lines > li")[index]?.scrollIntoView({ block: "nearest" }));
+  });
 
   const EMPTY: ReadonlySet<string> = new Set();
   const result = $derived<RunResult | null>(outcome?.kind === "done" ? outcome.result : null);
@@ -29,8 +47,16 @@
 </script>
 
 <section class="console" id="console" aria-labelledby="console-title" aria-busy={running}>
-  <h2 id="console-title">{t(lang, "console")}</h2>
-  <div class="out">
+  <div class="bar">
+    <h2 id="console-title">{t(lang, "console")}</h2>
+    {#if ontoggleheight}
+      <button type="button" class="size" onclick={ontoggleheight} aria-label={t(lang, tall ? "consoleSmaller" : "consoleTaller")} title={t(lang, tall ? "consoleSmaller" : "consoleTaller")}>
+        <Icon name={tall ? "shrink" : "expand"} size={14} />
+      </button>
+    {/if}
+  </div>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="out" bind:this={out} tabindex="0" role="region" aria-labelledby="console-title">
     {#if outcome === null}
       <p class="hint">{t(lang, "consoleEmpty")}</p>
     {:else if outcome.kind === "timeout"}
@@ -111,9 +137,34 @@
     color: var(--term-ink);
   }
 
-  h2 {
+  .bar {
     flex: none;
-    padding: 8px 20px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px 2px 20px;
+  }
+
+  .size {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--term-mute);
+    cursor: pointer;
+  }
+
+  .size:hover {
+    background: var(--term-edge);
+    color: var(--term-ink);
+  }
+
+  h2 {
+    padding: 4px 0 2px;
     font-size: 13px;
     font-weight: 600;
     color: var(--term-mute);
@@ -126,6 +177,10 @@
     padding: 2px 20px 14px;
     font: 13px/22px var(--font-code);
     overflow-wrap: anywhere;
+  }
+
+  .out:focus-visible {
+    outline-offset: -3px;
   }
 
   .hint {

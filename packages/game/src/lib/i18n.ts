@@ -55,6 +55,8 @@ const UI = {
   plotCleaned: { fr: "Parcelle dépolluée.", en: "Plot cleaned up." },
   console: { fr: "Console", en: "Console" },
   consoleResize: { fr: "Hauteur de la console", en: "Console height" },
+  consoleTaller: { fr: "Agrandir la console", en: "Make the console taller" },
+  consoleSmaller: { fr: "Console à sa hauteur par défaut", en: "Console back to its default height" },
   consoleResizeHelp: {
     fr: "Glisser pour changer la hauteur ; flèches haut et bas au clavier ; double-clic pour revenir à la hauteur par défaut",
     en: "Drag to change the height; up and down arrows from the keyboard; double-click for the default height",

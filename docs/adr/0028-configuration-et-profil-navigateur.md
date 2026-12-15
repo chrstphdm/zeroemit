@@ -1,6 +1,6 @@
 # 0028 — Configuration, profil et infrastructure simulée en mode navigateur
 
-- Statut : proposé
+- Statut : accepté (par le propriétaire, 2026-12-15)
 - Date : 2026-12-15
 
 ## Contexte

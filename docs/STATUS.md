@@ -1006,3 +1006,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 - Rédaction des documents de conception, des ADR 0001 à 0005 et de `CLAUDE.md`.
 - Périmètre étendu à Groovy utile, au HPC (SLURM) et au cloud, avec scores d'optimisation façon Zachtronics.
+
+### Assemblage bêta isolé (15 décembre 2026)
+
+Reprise de #133 sur la référence 40e72ea, cible release/0.1 uniquement. Moteurs consolidés : BiomeRenderer 4bedd9b, FlowRenderer 78fc260. Pack HD dde83f0, terrain 9d065f2. Console existante conservée, curseur unique, langue FR/EN transmise au graphe, retrait du canvas de la tabulation séquentielle. Contrats et recette CI à confirmer. Artefacts de test uniquement : aucune publication ni déploiement. Notices du bundle et intégration du Release Engineering #189 restent à terminer.

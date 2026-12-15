@@ -49,7 +49,7 @@ describe("single path process, opt-in virtual task capability",()=>{
  it("rejects broader process forms and collisions rather than guessing",()=>{
   const wildcard=run(script.replace('"result.txt"','"*.txt"'),{files,taskExecutor:executor});
   expect(wildcard.error?.kind).toBe("unsupported");
-  const overwritten=run(script,{files:{...files,"work/sim/1/result.txt":"preexisting"},taskExecutor:executor});
+  const overwritten=run(script,{files:{...files,"work/sim/1/result.txt":"preexisting","work/sim/2/result.txt":"preexisting"},taskExecutor:executor});
   expect(overwritten.error?.kind).toBe("script");expect(overwritten.producedFiles).toEqual([]);
  });
 });

@@ -20,6 +20,7 @@ import { cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nativeTreatmentBudget } from "./native-treatment-budget.ts";
 import { compareTaskOutputs, type Check } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
@@ -55,8 +56,13 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-run-")));
   try {
     await prepare(dir);
+    const concurrency = checks.flatMap(c => "task_concurrency" in c ? [c.task_concurrency] : []);
+    if(concurrency.length){
+      writeFileSync(join(dir,"nextflow.config"),"trace {\n  enabled = true\n  file = 'concurrency.tsv'\n  raw = true\n  fields = 'task_id,process,status,start,complete'\n}\n",{flag:"wx"});
+    }
+    const budgets=checks.flatMap(c=>"treatment_budget" in c?[c.treatment_budget]:[]);
     const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
-    if (outputs.length) {
+    if (outputs.length||budgets.length) {
       mkdirSync(join(dir,"bin"), {recursive:true});
       const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
       writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
@@ -68,7 +74,42 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
       if (result.status !== 0) throw new Error("Native treatment process failed");
       const work=join(dir,"work");
       const files=readdirSync(work,{recursive:true,encoding:"utf8"}).filter(p=>/^[^/]+\/[^/]+\/[^/]+$/.test(p)&&lstatSync(join(work,p)).isFile()).map(p=>({path:p,content:readFileSync(join(work,p),"utf8")}));
-      for(const check of outputs)if(!compareTaskOutputs(check,files).ok)throw new Error("Native task output check failed: "+check.name);
+      for(const check of outputs)if(!compareTaskOutputs({name:check.name,contents:check.contents},files).ok)throw new Error("Native task output check failed: "+check.name);
+      // The file system cannot attest channel metadata. For tuple lessons the native
+      // stdout check explicitly observes the metadata and the contents together.
+      if(outputs.some(c=>c.metadata!==undefined)){
+        const view=checks.find(c=>"view" in c);
+        if(!view||!("view" in view))throw Error("Native tuple check requires an explicit view observation");
+        const actual=stdout===""?[]:stdout.split("\n");
+        const want=[...view.view.lines];
+        if(view.view.unordered){actual.sort();want.sort();}
+        if(JSON.stringify(actual)!==JSON.stringify(want))throw Error("Native tuple observation failed");
+      }
+    }
+    if(budgets.length){
+      if(result.status!==0)throw Error("Native budget run failed");
+      for(const spec of budgets){const score=nativeTreatmentBudget(dir,spec);if(!score.ok)throw Error("Native budget objective failed: "+JSON.stringify(score));console.log("Native budget "+JSON.stringify(score));}
+    }
+    if(concurrency.length){
+      if(result.status!==0)throw Error("Native concurrency run failed");
+      const [header,...lines]=readFileSync(join(dir,"concurrency.tsv"),"utf8").trimEnd().split(/\r?\n/);
+      const fields=header!.split("\t");
+      for(const field of ["task_id","process","status","start","complete"])if(!fields.includes(field))throw Error("Missing native trace field "+field);
+      const tasks=lines.map(line=>Object.fromEntries(line.split("\t").map((value,i)=>[fields[i]!,value])));
+      for(const spec of concurrency){
+        const selected=tasks.filter(t=>t.process===spec.process);
+        if(selected.length!==spec.completed||new Set(selected.map(t=>t.task_id)).size!==spec.completed)throw Error("Native completed task count mismatch: "+spec.process);
+        const endpoints:{time:number;delta:number}[]=[];
+        for(const t of selected){
+          const start=Number(t.start),end=Number(t.complete);
+          if(t.status!=="COMPLETED"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<=start)throw Error("Invalid native task interval");
+          endpoints.push({time:start,delta:1},{time:end,delta:-1});
+        }
+        let active=0,peak=0;
+        for(const e of endpoints.sort((a,b)=>a.time-b.time||a.delta-b.delta)){active+=e.delta;peak=Math.max(peak,active);}
+        if(active!==0||peak>spec.max_forks)throw Error("Native concurrency exceeds expected bound: "+peak);
+        console.log("Native trace "+spec.process+": "+selected.length+" completed tasks, observed running peak "+peak+" <= "+spec.max_forks);
+      }
     }
     return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n") };
   } finally {
@@ -97,7 +138,7 @@ for (const { file, level } of pack.levels) {
   if (level.mode !== "browser") continue;
   const key = `levels/${file}`;
   if (!wanted(key)) continue;
-  const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true));
+  const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true) || "treatment_budget" in c);
   runs[key] = sortedIf(
     unordered,
     await run(async (dir) => {

@@ -525,6 +525,62 @@
         "28"
       ]
     },
+    "levels/act-04-the-stations/02-metadata-travels.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 10",
+        "A02: 28"
+      ]
+    },
+    "levels/act-04-the-stations/03-two-station-slots.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 10",
+        "A02: 28",
+        "A03: 5",
+        "A04: 14"
+      ]
+    },
+    "levels/act-04-the-stations/04-separate-residue.yaml": {
+      "exit": 0,
+      "stdout": [
+        "residue A01: 110",
+        "residue A02: 77",
+        "treated A01: 20",
+        "treated A02: 44"
+      ]
+    },
+    "levels/act-04-the-stations/05-braid-enough.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 40",
+        "A02: 32",
+        "A03: 20"
+      ]
+    },
+    "levels/act-04-the-stations/06-share-the-culture.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 30",
+        "A02: 24",
+        "A03: 15"
+      ]
+    },
+    "levels/act-04-the-stations/07-inspect-task-work.yaml": {
+      "exit": 0,
+      "stdout": [
+        "10",
+        "28"
+      ]
+    },
+    "levels/act-04-the-stations/08-choose-treatment.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "A03"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

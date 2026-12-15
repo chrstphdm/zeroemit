@@ -36,3 +36,7 @@
 - **Des tuiles isométriques remplies de cases de pollution** : belles, mais elles ne montrent rien du flux.
 - **Des signes de plomberie** (vannes, raccords) : plus chargés, et moins lisibles que des signes géométriques à petite taille.
 - **Une bande Arrivée qui répète les tuiles après traitement** : elle doublait la bande Départ et ne vérifiait rien.
+
+## Amendement du 2026-12-15 : console en terminal, indices repliables (#136)
+
+À la demande du propriétaire, la console quitte la colonne de droite et s'accroche sous l'éditeur, comme le terminal d'un éditeur de code : fond sombre, hauteur réglable par le joueur (poignée à la souris et au clavier, hauteur gardée). C'est la seule surface sombre de l'écran ; le reste garde le papier clair. « Attendu » reste dans la colonne de droite, à côté de la console. Les indices payés deviennent repliables : celui qu'on vient de payer s'ouvre, tous sont repliés à l'arrivée, rouvrir ne coûte rien. `DESIGN.md` et `12-ecran-de-jeu.md` sont alignés.

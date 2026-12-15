@@ -13,7 +13,7 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 export type MapKey = string | number | boolean;
 export type GMap = Map<MapKey, Value>;
 
-export type Value = null | string | number | boolean | Value[] | GMap | NfPath | Closure | RuntimeObject | JsonSlurper;
+export type Value = null | string | number | boolean | Value[] | GMap | NfPath | Closure | RuntimeObject | JsonSlurper | MapEntry;
 
 /** A file path, absolute in the virtual file system. */
 export class NfPath {
@@ -48,6 +48,18 @@ export function toBag(items: readonly Value[]): Bag {
   const bag = new Bag();
   bag.push(...items);
   return bag;
+}
+
+/** A `Map.Entry`, what a one-parameter closure receives when it iterates over a map: `entry.key`, `entry.value`. */
+export class MapEntry {
+  constructor(
+    readonly key: MapKey,
+    readonly value: Value,
+  ) {}
+
+  describe(): string {
+    return "Entry";
+  }
 }
 
 /** `groovy.json.JsonSlurper`, the only class `new` may build: `parseText` reads a JSON text. */
@@ -176,6 +188,7 @@ export function format(value: Value): string {
     return `[${[...value].map(([k, v]) => `${format(k)}:${format(v)}`).join(", ")}]`;
   }
   if (value instanceof NfPath) return value.path;
+  if (value instanceof MapEntry) return `${format(value.key)}=${format(value.value)}`;
   throw new UnsupportedFeature(`Printing a ${typeName(value)}`);
 }
 
@@ -201,6 +214,7 @@ export function equals(a: Value, b: Value): boolean {
     return true;
   }
   if (a instanceof NfPath) return b instanceof NfPath && a.path === b.path;
+  if (a instanceof MapEntry) return b instanceof MapEntry && a.key === b.key && equals(a.value, b.value);
   // `==` on numbers compares values: 2 == 2.0 and 1.5 == 1.50 (conformance case numbers).
   if (a instanceof Decimal) return b instanceof Decimal ? a.compare(b) === 0 : typeof b === "number" && a.compare(new Decimal(BigInt(b), 0)) === 0;
   if (typeof a === "number" && b instanceof Decimal) return b.compare(new Decimal(BigInt(a), 0)) === 0;
@@ -235,6 +249,7 @@ export function hashKey(value: Value): string {
     return `{${entries.join(",")}}`;
   }
   if (value instanceof NfPath) return `p${JSON.stringify(value.path)}`;
+  if (value instanceof MapEntry) return `e${hashKey(value.key)}=${hashKey(value.value)}`;
   throw new UnsupportedFeature(`Using a ${typeName(value)} as a key`);
 }
 

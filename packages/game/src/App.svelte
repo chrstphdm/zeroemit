@@ -88,6 +88,18 @@
   let briefingOpen = $state(false);
   let side = $state<HTMLElement | null>(null);
   let hintsSection = $state<HTMLElement | null>(null);
+  /** Which paid hints are unfolded: only the one just paid; all folded on arrival. Folding is free and not saved. */
+  let hintOpen = $state<boolean[]>([]);
+  /** The console's height under the editor, set by the player with the handle and kept across visits. */
+  const CONSOLE_KEY = "zeroemit:console-height";
+  const CONSOLE_DEFAULT = 220;
+  const CONSOLE_MIN = 96;
+  let consoleHeight = $state(readConsoleHeight());
+  let workHeight = $state(0);
+  /** The editor keeps a few lines whatever the console's height (the Flow band above can take most of the column). */
+  const EDITOR_MIN = 140;
+  const consoleMax = $derived(Math.max(CONSOLE_MIN, Math.round(Math.min(workHeight * 0.7, workHeight - EDITOR_MIN - 7))));
+  const consoleShown = $derived(Math.min(Math.max(consoleHeight, CONSOLE_MIN), consoleMax));
   let nextButton = $state<HTMLButtonElement | null>(null);
   /** The progress file being imported, once read and checked. */
   let importing = $state.raw<ImportCheck | null>(null);
@@ -98,6 +110,55 @@
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   /** Below 1100px (a small window, or a zoomed page), the player chose to go on: the grid keeps its width and the page scrolls. */
   let anyway = $state(globalThis.sessionStorage?.getItem("zeroemit:narrow-anyway") === "1");
+
+  function readConsoleHeight(): number {
+    try {
+      const saved = Number(globalThis.localStorage?.getItem(CONSOLE_KEY));
+      return Number.isFinite(saved) && saved >= CONSOLE_MIN ? saved : CONSOLE_DEFAULT;
+    } catch {
+      // Storage refused (private mode, policy): the default height.
+      return CONSOLE_DEFAULT;
+    }
+  }
+
+  function setConsoleHeight(px: number): void {
+    consoleHeight = Math.round(Math.min(Math.max(px, CONSOLE_MIN), consoleMax));
+    try {
+      localStorage.setItem(CONSOLE_KEY, String(consoleHeight));
+    } catch {
+      // Storage refused: the height lasts until the page is reloaded.
+    }
+  }
+
+  /** The single-pointer alternative to dragging (WCAG 2.5.7): the console at its tallest, or back to the default. */
+  const consoleTall = $derived(consoleShown >= consoleMax);
+  function toggleConsole(): void {
+    setConsoleHeight(consoleTall ? CONSOLE_DEFAULT : consoleMax);
+  }
+
+  function dragConsole(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    const handle = event.currentTarget as HTMLElement;
+    const startY = event.clientY, startH = consoleShown;
+    handle.setPointerCapture(event.pointerId);
+    const move = (e: PointerEvent): void => setConsoleHeight(startH - (e.clientY - startY));
+    const stop = (): void => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  }
+
+  function keyConsole(event: KeyboardEvent): void {
+    const step = event.shiftKey ? 96 : 24;
+    const to = { ArrowUp: consoleShown + step, ArrowDown: consoleShown - step, Home: CONSOLE_MIN, End: consoleMax }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    setConsoleHeight(to);
+  }
 
   function goOnAnyway(): void {
     anyway = true;
@@ -140,6 +201,7 @@
     results = null;
     success = null;
     lit = new Set();
+    hintOpen = [];
     briefingOpen = progress.level(target.key).seenStory !== true;
     if (location.hash !== `#/${target.level.id}`) history.replaceState(null, "", `#/${target.level.id}`);
   }
@@ -245,9 +307,10 @@
   async function showHint(): Promise<void> {
     if (mine.hints >= 3) return;
     progress.showHint(current.key);
+    hintOpen[mine.hints - 1] = true;
     await tick();
     hintsSection?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    hintsSection?.querySelector<HTMLElement>("li:last-child")?.focus();
+    hintsSection?.querySelector<HTMLElement>("li:last-child summary")?.focus();
   }
 
   function resetCode(): void {
@@ -403,6 +466,7 @@
         ongoto={(l, c) => editor?.goto(l, c)}
       />
     {/if}
+    <div class="work" bind:clientHeight={workHeight} style:--console-h="{consoleShown}px">
     <section class="code" id="editor-section" aria-label={t(lang, "editor")}>
       <div class="file">
         <span class="fname">main.nf</span>
@@ -420,6 +484,25 @@
         />
       {/key}
     </section>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+    <div
+      class="resize"
+      role="separator"
+      tabindex="0"
+      aria-orientation="horizontal"
+      aria-controls="console"
+      aria-label={t(lang, "consoleResize")}
+      aria-valuemin={CONSOLE_MIN}
+      aria-valuemax={consoleMax}
+      aria-valuenow={consoleShown}
+      aria-valuetext="{consoleShown} px"
+      title={t(lang, "consoleResizeHelp")}
+      onpointerdown={dragConsole}
+      onkeydown={keyConsole}
+      ondblclick={() => setConsoleHeight(CONSOLE_DEFAULT)}
+    ></div>
+    <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} tall={consoleTall} ontoggleheight={toggleConsole} />
+    </div>
     </div>
 
     <div class="side" bind:this={side}>
@@ -470,10 +553,15 @@
           <h2 id="hints-title">{t(lang, "hintsDone")} <span class="mono">{mine.hints}/3</span></h2>
           <ol>
             {#each level.hints.slice(0, mine.hints) as hint, i (i)}
-              <li tabindex="-1">
-                <span class="hint-num">{i + 1}</span>
-                <p><Rich text={hint[lang]} /></p>
-                <span class="hint-cost">{pct(i)}</span>
+              <li>
+                <details bind:open={hintOpen[i]}>
+                  <summary>
+                    <span class="hint-num" aria-hidden="true">{i + 1}</span>
+                    <span class="hint-name">{t(lang, "hintNumber", { n: i + 1 })}</span>
+                    <span class="hint-cost">{pct(i)}</span>
+                  </summary>
+                  <p><Rich text={hint[lang]} /></p>
+                </details>
               </li>
             {/each}
           </ol>
@@ -481,7 +569,6 @@
       {/if}
 
       <Expected checks={level.checks} results={visibleResults} {lang} />
-      <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
       {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
         <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
       {/if}
@@ -706,6 +793,52 @@
     }
   }
 
+  /* The editor above, the console docked below it like an editor's terminal panel. */
+  .work {
+    display: grid;
+    grid-template-rows: minmax(140px, 1fr) auto var(--console-h);
+    min-height: 0;
+    background: var(--paper);
+  }
+
+  .resize {
+    position: relative;
+    height: 7px;
+    background: var(--term-edge);
+    cursor: row-resize;
+    touch-action: none;
+  }
+
+  /* A grip in the middle, and a wider hit area than the visible strip. */
+  .resize::before {
+    content: "";
+    position: absolute;
+    inset: -9px 0 -8px;
+  }
+
+  .resize::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 36px;
+    height: 3px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--term-grip);
+    transition: background 0.15s;
+  }
+
+  .resize:hover::after,
+  .resize:focus-visible::after {
+    background: var(--term-ink);
+  }
+
+  .resize:focus-visible {
+    outline-color: color-mix(in oklab, var(--act) 45%, white);
+    outline-offset: -3px;
+  }
+
   .code {
     display: flex;
     flex-direction: column;
@@ -821,11 +954,6 @@
   }
 
   .hints li {
-    display: grid;
-    grid-template-columns: 22px 1fr auto;
-    gap: 10px;
-    align-items: baseline;
-    padding: 8px 0;
     font-size: 14px;
     line-height: 1.55;
     animation: settle 0.42s var(--ease-out);
@@ -835,8 +963,46 @@
     border-top: 1px dashed var(--hair);
   }
 
-  .hints li:focus {
-    outline: none;
+  .hints summary {
+    display: grid;
+    grid-template-columns: 22px 1fr auto 12px;
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .hints summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The chevron at the end, turned down when the hint is open. */
+  .hints summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--ink2);
+    border-bottom: 1.5px solid var(--ink2);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .hints details:not([open]) summary::after {
+    transform: rotate(-45deg);
+  }
+
+  .hints summary:hover .hint-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hint-name {
+    font-weight: 500;
+  }
+
+  .hints details p {
+    padding: 0 0 10px 32px;
   }
 
   .hint-num {

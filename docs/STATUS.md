@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Empreintes avant l'ordonnanceur (#137, ADR 0029)
+- **Fait** : `conformance/scheduler-fingerprints.json` enregistre, depuis `main` avant tout changement d'ordonnanceur, l'empreinte (sha-256) de la sortie, des fichiers produits, de `taskSchedules`, des diagnostics et de la trace de chaque niveau navigateur (solution : 20 graines, code de départ : 3 graines). Le test `scheduler-fingerprints.test.ts` les rejoue.
+- **Règle** : ce fichier n'est jamais régénéré pour faire passer un changement ; une différence est une divergence soumise au propriétaire (ADR 0029, point 7). `UPDATE_SCHEDULER_FINGERPRINTS=1` ne sert qu'à sa création.
+
 ### 2026-12-15 — `fromFilePairs` (`flat`, `size`), `toSortedList` sur listes (#137, mission opérateurs, 8)
 
 `fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.

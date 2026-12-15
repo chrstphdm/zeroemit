@@ -66,10 +66,12 @@ export function parseDirectives(p: ProcessNode): Directives {
       }
       values["label"] = arg;
     } else if (name === "errorStrategy") {
-      if (typeof arg !== "string" || !STRATEGIES.includes(arg)) {
+      // The name is not case sensitive (`'Retry'` passes, stored in lower case).
+      const strategy = typeof arg === "string" ? arg.toLowerCase() : null;
+      if (strategy === null || !STRATEGIES.includes(strategy)) {
         throw new ScriptError(`Unknown error strategy '${arg}' ― Available strategies are: ${STRATEGIES.join(",")}`, at);
       }
-      values[name] = arg;
+      values[name] = strategy;
     } else if (name === "maxForks") {
       if (typeof arg !== "number" || !Number.isSafeInteger(arg) || arg <= 0) throw new UnsupportedFeature("`maxForks` other than a positive whole number", at);
       maxForks = arg;
@@ -80,7 +82,8 @@ export function parseDirectives(p: ProcessNode): Directives {
     } else if (name === "memory" || name === "time") {
       const units = name === "memory" ? MEMORY_UNITS : TIME_UNITS;
       const amount = typeof arg === "number" ? arg : quantity(arg, units);
-      if (amount === null) {
+      // A fraction of a byte fails on the first task in Nextflow (`memory '0.5 B'`), so it is refused here.
+      if (amount === null || (name === "memory" && !Number.isInteger(amount))) {
         const example = name === "memory" ? "'4 GB'" : "'1h'";
         throw new UnsupportedFeature(`\`${name}\` with the value '${arg}': write a number or a text such as ${example}`, at);
       }

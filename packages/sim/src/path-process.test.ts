@@ -66,6 +66,11 @@ describe("literal process directives",()=>{
   const result=run(withDirectives("memory 1024\n time '30 min'"),{files,taskExecutor:executor});
   expect(result.taskSchedules![0]!.directives).toMatchObject({memory:1024,time:1_800_000});
  });
+ it("reads an error strategy whatever its case, and keeps it in lower case",()=>{
+  const result=run(withDirectives("errorStrategy 'Retry'"),{files,taskExecutor:executor});
+  expect(result.error).toBeNull();
+  expect(result.taskSchedules![0]!.directives).toMatchObject({errorStrategy:"retry"});
+ });
  it("fails like Nextflow on a bad label or error strategy",()=>{
   expect(run(withDirectives("label 'a b'"),{files,taskExecutor:executor}).error).toMatchObject({kind:"script",message:expect.stringContaining("Not a valid process label: a b")});
   expect(run(withDirectives("errorStrategy 'foo'"),{files,taskExecutor:executor}).error).toMatchObject({kind:"script",message:"Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry"});
@@ -75,6 +80,7 @@ describe("literal process directives",()=>{
   ["publishDir","publishDir 'out'","`publishDir`"],
   ["a text for cpus","cpus 'a'","`cpus`"],
   ["a bad memory","memory 'abc'","`memory`"],
+  ["half a byte","memory '0.5 B'","`memory`"],
   ["a bad time","time 'x'","`time`"],
   ["a negative maxRetries","maxRetries -1","`maxRetries`"],
   ["a number for queue","queue 1","`queue`"],

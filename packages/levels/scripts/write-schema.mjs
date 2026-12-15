@@ -1,5 +1,6 @@
 // Writes schemas/level.schema.json from the TypeBox definitions (built in dist/).
-// A test fails when the committed file is out of date.
+// The CI job `test` fails when the committed file differs from what this script writes
+// (`pnpm schema:write && git diff --exit-code schemas/level.schema.json`).
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { levelJsonSchema } from "../dist/index.js";

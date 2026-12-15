@@ -2,7 +2,7 @@
 
 Un niveau tient dans un seul fichier YAML, lu par le simulateur, la CLI locale et l'intégration continue. Écrire un niveau ne demande aucune ligne de TypeScript.
 
-> **Version 1, figée au jalon 0** (ADR 0009). Le schéma [`schemas/level.schema.json`](../schemas/level.schema.json) est généré à partir des définitions TypeScript de `packages/levels/src/schema.ts` (`pnpm schema:write`) ; un test échoue s'il n'est pas à jour. Les champs marqués **réservé** sont décrits ici mais leur forme n'est pas encore spécifiée : un niveau qui les utilise est refusé, avec un message qui le dit.
+> **Version 1, figée au jalon 0** (ADR 0009). Le schéma [`schemas/level.schema.json`](../schemas/level.schema.json) est généré à partir des définitions TypeScript de `packages/levels/src/schema.ts` (`pnpm schema:write`) ; la CI échoue s'il n'est pas à jour. Les champs marqués **réservé** sont décrits ici mais leur forme n'est pas encore spécifiée : un niveau qui les utilise est refusé, avec un message qui le dit.
 
 ## Emplacement
 

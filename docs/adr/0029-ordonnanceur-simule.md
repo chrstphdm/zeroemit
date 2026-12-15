@@ -5,7 +5,7 @@
 
 ## Contexte
 
-Les actes 7 à 9 demandent au joueur de régler un pipeline pour des ressources limitées : le poste local (CPU, mémoire), un cluster SLURM, un cloud (famille 10 de #137, plan en sept PR, ADR 0027 et 0028). Aujourd'hui le simulateur n'a qu'un ordonnanceur **logique** (`runtime/path-process.ts`, `runtime/dataflow.ts`) :
+Les actes 8 et 9 demandent au joueur de régler un pipeline pour des ressources limitées : un cluster SLURM, un cloud (le poste local — CPU, mémoire — en est le modèle de base, que les deux reprennent) (famille 10 de #137, plan en sept PR, ADR 0027 et 0028). Aujourd'hui le simulateur n'a qu'un ordonnanceur **logique** (`runtime/path-process.ts`, `runtime/dataflow.ts`) :
 
 - une tâche est admise tant que `maxForks` le permet, sa fin est différée dans l'ordre que tire la graine (`deferTask`) ;
 - il n'y a ni horloge, ni CPU, ni mémoire, ni file d'attente : `TaskSchedule` ne garde que des événements `start`, `finish` et `error` avec le nombre de tâches actives ;
@@ -32,7 +32,7 @@ Les PR 1 à 3 du plan (directives, `task.*`, configuration, profil) donnent déj
 
 ## Conséquences
 
-- Les actes 7 à 9 peuvent enseigner la limite de ressources : demander trop échoue, demander juste attend dans la file, et le joueur voit un temps **simulé**.
+- Les actes 8 et 9 peuvent enseigner la limite de ressources : demander trop échoue, demander juste attend dans la file, et le joueur voit un temps **simulé**.
 - Le coût : un module de plus à tenir, et un test d'empreintes de l'acte 4 à garder à jour par décision, jamais par réflexe.
 - Le simulateur reste honnête : ses durées sont des durées de jeu, pas des promesses de performance.
 - Les PR 5 à 7 (reprises, SLURM, cloud) se greffent sur cet ordonnanceur sans changer la trace ; si l'une d'elles en a besoin, elle passe par un ADR.

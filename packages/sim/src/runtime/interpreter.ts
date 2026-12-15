@@ -40,6 +40,7 @@ import type { VirtualFs } from "./vfs.js";
 import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
+import { pathMethod, pathProperty, resolvePath } from "./paths.js";
 import { MemoryUnit, memoryBinary, zeroMemoryComparison, memoryGetter, memoryMethod, memorySuffix } from "./memory.js";
 import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
 import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
@@ -525,6 +526,10 @@ export class Interpreter {
     return closure.invoke(args);
   }
 
+  get virtualFs(): VirtualFs {
+    return this.host.fs;
+  }
+
   private binary(expr: N.BinaryExpr, scope: Scope): Value {
     const op = expr.op;
     if (op === "&&") return truth(this.eval(expr.left, scope)) && truth(this.eval(expr.right, scope));
@@ -539,6 +544,8 @@ export class Interpreter {
       const result = memoryBinary(op, left, right, expr.pos);
       if (result !== undefined) return result;
     }
+    // Path / String resolves the string against the path (the documented `/` operator).
+    if (op === "/" && left instanceof NfPath) return resolvePath(left.path, right, expr.pos);
     if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
     if (right instanceof MemoryUnit && (isNum(left) || left instanceof Decimal)) zeroMemoryComparison(op, left, right, expr.pos);
     switch (op) {
@@ -703,6 +710,16 @@ export class Interpreter {
       if (/[*?{[]/.test(path)) throw new UnsupportedFeature("`file` with a glob pattern", at);
       return new NfPath(this.host.fs.resolve(path));
     }
+    if (name === "files") {
+      // The files of a glob pattern (unordered in Nextflow: sort them before relying on the order).
+      const pattern = args[0];
+      if (args.length !== 1 || typeof pattern !== "string") throw new UnsupportedFeature("`files` with an argument that is not a single string", at);
+      try {
+        return this.host.fs.match(pattern);
+      } catch (error) {
+        throw located(error, at);
+      }
+    }
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));
       return null;
@@ -809,6 +826,9 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
     }
   }
   if (object instanceof NfPath) {
+    if (object.path === fs.launchDir && ["name", "baseName", "simpleName", "extension"].includes(name)) {
+      throw new UnsupportedFeature(`The \`${name}\` of the launch directory: it is the name of the folder the script runs in`, at);
+    }
     const fileName = object.name;
     const dot = fileName.lastIndexOf(".");
     switch (name) {
@@ -817,7 +837,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
       case "baseName":
         return dot < 0 ? fileName : fileName.slice(0, dot);
       case "simpleName":
-        return fileName.includes(".") ? fileName.slice(0, fileName.indexOf(".")) : fileName;
+        return fileName.indexOf(".", 1) > 0 ? fileName.slice(0, fileName.indexOf(".", 1)) : fileName;
       case "extension":
         return dot < 0 ? "" : fileName.slice(dot + 1);
       case "text":
@@ -827,6 +847,8 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
           throw located(error, at);
         }
     }
+    const other = pathProperty(object, name, fs, at);
+    if (other !== undefined) return other;
   }
   throw new UnsupportedFeature(`The property \`${name}\` of a ${typeName(object)}`, at);
 }
@@ -1098,6 +1120,15 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
   }
   if (object instanceof MemoryUnit) {
     const result = memoryMethod(object, name, args, at);
+    if (result !== undefined) return result;
+  }
+  if (object instanceof NfPath) {
+    // `getName()` is the property `name`, and so on for the documented getters.
+    if (/^get[A-Z]/.test(name) && args.length === 0) {
+      const key = name.charAt(3).toLowerCase() + name.slice(4);
+      if (["name", "baseName", "simpleName", "extension", "parent", "scheme"].includes(key)) return property(object, key, interp.virtualFs, at);
+    }
+    const result = pathMethod(object, name, args, interp.virtualFs, (closure, values) => interp.callClosure(closure, values), at);
     if (result !== undefined) return result;
   }
   if (isNum(object)) {

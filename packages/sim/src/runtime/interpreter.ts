@@ -40,7 +40,7 @@ import type { VirtualFs } from "./vfs.js";
 import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
-import { Duration, durationBinary, durationGetter, durationMethod, durationSuffix } from "./duration.js";
+import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
 import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
 import { indexRange } from "./ranges.js";
 
@@ -534,6 +534,7 @@ export class Interpreter {
       const result = durationBinary(op, left, right, expr.pos);
       if (result !== undefined) return result;
     }
+    if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
@@ -774,7 +775,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
     if (duration !== undefined) return duration;
   }
   if (object instanceof Duration) {
-    const converted = durationGetter(object, name);
+    const converted = durationGetter(object, name, "property");
     if (converted !== undefined) return converted;
   }
   if (object instanceof WorkflowRef && name === "out") {

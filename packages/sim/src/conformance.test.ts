@@ -3,6 +3,7 @@
  * (conformance/runs.json, recorded by conformance/record-runs.ts), for 20
  * seeds. A case whose main.nf starts with `// conformance: unordered` is
  * compared as a multiset: Nextflow does not guarantee the order of its lines.
+ * A case that fails in Nextflow (non-zero exit) must fail in the simulator with a script error.
  * Browser levels also run their solution against their own checks.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -43,6 +44,13 @@ function caseFiles(dir: string): Record<string, string> {
 }
 
 function expectSameOutput(result: RunResult, want: { exit: number; stdout: string[] }, unordered: boolean): void {
+  if (want.exit !== 0) {
+    // Nextflow stopped the run: so must the simulator, with a script error (not a refusal). What was printed
+    // before the failure depends on timing, so it is not compared.
+    expect(result.status).toBe("error");
+    expect(result.error?.kind).toBe("script");
+    return;
+  }
   expect(result.error).toBeNull();
   expect(result.status).toBe(want.exit === 0 ? "success" : "error");
   if (unordered) expect([...result.stdout].sort()).toEqual([...want.stdout].sort());

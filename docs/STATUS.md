@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Options de `join` (#137, mission opérateurs, 1/4)
+- **Fait** : `remainder`, `by`, `failOnMismatch`, `failOnDuplicate`. Cas `join-options` (désordonné), `join-fail-mismatch`, `join-fail-duplicate` enregistrés avec Nextflow 26.10.7. `conformance.test.ts` accepte maintenant un cas qui échoue dans Nextflow (code de sortie non nul) : le simulateur doit échouer avec une erreur de script, sans comparer ce qui a été affiché avant.
+- **Sondé** : le côté absent d'un élément sans partenaire vaut un seul `null` quand tous les éléments de l'autre côté portent au moins une valeur (même avec plusieurs), aucun sinon (éléments scalaires, ou mélange) ; `by: [0, 0]` vaut `by: [0]` ; `by: [1, 0]` ne rapproche pas des clés dans l'ordre inverse.
+- **Refusé, avec message** : `by` négatif, vide, non entier ou au-delà de la taille d'un élément (Nextflow ignore silencieusement la position).
+
 ### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
 - **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
 - **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.

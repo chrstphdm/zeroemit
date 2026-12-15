@@ -15,7 +15,11 @@ const SAFE_ESCAPES = "dDwWsS.\\[](){}*+?|^$-/";
 
 function stringArg(args: Value[], i: number, name: string): string {
   const value = args[i];
-  if (value === null) throw new ScriptError(`Cannot invoke "java.lang.CharSequence.toString()" because "${name}" is null`);
+  if (value === null) {
+    // The real message depends on the method; only these two were checked.
+    if (name === "s" || name === "delimiters") throw new ScriptError(`Cannot invoke "java.lang.CharSequence.toString()" because "${name}" is null`);
+    throw new UnsupportedFeature(`A null argument for \`${name}\` (the real error message depends on the method)`);
+  }
   if (typeof value !== "string") throw new UnsupportedFeature(`\`${name}\` with an argument that is not a string`);
   return value;
 }
@@ -26,13 +30,42 @@ function intArg(args: Value[], i: number, name: string): number {
   return value;
 }
 
+/** Java's `trim`: removes every character up to U+0020, control characters included, and nothing above it. */
+function javaTrim(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text.charCodeAt(start) <= 0x20) start++;
+  while (end > start && text.charCodeAt(end - 1) <= 0x20) end--;
+  return text.slice(start, end);
+}
+
+/** `Character.isWhitespace`: the space characters except the no-break ones, and the separators U+001C to U+001F. */
+function isJavaWhitespace(code: number): boolean {
+  return (
+    (code >= 0x09 && code <= 0x0d) || (code >= 0x1c && code <= 0x20) || code === 0x1680 || (code >= 0x2000 && code <= 0x2006) ||
+    (code >= 0x2008 && code <= 0x200a) || code === 0x2028 || code === 0x2029 || code === 0x205f || code === 0x3000
+  );
+}
+
+/** Java's `strip`, `stripLeading` and `stripTrailing`. */
+function javaStrip(text: string, leading: boolean, trailing: boolean): string {
+  let start = 0;
+  let end = text.length;
+  if (leading) while (start < end && isJavaWhitespace(text.charCodeAt(start))) start++;
+  if (trailing) while (end > start && isJavaWhitespace(text.charCodeAt(end - 1))) end--;
+  return text.slice(start, end);
+}
+
 /** `Integer.valueOf(s.trim())`, as Groovy's `toInteger` and `isInteger` do. */
 function parseInteger(text: string): number | null {
-  const trimmed = text.trim();
+  const trimmed = javaTrim(text);
   if (!/^[+-]?[0-9]+$/.test(trimmed)) return null;
   const n = Number(trimmed);
   return n >= -2147483648 && n <= 2147483647 ? n : null;
 }
+
+/** Java's `\s`: [ \t\n\x0B\f\r], where JavaScript's also takes the no-break space and the Unicode spaces. */
+const JAVA_SPACE = " \\t\\n\\x0B\\f\\r";
 
 /**
  * A Java regular expression as a JavaScript one, for the constructs both
@@ -42,30 +75,61 @@ function regex(pattern: string, subject: string, name: string): RegExp {
   const refuse = (why: string): never => {
     throw new UnsupportedFeature(`\`${name}\` with the pattern '${pattern}' (${why}; the simulator reads characters, classes like [0-9], \\d \\w \\s, groups and + * ?, and \`replace\` works on a plain text)`);
   };
+  // Java works on code points, JavaScript on UTF-16 units: `.` and a negated class differ on an emoji.
+  if (/[\ud800-\udfff]/.test(subject)) refuse("a text with characters outside the Basic Multilingual Plane");
+  let js = "";
   let inClass = false;
+  let atom = false; // a `{n}` may follow
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern[i]!;
     if (c === "\\") {
       const next = pattern[i + 1];
       if (next === undefined || !SAFE_ESCAPES.includes(next)) refuse("this escape");
       i++;
+      if (next === "s") js += inClass ? JAVA_SPACE : `[${JAVA_SPACE}]`;
+      else if (next === "S") {
+        if (inClass) refuse("`\\S` inside a class");
+        js += `[^${JAVA_SPACE}]`;
+      } else js += c + next;
+      atom = true;
     } else if (inClass) {
       if (c === "[") refuse("a class inside a class");
       if (c === "&" && pattern[i + 1] === "&") refuse("a class intersection");
       if (c === "]") inClass = false;
+      js += c;
+      atom = c === "]";
     } else if (c === "[") {
       inClass = true;
+      js += c;
+      let j = i + 1;
+      if (pattern[j] === "^") {
+        js += "^";
+        j++;
+      }
+      // Java reads `[]]` as a class holding `]`, JavaScript as an empty class and a `]`.
+      if (pattern[j] === "]") refuse("a `]` right after `[`");
+      i = j - 1;
     } else if (c === "(" && pattern[i + 1] === "?") {
       refuse("a group starting with (?");
     } else if ((c === "+" || c === "*" || c === "?" || c === "}") && pattern[i + 1] === "+") {
       refuse("a possessive quantifier");
+    } else if (c === "{") {
+      // Only `{n}`, `{n,}` and `{n,m}` after an atom: Java refuses any other `{`.
+      const quantifier = /^\{[0-9]+(,[0-9]*)?\}/.exec(pattern.slice(i));
+      if (!atom || quantifier === null) refuse("a `{` that is not a `{n}`, `{n,}` or `{n,m}` quantifier");
+      js += quantifier![0];
+      i += quantifier![0].length - 1;
+      atom = false;
+    } else {
+      js += c;
+      atom = !"(|".includes(c);
     }
   }
   if (LINE_TERMINATORS.test(subject) && /[.^$]/.test(pattern.replace(/\\./g, ""))) {
     refuse("`.`, `^` and `$` do not work on a text with several lines");
   }
   try {
-    return new RegExp(pattern, "g");
+    return new RegExp(js, "g");
   } catch {
     throw new ScriptError(`Invalid regular expression: ${pattern}`);
   }
@@ -138,7 +202,7 @@ export function stringMethod(object: string, name: string, args: Value[], at: N.
         return object.length === 0;
       case "isBlank":
         arity(0);
-        return object.trim() === "";
+        return javaStrip(object, true, true) === "";
       case "toUpperCase":
         arity(0);
         return object.toUpperCase();
@@ -146,15 +210,17 @@ export function stringMethod(object: string, name: string, args: Value[], at: N.
         arity(0);
         return object.toLowerCase();
       case "trim":
+        arity(0);
+        return javaTrim(object);
       case "strip":
         arity(0);
-        return object.trim();
+        return javaStrip(object, true, true);
       case "stripLeading":
         arity(0);
-        return object.trimStart();
+        return javaStrip(object, true, false);
       case "stripTrailing":
         arity(0);
-        return object.trimEnd();
+        return javaStrip(object, false, true);
       case "reverse":
         arity(0);
         return [...object].reverse().join("");
@@ -242,12 +308,12 @@ export function stringMethod(object: string, name: string, args: Value[], at: N.
       case "toInteger": {
         arity(0);
         const n = parseInteger(object);
-        if (n === null) throw new ScriptError(`For input string: "${object.trim()}"`);
+        if (n === null) throw new ScriptError(`For input string: "${javaTrim(object)}"`);
         return integer(n);
       }
       case "toBoolean":
         arity(0);
-        return ["true", "y", "1"].includes(object.trim().toLowerCase());
+        return ["true", "y", "1"].includes(javaTrim(object).toLowerCase());
     }
   } catch (error) {
     if (error instanceof ScriptError && error.pos === null) throw new ScriptError(error.message, at);

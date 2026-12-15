@@ -120,16 +120,19 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `if` / `else`, `return`, fonctions `def f(x)` | ✅ | `groovy-act1`, `read-json` |
 | Closures à paramètres explicites, déstructuration | ✅ | `closure-groovy`, `map-destructure` |
 | Closure à un seul paramètre sur une map (entrée de map) | ⏳ | en cours, member_B |
-| `*=`, `/=`, `%=`, `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
-| Division non entière, décimaux (`1.5`), `BigDecimal`, `Long`, `**` | ⏳ | `A division with a decimal result` |
-| Comparaison de types mixtes, `<=>`, `=~`, `==~` | ⏳ | |
+| `*=`, `/=`, `%=`, `**=` | ✅ | `numbers` |
+| `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Décimaux (`1.5`, `BigDecimal`), `/` (toujours un `BigDecimal` : `10 / 4` donne `2.5`), `%` et `**` à exposant entier positif, comparaisons et `==` numériques | ✅ | `numbers`, `numbers-methods` |
+| `& \| ^ ~ << >>` sur entiers, `intdiv`, `abs`, `round`, `toInteger` sur décimal | ✅ | `numbers`, `numbers-methods` |
+| `Long`, `Double` (`**` à exposant négatif ou décimal), entiers hors de la plage `Integer`, littéraux à exposant ou à suffixe | ⏳ | refusés avec un message ; le comportement de Groovy (promotion, boucle) n'est pas reproduit |
+| `<=>` sur entiers et chaînes (les décimaux arrivent avec la PR #151) | ✅ | `list-methods` |
+| Comparaison de types mixtes (nombre et chaîne), `=~`, `==~` | ⏳ | |
 | Intervalles `1..3`, `as`, `instanceof`, `new` (hors `JsonSlurper`) | ⏳ | `as` et intervalles sont dans la doc d'acte 1 |
 | Spread `*.`, `*` dans les appels | ⏳ | |
 | `assert`, `throw`, `try`/`catch`, étiquettes d'instruction | ⏳ | |
 | Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
 | Closures à paramètres typés ou par défaut | ⏳ | |
 | Arguments nommés dans un appel de fonction | ⏳ | |
-| Entiers hors de la plage `Integer` | ⏳ | |
 | `for`, `while`, `switch`, `class`, `import`, `x++` dans l'expression | refusé par la syntaxe stricte | message de `nextflow lint`, pas du simulateur |
 | `include`, `params`, workflows nommés, `take:`/`main:`/`emit:`, `publish:`, `output {}` | ⏳ | prochaine famille, avec les process |
 | `onComplete:`, `onError:`, handlers de workflow | ⏳ | |
@@ -159,10 +162,12 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `size`, `isEmpty`, `first`, `last`, `contains`, `indexOf`, `join`, `toList` | ✅ | `lists-maps`, `groovy-more` |
 | `collect`, `findAll`, `each` (un paramètre) | ✅ | `lists-maps`, `groovy-act1`, `groovy-more` |
 | `find` | 🟡 | aucun cas ne le cite |
-| `sum` (entiers) | ✅ | `groovy-act1`, `read-json` |
+| `sum` (entiers, chaînes, listes ; avec closure) | ✅ | `groovy-act1`, `read-json`, `list-methods` |
 | `groupBy` | ✅ | `groovy-act1` |
 | `[i]`, `[-i]` (renvoie `null` hors bornes) | ✅ | `lists-maps` |
-| `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`) : famille prioritaire |
+| `any`, `every`, `inject` (avec ou sans valeur initiale), `max`, `min`, `toSorted`, `toUnique` (sans closure, avec clé, avec comparateur), `sort`, `unique` (en place, `false` pour une copie), `flatten`, `join()`, `collectMany`, `take`, `takeWhile`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect` | ✅ | `list-methods`, `list-methods-more`, `list-sort-unique` |
+| `drop`, `count`, `collectEntries`, `eachWithIndex`, `plus`, `minus`, `+` entre deux listes | ⏳ | sondés : le vrai Nextflow les accepte (`[1, 2, 3].drop(1)` donne `[2, 3]`) ; pas encore faits |
+| `getIndices`, `toSet` | ⏳ | refusés exprès : le premier rend un intervalle, le second un `Set` dont l'ordre d'affichage vient du hachage de Java |
 | `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
 
 `Map`
@@ -219,11 +224,12 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
-| `collect` avec closure ou options, `toSortedList` | ⏳ | |
+| `collect` avec closure ou options | ⏳ | |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
 | Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
-| `flatMap`, `unique`, `distinct`, `count`, `take`, `last`, `min`, `max`, `sum`, `reduce` | ⏳ | `⚠ doc` pour `flatMap`, `unique`, `count`, `take`, `last` |
-| `concat`, `merge`, `ifEmpty`, `set`, `tap`, `multiMap`, `randomSample`, `buffer`, `collate`, `transpose`, `cross`, `splitText`, `splitJson`, `splitFasta`, `splitFastq`, `collectFile`, `subscribe`, `dump`, `tap`, `toInteger`, `until`, `countLines`… | ⏳ | `set` et `subscribe` sont les plus probables chez un débutant |
+| `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `take`, `last`, `first { condition }`, `until`, `min`, `max`, `sum`, `reduce`, `concat`, `ifEmpty` (valeur ou closure), `buffer(size:, remainder:)`, `toSortedList` (sans closure, avec clé, avec comparateur), `subscribe`, `set` et `tap` (`{ nom }`), `randomSample(n, seed)` | ✅ | `operators-more` ; `channel.empty` aussi |
+| `take(0)`, `randomSample` sans graine, `buffer` positionnel ou avec `skip`, `flatMap` rendant une map, ordre de valeurs mixtes, `ifEmpty(null)`, `reduce` sans valeur initiale sur un channel vide | ⏳ | refusés exprès : `take(0)` ne se termine jamais dans Nextflow 26.10.7, le reste n'est pas vérifiable ou dépend du hasard |
+| `merge`, `multiMap`, `collate`, `transpose`, `cross`, `splitText`, `splitJson`, `splitFasta`, `splitFastq`, `collectFile`, `dump`, `toInteger`, `countLines`… | ⏳ | `set` et `subscribe` sont les plus probables chez un débutant |
 | Opérateurs sur channel de valeur (autres que `first`, `map`, `view`) | ⏳ | |
 
 ### Process et workflow ([process](https://www.nextflow.io/docs/latest/process.html), [reference/process](https://www.nextflow.io/docs/latest/reference/process.html))

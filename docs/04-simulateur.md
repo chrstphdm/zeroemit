@@ -95,7 +95,7 @@ Refusé (comme en syntaxe stricte, avec un message pédagogique) : `for`, `while
 
 État réel au 2026-12-15 (simulateur à `main`, Nextflow 26.10.7), relevé dans `packages/sim/src/runtime` et `conformance/cases` (#137, ADR 0027). **Cet inventaire fait foi** : les listes de « Sous-ensemble du langage » ci-dessus décrivent la cible, pas ce qui est déjà en place.
 
-Trois états :
+Quatre états :
 
 - ✅ **vérifié** : pris en charge, avec le cas de `conformance/cases/` (ou le niveau) qui le couvre ;
 - ⏳ **refusé, pas encore fait** : `UnsupportedFeature` ; faisable dans le navigateur, à ajouter avec un cas de conformité ;
@@ -160,7 +160,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `sum` (entiers) | ✅ | `groovy-act1`, `read-json` |
 | `groupBy` | ✅ | `groovy-act1` |
 | `[i]`, `[-i]` (renvoie `null` hors bornes) | ✅ | `lists-maps` |
-| `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` est enseigné au niveau 1.4 : famille prioritaire |
+| `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`) : famille prioritaire |
 | `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
 
 `Map`
@@ -195,7 +195,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `channel.fromPath` : options (`type`, `hidden`, `followLinks`, `maxDepth`, `checkIfExists`), glob `**` et `[…]`, plusieurs motifs, URL | ⏳ | `checkIfExists` : première option à faire. URL et stockage objet : 🚫 |
 | `channel.fromFilePairs` (paires de deux fichiers) | ✅ | `from-file-pairs` |
 | `channel.fromFilePairs` : `size`, `flat`, motifs multiples, plus de deux fichiers par clé | ⏳ | |
-| `channel.value` | 🟡 | implémenté, utilisé par le sous-ensemble process ; pas de cas dédié |
+| `channel.value` | 🟡 | implémenté ; seul le niveau `06-share-the-culture` (acte 4) l'utilise, pas de cas dédié |
 | `channel.empty`, `channel.topic`, `channel.watchPath` | ⏳ / 🚫 | `empty` ⏳ ; `watchPath` 🚫 ; `topic` ⏳ |
 | `channel.fromSRA` | 🚫 | réseau |
 | `channel.fromLineage` | 🚫 | exige un historique d'exécutions réel |
@@ -218,12 +218,11 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` avec closure ou options, `toSortedList` | ⏳ | |
-| `flatten`, `first` (sur channel file ou valeur) | 🟡 | niveaux seulement ; cas dédié à écrire |
+| `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
 | Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
 | `flatMap`, `unique`, `distinct`, `count`, `take`, `last`, `min`, `max`, `sum`, `reduce` | ⏳ | `⚠ doc` pour `flatMap`, `unique`, `count`, `take`, `last` |
 | `concat`, `merge`, `ifEmpty`, `set`, `tap`, `multiMap`, `randomSample`, `buffer`, `collate`, `transpose`, `cross`, `splitText`, `splitJson`, `splitFasta`, `splitFastq`, `collectFile`, `subscribe`, `dump`, `tap`, `toInteger`, `until`, `countLines`… | ⏳ | `set` et `subscribe` sont les plus probables chez un débutant |
 | Opérateurs sur channel de valeur (autres que `first`, `map`, `view`) | ⏳ | |
-| Opérateurs sur channel de type `Path` et options (`splitCsv` sur chemin ; sinon refusé) | ✅ / ⏳ | `splitCsv` d'un chemin seulement |
 
 ### Process et workflow ([process](https://www.nextflow.io/docs/latest/process.html), [reference/process](https://www.nextflow.io/docs/latest/reference/process.html))
 
@@ -254,7 +253,7 @@ Une PR par famille, annoncée sur #137 avant de commencer, avec ses tests unitai
 
 **Famille 1 — refus vus par les joueurs (en premier)**
 1. **Itération sur une Map** (`each`, `collect`, `findAll`, `find`, `any`, `every` ; closure à un ou deux paramètres) : **en cours, member_B**.
-2. **Méthodes de liste de l'acte 1** que la doc annonçait : `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `sum` non entier, `flatten`, `take`, `reverse`. `inject` est enseigné par le niveau 1.4 et le niveau lui-même l'exige.
+2. **Méthodes de liste de l'acte 1** que la doc annonçait : `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `sum` non entier, `flatten`, `take`, `reverse`. `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`).
 3. **Méthodes de chaîne courantes** : `contains`, `substring`, `tokenize`, `isEmpty`, `split` avec expression régulière simple, `replaceAll`, `matches`, `toFloat`/`toBoolean`.
 4. **Nombres** : décimaux, division non entière (`BigDecimal`), `**`, `*=`, `/=`, comparaison de types mixtes ; c'est le plus risqué pour la fidélité (formatage), donc cas de conformité nombreux.
 5. **`as`, intervalles `1..3`, `new`** limités aux types vérifiés (`as Set`, `as List`, `as Integer`), `assert`, `try`/`catch`, `throw`.

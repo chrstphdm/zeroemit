@@ -180,12 +180,11 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       if (args.length > 0) throw new UnsupportedFeature("`splitCsv` with positional arguments");
       return splitCsv(ctx, source, named, at);
     case "join": {
-      noOptions(method, named);
       const right = args[0];
       if (args.length !== 1) throw new UnsupportedFeature("`join` without exactly one channel argument");
       if (right instanceof Channel && right.mode==="value")throw new UnsupportedFeature("join with value input");
       if (!(right instanceof Channel)) throw new ScriptError("Invalid operator `join` argument -- it must be a channel type");
-      return join(ctx, source, right, at);
+      return join(ctx, source, right, joinOptions(named, at), at);
     }
     case "groupTuple":
       if (args.length > 0) throw new UnsupportedFeature("`groupTuple` with arguments");
@@ -549,39 +548,102 @@ function filePairs(fs: VirtualFs, pattern: string): Value[] {
   return out;
 }
 
+interface JoinOptions {
+  remainder: boolean;
+  by: number[];
+  failOnMismatch: boolean;
+  failOnDuplicate: boolean;
+}
+
+/** The options of `join`, checked as Nextflow does (conformance case join-options). */
+function joinOptions(named: Named, at: Position | null): JoinOptions {
+  const options: JoinOptions = { remainder: false, by: [0], failOnMismatch: false, failOnDuplicate: false };
+  for (const [key, value] of named) {
+    switch (key) {
+      case "remainder":
+      case "failOnMismatch":
+      case "failOnDuplicate":
+        if (typeof value !== "boolean") {
+          throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter '${key}' for operator 'join' -- Value don't match: class java.lang.Boolean`, at);
+        }
+        options[key] = value;
+        break;
+      case "by": {
+        const positions = Array.isArray(value) ? value : [value];
+        if (positions.length === 0 || positions.some((p) => typeof p !== "number" || p < 0)) {
+          throw new UnsupportedFeature("`join` with a `by` that is not a non-negative integer or a list of them", at);
+        }
+        options.by = [...new Set(positions as number[])];
+        break;
+      }
+      default:
+        throw new ScriptError(`Unknown argument '${key}' for operator 'join' -- Possible arguments: remainder, by, failOnMismatch, failOnDuplicate`, at);
+    }
+  }
+  if (options.remainder && named.get("failOnMismatch") === true) {
+    throw new ScriptError("Conflicting join operator options `remainder` and `failOnMismatch`", at);
+  }
+  return options;
+}
+
 /**
- * `join` without options (JoinOp): items are buffered by key and by side;
- * when both sides hold an item for a key, the first of each is emitted as
- * `[key, left values..., right values...]`. Unmatched items are dropped.
+ * `join` (JoinOp): items are buffered by key and by side; when both sides hold
+ * an item for a key, the first of each is emitted as `[key, left values...,
+ * right values...]`. Unmatched items are dropped, emitted when both inputs are
+ * done (`remainder`) or an error (`failOnMismatch`). `by` picks the positions
+ * of the key. A missing side is one `null`, and none when that side's items do
+ * not all carry values (probed, conformance case join-options).
  */
-function join(ctx: OperatorContext, left: Channel, right: Channel, at: Position | null): Channel {
+function join(ctx: OperatorContext, left: Channel, right: Channel, options: JoinOptions, at: Position | null): Channel {
   const node = ctx.network.node("join", at);
   const out = ctx.network.channel(node);
   // key -> side -> pending value lists, with their trace items
-  const buffer = new Map<string, { values: Value[]; item: number }[][]>();
+  const buffer = new Map<string, { keys: Value[]; values: Value[]; item: number }[][]>();
+  const seen: Set<string>[] = [new Set(), new Set()];
+  const valued = [true, true];
   let open = 2;
+  const emit = (result: Value[], items: number[]): void => {
+    out.emit(result.length === 1 ? result[0]! : result, items);
+  };
   const operator = {
     node,
     onNext(port: number, item: Value, id: number) {
-      // DataflowHelper.makeKey with pivot [0]
-      const keys = Array.isArray(item) ? item.slice(0, 1) : [item];
-      const values = Array.isArray(item) ? item.slice(1) : [];
+      const list = Array.isArray(item) ? item : [item];
+      if (options.by.some((i) => i >= list.length)) {
+        throw new UnsupportedFeature(`\`join\` with a \`by\` position beyond the ${list.length} element(s) of ${format(item)}`, at);
+      }
+      const keys = options.by.map((i) => list[i]!);
+      const values = list.filter((_, i) => !options.by.includes(i));
+      if (values.length === 0) valued[port] = false;
       const hash = hashKey(keys);
+      if (options.failOnDuplicate) {
+        if (seen[port]!.has(hash)) {
+          throw new ScriptError(`Detected join operation duplicate emission on ${port === 0 ? "left" : "right"} channel -- offending element: key=${keys.map(format).join(",")}; value=${values.map(format).join(",")}`, at);
+        }
+        seen[port]!.add(hash);
+      }
       let sides = buffer.get(hash);
       if (sides === undefined) buffer.set(hash, (sides = [[], []]));
-      sides[port]!.push({ values, item: id });
+      sides[port]!.push({ keys, values, item: id });
       if (sides[0]!.length === 0 || sides[1]!.length === 0) return;
       // addToList spreads each list into the result
       const l = sides[0]!.shift()!;
       const r = sides[1]!.shift()!;
-      const result: Value[] = [...keys, ...l.values, ...r.values];
-      out.emit(result.length === 1 ? result[0]! : result, [l.item, r.item]);
+      emit([...keys, ...l.values, ...r.values], [l.item, r.item]);
     },
     onComplete() {
       if (--open > 0) return;
-      // Items left without a partner are dropped when both inputs are done.
-      for (const sides of buffer.values()) {
-        for (const side of sides) for (const pending of side) ctx.network.discard(node, pending.item, "join-unmatched");
+      const rest = [...buffer.values()].flatMap((sides) => sides.flatMap((side, port) => side.map((pending) => ({ port, pending }))));
+      if (options.failOnMismatch && rest.length > 0) {
+        throw new ScriptError(`Join mismatch for the following entries: ${rest.map(({ pending }) => `key=${pending.keys.map(format).join(",")} values=[${pending.values.map(format).join(", ")}]`).join("; ")}`, at);
+      }
+      for (const { port, pending } of rest) {
+        if (options.remainder) {
+          const other = valued[1 - port]! ? [null] : [];
+          emit(port === 0 ? [...pending.keys, ...pending.values, ...other] : [...pending.keys, ...other, ...pending.values], [pending.item]);
+        } else {
+          ctx.network.discard(node, pending.item, "join-unmatched");
+        }
       }
       out.close();
     },

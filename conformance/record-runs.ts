@@ -100,9 +100,10 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         const selected=tasks.filter(t=>t.process===spec.process);
         if(selected.length!==spec.completed||new Set(selected.map(t=>t.task_id)).size!==spec.completed)throw Error("Native completed task count mismatch: "+spec.process);
         const endpoints:{time:number;delta:number}[]=[];
+        // A task can start and complete within the same millisecond of the trace (macOS, probed): an empty interval, not an invalid one.
         for(const t of selected){
           const start=Number(t.start),end=Number(t.complete);
-          if(t.status!=="COMPLETED"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<=start)throw Error("Invalid native task interval");
+          if(t.status!=="COMPLETED"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<start)throw Error("Invalid native task interval");
           endpoints.push({time:start,delta:1},{time:end,delta:-1});
         }
         let active=0,peak=0;
@@ -178,6 +179,27 @@ for (const name of readdirSync(processConfigDir).sort()) {
     const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
     runs[`config-process/${name}`] = { exit: 0, stdout: lines.sort() };
     console.log(`config-process/${name}: ${lines.length} lines`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// Launch cases: `nextflow run main.nf` with the nextflow.config of the case and the launch line described
+// by `launch.json` (`profile`: names for `-profile a,b`; `params`: `--name value`), the level field `launch`.
+const launchDir = join(here, "launch");
+for (const name of readdirSync(launchDir).sort()) {
+  const caseDir = join(launchDir, name);
+  if (!statSync(caseDir).isDirectory() || !wanted(`launch/${name}`)) continue;
+  const launch = JSON.parse(readFileSync(join(caseDir, "launch.json"), "utf8")) as { profile?: string[]; params?: Record<string, string | number | boolean> };
+  const args = [...(launch.profile === undefined ? [] : ["-profile", launch.profile.join(",")]), ...Object.entries(launch.params ?? {}).flatMap(([k, v]) => [`--${k}`, String(v)])];
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-launch-")));
+  try {
+    cpSync(caseDir, dir, { recursive: true });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...args], { cwd: dir, env, encoding: "utf8" });
+    if (result.status !== 0) throw new Error(`launch/${name}: exit ${result.status}\n${result.stderr}${result.stdout}`);
+    const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
+    runs[`launch/${name}`] = { exit: 0, stdout: lines };
+    console.log(`launch/${name}: ${lines.length} lines`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

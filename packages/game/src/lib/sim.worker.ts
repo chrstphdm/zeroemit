@@ -2,15 +2,15 @@
  * The simulator, off the main thread: lint while the player types, run on
  * demand. Messages are plain JSON (structured clone).
  */
-import type { Check } from "@zeroemit/levels";
+import type { Check, Launch } from "@zeroemit/levels";
 import { lintScript, run, type Diagnostic, type RunResult, type Trace } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
 import { evaluateChecks, type CheckResult } from "./checks.js";
 
 export type WorkerRequest =
   | { id: number; type: "lint"; code: string }
-  | { id: number; type: "run"; code: string; files: Record<string, string>; seed: number; checks: Check[] }
-  | { id: number; type: "plan"; code: string; files: Record<string, string>; seed: number };
+  | { id: number; type: "run"; code: string; files: Record<string, string>; seed: number; checks: Check[]; launch?: Launch }
+  | { id: number; type: "plan"; code: string; files: Record<string, string>; seed: number; launch?: Launch };
 
 export type WorkerResponse =
   | { id: number; type: "lint"; diagnostics: Diagnostic[] }
@@ -26,9 +26,9 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       response = { id: request.id, type: "lint", diagnostics: lintScript(request.code).diagnostics };
     } else if (request.type === "plan") {
       // The plan of the network is wired by running the workflow body; only the plan is sent back.
-      response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask }).trace.graph };
+      response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask, ...(request.launch === undefined ? {} : { launch: request.launch }) }).trace.graph };
     } else {
-      const result = run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask });
+      const result = run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask, ...(request.launch === undefined ? {} : { launch: request.launch }) });
       const checks = evaluateChecks(request.checks, lintScript(request.code).script, result, request.files);
       response = { id: request.id, type: "run", result, checks };
     }

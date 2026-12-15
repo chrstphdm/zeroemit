@@ -60,6 +60,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
     if(concurrency.length){
       writeFileSync(join(dir,"nextflow.config"),"trace {\n  enabled = true\n  file = 'concurrency.tsv'\n  raw = true\n  fields = 'task_id,process,status,start,complete'\n}\n",{flag:"wx"});
     }
+    const links=checks.flatMap(c=>"task_link" in c?[c.task_link]:[]);
     const budgets=checks.flatMap(c=>"treatment_budget" in c?[c.treatment_budget]:[]);
     const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
     if (outputs.length||budgets.length) {
@@ -84,6 +85,28 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         const want=[...view.view.lines];
         if(view.view.unordered){actual.sort();want.sort();}
         if(JSON.stringify(actual)!==JSON.stringify(want))throw Error("Native tuple observation failed");
+      }
+    }
+    if(links.length){
+      if(result.status!==0)throw Error("Native chain run failed");
+      const work=join(dir,"work"),paths=readdirSync(work,{recursive:true,encoding:"utf8"});
+      const taskDirs=paths.filter(p=>/^[^/]+\/[^/]+\/\.command\.sh$/.test(p)).map(p=>join(work,p.slice(0,-"/.command.sh".length)));
+      // Native reference exercises use distinct command names for these three stages.
+      const station:Record<string,string>={SIEVE:"sieve",SEPARATE:"separator",DIGEST:"digester"};
+      for(const link of links){
+        const src=station[link.from],dst=station[link.to];
+        if(!src||!dst)throw Error("No native task_link adapter for "+link.from+" -> "+link.to);
+        const command=(d:string,name:string)=>readFileSync(join(d,".command.sh"),"utf8").split("\n").some(l=>l.trim().startsWith("station "+name+" "));
+        const upstream=taskDirs.filter(d=>command(d,src)),downstream=taskDirs.filter(d=>command(d,dst));
+        if(upstream.length!==link.count||downstream.length!==link.count)throw Error("Native task link count mismatch");
+        const produced=new Set(upstream.map(d=>realpathSync(join(d,link.output))));
+        const used=new Set<string>();
+        for(const d of downstream){
+          const staged=join(d,link.output),actual=realpathSync(staged);
+          if(!lstatSync(staged).isSymbolicLink()||!produced.has(actual)||used.has(actual))throw Error("Native task link missing or duplicated: "+link.output);
+          used.add(actual);
+        }
+        console.log("Native link "+link.from+" -> "+link.to+": "+used.size+" actual staged symlinks");
       }
     }
     if(budgets.length){

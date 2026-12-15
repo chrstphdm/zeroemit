@@ -546,7 +546,10 @@ class Builder {
     if (ctx instanceof P.AssertStmtAltContext) {
       const c = ctx.assertStatement();
       const condition = this.expression(c._condition!);
-      return { kind: "assert", condition, message: c._message ? this.expression(c._message) : null, pos: at };
+      const first = ctx.start;
+      const last = c._condition!.stop;
+      const source = first !== null && last !== null && first.inputStream !== null ? first.inputStream.getTextFromRange(first.start, last.stop) : null;
+      return { kind: "assert", condition, message: c._message ? this.expression(c._message) : null, source, pos: at };
     }
     if (ctx instanceof P.VariableDeclarationStmtAltContext) return { ...this.variableDeclaration(ctx.variableDeclaration()), pos: at };
     if (ctx instanceof P.MultipleAssignmentStmtAltContext) {

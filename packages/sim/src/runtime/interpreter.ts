@@ -9,17 +9,26 @@
 import type * as N from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { NOT_HANDLED, listMethod } from "./list-methods.js";
+import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
+import { tap } from "./operators-more.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
   equals,
+  Decimal,
   format,
   integer,
   isMap,
   JsonSlurper,
+  memberEquals,
   NfPath,
   parseJson,
+  MapEntry,
+  ErrorValue,
+  Range,
   RuntimeObject,
+  makeRange,
   truth,
   typeName,
   type GMap,
@@ -28,6 +37,10 @@ import {
 } from "./values.js";
 import { PathProcesses, type TaskExecutor, type ProducedFile, type TaskSchedule, type TaskDiagnostic } from "./path-process.js";
 import type { VirtualFs } from "./vfs.js";
+import { charAt, repeat, stringMethod } from "./string-methods.js";
+import { castValue } from "./cast.js";
+import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
+import { indexRange } from "./ranges.js";
 
 class Scope {
   private readonly vars = new Map<string, Value>();
@@ -271,10 +284,34 @@ export class Interpreter {
         return null;
       case "throw":
         throw new UnsupportedFeature("`throw`", stmt.pos);
-      case "assert":
-        throw new UnsupportedFeature("`assert`", stmt.pos);
+      case "assert": {
+        if (truth(this.eval(stmt.condition, scope))) return null;
+        // The real message is the source of the statement, then a drawing of the values; only the first line is kept.
+        if (stmt.message !== null) {
+          throw new UnsupportedFeature("A failed `assert` with a message (the real message ends with an internal form of the expression)", stmt.pos);
+        }
+        if (stmt.source === null || stmt.source.includes("\n")) throw new UnsupportedFeature("A failed `assert` over several lines", stmt.pos);
+        throw new AssertionFailed(stmt.source, stmt.pos);
+      }
       case "try":
-        throw new UnsupportedFeature("`try`/`catch`", stmt.pos);
+        return this.tryCatch(stmt, scope);
+    }
+  }
+
+  /** `try`/`catch`: the first `catch` that takes the error runs; an error the simulator refuses is never caught. */
+  private tryCatch(stmt: N.TryCatchStmt, scope: Scope): Value {
+    try {
+      return this.exec(stmt.body, new Scope(scope));
+    } catch (error) {
+      if (!(error instanceof ScriptError)) throw error;
+      const exception = exceptionOf(error);
+      for (const clause of stmt.catches) {
+        if (!catches(clause.param.type === null ? null : clause.param.type.name, exception, clause.pos)) continue;
+        const inner = new Scope(scope);
+        inner.declare(clause.param.name, new ErrorValue(error.message, exception));
+        return this.exec(clause.body, inner);
+      }
+      throw error;
     }
   }
 
@@ -292,10 +329,10 @@ export class Interpreter {
 
   private assign(stmt: N.AssignmentStmt, scope: Scope): void {
     const target = stmt.target;
-    if (stmt.op === "+=" || stmt.op === "-=") {
-      // `x += y` is `x = x + y` (conformance case compound-assign), on a variable only.
+    if (["+=", "-=", "*=", "/=", "%=", "**="].includes(stmt.op)) {
+      // `x += y` is `x = x + y` (conformance cases compound-assign and numbers), on a variable only.
       if (target.kind !== "variable") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on a property, an index or a tuple`, stmt.pos);
-      const sum: N.BinaryExpr = { kind: "binary", op: stmt.op[0]!, left: target, right: stmt.source, parens: 0, pos: stmt.pos };
+      const sum: N.BinaryExpr = { kind: "binary", op: stmt.op.slice(0, -1), left: target, right: stmt.source, parens: 0, pos: stmt.pos };
       const value = this.binary(sum, scope);
       if (!scope.set(target.name, value)) throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on an undeclared variable`, stmt.pos);
       return;
@@ -327,7 +364,11 @@ export class Interpreter {
         return constant(expr);
       case "gstring": {
         let text = expr.strings[0]!;
-        expr.values.forEach((v, i) => (text += format(this.eval(v, scope)) + (expr.strings[i + 1] ?? "")));
+        expr.values.forEach((v, i) => {
+          // A range in a GString is read as the list of its numbers (conformance case ranges).
+          const value = this.eval(v, scope);
+          text += format(value instanceof Range ? Array.from(value) : value) + (expr.strings[i + 1] ?? "");
+        });
         return text;
       }
       case "property": {
@@ -346,6 +387,8 @@ export class Interpreter {
         const operand = this.eval(expr.operand, scope);
         if (expr.op === "!") return !truth(operand);
         if (expr.op === "-" && typeof operand === "number") return integer(-operand);
+        if (expr.op === "-" && operand instanceof Decimal) return negate(operand);
+        if (expr.op === "~" && typeof operand === "number") return ~operand;
         throw new UnsupportedFeature(`The unary operator \`${expr.op}\` on a ${typeName(operand)}`, expr.pos);
       }
       case "ternary":
@@ -363,10 +406,14 @@ export class Interpreter {
         for (const entry of expr.entries) map.set(mapKey(this.eval(entry.key, scope), entry.pos), this.eval(entry.value, scope));
         return map;
       }
-      case "range":
-        throw new UnsupportedFeature("Ranges", expr.pos);
+      case "range": {
+        const from = this.eval(expr.from, scope);
+        const to = this.eval(expr.to, scope);
+        if (typeof from !== "number" || typeof to !== "number") throw new UnsupportedFeature("A range of anything but integers", expr.pos);
+        return makeRange(from, to, !expr.inclusive);
+      }
       case "cast":
-        throw new UnsupportedFeature("`as`", expr.pos);
+        return castValue(this.eval(expr.expr, scope), expr.type, expr.pos);
       case "instanceof":
         throw new UnsupportedFeature("`instanceof`", expr.pos);
       case "new":
@@ -484,9 +531,15 @@ export class Interpreter {
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
-        if (Array.isArray(right)) return right.some((item) => equals(item, left));
+        if (Array.isArray(right)) return right.some((item) => memberEquals(item, left));
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
+      case "<=>": {
+        // Integers and strings give -1, 0 or 1 (conformance case list-methods).
+        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
+        if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
+        return left === right ? 0 : (left as number | string) < (right as number | string) ? -1 : 1;
+      }
       case "==":
         return equals(left, right);
       case "!=":
@@ -495,7 +548,11 @@ export class Interpreter {
       case "<=":
       case ">":
       case ">=": {
-        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
+        if (isNum(left) && isNum(right)) {
+          const order = compareNum(left, right);
+          return op === "<" ? order < 0 : op === "<=" ? order <= 0 : op === ">" ? order > 0 : order >= 0;
+        }
+        const both = typeof left === "string" && typeof right === "string";
         if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)}`, expr.pos);
         const l = left as number | string;
         const r = right as number | string;
@@ -503,6 +560,7 @@ export class Interpreter {
       }
       case "+":
         if (typeof left === "number" && typeof right === "number") return integer(left + right);
+        if (isNum(left) && isNum(right)) return add(left, right);
         if (typeof left === "string") return left + format(right);
         // Map.plus: a new map, the right one's entries override (conformance case map-plus).
         if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
@@ -518,20 +576,32 @@ export class Interpreter {
           for (const [k, v] of right) left.set(k, v);
           return left;
         }
+        if (typeof left === "number" && typeof right === "number") return bitwise(op, left, right);
         break;
       case "-":
       case "*":
       case "%":
-      case "/": {
-        if (typeof left !== "number" || typeof right !== "number") break;
-        if (op === "-") return integer(left - right);
-        if (op === "*") return integer(left * right);
-        if (right === 0) throw new ScriptError("Division by zero", expr.pos);
-        if (op === "%") return integer(left % right);
-        // Integer / Integer is a BigDecimal in Groovy: only exact quotients are supported.
-        if (left % right !== 0) throw new UnsupportedFeature("A division with a decimal result", expr.pos);
-        return integer(left / right);
+      case "/":
+      case "**": {
+        if (op === "*" && typeof left === "string" && typeof right === "number") return repeat(left, right, expr.pos);
+        if (!isNum(left) || !isNum(right)) break;
+        const ints = typeof left === "number" && typeof right === "number";
+        if (op === "-") return ints ? integer(left - right) : subtract(left, right);
+        if (op === "*") return ints ? integer(left * right) : multiply(left, right);
+        if (op === "**") return power(left, right, expr.pos);
+        if (op === "%") {
+          if (ints && right === 0) throw new ScriptError("/ by zero", expr.pos);
+          return ints ? integer(left % right) : remainder(left, right, expr.pos);
+        }
+        // `/` is a BigDecimal division in Groovy, even on two integers (conformance case numbers).
+        return divide(left, right, expr.pos);
       }
+      case "&":
+      case "|":
+      case "^":
+      case ">>":
+        if (typeof left === "number" && typeof right === "number") return bitwise(op, left, right);
+        break;
     }
     throw new UnsupportedFeature(`The operator \`${op}\` on a ${typeName(left)} and a ${typeName(right)}`, expr.pos);
   }
@@ -559,6 +629,7 @@ export class Interpreter {
         throw located(error, expr.pos);
       }
     }
+    if (object instanceof Channel && (name === "set" || name === "tap")) return this.nameOperator(object, name, expr, scope);
     const args = expr.args.positional.map((a) => this.eval(a, scope));
     try {
       const at = expr.method.pos ?? expr.pos;
@@ -568,6 +639,27 @@ export class Interpreter {
       if (object instanceof Channel) return channelOperator(this.ops, object, name, named, args, at);
       if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``);
       return method(object, name, args, this, expr.pos);
+    } catch (error) {
+      throw located(error, expr.pos);
+    }
+  }
+
+  /** `set { name }` and `tap { name }`: the closure holds only the name of the variable to declare. */
+  private nameOperator(object: Channel, name: "set" | "tap", expr: N.MethodCallExpr, scope: Scope): Value {
+    const [closure, ...rest] = expr.args.positional;
+    const only = closure?.kind === "closure" && closure.body.statements.length === 1 ? closure.body.statements[0]! : null;
+    if (rest.length > 0 || expr.args.named.length > 0 || only?.kind !== "expr" || only.expr.kind !== "variable" || closure?.kind !== "closure" || closure.params.length > 0) {
+      throw new UnsupportedFeature(`\`${name}\` without a closure holding only a variable name`, expr.pos);
+    }
+    try {
+      const at = expr.method.pos ?? expr.pos;
+      if (name === "set") {
+        scope.declare(only.expr.name, object);
+        return null;
+      }
+      const { out, copy } = tap(this.ops, object, at);
+      scope.declare(only.expr.name, copy);
+      return out;
     } catch (error) {
       throw located(error, expr.pos);
     }
@@ -634,6 +726,7 @@ function located(error: unknown, at: N.Position): unknown {
 }
 
 function constant(expr: N.ConstantExpr): Value {
+  if (typeof expr.value === "number" && /^[0-9]+\.[0-9]+$/.test(expr.verbatim ?? "")) return parseDecimalLiteral(expr.verbatim!);
   if (typeof expr.value === "number" && !/^[0-9]+$/.test(expr.verbatim ?? "")) {
     throw new UnsupportedFeature(`The number literal ${expr.verbatim ?? expr.value}`, expr.pos);
   }
@@ -661,6 +754,8 @@ function destructure(value: Value, count: number, at: N.Position): Value[] {
 function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
+  if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
+  if (object instanceof ErrorValue && name === "message") return object.message;
   if (object instanceof WorkflowRef && name === "out") {
     if (object.out === null) {
       throw new ScriptError(`Access to '${object.node.name}.out' is undefined since the workflow '${object.node.name}' has not been invoked before accessing the output attribute`, at);
@@ -700,14 +795,14 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
 function index(object: Value, key: Value, at: N.Position): Value {
   if (object === null) throw new ScriptError("Cannot invoke method getAt() on null object", at);
   if (isMap(object)) return object.get(mapKey(key, at)) ?? null;
+  if (key instanceof Range && (Array.isArray(object) || typeof object === "string")) return indexRange(object, key, at);
   if (typeof key === "number" && Array.isArray(object)) {
-    // List.getAt: negative indexes count from the end; out of range is null.
+    // List.getAt: negative indexes count from the end; past the end is null, before the start an error.
+    if (key < -object.length) throw new ScriptError(`Negative array index [${key}] too large for array size ${object.length}`, at);
     return object[key < 0 ? object.length + key : key] ?? null;
   }
   if (typeof key === "number" && typeof object === "string") {
-    const i = key < 0 ? object.length + key : key;
-    if (i < 0 || i >= object.length) throw new ScriptError(`String index out of range: ${key}`, at);
-    return object[i]!;
+    return charAt(object, key, at);
   }
   throw new UnsupportedFeature(`Indexing a ${typeName(object)} with a ${typeName(key)}`, at);
 }
@@ -724,8 +819,20 @@ function closureArg(args: Value[], name: string): Closure {
   return value;
 }
 
+/**
+ * Calls the closure of a map method on one entry: a closure with two
+ * parameters gets the key and the value, one with one parameter (or `it`)
+ * gets the entry (conformance case map-iteration).
+ */
+function mapCall(interp: Interpreter, closure: Closure, [key, value]: [MapKey, Value], name: string): Value {
+  if (closure.paramCount === 2) return interp.callClosure(closure, [key, value]);
+  if (closure.paramCount <= 1) return interp.callClosure(closure, [new MapEntry(key, value)]);
+  throw new UnsupportedFeature(`\`${name}\` on a map with a closure of ${closure.paramCount} parameters: take the entry, or a key and a value`);
+}
+
 /** The Groovy methods of the subset, on strings, lists and maps. */
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
+  if (object instanceof ErrorValue && name === "getMessage" && args.length === 0) return object.message;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
@@ -740,46 +847,11 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
     }
   }
   if (typeof object === "string") {
-    switch (name) {
-      case "size":
-        arity(0);
-        return object.length;
-      case "toUpperCase":
-        arity(0);
-        return object.toUpperCase();
-      case "toLowerCase":
-        arity(0);
-        return object.toLowerCase();
-      case "trim":
-        arity(0);
-        return object.trim();
-      case "startsWith":
-        arity(1);
-        return object.startsWith(stringArg(args, 0, name));
-      case "endsWith":
-        arity(1);
-        return object.endsWith(stringArg(args, 0, name));
-      case "replace":
-        arity(2);
-        return object.split(stringArg(args, 0, name)).join(stringArg(args, 1, name));
-      case "toInteger": {
-        arity(0);
-        if (!/^[+-]?[0-9]+$/.test(object)) throw new ScriptError(`For input string: "${object}"`, at);
-        return integer(Number(object));
-      }
-      case "split": {
-        arity(1);
-        // String.split takes a regex: only separators without regex characters are supported.
-        const sep = stringArg(args, 0, name);
-        if (sep === "" || /[\\^$.|?*+()[\]{}]/.test(sep)) throw new UnsupportedFeature(`\`split\` with the separator '${sep}'`);
-        if (object === "") return [""];
-        const parts = object.split(sep);
-        // Java drops the trailing empty strings.
-        while (parts.length > 0 && parts.at(-1) === "") parts.pop();
-        return parts;
-      }
-    }
+    const result = stringMethod(object, name, args, at);
+    if (result !== undefined) return result;
   } else if (Array.isArray(object)) {
+    const handled = listMethod(object, name, args, (closure, values) => interp.callClosure(closure, values), at);
+    if (handled !== NOT_HANDLED) return handled;
     switch (name) {
       case "size":
         arity(0);
@@ -794,10 +866,10 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return name === "first" ? object[0]! : object.at(-1)!;
       case "contains":
         arity(1);
-        return object.some((item) => equals(item, args[0]!));
+        return object.some((item) => memberEquals(item, args[0]!));
       case "indexOf":
         arity(1);
-        return object.findIndex((item) => equals(item, args[0]!));
+        return object.findIndex((item) => memberEquals(item, args[0]!));
       case "join":
         arity(1);
         return object.map(format).join(stringArg(args, 0, name));
@@ -820,13 +892,6 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         const closure = closureArg(args, name);
         for (const item of object) interp.callClosure(closure, [item]);
         return object;
-      }
-      case "sum": {
-        arity(0);
-        // An empty list sums to null; only integers are supported.
-        if (object.length === 0) return null;
-        if (!object.every((item) => typeof item === "number")) throw new UnsupportedFeature("`sum` of values that are not all integers");
-        return integer((object as number[]).reduce((a, b) => a + b, 0));
       }
       case "groupBy": {
         const closure = closureArg(args, name);
@@ -856,11 +921,40 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return object.has(mapKey(args[0]!, at));
       case "each": {
         const closure = closureArg(args, name);
-        if (closure.paramCount !== 2) throw new UnsupportedFeature("`each` on a map with a closure that does not take a key and a value");
-        for (const [k, v] of object) interp.callClosure(closure, [k, v]);
+        for (const entry of object) mapCall(interp, closure, entry, name);
         return object;
       }
+      case "collect": {
+        const closure = closureArg(args, name);
+        return [...object].map((entry) => mapCall(interp, closure, entry, name));
+      }
+      case "findAll": {
+        const closure = closureArg(args, name);
+        const kept: GMap = new Map();
+        for (const entry of object) if (truth(mapCall(interp, closure, entry, name))) kept.set(entry[0], entry[1]);
+        return kept;
+      }
+      case "find": {
+        const closure = closureArg(args, name);
+        for (const entry of object) if (truth(mapCall(interp, closure, entry, name))) return new MapEntry(entry[0], entry[1]);
+        return null;
+      }
+      case "any": {
+        const closure = closureArg(args, name);
+        return [...object].some((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "every": {
+        const closure = closureArg(args, name);
+        return [...object].every((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "sum":
+        // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).
+        throw new UnsupportedFeature("`sum` on a map: Nextflow does not accept it. Sum the values instead, with `values().sum()` or `collect { k, v -> v }.sum()`", at);
     }
+  }
+  if (isNum(object)) {
+    const result = numberMethod(object, name, args, at);
+    if (result !== undefined) return result;
   }
   throw new UnsupportedFeature(`The method \`${name}\` of a ${typeName(object)}`, at);
 }

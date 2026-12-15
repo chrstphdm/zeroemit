@@ -18,6 +18,14 @@
   --fault-wash: #fbeceb;
   --select: #cfe0f7;
 
+  /* The console, docked under the editor like a terminal panel (owner request, #136): the only dark surface. */
+  --term-bg: #11151b;
+  --term-edge: #232a34;
+  --term-grip: #7c8794;
+  --term-ink: #e3e8ee;
+  --term-mute: #9ba6b2;
+  --term-fault: #ff8f86;
+
   /* One hue per story scale, on the act number. */
   --act-plot: #2b59c3;
   --act: var(--act-plot);

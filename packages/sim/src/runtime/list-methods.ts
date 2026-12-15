@@ -1,0 +1,275 @@
+/**
+ * The methods of List and Iterable documented on
+ * https://docs.seqera.io/nextflow/reference/stdlib-types/list and `/iterable`
+ * (family 2 of the coverage plan, #137). Every behaviour here was probed with
+ * the pinned Nextflow and is recorded in conformance/cases/list-methods*.
+ * What the probe could not settle is refused rather than guessed.
+ */
+import type { Position } from "../ast/nodes.js";
+import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { Closure, equals, format, hashKey, integer, truth, typeName, type Value } from "./values.js";
+
+/** Returned when the method is not one of this module's. */
+export const NOT_HANDLED = Symbol("not handled");
+
+type Call = (closure: Closure, args: Value[]) => Value;
+
+/** Methods whose result the simulator cannot represent faithfully: refused, with the reason. */
+const NOT_RECOMMENDED: Readonly<Record<string, string>> = {
+  getIndices: "`getIndices` returns a range, which the simulator does not support",
+  toSet: "`toSet` returns a Set, whose print order depends on Java hashing, which the simulator does not reproduce",
+};
+
+function closureOf(value: Value | undefined, name: string, ...counts: number[]): Closure {
+  if (!(value instanceof Closure)) throw new UnsupportedFeature(`\`${name}\` without a closure`);
+  if (!counts.includes(value.paramCount)) {
+    throw new UnsupportedFeature(`\`${name}\` with a closure of ${value.paramCount} parameter(s): it takes ${counts.join(" or ")}`);
+  }
+  return value;
+}
+
+function intArg(value: Value | undefined, name: string): number {
+  if (typeof value !== "number") throw new UnsupportedFeature(`\`${name}\` with an argument that is not an integer`);
+  return value;
+}
+
+type Kind = "number" | "string" | "boolean";
+
+/** Values Java can compare with `compareTo`: all numbers, all strings or all booleans. */
+function comparableKind(values: readonly Value[], what: string): Kind | null {
+  if (values.length === 0) return null;
+  const kind = typeof values[0];
+  if ((kind !== "number" && kind !== "string" && kind !== "boolean") || values.some((v) => typeof v !== kind)) {
+    throw new UnsupportedFeature(`${what} of values that are not all integers, all strings or all booleans`);
+  }
+  return kind;
+}
+
+function compareValues(a: Value, b: Value): number {
+  if (typeof a === "boolean") return Number(a) - Number(b as boolean);
+  return a === b ? 0 : (a as number | string) < (b as number | string) ? -1 : 1;
+}
+
+/** A comparison made of a closure: one parameter maps to a key, two parameters compare. */
+function comparator(closure: Closure, call: Call, items: readonly Value[], what: string): (a: Value, b: Value) => number {
+  if (closure.paramCount === 2) {
+    return (a, b) => {
+      const result = call(closure, [a, b]);
+      if (typeof result !== "number") throw new UnsupportedFeature(`${what} with a comparator that does not return an integer`);
+      return result;
+    };
+  }
+  const keys = new Map<Value, Value>();
+  for (const item of items) keys.set(item, call(closure, [item]));
+  comparableKind([...keys.values()], what);
+  return (a, b) => compareValues(keys.get(a)!, keys.get(b)!);
+}
+
+function sortedCopy(list: readonly Value[], args: Value[], call: Call, name: string): Value[] {
+  if (args.length === 0) {
+    comparableKind(list, `\`${name}\``);
+    return [...list].sort(compareValues);
+  }
+  const closure = closureOf(args[0], name, 1, 2);
+  // A key closure runs once per element (items are keyed by position, so duplicates are fine).
+  if (closure.paramCount === 1) {
+    const keyed = list.map((item, i) => ({ item, key: call(closure, [item]), i }));
+    comparableKind(keyed.map((k) => k.key), `\`${name}\``);
+    return keyed.sort((a, b) => compareValues(a.key, b.key)).map((k) => k.item);
+  }
+  const compare = comparator(closure, call, list, `\`${name}\``);
+  return [...list].sort(compare);
+}
+
+/** `max`/`min`: the first of the equal extremes wins, an empty list gives null. */
+function extreme(list: readonly Value[], args: Value[], call: Call, name: "max" | "min"): Value {
+  if (list.length === 0) return null;
+  let compare: (a: Value, b: Value) => number;
+  if (args.length === 0) {
+    comparableKind(list, `\`${name}\``);
+    compare = compareValues;
+  } else {
+    compare = comparator(closureOf(args[0], name, 1, 2), call, list, `\`${name}\``);
+  }
+  let best: Value = list[0]!;
+  for (const item of list.slice(1)) {
+    const order = compare(item, best);
+    if (name === "max" ? order > 0 : order < 0) best = item;
+  }
+  return best;
+}
+
+/** `sum`: integers add, strings and lists concatenate; an empty list sums to null. */
+function sum(values: readonly Value[]): Value {
+  if (values.length === 0) return null;
+  if (values.every((v) => typeof v === "number")) return integer((values as number[]).reduce((a, b) => a + b, 0));
+  if (values.every((v) => typeof v === "string")) return (values as string[]).join("");
+  if (values.every((v) => Array.isArray(v))) return (values as Value[][]).flat(1);
+  throw new UnsupportedFeature("`sum` of values that are not all integers, all strings or all lists");
+}
+
+/** `sort(false)` and `unique(false)` work on a copy; the flag may only come first. */
+function mutateFlag(args: Value[], name: string): [boolean, Value[]] {
+  if (typeof args[0] === "boolean") return [args[0] === false, args.slice(1)];
+  if (args.length > 1) throw new UnsupportedFeature(`\`${name}\` with these arguments`);
+  return [false, args];
+}
+
+function flatten(list: readonly Value[]): Value[] {
+  return list.flatMap((item) => (Array.isArray(item) ? flatten(item) : [item]));
+}
+
+/** The first of each equal element (or key, or comparator class), in order. */
+function uniqueOf(list: readonly Value[], args: Value[], call: Call, name: string): Value[] {
+  if (args.length > 1) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+  const kept: Value[] = [];
+  if (args.length === 0) {
+    comparableKind(list, `\`${name}\``);
+    const seen = new Set<string>();
+    for (const item of list) if (!seen.has(hashKey(item))) (seen.add(hashKey(item)), kept.push(item));
+    return kept;
+  }
+  const closure = closureOf(args[0], name, 1, 2);
+  if (closure.paramCount === 1) {
+    const seen = new Set<string>();
+    for (const item of list) {
+      const key = hashKey(call(closure, [item]));
+      if (!seen.has(key)) (seen.add(key), kept.push(item));
+    }
+    return kept;
+  }
+  const compare = comparator(closure, call, list, `\`${name}\``);
+  for (const item of list) if (!kept.some((k) => compare(k, item) === 0)) kept.push(item);
+  return kept;
+}
+
+function collate(list: readonly Value[], args: Value[]): Value {
+  let keepRemainder = true;
+  const rest = [...args];
+  if (typeof rest.at(-1) === "boolean") keepRemainder = rest.pop() as boolean;
+  if (rest.length < 1 || rest.length > 2) throw new UnsupportedFeature("`collate` with these arguments");
+  const size = intArg(rest[0], "collate");
+  const step = rest.length === 2 ? intArg(rest[1], "collate") : size;
+  if (size < 1 || step < 1) throw new UnsupportedFeature("`collate` with a size or a step below 1");
+  const chunks: Value[][] = [];
+  for (let i = 0; i < list.length; i += step) chunks.push(list.slice(i, i + size));
+  return keepRemainder ? chunks : chunks.filter((c) => c.length === size);
+}
+
+export function listMethod(list: Value[], name: string, args: Value[], call: Call, at: Position): Value | typeof NOT_HANDLED {
+  const arity = (n: number) => {
+    if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+  };
+  const notRecommended = NOT_RECOMMENDED[name];
+  if (notRecommended !== undefined) throw new UnsupportedFeature(notRecommended, at);
+  switch (name) {
+    case "any":
+    case "every": {
+      arity(1);
+      const closure = closureOf(args[0], name, 1);
+      return name === "any" ? list.some((item) => truth(call(closure, [item]))) : list.every((item) => truth(call(closure, [item])));
+    }
+    case "inject": {
+      if (args.length !== 1 && args.length !== 2) throw new UnsupportedFeature(`\`inject\` with ${args.length} arguments`);
+      const closure = closureOf(args.at(-1), name, 2);
+      let items = list;
+      let acc: Value;
+      if (args.length === 2) acc = args[0]!;
+      else {
+        if (list.length === 0) throw new ScriptError("Cannot call inject() on an empty collection without passing an initial value.", at);
+        acc = list[0]!;
+        items = list.slice(1);
+      }
+      for (const item of items) acc = call(closure, [acc, item]);
+      return acc;
+    }
+    case "sort": {
+      // In place (the list itself is returned); `sort(false)` sorts a copy. Probed: conformance case list-sort-unique.
+      const [copy, rest] = mutateFlag(args, name);
+      const sorted = sortedCopy(list, rest, call, name);
+      return copy ? sorted : (list.splice(0, list.length, ...sorted), list);
+    }
+    case "unique": {
+      const [copy, rest] = mutateFlag(args, name);
+      const kept = uniqueOf(list, rest, call, name);
+      return copy ? kept : (list.splice(0, list.length, ...kept), list);
+    }
+    case "flatten":
+      arity(0);
+      return flatten(list);
+    case "toSorted":
+      if (args.length > 1) throw new UnsupportedFeature(`\`toSorted\` with ${args.length} arguments`);
+      return sortedCopy(list, args, call, name);
+    case "toUnique":
+      if (args.length > 1) throw new UnsupportedFeature(`\`toUnique\` with ${args.length} arguments`);
+      return uniqueOf(list, args, call, name);
+    case "max":
+    case "min":
+      if (args.length > 1) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+      return extreme(list, args, call, name);
+    case "sum": {
+      if (args.length === 0) return sum(list);
+      arity(1);
+      const closure = closureOf(args[0], name, 1);
+      return sum(list.map((item) => call(closure, [item])));
+    }
+    case "join":
+      // join() has the empty string as its separator; join(sep) is the older implementation.
+      if (args.length !== 0) return NOT_HANDLED;
+      return list.map(format).join("");
+    case "collectMany": {
+      arity(1);
+      const closure = closureOf(args[0], name, 1);
+      return list.flatMap((item) => {
+        const result = call(closure, [item]);
+        if (!Array.isArray(result)) throw new UnsupportedFeature(`\`collectMany\` with a closure that returns a ${typeName(result)}`);
+        return result;
+      });
+    }
+    case "take": {
+      arity(1);
+      return list.slice(0, Math.max(0, intArg(args[0], name)));
+    }
+    case "takeWhile": {
+      arity(1);
+      const closure = closureOf(args[0], name, 1);
+      const end = list.findIndex((item) => !truth(call(closure, [item])));
+      return end < 0 ? [...list] : list.slice(0, end);
+    }
+    case "reverse":
+      arity(0);
+      return [...list].reverse();
+    case "head":
+      arity(0);
+      if (list.length === 0) throw new ScriptError("Cannot access first() element from an empty List", at);
+      return list[0]!;
+    case "tail":
+      arity(0);
+      if (list.length === 0) throw new ScriptError("Cannot access tail() for an empty iterable", at);
+      return list.slice(1);
+    case "init":
+      arity(0);
+      if (list.length === 0) throw new ScriptError("Cannot access init() for an empty Iterable", at);
+      return list.slice(0, -1);
+    case "subList": {
+      arity(2);
+      const from = intArg(args[0], name);
+      const to = intArg(args[1], name);
+      if (from < 0 || to > list.length || from > to) throw new UnsupportedFeature("`subList` with indexes outside the list", at);
+      return list.slice(from, to);
+    }
+    case "withIndex":
+      arity(0);
+      return list.map((item, i) => [item, i]);
+    case "collate":
+      return collate(list, args);
+    case "intersect": {
+      arity(1);
+      const right = args[0];
+      if (!Array.isArray(right)) throw new UnsupportedFeature("`intersect` with an argument that is not a list");
+      return list.filter((item) => right.some((other) => equals(item, other)));
+    }
+    default:
+      return NOT_HANDLED;
+  }
+}

@@ -217,13 +217,13 @@ solution: |
   
   workflow {
       readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
-      plastics = readings.filter { meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('plastics') }
-      oil = readings.filter { meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('oil') }
-      solvents = readings.filter { meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('solvents') }
-      SIEVE(plastics).view { meta, f -> meta.id }
-      DIGEST(oil).view { meta, f -> meta.id }
+      plastics = readings.filter { _meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('plastics') }
+      oil = readings.filter { _meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('oil') }
+      solvents = readings.filter { _meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('solvents') }
+      SIEVE(plastics).view { meta, _f -> meta.id }
+      DIGEST(oil).view { meta, _f -> meta.id }
       filtered = FILTER(solvents)
-      filtered.treated.view { meta, f -> meta.id }
+      filtered.treated.view { meta, _f -> meta.id }
   }
 docs:
   - https://www.nextflow.io/docs/latest/process.html

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
-import { executeStationTask } from "../../stations/dist/index.js";
+import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
 import { run, type RunResult } from "./run.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -58,6 +58,10 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       const { lines, unordered } = check.stdout;
       if (unordered === true) expect([...result.stdout].sort()).toEqual([...lines].sort());
       else expect(result.stdout).toEqual(lines);
+    } else if ("treatment_budget" in check) {
+      const score=assessTreatmentBudget(check.treatment_budget,Object.fromEntries(levelFiles(level,"solution")),result.taskDiagnostics??[],result.producedFiles??[]);
+      expect(score.ok).toBe(true);
+      if(score.boom)expect(checkTaskResources(score.boom,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("shared_resource" in check) {
       expect(checkSharedResource(check.shared_resource,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("task_resources" in check) {
@@ -99,9 +103,9 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         if (!parsed.ok) throw new Error(`${key}: invalid level`);
         const files = Object.fromEntries(levelFiles(parsed.level, "solution"));
         const script = files["main.nf"]!;
-        const unordered = parsed.level.checks.some((c) => "view" in c && c.view.unordered === true);
+        const unordered = parsed.level.checks.some((c) => ("view" in c && c.view.unordered === true) || "treatment_budget" in c);
         for (const seed of SEEDS) {
-          const result = run(script, { files, seed, ...(parsed.level.checks.some(c=>"task_outputs" in c)?{taskExecutor:executeStationTask}:{}) });
+          const result = run(script, { files, seed, ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
         }

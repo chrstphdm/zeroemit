@@ -29,7 +29,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask }).trace.graph };
     } else {
       const result = run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask });
-      const checks = evaluateChecks(request.checks, lintScript(request.code).script, result);
+      const checks = evaluateChecks(request.checks, lintScript(request.code).script, result, request.files);
       response = { id: request.id, type: "run", result, checks };
     }
   } catch (error) {

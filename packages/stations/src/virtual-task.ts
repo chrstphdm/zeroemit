@@ -29,7 +29,7 @@ export function executeStationTask({script,files,resource,resourceMode,threshold
   const logs={exitCode:status,stdout:"",stderr:errors.length?errors.join("\n")+"\n":""};
  return status===0?{kind:"success",files:output,...logs}:{kind:"error",message:errors.join("\n"),...logs};
  }
- const m=/^station (sieve|separator) --in ([A-Za-z0-9][A-Za-z0-9_.-]*) --out ([A-Za-z0-9][A-Za-z0-9_.-]*)(?: --residue ([A-Za-z0-9][A-Za-z0-9_.-]*))?$/.exec(script.trim());
+ const m=/^station (sieve|separator|filter|extractor|digester|incinerator) --in ([A-Za-z0-9][A-Za-z0-9_.-]*) --out ([A-Za-z0-9][A-Za-z0-9_.-]*)(?: --residue ([A-Za-z0-9][A-Za-z0-9_.-]*))?$/.exec(script.trim());
  if(!m)return {kind:"unsupported",message:"Task command outside supported treatment lessons"};
  const names=m.slice(2).filter((v):v is string=>v!==undefined);
  if(new Set(names).size!==names.length)return {kind:"error",message:"Station files must have distinct names"};

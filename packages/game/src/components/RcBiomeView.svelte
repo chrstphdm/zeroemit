@@ -3,6 +3,9 @@
   import { untrack } from "svelte";
   import { projectPlot, diffPlot, PLOT_OPTIONS, plotCatalog, type PlotProjection } from "../lib/biome-adapter.js";
 
+  const hd = import.meta.env.VITE_RC_HD === "1";
+  const options = hd ? { ...PLOT_OPTIONS, surfaceTint: "material" as const, tintOpacity: 0.8 } : PLOT_OPTIONS;
+
   interface Renderer {
     setScene(scene: unknown, options: unknown): unknown;
     updateCells(updates: unknown): unknown;
@@ -16,10 +19,14 @@
   let renderer = $state.raw<Renderer | null>(null);
   let failed = $state(false);
   let previous: PlotProjection | null = null;
-  const projection = $derived(projectPlot({ tiles: $state.snapshot(tiles), threshold }, new Set(lit)));
+  const projection = $derived(projectPlot({ tiles: $state.snapshot(tiles), threshold }, new Set(lit), "Zero Emit", { decor: hd }));
 
   $effect(() => {
-    const catalogue = plotCatalog(lang);
+    const base = plotCatalog(lang);
+    const catalogue = hd ? { ...base,
+      biomes: Object.fromEntries(Object.entries(base.biomes).map(([id, definition]) => [id, { ...definition, sprite: "ze-" + id }])),
+      layers: Object.fromEntries(Object.entries(base.layers).map(([id, definition]) => [id, { ...definition, material: "ze-" + definition.sprite, materialSides: true, materialCorners: true }]))
+    } : base;
     const target = container;
     let cancelled = false;
     let instance: Renderer | null = null;
@@ -34,7 +41,7 @@
       instance = next;
       try {
         const current = untrack(() => projection);
-        next.setScene(current.scene, PLOT_OPTIONS);
+        next.setScene(current.scene, options);
         previous = current;
         renderer = next;
       } catch {
@@ -54,7 +61,7 @@
     if (!renderer) return;
     try {
       const change = diffPlot(previous, current);
-      if (change.kind === "replace") renderer.setScene(change.scene, PLOT_OPTIONS);
+      if (change.kind === "replace") renderer.setScene(change.scene, options);
       else if (change.kind === "patch") renderer.updateCells(change.updates);
       previous = current;
     } catch {

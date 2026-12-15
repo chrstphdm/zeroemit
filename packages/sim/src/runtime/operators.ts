@@ -7,6 +7,7 @@ import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { compareNum, isNum } from "./numbers.js";
 import { NfSet } from "./sets.js";
 import { moreOperator } from "./operators-more.js";
 import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
@@ -186,9 +187,8 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       return join(ctx, source, right, joinOptions(named, at), at);
     }
     case "groupTuple":
-      noOptions(method, named);
       if (args.length > 0) throw new UnsupportedFeature("`groupTuple` with arguments");
-      return groupTuple(ctx, source, at);
+      return groupTuple(ctx, source, groupTupleOptions(ctx, named, at), at);
     case "combine": {
       noOptions(method, named);
       const right = args[0];
@@ -243,30 +243,128 @@ export function branch(
   return new ChannelOut(new Map(labels.map((label, i) => [label, outs[i]!])));
 }
 
+interface GroupTupleOptions {
+  by: number[];
+  size: number | null;
+  remainder: boolean;
+  sort: ((a: Value, b: Value) => number) | null;
+}
+
+const optionError = (name: string, key: string, value: Value, expected: string, at: Position | null): ScriptError =>
+  new ScriptError(`Value '${format(value)}' cannot be used in in parameter '${key}' for operator '${name}' -- ${expected}`, at);
+
+/** The natural order Java gives numbers, strings and booleans; anything else is not probed. */
+function naturalOrder(a: Value, b: Value): number {
+  if (isNum(a) && isNum(b)) return compareNum(a, b);
+  if (typeof a === "string" && typeof b === "string") return a === b ? 0 : a < b ? -1 : 1;
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  throw new UnsupportedFeature(`\`groupTuple\` with \`sort\` on ${typeName(a)} and ${typeName(b)} values: only numbers, strings or booleans of one kind`);
+}
+
+/** The options of `groupTuple`, checked as Nextflow does (conformance case group-tuple-options). */
+function groupTupleOptions(ctx: OperatorContext, named: Named, at: Position | null): GroupTupleOptions {
+  const options: GroupTupleOptions = { by: [0], size: null, remainder: false, sort: null };
+  for (const [key, value] of named) {
+    switch (key) {
+      case "by": {
+        const positions = Array.isArray(value) ? value : [value];
+        if (!positions.every((p) => typeof p === "number") || (Array.isArray(value) && positions.length === 0)) {
+          throw optionError("groupTuple", key, value, "Possible values: class java.lang.Integer, interface java.util.List", at);
+        }
+        if (positions.some((p) => (p as number) < 0)) throw new UnsupportedFeature("`groupTuple` with a negative `by`", at);
+        options.by = [...new Set(positions as number[])];
+        break;
+      }
+      case "size":
+        if (typeof value !== "number") throw optionError("groupTuple", key, value, "Value don't match: class java.lang.Integer", at);
+        options.size = value > 0 ? value : null;
+        break;
+      case "remainder":
+        if (typeof value !== "boolean") throw optionError("groupTuple", key, value, "Value don't match: class java.lang.Boolean", at);
+        options.remainder = value;
+        break;
+      case "sort":
+        if (value === false) throw new ScriptError("Not a valid sort argument: false", at);
+        if (value === true || value === "natural") options.sort = naturalOrder;
+        else if (value === "hash" || value === "deep") throw new UnsupportedFeature(`\`groupTuple\` with \`sort: '${value}'\`: it orders by hash codes the simulator does not reproduce`, at);
+        else if (value instanceof Closure) {
+          const closure = value;
+          if (closure.paramCount === 2) {
+            options.sort = (a, b) => {
+              const order = ctx.call(closure, [a, b]);
+              if (typeof order !== "number") throw new UnsupportedFeature("`groupTuple` with a `sort` comparator that does not return an integer", at);
+              return order;
+            };
+          } else if (closure.paramCount === 1) {
+            options.sort = (a, b) => naturalOrder(ctx.call(closure, [a]), ctx.call(closure, [b]));
+          } else throw new UnsupportedFeature("`groupTuple` with a `sort` closure of this many parameters", at);
+        } else {
+          throw optionError("groupTuple", key, value, "Possible values: class java.lang.Boolean, true, natural, deep, hash, class groovy.lang.Closure, interface java.util.Comparator", at);
+        }
+        break;
+      default:
+        throw new ScriptError(`Unknown argument '${key}' for operator 'groupTuple' -- Possible arguments: by, sort, size, remainder`, at);
+    }
+  }
+  return options;
+}
+
 /**
- * `groupTuple` with its default options (GroupTupleOp, `by: 0`): the items
- * of a key gather, each other position becomes the list of its values, in
- * arrival order. The groups leave when the input is done, in the order their
- * key first came (conformance cases group-tuple, group-tuple-shapes).
+ * `groupTuple` (GroupTupleOp): the items of a key gather; a key position keeps
+ * its value, each other position becomes the list of its values, in arrival
+ * order. The groups leave when the input is done, in the order their key first
+ * came, or as soon as `size` items are in (what stays short is dropped, or
+ * emitted with `remainder`); `sort` orders each list on its own (conformance
+ * cases group-tuple, group-tuple-shapes, group-tuple-options).
  */
-function groupTuple(ctx: OperatorContext, source: Channel, at: Position | null): Channel {
+function groupTuple(ctx: OperatorContext, source: Channel, options: GroupTupleOptions, at: Position | null): Channel {
   const node = ctx.network.node("groupTuple", at);
   const out = ctx.network.channel(node);
-  const groups = new Map<string, { key: Value; lists: Bag[]; items: number[] }>();
+  const groups = new Map<string, { keys: Value[]; lists: Bag[]; items: number[]; count: number; width: number }>();
+  const emit = (group: { keys: Value[]; lists: Bag[]; items: number[]; width: number }): void => {
+    let next = 0;
+    let listIndex = 0;
+    const result: Value[] = [];
+    for (let i = 0; i < group.width; i++) {
+      if (options.by.includes(i)) result.push(group.keys[next++]!);
+      else {
+        const list = group.lists[listIndex++]!;
+        if (options.sort !== null) {
+          const sorted = [...list].sort(options.sort);
+          list.length = 0;
+          list.push(...sorted);
+        }
+        result.push(list);
+      }
+    }
+    out.emit(result, group.items);
+  };
   ctx.network.subscribe(source, {
     node,
     onNext: (_port, value, item) => {
       if (!Array.isArray(value)) throw new UnsupportedFeature(`\`groupTuple\` on a ${typeName(value)}`);
       if (value.length < 2) throw new UnsupportedFeature("`groupTuple` on a tuple of fewer than two elements");
-      const hash = hashKey(value[0]!);
+      if (options.by.some((i) => i >= value.length)) throw new UnsupportedFeature(`\`groupTuple\` with a \`by\` position beyond the ${value.length} elements of ${format(value)}`, at);
+      const keys = options.by.map((i) => value[i]!);
+      const hash = hashKey(keys);
       let group = groups.get(hash);
-      if (group === undefined) groups.set(hash, (group = { key: value[0]!, lists: [], items: [] }));
-      if (group.lists.length > 0 && group.lists.length !== value.length - 1) throw new UnsupportedFeature("`groupTuple` on tuples of different sizes");
-      value.slice(1).forEach((v, i) => (group.lists[i] ??= new Bag()).push(v));
+      if (group === undefined) groups.set(hash, (group = { keys, lists: [], items: [], count: 0, width: value.length }));
+      if (group.width !== value.length) throw new UnsupportedFeature("`groupTuple` on tuples of different sizes");
+      value.forEach((v, i) => {
+        if (!options.by.includes(i)) (group!.lists[i - options.by.filter((b) => b < i).length] ??= new Bag()).push(v);
+      });
       group.items.push(item);
+      group.count++;
+      if (options.size !== null && group.count === options.size) {
+        groups.delete(hash);
+        emit(group);
+      }
     },
     onComplete: () => {
-      for (const group of groups.values()) out.emit([group.key, ...group.lists], group.items);
+      for (const group of groups.values()) {
+        if (options.size === null || options.remainder) emit(group);
+        else for (const item of group.items) ctx.network.discard(node, item, "group-incomplete");
+      }
       out.close();
     },
   });

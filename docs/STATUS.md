@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Options de `groupTuple` (#137, mission opérateurs, 2/4)
+- **Fait** : `by`, `size`, `remainder`, `sort` ; cas `group-tuple-options` (désordonné) enregistré avec Nextflow 26.10.7. Nouvelle raison de rejet `group-incomplete` (groupe qui n'atteint pas `size` sans `remainder`), avec son texte FR/EN.
+- **Sondé** : une position de clé garde sa place et les autres deviennent des listes (`by: [1, 2]` donne `[[1], a, 10]`) ; `sort` trie chaque liste indépendamment ; un comparateur à un paramètre sert de clé ; `size: 0` ou négatif est ignoré, `size: 2.5` est une erreur ; `by` hors du tuple regroupe tout dans un seul groupe et un `by` négatif fait un groupe par élément (refusés ici).
+- **Refusé, avec message** : `sort: 'hash'` et `'deep'`, `by` négatif ou hors du tuple, valeurs de types mélangés à trier.
+
 ### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
 - **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.
 - **Reste** : appliquer `process {}` aux tâches (`task.*`, directives dynamiques), puis l'ordonnanceur.

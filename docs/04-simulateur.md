@@ -61,7 +61,7 @@ Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sour
   - `view` donne son rang dans `viewLines` et dans la sortie standard ;
   - `close` est enregistré quand la fin d'un lien est délivrée ;
   - une erreur d'exécution termine la trace.
-- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, et **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016).
+- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), et **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé.
 - **Garanties** vérifiées par `trace.test.ts`, sur tous les cas de conformité et cinq graines :
   - même graine, même trace ;
   - les `view` donnent exactement `viewLines` ;
@@ -232,7 +232,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `join` (clé simple, doublons, valeurs multiples) | ✅ | `join-basic`, `join-bare-key`, `join-duplicates`, `join-multi-values` |
 | `join` : `remainder` (un `null` pour le côté absent, et aucun quand les éléments de ce côté ne portent pas tous une valeur), `by` (entier ou liste d'entiers, la clé passe en tête), `failOnMismatch`, `failOnDuplicate` (erreurs comme Nextflow ; `remainder` avec `failOnMismatch` est une erreur, une option inconnue ou de mauvais type aussi) | ✅ | `join-options`, `join-fail-mismatch`, `join-fail-duplicate` ; `by` négatif, hors limites, vide ou non entier : refusé avec un message |
 | `groupTuple` (clé en tête ; sans options) | ✅ | `group-tuple`, `group-tuple-shapes` |
-| `groupTuple` : `by`, `size`, `remainder`, `sort` | ⏳ | |
+| `groupTuple` : `by` (entier ou liste, les positions de clé gardent leur place), `size` (le groupe sort dès qu'il est plein ; `size` ≤ 0 est ignoré), `remainder`, `sort` (`true`, `'natural'`, comparateur à deux paramètres ou clé à un paramètre, chaque liste triée seule), erreurs de Nextflow pour une option inconnue ou mal typée et `sort: false` | ✅ | `group-tuple-options` ; `sort: 'hash'` et `'deep'` (ordre par code de hachage), `by` négatif ou hors du tuple, tri de valeurs non comparables : refusés avec un message |
 | `combine` (produit croisé) | ✅ | `combine` |
 | `combine` : `by` | ⏳ | |
 | `mix` (entrées file) | ✅ | `mix` |

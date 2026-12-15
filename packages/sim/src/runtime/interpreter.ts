@@ -39,6 +39,10 @@ import { PathProcesses, type TaskExecutor, type ProducedFile, type TaskSchedule,
 import type { VirtualFs } from "./vfs.js";
 import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
+import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
+import { pathMethod, pathProperty, resolvePath } from "./paths.js";
+import { MemoryUnit, memoryBinary, zeroMemoryComparison, memoryGetter, memoryMethod, memorySuffix } from "./memory.js";
+import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
 import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
 import { indexRange } from "./ranges.js";
 
@@ -522,15 +526,32 @@ export class Interpreter {
     return closure.invoke(args);
   }
 
+  get virtualFs(): VirtualFs {
+    return this.host.fs;
+  }
+
   private binary(expr: N.BinaryExpr, scope: Scope): Value {
     const op = expr.op;
     if (op === "&&") return truth(this.eval(expr.left, scope)) && truth(this.eval(expr.right, scope));
     if (op === "||") return truth(this.eval(expr.left, scope)) || truth(this.eval(expr.right, scope));
     const left = this.eval(expr.left, scope);
     const right = this.eval(expr.right, scope);
+    if (left instanceof Duration) {
+      const result = durationBinary(op, left, right, expr.pos);
+      if (result !== undefined) return result;
+    }
+    if (left instanceof MemoryUnit) {
+      const result = memoryBinary(op, left, right, expr.pos);
+      if (result !== undefined) return result;
+    }
+    // Path / String resolves the string against the path (the documented `/` operator).
+    if (op === "/" && left instanceof NfPath) return resolvePath(left.path, right, expr.pos);
+    if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
+    if (right instanceof MemoryUnit && (isNum(left) || left instanceof Decimal)) zeroMemoryComparison(op, left, right, expr.pos);
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
+        if (right instanceof NfSet) return right.has(left);
         if (Array.isArray(right)) return right.some((item) => memberEquals(item, left));
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
@@ -566,6 +587,7 @@ export class Interpreter {
         if (typeof left === "string") return left + format(right);
         // Map.plus: a new map, the right one's entries override (conformance case map-plus).
         if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
+        if (left instanceof NfSet) return setPlus(left, right);
         // List.plus: a list is concatenated, any other value appended (conformance case list-gaps).
         if (Array.isArray(left)) return listPlus(left, right);
         break;
@@ -574,6 +596,10 @@ export class Interpreter {
         // and returns the same object (conformance case left-shift).
         if (Array.isArray(left)) {
           left.push(right);
+          return left;
+        }
+        if (left instanceof NfSet) {
+          left.add(right);
           return left;
         }
         if (isMap(left) && isMap(right)) {
@@ -588,6 +614,7 @@ export class Interpreter {
       case "/":
       case "**": {
         if (op === "*" && typeof left === "string" && typeof right === "number") return repeat(left, right, expr.pos);
+        if (op === "-" && left instanceof NfSet) return setMinus(left, right);
         if (op === "-" && Array.isArray(left)) return listMinus(left, right);
         if (!isNum(left) || !isNum(right)) break;
         const ints = typeof left === "number" && typeof right === "number";
@@ -683,6 +710,16 @@ export class Interpreter {
       if (/[*?{[]/.test(path)) throw new UnsupportedFeature("`file` with a glob pattern", at);
       return new NfPath(this.host.fs.resolve(path));
     }
+    if (name === "files") {
+      // The files of a glob pattern (unordered in Nextflow: sort them before relying on the order).
+      const pattern = args[0];
+      if (args.length !== 1 || typeof pattern !== "string") throw new UnsupportedFeature("`files` with an argument that is not a single string", at);
+      try {
+        return this.host.fs.match(pattern);
+      } catch (error) {
+        throw located(error, at);
+      }
+    }
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));
       return null;
@@ -761,6 +798,20 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
   if (isMap(object)) return object.get(name) ?? null;
   if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
   if (object instanceof ErrorValue && name === "message") return object.message;
+  if (isNum(object)) {
+    const duration = durationSuffix(object, name, at);
+    if (duration !== undefined) return duration;
+    const memory = memorySuffix(object, name, at);
+    if (memory !== undefined) return memory;
+  }
+  if (object instanceof MemoryUnit) {
+    const converted = memoryGetter(object, name, "property");
+    if (converted !== undefined) return converted;
+  }
+  if (object instanceof Duration) {
+    const converted = durationGetter(object, name, "property");
+    if (converted !== undefined) return converted;
+  }
   if (object instanceof WorkflowRef && name === "out") {
     if (object.out === null) {
       throw new ScriptError(`Access to '${object.node.name}.out' is undefined since the workflow '${object.node.name}' has not been invoked before accessing the output attribute`, at);
@@ -775,6 +826,9 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
     }
   }
   if (object instanceof NfPath) {
+    if (object.path === fs.launchDir && ["name", "baseName", "simpleName", "extension"].includes(name)) {
+      throw new UnsupportedFeature(`The \`${name}\` of the launch directory: it is the name of the folder the script runs in`, at);
+    }
     const fileName = object.name;
     const dot = fileName.lastIndexOf(".");
     switch (name) {
@@ -783,7 +837,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
       case "baseName":
         return dot < 0 ? fileName : fileName.slice(0, dot);
       case "simpleName":
-        return fileName.includes(".") ? fileName.slice(0, fileName.indexOf(".")) : fileName;
+        return fileName.indexOf(".", 1) > 0 ? fileName.slice(0, fileName.indexOf(".", 1)) : fileName;
       case "extension":
         return dot < 0 ? "" : fileName.slice(dot + 1);
       case "text":
@@ -793,6 +847,8 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
           throw located(error, at);
         }
     }
+    const other = pathProperty(object, name, fs, at);
+    if (other !== undefined) return other;
   }
   throw new UnsupportedFeature(`The property \`${name}\` of a ${typeName(object)}`, at);
 }
@@ -836,6 +892,63 @@ function mapCall(interp: Interpreter, closure: Closure, [key, value]: [MapKey, V
 }
 
 /** The Groovy methods of the subset, on strings, lists and maps. */
+/** Methods whose answer does not depend on the container, so a set answers like the list of its elements in table order. */
+const SET_AS_LIST = new Set(["collect", "collectMany", "any", "every", "find", "inject", "sum", "max", "min", "join", "sort", "toSorted", "groupBy"]);
+
+function setMethod(set: NfSet, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
+  const arity = (n: number) => {
+    if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+  };
+  switch (name) {
+    case "size":
+      arity(0);
+      return set.size;
+    case "isEmpty":
+      arity(0);
+      return set.size === 0;
+    case "contains":
+      arity(1);
+      return set.has(args[0]!);
+    case "toList":
+      arity(0);
+      return [...set.items];
+    case "toSet":
+      arity(0);
+      return NfSet.hashed(set.items, set.size);
+    case "plus":
+      arity(1);
+      return setPlus(set, args[0]!);
+    case "minus":
+      arity(1);
+      return setMinus(set, args[0]!);
+    case "intersect":
+      arity(1);
+      return setIntersect(set, args[0]!);
+    case "add":
+      arity(1);
+      return set.add(args[0]!);
+    case "first":
+    case "head":
+    case "last":
+      arity(0);
+      if (set.size === 0) throw new UnsupportedFeature(`\`${name}\` of an empty set: the error Nextflow gives was not checked`, at);
+      return name === "last" ? set.items.at(-1)! : set.items[0]!;
+    case "each":
+    case "eachWithIndex": {
+      arity(1);
+      const closure = closureArg(args, name);
+      set.items.forEach((item, i) => (name === "each" ? interp.callClosure(closure, [item]) : interp.callClosure(closure, [item, i])));
+      return set;
+    }
+    case "findAll": {
+      const closure = closureArg(args, name);
+      return NfSet.linkedFrom(set.items.filter((item) => truth(interp.callClosure(closure, [item]))));
+    }
+  }
+  if (SET_AS_LIST.has(name)) return method([...set.items], name, args, interp, at);
+  throw new UnsupportedFeature(`The method \`${name}\` of a Set`, at);
+}
+
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
   if (object instanceof ErrorValue && name === "getMessage" && args.length === 0) return object.message;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
@@ -910,6 +1023,8 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return groups;
       }
     }
+  } else if (object instanceof NfSet) {
+    return setMethod(object, name, args, interp, at);
   } else if (isMap(object)) {
     switch (name) {
       case "size":
@@ -998,6 +1113,23 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).
         throw new UnsupportedFeature("`sum` on a map: Nextflow does not accept it. Sum the values instead, with `values().sum()` or `collect { k, v -> v }.sum()`", at);
     }
+  }
+  if (object instanceof Duration) {
+    const result = durationMethod(object, name, args, at);
+    if (result !== undefined) return result;
+  }
+  if (object instanceof MemoryUnit) {
+    const result = memoryMethod(object, name, args, at);
+    if (result !== undefined) return result;
+  }
+  if (object instanceof NfPath) {
+    // `getName()` is the property `name`, and so on for the documented getters.
+    if (/^get[A-Z]/.test(name) && args.length === 0) {
+      const key = name.charAt(3).toLowerCase() + name.slice(4);
+      if (["name", "baseName", "simpleName", "extension", "parent", "scheme"].includes(key)) return property(object, key, interp.virtualFs, at);
+    }
+    const result = pathMethod(object, name, args, interp.virtualFs, (closure, values) => interp.callClosure(closure, values), at);
+    if (result !== undefined) return result;
   }
   if (isNum(object)) {
     const result = numberMethod(object, name, args, at);

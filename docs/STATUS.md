@@ -29,6 +29,34 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `Path` en lecture (#137, famille 6, quatrième PR)
+
+- **Fait** : `exists`, `isFile`, `isDirectory`, `isEmpty`, `isHidden`, `isLink`, `isAbsolute`, `size`, `scheme`, `parent`, `resolve` et `/`, `resolveSibling`, `relativize`, `getText`, `readLines`, `eachLine` (une closure d'un paramètre), les accesseurs `getName`, `getBaseName`, `getSimpleName`, `getExtension`, `getParent`, `getScheme`, et la fonction `files(motif)`. Code dans `runtime/paths.ts`. Cas `paths` (100 lignes, dossier `data/`) enregistré avec Nextflow 26.10.7.
+- **Corrigé au passage** : `simpleName` d'un fichier caché (`.hidden`) rend le nom entier, comme Nextflow ; lire un dossier avec `.text` répond `Is a directory`.
+- **Sondé** : `readLines` suit Groovy (`"\n\nx\n\n"` donne `[, , x, ]`, CRLF compris) ; `isEmpty` d'un chemin absent est vrai ; un dossier n'existe dans le système virtuel que s'il contient un fichier ; `files('data/*')` ne rend ni les fichiers cachés ni les dossiers, et dans un ordre qui dépend du disque (le simulateur trie).
+- **Refusé, avec message** : `toString()` d'un chemin et le `.parent` du dossier de lancement avec son nom (propres à la machine ; `println(chemin)` est accepté et affiche le chemin relatif, là où Nextflow affiche un chemin absolu), `lastModified`, `toUriString`, `size` d'un fichier absent (le message d'erreur de Nextflow porte le chemin de la machine), `resolve('..')`, `eachLine` à deux paramètres ou sur un fichier vide, les options de `files`, `**`, l'écriture et la copie de fichiers.
+- **Empilée** sur `feat/sim-memoryunit` (#157) : les quatre PR de la famille 6 touchent les mêmes zones de `interpreter.ts`.
+
+### 2026-12-15 — `MemoryUnit` (#137, famille 6, troisième PR)
+
+- **Fait** : `2.GB`, `512.MB`, `1.5.GB` (de `B` à `PB`), `'1.5 GB' as MemoryUnit` (unité en majuscules, `K`, `M`, `G`, `T`, `P` seuls acceptés), `1024 as MemoryUnit`, `+`, `-`, `* n`, `/ n`, comparaisons, `==` avec un entier, `toBytes`, `toKilo`, `toMega`, `toGiga`, `toUnit('MB')` (et `getX`, propriété). Code dans `runtime/memory.ts`. Cas `memory` (144 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : l'affichage prend la plus grande unité qui contient au moins une unité entière, avec au plus une décimale arrondie à la valeur paire (`1280.B` donne `1.2 KB`, `1048575.B` reste `1024 KB`), et zéro s'écrit `0` sans unité. `*` tronque, `/` arrondit comme `Duration`. Les octets décimaux (`1.5.B`) font échouer Nextflow.
+- **Refusé, avec message** : `EB` et `ZB` (au-delà de 2^53 octets, le simulateur n'a que des nombres JS), quantité négative, `+ n`, `MemoryUnit * MemoryUnit`, chaînes en minuscules (`'1 gb'` : Nextflow en accepte certaines, pas d'autres, sans règle simple), `==` avec une chaîne, `toBytes()` au-delà de `Integer`.
+- **Empilée** sur `feat/sim-duration` (#155), elle-même sur `feat/sim-set` (#154) : les trois PR partagent les points d'accroche de `RuntimeObject` et du suffixe d'unité de `interpreter.ts`.
+
+### 2026-12-15 — `Duration` (#137, famille 6, deuxième PR)
+
+- **Fait** : `1.h`, `90.min`, `1500.ms` (toutes les unités de la page `Duration`), `'1day 6hours' as Duration`, `1000 as Duration`, `+`, `-`, `* n`, `/ n`, comparaisons, `==` avec un entier, `toDays()` à `toMillis()` (et `getX`, propriété), `plus`, `minus`, `multiply`, `div`, `compareTo`, `equals`. Code dans `runtime/duration.ts`. Cas `duration` (134 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : une durée est un nombre de millisecondes. Affichage : `Nms` sous 1 s ; de 1 s à 1 min, des dixièmes de seconde arrondis (`1.5s`, `60s` pour 59 950 ms) ; au-delà, des secondes entières arrondies, découpées en `1d 2h 3m 4s`. `*` tronque (`3.ms * 0.5` donne `1ms`), `/` arrondit à l'unité la plus proche (`7.ms / 2` donne `4ms`). Une durée à zéro est fausse. `1.s == 1000` est vrai. `toMinutes()` rend un `Long`.
+- **Refusé, avec message** : durée négative (Nextflow arrête la run : `1.h - 2.h`), `+` d'un entier, `Duration * Duration`, `==` avec une chaîne, `<=>` avec un entier, `toMillis()` au-delà de `Integer`, décimal en durée (`1.5 as Duration`). `sort`, `max`, `min`, `sum`, `unique` sur des durées attendent la fusion de #151 (même fichier).
+- **Dépend de #154** (`RuntimeObject.text`, `isFalsy`, `equalTo`) : la PR est empilée sur `feat/sim-set`.
+
+### 2026-12-15 — `Set` (#137, famille 6, première PR)
+
+- **Fait** : `toSet()` (un `HashSet`), `as Set` (un `LinkedHashSet`), `size`, `isEmpty`, `contains`, `in`, `+`, `-`, `intersect`, `<<`, `add`, `==`, `each`, `findAll`, `collect`, `any`, `every`, `find`, `inject`, `sum`, `max`, `min`, `join`, `sort`, `toSorted`, `groupBy`, `first`, `last`, `toList`. Code dans `runtime/sets.ts`. Cas `sets` (80 lignes) enregistré avec Nextflow 26.10.7.
+- **Le piège** : un `HashSet` s'affiche dans l'ordre de sa table. `sets.ts` reproduit celle de `java.util.HashMap` (hachage des entiers, des chaînes et des booléens, index, doublement, ordre des chaînes). Sondé : `toSet()` crée la table avec pour capacité la taille de la liste (pas le défaut de 16), et `Set + x` avec la somme des tailles ; `-`, `intersect` et `findAll` rendent un `LinkedHashSet`. Vérifié sur 272 expressions tirées au hasard (listes de 0 à 100 éléments, entiers, chaînes et mélanges) sans aucune différence ; 30 d'entre elles sont dans le cas de conformité.
+- **Refusé, avec message** : les éléments décimaux, listes et maps (leur `hashCode` n'est pas reproduit), les chaînes de collision à partir de 64 cases (arbres de Java), `take`, `drop`, `unique`, `[i]`, `containsAll`, `.class`. `count` et `collectEntries` sur un set attendent #153.
+- **Pas fait** : `Path`, `Duration`, `MemoryUnit` (les PR suivantes de la famille 6).
 ### 2026-12-15 — Directives littérales (#137, famille 10, PR 1)
 - **Fait** : `runtime/directives.ts` lit `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` (une seule directive n'est plus imposée) ; elles sont conservées sur `taskSchedules[].directives` (mémoire en octets, durée en millisecondes). Le plan en sept PR est sur #137.
 - **Sondé avec Nextflow 26.10.7** : à la lecture, seuls `label` (`Not a valid process label: …`) et `errorStrategy` (`Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry`) échouent ; `cpus 'a'`, `memory 'abc'`, `time 'x'` échouent à la première tâche, `cpus 0`, `queue 1`, `maxRetries -1` et `maxRetries 'a'` passent ; une directive répétée garde la dernière valeur. Le simulateur refuse plutôt qu'imiter les valeurs invalides dont l'échec vient plus tard.

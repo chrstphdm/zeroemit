@@ -1,0 +1,137 @@
+[
+  {
+    "name": "int-max",
+    "code": "workflow {\nprintln(5.max(7))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "int-min",
+    "code": "workflow {\nprintln(5.min(7))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "int-pow",
+    "code": "workflow {\nprintln(2.pow(3))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "int-sqrt",
+    "code": "workflow {\nprintln(9.sqrt())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "int-ceil",
+    "code": "workflow {\nprintln(5.ceil())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "int-floor",
+    "code": "workflow {\nprintln(5.floor())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "int-round",
+    "code": "workflow {\nprintln(5.round())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "dec-ceil",
+    "code": "workflow {\nprintln(5.5.ceil())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "dec-floor",
+    "code": "workflow {\nprintln(5.5.floor())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "list-length",
+    "code": "workflow {\nprintln([1, 2].length())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "list-sumby",
+    "code": "workflow {\nprintln(['a'].sumBy { s -> 1 })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "list-append",
+    "code": "workflow {\ndef l = [1]\nl.append(2)\nprintln(l)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "map-sum",
+    "code": "workflow {\ndef p = [oil: 42, metals: 8]\nprintln(p.sum { k, v -> v })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "map-sum-entry",
+    "code": "workflow {\ndef p = [oil: 42, metals: 8]\nprintln(p.sum { e -> e.value })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "map-sum-plain",
+    "code": "workflow {\nprintln([a: 1].sum())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "map-length",
+    "code": "workflow {\nprintln([a: 1].length())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "str-upper",
+    "code": "workflow {\nprintln('abc'.upper())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "str-lower",
+    "code": "workflow {\nprintln('ABC'.lower())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "str-toupper",
+    "code": "workflow {\nprintln('abc'.toUpper())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "str-substr",
+    "code": "workflow {\nprintln('abc'.substr(1))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "str-splitby",
+    "code": "workflow {\nprintln('a,b'.splitBy(','))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "in-function",
+    "code": "def total(p) { p.sum { k, v -> v } }\n\nworkflow {\nprintln(total([a: 1]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "ok-decimal-max",
+    "code": "workflow {\nprintln(5.5.max(1))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "ok-decimal-round",
+    "code": "workflow {\nprintln(5.5.round())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "ok-int-abs",
+    "code": "workflow {\nprintln(5.abs())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "ok-str-length",
+    "code": "workflow {\nprintln('abc'.length())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "ok-map-size",
+    "code": "workflow {\nprintln([a: 1].size())\n}\n",
+    "unordered": false
+  }
+]

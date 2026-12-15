@@ -12,6 +12,7 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
+import { checkMissingMethod } from "./missing-methods.js";
 import { printfText } from "./printf.js";
 import { TypeToken, instanceOf, isTypeName } from "./types.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext, multiMap } from "./operators.js";
@@ -1186,6 +1187,7 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
   // `null.is(x)` is Object.is: identity, so true only against null (conformance case null-is).
   if (object === null && name === "is" && args.length === 1) return args[0] === null;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
+  checkMissingMethod(object, name, args, at);
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
   };

@@ -190,16 +190,13 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       if (args.length > 0) throw new UnsupportedFeature("`groupTuple` with arguments");
       return groupTuple(ctx, source, groupTupleOptions(ctx, named, at), at);
     case "combine": {
-      noOptions(method, named);
       const right = args[0];
       if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel argument");
       if(right.mode==="value")throw new UnsupportedFeature("combine with value input");
-      return combine(ctx, source, right, at);
+      return combine(ctx, source, right, combineBy(named, at), at);
     }
     case "collect":
-      noOptions(method, named);
-      if (args.length > 0) throw new UnsupportedFeature("`collect` with a closure");
-      return gather(ctx, source, "collect", at);
+      return gather(ctx, source, "collect", at, collectOptions(ctx, named, args, at));
     case "toList":
       noOptions(method, named);
       if (args.length > 0) throw new UnsupportedFeature("`toList` with arguments");
@@ -258,7 +255,20 @@ function naturalOrder(a: Value, b: Value): number {
   if (isNum(a) && isNum(b)) return compareNum(a, b);
   if (typeof a === "string" && typeof b === "string") return a === b ? 0 : a < b ? -1 : 1;
   if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
-  throw new UnsupportedFeature(`\`groupTuple\` with \`sort\` on ${typeName(a)} and ${typeName(b)} values: only numbers, strings or booleans of one kind`);
+  throw new UnsupportedFeature(`A \`sort\` option on ${typeName(a)} and ${typeName(b)} values: only numbers, strings or booleans of one kind`);
+}
+
+/** A `sort` closure: two parameters compare, one parameter gives the key to compare naturally (probed). */
+function closureOrder(ctx: OperatorContext, name: string, closure: Closure, at: Position | null): (a: Value, b: Value) => number {
+  if (closure.paramCount === 2) {
+    return (a, b) => {
+      const order = ctx.call(closure, [a, b]);
+      if (typeof order !== "number") throw new UnsupportedFeature(`\`${name}\` with a \`sort\` comparator that does not return an integer`, at);
+      return order;
+    };
+  }
+  if (closure.paramCount === 1) return (a, b) => naturalOrder(ctx.call(closure, [a]), ctx.call(closure, [b]));
+  throw new UnsupportedFeature(`\`${name}\` with a \`sort\` closure of this many parameters`, at);
 }
 
 /** The options of `groupTuple`, checked as Nextflow does (conformance case group-tuple-options). */
@@ -288,16 +298,7 @@ function groupTupleOptions(ctx: OperatorContext, named: Named, at: Position | nu
         if (value === true || value === "natural") options.sort = naturalOrder;
         else if (value === "hash" || value === "deep") throw new UnsupportedFeature(`\`groupTuple\` with \`sort: '${value}'\`: it orders by hash codes the simulator does not reproduce`, at);
         else if (value instanceof Closure) {
-          const closure = value;
-          if (closure.paramCount === 2) {
-            options.sort = (a, b) => {
-              const order = ctx.call(closure, [a, b]);
-              if (typeof order !== "number") throw new UnsupportedFeature("`groupTuple` with a `sort` comparator that does not return an integer", at);
-              return order;
-            };
-          } else if (closure.paramCount === 1) {
-            options.sort = (a, b) => naturalOrder(ctx.call(closure, [a]), ctx.call(closure, [b]));
-          } else throw new UnsupportedFeature("`groupTuple` with a `sort` closure of this many parameters", at);
+          options.sort = closureOrder(ctx, "groupTuple", value, at);
         } else {
           throw optionError("groupTuple", key, value, "Possible values: class java.lang.Boolean, true, natural, deep, hash, class groovy.lang.Closure, interface java.util.Comparator", at);
         }
@@ -371,29 +372,62 @@ function groupTuple(ctx: OperatorContext, source: Channel, options: GroupTupleOp
   return out;
 }
 
+/** The options of `combine`: `by` (an integer or a list of them), checked as Nextflow does (conformance case combine-by). */
+function combineBy(named: Named, at: Position | null): number[] | null {
+  let by: number[] | null = null;
+  for (const [key, value] of named) {
+    if (key === "by") {
+      const positions = Array.isArray(value) ? value : [value];
+      if (!positions.every((p) => typeof p === "number") || (Array.isArray(value) && positions.length === 0)) {
+        throw optionError("combine", key, value, "Possible values: interface java.util.List, class java.lang.Integer", at);
+      }
+      if (positions.some((p) => (p as number) < 0)) throw new UnsupportedFeature("`combine` with a negative `by`", at);
+      by = [...new Set(positions as number[])];
+    } else if (key === "flat") {
+      throw new UnsupportedFeature("The `combine` option flat", at);
+    } else {
+      throw new ScriptError(`Unknown argument '${key}' for operator 'combine' -- Possible arguments: flat, by`, at);
+    }
+  }
+  return by;
+}
+
 /**
- * `combine` without options (CombineOp): each item, as it comes, pairs with
- * every item already received on the other side; lists are spread into the
- * result, `[left..., right...]` (conformance case combine).
+ * `combine` (CombineOp): each item, as it comes, pairs with every item already
+ * received on the other side; lists are spread into the result, `[left...,
+ * right...]` (conformance case combine). With `by`, only items with the same
+ * key pair, and the result is `[key..., left rest..., right rest...]`, like
+ * `join` (conformance case combine-by).
  */
-function combine(ctx: OperatorContext, left: Channel, right: Channel, at: Position | null): Channel {
+function combine(ctx: OperatorContext, left: Channel, right: Channel, by: number[] | null, at: Position | null): Channel {
   const node = ctx.network.node("combine", at);
   const out = ctx.network.channel(node);
-  const seen: { value: Value; item: number }[][] = [[], []];
+  const seen: { value: Value; item: number; hash: string; keys: Value[]; rest: Value[]; paired: boolean }[][] = [[], []];
   let open = 2;
   const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
   const operator = {
     node,
     onNext(port: number, value: Value, item: number) {
+      const list = spread(value);
+      if (by !== null && by.some((i) => i >= list.length)) {
+        throw new UnsupportedFeature(`\`combine\` with a \`by\` position beyond the ${list.length} element(s) of ${format(value)}`, at);
+      }
+      const keys = by === null ? [] : by.map((i) => list[i]!);
+      const rest = by === null ? list : list.filter((_, i) => !by.includes(i));
+      const me = { value, item, hash: hashKey(keys), keys, rest, paired: false };
       for (const other of seen[1 - port]!) {
-        const [l, r] = port === 0 ? [value, other.value] : [other.value, value];
-        const result = [...spread(l), ...spread(r)];
+        if (other.hash !== me.hash) continue;
+        me.paired = other.paired = true;
+        const [l, r] = port === 0 ? [me, other] : [other, me];
+        const result = [...me.keys, ...l.rest, ...r.rest];
         out.emit(result.length === 1 ? result[0]! : result, port === 0 ? [item, other.item] : [other.item, item]);
       }
-      seen[port]!.push({ value, item });
+      seen[port]!.push(me);
     },
     onComplete() {
-      if (--open === 0) out.close();
+      if (--open > 0) return;
+      for (const side of seen) for (const pending of side) if (!pending.paired) ctx.network.discard(node, pending.item, "combine-unmatched");
+      out.close();
     },
   };
   ctx.network.subscribe(left, operator, 0);
@@ -408,7 +442,42 @@ function combine(ctx: OperatorContext, left: Channel, right: Channel, at: Positi
  * items as they are and emits `[]` for an empty input (conformance cases
  * collect-to-list, collect-display).
  */
-function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList", at: Position | null): Channel {
+interface CollectOptions {
+  flat: boolean;
+  sort: ((a: Value, b: Value) => number) | null;
+  closure: Closure | null;
+}
+
+/** The options and the closure of `collect`, checked as Nextflow does (conformance case collect-options). */
+function collectOptions(ctx: OperatorContext, named: Named, args: Value[], at: Position | null): CollectOptions {
+  const options: CollectOptions = { flat: true, sort: null, closure: null };
+  if (args.length > 1) throw new UnsupportedFeature(`\`collect\` with ${args.length} arguments`, at);
+  if (args.length === 1) {
+    const closure = args[0];
+    if (!(closure instanceof Closure)) throw new UnsupportedFeature("`collect` with an argument that is not a closure", at);
+    if (closure.paramCount !== 1) throw new UnsupportedFeature("`collect` with a closure that does not take exactly one parameter", at);
+    options.closure = closure;
+  }
+  for (const [key, value] of named) {
+    switch (key) {
+      case "flat":
+        if (typeof value !== "boolean") throw optionError("collect", key, value, "Value don't match: class java.lang.Boolean", at);
+        options.flat = value;
+        break;
+      case "sort":
+        if (value === true) options.sort = naturalOrder;
+        else if (value === false) options.sort = null;
+        else if (value instanceof Closure) options.sort = closureOrder(ctx, "collect", value, at);
+        else throw optionError("collect", key, value, "Possible values: class java.lang.Boolean, interface java.util.Comparator, class groovy.lang.Closure", at);
+        break;
+      default:
+        throw new ScriptError(`Unknown argument '${key}' for operator 'collect' -- Possible arguments: flat, sort`, at);
+    }
+  }
+  return options;
+}
+
+function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList", at: Position | null, collect?: CollectOptions): Channel {
   const node = ctx.network.node(kind, at);
   const out = ctx.network.channel(node);
   const values: Value[] = [];
@@ -416,13 +485,14 @@ function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList
   ctx.network.subscribe(source, {
     node,
     onNext: (_port, value, item) => {
-      if (kind === "collect" && Array.isArray(value)) values.push(...value);
-      else values.push(value);
+      const mapped = collect?.closure ? ctx.call(collect.closure, [value]) : value;
+      if (kind === "collect" && collect?.flat !== false && Array.isArray(mapped)) values.push(...mapped);
+      else values.push(mapped);
       items.push(item);
     },
     onComplete: () => {
       if (kind === "toList") out.emit(values, items);
-      else if (values.length > 0) out.emit(toBag(values), items);
+      else if (values.length > 0) out.emit(toBag(collect?.sort ? [...values].sort(collect.sort) : values), items);
       out.close();
     },
   });

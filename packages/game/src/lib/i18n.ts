@@ -200,6 +200,7 @@ const UI = {
   "discard-join-unmatched": { fr: "`join` abandonne {value} : aucun partenaire avec la même clé", en: "`join` drops {value}: no partner with the same key" },
   "discard-branch-none": { fr: "`branch` écarte {value} : aucune étiquette ne convient", en: "`branch` drops {value}: no label matches" },
   "discard-group-incomplete": { fr: "`groupTuple` abandonne {value} : son groupe n'a pas atteint `size`", en: "`groupTuple` drops {value}: its group never reached `size`" },
+  "discard-combine-unmatched": { fr: "`combine` abandonne {value} : aucun élément de l'autre channel avec la même clé", en: "`combine` drops {value}: no item of the other channel has the same key" },
   "discard-split-empty": { fr: "`splitCsv` : {value} n'a aucune ligne", en: "`splitCsv`: {value} has no row" },
   placeEdge: { fr: "en file sur {name}", en: "queued on {name}" },
   placeNode: { fr: "à la station `{kind}`", en: "at the `{kind}` station" },

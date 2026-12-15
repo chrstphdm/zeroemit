@@ -61,7 +61,7 @@ Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sour
   - `view` donne son rang dans `viewLines` et dans la sortie standard ;
   - `close` est enregistré quand la fin d'un lien est délivrée ;
   - une erreur d'exécution termine la trace.
-- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), et **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé.
+- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé, et **`combine-unmatched`** quand un élément de `combine` ne trouve aucun partenaire de même clé.
 - **Garanties** vérifiées par `trace.test.ts`, sur tous les cas de conformité et cinq graines :
   - même graine, même trace ;
   - les `view` donnent exactement `viewLines` ;
@@ -234,11 +234,11 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `groupTuple` (clé en tête ; sans options) | ✅ | `group-tuple`, `group-tuple-shapes` |
 | `groupTuple` : `by` (entier ou liste, les positions de clé gardent leur place), `size` (le groupe sort dès qu'il est plein ; `size` ≤ 0 est ignoré), `remainder`, `sort` (`true`, `'natural'`, comparateur à deux paramètres ou clé à un paramètre, chaque liste triée seule), erreurs de Nextflow pour une option inconnue ou mal typée et `sort: false` | ✅ | `group-tuple-options` ; `sort: 'hash'` et `'deep'` (ordre par code de hachage), `by` négatif ou hors du tuple, tri de valeurs non comparables : refusés avec un message |
 | `combine` (produit croisé) | ✅ | `combine` |
-| `combine` : `by` | ⏳ | |
+| `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
-| `collect` avec closure ou options | ⏳ | |
+| `collect` : closure (une par élément, avant l'aplatissement), `flat`, `sort` (`true`, `false`, comparateur, clé) | ✅ | `collect-options` ; trier des listes ou des types mélangés, et `sort` autre qu'un booléen ou une closure sont refusés ou en erreur comme Nextflow |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
 | Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
 | `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `take`, `last`, `first { condition }`, `until`, `min`, `max`, `sum`, `reduce`, `concat`, `ifEmpty` (valeur ou closure), `buffer(size:, remainder:)`, `toSortedList` (sans closure, avec clé, avec comparateur), `subscribe`, `set` et `tap` (`{ nom }`), `randomSample(n, seed)` | ✅ | `operators-more` ; `channel.empty` aussi |

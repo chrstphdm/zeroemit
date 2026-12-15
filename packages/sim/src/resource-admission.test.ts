@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { run, type RunOptions } from "./run.js";
+import type { TaskExecutor } from "./runtime/path-process.js";
+
+const executor: TaskExecutor = ({ script }) => {
+  const m = /^echo '([^']*)' > (\S+)$/.exec(script);
+  return m === null ? { kind: "unsupported", message: script } : { kind: "success", files: { [m[2]!]: `${m[1]}\n` } };
+};
+
+const proc = (name: string, directives: string) => `process ${name} {\n${directives}\n input:\n val x\n output:\n path 'r.txt'\n script:\n "echo '${name} \${x}' > r.txt"\n}\n`;
+const world = (cpus: number, memory = "8 GB"): RunOptions["infrastructure"] => ({ model: "local", cpus, memory });
+
+function play(source: string, infrastructure?: RunOptions["infrastructure"], seed = 0) {
+  return run(source, { taskExecutor: executor, seed, ...(infrastructure === undefined ? {} : { infrastructure }) });
+}
+
+describe("resource admission with a simulated workstation (ADR 0029)", () => {
+  const three = `${proc("P", "cpus 2")}workflow { P(channel.of('a', 'b', 'c')).view { f -> f.text.trim() } }\n`;
+
+  it("starts only the tasks that fit and starts the others when CPUs are free, in simulated time", () => {
+    const result = play(three, world(4));
+    expect(result.status).toBe("success");
+    const events = result.taskSchedules![0]!.events;
+    expect(events.map((e) => `${e.phase}@${e.time} active=${e.active}`)).toEqual([
+      "start@0 active=1",
+      "start@0 active=2",
+      "finish@1000 active=1",
+      "start@1000 active=2",
+      "finish@1000 active=1",
+      "finish@2000 active=0",
+    ]);
+  });
+
+  it("makes processes compete for the same CPUs", () => {
+    const source = `${proc("P", "cpus 3")}${proc("Q", "cpus 3")}workflow { P(channel.of('a')).view { f -> f.text.trim() }\n Q(channel.of('b')).view { f -> f.text.trim() } }\n`;
+    const result = play(source, world(4));
+    const starts = result.taskSchedules!.flatMap((s) => s.events.filter((e) => e.phase === "start").map((e) => [s.process, e.time]));
+    expect(starts.sort()).toEqual([["P", 0], ["Q", 1000]].sort());
+  });
+
+  it("gives the same run for the same seed", () => {
+    const a = play(three, world(4), 3);
+    const b = play(three, world(4), 3);
+    expect(b.stdout).toEqual(a.stdout);
+    expect(b.taskSchedules).toEqual(a.taskSchedules);
+  });
+
+  it("fails like Nextflow when a task asks for more than the workstation has", () => {
+    const cpus = play(`${proc("P", "cpus 12")}workflow { P(channel.of('a')) }\n`, world(8));
+    expect(cpus.error?.kind).toBe("script");
+    expect(cpus.error?.message).toContain("Task requirement exceeds available CPUs -- req: 12; avail: 8");
+    const memory = play(`${proc("P", "memory '6 GB'")}workflow { P(channel.of('a')) }\n`, world(8, "4 GB"));
+    expect(memory.error?.kind).toBe("script");
+    expect(memory.error?.message).toContain("Task requirement exceeds available memory -- req: 6 GB; avail: 4 GB");
+  });
+
+  it("reads the requirements of a dynamic directive and of the configuration", () => {
+    const source = `${proc("P", "cpus { 2 * task.index }")}workflow { P(channel.of('a', 'b')).view { f -> f.text.trim() } }\n`;
+    expect(play(source, world(4)).error).toBeNull();
+    expect(play(source, world(3)).error?.message).toContain("req: 4; avail: 3");
+  });
+
+  it("changes nothing without infrastructure: no limit, no clock", () => {
+    const result = play(three);
+    expect(result.status).toBe("success");
+    expect(result.taskSchedules![0]!.events.every((e) => e.time === undefined)).toBe(true);
+  });
+});

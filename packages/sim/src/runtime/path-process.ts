@@ -2,7 +2,9 @@ import type { ProcessNode, Expr, Stmt, Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { parseDirectives, type DirectiveValue, type Directives } from "./directives.js";
-import { resolveTask, type EvaluateDirective } from "./task-settings.js";
+import { resolveTask, type EvaluateDirective, type ResolvedTask } from "./task-settings.js";
+import { SIMULATED_TASK_MS } from "./scheduler.js";
+import { MemoryUnit } from "./memory.js";
 import type { ConfigScope } from "../config/parse.js";
 import { NfPath, format, isMap, type Value } from "./values.js";
 import type { VirtualFs } from "./vfs.js";
@@ -52,6 +54,8 @@ export interface TaskScheduleEvent {
   readonly task: number;
   readonly phase: "start" | "finish" | "error";
   readonly active: number;
+  /** Simulated time in ms, only with `infrastructure` (a game time, never a measure). */
+  readonly time?: number;
 }
 export interface TaskSchedule {
   readonly process:string;
@@ -183,9 +187,12 @@ export class PathProcesses {
     const schedule:TaskSchedule={process:name,maxForks:p.maxForks,directives:p.directives,taskSettings:{},events:[]};
     let taskIndex=0;
     this.schedules.push(schedule);
-    const pending:{value:Value;item:number;resource?:{value:Value;item:number};threshold?:{value:Value;item:number}}[]=[];
+    type Pending={value:Value;item:number;index:number;resource?:{value:Value;item:number};threshold?:{value:Value;item:number};need?:{cpus:number;memory:number;resolved:ResolvedTask}};
+    const pending:Pending[]=[];
+    let arrivals=0;
+    const pool=this.network.scheduler.resources;
     let active=0,ended=false,closed=false;
-    const complete=(value:Value,item:number,task:number,index:number,resource?:{value:Value;item:number},threshold?:{value:Value;item:number})=>{
+    const complete=(value:Value,item:number,task:number,index:number,resource?:{value:Value;item:number},threshold?:{value:Value;item:number},early?:ResolvedTask)=>{
       let metadata:Record<string,string>|undefined;
       let file:Value=value;
       if(p.meta!==null){
@@ -222,7 +229,7 @@ export class PathProcesses {
       if(p.resource!==null)inputValues[p.resource]=resource!.value;
       if(p.threshold!==null)inputValues[p.threshold]=threshold!.value;
       if(p.meta!==null)inputValues[p.meta]=new Map(Object.entries(metadata!));
-      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},index,inputValues);
+      const resolved=early??resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},index,inputValues);
       schedule.taskSettings[task]=resolved.settings;
       for(const field of TASK_FIELDS)if(p.interpolations.includes("task."+field))bindings["task."+field]=format(resolved.task.get(field)??null);
       let script=p.script[0]??"";
@@ -258,7 +265,7 @@ export class PathProcesses {
     const closeIfDone=()=>{if(ended&&active===0&&pending.length===0&&!closed){closed=true;for(const out of outs)out.close();}};
     const admit=()=>{
       while(pending.length&&active<(p.maxForks??Infinity)){
-        const {value,item,resource,threshold}=pending.shift()!,task=++this.task,index=++taskIndex;
+        const {value,item,resource,threshold,index:arrival}=pending.shift()!,task=++this.task,index=(taskIndex=arrival);
         active++;
         schedule.events.push({process:name,task,phase:"start",active});
         this.network.deferTask(()=>{
@@ -270,6 +277,43 @@ export class PathProcesses {
         });
       }
     };
+    // With `infrastructure` (ADR 0029): a task starts when the workstation has the CPUs and the memory it asks for;
+    // the first task that fits goes first, the others wait; the end comes after a simulated duration.
+    const needOf=(entry:Pending):NonNullable<Pending["need"]>=>{
+      if(entry.need)return entry.need;
+      const file=p.meta!==null&&Array.isArray(entry.value)?entry.value[1]??null:entry.value;
+      const inputValues:Record<string,Value>={[p.input]:file};
+      if(p.resource!==null&&entry.resource)inputValues[p.resource]=entry.resource.value;
+      if(p.threshold!==null&&entry.threshold)inputValues[p.threshold]=entry.threshold.value;
+      if(p.meta!==null&&Array.isArray(entry.value)&&isMap(entry.value[0]!))inputValues[p.meta]=entry.value[0];
+      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},entry.index,inputValues);
+      const cpus=typeof resolved.settings["cpus"]==="number"?resolved.settings["cpus"]:1;
+      const memory=typeof resolved.settings["memory"]==="number"?resolved.settings["memory"]:0;
+      const task=name+" ("+(typeof resolved.settings["tag"]==="string"?resolved.settings["tag"]:entry.index)+")";
+      if(cpus>pool!.cpus)throw new ScriptError("Error executing process > '"+task+"'\n\nCaused by:\n  Task requirement exceeds available CPUs -- req: "+cpus+"; avail: "+pool!.cpus+"\nThe workstation of this level has "+pool!.cpus+" CPUs: lower `cpus` in the process or in `nextflow.config`.",at);
+      if(memory>pool!.memory)throw new ScriptError("Error executing process > '"+task+"'\n\nCaused by:\n  Task requirement exceeds available memory -- req: "+new MemoryUnit(memory).text()+"; avail: "+new MemoryUnit(pool!.memory).text()+"\nThe workstation of this level has "+new MemoryUnit(pool!.memory).text()+": lower `memory` in the process or in `nextflow.config`.",at);
+      return entry.need={cpus,memory,resolved};
+    };
+    const admitResources=()=>{
+      for(let i=0;i<pending.length&&active<(p.maxForks??Infinity);){
+        const entry=pending[i]!,need=needOf(entry);
+        if(!pool!.fits(need.cpus,need.memory)){i++;continue;}
+        pending.splice(i,1);
+        const task=++this.task;
+        taskIndex=entry.index;
+        pool!.acquire(need.cpus,need.memory);
+        active++;
+        schedule.events.push({process:name,task,phase:"start",active,time:this.network.scheduler.now});
+        const settle=(phase:"finish"|"error")=>{active--;pool!.release(need.cpus,need.memory);schedule.events.push({process:name,task,phase,active,time:this.network.scheduler.now});};
+        this.network.deferTask(()=>{
+          try{complete(entry.value,entry.item,task,entry.index,entry.resource,entry.threshold,need.resolved);}
+          catch(error){settle("error");throw error;}
+          settle("finish");
+          pool!.wake();
+        },SIMULATED_TASK_MS);
+      }
+    };
+    if(pool)pool.onRelease(()=>{admitResources();closeIfDone();});
     type Input={value:Value;item:number};
     const queues:Input[][]=channels.map(()=>[]),done=channels.map(()=>false);
     const values:(Input|undefined)[]=channels.map(()=>undefined);
@@ -277,11 +321,12 @@ export class PathProcesses {
     const pair=()=>{
       while(!singleFired&&channels.every((c,i)=>c.mode==="value"?values[i]!==undefined:queues[i]!.length>0)){
         const inputs=channels.map((c,i)=>c.mode==="value"?values[i]!:queues[i]!.shift()!);
-        pending.push({...inputs[0]!,...(inputs[1]?{resource:inputs[1]}:{}),...(inputs[2]?{threshold:inputs[2]}:{})});
+        pending.push({index:++arrivals,...inputs[0]!,...(inputs[1]?{resource:inputs[1]}:{}),...(inputs[2]?{threshold:inputs[2]}:{})});
         if(allValues)singleFired=true;
       }
       if(done.every(Boolean))ended=true;
-      admit();closeIfDone();
+      if(pool)admitResources();else admit();
+      closeIfDone();
     };
     const operator={node,onNext:(port:number,value:Value,item:number)=>{
       if(channels[port]!.mode==="value"){

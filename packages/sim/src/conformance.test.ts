@@ -203,7 +203,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         const script = files["main.nf"]!;
         const unordered = parsed.level.checks.some((c) => ("view" in c && c.view.unordered === true) || "treatment_budget" in c);
         for (const seed of SEEDS) {
-          const result = run(script, { files, seed, ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }), ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
+          const result = run(script, { files, seed, ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }), ...(parsed.level.infrastructure === undefined ? {} : { infrastructure: parsed.level.infrastructure }), ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
         }

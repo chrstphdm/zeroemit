@@ -33,6 +33,18 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 Une méthode qui n'existe pas arrête Nextflow avec `Missing process or function name(args)` (arguments affichés en liste, rien s'il n'y en a pas ; une closure y porte un nom de classe avec un code de hachage, que le simulateur ne reproduit pas). Le simulateur s'arrête de la même façon (erreur d'exécution, plus un refus) pour les méthodes sondées : `max`, `min`, `pow`, `sqrt`, `ceil`, `floor`, `round` sur un entier, `ceil` et `floor` sur un décimal, `length` et `sumBy` sur une liste, `sum`, `sumBy` et `length` sur une Map, `upper`, `lower`, `toUpper`, `substr`, `splitBy` sur un texte, chacune suivie de ce qu'il faut écrire. Une méthode hors de cette liste reste un refus : le simulateur ne sait pas si Nextflow la connaît. Extraits `error-messages` (21 qui échouent dans Nextflow, 6 qui réussissent et ne doivent pas être touchés).
 
+### 2026-12-15 — Champ de niveau `infrastructure`, modèle `local` (#137, ADR 0028/0029)
+- **Fait** : `infrastructure` n'est plus réservé : `model: local`, `cpus` (1 à 1024), `memory` (`'8 GB'`), niveaux navigateur seulement ; `slurm` et `cloud` restent réservés avec un message ; `schemas/level.schema.json` régénéré. Le simulateur ne le lit pas encore : sans champ, rien ne change (empreintes de l'ordonnanceur).
+- **Reste** : lire `infrastructure` dans `run()`, l'horloge simulée, l'admission selon les ressources.
+
+### 2026-12-15 — Ordonnanceur, 1/n : la couture (#137, ADR 0029)
+- **Fait** : `runtime/scheduler.ts` : `Scheduler` et la politique `SeededCompletion` (l'ordre des fins tiré de la graine, tirage pour tirage comme l'ancien code de `Network`). `Network` lui délègue `deferTask` et le choix de la prochaine fin. Aucun changement de comportement : les 621 empreintes (54 niveau×code) de `scheduler-fingerprints.json` passent sans être touchées.
+- **Reste** : le champ `infrastructure` (modèle `local`), l'horloge simulée, l'admission selon les ressources, le temps des tâches.
+
+### 2026-12-15 — Empreintes avant l'ordonnanceur (#137, ADR 0029)
+- **Fait** : `conformance/scheduler-fingerprints.json` enregistre, depuis `main` avant tout changement d'ordonnanceur, l'empreinte (sha-256) de la sortie, des fichiers produits, de `taskSchedules`, des diagnostics et de la trace de chaque niveau navigateur (solution : 20 graines, code de départ : 3 graines). Le test `scheduler-fingerprints.test.ts` les rejoue.
+- **Règle** : ce fichier n'est jamais régénéré pour faire passer un changement ; une différence est une divergence soumise au propriétaire (ADR 0029, point 7). `UPDATE_SCHEDULER_FINGERPRINTS=1` ne sert qu'à sa création.
+
 ### 2026-12-15 — Release engineering : versions, Release Please, artefacts (#188, #97)
 - **Fait** :
   - une seule version applicative (`package.json` racine, `0.0.0`), tenue par Release Please en mode manifeste, avec une cible `0.1.0-beta.1` depuis `40e72ea` (`bootstrap-sha`) ;

@@ -11,6 +11,7 @@ export {
   type Check,
   type Code,
   type I18nText,
+  type Infrastructure,
   type Launch,
   type LevelMap,
   type Tile,

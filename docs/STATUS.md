@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Ordonnanceur, 1/n : la couture (#137, ADR 0029)
+- **Fait** : `runtime/scheduler.ts` : `Scheduler` et la politique `SeededCompletion` (l'ordre des fins tiré de la graine, tirage pour tirage comme l'ancien code de `Network`). `Network` lui délègue `deferTask` et le choix de la prochaine fin. Aucun changement de comportement : les 621 empreintes (54 niveau×code) de `scheduler-fingerprints.json` passent sans être touchées.
+- **Reste** : le champ `infrastructure` (modèle `local`), l'horloge simulée, l'admission selon les ressources, le temps des tâches.
+
 ### 2026-12-15 — Empreintes avant l'ordonnanceur (#137, ADR 0029)
 - **Fait** : `conformance/scheduler-fingerprints.json` enregistre, depuis `main` avant tout changement d'ordonnanceur, l'empreinte (sha-256) de la sortie, des fichiers produits, de `taskSchedules`, des diagnostics et de la trace de chaque niveau navigateur (solution : 20 graines, code de départ : 3 graines). Le test `scheduler-fingerprints.test.ts` les rejoue.
 - **Règle** : ce fichier n'est jamais régénéré pour faire passer un changement ; une différence est une divergence soumise au propriétaire (ADR 0029, point 7). `UPDATE_SCHEDULER_FINGERPRINTS=1` ne sert qu'à sa création.

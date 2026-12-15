@@ -947,6 +947,48 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         const closure = closureArg(args, name);
         return [...object].every((entry) => truth(mapCall(interp, closure, entry, name)));
       }
+      case "count": {
+        const closure = closureArg(args, name);
+        return [...object].filter((entry) => truth(mapCall(interp, closure, entry, name))).length;
+      }
+      case "findResults": {
+        // Drops the null results, like the list method (conformance case map-gaps).
+        const closure = closureArg(args, name);
+        return [...object].map((entry) => mapCall(interp, closure, entry, name)).filter((result) => result !== null);
+      }
+      case "groupBy": {
+        // Each group is a map of the entries that share the key.
+        const closure = closureArg(args, name);
+        const groups: GMap = new Map();
+        for (const entry of object) {
+          const key = mapKey(mapCall(interp, closure, entry, name), at);
+          let group = groups.get(key) as GMap | undefined;
+          if (group === undefined) groups.set(key, (group = new Map()));
+          group.set(entry[0], entry[1]);
+        }
+        return groups;
+      }
+      case "collectEntries": {
+        // The closure returns a one-entry map, or a [key, value] pair; a later key overwrites an earlier one.
+        const closure = closureArg(args, name);
+        const result: GMap = new Map();
+        for (const entry of object) {
+          const returned = mapCall(interp, closure, entry, name);
+          if (isMap(returned)) for (const [k, v] of returned) result.set(k, v);
+          else if (returned instanceof MapEntry) result.set(returned.key, returned.value);
+          else if (Array.isArray(returned) && returned.length === 2) result.set(mapKey(returned[0]!, at), returned[1]!);
+          else throw new UnsupportedFeature("`collectEntries` with a closure that does not return a map or a [key, value] pair", at);
+        }
+        return result;
+      }
+      case "inject": {
+        if (args.length !== 2 || !(args[1] instanceof Closure) || args[1].paramCount !== 2) {
+          throw new UnsupportedFeature("`inject` on a map other than `inject(initial) { acc, entry -> ... }`", at);
+        }
+        let acc: Value = args[0] ?? null;
+        for (const [k, v] of object) acc = interp.callClosure(args[1], [acc, new MapEntry(k, v)]);
+        return acc;
+      }
       case "sum":
         // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).
         throw new UnsupportedFeature("`sum` on a map: Nextflow does not accept it. Sum the values instead, with `values().sum()` or `collect { k, v -> v }.sum()`", at);

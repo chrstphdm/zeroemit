@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Trous des Map : `count`, `findResults`, `groupBy`, `collectEntries`, `inject` (#137)
+- **Fait** : ces cinq méthodes sur une map, avec une closure à un paramètre (entrée) ou à deux (clé, valeur). `groupBy` rend une map de maps, `findResults` écarte les `null`, `collectEntries` accepte une map d'une entrée ou une paire `[k, v]` (une clé plus tardive écrase), `inject(initial) { acc, e -> }` reçoit l'entrée. Cas `cases/map-gaps` enregistré avec Nextflow 26.10.7.
+- **Piège** : `collectEntries()` sans closure n'existe pas sur une map dans Nextflow ; refusé.
+
 ### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
 
 - **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.

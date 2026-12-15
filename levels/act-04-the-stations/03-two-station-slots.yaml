@@ -10,8 +10,8 @@ story:
   fr: "Quatre relevés arrivent maintenant ensemble. La station dispose de deux places de traitement, pas quatre. Il faut traiter tous les fichiers sans dépasser cette capacité, tout en conservant leurs fiches."
   en: "Four readings now arrive together. The station has two treatment slots, not four. Treat every file without exceeding its capacity, while keeping its metadata."
 goal:
-  fr: "Limite à deux le nombre de tâches SIEVE actives grâce à maxForks. Les quatre relevés doivent être traités et identifiés correctement. Le pic affiché est celui de l'ordonnanceur simulé, pas une durée réelle."
-  en: "Use maxForks to limit SIEVE to two active tasks. All four readings must be treated and identified correctly. The displayed peak belongs to the simulated scheduler, not a real elapsed time."
+  fr: "Limite à deux le nombre de tâches SIEVE actives grâce à maxForks. Les quatre relevés doivent être traités et identifiés correctement."
+  en: "Use maxForks to limit SIEVE to two active tasks. All four readings must be treated and identified correctly."
 concepts: [process, maxForks, tuple]
 map:
   threshold: 15

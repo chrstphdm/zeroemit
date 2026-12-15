@@ -1,0 +1,198 @@
+id: braid-enough
+act: 4
+order: 5
+kind: learn
+mode: browser
+title:
+  fr: Assez de boudins pour chaque tuile
+  en: Enough booms for every tile
+story:
+  fr: "L'atelier tresse des boudins de cheveux capables de capturer les hydrocarbures. Chaque tâche utilise un boudin, qui devient un déchet imbibé à stocker. Trois tuiles attendent, mais l'atelier n'en fabrique que deux."
+  en: "The workshop braids hair booms that capture oil. Each task uses one boom, which becomes soaked waste to store. Three tiles are waiting, but the workshop makes only two."
+goal:
+  fr: "Fabrique trois boudins et transforme la liste en éléments distincts avec flatten. Le process ABSORB doit recevoir un relevé et un boudin par tâche. Les trois tuiles doivent être traitées."
+  en: "Make three booms and flatten the list into separate items. ABSORB must receive one reading and one boom per task. Treat all three tiles."
+concepts: [process, flatten, queue-channel]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {oil: 100}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {oil: 80}
+    - tile: A03
+      zone: A
+      terrain: marsh
+      pollutants: {oil: 50}
+files:
+  agents.csv: |
+    id,target,preparation
+    hair_boom,oil,braid
+starter: |
+  process BRAID {
+      input:
+      val agent
+      output:
+      path 'booms.json'
+      script:
+      """
+      station braid --agent ${agent} --out booms.json --count 2
+      """
+  }
+  
+  process ABSORB {
+      input:
+      tuple val(meta), path(reading)
+      val boom
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station hair_boom --in ${reading} --boom ${boom} --out treated.json --residue residue.json
+      """
+  }
+  
+  workflow {
+      catalogue = channel.fromPath('agents.csv').splitCsv(header: true)
+      agents = catalogue.filter { row -> row.id == 'hair_boom' }.map { row -> row.id }
+      booms = BRAID(agents).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      outputs = ABSORB(readings, booms)
+      outputs.treated.view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["A01: 40", "A02: 32", "A03: 20"]
+      unordered: true
+  - task_outputs:
+      name: booms.json
+      contents:
+      - |
+          [
+            "boom-1",
+            "boom-2",
+            "boom-3"
+          ]
+  - task_outputs:
+      name: treated.json
+      emit: treated
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "oil": 40
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "oil": 32
+            }
+          }
+      - |
+          {
+            "tile": "A03",
+            "zone": "A",
+            "terrain": "marsh",
+            "pollutants": {
+              "oil": 20
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+        - {id: A03}
+  - task_outputs:
+      name: residue.json
+      emit: residue
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "soaked_booms": 60
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "soaked_booms": 48
+            }
+          }
+      - |
+          {
+            "tile": "A03",
+            "zone": "A",
+            "terrain": "marsh",
+            "pollutants": {
+              "soaked_booms": 30
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+        - {id: A03}
+  - task_resources:
+      producer: BRAID
+      process: ABSORB
+      count: 3
+hints:
+  - fr: "La liste produite par BRAID est un seul élément tant que flatten ne l'a pas séparée. Regarde le nombre de boudins réellement fabriqués."
+    en: "The list from BRAID is one item until flatten separates it. Look at how many booms were actually made."
+  - fr: "ABSORB attend une valeur sur chacune de ses deux entrées. Quand les boudins sont épuisés, les relevés restants ne lancent aucune tâche."
+    en: "ABSORB waits for a value on each of its two inputs. When booms run out, remaining readings do not launch tasks."
+  - fr: "Remplace --count 2 par --count 3 dans BRAID et conserve flatten."
+    en: "Replace --count 2 with --count 3 in BRAID and retain flatten."
+solution: |
+  process BRAID {
+      input:
+      val agent
+      output:
+      path 'booms.json'
+      script:
+      """
+      station braid --agent ${agent} --out booms.json --count 3
+      """
+  }
+  
+  process ABSORB {
+      input:
+      tuple val(meta), path(reading)
+      val boom
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station hair_boom --in ${reading} --boom ${boom} --out treated.json --residue residue.json
+      """
+  }
+  
+  workflow {
+      catalogue = channel.fromPath('agents.csv').splitCsv(header: true)
+      agents = catalogue.filter { row -> row.id == 'hair_boom' }.map { row -> row.id }
+      booms = BRAID(agents).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      outputs = ABSORB(readings, booms)
+      outputs.treated.view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html
+  - https://www.nextflow.io/docs/latest/reference/operator.html#flatten

@@ -95,6 +95,7 @@ export const TaskOutputsCheck = Type.Object({
     name: Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$" }),
     contents: Type.Array(Type.String(), { minItems: 1 }),
     metadata: Type.Optional(Type.Array(Type.Record(Type.String(), Type.String()), { minItems: 1 })),
+    emit: Type.Optional(Type.String({pattern:"^[A-Za-z_][A-Za-z0-9_]*$"})),
   }, closed),
 }, closed);
 export const TaskConcurrencyCheck = Type.Object({
@@ -104,7 +105,16 @@ export const TaskConcurrencyCheck = Type.Object({
     completed: Type.Integer({minimum:1}),
   }, closed),
 }, closed);
-export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck]);
+export const TaskResourcesCheck = Type.Object({
+  task_resources: Type.Object({producer:Type.String({minLength:1}),process:Type.String({minLength:1}),count:Type.Integer({minimum:1})},closed),
+},closed);
+export const SharedResourceCheck = Type.Object({
+  shared_resource: Type.Object({producer:Type.String({minLength:1}),process:Type.String({minLength:1}),count:Type.Integer({minimum:1}),threshold:Type.Integer({minimum:0})},closed),
+},closed);
+export const TreatmentBudgetCheck = Type.Object({
+  treatment_budget: Type.Object({max_cost:Type.Integer({minimum:1}),max_remaining:Type.Integer({minimum:0})},closed),
+},closed);
+export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck]);
 
 export const Level = Type.Object(
   {

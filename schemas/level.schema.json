@@ -368,6 +368,10 @@
                       }
                     },
                     "minItems": 1
+                  },
+                  "emit": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                   }
                 },
                 "additionalProperties": false
@@ -404,6 +408,102 @@
             },
             "required": [
               "task_concurrency"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "task_resources": {
+                "type": "object",
+                "properties": {
+                  "producer": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "process": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "producer",
+                  "process",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "task_resources"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "shared_resource": {
+                "type": "object",
+                "properties": {
+                  "producer": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "process": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "threshold": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "producer",
+                  "process",
+                  "count",
+                  "threshold"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "shared_resource"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "treatment_budget": {
+                "type": "object",
+                "properties": {
+                  "max_cost": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "max_remaining": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "max_cost",
+                  "max_remaining"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "treatment_budget"
             ],
             "additionalProperties": false
           }

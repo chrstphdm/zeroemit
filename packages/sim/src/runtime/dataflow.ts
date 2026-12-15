@@ -36,6 +36,7 @@ export class Channel extends RuntimeObject {
     readonly node: number,
     /** Which output of that node it is (`branch`: one per label). */
     readonly output = 0,
+    readonly mode: "queue" | "value" = "queue",
   ) {
     super();
   }
@@ -96,13 +97,13 @@ export class Network {
     return this.tracer.node(kind, at);
   }
 
-  channel(node: number, output = 0): Channel {
-    return new Channel(this, node, output);
+  channel(node: number, output = 0, mode: "queue" | "value" = "queue"): Channel {
+    return new Channel(this, node, output, mode);
   }
 
   /** A channel that emits `items` (computed when the network starts), then closes. */
-  source(kind: string, at: Position | null, items: () => Value[]): Channel {
-    const channel = this.channel(this.node(kind, at));
+  source(kind: string, at: Position | null, items: () => Value[], mode: "queue" | "value" = "queue"): Channel {
+    const channel = this.channel(this.node(kind, at),0,mode);
     this.sources.push({ channel, items });
     return channel;
   }
@@ -155,7 +156,7 @@ export function simpleOperator(
   next: (value: Value, item: number, out: Channel) => void,
 ): Channel {
   const node = network.node(kind, at);
-  const out = network.channel(node);
+  const out = network.channel(node,0,source.mode);
   network.subscribe(source, {
     node,
     onNext: (_port, value, item) => next(value, item, out),

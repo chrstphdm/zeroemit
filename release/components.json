@@ -1,0 +1,6 @@
+{
+  "$comment": "Pinned third-party components of the integrated build, read by scripts/release/build-artifacts.mjs into the build manifest. Filled by the graphics integration (issue #97); null means the component is not part of this build.",
+  "biomerenderer": null,
+  "flowrenderer": null,
+  "graphicsPack": null
+}

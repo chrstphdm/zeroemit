@@ -1,0 +1,57 @@
+name: Release Please
+
+# Opens and updates the release PR of a release branch, and creates the tag and the
+# GitHub Release when that PR is merged (docs/RELEASING.md, ADR 0030).
+# Runs only on pushes to release branches: main is never released directly.
+# A release never deploys anything: distribution is release-artifacts.yml plus a manual,
+# approved step (docs/RELEASING.md, "Distribution").
+on:
+  push:
+    branches: ["release/**"]
+
+permissions: {}
+
+concurrency:
+  group: release-please-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write # labels on the release PR
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      # A GitHub App token, when the app is configured, lets the release PR trigger the CI
+      # (events created with GITHUB_TOKEN start no workflow). Without it, GITHUB_TOKEN is used
+      # and the CI of the release PR must be started by hand (docs/RELEASING.md).
+      - id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - id: release
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
+          target-branch: ${{ github.ref_name }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # A new release: build its artifacts at the tag, behind the same quality gates as CI.
+  artifacts:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-artifacts.yml
+    with:
+      ref: ${{ needs.release-please.outputs.tag_name }}

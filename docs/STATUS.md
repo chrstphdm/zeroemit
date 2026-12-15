@@ -33,6 +33,25 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Fait** : `infrastructure` n'est plus réservé : `model: local`, `cpus` (1 à 1024), `memory` (`'8 GB'`), niveaux navigateur seulement ; `slurm` et `cloud` restent réservés avec un message ; `schemas/level.schema.json` régénéré. Le simulateur ne le lit pas encore : sans champ, rien ne change (empreintes de l'ordonnanceur).
 - **Reste** : lire `infrastructure` dans `run()`, l'horloge simulée, l'admission selon les ressources.
 
+### 2026-12-15 — Release engineering : versions, Release Please, artefacts (#188, #97)
+- **Fait** :
+  - une seule version applicative (`package.json` racine, `0.0.0`), tenue par Release Please en mode manifeste, avec une cible `0.1.0-beta.1` depuis `40e72ea` (`bootstrap-sha`) ;
+  - `CHANGELOG.md` ;
+  - `release-please.yml`, sur `release/**` seulement ;
+  - `release-artifacts.yml` : la CI réutilisée sur le tag, puis le ZIP reproductible, le manifeste `zeroemit.build-manifest/1`, le SBOM CycloneDX, les licences et `SHA256SUMS` ;
+  - `pr-conventions.yml` (Conventional Commits) ;
+  - toutes les actions épinglées par SHA, et `ci.yml` réutilisable (`workflow_call`, `ref`) ;
+  - la version et le commit injectés dans le jeu (`__GAME_VERSION__`, `__GAME_COMMIT__`, `build-info.json`) ;
+  - `docs/RELEASING.md` et l'ADR 0030 (accepté par le propriétaire le 2026-12-15).
+- **Vérifié** : deux constructions successives donnent le même ZIP, octet pour octet ; aucun chemin local dans les artefacts ; les YAML des workflows se lisent.
+- **Fait aussi** : ruleset `release/**: PR + CI required` (mêmes règles que `main`) ; GitHub App de release installée sur ce seul dépôt (`RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY`).
+- **Reste, sur décision du propriétaire** :
+  - fusionner cette PR, puis sa reprise sur `release/0.1` (créée depuis `40e72ea` le 2026-12-15) ;
+  - choisir le canal de distribution privée ;
+  - décider de l'avenir de `pages.yml`.
+- **Suite** : afficher la version et le commit court dans l'interface (PR séparée, `/impeccable shape`).
+- **Piège** : un `GITHUB_TOKEN` ne déclenche aucun workflow. La release PR qu'il ouvre n'a donc pas de CI tant qu'aucune GitHub App n'est configurée.
+
 ### 2026-12-15 — ADR 0029 : ordonnanceur simulé (accepté, #137)
 - **Fait** : ADR 0029 au statut « proposé » : ordonnanceur à événements discrets avec temps simulé, ressources de `infrastructure`, garanties (trace v2 inchangée, sortie et trace de l'acte 4 identiques pour toutes les graines, empreintes jamais régénérées), frontière temps simulé / mesure réelle, ce qui n'est pas modélisé, procédure de divergence soumise au propriétaire. Aucun code.
 - **Reste** : la PR 4 sur une branche dédiée (ADR accepté par le propriétaire le 2026-12-15).

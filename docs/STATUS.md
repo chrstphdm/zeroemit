@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Fabriques de channel (#137, famille 9)
+- **Fait** : options de `channel.fromPath` — `type` (`file`, `dir`, `any`), `hidden`, `maxDepth`, `checkIfExists`, glob `**`, liste de motifs ; cas `from-path-options` et `channel-factories` (`value`, `empty`, `of`, `fromList`) enregistrés avec Nextflow 26.10.7. Les messages d'erreur du vrai Nextflow (option inconnue, `type` ou `hidden` invalide, `checkIfExists`) sont repris et testés en unitaire.
+- **Règles sondées** : `hidden` ne regarde que le nom du fichier (un fichier d'un dossier caché est trouvé par `**`) ; un motif dont le dernier segment commence par un point (`.*`) trouve les fichiers cachés sans l'option ; `maxDepth` compte les dossiers sous celui qui précède le premier caractère de glob ; `**/` exige au moins un dossier ; un chemin sans glob est rendu tel quel, même avec `type`.
+- **Piège** : `channel.value(null)` ne termine pas dans le vrai Nextflow (le script reste bloqué) ; refusé.
+- **Reste** : `fromFilePairs` (`size`, `flat`), `followLinks`, `topic`.
+
 ### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
 
 - **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.

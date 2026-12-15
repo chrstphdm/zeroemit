@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Inventaire de couverture du simulateur (#137)
+
+- **Fait** : section « Inventaire de couverture » et plan de familles de PR dans `04-simulateur.md`, relevés dans `packages/sim/src/runtime` et `conformance/cases`. Quatre états : vérifié, refusé pas encore fait, refusé hors navigateur, implémenté non vérifié.
+- **Écart de doc corrigé par l'inventaire** : `04-simulateur.md` annonçait des méthodes absentes du code (`any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `subMap`, `tokenize`, `flatMap`, `count`, `take`, `last`, `set`, `channel.empty`…). Elles sont marquées `⚠ doc`.
+- **À vérifier** : `find`, `first`, `flatten`, `channel.value` existent sans cas de conformité.
+- **Reste** : les familles de PR (itération sur Map : member_B).
+
 ### 2026-12-15 — Itération sur une Map (#137)
 
 - **Fait** : `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map, avec une closure à un paramètre (une entrée `e.key`, `e.value`) ou à deux (`k, v`). `findAll` rend une map, `find` une entrée (affichée `k=v`). Cas de conformité `cases/map-iteration` enregistré avec Nextflow 26.10.7 (ordre d'insertion, entrée seule, dans une liste et dans une map, map vide).

@@ -91,6 +91,187 @@ Refusé (comme en syntaxe stricte, avec un message pédagogique) : `for`, `while
 - `workflow` nommés et workflow d'entrée, `take:` / `main:` / `emit:`, `include { X } from './modules/x.nf'`, `params` (et bloc `params { }` typé si la version épinglée le supporte), bloc `output` si la version épinglée le supporte ;
 - configuration (actes 8 et 9) : sous-ensemble de `nextflow.config` — `process { }` avec sélecteurs `withName:` et `withLabel:`, `executor { }`, `profiles { }`, `params { }`, `docker.enabled`, `workDir`.
 
+## Inventaire de couverture
+
+État réel au 2026-12-15 (simulateur à `main`, Nextflow 26.10.7), relevé dans `packages/sim/src/runtime` et `conformance/cases` (#137, ADR 0027). **Cet inventaire fait foi** : les listes de « Sous-ensemble du langage » ci-dessus décrivent la cible, pas ce qui est déjà en place.
+
+Quatre états :
+
+- ✅ **vérifié** : pris en charge, avec le cas de `conformance/cases/` (ou le niveau) qui le couvre ;
+- ⏳ **refusé, pas encore fait** : `UnsupportedFeature` ; faisable dans le navigateur, à ajouter avec un cas de conformité ;
+- 🚫 **refusé, hors navigateur** : exige une vraie exécution (conteneur, scheduler, réseau, système de fichiers réel) ; le message renvoie au mode local.
+- 🟡 **implémenté, non vérifié** : le code existe mais aucun cas de `conformance/cases/` ne le cite ; à vérifier avant de s'y fier.
+
+Les références sont celles de `sources.md`. Une construction qui n'apparaît pas ci-dessous est ⏳ par défaut. `⚠ doc` signale une construction que la doc annonçait à tort comme prise en charge.
+
+### Syntaxe stricte et sémantique ([strict-syntax](https://docs.seqera.io/nextflow/strict-syntax), [syntax](https://nextflow.io/docs/edge/reference/syntax.html))
+
+| Construction | État | Preuve ou remarque |
+| --- | --- | --- |
+| Analyse, `lintScript`, diagnostics de syntaxe stricte | ✅ | `conformance/parser/` (46 fichiers) |
+| `def`, `println`, chaînes simples, GString `"${x}"` | ✅ | `groovy-act1`, `println-values` |
+| Entiers (`Integer`), booléens, `null`, listes, maps | ✅ | `lists-maps`, `groovy-act1` |
+| `+ - * %`, `/` exact, comparaisons (nombres, chaînes), `==`, `!=`, `&&`, `\|\|`, `!`, `-x` | ✅ | `groovy-act1`, `groovy-more` |
+| Ternaire, `?:`, `?.`, `in` (liste, map) | ✅ | `groovy-more`, `groovy-act1` |
+| `+=`, `-=` sur une variable | ✅ | `compound-assign` |
+| `<<` sur liste et map ; `+` sur deux maps | ✅ | `left-shift`, `map-plus` |
+| `if` / `else`, `return`, fonctions `def f(x)` | ✅ | `groovy-act1`, `read-json` |
+| Closures à paramètres explicites, déstructuration | ✅ | `closure-groovy`, `map-destructure` |
+| Closure à un seul paramètre sur une map (entrée de map) | ⏳ | en cours, member_B |
+| `*=`, `/=`, `%=`, `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Division non entière, décimaux (`1.5`), `BigDecimal`, `Long`, `**` | ⏳ | `A division with a decimal result` |
+| Comparaison de types mixtes, `<=>`, `=~`, `==~` | ⏳ | |
+| Intervalles `1..3`, `as`, `instanceof`, `new` (hors `JsonSlurper`) | ⏳ | `as` et intervalles sont dans la doc d'acte 1 |
+| Spread `*.`, `*` dans les appels | ⏳ | |
+| `assert`, `throw`, `try`/`catch`, étiquettes d'instruction | ⏳ | |
+| Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
+| Closures à paramètres typés ou par défaut | ⏳ | |
+| Arguments nommés dans un appel de fonction | ⏳ | |
+| Entiers hors de la plage `Integer` | ⏳ | |
+| `for`, `while`, `switch`, `class`, `import`, `x++` dans l'expression | refusé par la syntaxe stricte | message de `nextflow lint`, pas du simulateur |
+| `include`, `params`, workflows nommés, `take:`/`main:`/`emit:`, `publish:`, `output {}` | ⏳ | prochaine famille, avec les process |
+| `onComplete:`, `onError:`, handlers de workflow | ⏳ | |
+| Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
+| `nextflow.config` : `process {}`, `profiles`, `executor`, `params` | ⏳ | prévu aux actes 8 et 9 |
+| `file(...)` sans glob ; propriétés `name`, `baseName`, `simpleName`, `extension`, `text` | ✅ | `read-json`, `from-path-glob`, `from-file-pairs` |
+| `file(...)` avec glob | ⏳ | |
+| Autres propriétés et méthodes de chemin (`parent`, `size()`, `exists()`, `readLines()`…) | ⏳ | à lire dans la page `Path` de `stdlib-types` |
+| `System.getenv`, `env`, `workflow.*`, `nextflow.*`, `projectDir` | ⏳ | `projectDir` et `launchDir` à traiter avec `include` |
+| `error()`, `log.info`, `sleep`, `print`, `printf` | ⏳ | `println` seul est vérifié |
+
+### Types de la bibliothèque standard ([stdlib-types](https://www.nextflow.io/docs/latest/reference/stdlib-types.html))
+
+`String`
+
+| Méthode | État | Preuve |
+| --- | --- | --- |
+| `size`, `toUpperCase`, `toLowerCase`, `trim`, `startsWith`, `endsWith`, `replace` (texte littéral), `toInteger`, `split` (séparateur sans caractère d'expression régulière) | ✅ | `groovy-more`, `closure-groovy`, `lists-maps` |
+| `contains`, `indexOf`, `substring`, `charAt`, `isEmpty`, `strip`, `repeat`… | ⏳ | `contains` sur chaîne n'est pas implémenté ; seul `List.contains` l'est |
+| `tokenize`, `split` avec expression régulière, `replaceAll`, `matches`, `=~` | ⏳ | `⚠ doc` pour `tokenize` ; les expressions régulières demandent un cas par cas |
+| `toFloat`, `toDouble`, `toBoolean`, `toLong`, `isInteger`, `padLeft` | ⏳ | |
+
+`List` (et collections)
+
+| Méthode | État | Preuve |
+| --- | --- | --- |
+| `size`, `isEmpty`, `first`, `last`, `contains`, `indexOf`, `join`, `toList` | ✅ | `lists-maps`, `groovy-more` |
+| `collect`, `findAll`, `each` (un paramètre) | ✅ | `lists-maps`, `groovy-act1`, `groovy-more` |
+| `find` | 🟡 | aucun cas ne le cite |
+| `sum` (entiers) | ✅ | `groovy-act1`, `read-json` |
+| `groupBy` | ✅ | `groovy-act1` |
+| `[i]`, `[-i]` (renvoie `null` hors bornes) | ✅ | `lists-maps` |
+| `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`) : famille prioritaire |
+| `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
+
+`Map`
+
+| Méthode | État | Preuve |
+| --- | --- | --- |
+| `size`, `keySet`, `values`, `containsKey`, `m.k`, `m['k']`, `+` | ✅ | `lists-maps`, `map-plus` |
+| `each` avec closure à deux paramètres | ✅ | `lists-maps`, `left-shift` |
+| `each`, `collect`, `findAll`, `find`, `any`, `every`, `inject`, `groupBy`… sur une map | ⏳ | **en cours, member_B** |
+| `subMap`, `containsValue`, `getOrDefault`, `remove`, `put`, `entrySet`, `isEmpty`, `sort`, `collectEntries`, `findAll` sur entrées | ⏳ | `⚠ doc` pour `subMap` ; hors de la famille de member_B sauf les méthodes d'itération |
+
+`Set`, `Integer`, `Boolean`, `Duration`, `MemoryUnit`, `Path`, `Bag`, `Record`, `Tuple`
+
+| Construction | État | Remarque |
+| --- | --- | --- |
+| `Integer` : opérations de base | ✅ | voir syntaxe |
+| `Integer` : `abs`, `max`, `min`, `toString`, `intdiv`, `pow` | ⏳ | |
+| `Set`, `[1,2] as Set`, `toSet`, `intersect`, `union` | ⏳ | exige `as` |
+| `Duration` (`1.h`) et `MemoryUnit` (`2.GB`) | ⏳ | arrivent avec les directives de process |
+| `Path` : `resolve`, `list`, `eachFile`, copie, écriture de fichier | ⏳ / 🚫 | lecture seule ⏳ ; écriture 🚫 ou virtuelle |
+| `Record`, `Tuple` | ⏳ | hors acte 1 à 4 |
+| `JsonSlurper().parseText` (sans décimaux ni clé numérique) | ✅ | `read-json` |
+| Autres classes Java/Groovy (`UUID`, `Math`, `LocalDate`, `Random`…) | ⏳ / 🚫 | `Math` et `Integer` seuls, après vérification ; `Random`, horloge : 🚫 (non déterministes) |
+
+### Fabriques de channels ([channel](https://www.nextflow.io/docs/latest/reference/channel.html))
+
+| Fabrique | État | Preuve ou remarque |
+| --- | --- | --- |
+| `channel.of` | ✅ | `println-values`, `view-values`, niveaux |
+| `channel.fromList` | ✅ | `from-list` |
+| `channel.fromPath` (un motif, glob `*`, `?`, `{a,b}`) | ✅ | `from-path-glob`, `from-path-braces`, `from-path-view` |
+| `channel.fromPath` : options (`type`, `hidden`, `followLinks`, `maxDepth`, `checkIfExists`), glob `**` et `[…]`, plusieurs motifs, URL | ⏳ | `checkIfExists` : première option à faire. URL et stockage objet : 🚫 |
+| `channel.fromFilePairs` (paires de deux fichiers) | ✅ | `from-file-pairs` |
+| `channel.fromFilePairs` : `size`, `flat`, motifs multiples, plus de deux fichiers par clé | ⏳ | |
+| `channel.value` | 🟡 | implémenté ; seul le niveau `06-share-the-culture` (acte 4) l'utilise, pas de cas dédié |
+| `channel.empty`, `channel.topic`, `channel.watchPath` | ⏳ / 🚫 | `empty` ⏳ ; `watchPath` 🚫 ; `topic` ⏳ |
+| `channel.fromSRA` | 🚫 | réseau |
+| `channel.fromLineage` | 🚫 | exige un historique d'exécutions réel |
+
+### Opérateurs ([operator](https://www.nextflow.io/docs/latest/reference/operator.html))
+
+| Opérateur | État | Preuve ou remarque |
+| --- | --- | --- |
+| `map` (un `null` n'est pas émis) | ✅ | `map-null`, `map-filter` |
+| `filter` (closure) | ✅ | `filter-truth`, `map-filter` |
+| `view` (avec ou sans closure) | ✅ | `view-values`, `view-closure` |
+| `splitCsv` (`header`, `sep`) | ✅ | `split-csv-header`, `split-csv-sep`, `split-csv-blank-line` |
+| `join` (clé simple, doublons, valeurs multiples) | ✅ | `join-basic`, `join-bare-key`, `join-duplicates`, `join-multi-values` |
+| `join` : `remainder`, `failOnMismatch`, `by`, `failOnDuplicate` | ⏳ | |
+| `groupTuple` (clé en tête ; sans options) | ✅ | `group-tuple`, `group-tuple-shapes` |
+| `groupTuple` : `by`, `size`, `remainder`, `sort` | ⏳ | |
+| `combine` (produit croisé) | ✅ | `combine` |
+| `combine` : `by` | ⏳ | |
+| `mix` (entrées file) | ✅ | `mix` |
+| `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
+| `collect` avec closure ou options, `toSortedList` | ⏳ | |
+| `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
+| Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
+| `flatMap`, `unique`, `distinct`, `count`, `take`, `last`, `min`, `max`, `sum`, `reduce` | ⏳ | `⚠ doc` pour `flatMap`, `unique`, `count`, `take`, `last` |
+| `concat`, `merge`, `ifEmpty`, `set`, `tap`, `multiMap`, `randomSample`, `buffer`, `collate`, `transpose`, `cross`, `splitText`, `splitJson`, `splitFasta`, `splitFastq`, `collectFile`, `subscribe`, `dump`, `tap`, `toInteger`, `until`, `countLines`… | ⏳ | `set` et `subscribe` sont les plus probables chez un débutant |
+| Opérateurs sur channel de valeur (autres que `first`, `map`, `view`) | ⏳ | |
+
+### Process et workflow ([process](https://www.nextflow.io/docs/latest/process.html), [reference/process](https://www.nextflow.io/docs/latest/reference/process.html))
+
+Seul un **sous-ensemble opt-in** existe (acte 4.1, `docs/act4-first-process.md`, `runtime/path-process.ts`) : un process à une entrée `path` (ou tuple `val`/`path`) et un script d'une seule commande, exécuté par la capacité `executeStationTask` du jeu, sans shell général.
+
+| Construction | État | Remarque |
+| --- | --- | --- |
+| Process étroit de l'acte 4.1 (`path` ou tuple, une commande `sieve`) | ✅ | niveaux 4.x, contrôle `task_outputs` |
+| `input:` : `val`, `path`, `tuple`, `env`, `stdin`, `each` | ⏳ | seuls `path` et tuple `val`/`path` sont pris en charge |
+| `output:` : `val`, `path`, `tuple`, `stdout`, `emit:`, `optional`, glob de sortie | ⏳ | `emit:` (nom) existe dans le sous-ensemble étroit |
+| `script:` interpolé, `shell:`, `exec:`, `stub:` | ⏳ | interprétation de script : mini-shell de `04-simulateur.md` |
+| Directives : `tag`, `cpus`, `memory`, `time`, `label`, `publishDir`, `errorStrategy`, `maxRetries`, `maxForks`, `queue`, `clusterOptions`, `container` | ⏳ | `container` : refus dans le navigateur (pas de conteneur), voir ci-dessous |
+| `task.attempt`, `task.cpus`, `task.index`, ressources dynamiques | ⏳ | |
+| Conteneurs (`docker`, `singularity`, `apptainer`), `conda`, `module` | 🚫 | simulés par la station nommée ; une vraie image exige le mode local |
+| Exécuteurs `slurm`, `awsbatch`, `google-batch`, `k8s`… | 🚫 | simulés par l'ordonnanceur (actes 8 et 9), jamais exécutés pour de vrai |
+| `-resume`, cache, `workDir` navigable | ⏳ | modèle décrit plus haut, pas encore implémenté |
+| Workflow d'entrée (appels de process, `channel.of(...) \| proc`) | ✅ | sous-ensemble étroit seulement |
+| Workflows nommés, `take:`/`main:`/`emit:`, sous-workflows, `include` | ⏳ | |
+| `publish:` / `output {}`, `workflow.onComplete`, `params` | ⏳ | |
+| Pipe `\|` et `&` entre channels et process | ⏳ | |
+| `nf-test`, `nextflow lint`, `-with-trace`, `-with-report` | 🚫 | mode local |
+
+## Plan de remplissage : familles de PR
+
+Une PR par famille, annoncée sur #137 avant de commencer, avec ses tests unitaires et ses cas de conformité enregistrés avec Nextflow 26.10.7. Ordre de #137 : refus vus par les joueurs, puis pages citées dans les `docs:` des niveaux, puis le reste. Rien ne se fait sans lecture de la page officielle et d'un cas de conformité (règle du dépôt).
+
+**Déjà fait (#134)** : `+=`, `-=`, `<<` sur liste et map, messages de refus qui guident.
+
+**Famille 1 — refus vus par les joueurs (en premier)**
+1. **Itération sur une Map** (`each`, `collect`, `findAll`, `find`, `any`, `every` ; closure à un ou deux paramètres) : **en cours, member_B**.
+2. **Méthodes de liste de l'acte 1** que la doc annonçait : `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `sum` non entier, `flatten`, `take`, `reverse`. `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`).
+3. **Méthodes de chaîne courantes** : `contains`, `substring`, `tokenize`, `isEmpty`, `split` avec expression régulière simple, `replaceAll`, `matches`, `toFloat`/`toBoolean`.
+4. **Nombres** : décimaux, division non entière (`BigDecimal`), `**`, `*=`, `/=`, comparaison de types mixtes ; c'est le plus risqué pour la fidélité (formatage), donc cas de conformité nombreux.
+5. **`as`, intervalles `1..3`, `new`** limités aux types vérifiés (`as Set`, `as List`, `as Integer`), `assert`, `try`/`catch`, `throw`.
+
+**Famille 2 — pages citées dans les `docs:` des niveaux** (comptage au 2026-12-15 : `process.html` 9, `script.html` 6, `stdlib-types` 3, `operator.html` : `splitcsv`, `join`, `filter` ×2 ; `tolist`, `mix`, `map`, `grouptuple`, `flatten`, `first`, `combine`, `branch` ×1 ; `channel.html` : `value`, `frompath`, `fromlist`, `fromfilepairs` ×1 ; `config.html` ×3, `container.html` ×2, `cache-and-resume.html` ×3)
+6. **`script.html`** : le reste du langage hors `stdlib-types` (voir les familles 1.2 à 1.5, `error`, `log.*`).
+7. **`stdlib-types`** : `Set`, `Integer`, `Path` (lecture), `Duration`, `MemoryUnit`.
+8. **`process.html`** : `input:`/`output:` généraux, `script:` interpolé, directives, `task.*`, mini-shell, workflows nommés, `include`, `params`, `publish:`.
+9. **`operator.html`** : options de `join`, `groupTuple`, `combine`, `collect` ; `flatMap`, `unique`, `distinct`, `count`, `take`, `last`, `concat`, `ifEmpty`, `set`, `multiMap`, `tap`, `subscribe`, `splitText` ; opérateurs sur channel de valeur.
+10. **`channel.html`** : options de `fromPath` et `fromFilePairs`, `channel.empty`, `channel.topic`, cas dédié pour `channel.value`.
+11. **`config.html`, `container.html`, `cache-and-resume.html`** : `nextflow.config` (`process {}`, `withName`, `profiles`, `executor`), conteneur simulé, `-resume` et cache.
+
+**Famille 3 — le reste**
+12. Opérateurs rares (`buffer`, `collate`, `transpose`, `cross`, `splitJson`…), `Record`, scripts typés, `agent`.
+13. Vérification des 🟡 (`find`, `first`, `flatten`, `channel.value`) par des cas dédiés : à glisser dans les PR 2, 9 et 10.
+
+Les 🚫 ne sont pas des familles : ils restent refusés, avec un message qui nomme le mode local. À chaque PR de famille, mettre à jour cette table, la page `⚠ doc` concernée et `docs/STATUS.md`.
+
 ## Modèle d'exécution
 
 - **Channels** : files asynchrones ; un channel de valeur se lit à volonté ; un channel de file se fourche implicitement quand il est utilisé plusieurs fois (comme en DSL2).

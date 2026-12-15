@@ -8,6 +8,8 @@
 import type { Position } from "../ast/nodes.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { add, compareNum, isNum } from "./numbers.js";
+import { Duration } from "./duration.js";
+import { MemoryUnit } from "./memory.js";
 import { NfSet } from "./sets.js";
 import { Closure, Decimal, equals, format, hashKey, integer, isMap, truth, typeName, type GMap, type MapKey, type Value } from "./values.js";
 
@@ -34,10 +36,12 @@ function intArg(value: Value | undefined, name: string): number {
   return value;
 }
 
-type Kind = "number" | "string" | "boolean";
+type Kind = "number" | "string" | "boolean" | "duration" | "memory";
 
 /** Integers and decimals mix freely (Groovy compares numbers by value); a number and a string do not (not verified). */
 function kindOf(value: Value): string {
+  if (value instanceof Duration) return "duration";
+  if (value instanceof MemoryUnit) return "memory";
   return isNum(value) ? "number" : typeof value;
 }
 
@@ -45,13 +49,15 @@ function kindOf(value: Value): string {
 function comparableKind(values: readonly Value[], what: string): Kind | null {
   if (values.length === 0) return null;
   const kind = kindOf(values[0]!);
-  if ((kind !== "number" && kind !== "string" && kind !== "boolean") || values.some((v) => kindOf(v) !== kind)) {
-    throw new UnsupportedFeature(`${what} of values that are not all numbers, all strings or all booleans`);
+  if ((kind !== "number" && kind !== "string" && kind !== "boolean" && kind !== "duration" && kind !== "memory") || values.some((v) => kindOf(v) !== kind)) {
+    throw new UnsupportedFeature(`${what} of values that are not all numbers, all strings, all booleans, all durations or all memory sizes`);
   }
   return kind;
 }
 
 function compareValues(a: Value, b: Value): number {
+  if (a instanceof Duration) return Math.sign(a.ms - (b as Duration).ms);
+  if (a instanceof MemoryUnit) return Math.sign(a.bytes - (b as MemoryUnit).bytes);
   if (a instanceof Decimal || b instanceof Decimal) return compareNum(a as Decimal, b as Decimal);
   if (typeof a === "boolean") return Number(a) - Number(b as boolean);
   return a === b ? 0 : (a as number | string) < (b as number | string) ? -1 : 1;
@@ -109,6 +115,8 @@ function extreme(list: readonly Value[], args: Value[], call: Call, name: "max" 
 /** `sum`: numbers add (exactly, once a decimal is in), strings and lists concatenate; an empty list sums to null. */
 function sum(values: readonly Value[]): Value {
   if (values.length === 0) return null;
+  if (values.every((v) => v instanceof Duration)) return new Duration((values as Duration[]).reduce((a, b) => a + b.ms, 0));
+  if (values.every((v) => v instanceof MemoryUnit)) return new MemoryUnit((values as MemoryUnit[]).reduce((a, b) => a + b.bytes, 0));
   if (values.some((v) => v instanceof Decimal) && values.every(isNum)) return (values as Decimal[]).reduce((a, b) => add(a, b));
   if (values.every((v) => typeof v === "number")) return integer((values as number[]).reduce((a, b) => a + b, 0));
   if (values.every((v) => typeof v === "string")) return (values as string[]).join("");
@@ -136,6 +144,10 @@ function uniqueOf(list: readonly Value[], args: Value[], call: Call, name: strin
     // With a decimal in the list, 1.0, 1 and 1.00 are one value (probed): numbers are compared, not hashed.
     if (list.some((v) => v instanceof Decimal)) {
       for (const item of list) if (!kept.some((k) => compareNum(k as Decimal, item as Decimal) === 0)) kept.push(item);
+      return kept;
+    }
+    if (list.some((v) => v instanceof Duration || v instanceof MemoryUnit)) {
+      for (const item of list) if (!kept.some((k) => compareValues(k, item) === 0)) kept.push(item);
       return kept;
     }
     const seen = new Set<string>();

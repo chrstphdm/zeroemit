@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Listes de `Duration` et de `MemoryUnit` (#137, famille 6)
+- **Fait** : `sort`, `toSorted`, `max`, `min`, `sum`, `unique` et `toUnique` sur une liste de durées ou une liste de quantités. Cas `list-units` enregistré avec Nextflow 26.10.7 (`[2.h, 1.h].max()` rend `2h`, `[1.h, 60.min].unique()` rend `[1h]`, `[1.GB, 512.MB].sum()` rend `1.5 GB`).
+- **Refusé, avec message** : un mélange de types (`[1.h, 2].max()`, `[1.h, 'a'].sum()`, `[1.h, 1.GB].sort()`), que Nextflow refuse aussi.
+
 ### 2026-12-15 — Champs de niveau `launch` et `infrastructure` (#137, ADR 0028)
 - **Fait** : `launch` (`profile` : liste de noms uniques ; `params` : nom → texte, nombre ou booléen ; au moins une clé) lu par le schéma, refusé dans un niveau local, et `launch.profile` exige un champ `config`. `executor` n'est plus un champ réservé : c'est `infrastructure` qui l'est (le monde simulé), et `executor` est maintenant un champ inconnu. `schemas/level.schema.json` régénéré.
 - **Remarque** : la régénération a aussi remis dans le schéma les `required` des vérifications `task_concurrency`, `task_resources`, `shared_resource` et `treatment_budget`, que le fichier versionné avait perdus.

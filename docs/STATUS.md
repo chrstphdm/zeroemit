@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Méthodes de texte, `toString()` d'un nombre, `sum(initial)` (#137, refus du corpus, 1)
+
+Les 75 refus du corpus d'extraits passent à 43 ; le test des extraits confirme que les sorties sont celles de Nextflow. Ajoutés : `take`, `drop`, `takeRight`, `dropRight`, `capitalize`, `uncapitalize`, `padLeft`, `padRight`, `center`, `toList`, `charAt`, `getAt`, `count`, `compareTo`, `equalsIgnoreCase`, `isNumber`, `toString`, `formatted`, `each`/`collect`/`any`/`every`/`find`/`findAll`/`inject` sur les caractères, `eachLine`, `toString()` d'un entier ou d'un décimal, `sum(initial)`. Refusés : remplissage de plusieurs caractères, nombre négatif, `charAt` hors du texte, `isNumber` d'une forme exotique (`'1e3'`, `'+5'`), non sondés. Piège corrigé au passage : une méthode nommée comme une propriété d'objet JavaScript (`toString`) retombait sur le guide de refus (le même défaut qu'en #195). Cas `string-methods`.
+
 ### 2026-12-15 — `filter(Type)` (#137)
 
 `filter(Integer)`, `filter(List)`, `filter(Number)`… garde les éléments de ce type, avec les mêmes types que `instanceof` ; `String` reste refusé (un GString n'en est pas un). Cas `filter-type`.

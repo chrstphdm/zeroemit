@@ -1199,7 +1199,7 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
     if (name === "size" || name === "count") return object.all().length;
     throw new UnsupportedFeature(`The method \`${name}\` of a Matcher`, at);
   }
-  if (name === "toString" && args.length === 0 && (Array.isArray(object) || isMap(object) || typeof object === "boolean" || object instanceof MapEntry)) return format(object);
+  if (name === "toString" && args.length === 0 && (Array.isArray(object) || isMap(object) || typeof object === "boolean" || typeof object === "number" || object instanceof Decimal || object instanceof MapEntry)) return format(object);
   if (object instanceof MapEntry && args.length === 0 && (name === "getKey" || name === "getValue")) return name === "getKey" ? object.key : object.value;
   if (object instanceof JsonSlurper) {
     const text = args[0];
@@ -1211,6 +1211,9 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
     }
   }
   if (typeof object === "string") {
+    // A text read as its characters (`each`, `collect`, `any`...) or as its lines (`eachLine`): the list methods do the work.
+    if (["each", "collect", "any", "every", "findAll", "find", "inject"].includes(name)) return method([...object], name, args, interp, at);
+    if (name === "eachLine") return method(object.split(/\r\n|\r|\n/).filter((_, i, all) => i < all.length - 1 || all[i] !== ""), "each", args, interp, at);
     const result = stringMethod(object, name, args, at);
     if (result !== undefined) return result;
   } else if (Array.isArray(object)) {

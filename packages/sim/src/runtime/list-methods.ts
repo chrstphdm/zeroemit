@@ -373,9 +373,13 @@ export function listMethod(list: Value[], name: string, args: Value[], call: Cal
       return extreme(list, args, call, name);
     case "sum": {
       if (args.length === 0) return sum(list);
-      arity(1);
-      const closure = closureOf(args[0], name, 1);
-      return sum(list.map((item) => call(closure, [item])));
+      // `sum(initial)` and `sum(initial) { closure }`: the initial value comes first (probed; an empty list gives it back).
+      const initial = args.length >= 1 && !(args[0] instanceof Closure) ? args[0]! : undefined;
+      const rest = initial === undefined ? args : args.slice(1);
+      if (rest.length > 1 || (initial === undefined && rest.length !== 1)) throw new UnsupportedFeature(`\`sum\` with ${args.length} arguments`);
+      const items = rest.length === 1 ? list.map((item) => call(closureOf(rest[0], name, 1), [item])) : list;
+      if (initial === undefined) return sum(items);
+      return items.length === 0 ? initial : sum([initial, ...items]);
     }
     case "toSet":
       // A HashSet: printed in the order of its table, which sets.ts reproduces (conformance case sets).

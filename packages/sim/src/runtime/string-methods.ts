@@ -5,6 +5,7 @@
  * is refused with a message that says what to write instead.
  */
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { printfText } from "./printf.js";
 import { integer, type Value } from "./values.js";
 import type * as N from "../ast/nodes.js";
 
@@ -262,6 +263,88 @@ export function stringMethod(object: string, name: string, args: Value[], at: N.
         if (target === "") return replacement + [...object].map((c) => c + replacement).join("");
         return object.split(target).join(replacement);
       }
+      case "take":
+      case "drop":
+      case "takeRight":
+      case "dropRight": {
+        // Probed with Nextflow 26.10.7 (conformance case string-methods). A negative count is refused: not probed.
+        arity(1);
+        const n = intArg(args, 0, name);
+        if (n < 0) throw new UnsupportedFeature(`\`${name}\` with a negative number`, at);
+        if (name === "take") return object.slice(0, n);
+        if (name === "drop") return object.slice(n);
+        if (name === "takeRight") return n === 0 ? "" : object.slice(-n);
+        return object.slice(0, Math.max(0, object.length - n));
+      }
+      case "capitalize":
+        arity(0);
+        return object.slice(0, 1).toUpperCase() + object.slice(1);
+      case "uncapitalize":
+        arity(0);
+        return object.slice(0, 1).toLowerCase() + object.slice(1);
+      case "padLeft":
+      case "padRight":
+      case "center": {
+        arity(1, 2);
+        const width = intArg(args, 0, name);
+        const pad = args.length === 2 ? stringArg(args, 1, "padding") : " ";
+        if (pad.length !== 1) throw new UnsupportedFeature(`\`${name}\` with a padding of more than one character`, at);
+        const missing = Math.max(0, width - object.length);
+        if (name === "padLeft") return pad.repeat(missing) + object;
+        if (name === "padRight") return object + pad.repeat(missing);
+        const left = Math.floor(missing / 2);
+        return pad.repeat(left) + object + pad.repeat(missing - left);
+      }
+      case "toList": {
+        arity(0);
+        if (/[\ud800-\udfff]/.test(object)) throw new UnsupportedFeature("`toList` on a text with characters outside the Basic Multilingual Plane", at);
+        return [...object];
+      }
+      case "charAt": {
+        arity(1);
+        const i = intArg(args, 0, name);
+        if (i < 0 || i >= object.length) throw new UnsupportedFeature("`charAt` out of the text (the error message was not probed)", at);
+        return object[i]!;
+      }
+      case "getAt":
+        arity(1);
+        return charAt(object, intArg(args, 0, name), at);
+      case "count": {
+        arity(1);
+        const part = stringArg(args, 0, "text");
+        if (part === "") throw new UnsupportedFeature("`count` of an empty text", at);
+        return object.split(part).length - 1;
+      }
+      case "compareTo": {
+        // Java: the difference of the first characters that differ, else of the lengths.
+        arity(1);
+        const other = stringArg(args, 0, "other");
+        const n = Math.min(object.length, other.length);
+        for (let i = 0; i < n; i++) if (object[i] !== other[i]) return object.charCodeAt(i) - other.charCodeAt(i);
+        return object.length - other.length;
+      }
+      case "equalsIgnoreCase": {
+        arity(1);
+        const other = args[0];
+        if (typeof other !== "string") return false;
+        if (/[^\x00-\x7f]/.test(object + other)) throw new UnsupportedFeature("`equalsIgnoreCase` on characters other than ASCII", at);
+        return object.toLowerCase() === other.toLowerCase();
+      }
+      case "isNumber": {
+        // Whole and plain decimal numbers are answered; the exotic forms ('1e3', '+5', '.5', '0x1F') were not probed.
+        arity(0);
+        if (/^-?[0-9]+(\.[0-9]+)?$/.test(object)) return true;
+        if (!/[0-9]/.test(object)) return false;
+        throw new UnsupportedFeature("`isNumber` on a text that is neither plain digits nor plain letters", at);
+      }
+      case "toString":
+        arity(0);
+        return object;
+      case "formatted": {
+        if (args.length === 0) throw new UnsupportedFeature("`formatted` without arguments", at);
+        if (args.length === 1 && Array.isArray(args[0])) throw new UnsupportedFeature("`formatted` with one list (the arguments would be ambiguous)", at);
+        return printfText(object, args);
+      }
       case "matches": {
         // The whole text must match (conformance case regex-basics).
         arity(1);
@@ -325,7 +408,7 @@ export function stringMethod(object: string, name: string, args: Value[], at: N.
     if (error instanceof ScriptError && error.pos === null) throw new ScriptError(error.message, at);
     throw error;
   }
-  const why = UNSUPPORTED_GUIDE[name];
+  const why = Object.hasOwn(UNSUPPORTED_GUIDE, name) ? UNSUPPORTED_GUIDE[name] : undefined;
   if (why !== undefined) throw new UnsupportedFeature(`The String method \`${name}\` (${why})`, at);
   return undefined;
 }

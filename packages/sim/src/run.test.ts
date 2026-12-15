@@ -173,7 +173,7 @@ describe("run", () => {
     ["`toDouble`", "println('1'.toDouble())"],
     ["`md5`", "println('a'.md5())"],
     ["`execute`", "println('ls'.execute())"],
-    ["`padLeft`", "println('7'.padLeft(3))"],
+    ["`padLeft` with a padding of several characters", "println('7'.padLeft(3, 'ab'))"],
   ])("refuses %s", (_name, line) => {
     expect(run(workflow("    " + line)).error?.kind).toBe("unsupported");
   });

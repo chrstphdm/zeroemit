@@ -12,15 +12,15 @@ import { nativeTreatmentBudget } from "./native-treatment-budget.ts";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const p=parseLevel(readFileSync(join(root,"levels/act-04-the-stations/08-choose-treatment.yaml"),"utf8"));
 assert(p.ok);
-const line="DIGEST(oil).view { meta, f -> meta.id }";
+const line="DIGEST(oil).view { meta, _f -> meta.id }";
 for(const [kind,cost,remaining,residues,ok] of [["starter",45,15,141,false],["separator",7,70,140,true],["boom",7,74,136,true]] as const){
  const dir=realpathSync(mkdtempSync(join(tmpdir(),"zeroemit-budget-")));
  try{
   await writeLevelFiles(p.level,kind==="starter"?"starter":"solution",dir);
   if(kind!=="starter"){
    const path=join(dir,"main.nf"),source=readFileSync(path,"utf8");
-   assert(source.includes(line));
-   const replacement=kind==="separator"?"separated = SEPARATE(oil)\n    separated.treated.view { meta, f -> meta.id }":"booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, f -> meta.id }";
+   assert.equal(source.split(line).length,2,"Expected exactly one canonical treatment line");
+   const replacement=kind==="separator"?"separated = SEPARATE(oil)\n    separated.treated.view { meta, _f -> meta.id }":"booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, _f -> meta.id }";
    writeFileSync(path,source.replace(line,replacement));
   }
   mkdirSync(join(dir,"bin"));

@@ -60,7 +60,7 @@ describe("browser acts in the game", () => {
       for (const code of ["solution", "starter"] as const) {
         const files = Object.fromEntries(levelFiles(parsed.level, code));
         const script = files["main.nf"]!;
-        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, run(script, { files, seed: 0, taskExecutor: executeStationTask }));
+        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, run(script, { files, seed: 0, taskExecutor: executeStationTask }),files);
         expect(results.every((r) => r.ok), code).toBe(code === "solution");
       }
     });
@@ -371,5 +371,101 @@ describe("shared value channels and culture reuse",()=>{
   expect(result.error).toBeNull();expect(checks.every(c=>c.ok)).toBe(true);
   expect(result.producedFiles!.filter(f=>f.process==="CULTIVATE")).toHaveLength(1);
   expect(result.producedFiles!.filter(f=>f.process==="BIOREMEDIATE")).toHaveLength(3);
+ });
+});
+
+
+describe("task work diagnostics and repair",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/07-inspect-task-work.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid task diagnosis lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!;
+ const starter=Object.fromEntries(levelFiles(level,"starter"))["main.nf"]!;
+ it("retains the actual failed command, staged file, stderr and exit code over twenty seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   const result=run(starter,{files,seed,taskExecutor:executeStationTask});
+   expect(result.status).toBe("error");
+   const failure=result.taskDiagnostics!.find(t=>t.state==="error")!;
+   expect(failure.input).toBe("/launch/map/tiles/A02.json");
+   expect(failure.staged).toEqual(["A02.json"]);
+   expect(failure.command).toBe("station sieve --in A01.json --out treated.json\n");
+   expect(failure.stderr).toBe("station: cannot read 'A01.json'\n");
+   expect(failure.stdout).toBe("");expect(failure.exitCode).toBe(3);
+   expect(result.producedFiles?.some(f=>f.input===failure.input)).toBe(false);
+   expect(evaluateChecks(level.checks,lintScript(starter).script,result).every(c=>c.ok)).toBe(false);
+  }
+ });
+ it("repairs both tasks on a fresh run, without retaining previous errors",()=>{
+  const result=run(solution,{files,taskExecutor:executeStationTask});
+  expect(result.error).toBeNull();
+  expect(result.taskDiagnostics).toHaveLength(2);
+  for(const t of result.taskDiagnostics!){
+   expect(t.state).toBe("success");expect(t.exitCode).toBe(0);
+   expect(t.stderr).toBe("");expect(t.stdout).toBe("");
+   expect(t.command).toContain("--in "+t.staged[0]+" ");
+  }
+  expect(evaluateChecks(level.checks,lintScript(solution).script,result).every(c=>c.ok)).toBe(true);
+ });
+ it("distinguishes actual command status, missing output and unsupported command",()=>{
+  const absent=run(solution.replace("--out treated.json","--out wrong.json"),{files,taskExecutor:executeStationTask});
+  expect(absent.status).toBe("error");expect(absent.taskDiagnostics?.[0]?.exitCode).toBe(0);
+  expect(absent.taskDiagnostics?.[0]?.state).toBe("error");expect(absent.taskDiagnostics?.[0]?.message).toContain("Missing output");
+  const unsupported=run(solution.replace("station sieve","unknown-tool"),{files,taskExecutor:executeStationTask});
+  expect(unsupported.error?.kind).toBe("unsupported");
+  expect(unsupported.taskDiagnostics?.[0]?.exitCode).toBeNull();
+  expect(unsupported.taskDiagnostics?.[0]?.stderr).toBeNull();
+  expect(unsupported.taskDiagnostics?.[0]?.state).toBe("unsupported");
+  const lint=run("workflow { println(missing) }",{files,taskExecutor:executeStationTask});
+  expect(lint.taskDiagnostics??[]).toEqual([]);
+ });
+});
+
+
+describe("open treatment strategy and budget",()=>{
+ const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/08-choose-treatment.yaml"),"utf8"));
+ if(!parsed.ok)throw Error("Invalid optimization lesson");
+ const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!,starter=Object.fromEntries(levelFiles(level,"starter"))["main.nf"]!;
+ const digestLine="DIGEST(oil).view { meta, _f -> meta.id }";
+ if(solution.split(digestLine).length!==2)throw Error("Expected exactly one canonical treatment line");
+ const separator=solution.replace(digestLine,"separated = SEPARATE(oil)\n    separated.treated.view { meta, _f -> meta.id }");
+ const boom=solution.replace(digestLine,"booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, _f -> meta.id }");
+ function exercise(script:string,seed=0){
+  const result=run(script,{files,seed,taskExecutor:executeStationTask});
+  const checks=evaluateChecks(level.checks,lintScript(script).script,result,files);
+  const score=checks.find(c=>c.kind==="treatment-budget");
+  if(!score||score.kind!=="treatment-budget")throw Error("Missing budget result");
+  return {result,checks,score};
+ }
+ it("accepts three different strategies with actual costs and residues over twenty seeds",()=>{
+  for(let seed=0;seed<20;seed++){
+   for(const [code,cost,remaining,residues] of [[solution,5,62,76],[separator,7,70,140],[boom,7,74,136]] as const){
+    const {result,checks,score}=exercise(code,seed);
+    expect(result.error).toBeNull();
+    expect(checks.every(c=>c.ok)).toBe(true);
+    expect(score).toMatchObject({ok:true,valid:true,cost,remaining,residues,covered:3,total:3,withinTarget:3,removed:300-remaining});
+    expect(projectTreatedTiles(level.map.tiles,result).reduce((sum,t)=>sum+Object.values(t.pollutants).reduce((a,v)=>a+v,0),0)).toBe(remaining);
+   }
+  }
+ });
+ it("rejects expensive complete work, incomplete work, wrong treatment and duplicate work",()=>{
+  const expensive=exercise(starter);
+  expect(expensive.result.status).toBe("success");
+  expect(expensive.score).toMatchObject({ok:false,valid:true,cost:45,covered:3,withinTarget:3,remaining:15,residues:141});
+  for(const code of [solution.replace(digestLine,""),solution.replace("DIGEST(oil)","DIGEST(solvents)"),solution.replace("SIEVE(plastics)","SIEVE(readings)")]){
+   const {score}=exercise(code);expect(score.ok).toBe(false);
+  }
+ });
+ it("rejects fabricated output, synthetic agent or hidden extra tasks",()=>{
+  const fake=exercise("workflow { channel.of('A01','A02','A03').view() }");
+  expect(fake.score.ok).toBe(false);
+  const synthetic=exercise(boom.replace("ABSORB(oil, booms)","ABSORB(oil, channel.of('boom-1'))"));
+  expect(synthetic.result.status).toBe("success");
+  expect(synthetic.score.ok).toBe(false);
+  const extra=exercise(solution.replace(digestLine,digestLine+"\n    CULTIVATE_FAKE = BRAID(channel.of('hair_boom'))"));
+  expect(extra.score.ok).toBe(true); // actual preparation is charged, even when unused
+  expect(extra.score.cost).toBe(6);
+  const tampered=exercise(solution);
+  const outputs=tampered.result.producedFiles!;
+  const changed={...tampered.result,producedFiles:outputs.map((f,i)=>i===0?{...f,content:"{}"}:f)};
+  expect(evaluateChecks(level.checks,lintScript(solution).script,changed,files).every(c=>c.ok)).toBe(false);
  });
 });

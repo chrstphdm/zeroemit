@@ -22,4 +22,4 @@ export {
   type TraceValue,
 } from "./trace.js";
 
-export type { TaskRequest, TaskResponse, TaskExecutor, ProducedFile, TaskSchedule, TaskScheduleEvent } from "./runtime/path-process.js";
+export type { TaskRequest, TaskResponse, TaskExecutor, ProducedFile, TaskSchedule, TaskScheduleEvent, TaskDiagnostic } from "./runtime/path-process.js";

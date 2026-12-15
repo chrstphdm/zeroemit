@@ -229,7 +229,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `view` (avec ou sans closure) | ✅ | `view-values`, `view-closure` |
 | `splitCsv` (`header`, `sep`) | ✅ | `split-csv-header`, `split-csv-sep`, `split-csv-blank-line` |
 | `join` (clé simple, doublons, valeurs multiples) | ✅ | `join-basic`, `join-bare-key`, `join-duplicates`, `join-multi-values` |
-| `join` : `remainder`, `failOnMismatch`, `by`, `failOnDuplicate` | ⏳ | |
+| `join` : `remainder` (un `null` pour le côté absent, et aucun quand les éléments de ce côté ne portent pas tous une valeur), `by` (entier ou liste d'entiers, la clé passe en tête), `failOnMismatch`, `failOnDuplicate` (erreurs comme Nextflow ; `remainder` avec `failOnMismatch` est une erreur, une option inconnue ou de mauvais type aussi) | ✅ | `join-options`, `join-fail-mismatch`, `join-fail-duplicate` ; `by` négatif, hors limites, vide ou non entier : refusé avec un message |
 | `groupTuple` (clé en tête ; sans options) | ✅ | `group-tuple`, `group-tuple-shapes` |
 | `groupTuple` : `by`, `size`, `remainder`, `sort` | ⏳ | |
 | `combine` (produit croisé) | ✅ | `combine` |

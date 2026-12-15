@@ -33,6 +33,45 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 `fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.
 
+### 2026-12-15 — Opérateurs sur channels de valeur (#137, mission opérateurs, 7)
+
+Sondé avec un process à deux entrées : le résultat d'un channel de valeur est lui-même un channel de valeur (réutilisé par chaque tâche), sauf `flatMap` et `flatten` (file) ; `toList`, `collect`, `count`, `sum`, `min`, `max`, `last`, `toSortedList`, `first`, `reduce` rendent une valeur même depuis un channel de file. Le simulateur aligne le mode (`Channel.mode` devient modifiable) et accepte `filter`, `flatMap`, `flatten`, `toList`, `collect`, `count`, `sum`, `unique`, `last`, `toSortedList`, `ifEmpty`, `subscribe`, `branch` sur un channel de valeur. `reduce` et `take` y échouent dans Nextflow, `max`/`min` et `distinct` n'y finissent jamais (le lancement reste bloqué), `map` qui rend `null` non plus : refusés ou non enregistrables. Cas `value-channels`. Piège : #185 ajoute `combine` à la même liste d'opérateurs, fusion à la main attendue sur `channelOperator`.
+
+### 2026-12-15 — `combine` avec valeur ou liste, options de `splitCsv` (#137, mission opérateurs, 6)
+
+`combine` accepte un channel de valeur (à droite ou à gauche) et une liste (chaque élément s'apparie à chaque élément de la liste) ; valeur avec valeur rend un channel de valeur ; une chaîne seule reste refusée (Nextflow aussi échoue). `splitCsv` : `skip` (lignes ignorées avant l'en-tête), `header` en liste de noms, `limit`. `by`, `strip` restent refusés. Cas `combine-value-csv-options`.
+
+### 2026-12-15 — `collate`, `transpose`, `merge`, `splitText` (#137, mission opérateurs, 5)
+
+`collate(taille, pas, keepRemainder)` (un pas plus grand que la taille fait échouer Nextflow lui-même : refusé), `transpose` (colonnes liste ou `by`), `merge` (un channel, s'arrête au plus court ; raison de rejet `merge-unmatched`, ajoutée à `trace.ts`, à l'i18n et à l'ADR 0016), `splitText` (`by`, `limit`, closure ; la dernière ligne reçoit une fin de ligne, `\r\n` devient `\n`). `cross`, `keepHeader` restent refusés. Cas `collate-transpose-merge-split-text`.
+
+### 2026-12-15 — `print`, `printf`, `instanceof` (#137, mission opérateurs, 4)
+
+`print` et `printf` gardent le texte sans fin de ligne pour le prochain affichage (un `view` ou un `println` s'y accole, comme sur un terminal). `printf` : `%s %S %d %x %o %n %%`, drapeaux `-`, `0`, `+`, largeur, précision ; un seul argument liste est déplié ; argument manquant : « Format specifier '%s' » ; le reste est refusé car il dépend de la langue (`%f`, `%,d`) ou de Java (Map, `null`). `instanceof`, `!(…)` et `x in Type` sur les types que le simulateur connaît ; `String` est refusé (un GString n'en est pas un en Groovy). Piège : `x !instanceof T` n'est pas lu par l'analyseur du simulateur (écrire `!(x instanceof T)`). `filter(Type)` viendra après la fusion de #181. Cas `print-printf-types`.
+
+### 2026-12-15 — Expressions régulières : `~/re/`, `==~`, `=~`, `filter` (#137, mission opérateurs, 3)
+
+`~/re/` (Pattern, affiché comme sa source), `==~` (texte entier), `=~` (matcher : vrai si `find()`, `find`, `matches`, `groupCount`, `m[i]`, `m[i][j]`, `size`), `String.matches`, `filter(~/re/)` (texte entier, une valeur non texte est refusée) et `filter(valeur)` (égalité). Le traducteur Java vers JavaScript de `string-methods.ts` reste la seule porte d'entrée : ce qui se lit différemment est refusé. Cas `regex-basics`. `filter(Type)` viendra avec `instanceof`.
+
+### 2026-12-15 — `branch` avec `return`, `tuple()` (#137, mission opérateurs, 2)
+
+`return valeur` en fin de bloc d'étiquette de `branch` donne la valeur du bloc, comme une dernière expression (sonde Nextflow 26.10.7) ; un `return` ailleurs reste refusé. `tuple(a, b)` donne la liste `[a, b]`. Cas `branch-return-tuple`.
+
+### 2026-12-15 — `multiMap` et `.set` sur plusieurs sorties (#137, mission opérateurs, 1)
+
+`multiMap` : un channel de sortie par étiquette, chaque élément passe par toutes les étiquettes ; l'expression de l'étiquette donne la valeur, ou la dernière expression de son bloc ; les instructions avant la première étiquette s'exécutent d'abord ; un résultat `null` est émis (sonde Nextflow 26.10.7). Étiquette répétée : erreur comme Nextflow ; `return` : refusé. `.set { r }` accepté sur les sorties multiples (`multiMap`, `branch`). Cas `multi-map`.
+
+### 2026-12-15 — Déclarations typées et paramètres par défaut (#137, mission Groovy, 2/N)
+- **Fait** : `String s = ...`, `int n`, `List<String> xs`, paramètres typés, valeurs par défaut (évaluées dans la fonction, après les paramètres précédents) et type de retour. Cas `typed-declarations`.
+- **Sondé** : la syntaxe stricte ne vérifie ni ne convertit les types à l'exécution : `double d = 1` affiche 1, `int n = 3.7` garde 3.7, `String s = 5` reste un entier, `g("a")` sur `int` s'exécute. Le simulateur lit donc le type et l'ignore ; une déclaration sans valeur donne `null`.
+- **Reste refusé** : une valeur par défaut qui n'est pas en dernière position, les closures à paramètres typés.
+
+### 2026-12-15 — Maps modifiables, `null` comparé, spread (#137, mission Groovy, 1/N)
+- **Méthode** : un banc comparatif (ni versionné ni dans la CI) joue des variantes de solutions des actes 1 à 4 dans le simulateur et dans Nextflow 26.10.7 et liste les écarts. Il a montré que les écritures sur map (`counts[zone] = (counts[zone] ?: 0) + 1`), les méthodes de Map, le spread et la comparaison avec `null` manquaient.
+- **Fait** : affectation sur propriété ou index (et composée), comparaisons avec `null`, spread `*.` et `liste.propriété`, méthodes de Map (`get`, `getOrDefault`, `isEmpty`, `entrySet`, `eachWithIndex`, `put`, `putAll`, `remove`, `clear`, `containsValue`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject` à trois paramètres), `toString()` d'une liste, d'une map ou d'un booléen, `getKey()` et `getValue()`. Cas `null-compare`, `assign-members`, `map-methods`, `spread`.
+- **Sondé** : `null` est plus petit que toute valeur et égal à lui-même ; `m.get(k, d)` range `d` dans la map ; une liste complétée au-delà de sa fin prend des `null` ; `params.n = 1` est permis dans un workflow.
+- **Reste** (prochaines PR) : types annotés (`String x = ...`, paramètres de fonction typés ou avec valeur par défaut), méthodes de chaîne (`take`, `drop`, `formatted`, `String.format`), `print`, `instanceof`, `sum(initial)`, `countBy` sur liste, `Channel.of` en majuscule.
+
 ### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
 - **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
 - **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.
@@ -43,6 +82,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Sondé** : une position de clé garde sa place et les autres deviennent des listes (`by: [1, 2]` donne `[[1], a, 10]`) ; `sort` trie chaque liste indépendamment ; un comparateur à un paramètre sert de clé ; `size: 0` ou négatif est ignoré, `size: 2.5` est une erreur ; `by` hors du tuple regroupe tout dans un seul groupe et un `by` négatif fait un groupe par élément (refusés ici).
 - **Refusé, avec message** : `sort: 'hash'` et `'deep'`, `by` négatif ou hors du tuple, valeurs de types mélangés à trier.
 
+### 2026-12-15 — `task.*` et directives dynamiques (#137, famille 10, PR 2)
+- **Fait** : `task` (`attempt`, `cpus`, `memory`, `time`, `process`, `index`, `queue`, `tag`, `maxRetries`) lisible dans le script d'un process et dans les closures de directives (`cpus`, `memory`, `time`, `tag`, `queue`), qui lisent aussi `params` et les entrées ; réglages de `process {}` appliqués par tâche avec la priorité du vrai Nextflow ; `TaskSchedule.taskSettings` garde ce que chaque tâche utilise (mémoire en octets, temps en ms). Cas `task/defaults`, `task/dynamic`, `task/config` (genre de cas : script `echo '…' > r.txt` joué par un exécuteur factice côté simulateur, imprimé par le workflow) et `cases/unit-multiply-left`.
+- **Piège sondé** : `task.name` vaut `A (1)` dans un bloc `exec:` mais null dans un bloc `script:` ; le simulateur le refuse. `task.index` suit l'ordre d'arrivée des entrées, pas l'ordre de fin.
+- **Revue de member_A (sondée)** : `null` d'une closure = non réglé (`cpus` 1) ; le nombre 0 pour `memory`/`time` aussi ; `cpus 0` donne 1 ; `cpus { -1 }` échoue (`Directive 'cpus' cannot be a negative value - offending value: -1`) ; `memory { 1.5 }` échoue (`Not a valid 'memory' value in process definition: 1.5`) ; `tag` prend toute valeur, écrite en texte ; une closure peut lire une entrée `path` (`f.name`, `f.size()`). Cas `task/edges`. `task.attempt` vaut 1 tant que les reprises n'existent pas.
+- **Reste** : ordonnanceur (ADR puis PR), `errorStrategy`/reprises, SLURM, cloud.
+
 ### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
 - **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.
 - **Reste** : appliquer `process {}` aux tâches (`task.*`, directives dynamiques), puis l'ordonnanceur.
@@ -51,6 +96,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Fait** : `remainder`, `by`, `failOnMismatch`, `failOnDuplicate`. Cas `join-options` (désordonné), `join-fail-mismatch`, `join-fail-duplicate` enregistrés avec Nextflow 26.10.7. `conformance.test.ts` accepte maintenant un cas qui échoue dans Nextflow (code de sortie non nul) : le simulateur doit échouer avec une erreur de script, sans comparer ce qui a été affiché avant.
 - **Sondé** : le côté absent d'un élément sans partenaire vaut un seul `null` quand tous les éléments de l'autre côté portent au moins une valeur (même avec plusieurs), aucun sinon (éléments scalaires, ou mélange) ; `by: [0, 0]` vaut `by: [0]` ; `by: [1, 0]` ne rapproche pas des clés dans l'ordre inverse.
 - **Refusé, avec message** : `by` négatif, vide, non entier ou au-delà de la taille d'un élément (Nextflow ignore silencieusement la position).
+
+### 2026-12-15 — Mutateurs de liste (#137, mission Groovy)
+
+`add`, `addAll`, `remove`, `removeAt`, `removeAll`, `removeIf`, `clear`, `pop`, `push`, `set`. Pièges sondés dans Nextflow 26.10.7 : `remove(entier)` retire à l'indice et rend l'élément (pas de retrait par valeur pour un entier) ; `pop` et `push` travaillent en **tête** de liste ; `add(i, x)` et `clear()` rendent `null`. Cas `list-mutators`.
 
 ### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
 - **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
@@ -103,6 +152,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Le piège** : un `HashSet` s'affiche dans l'ordre de sa table. `sets.ts` reproduit celle de `java.util.HashMap` (hachage des entiers, des chaînes et des booléens, index, doublement, ordre des chaînes). Sondé : `toSet()` crée la table avec pour capacité la taille de la liste (pas le défaut de 16), et `Set + x` avec la somme des tailles ; `-`, `intersect` et `findAll` rendent un `LinkedHashSet`. Vérifié sur 272 expressions tirées au hasard (listes de 0 à 100 éléments, entiers, chaînes et mélanges) sans aucune différence ; 30 d'entre elles sont dans le cas de conformité.
 - **Refusé, avec message** : les éléments décimaux, listes et maps (leur `hashCode` n'est pas reproduit), les chaînes de collision à partir de 64 cases (arbres de Java), `take`, `drop`, `unique`, `[i]`, `containsAll`, `.class`. `count` et `collectEntries` sur un set attendent #153.
 - **Pas fait** : `Path`, `Duration`, `MemoryUnit` (les PR suivantes de la famille 6).
+
 ### 2026-12-15 — Directives littérales (#137, famille 10, PR 1)
 - **Fait** : `runtime/directives.ts` lit `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` (une seule directive n'est plus imposée) ; elles sont conservées sur `taskSchedules[].directives` (mémoire en octets, durée en millisecondes). Le plan en sept PR est sur #137.
 - **Sondé avec Nextflow 26.10.7** : à la lecture, seuls `label` (`Not a valid process label: …`) et `errorStrategy` (`Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry`) échouent ; `cpus 'a'`, `memory 'abc'`, `time 'x'` échouent à la première tâche, `cpus 0`, `queue 1`, `maxRetries -1` et `maxRetries 'a'` passent ; une directive répétée garde la dernière valeur. Le simulateur refuse plutôt qu'imiter les valeurs invalides dont l'échec vient plus tard.

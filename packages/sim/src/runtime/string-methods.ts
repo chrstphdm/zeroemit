@@ -71,7 +71,7 @@ const JAVA_SPACE = " \\t\\n\\x0B\\f\\r";
  * A Java regular expression as a JavaScript one, for the constructs both
  * read the same way. Anything else is refused rather than guessed.
  */
-function regex(pattern: string, subject: string, name: string): RegExp {
+export function regex(pattern: string, subject: string, name: string): RegExp {
   const refuse = (why: string): never => {
     throw new UnsupportedFeature(`\`${name}\` with the pattern '${pattern}' (${why}; the simulator reads characters, classes like [0-9], \\d \\w \\s, groups and + * ?, and \`replace\` works on a plain text)`);
   };
@@ -261,6 +261,12 @@ export function stringMethod(object: string, name: string, args: Value[], at: N.
         // Java inserts the replacement around every character for an empty target.
         if (target === "") return replacement + [...object].map((c) => c + replacement).join("");
         return object.split(target).join(replacement);
+      }
+      case "matches": {
+        // The whole text must match (conformance case regex-basics).
+        arity(1);
+        const m = regex(stringArg(args, 0, "regex"), object, name);
+        return new RegExp(`^(?:${m.source})$`).test(object);
       }
       case "replaceAll":
         return substitute(object, args, name, true);

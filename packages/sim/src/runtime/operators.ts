@@ -6,9 +6,10 @@
 import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { Bag, Closure, Range, equals, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
 import { compareNum, isNum } from "./numbers.js";
 import { NfSet } from "./sets.js";
+import { Pattern, fullMatch } from "./regex.js";
 import { moreOperator } from "./operators-more.js";
 import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
 
@@ -125,8 +126,25 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
 
 // -- operators --------------------------------------------------------------------
 
+/** Operators whose result is a value channel whatever their source (probed with a process input: it is reused by every task). */
+const SINGLE_VALUE = new Set(["toList", "collect", "count", "sum", "min", "max", "last", "toSortedList", "first", "reduce"]);
+/** Operators that keep working on a value channel; `flatMap` and `flatten` then give a queue channel, the others a value channel (conformance case value-channels). */
+const ON_VALUE = new Set(["first", "map", "view", "filter", "toList", "collect", "count", "sum", "unique", "last", "toSortedList", "ifEmpty", "flatMap", "flatten", "subscribe", "combine"]);
+const QUEUE_FROM_VALUE = new Set(["flatMap", "flatten"]);
+/** Operators that set the mode of their result themselves: `combine` gives a value channel only when both sides are values (conformance case combine-value-csv-options). */
+const OWN_MODE = new Set(["combine"]);
+
 export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
-  if(source.mode==="value"&&!["first","map","view"].includes(method))throw new UnsupportedFeature("Operator "+method+" on value channel");
+  if (source.mode === "value" && !ON_VALUE.has(method)) {
+    throw new UnsupportedFeature(`Operator \`${method}\` on a value channel (${["reduce", "take", "max", "min", "distinct"].includes(method) ? "Nextflow itself refuses it or waits for it forever" : "not checked against Nextflow yet"})`);
+  }
+  const result = channelOperatorOn(ctx, source, method, named, args, at);
+  if (result.mode === "queue" && SINGLE_VALUE.has(method)) result.mode = "value";
+  else if (source.mode === "value" && !QUEUE_FROM_VALUE.has(method) && !OWN_MODE.has(method)) result.mode = "value";
+  return result;
+}
+
+function channelOperatorOn(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null): Channel {
   const more = moreOperator(ctx, source, method, named, args, at);
   if (more !== undefined) return more;
   switch (method) {
@@ -160,9 +178,22 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
     }
     case "filter": {
       noOptions(method, named);
-      const closure = closureArg(method, args)!;
+      // A closure, a `~/regex/` (the whole text must match) or a plain value (equality), as a `switch` case does.
+      const only = args.length === 1 ? args[0]! : null;
+      const test: (value: Value) => boolean =
+        only instanceof Pattern
+          ? (value) => {
+              if (typeof value !== "string") throw new UnsupportedFeature(`\`filter\` with a regular expression on a ${typeName(value)}`);
+              return fullMatch(value, only.source, "filter");
+            }
+          : typeof only === "string" || typeof only === "number" || typeof only === "boolean"
+            ? (value) => equals(value, only)
+            : (() => {
+                const closure = closureArg(method, args)!;
+                return (value: Value) => truth(ctx.call(closure, [value]));
+              })();
       return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
-        if (truth(ctx.call(closure, [value]))) out.emit(value, [item]);
+        if (test(value)) out.emit(value, [item]);
         else ctx.network.discard(out.node, item, "filter");
       });
     }
@@ -197,8 +228,19 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       return groupTuple(ctx, source, groupTupleOptions(ctx, named, at), at);
     case "combine": {
       const right = args[0];
-      if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel argument");
-      if(right.mode==="value")throw new UnsupportedFeature("combine with value input");
+      if (args.length === 1 && Array.isArray(right)) {
+        // A list pairs every item with each of its elements (conformance case combine-value-list).
+        if (named.size > 0) throw new UnsupportedFeature("`combine` with a list and options");
+        if (source.mode === "value") throw new UnsupportedFeature("`combine` of a value channel with a list");
+        return simpleOperator(ctx.network, source, "combine", at, (value, item, out) => {
+          const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
+          for (const each of right) {
+            const result = [...spread(value), ...spread(each)];
+            out.emit(result.length === 1 ? result[0]! : result, [item]);
+          }
+        });
+      }
+      if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel or list argument");
       return combine(ctx, source, right, combineBy(named, at), at);
     }
     case "collect":
@@ -231,9 +273,8 @@ export function branch(
   choose: (value: Value) => BranchChoice | null,
   at: Position | null,
 ): ChannelOut {
-  if(source.mode==="value")throw new UnsupportedFeature("branch on value channel");
   const node = ctx.network.node("branch", at);
-  const outs = labels.map((_, i) => ctx.network.channel(node, i));
+  const outs = labels.map((_, i) => ctx.network.channel(node, i, source.mode));
   ctx.network.subscribe(source, {
     node,
     onNext: (_port, value, item) => {
@@ -314,6 +355,32 @@ function groupTupleOptions(ctx: OperatorContext, named: Named, at: Position | nu
     }
   }
   return options;
+}
+
+/**
+ * `multiMap` (MultiMapOp): one output per label; every item goes to every
+ * output, each through the expression of its label (conformance case
+ * multi-map). A `null` result is emitted like any other value.
+ */
+export function multiMap(
+  ctx: OperatorContext,
+  source: Channel,
+  labels: string[],
+  project: (value: Value) => Value[],
+  at: Position | null,
+): ChannelOut {
+  if (source.mode === "value") throw new UnsupportedFeature("multiMap on value channel");
+  const node = ctx.network.node("multiMap", at);
+  const outs = labels.map((_, i) => ctx.network.channel(node, i));
+  ctx.network.subscribe(source, {
+    node,
+    onNext: (_port, value, item) => {
+      const results = project(value);
+      outs.forEach((out, i) => out.emit(results[i]!, [item]));
+    },
+    onComplete: () => outs.forEach((out) => out.close()),
+  });
+  return new ChannelOut(new Map(labels.map((label, i) => [label, outs[i]!])));
 }
 
 /**
@@ -407,7 +474,7 @@ function combineBy(named: Named, at: Position | null): number[] | null {
  */
 function combine(ctx: OperatorContext, left: Channel, right: Channel, by: number[] | null, at: Position | null): Channel {
   const node = ctx.network.node("combine", at);
-  const out = ctx.network.channel(node);
+  const out = ctx.network.channel(node, 0, left.mode === "value" && right.mode === "value" ? "value" : "queue");
   const seen: { value: Value; item: number; hash: string; keys: Value[]; rest: Value[]; paired: boolean }[][] = [[], []];
   let open = 2;
   const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
@@ -664,11 +731,16 @@ function join(ctx: OperatorContext, left: Channel, right: Channel, options: Join
 
 /** `splitCsv` (CsvSplitter, CsvParser) with the options `header: true` and `sep`. */
 function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Position | null): Channel {
-  let header = false;
+  let header: boolean | string[] = false;
   let sep = ",";
+  let skip = 0;
+  let limit: number | null = null;
   for (const [key, value] of named) {
     if (key === "header" && typeof value === "boolean") header = value;
+    else if (key === "header" && Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === "string")) header = value as string[];
     else if (key === "sep" && typeof value === "string" && value.length === 1) sep = value;
+    else if (key === "skip" && typeof value === "number" && value >= 0) skip = value;
+    else if (key === "limit" && typeof value === "number" && value >= 1) limit = value;
     else throw new UnsupportedFeature(`The \`splitCsv\` option ${key}: ${format(value)}`);
   }
   return simpleOperator(ctx.network, source, "splitCsv", at, (item, id, out) => {
@@ -677,9 +749,10 @@ function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Posit
     // BufferedReader.readLine: \n, \r and \r\n end a line; blank lines are skipped
     const lines = ctx.fs.read(item).split(/\r\n|\r|\n/);
     if (lines.at(-1) === "") lines.pop();
-    let columns: string[] | null = null;
-    let i = 0;
-    if (header) {
+    let columns: string[] | null = Array.isArray(header) ? header : null;
+    // `skip` drops the first lines of the file before the header is read (conformance case split-csv-options).
+    let i = Math.min(skip, lines.length);
+    if (header === true) {
       const first = lines[i++];
       if (first === undefined || first === "") throw new ScriptError("Missing 'header' in CSV file");
       columns = parseCsvLine(first, sep);
@@ -688,6 +761,7 @@ function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Posit
     for (; i < lines.length; i++) {
       const line = lines[i]!;
       if (line === "") continue;
+      if (limit !== null && rows >= limit) break;
       const tokens = parseCsvLine(line, sep);
       rows++;
       if (columns === null) {

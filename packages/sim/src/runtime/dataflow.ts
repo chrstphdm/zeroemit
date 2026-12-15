@@ -10,6 +10,7 @@
  * Every emission, delivery and closing is recorded in the trace (ADR 0016).
  */
 import type { Position } from "../ast/nodes.js";
+import { Scheduler, SeededCompletion } from "./scheduler.js";
 import type { DiscardReason, Tracer } from "../trace.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { RuntimeObject, type Value } from "./values.js";
@@ -82,15 +83,18 @@ export function seededRandom(seed: number): () => number {
 
 export class Network {
   private readonly edges: Edge[] = [];
-  private readonly completions: (() => void)[] = [];
-  /** Logical task completion, independent of wall-clock time. */
-  deferTask(complete: () => void): void { this.completions.push(complete); }
+  private readonly scheduler: Scheduler;
+  /** Logical task completion, independent of wall-clock time; the scheduler decides the order of the ends. */
+  deferTask(complete: () => void): void { this.scheduler.submit(complete); }
   private readonly sources: { channel: Channel; items: () => Value[] }[] = [];
 
   constructor(
     private readonly random: () => number,
     readonly tracer: Tracer,
-  ) {}
+    scheduler?: Scheduler,
+  ) {
+    this.scheduler = scheduler ?? new Scheduler(new SeededCompletion(random));
+  }
 
   /** A new trace node, for an operator wired at `at`. */
   node(kind: string, at: Position | null): number {
@@ -129,9 +133,7 @@ export class Network {
       // Drain ready dataflow messages before completing a logical task.
       // This allows waiting tasks to be admitted up to the process limit.
       if (ready.length === 0) {
-        if (this.completions.length === 0) return;
-        const index=Math.floor(this.random()*this.completions.length);
-        this.completions.splice(index,1)[0]!();
+        if (!this.scheduler.finishNext()) return;
         continue;
       }
       const edge = ready[Math.floor(this.random() * ready.length)]!;

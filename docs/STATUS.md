@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `fromFilePairs` (`flat`, `size`), `toSortedList` sur listes (#137, mission opérateurs, 8)
+
+`fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.
+
 ### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
 - **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
 - **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.

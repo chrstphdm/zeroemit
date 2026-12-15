@@ -1486,6 +1486,34 @@
         "B01: urban"
       ]
     },
+    "cases/regex-basics": {
+      "exit": 0,
+      "stdout": [
+        "01",
+        "1",
+        "2",
+        "2",
+        "A",
+        "A.*",
+        "[A01, A, 01]",
+        "a1",
+        "b2",
+        "false",
+        "false",
+        "find A01",
+        "in zone B",
+        "java.util.regex.Matcher[pattern=A region=0,3 lastmatch=]",
+        "n",
+        "not in zone Z",
+        "number 2",
+        "regex A01",
+        "regex A03",
+        "true",
+        "true",
+        "true",
+        "value A01"
+      ]
+    },
     "cases/sets": {
       "exit": 0,
       "stdout": [

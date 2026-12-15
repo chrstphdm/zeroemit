@@ -12,6 +12,7 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
+import { Matcher, Pattern, fullMatch } from "./regex.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
@@ -393,6 +394,7 @@ export class Interpreter {
         if (expr.op === "-" && typeof operand === "number") return integer(-operand);
         if (expr.op === "-" && operand instanceof Decimal) return negate(operand);
         if (expr.op === "~" && typeof operand === "number") return ~operand;
+        if (expr.op === "~" && typeof operand === "string") return new Pattern(operand);
         throw new UnsupportedFeature(`The unary operator \`${expr.op}\` on a ${typeName(operand)}`, expr.pos);
       }
       case "ternary":
@@ -548,6 +550,14 @@ export class Interpreter {
     if (op === "/" && left instanceof NfPath) return resolvePath(left.path, right, expr.pos);
     if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
     if (right instanceof MemoryUnit && (isNum(left) || left instanceof Decimal)) zeroMemoryComparison(op, left, right, expr.pos);
+    if ((op === "=~" || op === "==~") && typeof left === "string" && (typeof right === "string" || right instanceof Pattern)) {
+      const source = typeof right === "string" ? right : right.source;
+      try {
+        return op === "=~" ? new Matcher(source, left) : fullMatch(left, source, op);
+      } catch (error) {
+        throw located(error, expr.pos);
+      }
+    }
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
@@ -856,6 +866,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
 function index(object: Value, key: Value, at: N.Position): Value {
   if (object === null) throw new ScriptError("Cannot invoke method getAt() on null object", at);
   if (isMap(object)) return object.get(mapKey(key, at)) ?? null;
+  if (object instanceof Matcher && typeof key === "number") return object.all()[key < 0 ? object.all().length + key : key] ?? null;
   if (key instanceof Range && (Array.isArray(object) || typeof object === "string")) return indexRange(object, key, at);
   if (typeof key === "number" && Array.isArray(object)) {
     // List.getAt: negative indexes count from the end; past the end is null, before the start an error.
@@ -955,6 +966,14 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
   };
+  if (object instanceof Matcher) {
+    arity(0);
+    if (name === "find") return object.find();
+    if (name === "matches") return object.matches();
+    if (name === "groupCount") return object.groupCount;
+    if (name === "size" || name === "count") return object.all().length;
+    throw new UnsupportedFeature(`The method \`${name}\` of a Matcher`, at);
+  }
   if (object instanceof JsonSlurper) {
     const text = args[0];
     if (name !== "parseText" || args.length !== 1 || typeof text !== "string") throw new UnsupportedFeature(`The method \`${name}\` of a JsonSlurper other than \`parseText(text)\``, at);

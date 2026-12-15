@@ -236,6 +236,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` | ⏳ | |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| `~/re/`, `==~`, `=~` (condition, `find`, `groupCount`, `m[i]`, `m[i][j]`), `String.matches`, `filter(~/re/)` (texte entier) et `filter(valeur)` | ✅ | `regex-basics` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` avec closure ou options | ⏳ | |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |

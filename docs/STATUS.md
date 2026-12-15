@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `combine` avec valeur ou liste, options de `splitCsv` (#137, mission opérateurs, 6)
+
+`combine` accepte un channel de valeur (à droite ou à gauche) et une liste (chaque élément s'apparie à chaque élément de la liste) ; valeur avec valeur rend un channel de valeur ; une chaîne seule reste refusée (Nextflow aussi échoue). `splitCsv` : `skip` (lignes ignorées avant l'en-tête), `header` en liste de noms, `limit`. `by`, `strip` restent refusés. Cas `combine-value-csv-options`.
+
 ### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
 - **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
 - **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.

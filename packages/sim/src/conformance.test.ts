@@ -22,6 +22,15 @@ const recorded = JSON.parse(readFileSync(join(root, "conformance/runs.json"), "u
   runs: Record<string, { exit: number; stdout: string[] }>;
 };
 const SEEDS = Array.from({ length: 20 }, (_, i) => i);
+
+/**
+ * Each case runs the whole script 20 times, and `run` parses it every time. A script with `take:` or
+ * `emit:` makes the SLL pass of the parser fail and fall back to the full LL pass (measured: about
+ * 100 ms a parse instead of a few, so a named-workflow case takes 3 to 5 s alone and more on a loaded
+ * CI machine). The default 5 s of vitest then fails the job for a reason that is not a bug. The
+ * margin is deliberate; it is no excuse to leave a real hang unnoticed (a hang takes minutes).
+ */
+const CASE_TIMEOUT_MS = 30_000;
 const UNORDERED = "// conformance: unordered";
 
 function caseFiles(dir: string): Record<string, string> {
@@ -147,7 +156,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         const files = caseFiles(join(root, "conformance", key));
         const script = files["main.nf"]!;
         for (const seed of SEEDS) expectSameOutput(run(script, { files, seed }), want, script.startsWith(UNORDERED));
-      });
+      }, CASE_TIMEOUT_MS);
     } else {
       it(`${key}: the solution prints what Nextflow prints and passes the level checks, for ${SEEDS.length} seeds`, () => {
         const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
@@ -160,7 +169,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
         }
-      });
+      }, CASE_TIMEOUT_MS);
     }
   }
 });

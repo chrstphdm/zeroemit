@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Inventaire de couverture remis à jour (#137)
+
+- Les lignes de `docs/04-simulateur.md` pour les nombres, les méthodes de liste et les opérateurs de channel (PR #142, #145, #147) étaient restées à ⏳ : elles citent maintenant leurs cas de conformité. Les refus volontaires (`take(0)`, `randomSample` sans graine, `getIndices`, `toSet`) sont notés, et `drop`, `count`, `collectEntries`, `eachWithIndex`, `plus`, `minus` restent à faire (sondés : Nextflow les accepte).
+- **Pas touché** : les lignes des PR de member_B (chaînes, intervalles, `as`, `assert`, `try`/`catch`, `include`, `params`) : à mettre à jour par leur auteur.
+
 ### 2026-12-15 — Décimales dans les méthodes de liste (#137)
 
 - **Fait** : `sum`, `max`, `min`, `sort`, `toSorted`, `unique`, `toUnique` et `<=>` acceptent les `BigDecimal`, mêlés ou non aux entiers (comparaison par valeur, `sum` exacte à l'échelle la plus grande). Cas `list-decimals` (39 lignes) enregistré avec Nextflow 26.10.7.

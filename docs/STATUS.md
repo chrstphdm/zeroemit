@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Reprise recette de l'acte 4 (#126/#129)
+
+- Correctif ciblé sur la solution du niveau 4.8 : les trois paramètres de fiche inutilisés des filtres deviennent `_meta`, et les trois paramètres fichier inutilisés de `view` deviennent `_f`. Code de départ, traitements et critères de certification inchangés (commit `4f5436d`).
+- Validation locale Nextflow non exécutée dans cette session (pas d'environnement natif attaché) ; relance des CI GitHub et nouvelle recette `nextflow lint` à confirmer par Claude. Les autres constats de #129 (narration, console, présentation des erreurs et de la parcelle) restent ouverts et non corrigés ici. Aucune fusion ni publication.
+
 ### 2026-12-15 — Acte 4.8, premier défi ouvert (#125)
 
 - Huit leçons implémentées sur branches empilées : sélection de traitements et budget réel du modèle, trois stratégies de référence, coûts/quantités/résidus calculés à partir des tâches et sorties. CI native et recette interactive à confirmer. Coûts boudin provisoires dans ADR 0026. Pas de classement, de fusion ou déploiement.

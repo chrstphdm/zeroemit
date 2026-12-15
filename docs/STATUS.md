@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Acte 5.1, première chaîne de traitement (#127)
+
+- Niveau FR/EN SIEVE -> SEPARATE -> DIGEST des boues, projection de la dernière lignée de sol et du stock terminal de résidus, contrôle task_link des chemins et parents, validation native des symlinks staged. Acte 5 chargé dans le navigateur. CI et recette à confirmer, aucun renderer modifié.
+
 ### 2026-12-15 — Acte 4.8, premier défi ouvert (#125)
 
 - Huit leçons implémentées sur branches empilées : sélection de traitements et budget réel du modèle, trois stratégies de référence, coûts/quantités/résidus calculés à partir des tâches et sorties. CI native et recette interactive à confirmer. Coûts boudin provisoires dans ADR 0026. Pas de classement, de fusion ou déploiement.

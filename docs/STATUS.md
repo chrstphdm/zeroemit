@@ -89,6 +89,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Fait** : ces cinq méthodes sur une map, avec une closure à un paramètre (entrée) ou à deux (clé, valeur). `groupBy` rend une map de maps, `findResults` écarte les `null`, `collectEntries` accepte une map d'une entrée ou une paire `[k, v]` (une clé plus tardive écrase), `inject(initial) { acc, e -> }` reçoit l'entrée. Cas `cases/map-gaps` enregistré avec Nextflow 26.10.7.
 - **Piège** : `collectEntries()` sans closure n'existe pas sur une map dans Nextflow ; refusé.
 
+### 2026-12-15 — Lecture de `nextflow.config` (#137, famille 10, PR 3)
+- **Fait** : `packages/sim/src/config/` (`parse.ts`, `resolve.ts`, exporté par `resolveConfig(texte, { profiles })`) lit le sous-ensemble strict de la configuration (assignations, blocs, `withName:`/`withLabel:`, `profiles {}`, valeurs littérales) et rend les lignes `clé = valeur` comme `nextflow config -flat`. Cinq cas `conformance/config/<nom>/` (`nextflow.config` et fichier `profile` facultatif), enregistrés par `pnpm conformance:record config/<nom>`, comparés sans tenir compte de l'ordre des lignes (Nextflow imprime les portées dans un ordre à lui).
+- **Sondé avec 26.10.7** : un profil déclaré deux fois est **remplacé** par la dernière déclaration (les autres blocs, `process {}` par exemple, sont fusionnés) ; une affectation de map remplace la map entière ; `withName: 'A|B'` devient la clé `withName:A|B` ; un profil inconnu échoue par `Unknown configuration profile: 'x'` ; les portées inconnues (`foo = 1`) sont acceptées avec un avertissement, comme ici.
+- **Reste** (PR suivantes) : résolution par process (priorité des sélecteurs, sondée avec des process `exec:` qui impriment `task.*`), quantités `4.GB`/`1.h` (MemoryUnit, Duration de member_A), closures (PR 2), champs de niveau `launch` et `infrastructure` après acceptation de l'ADR 0028 (#160).
+- **Limite** : les messages d'erreur de syntaxe suivent la forme de Nextflow (`nextflow.config:L:C: …`) sans reprendre son texte mot pour mot.
+
 ### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
 
 - **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.

@@ -12,6 +12,7 @@ import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkShar
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
+import { resolveConfig } from "./config/resolve.js";
 import { run, type RunResult } from "./run.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -90,8 +91,26 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
   });
 
+  it("covers every configuration case directory", () => {
+    const cases = readdirSync(join(root, "conformance/config")).map((name) => `config/${name}`);
+    expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
+  });
+
   for (const [key, want] of Object.entries(recorded.runs)) {
-    if (key.startsWith("cases/")) {
+    if (key.startsWith("config/")) {
+      it(`${key}: same resolved configuration as \`nextflow config -flat\``, () => {
+        const dir = join(root, "conformance", key);
+        const source = readFileSync(join(dir, "nextflow.config"), "utf8");
+        let profile = "";
+        try {
+          profile = readFileSync(join(dir, "profile"), "utf8").trim();
+        } catch {
+          // No profile file.
+        }
+        const lines = resolveConfig(source, { profiles: profile === "" ? [] : profile.split(",") });
+        expect([...lines].sort()).toEqual(want.stdout);
+      });
+    } else if (key.startsWith("cases/")) {
       it(`${key}: same output as Nextflow, for ${SEEDS.length} seeds`, () => {
         const files = caseFiles(join(root, "conformance", key));
         const script = files["main.nf"]!;

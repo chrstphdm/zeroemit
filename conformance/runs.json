@@ -1800,6 +1800,79 @@
         "entry-a: 1"
       ]
     },
+    "config/merge": {
+      "exit": 0,
+      "stdout": [
+        "params.a = 2",
+        "params.map.y = 2",
+        "process.cpus = 3",
+        "process.memory = '2 GB'"
+      ]
+    },
+    "config/profiles": {
+      "exit": 0,
+      "stdout": [
+        "params.threshold = 9",
+        "process.ext.station = 'filter'"
+      ]
+    },
+    "config/profiles-order": {
+      "exit": 0,
+      "stdout": [
+        "executor.queueSize = 100",
+        "params.threshold = 9",
+        "process.executor = 'slurm'",
+        "process.ext.station = 'filter'",
+        "process.queue = 'long'"
+      ]
+    },
+    "config/scopes": {
+      "exit": 0,
+      "stdout": [
+        "docker.enabled = true",
+        "env.FOO = 'bar'",
+        "executor.name = 'local'",
+        "executor.queueSize = 4",
+        "params.big = 10000000000",
+        "params.empty = []",
+        "params.escapes = 'it\\'s a\\ttab\\nnew line and \"double\"'",
+        "params.flag = true",
+        "params.list = ['a', 'b']",
+        "params.map.'a b'.c = 2",
+        "params.map.x = 1",
+        "params.map.y = 'z'",
+        "params.name = 'zone'",
+        "params.negative = -3",
+        "params.nested = [[1], [2, 3]]",
+        "params.nothing = null",
+        "params.quoted = 'double'",
+        "params.ratio = 0.25",
+        "params.threshold = 5",
+        "process.cpus = 2",
+        "process.errorStrategy = 'retry'",
+        "process.ext.note = 'x'",
+        "process.ext.station = 'separator'",
+        "process.maxRetries = 3",
+        "process.memory = '4 GB'",
+        "process.queue = 'long'",
+        "process.time = '1h'",
+        "workDir = 'work2'"
+      ]
+    },
+    "config/selectors": {
+      "exit": 0,
+      "stdout": [
+        "process.'withLabel:big'.memory = '16 GB'",
+        "process.'withLabel:station'.cpus = 4",
+        "process.'withLabel:station'.ext.station = 'filter'",
+        "process.'withName:!A'.time = '2h'",
+        "process.'withName:ALIGN_.*'.cpus = 8",
+        "process.'withName:A|B'.cpus = 3",
+        "process.'withName:A|B'.queue = 'q'",
+        "process.'withName:TREAT'.memory = '8 GB'",
+        "process.cpus = 1"
+      ]
+    },
     "levels/act-01-read-the-map/01-a-tile-reading.yaml": {
       "exit": 0,
       "stdout": [

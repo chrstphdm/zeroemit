@@ -581,6 +581,15 @@
         "A03"
       ]
     },
+    "levels/act-05-the-treatment-chain/01-close-the-chain.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 20",
+        "A02: 44",
+        "sludge A01: 22",
+        "sludge A02: 16"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Méthodes de liste du simulateur (#137, famille 2)
+
+- **Fait** : `any`, `every`, `inject` (avec ou sans valeur initiale), `toSorted` (sans closure, clé, comparateur), `toUnique` (idem), `max`, `min` (idem), `sum` (entiers, chaînes, listes ; avec closure), `join()`, `collectMany`, `take`, `takeWhile`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect`, et `<=>` sur entiers et chaînes. Code dans `runtime/list-methods.ts`. Cas de conformité `list-methods` et `list-methods-more`, enregistrés avec Nextflow 26.10.7.
+- **Ajouté ensuite** : `sort` et `unique` (sans closure, clé, comparateur ; `sort(false)` et `unique(false)` travaillent sur une copie), qui modifient la liste en place et renvoient la même liste, et `flatten` ; cas `list-sort-unique`.
+- **Refusés avec message** : `getIndices` (intervalle), `toSet` (l'ordre d'un HashSet dépend du hachage Java), tris de valeurs non comparables, closures à mauvais nombre de paramètres, `subList` hors bornes, `collate` de taille 0.
+- **Piège** : `sort()` et `unique()` changent la liste d'origine et renvoient cette même liste. La page `List` de la stdlib ne les documente pas, mais un débutant les écrit.
+- **Reste** : mettre à jour les lignes « List » de l'inventaire (#141) à la fusion.
+
 ### 2026-12-15 — Inventaire de couverture du simulateur (#137)
 
 - **Fait** : section « Inventaire de couverture » et plan de familles de PR dans `04-simulateur.md`, relevés dans `packages/sim/src/runtime` et `conformance/cases`. Quatre états : vérifié, refusé pas encore fait, refusé hors navigateur, implémenté non vérifié.

@@ -29,6 +29,16 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
+- **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
+- **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.
+- **Refusé, avec message** : `combine` avec `flat`, `by` négatif ou hors de l'élément, un channel de valeur ou une liste en argument ; `collect` avec tri de listes (Nextflow les compare ligne à ligne) ou de types mélangés, et une closure qui ne prend pas un paramètre.
+
+### 2026-12-15 — Options de `groupTuple` (#137, mission opérateurs, 2/4)
+- **Fait** : `by`, `size`, `remainder`, `sort` ; cas `group-tuple-options` (désordonné) enregistré avec Nextflow 26.10.7. Nouvelle raison de rejet `group-incomplete` (groupe qui n'atteint pas `size` sans `remainder`), avec son texte FR/EN.
+- **Sondé** : une position de clé garde sa place et les autres deviennent des listes (`by: [1, 2]` donne `[[1], a, 10]`) ; `sort` trie chaque liste indépendamment ; un comparateur à un paramètre sert de clé ; `size: 0` ou négatif est ignoré, `size: 2.5` est une erreur ; `by` hors du tuple regroupe tout dans un seul groupe et un `by` négatif fait un groupe par élément (refusés ici).
+- **Refusé, avec message** : `sort: 'hash'` et `'deep'`, `by` négatif ou hors du tuple, valeurs de types mélangés à trier.
+
 ### 2026-12-15 — `task.*` et directives dynamiques (#137, famille 10, PR 2)
 - **Fait** : `task` (`attempt`, `cpus`, `memory`, `time`, `process`, `index`, `queue`, `tag`, `maxRetries`) lisible dans le script d'un process et dans les closures de directives (`cpus`, `memory`, `time`, `tag`, `queue`), qui lisent aussi `params` et les entrées ; réglages de `process {}` appliqués par tâche avec la priorité du vrai Nextflow ; `TaskSchedule.taskSettings` garde ce que chaque tâche utilise (mémoire en octets, temps en ms). Cas `task/defaults`, `task/dynamic`, `task/config` (genre de cas : script `echo '…' > r.txt` joué par un exécuteur factice côté simulateur, imprimé par le workflow) et `cases/unit-multiply-left`.
 - **Piège sondé** : `task.name` vaut `A (1)` dans un bloc `exec:` mais null dans un bloc `script:` ; le simulateur le refuse. `task.index` suit l'ordre d'arrivée des entrées, pas l'ordre de fin.

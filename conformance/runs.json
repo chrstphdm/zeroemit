@@ -73,6 +73,27 @@
         "true"
       ]
     },
+    "cases/collect-options": {
+      "exit": 0,
+      "stdout": [
+        "closure-nested [[3, 30], [1, 10], [2, 20]]",
+        "comparator [3, 2, 1]",
+        "flat-false [[1, 2], [3, 4]]",
+        "flat-true [1, 2, 3, 4]",
+        "key [1, 2, 3]",
+        "map [2, 4, 6]",
+        "maps [[k:1], [k:2]]",
+        "nulls [null, 2, 3]",
+        "one-level [1, [2, 3], 4, [5]]",
+        "sort [1, 2, 3]",
+        "sort-closure [1, 2, 3, 10, 20, 30]",
+        "sort-false [3, 1, 2]",
+        "sort-flat [0, 1, 2, 5]",
+        "spread [1, 1, 2, 2, 3, 3]",
+        "strings [a, b]",
+        "upper [A, B]"
+      ]
+    },
     "cases/collect-to-list": {
       "exit": 0,
       "stdout": [
@@ -93,6 +114,27 @@
         "[A01, 42, sorbent]",
         "[B01, 7, skimmer]",
         "[B01, 7, sorbent]"
+      ]
+    },
+    "cases/combine-by": {
+      "exit": 0,
+      "stdout": [
+        "by-list [a, 1, x]",
+        "by-list [a, 1, y]",
+        "by-list [a, 3, x]",
+        "by-list [a, 3, y]",
+        "by0 [a, 1, x]",
+        "by0 [a, 1, y]",
+        "by0 [a, 3, x]",
+        "by0 [a, 3, y]",
+        "by01 [a, b, 1, x]",
+        "by01 [a, b, 1, y]",
+        "by1 [a, 1, 9]",
+        "by1 [b, 2, 8]",
+        "scalar-left [a, 8]",
+        "scalar-left [a, 9]",
+        "scalar-right [a, 1]",
+        "scalar-right [a, 1]"
       ]
     },
     "cases/compound-assign": {
@@ -443,6 +485,54 @@
         "[B, [B01, B02]]",
         "[A, [A01, A02]]",
         "[C, [C01]]"
+      ]
+    },
+    "cases/group-tuple-options": {
+      "exit": 0,
+      "stdout": [
+        "by-list [[1, 3, 5], a, [10, 30, 50]]",
+        "by-list [[2, 4], b, [20, 40]]",
+        "by01 [1, a, [10]]",
+        "by01 [2, b, [20]]",
+        "by01 [3, a, [30]]",
+        "by01 [4, b, [40]]",
+        "by01 [5, a, [50]]",
+        "by1 [[1, 3, 5], a, [10, 30, 50]]",
+        "by1 [[2, 4], b, [20, 40]]",
+        "by12 [[1], a, 10]",
+        "by12 [[2], b, 20]",
+        "by12 [[3], a, 30]",
+        "by12 [[4], b, 40]",
+        "by12 [[5], a, 50]",
+        "comparator [a, [3, 2, 1], [z, x, v]]",
+        "comparator [b, [9, 2], [y, w]]",
+        "key [a, [1, 2, 3], [v, x, z]]",
+        "key [b, [2, 9], [w, y]]",
+        "natural [a, [1, 2, 3], [v, x, z]]",
+        "natural [b, [2, 9], [w, y]]",
+        "remainder-only [[1, 3, 5], a, [10, 30, 50]]",
+        "remainder-only [[2, 4], b, [20, 40]]",
+        "size-sort [a, [1, 3], [x, z]]",
+        "size-sort [b, [2, 9], [w, y]]",
+        "size0 [[1, 3, 5], a, [10, 30, 50]]",
+        "size0 [[2, 4], b, [20, 40]]",
+        "size1 [[1], a, [10]]",
+        "size1 [[2], b, [20]]",
+        "size1 [[3], a, [30]]",
+        "size1 [[4], b, [40]]",
+        "size1 [[5], a, [50]]",
+        "size2 [[1, 3], a, [10, 30]]",
+        "size2 [[2, 4], b, [20, 40]]",
+        "size2-remainder [[1, 3], a, [10, 30]]",
+        "size2-remainder [[2, 4], b, [20, 40]]",
+        "size2-remainder [[5], a, [50]]",
+        "size3 [[1, 3, 5], a, [10, 30, 50]]",
+        "sort [a, [1, 2, 3], [v, x, z]]",
+        "sort [b, [2, 9], [w, y]]",
+        "sort-by1 [[a, b], 2, [v, y]]",
+        "sort-by1 [[a], 1, [x]]",
+        "sort-by1 [[a], 3, [z]]",
+        "sort-by1 [[b], 9, [w]]"
       ]
     },
     "cases/group-tuple-shapes": {

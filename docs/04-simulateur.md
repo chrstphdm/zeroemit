@@ -61,7 +61,7 @@ Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sour
   - `view` donne son rang dans `viewLines` et dans la sortie standard ;
   - `close` est enregistré quand la fin d'un lien est délivrée ;
   - une erreur d'exécution termine la trace.
-- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, et **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016).
+- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé, et **`combine-unmatched`** quand un élément de `combine` ne trouve aucun partenaire de même clé.
 - **Garanties** vérifiées par `trace.test.ts`, sur tous les cas de conformité et cinq graines :
   - même graine, même trace ;
   - les `view` donnent exactement `viewLines` ;
@@ -121,7 +121,9 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Closures à paramètres explicites, déstructuration | ✅ | `closure-groovy`, `map-destructure` |
 | Closure à un seul paramètre sur une map (entrée de map) | ✅ | `map-iteration` |
 | `*=`, `/=`, `%=`, `**=` | ✅ | `numbers` |
-| `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Affectation sur une propriété ou un index (`m.k = v`, `m['k'] = v`, `l[i] = v`, avec `+=`, `-=`, `*=`, `/=`, `%=`), liste complétée de `null` après la fin | ✅ | `assign-members` ; hors d'une map ou d'une liste (une chaîne, un chemin…) : refusé |
+| `++`, `--`, affectation composée sur un tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Comparaisons `<`, `<=`, `>`, `>=`, `<=>` avec `null` (`null` est plus petit que toute valeur) | ✅ | `null-compare` |
 | Décimaux (`1.5`, `BigDecimal`), `/` (toujours un `BigDecimal` : `10 / 4` donne `2.5`), `%` et `**` à exposant entier positif, comparaisons et `==` numériques | ✅ | `numbers`, `numbers-methods` |
 | `& \| ^ ~ << >>` sur entiers, `intdiv`, `abs`, `round`, `toInteger` sur décimal | ✅ | `numbers`, `numbers-methods` |
 | `Long`, `Double` (`**` à exposant négatif ou décimal), entiers hors de la plage `Integer`, littéraux à exposant ou à suffixe | ⏳ | refusés avec un message ; le comportement de Groovy (promotion, boucle) n'est pas reproduit |
@@ -129,10 +131,11 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Comparaison de types mixtes (nombre et chaîne), `=~`, `==~` | ⏳ | |
 | Intervalles `1..3`, `1..<3`, descendants, indexation `l[1..2]`, `s[-2..-1]` ; `as` vers `Integer`, `String`, `Boolean`, `List`, `Map` | ✅ | `ranges`, `ranges-channels`, `as-cast` |
 | `instanceof`, `new` (hors `JsonSlurper`), `as` vers un autre type, intervalles de chaînes ou de décimaux | ⏳ | refusés avec un message |
-| Spread `*.`, `*` dans les appels | ⏳ | |
+| Spread `*.` sur une liste, un ensemble ou une map (entrées), propriété ou méthode, `null` conservé ; `liste.propriété` (GPath) | ✅ | `spread` |
+| `*` dans les appels (`f(*liste)`) | ⏳ | |
 | `assert`, `try`/`catch` (types d'exception connus, `e.message`) | ✅ | `try-catch` ; le message d'un échec d'`assert` se limite à sa première ligne |
 | `throw`, étiquettes d'instruction | ⏳ | |
-| Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
+| Fonctions à paramètres typés ou par défaut (évalués dans la fonction, après les paramètres précédents), type de retour, déclarations typées (`String s = ...`, `int n`, `List<String> xs`) | ✅ | `typed-declarations` ; le type est lu et **ignoré**, comme le fait la syntaxe stricte à l'exécution (`int n = 3.7` garde 3.7) ; une valeur par défaut qui n'est pas en dernier : refusé |
 | Closures à paramètres typés ou par défaut | ⏳ | |
 | Arguments nommés dans un appel de fonction | ⏳ | |
 | `for`, `while`, `switch`, `class`, `import`, `x++` dans l'expression | refusé par la syntaxe stricte | message de `nextflow lint`, pas du simulateur |
@@ -142,6 +145,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
 | `nextflow.config` : `params`, `process {}` (directives, `ext.*`, sélecteurs `withName:` et `withLabel:`), `executor {}`, `env`, `docker`, `workDir`, `profiles {}` — lecture et résolution (`config/`) | ✅ | `config-scopes`, `config-selectors`, `config-profiles`, `config-profiles-order`, `config-merge`, comparés à `nextflow config -flat` ; valeurs littérales seulement |
 | `nextflow.config` : closures, variables, expressions, `includeConfig`, textes multi-lignes ou interpolés | ⏳ | refusés avec un message ; les quantités `4.GB` / `1.h` sont lues (✅ `config/quantities`, affichées `'4 GB'`, `'1h'` comme le fait Nextflow) ; les sélecteurs sont résolus par process (voir la ligne suivante) |
+| `params` de `nextflow.config`, profils (`-profile a,b`) et paramètres de lancement (`--nom valeur`, champ de niveau `launch`) | ✅ `launch/*` | priorité ligne de commande > profils (le dernier gagne) > config > défaut du script ; params typés contrôlés (`Parameter \`x\` with type Integer cannot be assigned to text [String]`), paramètre de lancement non déclaré refusé, paramètre de config non déclaré ignoré ; syntaxe héritée : la ligne de commande donne toujours du texte. Les réglages `process {}` de la config ne sont pas encore appliqués aux tâches |
+| `task.*` dans le script d'un process (`${task.cpus}`, `memory`, `time`, `attempt`, `process`, `index`, `queue`, `tag`, `maxRetries`) et directives en closure (`cpus { 2 * task.attempt }`, `memory { task.cpus * 512.MB }`, `tag { "t${x}" }`) ; réglages `process {}` de la config appliqués par tâche | ✅ `task/*` | priorité générique < directive < `withLabel:` < `withName:` (un sélecteur remplace même une closure) ; `task.name` (null dans un bloc `script:`), `task.ext`, `task.hash`, closures sur d'autres directives (`errorStrategy`…), `maxForks`/`errorStrategy` posés par la config : refusés avec un message. `task.attempt` vaut toujours 1 tant que les reprises (`errorStrategy 'retry'`, étape 6 de la famille 10) n'existent pas ; `null` dans une closure veut dire « non réglé » (`cpus` vaut alors 1), comme le nombre 0 pour `memory` et `time`, et `cpus 0` donne 1 (sondé) ; `cpus` négatif dans une closure échoue comme Nextflow ; `tag` accepte toute valeur, écrite en texte (✅ `task/edges`) ; une quantité nulle écrite en texte (`'0 GB'`) est refusée. `n * 512.MB` et `1.5 * 1.h` (nombre à gauche) lus comme `512.MB * n` (✅ `unit-multiply-left`) |
 | Réglages d'un process après configuration (`processSettings`) : réglage générique < directive du process < `withLabel:` < `withName:`, dans l'ordre du fichier à l'intérieur d'une famille ; motifs en expression régulière sur le nom entier, `!` pour nier | ✅ | `config-process/precedence`, `label-order`, `patterns`, `profile-selectors`, comparés au `task.*` d'un vrai process `exec:` ; motifs avec `:` ou échappement refusés |
 | `file(...)` sans glob ; propriétés `name`, `baseName`, `simpleName`, `extension`, `text` | ✅ | `read-json`, `from-path-glob`, `from-file-pairs` |
 | `file(...)` avec glob | ⏳ | |
@@ -182,7 +187,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `each` avec closure à deux paramètres | ✅ | `lists-maps`, `left-shift` |
 | `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map (une ou deux paramètres) | ✅ | `map-iteration` |
 | `inject`, `groupBy`, `count`, `collectEntries`, `findResults`, `sum` sur une map | ✅ | cas `map-gaps` (#149) ; `sum` avec closure et `collectEntries()` sans closure : refusés, le vrai Nextflow échoue |
-| `subMap`, `containsValue`, `getOrDefault`, `remove`, `put`, `entrySet`, `isEmpty`, `sort`, `collectEntries`, `findAll` sur entrées | ⏳ | `⚠ doc` pour `subMap` ; hors de la famille de member_B sauf les méthodes d'itération |
+| `get` (avec valeur par défaut, qui est rangée dans la map), `getOrDefault`, `isEmpty`, `entrySet`, `getKey`, `getValue`, `eachWithIndex`, `containsValue`, `put`, `putAll`, `remove`, `clear`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject { acc, k, v }`, `toString()` | ✅ | `map-methods` |
+| `withDefault`, `-` entre deux maps, `max`/`min` avec une closure à deux paramètres lue comme (clé, valeur) | ⏳ | refusés avec un message |
 
 `Set`, `Integer`, `Boolean`, `Duration`, `MemoryUnit`, `Path`, `Bag`, `Record`, `Tuple`
 
@@ -229,16 +235,16 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `view` (avec ou sans closure) | ✅ | `view-values`, `view-closure` |
 | `splitCsv` (`header`, `sep`) | ✅ | `split-csv-header`, `split-csv-sep`, `split-csv-blank-line` |
 | `join` (clé simple, doublons, valeurs multiples) | ✅ | `join-basic`, `join-bare-key`, `join-duplicates`, `join-multi-values` |
-| `join` : `remainder`, `failOnMismatch`, `by`, `failOnDuplicate` | ⏳ | |
+| `join` : `remainder` (un `null` pour le côté absent, et aucun quand les éléments de ce côté ne portent pas tous une valeur), `by` (entier ou liste d'entiers, la clé passe en tête), `failOnMismatch`, `failOnDuplicate` (erreurs comme Nextflow ; `remainder` avec `failOnMismatch` est une erreur, une option inconnue ou de mauvais type aussi) | ✅ | `join-options`, `join-fail-mismatch`, `join-fail-duplicate` ; `by` négatif, hors limites, vide ou non entier : refusé avec un message |
 | `groupTuple` (clé en tête ; sans options) | ✅ | `group-tuple`, `group-tuple-shapes` |
-| `groupTuple` : `by`, `size`, `remainder`, `sort` | ⏳ | |
+| `groupTuple` : `by` (entier ou liste, les positions de clé gardent leur place), `size` (le groupe sort dès qu'il est plein ; `size` ≤ 0 est ignoré), `remainder`, `sort` (`true`, `'natural'`, comparateur à deux paramètres ou clé à un paramètre, chaque liste triée seule), erreurs de Nextflow pour une option inconnue ou mal typée et `sort: false` | ✅ | `group-tuple-options` ; `sort: 'hash'` et `'deep'` (ordre par code de hachage), `by` négatif ou hors du tuple, tri de valeurs non comparables : refusés avec un message |
 | `combine` (produit croisé) | ✅ | `combine` |
-| `combine` : `by` | ⏳ | |
+| `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
 | `multiMap` (étiquettes, bloc par étiquette, `.set { r }` sur plusieurs sorties ; étiquette répétée et `return` refusés) | ✅ | `multi-map` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
-| `collect` avec closure ou options | ⏳ | |
+| `collect` : closure (une par élément, avant l'aplatissement), `flat`, `sort` (`true`, `false`, comparateur, clé) | ✅ | `collect-options` ; trier des listes ou des types mélangés, et `sort` autre qu'un booléen ou une closure sont refusés ou en erreur comme Nextflow |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
 | Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
 | `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `take`, `last`, `first { condition }`, `until`, `min`, `max`, `sum`, `reduce`, `concat`, `ifEmpty` (valeur ou closure), `buffer(size:, remainder:)`, `toSortedList` (sans closure, avec clé, avec comparateur), `subscribe`, `set` et `tap` (`{ nom }`), `randomSample(n, seed)` | ✅ | `operators-more` ; `channel.empty` aussi |

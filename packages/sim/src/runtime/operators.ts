@@ -7,6 +7,7 @@ import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { compareNum, isNum } from "./numbers.js";
 import { NfSet } from "./sets.js";
 import { moreOperator } from "./operators-more.js";
 import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
@@ -179,28 +180,23 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       if (args.length > 0) throw new UnsupportedFeature("`splitCsv` with positional arguments");
       return splitCsv(ctx, source, named, at);
     case "join": {
-      noOptions(method, named);
       const right = args[0];
       if (args.length !== 1) throw new UnsupportedFeature("`join` without exactly one channel argument");
       if (right instanceof Channel && right.mode==="value")throw new UnsupportedFeature("join with value input");
       if (!(right instanceof Channel)) throw new ScriptError("Invalid operator `join` argument -- it must be a channel type");
-      return join(ctx, source, right, at);
+      return join(ctx, source, right, joinOptions(named, at), at);
     }
     case "groupTuple":
-      noOptions(method, named);
       if (args.length > 0) throw new UnsupportedFeature("`groupTuple` with arguments");
-      return groupTuple(ctx, source, at);
+      return groupTuple(ctx, source, groupTupleOptions(ctx, named, at), at);
     case "combine": {
-      noOptions(method, named);
       const right = args[0];
       if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel argument");
       if(right.mode==="value")throw new UnsupportedFeature("combine with value input");
-      return combine(ctx, source, right, at);
+      return combine(ctx, source, right, combineBy(named, at), at);
     }
     case "collect":
-      noOptions(method, named);
-      if (args.length > 0) throw new UnsupportedFeature("`collect` with a closure");
-      return gather(ctx, source, "collect", at);
+      return gather(ctx, source, "collect", at, collectOptions(ctx, named, args, at));
     case "toList":
       noOptions(method, named);
       if (args.length > 0) throw new UnsupportedFeature("`toList` with arguments");
@@ -244,6 +240,76 @@ export function branch(
   return new ChannelOut(new Map(labels.map((label, i) => [label, outs[i]!])));
 }
 
+interface GroupTupleOptions {
+  by: number[];
+  size: number | null;
+  remainder: boolean;
+  sort: ((a: Value, b: Value) => number) | null;
+}
+
+const optionError = (name: string, key: string, value: Value, expected: string, at: Position | null): ScriptError =>
+  new ScriptError(`Value '${format(value)}' cannot be used in in parameter '${key}' for operator '${name}' -- ${expected}`, at);
+
+/** The natural order Java gives numbers, strings and booleans; anything else is not probed. */
+function naturalOrder(a: Value, b: Value): number {
+  if (isNum(a) && isNum(b)) return compareNum(a, b);
+  if (typeof a === "string" && typeof b === "string") return a === b ? 0 : a < b ? -1 : 1;
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  throw new UnsupportedFeature(`A \`sort\` option on ${typeName(a)} and ${typeName(b)} values: only numbers, strings or booleans of one kind`);
+}
+
+/** A `sort` closure: two parameters compare, one parameter gives the key to compare naturally (probed). */
+function closureOrder(ctx: OperatorContext, name: string, closure: Closure, at: Position | null): (a: Value, b: Value) => number {
+  if (closure.paramCount === 2) {
+    return (a, b) => {
+      const order = ctx.call(closure, [a, b]);
+      if (typeof order !== "number") throw new UnsupportedFeature(`\`${name}\` with a \`sort\` comparator that does not return an integer`, at);
+      return order;
+    };
+  }
+  if (closure.paramCount === 1) return (a, b) => naturalOrder(ctx.call(closure, [a]), ctx.call(closure, [b]));
+  throw new UnsupportedFeature(`\`${name}\` with a \`sort\` closure of this many parameters`, at);
+}
+
+/** The options of `groupTuple`, checked as Nextflow does (conformance case group-tuple-options). */
+function groupTupleOptions(ctx: OperatorContext, named: Named, at: Position | null): GroupTupleOptions {
+  const options: GroupTupleOptions = { by: [0], size: null, remainder: false, sort: null };
+  for (const [key, value] of named) {
+    switch (key) {
+      case "by": {
+        const positions = Array.isArray(value) ? value : [value];
+        if (!positions.every((p) => typeof p === "number") || (Array.isArray(value) && positions.length === 0)) {
+          throw optionError("groupTuple", key, value, "Possible values: class java.lang.Integer, interface java.util.List", at);
+        }
+        if (positions.some((p) => (p as number) < 0)) throw new UnsupportedFeature("`groupTuple` with a negative `by`", at);
+        options.by = [...new Set(positions as number[])];
+        break;
+      }
+      case "size":
+        if (typeof value !== "number") throw optionError("groupTuple", key, value, "Value don't match: class java.lang.Integer", at);
+        options.size = value > 0 ? value : null;
+        break;
+      case "remainder":
+        if (typeof value !== "boolean") throw optionError("groupTuple", key, value, "Value don't match: class java.lang.Boolean", at);
+        options.remainder = value;
+        break;
+      case "sort":
+        if (value === false) throw new ScriptError("Not a valid sort argument: false", at);
+        if (value === true || value === "natural") options.sort = naturalOrder;
+        else if (value === "hash" || value === "deep") throw new UnsupportedFeature(`\`groupTuple\` with \`sort: '${value}'\`: it orders by hash codes the simulator does not reproduce`, at);
+        else if (value instanceof Closure) {
+          options.sort = closureOrder(ctx, "groupTuple", value, at);
+        } else {
+          throw optionError("groupTuple", key, value, "Possible values: class java.lang.Boolean, true, natural, deep, hash, class groovy.lang.Closure, interface java.util.Comparator", at);
+        }
+        break;
+      default:
+        throw new ScriptError(`Unknown argument '${key}' for operator 'groupTuple' -- Possible arguments: by, sort, size, remainder`, at);
+    }
+  }
+  return options;
+}
+
 /**
  * `multiMap` (MultiMapOp): one output per label; every item goes to every
  * output, each through the expression of its label (conformance case
@@ -271,58 +337,123 @@ export function multiMap(
 }
 
 /**
- * `groupTuple` with its default options (GroupTupleOp, `by: 0`): the items
- * of a key gather, each other position becomes the list of its values, in
- * arrival order. The groups leave when the input is done, in the order their
- * key first came (conformance cases group-tuple, group-tuple-shapes).
+ * `groupTuple` (GroupTupleOp): the items of a key gather; a key position keeps
+ * its value, each other position becomes the list of its values, in arrival
+ * order. The groups leave when the input is done, in the order their key first
+ * came, or as soon as `size` items are in (what stays short is dropped, or
+ * emitted with `remainder`); `sort` orders each list on its own (conformance
+ * cases group-tuple, group-tuple-shapes, group-tuple-options).
  */
-function groupTuple(ctx: OperatorContext, source: Channel, at: Position | null): Channel {
+function groupTuple(ctx: OperatorContext, source: Channel, options: GroupTupleOptions, at: Position | null): Channel {
   const node = ctx.network.node("groupTuple", at);
   const out = ctx.network.channel(node);
-  const groups = new Map<string, { key: Value; lists: Bag[]; items: number[] }>();
+  const groups = new Map<string, { keys: Value[]; lists: Bag[]; items: number[]; count: number; width: number }>();
+  const emit = (group: { keys: Value[]; lists: Bag[]; items: number[]; width: number }): void => {
+    let next = 0;
+    let listIndex = 0;
+    const result: Value[] = [];
+    for (let i = 0; i < group.width; i++) {
+      if (options.by.includes(i)) result.push(group.keys[next++]!);
+      else {
+        const list = group.lists[listIndex++]!;
+        if (options.sort !== null) {
+          const sorted = [...list].sort(options.sort);
+          list.length = 0;
+          list.push(...sorted);
+        }
+        result.push(list);
+      }
+    }
+    out.emit(result, group.items);
+  };
   ctx.network.subscribe(source, {
     node,
     onNext: (_port, value, item) => {
       if (!Array.isArray(value)) throw new UnsupportedFeature(`\`groupTuple\` on a ${typeName(value)}`);
       if (value.length < 2) throw new UnsupportedFeature("`groupTuple` on a tuple of fewer than two elements");
-      const hash = hashKey(value[0]!);
+      if (options.by.some((i) => i >= value.length)) throw new UnsupportedFeature(`\`groupTuple\` with a \`by\` position beyond the ${value.length} elements of ${format(value)}`, at);
+      const keys = options.by.map((i) => value[i]!);
+      const hash = hashKey(keys);
       let group = groups.get(hash);
-      if (group === undefined) groups.set(hash, (group = { key: value[0]!, lists: [], items: [] }));
-      if (group.lists.length > 0 && group.lists.length !== value.length - 1) throw new UnsupportedFeature("`groupTuple` on tuples of different sizes");
-      value.slice(1).forEach((v, i) => (group.lists[i] ??= new Bag()).push(v));
+      if (group === undefined) groups.set(hash, (group = { keys, lists: [], items: [], count: 0, width: value.length }));
+      if (group.width !== value.length) throw new UnsupportedFeature("`groupTuple` on tuples of different sizes");
+      value.forEach((v, i) => {
+        if (!options.by.includes(i)) (group!.lists[i - options.by.filter((b) => b < i).length] ??= new Bag()).push(v);
+      });
       group.items.push(item);
+      group.count++;
+      if (options.size !== null && group.count === options.size) {
+        groups.delete(hash);
+        emit(group);
+      }
     },
     onComplete: () => {
-      for (const group of groups.values()) out.emit([group.key, ...group.lists], group.items);
+      for (const group of groups.values()) {
+        if (options.size === null || options.remainder) emit(group);
+        else for (const item of group.items) ctx.network.discard(node, item, "group-incomplete");
+      }
       out.close();
     },
   });
   return out;
 }
 
+/** The options of `combine`: `by` (an integer or a list of them), checked as Nextflow does (conformance case combine-by). */
+function combineBy(named: Named, at: Position | null): number[] | null {
+  let by: number[] | null = null;
+  for (const [key, value] of named) {
+    if (key === "by") {
+      const positions = Array.isArray(value) ? value : [value];
+      if (!positions.every((p) => typeof p === "number") || (Array.isArray(value) && positions.length === 0)) {
+        throw optionError("combine", key, value, "Possible values: interface java.util.List, class java.lang.Integer", at);
+      }
+      if (positions.some((p) => (p as number) < 0)) throw new UnsupportedFeature("`combine` with a negative `by`", at);
+      by = [...new Set(positions as number[])];
+    } else if (key === "flat") {
+      throw new UnsupportedFeature("The `combine` option flat", at);
+    } else {
+      throw new ScriptError(`Unknown argument '${key}' for operator 'combine' -- Possible arguments: flat, by`, at);
+    }
+  }
+  return by;
+}
+
 /**
- * `combine` without options (CombineOp): each item, as it comes, pairs with
- * every item already received on the other side; lists are spread into the
- * result, `[left..., right...]` (conformance case combine).
+ * `combine` (CombineOp): each item, as it comes, pairs with every item already
+ * received on the other side; lists are spread into the result, `[left...,
+ * right...]` (conformance case combine). With `by`, only items with the same
+ * key pair, and the result is `[key..., left rest..., right rest...]`, like
+ * `join` (conformance case combine-by).
  */
-function combine(ctx: OperatorContext, left: Channel, right: Channel, at: Position | null): Channel {
+function combine(ctx: OperatorContext, left: Channel, right: Channel, by: number[] | null, at: Position | null): Channel {
   const node = ctx.network.node("combine", at);
   const out = ctx.network.channel(node);
-  const seen: { value: Value; item: number }[][] = [[], []];
+  const seen: { value: Value; item: number; hash: string; keys: Value[]; rest: Value[]; paired: boolean }[][] = [[], []];
   let open = 2;
   const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
   const operator = {
     node,
     onNext(port: number, value: Value, item: number) {
+      const list = spread(value);
+      if (by !== null && by.some((i) => i >= list.length)) {
+        throw new UnsupportedFeature(`\`combine\` with a \`by\` position beyond the ${list.length} element(s) of ${format(value)}`, at);
+      }
+      const keys = by === null ? [] : by.map((i) => list[i]!);
+      const rest = by === null ? list : list.filter((_, i) => !by.includes(i));
+      const me = { value, item, hash: hashKey(keys), keys, rest, paired: false };
       for (const other of seen[1 - port]!) {
-        const [l, r] = port === 0 ? [value, other.value] : [other.value, value];
-        const result = [...spread(l), ...spread(r)];
+        if (other.hash !== me.hash) continue;
+        me.paired = other.paired = true;
+        const [l, r] = port === 0 ? [me, other] : [other, me];
+        const result = [...me.keys, ...l.rest, ...r.rest];
         out.emit(result.length === 1 ? result[0]! : result, port === 0 ? [item, other.item] : [other.item, item]);
       }
-      seen[port]!.push({ value, item });
+      seen[port]!.push(me);
     },
     onComplete() {
-      if (--open === 0) out.close();
+      if (--open > 0) return;
+      for (const side of seen) for (const pending of side) if (!pending.paired) ctx.network.discard(node, pending.item, "combine-unmatched");
+      out.close();
     },
   };
   ctx.network.subscribe(left, operator, 0);
@@ -337,7 +468,42 @@ function combine(ctx: OperatorContext, left: Channel, right: Channel, at: Positi
  * items as they are and emits `[]` for an empty input (conformance cases
  * collect-to-list, collect-display).
  */
-function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList", at: Position | null): Channel {
+interface CollectOptions {
+  flat: boolean;
+  sort: ((a: Value, b: Value) => number) | null;
+  closure: Closure | null;
+}
+
+/** The options and the closure of `collect`, checked as Nextflow does (conformance case collect-options). */
+function collectOptions(ctx: OperatorContext, named: Named, args: Value[], at: Position | null): CollectOptions {
+  const options: CollectOptions = { flat: true, sort: null, closure: null };
+  if (args.length > 1) throw new UnsupportedFeature(`\`collect\` with ${args.length} arguments`, at);
+  if (args.length === 1) {
+    const closure = args[0];
+    if (!(closure instanceof Closure)) throw new UnsupportedFeature("`collect` with an argument that is not a closure", at);
+    if (closure.paramCount !== 1) throw new UnsupportedFeature("`collect` with a closure that does not take exactly one parameter", at);
+    options.closure = closure;
+  }
+  for (const [key, value] of named) {
+    switch (key) {
+      case "flat":
+        if (typeof value !== "boolean") throw optionError("collect", key, value, "Value don't match: class java.lang.Boolean", at);
+        options.flat = value;
+        break;
+      case "sort":
+        if (value === true) options.sort = naturalOrder;
+        else if (value === false) options.sort = null;
+        else if (value instanceof Closure) options.sort = closureOrder(ctx, "collect", value, at);
+        else throw optionError("collect", key, value, "Possible values: class java.lang.Boolean, interface java.util.Comparator, class groovy.lang.Closure", at);
+        break;
+      default:
+        throw new ScriptError(`Unknown argument '${key}' for operator 'collect' -- Possible arguments: flat, sort`, at);
+    }
+  }
+  return options;
+}
+
+function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList", at: Position | null, collect?: CollectOptions): Channel {
   const node = ctx.network.node(kind, at);
   const out = ctx.network.channel(node);
   const values: Value[] = [];
@@ -345,13 +511,14 @@ function gather(ctx: OperatorContext, source: Channel, kind: "collect" | "toList
   ctx.network.subscribe(source, {
     node,
     onNext: (_port, value, item) => {
-      if (kind === "collect" && Array.isArray(value)) values.push(...value);
-      else values.push(value);
+      const mapped = collect?.closure ? ctx.call(collect.closure, [value]) : value;
+      if (kind === "collect" && collect?.flat !== false && Array.isArray(mapped)) values.push(...mapped);
+      else values.push(mapped);
       items.push(item);
     },
     onComplete: () => {
       if (kind === "toList") out.emit(values, items);
-      else if (values.length > 0) out.emit(toBag(values), items);
+      else if (values.length > 0) out.emit(toBag(collect?.sort ? [...values].sort(collect.sort) : values), items);
       out.close();
     },
   });
@@ -407,39 +574,102 @@ function filePairs(fs: VirtualFs, pattern: string): Value[] {
   return out;
 }
 
+interface JoinOptions {
+  remainder: boolean;
+  by: number[];
+  failOnMismatch: boolean;
+  failOnDuplicate: boolean;
+}
+
+/** The options of `join`, checked as Nextflow does (conformance case join-options). */
+function joinOptions(named: Named, at: Position | null): JoinOptions {
+  const options: JoinOptions = { remainder: false, by: [0], failOnMismatch: false, failOnDuplicate: false };
+  for (const [key, value] of named) {
+    switch (key) {
+      case "remainder":
+      case "failOnMismatch":
+      case "failOnDuplicate":
+        if (typeof value !== "boolean") {
+          throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter '${key}' for operator 'join' -- Value don't match: class java.lang.Boolean`, at);
+        }
+        options[key] = value;
+        break;
+      case "by": {
+        const positions = Array.isArray(value) ? value : [value];
+        if (positions.length === 0 || positions.some((p) => typeof p !== "number" || p < 0)) {
+          throw new UnsupportedFeature("`join` with a `by` that is not a non-negative integer or a list of them", at);
+        }
+        options.by = [...new Set(positions as number[])];
+        break;
+      }
+      default:
+        throw new ScriptError(`Unknown argument '${key}' for operator 'join' -- Possible arguments: remainder, by, failOnMismatch, failOnDuplicate`, at);
+    }
+  }
+  if (options.remainder && named.get("failOnMismatch") === true) {
+    throw new ScriptError("Conflicting join operator options `remainder` and `failOnMismatch`", at);
+  }
+  return options;
+}
+
 /**
- * `join` without options (JoinOp): items are buffered by key and by side;
- * when both sides hold an item for a key, the first of each is emitted as
- * `[key, left values..., right values...]`. Unmatched items are dropped.
+ * `join` (JoinOp): items are buffered by key and by side; when both sides hold
+ * an item for a key, the first of each is emitted as `[key, left values...,
+ * right values...]`. Unmatched items are dropped, emitted when both inputs are
+ * done (`remainder`) or an error (`failOnMismatch`). `by` picks the positions
+ * of the key. A missing side is one `null`, and none when that side's items do
+ * not all carry values (probed, conformance case join-options).
  */
-function join(ctx: OperatorContext, left: Channel, right: Channel, at: Position | null): Channel {
+function join(ctx: OperatorContext, left: Channel, right: Channel, options: JoinOptions, at: Position | null): Channel {
   const node = ctx.network.node("join", at);
   const out = ctx.network.channel(node);
   // key -> side -> pending value lists, with their trace items
-  const buffer = new Map<string, { values: Value[]; item: number }[][]>();
+  const buffer = new Map<string, { keys: Value[]; values: Value[]; item: number }[][]>();
+  const seen: Set<string>[] = [new Set(), new Set()];
+  const valued = [true, true];
   let open = 2;
+  const emit = (result: Value[], items: number[]): void => {
+    out.emit(result.length === 1 ? result[0]! : result, items);
+  };
   const operator = {
     node,
     onNext(port: number, item: Value, id: number) {
-      // DataflowHelper.makeKey with pivot [0]
-      const keys = Array.isArray(item) ? item.slice(0, 1) : [item];
-      const values = Array.isArray(item) ? item.slice(1) : [];
+      const list = Array.isArray(item) ? item : [item];
+      if (options.by.some((i) => i >= list.length)) {
+        throw new UnsupportedFeature(`\`join\` with a \`by\` position beyond the ${list.length} element(s) of ${format(item)}`, at);
+      }
+      const keys = options.by.map((i) => list[i]!);
+      const values = list.filter((_, i) => !options.by.includes(i));
+      if (values.length === 0) valued[port] = false;
       const hash = hashKey(keys);
+      if (options.failOnDuplicate) {
+        if (seen[port]!.has(hash)) {
+          throw new ScriptError(`Detected join operation duplicate emission on ${port === 0 ? "left" : "right"} channel -- offending element: key=${keys.map(format).join(",")}; value=${values.map(format).join(",")}`, at);
+        }
+        seen[port]!.add(hash);
+      }
       let sides = buffer.get(hash);
       if (sides === undefined) buffer.set(hash, (sides = [[], []]));
-      sides[port]!.push({ values, item: id });
+      sides[port]!.push({ keys, values, item: id });
       if (sides[0]!.length === 0 || sides[1]!.length === 0) return;
       // addToList spreads each list into the result
       const l = sides[0]!.shift()!;
       const r = sides[1]!.shift()!;
-      const result: Value[] = [...keys, ...l.values, ...r.values];
-      out.emit(result.length === 1 ? result[0]! : result, [l.item, r.item]);
+      emit([...keys, ...l.values, ...r.values], [l.item, r.item]);
     },
     onComplete() {
       if (--open > 0) return;
-      // Items left without a partner are dropped when both inputs are done.
-      for (const sides of buffer.values()) {
-        for (const side of sides) for (const pending of side) ctx.network.discard(node, pending.item, "join-unmatched");
+      const rest = [...buffer.values()].flatMap((sides) => sides.flatMap((side, port) => side.map((pending) => ({ port, pending }))));
+      if (options.failOnMismatch && rest.length > 0) {
+        throw new ScriptError(`Join mismatch for the following entries: ${rest.map(({ pending }) => `key=${pending.keys.map(format).join(",")} values=[${pending.values.map(format).join(", ")}]`).join("; ")}`, at);
+      }
+      for (const { port, pending } of rest) {
+        if (options.remainder) {
+          const other = valued[1 - port]! ? [null] : [];
+          emit(port === 0 ? [...pending.keys, ...pending.values, ...other] : [...pending.keys, ...other, ...pending.values], [pending.item]);
+        } else {
+          ctx.network.discard(node, pending.item, "join-unmatched");
+        }
       }
       out.close();
     },

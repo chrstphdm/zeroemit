@@ -84,7 +84,7 @@ describe("literal process directives",()=>{
   ["a bad time","time 'x'","`time`"],
   ["a negative maxRetries","maxRetries -1","`maxRetries`"],
   ["a number for queue","queue 1","`queue`"],
-  ["a closure","memory { 4.GB }","`memory`"],
+  ["a closure on a directive it does not read","errorStrategy { 'retry' }","`errorStrategy`"],
  ])("refuses %s with a message that guides",(_name,line,needle)=>{
   const error=run(withDirectives(line),{files,taskExecutor:executor}).error;
   expect(error?.kind).toBe("unsupported");expect(error?.message).toContain(needle);

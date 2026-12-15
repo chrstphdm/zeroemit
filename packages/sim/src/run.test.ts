@@ -64,13 +64,13 @@ describe("run", () => {
     ["`fromFilePairs` with options", workflow("    channel.fromFilePairs('*_{1,2}.csv', size: 3).view()")],
     ["`fromFilePairs` with three files for a key", workflow("    channel.fromFilePairs('*_{1,2,3}.csv').view()")],
     ["`fromList` on a string", workflow("    channel.fromList('abc').view()")],
-    ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
+    ["a function whose default value is not last", "def f(x = 1, y) {\n    x\n}\n" + workflow("    println(f(0, 2))")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
     ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
     ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],
     ["`collectEntries` without a closure on a map", workflow("    println([a: 1].collectEntries())")],
     ["`collectEntries` returning a scalar", workflow("    println([a: 1].collectEntries { k, v -> v })")],
-    ["`inject` on a map with a three-parameter closure", workflow("    println([a: 1].inject(0) { acc, k, v -> acc + v })")],
+    ["`inject` on a map with a four-parameter closure", workflow("    println([a: 1].inject(0) { acc, k, v, w -> acc + v })")],
     ["a map closure with three parameters", workflow("    [a: 1].each { a, b, c -> println(a) }")],
     ["`new` on another class", workflow("    println(new java.util.Random())")],
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
@@ -78,9 +78,9 @@ describe("run", () => {
     ["`file` with a glob", workflow("    println(file('*.csv'))")],
     ["`return` in a branch criteria", workflow("    channel.of(1).branch { n ->\n        a: n > 0\n            return n\n    }.a.view()")],
     ["`groupTuple` on a value that is not a list", workflow("    channel.of(1, 2).groupTuple().view()")],
-    ["`groupTuple` with options", workflow("    channel.of([1, 2]).groupTuple(by: 1).view()")],
+    ["`groupTuple` with a hash sort", workflow("    channel.of([1, 2]).groupTuple(sort: 'hash').view()")],
     ["`combine` with a list", workflow("    channel.of(1).combine([2, 3]).view()")],
-    ["`collect` with a closure", workflow("    channel.of(1).collect { n -> n * 2 }.view()")],
+    ["`collect` with a two-parameter closure", workflow("    channel.of(1).collect { n, m -> n }.view()")],
   ])("refuses %s", (_name, script) => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
   });
@@ -193,7 +193,6 @@ describe("run", () => {
   it.each([
     ["a parameter of another type", "params {\n    ratio: Float = 1.5\n}\n\nworkflow {\n    println(params.ratio)\n}\n"],
     ["a default that is not of the declared type", "params {\n    n: Integer = 'a'\n}\n\nworkflow {\n    println(params.n)\n}\n"],
-    ["a `params` assignment inside the workflow", "workflow {\n    params.n = 1\n    println(params.n)\n}\n"],
     ["an `include`", "include { w } from './w.nf'\n\nworkflow {\n    w(channel.of(1))\n}\n"],
     ["a workflow called with a value", "WFworkflow {\n    w(7)\n}\n"],
     ["a workflow with two outputs used as a channel", "workflow two {\n    take:\n    xs\n\n    emit:\n    a = xs\n    b = xs\n}\n\nworkflow {\n    two(channel.of(1)).view()\n}\n"],
@@ -270,8 +269,8 @@ describe("run", () => {
     const shift = run(workflow("    def x = 2\n    x <<= 3"));
     expect(shift.error?.kind).toBe("unsupported");
     expect(shift.error?.message).toContain("`<<=`");
-    const indexed = run(workflow("    def m = [a: 1]\n    m.a += 1"));
-    expect(indexed.error?.kind).toBe("unsupported");
+    // Members take the compound forms too (conformance case assign-members).
+    expect(run(workflow("    def m = [a: 1]\n    m.a += 1\n    m['a'] *= 5\n    println(m)")).stdout).toEqual(["[a:10]"]);
   });
 
   it("appends with << to a list in place, adds map entries, and keeps null values", () => {
@@ -340,5 +339,12 @@ describe("VirtualFs.match", () => {
 
   it("returns a path without glob as is, even when missing", () => {
     expect(fs.match("./d/../missing.txt").map((p) => p.path)).toEqual(["/launch/missing.txt"]);
+  });
+
+  it("refuses to assign into what is not a map or a list", () => {
+    for (const body of ["    def s = 'abc'\n    s[0] = 'x'", "    def n = null\n    n.a = 1", "    def r = 1..3\n    r[0] = 9"]) {
+      expect(run(workflow(body)).error).not.toBeNull();
+    }
+    expect(run(workflow("    def n = null\n    n.a = 1")).error?.kind).toBe("script");
   });
 });

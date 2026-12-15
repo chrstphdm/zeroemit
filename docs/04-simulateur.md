@@ -42,8 +42,8 @@ Le corpus `conformance/parser/` (46 fichiers) passe en entier. Limites connues, 
 - `dataflow.ts` : channels de file et opérateurs ; à chaque pas, l'ordonnanceur tire (générateur à graine) un lien qui a un message en attente ; l'ordre est gardé dans un lien, pas entre liens, comme entre les fils du vrai Nextflow ;
 - `ranges.ts`, `cast.ts`, `exceptions.ts` : intervalles entiers `1..3`, `1..<3` (une liste pour toutes les méthodes, affichée `1..3`, lue comme la liste de ses nombres dans un GString ; `channel.of(1..3)` les déplie, `channel.of([1..3])` non), indexation d'une liste ou d'une chaîne par un intervalle (`l[1..2]`, `s[-2..-1]`, `l[2..0]`) et par un entier négatif, avec les messages d'erreur réels ; `as` vers `Integer`, `String`, `Boolean`, `List`, `Map` (les autres types sont refusés) ; `assert` (un échec donne la première ligne du vrai message, la source de l'instruction `assert x == 4` ; le dessin des valeurs qui suit n'est pas reproduit, et un échec avec message `assert c : 'm'` ou sur plusieurs lignes est refusé) ; `try`/`catch` avec des types connus (`Exception`, `RuntimeException`, `IllegalArgumentException`, `NumberFormatException`, `ArithmeticException`, `NullPointerException`, `IndexOutOfBoundsException`, `IOException`), `e.message`, jamais pour un refus du simulateur ; un échec d'`assert` n'est pas attrapé par `catch (e)`, comme dans Java (cas `ranges`, `ranges-channels`, `as-cast`, `try-catch`) ;
 - `params` et workflows nommés : le bloc `params { }` typé (`Integer`, `String`, `Boolean`, avec `?` pour une valeur facultative ; un paramètre sans valeur est une erreur, sauf un booléen qui vaut `false`) et le `params.x = valeur` hérité, dans l'ordre ; lecture de `params.x` partout, y compris dans un workflow nommé ou une closure ; `params` seul est une map. Workflows nommés avec `take:`, `main:`, `emit:` (nom, affectation ou expression seule), appelés depuis le workflow d'entrée ou un autre ; un appel rend les sorties, qui se lisent `r.nom` ou `w.out.nom` (le dernier appel fait par le workflow qui s'exécute : un workflow ne voit que ses propres appels, et l'erreur réelle apparaît sinon ; cas `workflow-out-scope`) ; une seule sortie s'utilise comme un channel (`w(x).view()`, `w.out.mix(y)`). Pas de surcharge de `params` depuis la ligne de commande : ce n'est pas vérifiable par le harnais de conformité. `include` reste refusé : un niveau est un seul fichier, le message dit d'y écrire le workflow. Les directives et qualificateurs de process attendent un exécuteur simulé (famille 10). Cas `params-block`, `params-legacy`, `workflow-named`, `workflow-nested`, `workflow-out` ;
-- `operators.ts` : `channel.of`, `channel.fromPath`, `channel.fromList` (un élément par entrée de la liste, quand `channel.of(liste)` émet la liste entière), `channel.fromFilePairs` (options par défaut : paires de deux fichiers, triés par nom, clé donnée par `readPrefix`, fichier sans partenaire écarté ; plus de deux fichiers pour une clé refusé), `mix` (l'ordre de chaque source est gardé, pas leur entrelacement), `map` (un résultat `null` n'est pas émis), `filter`, `view` (avec ou sans closure), `splitCsv` (`header: true`, `sep`), `join` (sans options ; éléments sans correspondance abandonnés), `branch` (closure à étiquettes réécrite comme le fait l'analyseur strict, `OpCriteriaVisitor` : instructions avant la première étiquette, première condition vraie, valeur = dernière expression du bloc ou les paramètres ; `return` refusé ; sortie inconnue avec le message réel), `groupTuple` (sans options : clé en position 0, groupes émis à la fin dans l'ordre d'apparition de leur clé), `combine` (sans options, avec un channel : chaque élément s'apparie à tout ce qui est déjà arrivé de l'autre côté, listes dépliées), `collect` (sans closure : déplie les listes d'un niveau, rien pour un channel vide) et `toList` (`[]` pour un channel vide), chacun porté de sa source Nextflow 26.10.7. `collect` et `groupTuple` rangent leurs valeurs dans un **sac** (`ArrayBag` de Nextflow, `Bag` ici) : une liste en tout point, sauf que `view` affiche un sac de premier niveau à la manière d'`inspect`, chaînes entre apostrophes (`['A01', 'A02']`), alors que `"${sac}"`, `println` et un sac dans une liste l'affichent sans (cas `collect-display`) ;
-- `interpreter.ts` : évaluation de l'AST ; méthodes Groovy prises en charge : chaînes, dans `string-methods.ts`, celles de la page String de la référence (`contains`, `startsWith`, `endsWith`, `indexOf` et `lastIndexOf` avec ou sans position, `substring`, `tokenize`, `replace`, `replaceAll` et `replaceFirst` avec une expression régulière limitée à ce que Java et JavaScript lisent pareil, `trim`, `strip`, `stripLeading`, `stripTrailing`, `reverse`, `length`, `size`, `isEmpty`, `isBlank`, `isInteger`, `toInteger`, `toBoolean`, `readLines`, `toUpperCase`, `toLowerCase`, `split` sans caractère d'expression régulière), l'opérateur `*` (`'ab' * 3`) et l'indexation `s[i]` ; refusés avec un message : décimaux et Long (`toDouble`, `isLong`…), `md5`, `sha256`, `execute`, `stripIndent`, les intervalles `s[1..2]`, et ce que la page ne documente pas (`padLeft`, `take`…) ; cas `string-methods`, listes (`size`, `isEmpty`, `first`, `last`, `contains`, `indexOf`, `join`, `toList`, `collect`, `findAll`, `find`, `each`, `sum` sur des entiers, `[]` donnant `null`, `groupBy`), maps (`size`, `keySet`, `values`, `containsKey`, `each`, `collect`, `findAll` (rend une map), `find` (rend une entrée, affichée `k=v`), `any`, `every`, avec une closure à un paramètre, l'entrée `e.key` / `e.value`, ou à deux, clé et valeur ; `sum` avec closure est refusé car le vrai Nextflow le refuse, cas `map-iteration`). `map + map` (une nouvelle map, la droite l'emporte). Lecture d'un relevé (ADR 0019, acte 3) : `new groovy.json.JsonSlurper().parseText(texte)`, seul `new` accepté, qui rend maps et listes dans l'ordre du texte (nombres décimaux et clés numériques refusés), la propriété `text` d'un fichier, et la fonction `file(chemin)` (sans motif glob). Opérateur `in`, qui est le `isCase` de Groovy : appartenance pour une liste, **vérité de la valeur** pour une map (`'k' in [k: 0]` vaut `false`). Fonctions de premier niveau `def f(x) { … }`, sans type ni valeur par défaut. Elles ne voient que leurs paramètres et les autres fonctions, et rendent leur dernière expression.
+- `operators.ts` : `channel.of`, `channel.fromPath` (options `type`, `hidden`, `maxDepth`, `checkIfExists`, `**`, liste de motifs), `channel.fromList` (un élément par entrée de la liste, quand `channel.of(liste)` émet la liste entière), `channel.fromFilePairs` (options par défaut : paires de deux fichiers, triés par nom, clé donnée par `readPrefix`, fichier sans partenaire écarté ; plus de deux fichiers pour une clé refusé), `mix` (l'ordre de chaque source est gardé, pas leur entrelacement), `map` (un résultat `null` n'est pas émis), `filter`, `view` (avec ou sans closure), `splitCsv` (`header: true`, `sep`), `join` (sans options ; éléments sans correspondance abandonnés), `branch` (closure à étiquettes réécrite comme le fait l'analyseur strict, `OpCriteriaVisitor` : instructions avant la première étiquette, première condition vraie, valeur = dernière expression du bloc ou les paramètres ; `return` refusé ; sortie inconnue avec le message réel), `groupTuple` (sans options : clé en position 0, groupes émis à la fin dans l'ordre d'apparition de leur clé), `combine` (sans options, avec un channel : chaque élément s'apparie à tout ce qui est déjà arrivé de l'autre côté, listes dépliées), `collect` (sans closure : déplie les listes d'un niveau, rien pour un channel vide) et `toList` (`[]` pour un channel vide), chacun porté de sa source Nextflow 26.10.7. `collect` et `groupTuple` rangent leurs valeurs dans un **sac** (`ArrayBag` de Nextflow, `Bag` ici) : une liste en tout point, sauf que `view` affiche un sac de premier niveau à la manière d'`inspect`, chaînes entre apostrophes (`['A01', 'A02']`), alors que `"${sac}"`, `println` et un sac dans une liste l'affichent sans (cas `collect-display`) ;
+- `interpreter.ts` : évaluation de l'AST ; méthodes Groovy prises en charge : chaînes, dans `string-methods.ts`, celles de la page String de la référence (`contains`, `startsWith`, `endsWith`, `indexOf` et `lastIndexOf` avec ou sans position, `substring`, `tokenize`, `replace`, `replaceAll` et `replaceFirst` avec une expression régulière limitée à ce que Java et JavaScript lisent pareil, `trim`, `strip`, `stripLeading`, `stripTrailing`, `reverse`, `length`, `size`, `isEmpty`, `isBlank`, `isInteger`, `toInteger`, `toBoolean`, `readLines`, `toUpperCase`, `toLowerCase`, `split` sans caractère d'expression régulière), l'opérateur `*` (`'ab' * 3`) et l'indexation `s[i]` ; refusés avec un message : décimaux et Long (`toDouble`, `isLong`…), `md5`, `sha256`, `execute`, `stripIndent`, les intervalles `s[1..2]`, et ce que la page ne documente pas (`padLeft`, `take`…) ; cas `string-methods`, listes (`size`, `isEmpty`, `first`, `last`, `contains`, `indexOf`, `join`, `toList`, `collect`, `findAll`, `find`, `each`, `sum` sur des entiers, `[]` donnant `null`, `groupBy`), maps (`size`, `keySet`, `values`, `containsKey`, `each`, `collect`, `findAll` (rend une map), `find` (rend une entrée, affichée `k=v`), `any`, `every`, `count`, `findResults` (sans les `null`), `groupBy` (chaque groupe est une map), `collectEntries` (la closure rend une map d'une entrée ou une paire `[clé, valeur]`), `inject(initial) { acc, entrée -> … }`, avec une closure à un paramètre, l'entrée `e.key` / `e.value`, ou à deux, clé et valeur ; `sum` avec closure est refusé car le vrai Nextflow le refuse, cas `map-iteration` ; les autres, cas `map-gaps`). `map + map` (une nouvelle map, la droite l'emporte). Lecture d'un relevé (ADR 0019, acte 3) : `new groovy.json.JsonSlurper().parseText(texte)`, seul `new` accepté, qui rend maps et listes dans l'ordre du texte (nombres décimaux et clés numériques refusés), la propriété `text` d'un fichier, et la fonction `file(chemin)` (sans motif glob). Opérateur `in`, qui est le `isCase` de Groovy : appartenance pour une liste, **vérité de la valeur** pour une map (`'k' in [k: 0]` vaut `false`). Fonctions de premier niveau `def f(x) { … }`, sans type ni valeur par défaut. Elles ne voient que leurs paramètres et les autres fonctions, et rendent leur dernière expression.
 
 Tout le reste lève `UnsupportedFeature` (« … is not supported by the simulator: play this level in local mode ») : process (hors du sous-ensemble de l'acte 4.1), `include`, `new`, `throw`, autres opérateurs et options. Le message est en anglais pour l'instant ; le jeu le traduira.
 
@@ -119,19 +119,25 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `<<` sur liste et map ; `+` sur deux maps | ✅ | `left-shift`, `map-plus` |
 | `if` / `else`, `return`, fonctions `def f(x)` | ✅ | `groovy-act1`, `read-json` |
 | Closures à paramètres explicites, déstructuration | ✅ | `closure-groovy`, `map-destructure` |
-| Closure à un seul paramètre sur une map (entrée de map) | ⏳ | en cours, member_B |
-| `*=`, `/=`, `%=`, `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
-| Division non entière, décimaux (`1.5`), `BigDecimal`, `Long`, `**` | ⏳ | `A division with a decimal result` |
-| Comparaison de types mixtes, `<=>`, `=~`, `==~` | ⏳ | |
-| Intervalles `1..3`, `as`, `instanceof`, `new` (hors `JsonSlurper`) | ⏳ | `as` et intervalles sont dans la doc d'acte 1 |
+| Closure à un seul paramètre sur une map (entrée de map) | ✅ | `map-iteration` |
+| `*=`, `/=`, `%=`, `**=` | ✅ | `numbers` |
+| `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Décimaux (`1.5`, `BigDecimal`), `/` (toujours un `BigDecimal` : `10 / 4` donne `2.5`), `%` et `**` à exposant entier positif, comparaisons et `==` numériques | ✅ | `numbers`, `numbers-methods` |
+| `& \| ^ ~ << >>` sur entiers, `intdiv`, `abs`, `round`, `toInteger` sur décimal | ✅ | `numbers`, `numbers-methods` |
+| `Long`, `Double` (`**` à exposant négatif ou décimal), entiers hors de la plage `Integer`, littéraux à exposant ou à suffixe | ⏳ | refusés avec un message ; le comportement de Groovy (promotion, boucle) n'est pas reproduit |
+| `<=>` sur entiers, chaînes et décimaux | ✅ | `list-methods`, `list-decimals` |
+| Comparaison de types mixtes (nombre et chaîne), `=~`, `==~` | ⏳ | |
+| Intervalles `1..3`, `1..<3`, descendants, indexation `l[1..2]`, `s[-2..-1]` ; `as` vers `Integer`, `String`, `Boolean`, `List`, `Map` | ✅ | `ranges`, `ranges-channels`, `as-cast` |
+| `instanceof`, `new` (hors `JsonSlurper`), `as` vers un autre type, intervalles de chaînes ou de décimaux | ⏳ | refusés avec un message |
 | Spread `*.`, `*` dans les appels | ⏳ | |
-| `assert`, `throw`, `try`/`catch`, étiquettes d'instruction | ⏳ | |
+| `assert`, `try`/`catch` (types d'exception connus, `e.message`) | ✅ | `try-catch` ; le message d'un échec d'`assert` se limite à sa première ligne |
+| `throw`, étiquettes d'instruction | ⏳ | |
 | Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
 | Closures à paramètres typés ou par défaut | ⏳ | |
 | Arguments nommés dans un appel de fonction | ⏳ | |
-| Entiers hors de la plage `Integer` | ⏳ | |
 | `for`, `while`, `switch`, `class`, `import`, `x++` dans l'expression | refusé par la syntaxe stricte | message de `nextflow lint`, pas du simulateur |
-| `include`, `params`, workflows nommés, `take:`/`main:`/`emit:`, `publish:`, `output {}` | ⏳ | prochaine famille, avec les process |
+| `params` (bloc typé et `params.x = v`), workflows nommés, `take:`/`main:`/`emit:`, `w.out` | ✅ | `params-block`, `params-legacy`, `workflow-named`, `workflow-nested`, `workflow-out` |
+| `include`, `publish:`, `output {}`, surcharge de `params` en ligne de commande | ⏳ | `include` refusé : un niveau est un seul fichier |
 | `onComplete:`, `onError:`, handlers de workflow | ⏳ | |
 | Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
 | `nextflow.config` : `process {}`, `profiles`, `executor`, `params` | ⏳ | prévu aux actes 8 et 9 |
@@ -148,9 +154,9 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Méthode | État | Preuve |
 | --- | --- | --- |
 | `size`, `toUpperCase`, `toLowerCase`, `trim`, `startsWith`, `endsWith`, `replace` (texte littéral), `toInteger`, `split` (séparateur sans caractère d'expression régulière) | ✅ | `groovy-more`, `closure-groovy`, `lists-maps` |
-| `contains`, `indexOf`, `substring`, `charAt`, `isEmpty`, `strip`, `repeat`… | ⏳ | `contains` sur chaîne n'est pas implémenté ; seul `List.contains` l'est |
-| `tokenize`, `split` avec expression régulière, `replaceAll`, `matches`, `=~` | ⏳ | `⚠ doc` pour `tokenize` ; les expressions régulières demandent un cas par cas |
-| `toFloat`, `toDouble`, `toBoolean`, `toLong`, `isInteger`, `padLeft` | ⏳ | |
+| `contains`, `startsWith`, `endsWith`, `indexOf`, `lastIndexOf` (avec ou sans position), `substring`, `tokenize`, `replaceAll`, `replaceFirst` (expression régulière limitée à ce que Java et JavaScript lisent pareil), `strip`, `stripLeading`, `stripTrailing`, `reverse`, `length`, `isEmpty`, `isBlank`, `isInteger`, `toBoolean`, `readLines`, `'ab' * 3`, `s[i]` | ✅ | `string-methods` |
+| `charAt`, `repeat`, `padLeft`, `padRight`, `take`, `drop`, `capitalize`, `matches`, `=~` | ⏳ | la page String de la référence ne documente pas `padLeft` et les autres ; refusés avec un message |
+| `toFloat`, `toDouble`, `toLong`, `isDouble`, `isFloat`, `isLong`, `md5`, `sha256`, `execute`, `stripIndent` | ⏳ | refusés avec un message ; certains (`toDouble`) peuvent être repris avec les décimaux |
 
 `List` (et collections)
 
@@ -159,10 +165,11 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `size`, `isEmpty`, `first`, `last`, `contains`, `indexOf`, `join`, `toList` | ✅ | `lists-maps`, `groovy-more` |
 | `collect`, `findAll`, `each` (un paramètre) | ✅ | `lists-maps`, `groovy-act1`, `groovy-more` |
 | `find` | 🟡 | aucun cas ne le cite |
-| `sum` (entiers) | ✅ | `groovy-act1`, `read-json` |
+| `sum` (entiers, chaînes, listes ; avec closure) | ✅ | `groovy-act1`, `read-json`, `list-methods` |
 | `groupBy` | ✅ | `groovy-act1` |
-| `[i]`, `[-i]` (renvoie `null` hors bornes) | ✅ | `lists-maps` |
-| `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`) : famille prioritaire |
+| `[i]`, `[-i]` (`null` après la fin, erreur avant le début), `l[1..2]` | ✅ | `lists-maps`, `ranges` ; l'erreur : `try-catch` |
+| `any`, `every`, `inject` (avec ou sans valeur initiale), `max`, `min`, `toSorted`, `toUnique` (sans closure, avec clé, avec comparateur), `sort`, `unique` (en place, `false` pour une copie), `flatten`, `join()`, `collectMany`, `take`, `takeWhile`, `drop`, `count` (valeur ou closure), `collectEntries`, `eachWithIndex`, `plus` et `+`, `minus` et `-`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect` | ✅ | `list-methods`, `list-methods-more`, `list-sort-unique`, `list-gaps`, `list-decimals` |
+| `getIndices`, `toSet` | ⏳ | refusés exprès : le premier rend un intervalle, le second un `Set` dont l'ordre d'affichage vient du hachage de Java |
 | `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
 
 `Map`
@@ -171,7 +178,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | --- | --- | --- |
 | `size`, `keySet`, `values`, `containsKey`, `m.k`, `m['k']`, `+` | ✅ | `lists-maps`, `map-plus` |
 | `each` avec closure à deux paramètres | ✅ | `lists-maps`, `left-shift` |
-| `each`, `collect`, `findAll`, `find`, `any`, `every`, `inject`, `groupBy`… sur une map | ⏳ | **en cours, member_B** |
+| `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map (une ou deux paramètres) | ✅ | `map-iteration` |
+| `inject`, `groupBy`, `count`, `collectEntries`, `findResults`, `sum` sur une map | ✅ | cas `map-gaps` (#149) ; `sum` avec closure et `collectEntries()` sans closure : refusés, le vrai Nextflow échoue |
 | `subMap`, `containsValue`, `getOrDefault`, `remove`, `put`, `entrySet`, `isEmpty`, `sort`, `collectEntries`, `findAll` sur entrées | ⏳ | `⚠ doc` pour `subMap` ; hors de la famille de member_B sauf les méthodes d'itération |
 
 `Set`, `Integer`, `Boolean`, `Duration`, `MemoryUnit`, `Path`, `Bag`, `Record`, `Tuple`
@@ -197,11 +205,13 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `channel.of` | ✅ | `println-values`, `view-values`, niveaux |
 | `channel.fromList` | ✅ | `from-list` |
 | `channel.fromPath` (un motif, glob `*`, `?`, `{a,b}`) | ✅ | `from-path-glob`, `from-path-braces`, `from-path-view` |
-| `channel.fromPath` : options (`type`, `hidden`, `followLinks`, `maxDepth`, `checkIfExists`), glob `**` et `[…]`, plusieurs motifs, URL | ⏳ | `checkIfExists` : première option à faire. URL et stockage objet : 🚫 |
+| `channel.fromPath` : options `type` (`file`, `dir`, `any`), `hidden`, `maxDepth`, `checkIfExists`, glob `**` (`**.txt`, `**/*.txt`), liste de motifs | ✅ | `from-path-options` ; `checkIfExists` échoue comme le vrai Nextflow (tests unitaires) |
+| `channel.fromPath` : `followLinks`, `glob`, `relative`, classes `[…]`, URL | ⏳ / 🚫 | refusés avec un message ; URL et stockage objet : 🚫 |
 | `channel.fromFilePairs` (paires de deux fichiers) | ✅ | `from-file-pairs` |
 | `channel.fromFilePairs` : `size`, `flat`, motifs multiples, plus de deux fichiers par clé | ⏳ | |
-| `channel.value` | 🟡 | implémenté ; seul le niveau `06-share-the-culture` (acte 4) l'utilise, pas de cas dédié |
-| `channel.empty`, `channel.topic`, `channel.watchPath` | ⏳ / 🚫 | `empty` ⏳ ; `watchPath` 🚫 ; `topic` ⏳ |
+| `channel.value` | ✅ | `channel-factories` (liste, map, chaîne puis `map`) ; `channel.value(null)` est refusé : le vrai Nextflow ne termine pas |
+| `channel.empty` | ✅ | `channel-factories` (avec `ifEmpty`) |
+| `channel.topic`, `channel.watchPath` | ⏳ / 🚫 | `watchPath` 🚫 ; `topic` ⏳ |
 | `channel.fromSRA` | 🚫 | réseau |
 | `channel.fromLineage` | 🚫 | exige un historique d'exécutions réel |
 
@@ -222,11 +232,12 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
-| `collect` avec closure ou options, `toSortedList` | ⏳ | |
+| `collect` avec closure ou options | ⏳ | |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
 | Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
-| `flatMap`, `unique`, `distinct`, `count`, `take`, `last`, `min`, `max`, `sum`, `reduce` | ⏳ | `⚠ doc` pour `flatMap`, `unique`, `count`, `take`, `last` |
-| `concat`, `merge`, `ifEmpty`, `set`, `tap`, `multiMap`, `randomSample`, `buffer`, `collate`, `transpose`, `cross`, `splitText`, `splitJson`, `splitFasta`, `splitFastq`, `collectFile`, `subscribe`, `dump`, `tap`, `toInteger`, `until`, `countLines`… | ⏳ | `set` et `subscribe` sont les plus probables chez un débutant |
+| `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `take`, `last`, `first { condition }`, `until`, `min`, `max`, `sum`, `reduce`, `concat`, `ifEmpty` (valeur ou closure), `buffer(size:, remainder:)`, `toSortedList` (sans closure, avec clé, avec comparateur), `subscribe`, `set` et `tap` (`{ nom }`), `randomSample(n, seed)` | ✅ | `operators-more` ; `channel.empty` aussi |
+| `take(0)`, `randomSample` sans graine, `buffer` positionnel ou avec `skip`, `flatMap` rendant une map, ordre de valeurs mixtes, `ifEmpty(null)`, `reduce` sans valeur initiale sur un channel vide | ⏳ | refusés exprès : `take(0)` ne se termine jamais dans Nextflow 26.10.7, le reste n'est pas vérifiable ou dépend du hasard |
+| `merge`, `multiMap`, `collate`, `transpose`, `cross`, `splitText`, `splitJson`, `splitFasta`, `splitFastq`, `collectFile`, `dump`, `toInteger`, `countLines`… | ⏳ | `set` et `subscribe` sont les plus probables chez un débutant |
 | Opérateurs sur channel de valeur (autres que `first`, `map`, `view`) | ⏳ | |
 
 ### Process et workflow ([process](https://www.nextflow.io/docs/latest/process.html), [reference/process](https://www.nextflow.io/docs/latest/reference/process.html))
@@ -239,7 +250,8 @@ Seul un **sous-ensemble opt-in** existe (acte 4.1, `docs/act4-first-process.md`,
 | `input:` : `val`, `path`, `tuple`, `env`, `stdin`, `each` | ⏳ | seuls `path` et tuple `val`/`path` sont pris en charge |
 | `output:` : `val`, `path`, `tuple`, `stdout`, `emit:`, `optional`, glob de sortie | ⏳ | `emit:` (nom) existe dans le sous-ensemble étroit |
 | `script:` interpolé, `shell:`, `exec:`, `stub:` | ⏳ | interprétation de script : mini-shell de `04-simulateur.md` |
-| Directives : `tag`, `cpus`, `memory`, `time`, `label`, `publishDir`, `errorStrategy`, `maxRetries`, `maxForks`, `queue`, `clusterOptions`, `container` | ⏳ | `container` : refus dans le navigateur (pas de conteneur), voir ci-dessous |
+| Directives littérales du process étroit : `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` | ✅ | sondées sur 26.10.7 ; tests unitaires (`path-process.test.ts`) ; sans effet sur l'ordonnancement avant la PR 4 de la famille 10 ; `label` et `errorStrategy` invalides échouent comme Nextflow |
+| Directives dynamiques (closure, variable), `container`, `conda`, `module`, `publishDir`, `disk`, `scratch` | ⏳ / 🚫 | refusées avec un message ; `container` : pas de conteneur dans le navigateur |
 | `task.attempt`, `task.cpus`, `task.index`, ressources dynamiques | ⏳ | |
 | Conteneurs (`docker`, `singularity`, `apptainer`), `conda`, `module` | 🚫 | simulés par la station nommée ; une vraie image exige le mode local |
 | Exécuteurs `slurm`, `awsbatch`, `google-batch`, `k8s`… | 🚫 | simulés par l'ordonnanceur (actes 8 et 9), jamais exécutés pour de vrai |

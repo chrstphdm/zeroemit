@@ -9,7 +9,7 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
 import { NfSet } from "./sets.js";
 import { moreOperator } from "./operators-more.js";
-import { globToRegex, type VirtualFs } from "./vfs.js";
+import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
 
 export interface OperatorContext {
   network: Network;
@@ -34,6 +34,43 @@ function closureArg(name: string, args: Value[], optional = false): Closure | nu
   return closure;
 }
 
+const FROM_PATH_OPTIONS = ["type", "followLinks", "hidden", "maxDepth", "checkIfExists", "glob", "relative"];
+
+/** Reads the options of `channel.fromPath`, with the errors of the real operator for a wrong name or value. */
+function fromPathOptions(named: Named): FromPathOptions {
+  const options: { type?: "file" | "dir" | "any"; hidden?: boolean; maxDepth?: number; checkIfExists?: boolean } = {};
+  for (const [key, value] of named) {
+    if (!FROM_PATH_OPTIONS.includes(key)) {
+      throw new ScriptError(`Unknown argument '${key}' for operator 'path' -- Possible arguments: ${FROM_PATH_OPTIONS.join(", ")}`);
+    }
+    if (key === "type") {
+      if (value !== "file" && value !== "dir" && value !== "any") {
+        throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter 'type' for operator 'path' -- Possible values: file, dir, any`);
+      }
+      options.type = value;
+    } else if (key === "hidden") {
+      if (typeof value !== "boolean") {
+        throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter 'hidden' for operator 'path' -- Value don't match: class java.lang.Boolean`);
+      }
+      options.hidden = value;
+    } else if (key === "checkIfExists") {
+      if (typeof value !== "boolean") {
+        throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter 'checkIfExists' for operator 'path' -- Value don't match: class java.lang.Boolean`);
+      }
+      options.checkIfExists = value;
+    } else if (key === "maxDepth") {
+      if (typeof value !== "number" || !Number.isInteger(value)) {
+        throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter 'maxDepth' for operator 'path' -- Value don't match: class java.lang.Integer`);
+      }
+      // A negative depth finds nothing, like in Nextflow.
+      options.maxDepth = value;
+    } else {
+      throw new UnsupportedFeature(`The option \`${key}\` of \`channel.fromPath\``);
+    }
+  }
+  return options;
+}
+
 // -- factories ------------------------------------------------------------------
 
 export function channelFactory(ctx: OperatorContext, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
@@ -51,12 +88,14 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
       // A range among the arguments is spread, a list is not (conformance case ranges).
       return ctx.network.source("of", at, () => args.flatMap((a) => (a instanceof Range ? [...a] : [a])));
     case "fromPath": {
-      noOptions("channel.fromPath", named);
-      const pattern = args[0];
-      if (args.length !== 1 || typeof pattern !== "string") {
-        throw new UnsupportedFeature("`channel.fromPath` with an argument that is not a single string");
+      const options = fromPathOptions(named);
+      const arg = args[0];
+      const patterns = Array.isArray(arg) ? arg : [arg];
+      if (args.length !== 1 || !patterns.every((p) => typeof p === "string")) {
+        throw new UnsupportedFeature("`channel.fromPath` with an argument that is not a string or a list of strings");
       }
-      return ctx.network.source("fromPath", at, () => ctx.fs.match(pattern));
+      if (patterns.length === 0) throw new ScriptError("Missing `fromPath` parameter", at);
+      return ctx.network.source("fromPath", at, () => patterns.flatMap((p) => ctx.fs.matchWith(p as string, options)));
     }
     case "fromList": {
       noOptions("channel.fromList", named);

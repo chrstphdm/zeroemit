@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — ADR 0027 : couverture du simulateur
+
+- **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.
+- **Fait** : ADR 0027 ; `CLAUDE.md`, `04-simulateur.md` et `10-risques-questions.md` alignés.
+- **Reste** : l'inventaire page par page de la référence (#137).
+
 ### 2026-12-15 — `<<` et messages de refus (#134)
 
 - **Fait** : `<<` ajoute à une liste en place (y compris `null`) et ajoute les entrées d'une map, chaînable. Cas de conformité `cases/left-shift` enregistré avec Nextflow 26.10.7. Sur un nombre (décalage de bits), il reste refusé.
@@ -40,6 +46,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Constat du propriétaire en jouant 1.4** : le simulateur refusait `sum += amount`, alors que `04-simulateur.md` déclarait `+=` et `-=` pris en charge et que le vrai Nextflow l'accepte.
 - **Fait** : `+=` et `-=` sur une variable, closures comprises (même sémantique que `+` et `-`). Cas de conformité `cases/compound-assign` enregistré avec Nextflow 26.10.7. Les autres opérateurs composés et l'affectation composée sur une propriété ou un index restent refusés.
 - **Reste** : reformuler le message de `each` sur une map avec une closure à un seul paramètre, qui laisse croire au joueur que son code est peut-être juste (#134).
+
 ### 2026-12-15 — Retouches narratives de l'acte 4 (#68)
 
 - **Fait** : textes de l'acte 4 alignés sur l'arc. 4.1 annonce la vallée et le premier vrai nettoyage, et dit pourquoi le tamis passe en premier ; 4.2 part d'un problème visible (« unknown » dans la console) ; « modèle » et « simulé » sont sortis des consignes de 4.3, 4.4 et 4.6 ; la consigne de 4.8 est raccourcie, sans « coûts provisoires ».

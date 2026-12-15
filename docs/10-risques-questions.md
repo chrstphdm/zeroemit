@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Le simulateur diverge du vrai Nextflow | Le joueur apprend un comportement faux | Conformité sur chaque solution ; sous-ensemble volontairement étroit ; erreur explicite hors sous-ensemble |
 | Les modèles HPC et cloud sont trop simplistes | Intuitions fausses sur l'ordonnancement ou les coûts | Modèles documentés et affichés comme « simplifiés » ; relecture par quelqu'un qui administre un cluster ; bonus sur un vrai SLURM en conteneurs |
-| Les expressions Groovy sont trop variées | Code valide refusé par le simulateur | Cibler la syntaxe stricte ; élargir au fil des niveaux, pas pour « être complet » |
+| Les expressions Groovy sont trop variées | Code valide refusé par le simulateur | Cibler la syntaxe stricte ; couvrir tout ce qu'un débutant peut écrire (ADR 0027), une famille de constructions à la fois, chacune vérifiée par la conformité |
 | Nextflow évolue (types, sorties de workflow, nouvelles syntaxes) | Niveaux dépassés | Version épinglée par version du jeu ; conformité relancée à chaque sortie de Nextflow |
 | La grammaire ANTLR change avec une version de Nextflow | Script de portage à adapter | Grammaire prise au tag épinglé ; corpus `conformance/parser/` rejoué à chaque montée de version (ADR 0010) |
 | Le simulateur absorbe tout le temps de développement | Le jeu tarde | Mode local livré tôt (jalon 1) |

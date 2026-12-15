@@ -237,6 +237,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| Listes : `add`, `addAll`, `remove` (entier : indice ; texte : valeur), `removeAt`, `removeAll`, `removeIf`, `clear`, `pop` et `push` (en tête de liste), `set` ; erreurs d'indice comme Java ; refusés sur le résultat de `collect`/`groupTuple` | ✅ | `list-mutators` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` : closure (une par élément, avant l'aplatissement), `flat`, `sort` (`true`, `false`, comparateur, clé) | ✅ | `collect-options` ; trier des listes ou des types mélangés, et `sort` autre qu'un booléen ou une closure sont refusés ou en erreur comme Nextflow |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |

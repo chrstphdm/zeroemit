@@ -436,6 +436,14 @@
         "mix9"
       ]
     },
+    "cases/workflow-out-scope": {
+      "exit": 0,
+      "stdout": [
+        "b-plus: 11",
+        "b-seen: 20",
+        "entry-a: 1"
+      ]
+    },
     "levels/act-01-read-the-map/01-a-tile-reading.yaml": {
       "exit": 0,
       "stdout": [

@@ -75,10 +75,16 @@ const EMIT_UNNAMED = " ";
 
 /** A named workflow as a value: `w.out` is the outputs of its last call. */
 class WorkflowRef extends RuntimeObject {
-  out: ChannelOut | null = null;
-
-  constructor(readonly node: N.WorkflowNode) {
+  constructor(
+    readonly node: N.WorkflowNode,
+    private readonly calls: () => ReadonlyMap<string, ChannelOut>,
+  ) {
     super();
+  }
+
+  /** The outputs of the last call made by the workflow that is running: a workflow sees only its own calls. */
+  get out(): ChannelOut | null {
+    return this.calls().get(this.node.name!) ?? null;
   }
 
   describe(): string {
@@ -116,6 +122,8 @@ export class Interpreter {
   private readonly params: GMap = new Map();
   private readonly workflows = new Map<string, WorkflowRef>();
   private depth = 0;
+  /** The `w.out` of the workflow whose body is running, by workflow name. */
+  private outs = new Map<string, ChannelOut>();
   private readonly channelNamespace = new ChannelNamespace();
   /** Top-level functions of the script (`def f(x) { ... }`), by name. */
   private readonly functions = new Map<string, N.FunctionNode>();
@@ -144,7 +152,7 @@ export class Interpreter {
     for (const wf of script.workflows) {
       if (wf.entry) continue;
       if (this.functions.has(wf.name!) || this.workflows.has(wf.name!)) throw new UnsupportedFeature(`Two workflows or functions named \`${wf.name}\``, wf.pos);
-      this.workflows.set(wf.name!, new WorkflowRef(wf));
+      this.workflows.set(wf.name!, new WorkflowRef(wf, () => this.outs));
     }
     this.declareParams(script);
     const entry = script.entry;
@@ -203,6 +211,9 @@ export class Interpreter {
       scope.declare(take.name, channel);
     });
     this.depth++;
+    const callerOuts = this.outs;
+    this.outs = new Map();
+    let result: ChannelOut;
     try {
       if (wf.main.kind === "block") for (const stmt of wf.main.statements) this.exec(stmt, scope);
       else this.exec(wf.main, scope);
@@ -223,11 +234,13 @@ export class Interpreter {
         if (channel === null) throw new UnsupportedFeature("An `emit:` that is not a channel", emit.pos);
         outs.set(name, channel);
       }
-      ref.out = new ChannelOut(outs, false);
-      return ref.out;
+      result = new ChannelOut(outs, false);
     } finally {
       this.depth--;
+      this.outs = callerOuts;
     }
+    this.outs.set(wf.name!, result);
+    return result;
   }
 
   // -- statements -----------------------------------------------------------------

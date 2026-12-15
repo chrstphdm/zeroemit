@@ -90,6 +90,7 @@ describe("run", () => {
 
   it.each([
     ["a workflow output read before the call", "workflow {\n    w.out.ys.view()\n}\n", "Access to 'w.out' is undefined since the workflow 'w' has not been invoked before accessing the output attribute"],
+    ["a workflow output read where the workflow was only called by another workflow", "workflow a2 {\n    take:\n    x\n\n    emit:\n    x\n}\n\nworkflow b2 {\n    take:\n    x\n\n    main:\n    r = a2(x).map { v -> v + 1 }\n\n    emit:\n    r\n}\n\nworkflow {\n    b2(channel.of(10)).view()\n    a2.out.view()\n}\n", "Access to 'a2.out' is undefined since the workflow 'a2' has not been invoked before accessing the output attribute"],
     ["an output that does not exist", "workflow {\n    w(channel.of(1))\n    w.out.nope.view()\n}\n", "No such property: nope"],
   ])("fails like Nextflow on %s", (_name, entry, message) => {
     const error = run(WF + entry).error;

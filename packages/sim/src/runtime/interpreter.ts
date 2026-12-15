@@ -535,18 +535,20 @@ export class Interpreter {
       if (stmt.kind === "expr" && labels.length === 1) {
         if (blocks.some((b) => b.label === labels[0])) throw new ScriptError(`Branch label already declared: ${labels[0]}`, stmt.pos);
         blocks.push({ label: labels[0]!, condition: stmt.expr, code: [] });
-      } else if (stmt.kind === "return") {
-        throw new UnsupportedFeature("`return` in a branch criteria", stmt.pos);
       } else if (blocks.length > 0) {
         blocks.at(-1)!.code.push(stmt);
+      } else if (stmt.kind === "return") {
+        throw new UnsupportedFeature("`return` before the first label of a branch criteria", stmt.pos);
       } else {
         preamble.push(stmt);
       }
     }
     if (blocks.length === 0) throw new ScriptError("Branch criteria should declare at least one branch", expr.pos);
     for (const block of blocks) {
+      // A closing `return value` gives the block's value like a closing expression (conformance case branch-return).
       const last = block.code.at(-1);
-      if (last !== undefined && last.kind !== "expr") throw new ScriptError("Unexpected statement in branch condition", last.pos);
+      if (last !== undefined && last.kind !== "expr" && last.kind !== "return") throw new ScriptError("Unexpected statement in branch condition", last.pos);
+      if (block.code.slice(0, -1).some((st) => st.kind === "return")) throw new UnsupportedFeature("`return` before the end of a branch block", last?.pos);
     }
     const names = expr.params.length === 0 ? ["it"] : expr.params.map((p) => p.name);
     return {
@@ -558,7 +560,7 @@ export class Interpreter {
           if (!truth(this.eval(block.condition, inner))) continue;
           const body = new Scope(inner);
           let result: Value = null;
-          for (const stmt of block.code) result = this.exec(stmt, body);
+          for (const stmt of block.code) result = stmt.kind === "return" ? (stmt.expr === null ? null : this.eval(stmt.expr, body)) : this.exec(stmt, body);
           if (block.code.length === 0) {
             const params = names.map((n) => inner.get(n) ?? null);
             result = params.length === 1 ? params[0]! : params;
@@ -862,6 +864,8 @@ export class Interpreter {
         throw located(error, at);
       }
     }
+    // `tuple(a, b)` is the list [a, b] (an ArrayTuple in Nextflow, printed as a list; conformance case tuple-function).
+    if (name === "tuple") return [...args];
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));
       return null;

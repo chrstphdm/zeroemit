@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `branch` avec `return`, `tuple()` (#137, mission opérateurs, 2)
+
+`return valeur` en fin de bloc d'étiquette de `branch` donne la valeur du bloc, comme une dernière expression (sonde Nextflow 26.10.7) ; un `return` ailleurs reste refusé. `tuple(a, b)` donne la liste `[a, b]`. Cas `branch-return-tuple`.
+
 ### 2026-12-15 — `multiMap` et `.set` sur plusieurs sorties (#137, mission opérateurs, 1)
 
 `multiMap` : un channel de sortie par étiquette, chaque élément passe par toutes les étiquettes ; l'expression de l'étiquette donne la valeur, ou la dernière expression de son bloc ; les instructions avant la première étiquette s'exécutent d'abord ; un résultat `null` est émis (sonde Nextflow 26.10.7). Étiquette répétée : erreur comme Nextflow ; `return` : refusé. `.set { r }` accepté sur les sorties multiples (`multiMap`, `branch`). Cas `multi-map`.

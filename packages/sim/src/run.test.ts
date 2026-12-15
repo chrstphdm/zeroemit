@@ -76,7 +76,7 @@ describe("run", () => {
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
     ["a numeric JSON key", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"10\": 1}'))")],
     ["`file` with a glob", workflow("    println(file('*.csv'))")],
-    ["`return` in a branch criteria", workflow("    channel.of(1).branch { n ->\n        a: n > 0\n            return n\n    }.a.view()")],
+    ["`return` before the end of a branch block", workflow("    channel.of(1).branch { n ->\n        a: n > 0\n            return n\n            n + 1\n    }.a.view()")],
     ["`groupTuple` on a value that is not a list", workflow("    channel.of(1, 2).groupTuple().view()")],
     ["`groupTuple` with a hash sort", workflow("    channel.of([1, 2]).groupTuple(sort: 'hash').view()")],
     ["`combine` with a list", workflow("    channel.of(1).combine([2, 3]).view()")],

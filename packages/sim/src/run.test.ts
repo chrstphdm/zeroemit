@@ -41,6 +41,13 @@ describe("run", () => {
     expect(result.stdout).toEqual(["1", "2", "3", "4"]);
   });
 
+  it("stops like Nextflow on `sum` over a map, and says what to write", () => {
+    const result = run(workflow("    [a: 1].sum { k, v -> v }"));
+    expect(result.error?.kind).toBe("script");
+    expect(result.error?.message).toContain("Missing process or function sum(");
+    expect(result.error?.message).toContain("values().sum()");
+  });
+
   it("refuses what it does not implement, with the position", () => {
     const result = run(workflow("    channel.of(1, 2).cross(channel.of(1)).view()"));
     expect(result.status).toBe("error");
@@ -67,7 +74,6 @@ describe("run", () => {
     ["a function whose default value is not last", "def f(x = 1, y) {\n    x\n}\n" + workflow("    println(f(0, 2))")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
     ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
-    ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],
     ["`collectEntries` without a closure on a map", workflow("    println([a: 1].collectEntries())")],
     ["`collectEntries` returning a scalar", workflow("    println([a: 1].collectEntries { k, v -> v })")],
     ["`inject` on a map with a four-parameter closure", workflow("    println([a: 1].inject(0) { acc, k, v, w -> acc + v })")],

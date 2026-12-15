@@ -1,0 +1,8 @@
+{
+  "tile": "B02",
+  "zone": "B",
+  "terrain": "marsh",
+  "pollutants": {
+    "oil": 6
+  }
+}

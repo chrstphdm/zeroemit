@@ -1,0 +1,2704 @@
+{
+  "nextflow": "26.10.7",
+  "runs": {
+    "channels-operators/c-branch": {
+      "exit": 0,
+      "stdout": [
+        "oil: A01",
+        "oil: B02",
+        "other: A02",
+        "other: B01",
+        "other: C01"
+      ]
+    },
+    "channels-operators/c-branch-ifelse": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "2",
+        "3"
+      ]
+    },
+    "channels-operators/c-branch-multi-out": {
+      "exit": 0,
+      "stdout": [
+        "1"
+      ]
+    },
+    "channels-operators/c-branch-named-out": {
+      "exit": 0,
+      "stdout": [
+        "b2",
+        "b3",
+        "s1"
+      ]
+    },
+    "channels-operators/c-branch-return": {
+      "exit": 0,
+      "stdout": [
+        "10",
+        "2",
+        "3"
+      ]
+    },
+    "channels-operators/c-branch-single": {
+      "exit": 0,
+      "stdout": [
+        "b3",
+        "b4",
+        "b5",
+        "s1",
+        "s2"
+      ]
+    },
+    "channels-operators/c-buffer-collate": {
+      "exit": 0,
+      "stdout": [
+        "[1, 2]",
+        "[1, 2]",
+        "[1, 2]",
+        "[1, 2]",
+        "[3, 4]",
+        "[3, 4]",
+        "[3, 4]",
+        "[3, 4]",
+        "[5]",
+        "[5]"
+      ]
+    },
+    "channels-operators/c-chain-format": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "4"
+      ]
+    },
+    "channels-operators/c-closure-pipe": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "",
+        "",
+        "Error main.nf:6:30: `lab` is not defined",
+        "│   6 | channel.of('A01').map { t -> lab(t) }.view()",
+        "╰     |                              ^^^"
+      ]
+    },
+    "channels-operators/c-collect-plain": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "6",
+        "[1, 2, 3]",
+        "[2, 4, 6]"
+      ]
+    },
+    "channels-operators/c-combine": {
+      "exit": 0,
+      "stdout": [
+        "A01 with bact",
+        "A01 with enzyme",
+        "B02 with bact",
+        "B02 with enzyme"
+      ]
+    },
+    "channels-operators/c-combine-agents": {
+      "exit": 0,
+      "stdout": [
+        "A01 with bact",
+        "A01 with enzyme",
+        "B02 with bact",
+        "B02 with enzyme"
+      ]
+    },
+    "channels-operators/c-combine-list": {
+      "exit": 0,
+      "stdout": [
+        "[a, 1]",
+        "[a, 2]",
+        "[b, 1]",
+        "[b, 2]"
+      ]
+    },
+    "channels-operators/c-combine-reverse": {
+      "exit": 0,
+      "stdout": [
+        "A01 with bact",
+        "A01 with enzyme",
+        "B02 with bact",
+        "B02 with enzyme"
+      ]
+    },
+    "channels-operators/c-combine-three": {
+      "exit": 0,
+      "stdout": [
+        "[a, 1, x]",
+        "[a, 2, x]"
+      ]
+    },
+    "channels-operators/c-combine-value": {
+      "exit": 0,
+      "stdout": [
+        "[a, 1]",
+        "[b, 1]"
+      ]
+    },
+    "channels-operators/c-combine-view-plain": {
+      "exit": 0,
+      "stdout": [
+        "[a, 1]",
+        "[a, 2]",
+        "[b, 1]",
+        "[b, 2]"
+      ]
+    },
+    "channels-operators/c-concat": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "channels-operators/c-count-etc": {
+      "exit": 0,
+      "stdout": [
+        "5",
+        "5",
+        "5",
+        "[A01.json, A02.json, B01.json, B02.json, C01.json]",
+        "[A01.json, A02.json, B01.json, B02.json, C01.json]"
+      ]
+    },
+    "channels-operators/c-cross": {
+      "exit": 0,
+      "stdout": [
+        "[[a, 1], [a, x]]",
+        "[[b, 2], [b, y]]"
+      ]
+    },
+    "channels-operators/c-env-file": {
+      "exit": 0,
+      "stdout": [
+        "mission.csv",
+        "72",
+        "6",
+        "true",
+        "false",
+        "true",
+        "5",
+        "tiles",
+        "A01"
+      ]
+    },
+    "channels-operators/c-filter-closure": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "2",
+        "4",
+        "bb"
+      ]
+    },
+    "channels-operators/c-filter-json": {
+      "exit": 0,
+      "stdout": [
+        "A01: 50",
+        "A02: 15",
+        "B01: 25",
+        "C01: 11"
+      ]
+    },
+    "channels-operators/c-filter-regex": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A01",
+        "A01",
+        "A03"
+      ]
+    },
+    "channels-operators/c-filter-type": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "a"
+      ]
+    },
+    "channels-operators/c-first-last-take": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "2",
+        "3",
+        "3"
+      ]
+    },
+    "channels-operators/c-flatten": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "2",
+        "2",
+        "2",
+        "3",
+        "3",
+        "4",
+        "4",
+        "6"
+      ]
+    },
+    "channels-operators/c-fromfilepairs": {
+      "exit": 0,
+      "stdout": [
+        "A01: before A01_before.json, after A01_after.json",
+        "A02: before A02_before.json, after A02_after.json"
+      ]
+    },
+    "channels-operators/c-fromfilepairs-flat": {
+      "exit": 0,
+      "stdout": [
+        "A01 A01_after.json A01_before.json",
+        "A02 A02_after.json A02_before.json"
+      ]
+    },
+    "channels-operators/c-fromfilepairs-pair": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A01 2",
+        "A01 [A01_after.json, A01_before.json]",
+        "A01 [A01_after.json, A01_before.json]",
+        "A02",
+        "A02 2",
+        "A02 [A02_after.json, A02_before.json]",
+        "A02 [A02_after.json, A02_before.json]"
+      ]
+    },
+    "channels-operators/c-fromfilepairs-size": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A01",
+        "A02",
+        "A02",
+        "B02"
+      ]
+    },
+    "channels-operators/c-fromfilepairs-sorted": {
+      "exit": 0,
+      "stdout": [
+        "[[A01, [map/pairs/A01_after.json, map/pairs/A01_before.json]], [A02, [map/pairs/A02_after.json, map/pairs/A02_before.json]]]"
+      ]
+    },
+    "channels-operators/c-fromlist": {
+      "exit": 0,
+      "stdout": [
+        "Mission: A01",
+        "Mission: A03",
+        "Mission: B02"
+      ]
+    },
+    "channels-operators/c-fromlist-view-closure": {
+      "exit": 0,
+      "stdout": [
+        "n=1",
+        "n=2",
+        "n=3"
+      ]
+    },
+    "channels-operators/c-frompath-braces": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02"
+      ]
+    },
+    "channels-operators/c-frompath-checkifexists": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02",
+        "C01"
+      ]
+    },
+    "channels-operators/c-frompath-file": {
+      "exit": 0,
+      "stdout": [
+        "mission.csv"
+      ]
+    },
+    "channels-operators/c-frompath-nomatch": {
+      "exit": 0,
+      "stdout": []
+    },
+    "channels-operators/c-frompath-nomatch-check": {
+      "exit": 1,
+      "stdout": []
+    },
+    "channels-operators/c-frompath-props": {
+      "exit": 0,
+      "stdout": [
+        "A01.json A01 A01 json tiles true true",
+        "A02.json A02 A02 json tiles true true",
+        "B01.json B01 B01 json tiles true true",
+        "B02.json B02 B02 json tiles true true",
+        "C01.json C01 C01 json tiles true true"
+      ]
+    },
+    "channels-operators/c-frompath-q": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "B01",
+        "C01"
+      ]
+    },
+    "channels-operators/c-frompath-readlines": {
+      "exit": 0,
+      "stdout": [
+        "8",
+        "8",
+        "8",
+        "9",
+        "9"
+      ]
+    },
+    "channels-operators/c-frompath-text": {
+      "exit": 0,
+      "stdout": [
+        "110",
+        "117",
+        "93",
+        "96",
+        "98"
+      ]
+    },
+    "channels-operators/c-frompath-two-patterns": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02"
+      ]
+    },
+    "channels-operators/c-frompath-view": {
+      "exit": 0,
+      "stdout": [
+        "map/tiles/A01.json",
+        "map/tiles/A02.json",
+        "map/tiles/B01.json",
+        "map/tiles/B02.json",
+        "map/tiles/C01.json"
+      ]
+    },
+    "channels-operators/c-frompath-viewclosure": {
+      "exit": 0,
+      "stdout": [
+        "A01.json",
+        "A02.json",
+        "B01.json",
+        "B02.json",
+        "C01.json"
+      ]
+    },
+    "channels-operators/c-frompath-viewimplicit": {
+      "exit": 0,
+      "stdout": [
+        "A01: 110",
+        "A02: 98",
+        "B01: 117",
+        "B02: 93",
+        "C01: 96"
+      ]
+    },
+    "channels-operators/c-function-in-pipe": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "",
+        "",
+        "Error main.nf:5:23: `label` is not defined",
+        "│   5 | channel.of('A01').map(label).view()",
+        "╰     |                       ^^^^^"
+      ]
+    },
+    "channels-operators/c-groupby-collect": {
+      "exit": 0,
+      "stdout": [
+        "['A', 'A01', 'A', 'A02', 'B', 'B01', 'B', 'B02', 'C', 'C01']",
+        "['A01', 'A02', 'B01', 'B02', 'C01']",
+        "[A, B, C]"
+      ]
+    },
+    "channels-operators/c-grouptuple": {
+      "exit": 0,
+      "stdout": [
+        "Zone A: [A01, A02]",
+        "Zone B: [B01, B02]",
+        "Zone C: [C01]"
+      ]
+    },
+    "channels-operators/c-grouptuple-by": {
+      "exit": 0,
+      "stdout": [
+        "[[A01, A02], A]",
+        "[[B01, B02], B]",
+        "[[C01], C]"
+      ]
+    },
+    "channels-operators/c-grouptuple-map": {
+      "exit": 0,
+      "stdout": [
+        "A: 2",
+        "B: 2",
+        "C: 1"
+      ]
+    },
+    "channels-operators/c-grouptuple-meta": {
+      "exit": 0,
+      "stdout": [
+        "A [A01, A02]",
+        "B [B01, B02]",
+        "C [C01]"
+      ]
+    },
+    "channels-operators/c-grouptuple-size": {
+      "exit": 0,
+      "stdout": [
+        "[A, [A01]]",
+        "[A, [A02]]",
+        "[B, [B01]]",
+        "[B, [B02]]",
+        "[C, [C01]]"
+      ]
+    },
+    "channels-operators/c-grouptuple-sort": {
+      "exit": 0,
+      "stdout": [
+        "A A01+A02",
+        "B B01+B02",
+        "C C01"
+      ]
+    },
+    "channels-operators/c-grouptuple-view": {
+      "exit": 0,
+      "stdout": [
+        "[A, [A01, A02]]",
+        "[B, [B01, B02]]",
+        "[C, [C01]]"
+      ]
+    },
+    "channels-operators/c-ifempty": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "5",
+        "none"
+      ]
+    },
+    "channels-operators/c-join": {
+      "exit": 0,
+      "stdout": [
+        "A01 1 x",
+        "B01 2 y",
+        "[A01, 1, x]",
+        "[B01, 2, y]"
+      ]
+    },
+    "channels-operators/c-join-by-column": {
+      "exit": 0,
+      "stdout": [
+        "A A01 alpha",
+        "B B01 beta"
+      ]
+    },
+    "channels-operators/c-join-by-meta": {
+      "exit": 0,
+      "stdout": [
+        "A01 A sand",
+        "A02 A clay",
+        "B01 B urban",
+        "B02 B marsh",
+        "C01 C rock"
+      ]
+    },
+    "channels-operators/c-join-cadastre": {
+      "exit": 0,
+      "stdout": [
+        "A01: zone A, terrain sand (A01.json)",
+        "A02: zone A, terrain clay (A02.json)",
+        "B01: zone B, terrain urban (B01.json)",
+        "B02: zone B, terrain marsh (B02.json)",
+        "C01: zone C, terrain rock (C01.json)"
+      ]
+    },
+    "channels-operators/c-join-remainder": {
+      "exit": 0,
+      "stdout": [
+        "[A01, 1, x]",
+        "[B01, 2, null]",
+        "[C01, null, z]"
+      ]
+    },
+    "channels-operators/c-join-rowmaps": {
+      "exit": 0,
+      "stdout": []
+    },
+    "channels-operators/c-json-inline": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02",
+        "C01"
+      ]
+    },
+    "channels-operators/c-json-nested": {
+      "exit": 0,
+      "stdout": [
+        "forever,solvents",
+        "metals",
+        "metals,oil",
+        "oil",
+        "plastics"
+      ]
+    },
+    "channels-operators/c-json-output": {
+      "exit": 0,
+      "stdout": [
+        "{\"a\":1,\"b\":[1,2]}",
+        "{\"a\":1}",
+        "{",
+        "    \"a\": 1",
+        "}"
+      ]
+    },
+    "channels-operators/c-json-parse-file": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02",
+        "C01"
+      ]
+    },
+    "channels-operators/c-map-multi-param": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A01 1",
+        "A011",
+        "A01|1",
+        "B02",
+        "B02 2",
+        "B022",
+        "B02|2"
+      ]
+    },
+    "channels-operators/c-map-string-methods": {
+      "exit": 0,
+      "stdout": [
+        "01",
+        "02",
+        "3",
+        "3",
+        "A",
+        "A",
+        "A01!",
+        "B",
+        "B",
+        "B02!",
+        "a01",
+        "b02"
+      ]
+    },
+    "channels-operators/c-map-tuple": {
+      "exit": 0,
+      "stdout": [
+        "A01 A",
+        "B02 B",
+        "[A01, A]",
+        "[B02, B]",
+        "[id:A01, zone:A]",
+        "[id:B02, zone:B]"
+      ]
+    },
+    "channels-operators/c-mix": {
+      "exit": 0,
+      "stdout": [
+        "A01 (zone A)",
+        "A02 (zone A)",
+        "B01 (zone B)",
+        "B02 (zone B)"
+      ]
+    },
+    "channels-operators/c-mix-assign": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02"
+      ]
+    },
+    "channels-operators/c-mix-multi": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "channels-operators/c-multimap": {
+      "exit": 0,
+      "stdout": [
+        "d2",
+        "d4",
+        "d6",
+        "t3",
+        "t6",
+        "t9"
+      ]
+    },
+    "channels-operators/c-of-list": {
+      "exit": 0,
+      "stdout": [
+        "[A01, A03]"
+      ]
+    },
+    "channels-operators/c-of-map": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2"
+      ]
+    },
+    "channels-operators/c-of-multi": {
+      "exit": 0,
+      "stdout": [
+        "A01!",
+        "A03!",
+        "B02!"
+      ]
+    },
+    "channels-operators/c-of-range": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "2",
+        "3",
+        "4",
+        "6"
+      ]
+    },
+    "channels-operators/c-of-spread": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "",
+        "",
+        "Error main.nf:5:12: Unexpected input: '*'",
+        "│   5 | channel.of(*mission).view()",
+        "╰     |            ^"
+      ]
+    },
+    "channels-operators/c-reduce": {
+      "exit": 0,
+      "stdout": [
+        "16",
+        "6"
+      ]
+    },
+    "channels-operators/c-set-tap-subscribe": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "3",
+        "done",
+        "n 5",
+        "sub 4",
+        "tap 3"
+      ]
+    },
+    "channels-operators/c-splitcsv-bracket": {
+      "exit": 0,
+      "stdout": [
+        "A01A",
+        "A02A",
+        "B01B",
+        "B02B",
+        "C01C"
+      ]
+    },
+    "channels-operators/c-splitcsv-card-single-param": {
+      "exit": 0,
+      "stdout": [
+        "A01 A01.json",
+        "A02 A02.json",
+        "B01 B01.json",
+        "B02 B02.json",
+        "C01 C01.json"
+      ]
+    },
+    "channels-operators/c-splitcsv-file-concat": {
+      "exit": 0,
+      "stdout": [
+        "A01 A01.json",
+        "A02 A02.json",
+        "B01 B01.json",
+        "B02 B02.json",
+        "C01 C01.json"
+      ]
+    },
+    "channels-operators/c-splitcsv-header": {
+      "exit": 0,
+      "stdout": [
+        "A01 A high",
+        "A02 A low",
+        "B01 B high",
+        "B02 B low",
+        "C01 C high"
+      ]
+    },
+    "channels-operators/c-splitcsv-headerlist": {
+      "exit": 0,
+      "stdout": [
+        "A01-A",
+        "A02-A",
+        "B01-B",
+        "B02-B",
+        "C01-C"
+      ]
+    },
+    "channels-operators/c-splitcsv-map-card": {
+      "exit": 0,
+      "stdout": [
+        "A01 (zone A, high): A01.json",
+        "A02 (zone A, low): A02.json",
+        "B01 (zone B, high): B01.json",
+        "B02 (zone B, low): B02.json",
+        "C01 (zone C, high): C01.json"
+      ]
+    },
+    "channels-operators/c-splitcsv-meta-plus": {
+      "exit": 0,
+      "stdout": [
+        "[id:A01, zone:A]",
+        "[id:A02, zone:A]",
+        "[id:B01, zone:B]",
+        "[id:B02, zone:B]",
+        "[id:C01, zone:C]"
+      ]
+    },
+    "channels-operators/c-splitcsv-plain": {
+      "exit": 0,
+      "stdout": [
+        "[A01, A, high]",
+        "[A02, A, low]",
+        "[B01, B, high]",
+        "[B02, B, low]",
+        "[C01, C, high]",
+        "[tile, zone, priority]"
+      ]
+    },
+    "channels-operators/c-splitcsv-skip": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "B01",
+        "B02",
+        "C01"
+      ]
+    },
+    "channels-operators/c-splitcsv-strings": {
+      "exit": 0,
+      "stdout": [
+        "['A01', 'A02', 'B01', 'B02', 'C01']"
+      ]
+    },
+    "channels-operators/c-splitjson": {
+      "exit": 0,
+      "stdout": [
+        "[key:pollutants, value:[oil:42, metals:8]]",
+        "[key:terrain, value:sand]",
+        "[key:tile, value:A01]",
+        "[key:zone, value:A]"
+      ]
+    },
+    "channels-operators/c-splittext": {
+      "exit": 0,
+      "stdout": [
+        "21",
+        "21",
+        "30",
+        "A01,A,HIGH",
+        "A01,A,high",
+        "A01,A,high",
+        "A02,A,LOW",
+        "A02,A,low",
+        "B01,B,HIGH",
+        "B01,B,high",
+        "B02,B,LOW",
+        "B02,B,low",
+        "C01,C,HIGH",
+        "C01,C,high",
+        "TILE,ZONE,PRIORITY",
+        "tile,zone,priority",
+        "tile,zone,priority"
+      ]
+    },
+    "channels-operators/c-text-lines": {
+      "exit": 0,
+      "stdout": [
+        "tile,zone,priority",
+        "A01,A,high",
+        "A02,A,low",
+        "B01,B,high",
+        "B02,B,low",
+        "C01,C,high",
+        "18",
+        "10",
+        "9",
+        "10",
+        "9",
+        "10",
+        "6",
+        "6",
+        "A01,A,high"
+      ]
+    },
+    "channels-operators/c-tolist": {
+      "exit": 0,
+      "stdout": [
+        "[[A01, 1], [A02, 1], [B01, 1], [B02, 1], [C01, 1]]"
+      ]
+    },
+    "channels-operators/c-tolist-sum": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "1",
+        "2",
+        "2",
+        "3",
+        "3",
+        "6",
+        "6",
+        "[1, 2, 3]"
+      ]
+    },
+    "channels-operators/c-transpose-merge": {
+      "exit": 0,
+      "stdout": [
+        "1x",
+        "2y",
+        "[1, x]",
+        "[2, y]",
+        "[a, 1]",
+        "[a, 2]"
+      ]
+    },
+    "channels-operators/c-two-filters": {
+      "exit": 0,
+      "stdout": [
+        "high 3",
+        "high 4",
+        "low 1",
+        "low 2"
+      ]
+    },
+    "channels-operators/c-value-ops": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "10",
+        "2",
+        "2",
+        "2",
+        "2",
+        "5",
+        "5",
+        "[5, 1]",
+        "[5, 2]",
+        "v5"
+      ]
+    },
+    "channels-operators/c-view-it": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2"
+      ]
+    },
+    "channels-operators/c-view-no-braces": {
+      "exit": 0,
+      "stdout": [
+        "item 1",
+        "item 2"
+      ]
+    },
+    "channels-operators/c-view-verbose": {
+      "exit": 0,
+      "stdout": []
+    },
+    "channels-operators/c-workflow-main": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2"
+      ]
+    },
+    "channels-operators/c-workflow-named": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "4"
+      ]
+    },
+    "channels-operators/c-workflow-named-emit": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "4"
+      ]
+    },
+    "error-messages/dec-ceil": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/dec-floor": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/in-function": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-ceil": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-floor": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-max": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-min": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-pow": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-round": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-sqrt": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/list-append": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/list-length": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/list-sumby": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-length": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-sum": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-sum-entry": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-sum-plain": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/ok-decimal-max": {
+      "exit": 0,
+      "stdout": [
+        "5.5"
+      ]
+    },
+    "error-messages/ok-decimal-round": {
+      "exit": 0,
+      "stdout": [
+        "6"
+      ]
+    },
+    "error-messages/ok-int-abs": {
+      "exit": 0,
+      "stdout": [
+        "5"
+      ]
+    },
+    "error-messages/ok-map-size": {
+      "exit": 0,
+      "stdout": [
+        "1"
+      ]
+    },
+    "error-messages/ok-str-length": {
+      "exit": 0,
+      "stdout": [
+        "3"
+      ]
+    },
+    "error-messages/str-lower": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-splitby": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-substr": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-toupper": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-upper": {
+      "exit": 1,
+      "stdout": []
+    },
+    "groovy/a1-assert": {
+      "exit": 0,
+      "stdout": [
+        "ok"
+      ]
+    },
+    "groovy/a1-closure-var": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:4:12: Unexpected input: '='",
+        "│   4 | def double = { x -> x * 2 }",
+        "╰     |            ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-concat": {
+      "exit": 0,
+      "stdout": [
+        "Tile A01: 42 units"
+      ]
+    },
+    "groovy/a1-cond-and-or": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "B01",
+        "B03"
+      ]
+    },
+    "groovy/a1-cond-bang": {
+      "exit": 0,
+      "stdout": [
+        "A01: has",
+        "A02: has",
+        "A03: empty",
+        "B01: has",
+        "B02: has",
+        "B03: has"
+      ]
+    },
+    "groovy/a1-cond-else-if-chain-nobrace": {
+      "exit": 0,
+      "stdout": [
+        "big"
+      ]
+    },
+    "groovy/a1-cond-nullcheck": {
+      "exit": 0,
+      "stdout": [
+        "A01: polluted",
+        "A02: clean",
+        "A03: clean",
+        "B01: clean",
+        "B02: below",
+        "B03: clean"
+      ]
+    },
+    "groovy/a1-cond-safe-get": {
+      "exit": 0,
+      "stdout": [
+        "A01: 42",
+        "true",
+        "A02: null",
+        "false",
+        "A03: null",
+        "null",
+        "B01: null",
+        "false",
+        "B02: 6",
+        "true",
+        "B03: null",
+        "false"
+      ]
+    },
+    "groovy/a1-cond-ternary": {
+      "exit": 0,
+      "stdout": [
+        "A01: polluted",
+        "A02: clean",
+        "A03: clean",
+        "B01: clean",
+        "B02: below threshold",
+        "B03: clean"
+      ]
+    },
+    "groovy/a1-def-types": {
+      "exit": 0,
+      "stdout": [
+        "x 3 [a] [k:1] true 1.5 5"
+      ]
+    },
+    "groovy/a1-dollar-slashy": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:16: Unexpected input: '$'",
+        "│   5 | println($/Tile ${tile}/$)",
+        "╰     |                ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-eachWithIndex": {
+      "exit": 0,
+      "stdout": [
+        "1. A01",
+        "2. A02",
+        "3. A03",
+        "4. B01",
+        "5. B02",
+        "6. B03"
+      ]
+    },
+    "groovy/a1-elvis-assign": {
+      "exit": 0,
+      "stdout": [
+        "5"
+      ]
+    },
+    "groovy/a1-format-method": {
+      "exit": 0,
+      "stdout": [
+        "A01: 42"
+      ]
+    },
+    "groovy/a1-func-default-named": {
+      "exit": 0,
+      "stdout": [
+        "Hello A",
+        "Hi A",
+        "none",
+        "3"
+      ]
+    },
+    "groovy/a1-groupby-each": {
+      "exit": 0,
+      "stdout": [
+        "Zone A: 3",
+        "Zone B: 3",
+        "Zone A: 3",
+        "Zone B: 3",
+        "A 3",
+        "B 3",
+        "A 3",
+        "B 3",
+        "A=3, B=3"
+      ]
+    },
+    "groovy/a1-incr-ops": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:4: Unexpected input: '\\n'",
+        "│   5 | i++",
+        "╰     |    ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-interp-nobrace": {
+      "exit": 0,
+      "stdout": [
+        "Tile A01: 42 units"
+      ]
+    },
+    "groovy/a1-list-ops": {
+      "exit": 0,
+      "stdout": [
+        "6",
+        "A01",
+        "A01",
+        "B03",
+        "B03",
+        "[A01, A02, A03, B01, B02, B03]",
+        "[A01, A02, A03, B01, B02, B03]",
+        "[A01, A02, A03, B01, B02, B03]",
+        "[A01, A02, A03]",
+        "B01",
+        "false",
+        "3",
+        "[A, B]",
+        "[A:3, B:3]",
+        "[B03, B02, B01, A03, A02, A01]",
+        "[A01, A02]",
+        "[B02, B03]",
+        "2"
+      ]
+    },
+    "groovy/a1-lists-nested": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:34:32: `m` is already declared",
+        "│  34 | println([[a: 1], [a: 2]].sum { m -> m.a })",
+        "╰     |                                ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-map-bracket": {
+      "exit": 0,
+      "stdout": [
+        "42",
+        "8",
+        "null",
+        "0",
+        "0",
+        "true",
+        "false",
+        "true",
+        "true",
+        "42",
+        "yes"
+      ]
+    },
+    "groovy/a1-map-iter": {
+      "exit": 0,
+      "stdout": [
+        "oil=42",
+        "metals=8",
+        "oil:42",
+        "metals:8",
+        "0 oil",
+        "1 metals",
+        "[oil, metals]",
+        "[42, 8]",
+        "2",
+        "[oil, metals]",
+        "[42, 8]",
+        "[oil:42]",
+        "true",
+        "false",
+        "1"
+      ]
+    },
+    "groovy/a1-map-ops": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3]",
+        "[metals:8, plastics:3]",
+        "[metals:8, plastics:3, x:1]",
+        "false",
+        "true",
+        "[plastics:3, metals:8]",
+        "[metals, plastics]",
+        "[METALS:16, PLASTICS:6]",
+        "[metals:8]",
+        "plastics",
+        "metals"
+      ]
+    },
+    "groovy/a1-multiassign": {
+      "exit": 0,
+      "stdout": [
+        "1 2",
+        "A 1"
+      ]
+    },
+    "groovy/a1-nullsafe": {
+      "exit": 0,
+      "stdout": [
+        "null",
+        "null",
+        "null",
+        "true",
+        "true"
+      ]
+    },
+    "groovy/a1-print": {
+      "exit": 0,
+      "stdout": [
+        "ab"
+      ]
+    },
+    "groovy/a1-println-cmd": {
+      "exit": 0,
+      "stdout": [
+        "hello"
+      ]
+    },
+    "groovy/a1-prop-expr": {
+      "exit": 0,
+      "stdout": [
+        "T A01 4 A01 A01"
+      ]
+    },
+    "groovy/a1-single-interp": {
+      "exit": 0,
+      "stdout": [
+        "Tile ${tile}"
+      ]
+    },
+    "groovy/a1-slashy": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:9: Unexpected input: '/'",
+        "│   5 | println(/Tile ${tile}/)",
+        "╰     |         ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-spread-call": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:4:11: Unexpected input: '*'",
+        "│   4 | println(f(*[1, 2]))",
+        "╰     |           ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-strict-class": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:4:1: `class` is not allowed as an identifier because it is a Groovy keyword",
+        "│   4 | class Foo {}",
+        "╰     | ^^^^^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-strict-for": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:1: `for` loops are no longer supported",
+        "│   5 | for (x in xs) {",
+        "╰     | ^^^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-strict-import": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:4:1: Unexpected input: 'import'",
+        "│   4 | import groovy.json.JsonSlurper",
+        "╰     | ^^^^^^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-strict-it": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2"
+      ]
+    },
+    "groovy/a1-strict-switch": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:6:12: Unexpected input: '\\n'",
+        "│   6 |   case 'a':",
+        "╰     |            ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-strict-uppercase-channel": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2"
+      ]
+    },
+    "groovy/a1-strict-while": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:7:6: Unexpected input: '\\n'",
+        "│   7 |   i++",
+        "╰     |      ^",
+        "",
+        ""
+      ]
+    },
+    "groovy/a1-string-format": {
+      "exit": 0,
+      "stdout": [
+        "A01: 42"
+      ]
+    },
+    "groovy/a1-string-methods": {
+      "exit": 0,
+      "stdout": [
+        "A",
+        "01",
+        "01",
+        "A",
+        "01",
+        "A",
+        "a01",
+        "3",
+        "3",
+        "true",
+        "00A01",
+        "10A",
+        "true",
+        "A01A01",
+        "Ax1",
+        "A##",
+        "java.util.regex.Matcher[pattern=\\d+ region=0,3 lastmatch=]",
+        "true",
+        "[A, 1]",
+        "[A, 0, 1]",
+        "false",
+        "43",
+        "4.5",
+        "A01",
+        "**A01**",
+        "1",
+        "true",
+        "A01",
+        "[a, b]",
+        "true",
+        "-1"
+      ]
+    },
+    "groovy/a1-sum-expr": {
+      "exit": 0,
+      "stdout": [
+        "111",
+        "111",
+        "111",
+        "50"
+      ]
+    },
+    "groovy/a1-ternary-nested": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "in",
+        "true",
+        "true",
+        "Integer",
+        "005",
+        "java.lang.Integer"
+      ]
+    },
+    "groovy/a1-threshold-filter": {
+      "exit": 0,
+      "stdout": [
+        "A01, A02, B01, B03",
+        "4",
+        "A01, A02, B01, B03",
+        "[A01, A02, B01, B03]",
+        "A01-A02-B01-B03"
+      ]
+    },
+    "groovy/a1-total-closure-var": {
+      "exit": 0,
+      "stdout": [
+        "50",
+        "0"
+      ]
+    },
+    "groovy/a1-total-collect": {
+      "exit": 0,
+      "stdout": [
+        "42",
+        "0"
+      ]
+    },
+    "groovy/a1-total-entries": {
+      "exit": 0,
+      "stdout": [
+        "50"
+      ]
+    },
+    "groovy/a1-total-explicit-return-if": {
+      "exit": 0,
+      "stdout": [
+        "50",
+        "0"
+      ]
+    },
+    "groovy/a1-total-inject": {
+      "exit": 0,
+      "stdout": [
+        "50",
+        "0"
+      ]
+    },
+    "groovy/a1-total-sum0": {
+      "exit": 0,
+      "stdout": [
+        "50",
+        "0"
+      ]
+    },
+    "groovy/a1-total-sumclosure": {
+      "exit": 1,
+      "stdout": []
+    },
+    "groovy/a1-total-typed": {
+      "exit": 0,
+      "stdout": [
+        "42"
+      ]
+    },
+    "groovy/a1-total-typed-def": {
+      "exit": 0,
+      "stdout": [
+        "42",
+        "47"
+      ]
+    },
+    "groovy/a1-triple": {
+      "exit": 0,
+      "stdout": [
+        "Tile A01"
+      ]
+    },
+    "maps-lists/m-clear": {
+      "exit": 0,
+      "stdout": [
+        "[:]"
+      ]
+    },
+    "maps-lists/m-collectEntries": {
+      "exit": 0,
+      "stdout": [
+        "[oil:84, metals:16, plastics:6]"
+      ]
+    },
+    "maps-lists/m-collectEntries2": {
+      "exit": 0,
+      "stdout": [
+        "[OIL:42, METALS:8, PLASTICS:3]"
+      ]
+    },
+    "maps-lists/m-containsValue": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "maps-lists/m-countBy": {
+      "exit": 0,
+      "stdout": [
+        "[true:2, false:1]"
+      ]
+    },
+    "maps-lists/m-dynKey": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:41: Unexpected input: '\"'",
+        "│   5 | def k = 'oil'; println(p[k]); println(p.\"$k\"); println(p.\"${k}\"); prin",
+        "╰     |                                         ^",
+        "",
+        ""
+      ]
+    },
+    "maps-lists/m-eachWithIndex": {
+      "exit": 0,
+      "stdout": [
+        "0 oil",
+        "1 metals",
+        "2 plastics"
+      ]
+    },
+    "maps-lists/m-eachWithIndex3": {
+      "exit": 0,
+      "stdout": [
+        "0 oil 42",
+        "1 metals 8",
+        "2 plastics 3"
+      ]
+    },
+    "maps-lists/m-elvisAssign": {
+      "exit": 0,
+      "stdout": [
+        "5"
+      ]
+    },
+    "maps-lists/m-entryProps": {
+      "exit": 0,
+      "stdout": [
+        "oil42",
+        "metals8",
+        "plastics3"
+      ]
+    },
+    "maps-lists/m-entrySet": {
+      "exit": 0,
+      "stdout": [
+        "[oil, metals, plastics]"
+      ]
+    },
+    "maps-lists/m-find": {
+      "exit": 0,
+      "stdout": [
+        "metals=8"
+      ]
+    },
+    "maps-lists/m-findAll": {
+      "exit": 0,
+      "stdout": [
+        "[oil, metals]"
+      ]
+    },
+    "maps-lists/m-findAllEntry": {
+      "exit": 0,
+      "stdout": [
+        "2"
+      ]
+    },
+    "maps-lists/m-findKey": {
+      "exit": 0,
+      "stdout": [
+        "metals"
+      ]
+    },
+    "maps-lists/m-get1": {
+      "exit": 0,
+      "stdout": [
+        "42"
+      ]
+    },
+    "maps-lists/m-get2": {
+      "exit": 0,
+      "stdout": [
+        "0"
+      ]
+    },
+    "maps-lists/m-getOrDefault": {
+      "exit": 0,
+      "stdout": [
+        "7"
+      ]
+    },
+    "maps-lists/m-groupBy": {
+      "exit": 0,
+      "stdout": [
+        "[true:[oil:42, metals:8], false:[plastics:3]]"
+      ]
+    },
+    "maps-lists/m-incr": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:8: Unexpected input: ';'",
+        "│   5 | p.oil++; println(p.oil)",
+        "╰     |        ^",
+        "",
+        ""
+      ]
+    },
+    "maps-lists/m-inject": {
+      "exit": 0,
+      "stdout": [
+        "53"
+      ]
+    },
+    "maps-lists/m-injectEntry": {
+      "exit": 0,
+      "stdout": [
+        "53"
+      ]
+    },
+    "maps-lists/m-isEmpty": {
+      "exit": 0,
+      "stdout": [
+        "false"
+      ]
+    },
+    "maps-lists/m-keySetSort": {
+      "exit": 0,
+      "stdout": [
+        "[metals, oil, plastics]"
+      ]
+    },
+    "maps-lists/m-keysList": {
+      "exit": 0,
+      "stdout": [
+        "[oil, metals, plastics]"
+      ]
+    },
+    "maps-lists/m-mapAny": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "maps-lists/m-mapAsBool": {
+      "exit": 0,
+      "stdout": [
+        "y",
+        "n"
+      ]
+    },
+    "maps-lists/m-mapCollectList": {
+      "exit": 0,
+      "stdout": [
+        "[[oil, 42], [metals, 8], [plastics, 3]]"
+      ]
+    },
+    "maps-lists/m-mapDefault": {
+      "exit": 0,
+      "stdout": [
+        "[a:1]"
+      ]
+    },
+    "maps-lists/m-mapEachKeyVal": {
+      "exit": 0,
+      "stdout": [
+        "oil -> 42",
+        "metals -> 8",
+        "plastics -> 3"
+      ]
+    },
+    "maps-lists/m-mapEntriesJoin": {
+      "exit": 0,
+      "stdout": [
+        "oil=42;metals=8;plastics=3"
+      ]
+    },
+    "maps-lists/m-mapEq": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "true"
+      ]
+    },
+    "maps-lists/m-mapIn": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "true"
+      ]
+    },
+    "maps-lists/m-mapJoin": {
+      "exit": 0,
+      "stdout": [
+        "oil=42;metals=8;plastics=3"
+      ]
+    },
+    "maps-lists/m-mapKeyFilter": {
+      "exit": 0,
+      "stdout": [
+        "[metals]"
+      ]
+    },
+    "maps-lists/m-mapKeysAsGString": {
+      "exit": 0,
+      "stdout": [
+        "[A1:1]",
+        "1",
+        "1"
+      ]
+    },
+    "maps-lists/m-mapNested": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "[2, 1]",
+        "[1, 2, 3]",
+        "[a:[1, 2, 3], b:[3], c:[1]]"
+      ]
+    },
+    "maps-lists/m-mapOfMaps": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "null"
+      ]
+    },
+    "maps-lists/m-mapPlus": {
+      "exit": 0,
+      "stdout": [
+        "[oil:1, metals:8, plastics:3]",
+        "[metals:8, plastics:3]"
+      ]
+    },
+    "maps-lists/m-mapSize": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "3",
+        "3"
+      ]
+    },
+    "maps-lists/m-mapSpread": {
+      "exit": 0,
+      "stdout": [
+        "[oil, metals, plastics]",
+        "[oil, metals, plastics]"
+      ]
+    },
+    "maps-lists/m-mapToString": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3]",
+        "[oil:42, metals:8, plastics:3]",
+        "[oil:42, metals:8, plastics:3]"
+      ]
+    },
+    "maps-lists/m-mapWith": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:5:18: `oil` is not defined",
+        "│   5 | p.with { println(oil) }",
+        "╰     |                  ^^^",
+        "",
+        ""
+      ]
+    },
+    "maps-lists/m-minmax": {
+      "exit": 0,
+      "stdout": [
+        "oil",
+        "3"
+      ]
+    },
+    "maps-lists/m-numkey": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "b",
+        "[1:a, 2:b]"
+      ]
+    },
+    "maps-lists/m-plusAssign": {
+      "exit": 0,
+      "stdout": [
+        "[oil:43, metals:8, plastics:3]"
+      ]
+    },
+    "maps-lists/m-plusAssignIdx": {
+      "exit": 0,
+      "stdout": [
+        "43"
+      ]
+    },
+    "maps-lists/m-put": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3, x:1]"
+      ]
+    },
+    "maps-lists/m-putAll": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3, y:2]"
+      ]
+    },
+    "maps-lists/m-remove": {
+      "exit": 0,
+      "stdout": [
+        "[metals:8, plastics:3]"
+      ]
+    },
+    "maps-lists/m-setIdx": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3, x:1]"
+      ]
+    },
+    "maps-lists/m-setProp": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3, x:1]"
+      ]
+    },
+    "maps-lists/m-shiftl": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42, metals:8, plastics:3, z:1]"
+      ]
+    },
+    "maps-lists/m-sort": {
+      "exit": 0,
+      "stdout": [
+        "[plastics:3, metals:8, oil:42]"
+      ]
+    },
+    "maps-lists/m-sortKey": {
+      "exit": 0,
+      "stdout": [
+        "[plastics:3, metals:8, oil:42]"
+      ]
+    },
+    "maps-lists/m-subMap": {
+      "exit": 0,
+      "stdout": [
+        "[oil:42]"
+      ]
+    },
+    "maps-lists/m-sumClosure": {
+      "exit": 1,
+      "stdout": []
+    },
+    "maps-lists/m-sumClosureEntry": {
+      "exit": 1,
+      "stdout": []
+    },
+    "maps-lists/m-sumval": {
+      "exit": 0,
+      "stdout": [
+        "53",
+        "42",
+        "[3, 8, 42]"
+      ]
+    },
+    "maps-lists/m-toSorted": {
+      "exit": 0,
+      "stdout": [
+        "[plastics:3, metals:8, oil:42]"
+      ]
+    },
+    "maps-lists/m-valuesList": {
+      "exit": 0,
+      "stdout": [
+        "[42, 8, 3]"
+      ]
+    },
+    "strings-numbers/s-any": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-asCasts": {
+      "exit": 0,
+      "stdout": [
+        "5",
+        "5",
+        "[1, 2]",
+        "[a, b]",
+        "true",
+        "false"
+      ]
+    },
+    "strings-numbers/s-bool": {
+      "exit": 0,
+      "stdout": [
+        "false",
+        "false",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true"
+      ]
+    },
+    "strings-numbers/s-capitalize": {
+      "exit": 0,
+      "stdout": [
+        "Ab"
+      ]
+    },
+    "strings-numbers/s-center": {
+      "exit": 0,
+      "stdout": [
+        "**a**"
+      ]
+    },
+    "strings-numbers/s-charAt": {
+      "exit": 0,
+      "stdout": [
+        "b"
+      ]
+    },
+    "strings-numbers/s-chars": {
+      "exit": 0,
+      "stdout": [
+        "[a, b, c]"
+      ]
+    },
+    "strings-numbers/s-classProp": {
+      "exit": 0,
+      "stdout": [
+        "Integer",
+        "java.lang.String",
+        "ArrayList"
+      ]
+    },
+    "strings-numbers/s-collect": {
+      "exit": 0,
+      "stdout": [
+        "[A, B, C]"
+      ]
+    },
+    "strings-numbers/s-compare": {
+      "exit": 0,
+      "stdout": [
+        "-1"
+      ]
+    },
+    "strings-numbers/s-contains": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-count": {
+      "exit": 0,
+      "stdout": [
+        "2"
+      ]
+    },
+    "strings-numbers/s-drop": {
+      "exit": 0,
+      "stdout": [
+        "01"
+      ]
+    },
+    "strings-numbers/s-dropRight": {
+      "exit": 0,
+      "stdout": [
+        "A0"
+      ]
+    },
+    "strings-numbers/s-each": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "strings-numbers/s-eachLine": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "b"
+      ]
+    },
+    "strings-numbers/s-endsWith": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-eqIgnore": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-escapes": {
+      "exit": 0,
+      "stdout": [
+        "a\tb",
+        "q\"q",
+        "it's"
+      ]
+    },
+    "strings-numbers/s-find": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-findGroup": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-format": {
+      "exit": 0,
+      "stdout": [
+        "a-005"
+      ]
+    },
+    "strings-numbers/s-formatted": {
+      "exit": 0,
+      "stdout": [
+        "a-005"
+      ]
+    },
+    "strings-numbers/s-getAt": {
+      "exit": 0,
+      "stdout": [
+        "b"
+      ]
+    },
+    "strings-numbers/s-gstringEq": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "true"
+      ]
+    },
+    "strings-numbers/s-gstringMethods": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "A5"
+      ]
+    },
+    "strings-numbers/s-indexOf2": {
+      "exit": 0,
+      "stdout": [
+        "3"
+      ]
+    },
+    "strings-numbers/s-inject": {
+      "exit": 0,
+      "stdout": [
+        "cba"
+      ]
+    },
+    "strings-numbers/s-instanceof": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "true",
+        "true",
+        "true",
+        "false"
+      ]
+    },
+    "strings-numbers/s-intDivDouble": {
+      "exit": 1,
+      "stdout": [
+        "",
+        "Error main.nf:4:95: Unexpected input: '7'",
+        "│   4 | .intdiv(2)); println((double) 7 / 2); println(7 / 2 as double)",
+        "╰     |                               ^",
+        "",
+        ""
+      ]
+    },
+    "strings-numbers/s-intValue": {
+      "exit": 0,
+      "stdout": [
+        "12"
+      ]
+    },
+    "strings-numbers/s-isBlank": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-isDouble": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-isEmpty": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-isInteger": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-isNumber": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-join": {
+      "exit": 0,
+      "stdout": [
+        "a, b"
+      ]
+    },
+    "strings-numbers/s-lastIndexOf": {
+      "exit": 0,
+      "stdout": [
+        "3"
+      ]
+    },
+    "strings-numbers/s-lines": {
+      "exit": 0,
+      "stdout": [
+        "[a, b]"
+      ]
+    },
+    "strings-numbers/s-listCountBy": {
+      "exit": 0,
+      "stdout": [
+        "[1:2, 0:2]",
+        "[1:1, 2:1]"
+      ]
+    },
+    "strings-numbers/s-listGroupBy": {
+      "exit": 0,
+      "stdout": [
+        "[odd:[1, 3], even:[2, 4]]"
+      ]
+    },
+    "strings-numbers/s-listMinMax": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "aa",
+        "b"
+      ]
+    },
+    "strings-numbers/s-listMisc": {
+      "exit": 1,
+      "stdout": [
+        "12",
+        "2",
+        "1",
+        "true",
+        "1",
+        "[2, 3]",
+        "true",
+        "1",
+        "1",
+        "[[1, 3], [2, 4]]",
+        "[[1, 2], [3]]",
+        "3",
+        "[3, 2, 1]",
+        "[1, 2, 3]",
+        "[3, 2, 1]",
+        "[1, 2]",
+        "[2, 3]",
+        "[0, 2, 6]",
+        "[0:1, 1:2, 2:3]",
+        "[a:A, b:B]"
+      ]
+    },
+    "strings-numbers/s-listMutate": {
+      "exit": 0,
+      "stdout": [
+        "[3, 4]",
+        "[]",
+        "[1, 3]",
+        "[1, 3]",
+        "[9, 1, 3]",
+        "9",
+        "[5, 1, 3]",
+        "[1, 1, 3]",
+        "[1, 1, 3]",
+        "false"
+      ]
+    },
+    "strings-numbers/s-listSumInit": {
+      "exit": 0,
+      "stdout": [
+        "13",
+        "[1, 2]",
+        "ab",
+        "0"
+      ]
+    },
+    "strings-numbers/s-matcher": {
+      "exit": 0,
+      "stdout": [
+        "A",
+        "[A01, A, 01]"
+      ]
+    },
+    "strings-numbers/s-matches": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-minus": {
+      "exit": 0,
+      "stdout": [
+        "a"
+      ]
+    },
+    "strings-numbers/s-multiline": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "b"
+      ]
+    },
+    "strings-numbers/s-number2": {
+      "exit": 0,
+      "stdout": [
+        "005",
+        "5.5",
+        "1E+3",
+        "0.3",
+        "3.0",
+        "33.3333333333"
+      ]
+    },
+    "strings-numbers/s-numberFmt": {
+      "exit": 1,
+      "stdout": [
+        "2",
+        "3",
+        "3",
+        "1"
+      ]
+    },
+    "strings-numbers/s-numberMethods": {
+      "exit": 1,
+      "stdout": [
+        "5",
+        "5",
+        "1"
+      ]
+    },
+    "strings-numbers/s-padLeft": {
+      "exit": 0,
+      "stdout": [
+        "00a"
+      ]
+    },
+    "strings-numbers/s-padRight": {
+      "exit": 0,
+      "stdout": [
+        "a.."
+      ]
+    },
+    "strings-numbers/s-plusGString": {
+      "exit": 0,
+      "stdout": [
+        "v5"
+      ]
+    },
+    "strings-numbers/s-plusNum": {
+      "exit": 0,
+      "stdout": [
+        "a1"
+      ]
+    },
+    "strings-numbers/s-printAny": {
+      "exit": 0,
+      "stdout": [
+        "ab"
+      ]
+    },
+    "strings-numbers/s-printfd": {
+      "exit": 0,
+      "stdout": [
+        "3 items"
+      ]
+    },
+    "strings-numbers/s-printlnNoArg": {
+      "exit": 0,
+      "stdout": [
+        "a",
+        "",
+        "b"
+      ]
+    },
+    "strings-numbers/s-rangeColl": {
+      "exit": 0,
+      "stdout": [
+        "[1, 4, 9, 16, 25]",
+        "[1, 3, 5]",
+        "15",
+        "[5, 4, 3, 2, 1]",
+        "[5, 4, 3, 2, 1]",
+        "5",
+        "[a, b, c, d, e]",
+        "[1, 3, 5]"
+      ]
+    },
+    "strings-numbers/s-rangeEach": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "2",
+        "3",
+        "1",
+        "2",
+        "0",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "3",
+        "2",
+        "1",
+        "1",
+        "5",
+        "9"
+      ]
+    },
+    "strings-numbers/s-repeat": {
+      "exit": 0,
+      "stdout": [
+        "abab"
+      ]
+    },
+    "strings-numbers/s-replaceAll": {
+      "exit": 0,
+      "stdout": [
+        "a#b#"
+      ]
+    },
+    "strings-numbers/s-replaceAllClosure": {
+      "exit": 0,
+      "stdout": [
+        "a<1>b<2>"
+      ]
+    },
+    "strings-numbers/s-replaceFirst": {
+      "exit": 0,
+      "stdout": [
+        "baa"
+      ]
+    },
+    "strings-numbers/s-reverse": {
+      "exit": 0,
+      "stdout": [
+        "cba"
+      ]
+    },
+    "strings-numbers/s-size": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "3"
+      ]
+    },
+    "strings-numbers/s-sort": {
+      "exit": 0,
+      "stdout": [
+        "abc"
+      ]
+    },
+    "strings-numbers/s-split": {
+      "exit": 0,
+      "stdout": [
+        "[a, b]"
+      ]
+    },
+    "strings-numbers/s-splitRegex": {
+      "exit": 0,
+      "stdout": [
+        "[a, b]"
+      ]
+    },
+    "strings-numbers/s-sprintf": {
+      "exit": 0,
+      "stdout": [
+        "a"
+      ]
+    },
+    "strings-numbers/s-startsWith": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-stringFormatSimple": {
+      "exit": 0,
+      "stdout": [
+        "5"
+      ]
+    },
+    "strings-numbers/s-strip": {
+      "exit": 0,
+      "stdout": [
+        "a|"
+      ]
+    },
+    "strings-numbers/s-stripLeading": {
+      "exit": 0,
+      "stdout": [
+        "a |"
+      ]
+    },
+    "strings-numbers/s-subscriptRange": {
+      "exit": 0,
+      "stdout": [
+        "bcd",
+        "ef",
+        "cd"
+      ]
+    },
+    "strings-numbers/s-substringRange": {
+      "exit": 0,
+      "stdout": [
+        "bc"
+      ]
+    },
+    "strings-numbers/s-take": {
+      "exit": 0,
+      "stdout": [
+        "A0"
+      ]
+    },
+    "strings-numbers/s-takeRight": {
+      "exit": 0,
+      "stdout": [
+        "01"
+      ]
+    },
+    "strings-numbers/s-toBigDecimal": {
+      "exit": 0,
+      "stdout": [
+        "1.5"
+      ]
+    },
+    "strings-numbers/s-toBoolean": {
+      "exit": 0,
+      "stdout": [
+        "true"
+      ]
+    },
+    "strings-numbers/s-toCharArray": {
+      "exit": 0,
+      "stdout": [
+        "3"
+      ]
+    },
+    "strings-numbers/s-toDouble": {
+      "exit": 0,
+      "stdout": [
+        "1.5"
+      ]
+    },
+    "strings-numbers/s-toFloat": {
+      "exit": 0,
+      "stdout": [
+        "1.5"
+      ]
+    },
+    "strings-numbers/s-toInteger": {
+      "exit": 0,
+      "stdout": [
+        "13"
+      ]
+    },
+    "strings-numbers/s-tokenize": {
+      "exit": 0,
+      "stdout": [
+        "[a, b]"
+      ]
+    },
+    "strings-numbers/s-tokenize2": {
+      "exit": 0,
+      "stdout": [
+        "[a, b]"
+      ]
+    },
+    "strings-numbers/s-toList": {
+      "exit": 0,
+      "stdout": [
+        "[a, b, c]"
+      ]
+    },
+    "strings-numbers/s-toLong": {
+      "exit": 0,
+      "stdout": [
+        "12"
+      ]
+    },
+    "strings-numbers/s-toUpperCase": {
+      "exit": 0,
+      "stdout": [
+        "AB"
+      ]
+    },
+    "strings-numbers/s-trim": {
+      "exit": 0,
+      "stdout": [
+        "a"
+      ]
+    },
+    "strings-numbers/s-typeCheck": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "true"
+      ]
+    },
+    "strings-numbers/s-uncapitalize": {
+      "exit": 0,
+      "stdout": [
+        "ab"
+      ]
+    },
+    "strings-numbers/s-unicode": {
+      "exit": 0,
+      "stdout": [
+        "é"
+      ]
+    }
+  }
+}

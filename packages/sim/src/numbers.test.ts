@@ -13,8 +13,16 @@ describe("numbers (family 4, #137)", () => {
   });
 
   it("refuses what gives a Double or a Long, instead of guessing", () => {
-    for (const call of ["2 ** -1", "2 ** 0.5", "2.5 ** 1.5", "2.5 ** -1", "2 ** 31", "1.5e3", "1.5f", "2147483647 + 1", "1.5.floor()", "3.round()", "1234.5.round(-1)"]) {
+    for (const call of ["2 ** -1", "2 ** 0.5", "2.5 ** 1.5", "2.5 ** -1", "2 ** 31", "1.5e3", "1.5f", "2147483647 + 1", "1234.5.round(-1)"]) {
       expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
+
+  it("stops like Nextflow on a method a number does not have", () => {
+    for (const call of ["1.5.floor()", "3.round()", "5.max(7)"]) {
+      const error = lines(`    println(${call})`).error;
+      expect(error?.kind, call).toBe("script");
+      expect(error?.message, call).toContain("Missing process or function");
     }
   });
 

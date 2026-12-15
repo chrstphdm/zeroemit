@@ -16,12 +16,12 @@ jobs:
   terrain-hd:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
       - name: Checkout the BiomeRenderer alpha with native frame density (V6.6, PR #26)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: chrstphdm/biomerenderer
           ref: 73d74c3503ef24e923e99a70b2ef8f5a261f561d
@@ -36,7 +36,7 @@ jobs:
           node packages/game/artwork/build-substrates-hd.mjs .zeroemit/terrain-pack-hd-again
           diff -r .zeroemit/terrain-pack-hd .zeroemit/terrain-pack-hd-again
       - run: node packages/game/artwork/verify-substrates-hd.mjs .zeroemit/terrain-pack-hd .zeroemit/terrain-pack .zeroemit/biomerenderer-hd
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: zeroemit-terrain-pack-hd
           path: .zeroemit/terrain-pack-hd/

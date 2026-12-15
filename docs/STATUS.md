@@ -33,6 +33,33 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 `filter(Integer)`, `filter(List)`, `filter(Number)`… garde les éléments de ce type, avec les mêmes types que `instanceof` ; `String` reste refusé (un GString n'en est pas un). Cas `filter-type`.
 
+### 2026-12-15 — Messages d'erreur du débutant : méthode absente (#137)
+
+Une méthode qui n'existe pas arrête Nextflow avec `Missing process or function name(args)` (arguments affichés en liste, rien s'il n'y en a pas ; une closure y porte un nom de classe avec un code de hachage, que le simulateur ne reproduit pas). Le simulateur s'arrête de la même façon (erreur d'exécution, plus un refus) pour les méthodes sondées : `max`, `min`, `pow`, `sqrt`, `ceil`, `floor`, `round` sur un entier, `ceil` et `floor` sur un décimal, `length` et `sumBy` sur une liste, `sum`, `sumBy` et `length` sur une Map, `upper`, `lower`, `toUpper`, `substr`, `splitBy` sur un texte, chacune suivie de ce qu'il faut écrire. Une méthode hors de cette liste reste un refus : le simulateur ne sait pas si Nextflow la connaît. Extraits `error-messages` (21 qui échouent dans Nextflow, 6 qui réussissent et ne doivent pas être touchés).
+
+### 2026-12-15 — Release engineering : versions, Release Please, artefacts (#188, #97)
+- **Fait** :
+  - une seule version applicative (`package.json` racine, `0.0.0`), tenue par Release Please en mode manifeste, avec une cible `0.1.0-beta.1` depuis `40e72ea` (`bootstrap-sha`) ;
+  - `CHANGELOG.md` ;
+  - `release-please.yml`, sur `release/**` seulement ;
+  - `release-artifacts.yml` : la CI réutilisée sur le tag, puis le ZIP reproductible, le manifeste `zeroemit.build-manifest/1`, le SBOM CycloneDX, les licences et `SHA256SUMS` ;
+  - `pr-conventions.yml` (Conventional Commits) ;
+  - toutes les actions épinglées par SHA, et `ci.yml` réutilisable (`workflow_call`, `ref`) ;
+  - la version et le commit injectés dans le jeu (`__GAME_VERSION__`, `__GAME_COMMIT__`, `build-info.json`) ;
+  - `docs/RELEASING.md` et l'ADR 0030 (accepté par le propriétaire le 2026-12-15).
+- **Vérifié** : deux constructions successives donnent le même ZIP, octet pour octet ; aucun chemin local dans les artefacts ; les YAML des workflows se lisent.
+- **Fait aussi** : ruleset `release/**: PR + CI required` (mêmes règles que `main`) ; GitHub App de release installée sur ce seul dépôt (`RELEASE_APP_CLIENT_ID`, `RELEASE_APP_PRIVATE_KEY`).
+- **Reste, sur décision du propriétaire** :
+  - fusionner cette PR, puis sa reprise sur `release/0.1` (créée depuis `40e72ea` le 2026-12-15) ;
+  - choisir le canal de distribution privée ;
+  - décider de l'avenir de `pages.yml`.
+- **Suite** : afficher la version et le commit court dans l'interface (PR séparée, `/impeccable shape`).
+- **Piège** : un `GITHUB_TOKEN` ne déclenche aucun workflow. La release PR qu'il ouvre n'a donc pas de CI tant qu'aucune GitHub App n'est configurée.
+
+### 2026-12-15 — ADR 0029 : ordonnanceur simulé (accepté, #137)
+- **Fait** : ADR 0029 au statut « proposé » : ordonnanceur à événements discrets avec temps simulé, ressources de `infrastructure`, garanties (trace v2 inchangée, sortie et trace de l'acte 4 identiques pour toutes les graines, empreintes jamais régénérées), frontière temps simulé / mesure réelle, ce qui n'est pas modélisé, procédure de divergence soumise au propriétaire. Aucun code.
+- **Reste** : la PR 4 sur une branche dédiée (ADR accepté par le propriétaire le 2026-12-15).
+
 ### 2026-12-15 — `fromFilePairs` (`flat`, `size`), `toSortedList` sur listes (#137, mission opérateurs, 8)
 
 `fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.

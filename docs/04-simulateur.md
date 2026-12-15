@@ -4,7 +4,7 @@ Le simulateur exécute dans le navigateur (et dans Node) un sous-ensemble de la 
 
 ## Principes
 
-1. **Sous-ensemble strict, erreurs explicites.** On ne vise pas tout Nextflow. Toute construction hors sous-ensemble lève `UnsupportedFeature` avec un message : « non pris en charge par le simulateur, ce niveau se joue en mode local ».
+1. **Tout ce qu'un débutant peut écrire, vérifié** (ADR 0027). Le but est d'accepter ce qu'on trouve dans la documentation officielle en syntaxe stricte, sans attendre qu'un niveau en ait besoin. Tant qu'une construction n'est pas vérifiée par la conformité, elle lève `UnsupportedFeature`, avec un message qui dit ce qui manque et propose un chemin (la construction enseignée, ou le mode local).
 2. **Fidélité vérifiée.** Chaque sémantique implémentée est couverte par un cas de conformité contre le vrai Nextflow (voir `03-architecture.md`).
 3. **Reproductible.** Tout hasard passe par un générateur à graine ; la graine est affichée dans la console.
 4. **Sans DOM.** Le paquet ne dépend que de lui-même (et de l'analyseur syntaxique). Le jeu et la CLI le consomment.

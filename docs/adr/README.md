@@ -31,6 +31,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0025](0025-parcelle-illustree-hd.md) | La parcelle illustrée en haute définition | Accepté |
 
 | [0026](0026-agent-consumables.md) | Fabrication et consommation des premiers agents | Proposé |
+| [0027](0027-couverture-du-simulateur.md) | Le simulateur couvre ce qu'un débutant peut écrire | Accepté |
 
 ## Gabarit
 

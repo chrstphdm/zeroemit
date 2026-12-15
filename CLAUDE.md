@@ -143,7 +143,7 @@ pnpm lint:levels         # schéma + nextflow lint sur tous les niveaux
 ## Ce qu'il ne faut pas faire
 
 - Ajouter un backend qui exécute le code des joueurs : hors périmètre (coût, sécurité). Le mode navigateur est 100 % statique.
-- Élargir le sous-ensemble du simulateur « pour être complet » : on l'élargit seulement quand un niveau en a besoin.
+- Élargir le simulateur sans cas de conformité : il couvre tout ce qu'un débutant peut écrire en suivant la documentation (ADR 0027), mais chaque construction ajoutée est vérifiée contre le vrai Nextflow ; tant qu'elle ne l'est pas, il la refuse avec un message qui guide.
 - Écrire des niveaux avant que le format YAML et son schéma soient figés (jalon 0).
 - Mettre de vraies données (biologiques, environnementales, personnelles) ou des identifiants réels dans les niveaux.
 - Ajouter un classement qui ferait confiance au score envoyé par le joueur : un score n'est valable que s'il a été recalculé par la GitHub Action.

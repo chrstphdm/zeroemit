@@ -7,9 +7,11 @@ import { lintScript } from "./lint.js";
 import type { Diagnostic } from "./parser/parse.js";
 import { Network, seededRandom } from "./runtime/dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./runtime/errors.js";
-import { Interpreter } from "./runtime/interpreter.js";
+import { Interpreter, type InterpreterHost } from "./runtime/interpreter.js";
 import type { TaskExecutor, ProducedFile, TaskSchedule, TaskDiagnostic } from "./runtime/path-process.js";
 import { VirtualFs } from "./runtime/vfs.js";
+import { resolveScope } from "./config/resolve.js";
+import { configParams } from "./runtime/launch-params.js";
 import { Tracer, type Trace } from "./trace.js";
 
 /** Launch directory of the virtual file system. Printed paths are shown relative to it. */
@@ -22,6 +24,8 @@ export interface RunOptions {
   seed?: number;
   /** Optional pure capability for the supported process subset; never a shell. */
   taskExecutor?: TaskExecutor;
+  /** The launch line of the level (`launch` field): profiles of `-profile a,b` and `--name value` parameters. */
+  launch?: { profile?: readonly string[]; params?: Readonly<Record<string, string | number | boolean>> };
 }
 
 export interface RunError {
@@ -64,31 +68,58 @@ export function run(script: string, options: RunOptions = {}): RunResult {
     return result;
   }
 
+  let partial = "";
   const network = new Network(seededRandom(seed), tracer);
   const produced: ProducedFile[] = [];
   const schedules:TaskSchedule[]=[];
   const taskDiagnostics:TaskDiagnostic[]=[];
   if (options.taskExecutor !== undefined) {result.producedFiles = produced;result.taskSchedules=schedules;result.taskDiagnostics=taskDiagnostics;}
-  const interpreter = new Interpreter({
+  const host: InterpreterHost = {
     network,
     ...(options.taskExecutor === undefined ? {} : {taskExecutor: options.taskExecutor, produced,schedules,taskDiagnostics}),
     fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
     println: (text) => {
-      const lines = normalise(text).split("\n");
+      const lines = normalise(partial + text).split("\n");
+      partial = "";
+      const stdout = result.stdout.length;
+      result.stdout.push(...lines);
+      tracer.println(stdout, lines.length);
+    },
+    print: (text) => {
+      // Text without an end of line waits for the next one, as on a terminal.
+      const all = partial + text;
+      const end = all.lastIndexOf("\n");
+      if (end < 0) {
+        partial = all;
+        return;
+      }
+      const lines = normalise(all.slice(0, end)).split("\n");
+      partial = all.slice(end + 1);
       const stdout = result.stdout.length;
       result.stdout.push(...lines);
       tracer.println(stdout, lines.length);
     },
     view: (text) => {
-      const line = normalise(text);
+      const line = normalise(partial + text);
+      partial = "";
       const rank = result.stdout.length;
       result.viewLines.push(line);
       const lines = line.split("\n");
       result.stdout.push(...lines);
       return { stdout: rank, count: lines.length };
     },
-  });
+  };
+  const interpreter = new Interpreter(host);
   try {
+    const config = options.files?.["nextflow.config"];
+    if (config !== undefined || options.launch !== undefined) {
+      const scope = resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] });
+      host.config = scope;
+      host.launchParams = {
+        config: configParams(scope),
+        launch: options.launch?.params ?? {},
+      };
+    }
     interpreter.runWorkflow(linted.script);
     network.run();
   } catch (error) {
@@ -102,6 +133,11 @@ export function run(script: string, options: RunOptions = {}): RunResult {
       column: at.column,
     };
     tracer.error(at, error.message);
+  }
+  if (partial !== "") {
+    const stdout = result.stdout.length;
+    result.stdout.push(normalise(partial));
+    tracer.println(stdout, 1);
   }
   result.trace = tracer.finish();
   return result;

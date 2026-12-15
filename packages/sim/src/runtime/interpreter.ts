@@ -9,6 +9,7 @@
 import type * as N from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { NOT_HANDLED, listMethod } from "./list-methods.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
@@ -19,6 +20,7 @@ import {
   JsonSlurper,
   NfPath,
   parseJson,
+  MapEntry,
   RuntimeObject,
   truth,
   typeName,
@@ -364,6 +366,12 @@ export class Interpreter {
         if (Array.isArray(right)) return right.some((item) => equals(item, left));
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
+      case "<=>": {
+        // Integers and strings give -1, 0 or 1 (conformance case list-methods).
+        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
+        if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
+        return left === right ? 0 : (left as number | string) < (right as number | string) ? -1 : 1;
+      }
       case "==":
         return equals(left, right);
       case "!=":
@@ -537,6 +545,7 @@ function destructure(value: Value, count: number, at: N.Position): Value[] {
 function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
+  if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
   if (object instanceof ChannelOut) {
     try {
       return object.get(name);
@@ -592,6 +601,17 @@ function closureArg(args: Value[], name: string): Closure {
   return value;
 }
 
+/**
+ * Calls the closure of a map method on one entry: a closure with two
+ * parameters gets the key and the value, one with one parameter (or `it`)
+ * gets the entry (conformance case map-iteration).
+ */
+function mapCall(interp: Interpreter, closure: Closure, [key, value]: [MapKey, Value], name: string): Value {
+  if (closure.paramCount === 2) return interp.callClosure(closure, [key, value]);
+  if (closure.paramCount <= 1) return interp.callClosure(closure, [new MapEntry(key, value)]);
+  throw new UnsupportedFeature(`\`${name}\` on a map with a closure of ${closure.paramCount} parameters: take the entry, or a key and a value`);
+}
+
 /** The Groovy methods of the subset, on strings, lists and maps. */
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
@@ -611,6 +631,8 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
     const result = stringMethod(object, name, args, at);
     if (result !== undefined) return result;
   } else if (Array.isArray(object)) {
+    const handled = listMethod(object, name, args, (closure, values) => interp.callClosure(closure, values), at);
+    if (handled !== NOT_HANDLED) return handled;
     switch (name) {
       case "size":
         arity(0);
@@ -652,13 +674,6 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         for (const item of object) interp.callClosure(closure, [item]);
         return object;
       }
-      case "sum": {
-        arity(0);
-        // An empty list sums to null; only integers are supported.
-        if (object.length === 0) return null;
-        if (!object.every((item) => typeof item === "number")) throw new UnsupportedFeature("`sum` of values that are not all integers");
-        return integer((object as number[]).reduce((a, b) => a + b, 0));
-      }
       case "groupBy": {
         const closure = closureArg(args, name);
         const groups: GMap = new Map();
@@ -687,10 +702,35 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return object.has(mapKey(args[0]!, at));
       case "each": {
         const closure = closureArg(args, name);
-        if (closure.paramCount !== 2) throw new UnsupportedFeature("`each` on a map with a closure that does not take a key and a value");
-        for (const [k, v] of object) interp.callClosure(closure, [k, v]);
+        for (const entry of object) mapCall(interp, closure, entry, name);
         return object;
       }
+      case "collect": {
+        const closure = closureArg(args, name);
+        return [...object].map((entry) => mapCall(interp, closure, entry, name));
+      }
+      case "findAll": {
+        const closure = closureArg(args, name);
+        const kept: GMap = new Map();
+        for (const entry of object) if (truth(mapCall(interp, closure, entry, name))) kept.set(entry[0], entry[1]);
+        return kept;
+      }
+      case "find": {
+        const closure = closureArg(args, name);
+        for (const entry of object) if (truth(mapCall(interp, closure, entry, name))) return new MapEntry(entry[0], entry[1]);
+        return null;
+      }
+      case "any": {
+        const closure = closureArg(args, name);
+        return [...object].some((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "every": {
+        const closure = closureArg(args, name);
+        return [...object].every((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "sum":
+        // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).
+        throw new UnsupportedFeature("`sum` on a map: Nextflow does not accept it. Sum the values instead, with `values().sum()` or `collect { k, v -> v }.sum()`", at);
     }
   }
   throw new UnsupportedFeature(`The method \`${name}\` of a ${typeName(object)}`, at);

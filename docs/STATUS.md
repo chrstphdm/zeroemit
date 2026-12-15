@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Expressions régulières : `~/re/`, `==~`, `=~`, `filter` (#137, mission opérateurs, 3)
+
+`~/re/` (Pattern, affiché comme sa source), `==~` (texte entier), `=~` (matcher : vrai si `find()`, `find`, `matches`, `groupCount`, `m[i]`, `m[i][j]`, `size`), `String.matches`, `filter(~/re/)` (texte entier, une valeur non texte est refusée) et `filter(valeur)` (égalité). Le traducteur Java vers JavaScript de `string-methods.ts` reste la seule porte d'entrée : ce qui se lit différemment est refusé. Cas `regex-basics`. `filter(Type)` viendra avec `instanceof`.
+
 ### 2026-12-15 — `branch` avec `return`, `tuple()` (#137, mission opérateurs, 2)
 
 `return valeur` en fin de bloc d'étiquette de `branch` donne la valeur du bloc, comme une dernière expression (sonde Nextflow 26.10.7) ; un `return` ailleurs reste refusé. `tuple(a, b)` donne la liste `[a, b]`. Cas `branch-return-tuple`.

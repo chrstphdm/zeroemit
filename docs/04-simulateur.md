@@ -242,6 +242,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| `~/re/`, `==~`, `=~` (condition, `find`, `groupCount`, `m[i]`, `m[i][j]`), `String.matches`, `filter(~/re/)` (texte entier) et `filter(valeur)` | ✅ | `regex-basics` |
 | `branch` : `return valeur` en fin de bloc ; `tuple(a, b)` (la liste `[a, b]`) | ✅ | `branch-return-tuple` |
 | `multiMap` (étiquettes, bloc par étiquette, `.set { r }` sur plusieurs sorties ; étiquette répétée et `return` refusés) | ✅ | `multi-map` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |

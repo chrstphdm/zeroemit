@@ -9,6 +9,7 @@
 import type * as N from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { NOT_HANDLED, listMethod } from "./list-methods.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
@@ -363,6 +364,12 @@ export class Interpreter {
         if (Array.isArray(right)) return right.some((item) => equals(item, left));
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
+      case "<=>": {
+        // Integers and strings give -1, 0 or 1 (conformance case list-methods).
+        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
+        if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
+        return left === right ? 0 : (left as number | string) < (right as number | string) ? -1 : 1;
+      }
       case "==":
         return equals(left, right);
       case "!=":
@@ -648,6 +655,8 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
       }
     }
   } else if (Array.isArray(object)) {
+    const handled = listMethod(object, name, args, (closure, values) => interp.callClosure(closure, values), at);
+    if (handled !== NOT_HANDLED) return handled;
     switch (name) {
       case "size":
         arity(0);
@@ -688,13 +697,6 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         const closure = closureArg(args, name);
         for (const item of object) interp.callClosure(closure, [item]);
         return object;
-      }
-      case "sum": {
-        arity(0);
-        // An empty list sums to null; only integers are supported.
-        if (object.length === 0) return null;
-        if (!object.every((item) => typeof item === "number")) throw new UnsupportedFeature("`sum` of values that are not all integers");
-        return integer((object as number[]).reduce((a, b) => a + b, 0));
       }
       case "groupBy": {
         const closure = closureArg(args, name);

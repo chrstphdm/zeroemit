@@ -65,7 +65,7 @@ describe("run", () => {
     ["`fromList` on a string", workflow("    channel.fromList('abc').view()")],
     ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
-    ["`sum` of strings", workflow("    println(['a', 'b'].sum())")],
+    ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
     ["`each` on a map with one parameter", workflow("    [a: 1].each { e -> println(e) }")],
     ["`new` on another class", workflow("    println(new java.util.Random())")],
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],

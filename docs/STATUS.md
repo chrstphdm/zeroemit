@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Méthodes de liste du simulateur (#137, famille 2)
+
+- **Fait** : `any`, `every`, `inject` (avec ou sans valeur initiale), `toSorted` (sans closure, clé, comparateur), `toUnique` (idem), `max`, `min` (idem), `sum` (entiers, chaînes, listes ; avec closure), `join()`, `collectMany`, `take`, `takeWhile`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect`, et `<=>` sur entiers et chaînes. Code dans `runtime/list-methods.ts`. Cas de conformité `list-methods` et `list-methods-more`, enregistrés avec Nextflow 26.10.7.
+- **Refusés avec message** : `sort` et `unique` (non documentés, modifient la liste en place ; le message renvoie à `toSorted` et `toUnique`), `flatten` sur liste, `getIndices` (intervalle), `toSet` (Set), tris de valeurs non comparables, closures à mauvais nombre de paramètres, `subList` hors bornes, `collate` de taille 0.
+- **Piège** : la sonde réelle montre que `sort()` et `unique()` changent la liste d'origine. La page `List` de la stdlib ne les documente pas.
+- **Reste** : mettre à jour les lignes « List » de l'inventaire (#141) à la fusion.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

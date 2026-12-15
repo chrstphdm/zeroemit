@@ -30,7 +30,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 ## Journal
 
 ### 2026-12-15 — Ordonnanceur, 1/n : la couture (#137, ADR 0029)
-- **Fait** : `runtime/scheduler.ts` : `Scheduler` et la politique `SeededCompletion` (l'ordre des fins tiré de la graine, tirage pour tirage comme l'ancien code de `Network`). `Network` lui délègue `deferTask` et le choix de la prochaine fin. Aucun changement de comportement : les 1 480 empreintes de `scheduler-fingerprints.json` passent sans être touchées.
+- **Fait** : `runtime/scheduler.ts` : `Scheduler` et la politique `SeededCompletion` (l'ordre des fins tiré de la graine, tirage pour tirage comme l'ancien code de `Network`). `Network` lui délègue `deferTask` et le choix de la prochaine fin. Aucun changement de comportement : les 621 empreintes (54 niveau×code) de `scheduler-fingerprints.json` passent sans être touchées.
 - **Reste** : le champ `infrastructure` (modèle `local`), l'horloge simulée, l'admission selon les ressources, le temps des tâches.
 
 ### 2026-12-15 — Empreintes avant l'ordonnanceur (#137, ADR 0029)

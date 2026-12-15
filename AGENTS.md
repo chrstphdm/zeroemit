@@ -13,7 +13,7 @@ Les règles communes du projet sont dans [CLAUDE.md](CLAUDE.md). Les lire intég
 
 ## Versions et releases
 
-- Suivre [docs/RELEASING.md](docs/RELEASING.md) et l'[ADR 0030](docs/adr/0030-versions-et-livraison.md) (proposé).
+- Suivre [docs/RELEASING.md](docs/RELEASING.md) et l'[ADR 0030](docs/adr/0030-versions-et-livraison.md) (accepté).
 - Titres de PR et sujets de commits en Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`), vérifiés par `pr-conventions.yml`.
 - Ne jamais modifier la version à la main : Release Please la tient. Une seule version applicative, celle du `package.json` racine.
 - La bêta 0.1 vit sur `release/0.1`, issue de `40e72ea` (#97). Une correction y entre par cherry-pick (`-x`) d'un commit déjà fusionné sur `main`, dans une PR dédiée.

@@ -38,11 +38,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
   - `pr-conventions.yml` (Conventional Commits) ;
   - toutes les actions épinglées par SHA, et `ci.yml` réutilisable (`workflow_call`, `ref`) ;
   - la version et le commit injectés dans le jeu (`__GAME_VERSION__`, `__GAME_COMMIT__`, `build-info.json`) ;
-  - `docs/RELEASING.md` et l'ADR 0030 (proposé).
+  - `docs/RELEASING.md` et l'ADR 0030 (accepté par le propriétaire le 2026-12-15).
 - **Vérifié** : deux constructions successives donnent le même ZIP, octet pour octet ; aucun chemin local dans les artefacts ; les YAML des workflows se lisent.
 - **Reste, sur décision du propriétaire** :
-  - accepter l'ADR 0030 ;
-  - créer `release/0.1` depuis `40e72ea` et y reprendre cette PR ;
+  - fusionner cette PR, puis sa reprise sur `release/0.1` (créée depuis `40e72ea` le 2026-12-15) ;
   - étendre le ruleset à `release/**` ;
   - choisir le token de la release PR (GitHub App recommandée) ;
   - choisir le canal de distribution privée ;

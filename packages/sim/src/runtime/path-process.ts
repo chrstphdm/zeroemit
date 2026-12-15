@@ -1,6 +1,7 @@
 import type { ProcessNode, Expr, Stmt, Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { parseDirectives, type DirectiveValue } from "./directives.js";
 import { NfPath, isMap, type Value } from "./values.js";
 import type { VirtualFs } from "./vfs.js";
 
@@ -53,6 +54,8 @@ export interface TaskScheduleEvent {
 export interface TaskSchedule {
   readonly process:string;
   readonly maxForks:number|null;
+  /** The literal directives of the process (resources as bytes and milliseconds). */
+  readonly directives:Readonly<Record<string,DirectiveValue>>;
   readonly events:TaskScheduleEvent[];
 }
 interface PathProcess {
@@ -64,6 +67,7 @@ interface PathProcess {
   outputs: {name:string;label:string|null}[];
   meta: string | null;
   maxForks: number | null;
+  directives: Readonly<Record<string, DirectiveValue>>;
   script: string[];
   interpolations: string[];
 }
@@ -80,14 +84,9 @@ function declaration(stmt: Stmt | undefined): Expr | undefined {
   return stmt?.kind === "expr" && stmt.labels.length === 0 ? stmt.expr : undefined;
 }
 function compile(p: ProcessNode): PathProcess {
-  if (p.directives.length > 1 || (p.inputs.length < 1 || p.inputs.length > 3) || (p.outputs.length < 1 || p.outputs.length > 2) || p.when !== null ||
+  if ((p.inputs.length < 1 || p.inputs.length > 3) || (p.outputs.length < 1 || p.outputs.length > 2) || p.when !== null ||
       p.stub !== null || p.type !== "script" || p.exec.statements.length !== 1) return unsupported(p);
-  let maxForks:number|null=null;
-  if(p.directives.length){
-    const limit=argsOf(declaration(p.directives[0]),"maxForks",1)?.[0];
-    if(limit?.kind!=="constant"||typeof limit.value!=="number"||!Number.isSafeInteger(limit.value)||limit.value<=0)return unsupported(p);
-    maxForks=limit.value;
-  }
+  const {maxForks,values:directives}=parseDirectives(p);
   const inDecl=declaration(p.inputs[0]),body=p.exec.statements[0];
   const inTuple=argsOf(inDecl,"tuple",2);
   let meta:string|null=null;
@@ -138,9 +137,9 @@ function compile(p: ProcessNode): PathProcess {
   if(outputs.length===1?outputs[0]!.label!==null:outputs.some(o=>o.label===null))return unsupported(p);
   const expr = body.expr;
   if (expr.kind === "constant" && typeof expr.value === "string")
-    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,script:[expr.value],interpolations:[]};
+    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,script:[expr.value],interpolations:[]};
   if (expr.kind === "gstring" && expr.values.every(v=>v.kind==="variable" && (v.name===input.name||v.name===resource||v.name===threshold)))
-    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,script:expr.strings,interpolations:expr.values.map(v=>v.kind==='variable'?v.name:'')};
+    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,script:expr.strings,interpolations:expr.values.map(v=>v.kind==='variable'?v.name:'')};
   return unsupported(p);
 }
 
@@ -163,7 +162,7 @@ export class PathProcesses {
     if(channels[2]&&channels[2].mode!=="value")throw new UnsupportedFeature("Third val input requires a value channel",at);
     const allValues=channels.every(c=>c.mode==="value");
     const node=this.network.node(name,at),outs=p.outputs.map((_,i)=>this.network.channel(node,i,allValues?"value":"queue"));
-    const schedule:TaskSchedule={process:name,maxForks:p.maxForks,events:[]};
+    const schedule:TaskSchedule={process:name,maxForks:p.maxForks,directives:p.directives,events:[]};
     this.schedules.push(schedule);
     const pending:{value:Value;item:number;resource?:{value:Value;item:number};threshold?:{value:Value;item:number}}[]=[];
     let active=0,ended=false,closed=false;

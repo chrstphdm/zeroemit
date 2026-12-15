@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Directives littérales (#137, famille 10, PR 1)
+- **Fait** : `runtime/directives.ts` lit `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` (une seule directive n'est plus imposée) ; elles sont conservées sur `taskSchedules[].directives` (mémoire en octets, durée en millisecondes). Le plan en sept PR est sur #137.
+- **Sondé avec Nextflow 26.10.7** : à la lecture, seuls `label` (`Not a valid process label: …`) et `errorStrategy` (`Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry`) échouent ; `cpus 'a'`, `memory 'abc'`, `time 'x'` échouent à la première tâche, `cpus 0`, `queue 1`, `maxRetries -1` et `maxRetries 'a'` passent ; une directive répétée garde la dernière valeur. Le simulateur refuse plutôt qu'imiter les valeurs invalides dont l'échec vient plus tard.
+- **Limite** : un process ne tourne dans le simulateur qu'avec la capacité `executeStationTask`, donc pas de cas `conformance/cases` pour les directives : tests unitaires et sondes natives seulement.
+
 ### 2026-12-15 — Fabriques de channel (#137, famille 9)
 - **Fait** : options de `channel.fromPath` — `type` (`file`, `dir`, `any`), `hidden`, `maxDepth`, `checkIfExists`, glob `**`, liste de motifs ; cas `from-path-options` et `channel-factories` (`value`, `empty`, `of`, `fromList`) enregistrés avec Nextflow 26.10.7. Les messages d'erreur du vrai Nextflow (option inconnue, `type` ou `hidden` invalide, `checkIfExists`) sont repris et testés en unitaire.
 - **Règles sondées** : `hidden` ne regarde que le nom du fichier (un fichier d'un dossier caché est trouvé par `**`) ; un motif dont le dernier segment commence par un point (`.*`) trouve les fichiers cachés sans l'option ; `maxDepth` compte les dossiers sous celui qui précède le premier caractère de glob ; `**/` exige au moins un dossier ; un chemin sans glob est rendu tel quel, même avec `type`.

@@ -53,3 +53,41 @@ describe("single path process, opt-in virtual task capability",()=>{
   expect(overwritten.error?.kind).toBe("script");expect(overwritten.producedFiles).toEqual([]);
  });
 });
+
+describe("literal process directives",()=>{
+ const withDirectives=(lines:string)=>script.replace("process UPPER {\n",`process UPPER {\n ${lines}\n`);
+ it("keeps them on the schedule, resources in bytes and milliseconds, the last write winning",()=>{
+  const result=run(withDirectives("tag 'upper'\n label 'small'\n cpus 1\n cpus 2\n memory '4 GB'\n time '1h'\n queue 'long'\n clusterOptions '--x'\n maxRetries 3\n errorStrategy 'retry'\n maxForks 2"),{files,taskExecutor:executor});
+  expect(result.error).toBeNull();
+  expect(result.taskSchedules![0]).toMatchObject({maxForks:2,directives:{tag:"upper",label:"small",cpus:2,memory:4*1024**3,time:3_600_000,queue:"long",clusterOptions:"--x",maxRetries:3,errorStrategy:"retry",maxForks:2}});
+  expect([...result.stdout].sort()).toEqual(["ALPHA","BETA"]);
+ });
+ it("reads a number as bytes or milliseconds, and units of other spellings",()=>{
+  const result=run(withDirectives("memory 1024\n time '30 min'"),{files,taskExecutor:executor});
+  expect(result.taskSchedules![0]!.directives).toMatchObject({memory:1024,time:1_800_000});
+ });
+ it("reads an error strategy whatever its case, and keeps it in lower case",()=>{
+  const result=run(withDirectives("errorStrategy 'Retry'"),{files,taskExecutor:executor});
+  expect(result.error).toBeNull();
+  expect(result.taskSchedules![0]!.directives).toMatchObject({errorStrategy:"retry"});
+ });
+ it("fails like Nextflow on a bad label or error strategy",()=>{
+  expect(run(withDirectives("label 'a b'"),{files,taskExecutor:executor}).error).toMatchObject({kind:"script",message:expect.stringContaining("Not a valid process label: a b")});
+  expect(run(withDirectives("errorStrategy 'foo'"),{files,taskExecutor:executor}).error).toMatchObject({kind:"script",message:"Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry"});
+ });
+ it.each([
+  ["container","container 'ubuntu'","`container`"],
+  ["publishDir","publishDir 'out'","`publishDir`"],
+  ["a text for cpus","cpus 'a'","`cpus`"],
+  ["a bad memory","memory 'abc'","`memory`"],
+  ["half a byte","memory '0.5 B'","`memory`"],
+  ["a bad time","time 'x'","`time`"],
+  ["a negative maxRetries","maxRetries -1","`maxRetries`"],
+  ["a number for queue","queue 1","`queue`"],
+  ["a closure","memory { 4.GB }","`memory`"],
+ ])("refuses %s with a message that guides",(_name,line,needle)=>{
+  const error=run(withDirectives(line),{files,taskExecutor:executor}).error;
+  expect(error?.kind).toBe("unsupported");expect(error?.message).toContain(needle);
+ });
+});
+

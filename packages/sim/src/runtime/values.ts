@@ -13,7 +13,7 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 export type MapKey = string | number | boolean;
 export type GMap = Map<MapKey, Value>;
 
-export type Value = null | string | number | boolean | Value[] | GMap | NfPath | Closure | RuntimeObject | JsonSlurper;
+export type Value = null | string | number | boolean | Value[] | GMap | NfPath | Closure | RuntimeObject | JsonSlurper | MapEntry;
 
 /** A file path, absolute in the virtual file system. */
 export class NfPath {
@@ -48,6 +48,18 @@ export function toBag(items: readonly Value[]): Bag {
   const bag = new Bag();
   bag.push(...items);
   return bag;
+}
+
+/** A `Map.Entry`, what a one-parameter closure receives when it iterates over a map: `entry.key`, `entry.value`. */
+export class MapEntry {
+  constructor(
+    readonly key: MapKey,
+    readonly value: Value,
+  ) {}
+
+  describe(): string {
+    return "Entry";
+  }
 }
 
 /**
@@ -107,6 +119,46 @@ export class ErrorValue extends RuntimeObject {
 
   describe(): string {
     return "Exception";
+  }
+}
+
+/**
+ * A `java.math.BigDecimal`, what Groovy makes of `1.5` and of `/` on integers:
+ * `unscaled / 10^scale`. Arithmetic is in numbers.ts; printing follows
+ * `BigDecimal.toString` (scientific notation included).
+ */
+export class Decimal extends RuntimeObject {
+  constructor(
+    readonly unscaled: bigint,
+    readonly scale: number,
+  ) {
+    super();
+  }
+
+  override describe(): string {
+    return "BigDecimal";
+  }
+
+  override toString(): string {
+    const negative = this.unscaled < 0n;
+    const digits = (negative ? -this.unscaled : this.unscaled).toString();
+    const sign = negative ? "-" : "";
+    if (this.scale === 0) return sign + digits;
+    const adjusted = -this.scale + (digits.length - 1);
+    if (this.scale > 0 && adjusted >= -6) {
+      if (this.scale >= digits.length) return `${sign}0.${"0".repeat(this.scale - digits.length)}${digits}`;
+      return `${sign}${digits.slice(0, digits.length - this.scale)}.${digits.slice(digits.length - this.scale)}`;
+    }
+    const mantissa = digits.length > 1 ? `${digits[0]}.${digits.slice(1)}` : digits;
+    return `${sign}${mantissa}E${adjusted > 0 ? "+" : ""}${adjusted}`;
+  }
+
+  /** `compareTo`: numeric, whatever the scales. */
+  compare(other: Decimal): number {
+    const scale = Math.max(this.scale, other.scale);
+    const a = this.unscaled * 10n ** BigInt(scale - this.scale);
+    const b = other.unscaled * 10n ** BigInt(scale - other.scale);
+    return a < b ? -1 : a > b ? 1 : 0;
   }
 }
 
@@ -177,6 +229,7 @@ export function format(value: Value): string {
   if (value === null) return "null";
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (value instanceof Decimal) return value.toString();
   if (value instanceof Range) return value.text;
   if (Array.isArray(value)) return `[${value.map(format).join(", ")}]`;
   if (isMap(value)) {
@@ -184,6 +237,7 @@ export function format(value: Value): string {
     return `[${[...value].map(([k, v]) => `${format(k)}:${format(v)}`).join(", ")}]`;
   }
   if (value instanceof NfPath) return value.path;
+  if (value instanceof MapEntry) return `${format(value.key)}=${format(value.value)}`;
   if (value instanceof ErrorValue) {
     if (value.exception === null) throw new UnsupportedFeature("Printing an exception whose class the simulator does not know");
     return `${value.exception}: ${value.message}`;
@@ -196,6 +250,7 @@ export function truth(value: Value): boolean {
   if (value === null) return false;
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0;
+  if (value instanceof Decimal) return value.unscaled !== 0n;
   if (typeof value === "string") return value !== "";
   if (Array.isArray(value)) return value.length > 0;
   if (isMap(value)) return value.size > 0;
@@ -212,7 +267,27 @@ export function equals(a: Value, b: Value): boolean {
     return true;
   }
   if (a instanceof NfPath) return b instanceof NfPath && a.path === b.path;
+  if (a instanceof MapEntry) return b instanceof MapEntry && a.key === b.key && equals(a.value, b.value);
+  // `==` on numbers compares values: 2 == 2.0 and 1.5 == 1.50 (conformance case numbers).
+  if (a instanceof Decimal) return b instanceof Decimal ? a.compare(b) === 0 : typeof b === "number" && a.compare(new Decimal(BigInt(b), 0)) === 0;
+  if (typeof a === "number" && b instanceof Decimal) return b.compare(new Decimal(BigInt(a), 0)) === 0;
   return a === b;
+}
+
+/**
+ * Java `equals`, what `contains`, `indexOf`, `in` and `intersect` use: unlike `==`,
+ * a BigDecimal is equal only to a BigDecimal of the same scale (`[2].contains(2.0)`
+ * and `[1.5].contains(1.50)` are false; conformance case numbers).
+ */
+export function memberEquals(a: Value, b: Value): boolean {
+  if (a instanceof Decimal || b instanceof Decimal) return a instanceof Decimal && b instanceof Decimal && a.unscaled === b.unscaled && a.scale === b.scale;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => memberEquals(x, b[i]!));
+  if (isMap(a)) {
+    if (!isMap(b) || a.size !== b.size) return false;
+    for (const [k, v] of a) if (!b.has(k) || !memberEquals(v, b.get(k)!)) return false;
+    return true;
+  }
+  return equals(a, b);
 }
 
 /** A string that is equal for two values iff `equals` holds: a hash key for `join`. */
@@ -227,6 +302,7 @@ export function hashKey(value: Value): string {
     return `{${entries.join(",")}}`;
   }
   if (value instanceof NfPath) return `p${JSON.stringify(value.path)}`;
+  if (value instanceof MapEntry) return `e${hashKey(value.key)}=${hashKey(value.value)}`;
   throw new UnsupportedFeature(`Using a ${typeName(value)} as a key`);
 }
 

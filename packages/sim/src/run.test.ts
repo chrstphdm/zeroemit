@@ -54,8 +54,9 @@ describe("run", () => {
 
   it.each([
     ["a process", "process A {\n    script:\n    'true'\n}\n" + workflow("")],
-    ["a decimal number", workflow("    println(1.5)")],
-    ["a division with a decimal result", workflow("    println(1 / 2)")],
+    ["a decimal number with an exponent", workflow("    println(1.5e3)")],
+    ["a decimal number with a suffix", workflow("    println(1.5f)")],
+    ["a power that gives a Double", workflow("    println(2 ** -1)")],
     ["a regex separator", workflow("    println('a.b'.split('.'))")],
     ["a splitCsv option", workflow("    channel.fromPath('a.csv').splitCsv(quote: '\"').view()")],
     ["a glob with a character class", workflow("    channel.fromPath('[ab].csv').view()")],
@@ -65,8 +66,9 @@ describe("run", () => {
     ["`fromList` on a string", workflow("    channel.fromList('abc').view()")],
     ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
-    ["`sum` of strings", workflow("    println(['a', 'b'].sum())")],
-    ["`each` on a map with one parameter", workflow("    [a: 1].each { e -> println(e) }")],
+    ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
+    ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],
+    ["a map closure with three parameters", workflow("    [a: 1].each { a, b, c -> println(a) }")],
     ["`new` on another class", workflow("    println(new java.util.Random())")],
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
     ["a numeric JSON key", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"10\": 1}'))")],
@@ -78,6 +80,56 @@ describe("run", () => {
     ["`collect` with a closure", workflow("    channel.of(1).collect { n -> n * 2 }.view()")],
   ])("refuses %s", (_name, script) => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
+  });
+
+  it("iterates over a map with an entry or a key and a value", () => {
+    const script = workflow([
+      "    def m = [oil: 42, plastic: 3, metal: 12]",
+      "    m.each { e -> println(\"${e.key}=${e.value}\") }",
+      "    m.each { k, v -> println(\"${k}:${v}\") }",
+      "    println(m.collect { e -> e })",
+      "    println(m.collect { k, v -> v * 2 })",
+      "    println(m.findAll { e -> e.value > 5 })",
+      "    println(m.find { k, v -> v < 10 })",
+      "    println(m.find { e -> e.value > 99 })",
+      "    println([m.find { k, v -> k == 'metal' }])",
+      "    println(m.any { k, v -> v > 40 })",
+      "    println(m.every { e -> e.value > 5 })",
+      "    println([:].find { k, v -> true })",
+    ].join("\n"));
+    expect(run(script).stdout).toEqual([
+      "oil=42", "plastic=3", "metal=12",
+      "oil:42", "plastic:3", "metal:12",
+      "[oil=42, plastic=3, metal=12]",
+      "[84, 6, 24]",
+      "[oil:42, metal:12]",
+      "plastic=3",
+      "null",
+      "[metal=12]",
+      "true",
+      "false",
+      "null",
+    ]);
+  });
+
+  it("guides the player when `sum` is used with a closure on a map", () => {
+    const error = run(workflow("    [a: 1].sum { k, v -> v }")).error;
+    expect(error?.message).toContain("values().sum()");
+  });
+
+  it.each([
+    ["substring past the end", "println('abc'.substring(1, 9))", "Range [1, 9) out of bounds for length 3"],
+    ["substring with a negative start", "println('abc'.substring(-1))", "Range [-1, 3) out of bounds for length 3"],
+    ["an index past the end", "println('abc'[3])", "Range [3, 4) out of bounds for length 3"],
+    ["a negative index too large", "println('abc'[-5])", "Negative array index [-5] too large for array size 3"],
+    ["multiply by a negative number", "println('ab' * -1)", "multiply() should be called with a number of 0 or greater not: -1"],
+    ["toInteger on a word", "println(' x '.toInteger())", 'For input string: "x"'],
+    ["toInteger out of range", "println('99999999999'.toInteger())", 'For input string: "99999999999"'],
+    ["a missing group", "println('a'.replaceAll('(a)', '$2'))", "No group 2"],
+  ])("fails like Nextflow on %s", (_name, line, message) => {
+    const error = run(workflow("    " + line)).error;
+    expect(error?.kind).toBe("script");
+    expect(error?.message).toContain(message);
   });
 
   it.each([
@@ -94,6 +146,32 @@ describe("run", () => {
     const error = run(workflow("    " + body)).error;
     expect(error?.kind).toBe("script");
     expect(error?.message).toContain(message);
+  });
+
+  it.each([
+    ["a lookahead", "println('a'.replaceAll('(?=a)', 'x'))"],
+    ["a possessive quantifier", "println('a'.replaceAll('a++', 'x'))"],
+    ["an escape that differs", "println('a'.replaceAll('\\\\p{Alpha}', 'x'))"],
+    ["a backslash in the replacement", "println('a'.replaceAll('a', '\\\\n'))"],
+    ["a $ in the replacement", "println('a'.replaceAll('a', '$$'))"],
+    ["`.` on a text with several lines", "println('a\\nb'.replaceAll('.', 'x'))"],
+    ["a `{` that is not a quantifier", "println('a{b'.replaceAll('{', '('))"],
+    ["an unfinished quantifier", "println('a'.replaceAll('a{1', 'x'))"],
+    ["a `]` right after `[`", "println('a]b'.replaceAll('[]]', '.'))"],
+    ["`\\\\S` in a class", "println('a b'.replaceAll('[\\\\S]', '.'))"],
+    ["a regular expression on an emoji", "println('\\ud83d\\ude00'.replaceAll('.', 'x'))"],
+    ["a null argument whose real message was not checked", "println('abc'.indexOf(null))"],
+    ["`toDouble`", "println('1'.toDouble())"],
+    ["`md5`", "println('a'.md5())"],
+    ["`execute`", "println('ls'.execute())"],
+    ["`padLeft`", "println('7'.padLeft(3))"],
+  ])("refuses %s", (_name, line) => {
+    expect(run(workflow("    " + line)).error?.kind).toBe("unsupported");
+  });
+
+  it("calls top-level functions, which do not see the workflow's variables", () => {
+    const script = "def shout(s) {\n    return s.toUpperCase()\n}\n\ndef both(s) {\n    shout(s) + s\n}\n" + workflow("    println(both('a'))");
+    expect(run(script).stdout).toEqual(["Aa"]);
   });
 
   it("runs the first catch that takes the error, and skips the rest", () => {
@@ -151,9 +229,9 @@ describe("run", () => {
     const fn = "def total(reading) {\n    def sum = 0\n    reading.pollutants.each { _name, amount -> sum += amount }\n    return sum\n}\n";
     const body = "    def x = 10\n    x -= 3\n    x += 2\n    def s = 'A'\n    s += 1\n    println(x)\n    println(s)\n    println(total([pollutants: [oil: 42, metals: 8]]))\n    println(total([pollutants: [:]]))";
     expect(run(fn + workflow(body)).stdout).toEqual(["9", "A1", "50", "0"]);
-    const product = run(workflow("    def x = 2\n    x *= 3"));
-    expect(product.error?.kind).toBe("unsupported");
-    expect(product.error?.message).toContain("`*=`");
+    const shift = run(workflow("    def x = 2\n    x <<= 3"));
+    expect(shift.error?.kind).toBe("unsupported");
+    expect(shift.error?.message).toContain("`<<=`");
     const indexed = run(workflow("    def m = [a: 1]\n    m.a += 1"));
     expect(indexed.error?.kind).toBe("unsupported");
   });
@@ -161,7 +239,7 @@ describe("run", () => {
   it("appends with << to a list in place, adds map entries, and keeps null values", () => {
     const body = "    def kept = []\n    [[tile: 'A01'], [tile: 'A02']].each { r -> kept << r.tile }\n    def typo = []\n    [[tile: 'A01']].each { r -> typo << r.title }\n    def chained = []\n    chained << 'a' << 'b'\n    def totals = [A01: 50]\n    totals << [A02: 15]\n    println(kept.join(', '))\n    println(typo.join(', '))\n    println(chained)\n    println(totals)";
     expect(run(workflow(body)).stdout).toEqual(["A01, A02", "null", "[a, b]", "[A01:50, A02:15]"]);
-    expect(run(workflow("    def n = 1\n    n << 2")).error?.kind).toBe("unsupported");
+    expect(run(workflow("    def n = 'a'\n    n << 2")).error?.kind).toBe("unsupported");
   });
 
   it("reports a missing file read by an operator", () => {

@@ -29,6 +29,38 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Directives littérales (#137, famille 10, PR 1)
+- **Fait** : `runtime/directives.ts` lit `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` (une seule directive n'est plus imposée) ; elles sont conservées sur `taskSchedules[].directives` (mémoire en octets, durée en millisecondes). Le plan en sept PR est sur #137.
+- **Sondé avec Nextflow 26.10.7** : à la lecture, seuls `label` (`Not a valid process label: …`) et `errorStrategy` (`Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry`) échouent ; `cpus 'a'`, `memory 'abc'`, `time 'x'` échouent à la première tâche, `cpus 0`, `queue 1`, `maxRetries -1` et `maxRetries 'a'` passent ; une directive répétée garde la dernière valeur. Le simulateur refuse plutôt qu'imiter les valeurs invalides dont l'échec vient plus tard.
+- **Limite** : un process ne tourne dans le simulateur qu'avec la capacité `executeStationTask`, donc pas de cas `conformance/cases` pour les directives : tests unitaires et sondes natives seulement.
+
+### 2026-12-15 — Fabriques de channel (#137, famille 9)
+- **Fait** : options de `channel.fromPath` — `type` (`file`, `dir`, `any`), `hidden`, `maxDepth`, `checkIfExists`, glob `**`, liste de motifs ; cas `from-path-options` et `channel-factories` (`value`, `empty`, `of`, `fromList`) enregistrés avec Nextflow 26.10.7. Les messages d'erreur du vrai Nextflow (option inconnue, `type` ou `hidden` invalide, `checkIfExists`) sont repris et testés en unitaire.
+- **Règles sondées** : `hidden` ne regarde que le nom du fichier (un fichier d'un dossier caché est trouvé par `**`) ; un motif dont le dernier segment commence par un point (`.*`) trouve les fichiers cachés sans l'option ; `maxDepth` compte les dossiers sous celui qui précède le premier caractère de glob ; `**/` exige au moins un dossier ; un chemin sans glob est rendu tel quel, même avec `type`.
+- **Piège** : `channel.value(null)` ne termine pas dans le vrai Nextflow (le script reste bloqué) ; refusé.
+- **Reste** : `fromFilePairs` (`size`, `flat`), `followLinks`, `topic`.
+
+### 2026-12-15 — Trous des méthodes de liste (#137)
+
+- **Fait** : `drop`, `count` (valeur ou closure), `collectEntries` (avec ou sans closure), `eachWithIndex`, `plus` et `+`, `minus` et `-` sur une liste. Cas `list-gaps` (77 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : `drop` d'un nombre négatif ne retire rien ; `count`, `minus` comparent par valeur (`[1, 2.0, 3].minus([2])` rend `[1, 3]`, `[1, 2].count(2.0)` rend `1`) ; `plus` d'une liste concatène, d'une autre valeur l'ajoute (`[1, 2] + null` rend `[1, 2, null]`) ; `collectEntries` lit un résultat `[clé, valeur]` (une liste courte est complétée par `null`, une liste longue est tronquée), une map (ses entrées s'ajoutent) ou `null` (rien) ; `eachWithIndex` rend la liste elle-même.
+- **Refusé, avec message** : un argument de `drop` qui n'est pas un entier, `count()` sans argument, une closure de `collectEntries` qui rend autre chose qu'une liste, une map ou `null`, une clé de map qui n'est ni chaîne, ni entier, ni booléen (liste, décimal, `null`), `eachWithIndex` avec une closure qui n'a pas deux paramètres, `plus` ou `minus` avec deux arguments.
+
+### 2026-12-15 — Inventaire de couverture remis à jour (#137)
+
+- Les lignes de `docs/04-simulateur.md` pour les nombres, les méthodes de liste et les opérateurs de channel (PR #142, #145, #147) étaient restées à ⏳ : elles citent maintenant leurs cas de conformité. Les refus volontaires (`take(0)`, `randomSample` sans graine, `getIndices`, `toSet`) sont notés, et `drop`, `count`, `collectEntries`, `eachWithIndex`, `plus`, `minus` restent à faire (sondés : Nextflow les accepte).
+- **Pas touché** : les lignes des PR de member_B (chaînes, intervalles, `as`, `assert`, `try`/`catch`, `include`, `params`) : à mettre à jour par leur auteur.
+
+### 2026-12-15 — Décimales dans les méthodes de liste (#137)
+
+- **Fait** : `sum`, `max`, `min`, `sort`, `toSorted`, `unique`, `toUnique` et `<=>` acceptent les `BigDecimal`, mêlés ou non aux entiers (comparaison par valeur, `sum` exacte à l'échelle la plus grande). Cas `list-decimals` (39 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : `[2, 2.0].max()` rend `2` et `[2.0, 2].max()` rend `2.0` (le premier des extrêmes égaux gagne) ; `[1.0, 1, 1.00].unique()` rend `[1.0]` (1.0, 1 et 1.00 sont une seule valeur) ; `sort` est stable.
+- **Toujours refusé** : un nombre mêlé à une chaîne ou à `null` (`[1.5, 'a'].max()`, `[1.5, null].sum()`), `sum(initial)`, `unique` avec une closure sur des décimales.
+
+### 2026-12-15 — Trous des Map : `count`, `findResults`, `groupBy`, `collectEntries`, `inject` (#137)
+- **Fait** : ces cinq méthodes sur une map, avec une closure à un paramètre (entrée) ou à deux (clé, valeur). `groupBy` rend une map de maps, `findResults` écarte les `null`, `collectEntries` accepte une map d'une entrée ou une paire `[k, v]` (une clé plus tardive écrase), `inject(initial) { acc, e -> }` reçoit l'entrée. Cas `cases/map-gaps` enregistré avec Nextflow 26.10.7.
+- **Piège** : `collectEntries()` sans closure n'existe pas sur une map dans Nextflow ; refusé.
+
 ### 2026-12-15 — Lecture de `nextflow.config` (#137, famille 10, PR 3)
 - **Fait** : `packages/sim/src/config/` (`parse.ts`, `resolve.ts`, exporté par `resolveConfig(texte, { profiles })`) lit le sous-ensemble strict de la configuration (assignations, blocs, `withName:`/`withLabel:`, `profiles {}`, valeurs littérales) et rend les lignes `clé = valeur` comme `nextflow config -flat`. Cinq cas `conformance/config/<nom>/` (`nextflow.config` et fichier `profile` facultatif), enregistrés par `pnpm conformance:record config/<nom>`, comparés sans tenir compte de l'ordre des lignes (Nextflow imprime les portées dans un ordre à lui).
 - **Sondé avec 26.10.7** : un profil déclaré deux fois est **remplacé** par la dernière déclaration (les autres blocs, `process {}` par exemple, sont fusionnés) ; une affectation de map remplace la map entière ; `withName: 'A|B'` devient la clé `withName:A|B` ; un profil inconnu échoue par `Unknown configuration profile: 'x'` ; les portées inconnues (`foo = 1`) sont acceptées avec un avertissement, comme ici.

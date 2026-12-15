@@ -55,4 +55,47 @@ describe("list methods (family 2, #137)", () => {
     const body = "    def tiles = [[id: 'B', v: 5], [id: 'A', v: 9]]\n    println(tiles.toSorted { t -> t.id }.collect { t -> t.id }.join(','))\n    println(tiles.collect { t -> t.v }.max())\n    println(tiles.inject(0) { acc, t -> acc + t.v })";
     expect(lines(body).stdout).toEqual(["A,B", "9", "14"]);
   });
+
+  it("drops, counts, collects entries, indexes, adds and subtracts lists (conformance case list-gaps)", () => {
+    const body = [
+      "println([1, 2, 3].drop(-1))",
+      "println([1, 2, 2].count(2))",
+      "println([1, 2, 2].count { x -> x > 1 })",
+      "println([[1, 2], [3, 4], [1, 5]].collectEntries())",
+      "println([1, 2].collectEntries { x -> [a: x] })",
+      "println([1, 2] + 3)",
+      "println([1, 2] + [[3]])",
+      "println([1, 2, 2, 3] - [2])",
+      "println([1, 2.0, 3].minus([2]))",
+    ].map((l) => `    ${l}`).join("\n");
+    expect(lines(body).stdout).toEqual(["[1, 2, 3]", "2", "2", "[1:5, 3:4]", "[a:2]", "[1, 2, 3]", "[1, 2, [3]]", "[1, 3]", "[1, 3]"]);
+    expect(lines("    def seen = []\n    [5, 6].eachWithIndex { x, i -> seen << (x * 10 + i) }\n    println(seen)").stdout).toEqual(["[50, 61]"]);
+  });
+
+  it("leaves the source list alone and refuses what Groovy fails on", () => {
+    expect(lines("    def l = [1, 2]\n    def p = l + [3]\n    p << 4\n    println(l)\n    println(p)").stdout).toEqual(["[1, 2]", "[1, 2, 3, 4]"]);
+    for (const call of ["[1].drop('a')", "[1].count()", "[1, 2].collectEntries { x -> x }", "[1].collectEntries { x -> [[x], x] }", "[1].eachWithIndex { x -> x }", "[1].minus(1, 2)"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
+
+  it("handles decimals the way Groovy does (conformance case list-decimals)", () => {
+    const body = [
+      "println([1.10, 2.20].sum())",
+      "println([1, 2.5].sum())",
+      "println([2, 2.0].max())",
+      "println([2.0, 2].min())",
+      "println([2.5, 1.5, 3, 2.0, 2].toSorted())",
+      "println([1.0, 1, 1.00].unique())",
+      "println(2 <=> 2.5)",
+      "println(1.50 <=> 1.5)",
+    ].map((l) => `    ${l}`).join("\n");
+    expect(lines(body).stdout).toEqual(["3.30", "3.5", "2", "2.0", "[1.5, 2.0, 2, 2.5, 3]", "[1.0]", "-1", "0"]);
+  });
+
+  it("still refuses a decimal mixed with a string or a null", () => {
+    for (const call of ["[1.5, 'a'].max()", "[1.5, null].sum()", "1.5 <=> 'a'", "['a', 1.5].sort()"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
 });

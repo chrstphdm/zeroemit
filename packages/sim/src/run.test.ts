@@ -35,12 +35,18 @@ describe("run", () => {
     expect(orders.size).toBeGreaterThan(1);
   });
 
+  it("flattens nested list items without losing values", () => {
+    const result = run(workflow("    channel.of([1, [2, 3]], 4, []).flatten().view()"));
+    expect(result.status).toBe("success");
+    expect(result.stdout).toEqual(["1", "2", "3", "4"]);
+  });
+
   it("refuses what it does not implement, with the position", () => {
-    const result = run(workflow("    channel.of(1, 2).flatten().view()"));
+    const result = run(workflow("    channel.of(1, 2).unique().view()"));
     expect(result.status).toBe("error");
     expect(result.error).toEqual({
       kind: "unsupported",
-      message: "Operator `flatten` is not supported by the simulator: play this level in local mode",
+      message: "Operator `unique` is not supported by the simulator: play this level in local mode",
       line: 2,
       column: 5,
     });

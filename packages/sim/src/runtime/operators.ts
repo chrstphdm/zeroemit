@@ -36,6 +36,10 @@ function closureArg(name: string, args: Value[], optional = false): Closure | nu
 
 export function channelFactory(ctx: OperatorContext, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
   switch (method) {
+    case "value":
+      noOptions("channel.value",named);
+      if(args.length!==1||args[0]===null)throw new UnsupportedFeature("channel.value requires one non-null value");
+      return ctx.network.source("value",at,()=>args,"value");
     case "of":
       noOptions("channel.of", named);
       return ctx.network.source("of", at, () => args);
@@ -69,7 +73,18 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
 // -- operators --------------------------------------------------------------------
 
 export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
+  if(source.mode==="value"&&!["first","map","view"].includes(method))throw new UnsupportedFeature("Operator "+method+" on value channel");
   switch (method) {
+    case "first": {
+      noOptions(method,named);
+      if(args.length)throw new UnsupportedFeature("first with arguments");
+      const node=ctx.network.node("first",at),out=ctx.network.channel(node,0,"value");
+      let seen=false;
+      ctx.network.subscribe(source,{node,onNext:(_port,value,item)=>{
+        if(!seen){seen=true;out.emit(value,[item]);}
+      },onComplete:()=>out.close()});
+      return out;
+    }
     case "map": {
       noOptions(method, named);
       const closure = closureArg(method, args)!;
@@ -78,6 +93,14 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
         const result = ctx.call(closure, [value]);
         if (result !== null) out.emit(result, [item]);
         else ctx.network.discard(out.node, item, "map-null");
+      });
+    }
+    case "flatten": {
+      noOptions(method,named);
+      if(args.length)throw new UnsupportedFeature("flatten with arguments");
+      return simpleOperator(ctx.network,source,method,at,(value,item,out)=>{
+        const emit=(v:Value):void=>{if(Array.isArray(v)){for(const member of v)emit(member);}else out.emit(v,[item]);};
+        emit(value);
       });
     }
     case "filter": {
@@ -100,7 +123,9 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
     case "mix": {
       noOptions(method, named);
       if (args.length === 0) throw new UnsupportedFeature("`mix` without a channel argument");
-      return mix(ctx, [source, ...args.map((a) => requireChannel(a, "mix"))], at);
+      const channels=[source,...args.map(a=>requireChannel(a,"mix"))];
+      if(channels.some(c=>c.mode==="value"))throw new UnsupportedFeature("mix with value input");
+      return mix(ctx,channels,at);
     }
     case "splitCsv":
       if (args.length > 0) throw new UnsupportedFeature("`splitCsv` with positional arguments");
@@ -109,6 +134,7 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       noOptions(method, named);
       const right = args[0];
       if (args.length !== 1) throw new UnsupportedFeature("`join` without exactly one channel argument");
+      if (right instanceof Channel && right.mode==="value")throw new UnsupportedFeature("join with value input");
       if (!(right instanceof Channel)) throw new ScriptError("Invalid operator `join` argument -- it must be a channel type");
       return join(ctx, source, right, at);
     }
@@ -120,6 +146,7 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       noOptions(method, named);
       const right = args[0];
       if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel argument");
+      if(right.mode==="value")throw new UnsupportedFeature("combine with value input");
       return combine(ctx, source, right, at);
     }
     case "collect":
@@ -154,6 +181,7 @@ export function branch(
   choose: (value: Value) => BranchChoice | null,
   at: Position | null,
 ): ChannelOut {
+  if(source.mode==="value")throw new UnsupportedFeature("branch on value channel");
   const node = ctx.network.node("branch", at);
   const outs = labels.map((_, i) => ctx.network.channel(node, i));
   ctx.network.subscribe(source, {

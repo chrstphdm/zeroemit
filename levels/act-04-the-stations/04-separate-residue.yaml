@@ -1,0 +1,130 @@
+id: separate-residue
+act: 4
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: Rien ne disparaît
+  en: Nothing disappears
+story:
+  fr: "Le séparateur extrait des hydrocarbures et des solvants. Il produit un relevé traité et des boues qu'il faudra encore traiter. Les deux fichiers ne doivent pas être confondus : la parcelle est moins polluée, mais les déchets restent dans la vallée."
+  en: "The separator removes oil and solvents. It produces a treated reading and sludge that still needs treatment. Do not confuse these files: the plot is less polluted, but the waste remains in the valley."
+goal:
+  fr: "Utilise les sorties nommées treated et residue pour lire les deux flux. Vérifie les concentrations restantes et les boues collectées. Le bilan correspond aux unités du modèle du séparateur."
+  en: "Read both named outputs, treated and residue. Check the remaining concentrations and collected sludge. The balance uses the separator's model units."
+concepts: [process, tuple, emit]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {oil: 100, solvents: 50}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {oil: 100, solvents: 50}
+starter: |
+  process SEPARATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station separator --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      tagged = readings.map { f -> [[id: f.baseName], f] }
+      outputs = SEPARATE(tagged)
+      outputs.treated.view { meta, f -> "treated ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+      outputs.treated.view { meta, f -> "residue ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["treated A01: 20", "treated A02: 44", "residue A01: 110", "residue A02: 77"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      emit: treated
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "oil": 20,
+              "solvents": 20
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "oil": 44,
+              "solvents": 29
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+  - task_outputs:
+      name: residue.json
+      emit: residue
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "sludge": 110
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "sludge": 77
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+hints:
+  - fr: "emit donne un nom à chaque canal de sortie du process. Les deux flux contiennent chacun une fiche et un fichier."
+    en: "emit names each process output channel. Both streams contain metadata and a file."
+  - fr: "Le premier view doit lire outputs.treated. Le second doit lire les fichiers contenant les boues, et non les relevés traités."
+    en: "The first view must read outputs.treated. The second must read the sludge files, not the treated readings."
+  - fr: "Remplace la seconde occurrence de outputs.treated.view par outputs.residue.view."
+    en: "Replace the second occurrence of outputs.treated.view with outputs.residue.view."
+solution: |
+  process SEPARATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station separator --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      tagged = readings.map { f -> [[id: f.baseName], f] }
+      outputs = SEPARATE(tagged)
+      outputs.treated.view { meta, f -> "treated ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+      outputs.residue.view { meta, f -> "residue ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html

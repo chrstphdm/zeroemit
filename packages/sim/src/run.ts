@@ -8,7 +8,7 @@ import type { Diagnostic } from "./parser/parse.js";
 import { Network, seededRandom } from "./runtime/dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./runtime/errors.js";
 import { Interpreter } from "./runtime/interpreter.js";
-import type { TaskExecutor, ProducedFile } from "./runtime/path-process.js";
+import type { TaskExecutor, ProducedFile, TaskSchedule, TaskDiagnostic } from "./runtime/path-process.js";
 import { VirtualFs } from "./runtime/vfs.js";
 import { Tracer, type Trace } from "./trace.js";
 
@@ -46,6 +46,10 @@ export interface RunResult {
   trace: Trace;
   /** Actual successfully produced task files; virtual paths are not native hashes. */
   producedFiles?: ProducedFile[];
+  /** Logical task scheduling, not native execution times or physical parallelism. */
+  taskSchedules?: TaskSchedule[];
+  /** Only commands actually submitted to the virtual capability. */
+  taskDiagnostics?:TaskDiagnostic[];
 }
 
 export function run(script: string, options: RunOptions = {}): RunResult {
@@ -62,10 +66,12 @@ export function run(script: string, options: RunOptions = {}): RunResult {
 
   const network = new Network(seededRandom(seed), tracer);
   const produced: ProducedFile[] = [];
-  if (options.taskExecutor !== undefined) result.producedFiles = produced;
+  const schedules:TaskSchedule[]=[];
+  const taskDiagnostics:TaskDiagnostic[]=[];
+  if (options.taskExecutor !== undefined) {result.producedFiles = produced;result.taskSchedules=schedules;result.taskDiagnostics=taskDiagnostics;}
   const interpreter = new Interpreter({
     network,
-    ...(options.taskExecutor === undefined ? {} : {taskExecutor: options.taskExecutor, produced}),
+    ...(options.taskExecutor === undefined ? {} : {taskExecutor: options.taskExecutor, produced,schedules,taskDiagnostics}),
     fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
     println: (text) => {
       const lines = normalise(text).split("\n");

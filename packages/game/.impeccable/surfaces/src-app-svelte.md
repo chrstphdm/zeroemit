@@ -17,7 +17,7 @@ Unresolved: drums (workflow outputs, ADR 0018) and process modules (act 4) in th
 
 ## Direction contract
 
-THESIS: The player's code is the hero and the plot's data sits beside it as real tiles; the screen refuses the IDE-with-tabbed-panes default (instructions tab, code tab, output tab) and the dark hacker console.
+THESIS: The player's code is the hero and the plot's data sits beside it as real tiles; the screen refuses the IDE-with-tabbed-panes default (instructions tab, code tab, output tab). The console is the one dark surface: a resizable terminal panel docked under the editor (owner request, #136).
 
 OWN-WORLD: Cool grey ground, white paper panels, an ink rail; one green action colour for Run and certified states; a hue per scale of the story on the act number; pollutant colours as thin bars with a pattern each. Jost for the interface voice, JetBrains Mono only for code, tile ids and numbers. Pill buttons, tile chips with a terrain tint and an ink outline, hairline separators, no cards inside cards.
 

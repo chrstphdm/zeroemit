@@ -5,6 +5,8 @@
   import { t, type Lang } from "../lib/i18n.js";
   import type { RunOutcome } from "../lib/sim-client.js";
   import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
+  import { tick } from "svelte";
+  import Icon from "./Icon.svelte";
   import Rich from "./Rich.svelte";
 
   interface Props {
@@ -18,9 +20,25 @@
     /** The line the Flow band's `view` is printing now (stdout rank). */
     flash?: number | null;
     projection?: ConsoleProjection | null;
+    /** The console is at its tallest; the header button brings it back to the default height. */
+    tall?: boolean;
+    ontoggleheight?: () => void;
   }
 
-  let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null }: Props = $props();
+  let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
+
+  let out = $state<HTMLElement | null>(null);
+  /** After a run, bring the first error into view: a short console must not hide it. */
+  $effect(() => {
+    if (outcome === null || running) return;
+    void tick().then(() => out?.querySelector(".err")?.scrollIntoView({ block: "nearest" }));
+  });
+  /** The line `view` is printing in the Flow band stays in view. */
+  $effect(() => {
+    if (flash === null) return;
+    const index = flash;
+    void tick().then(() => out?.querySelectorAll(".lines > li")[index]?.scrollIntoView({ block: "nearest" }));
+  });
 
   const EMPTY: ReadonlySet<string> = new Set();
   const result = $derived<RunResult | null>(outcome?.kind === "done" ? outcome.result : null);
@@ -28,9 +46,17 @@
   const lines = $derived(describeOutput((result?.stdout ?? []).slice(0, projection?.count ?? result?.stdout.length ?? 0), resolveReferences));
 </script>
 
-<section class="console" aria-labelledby="console-title" aria-busy={running}>
-  <h2 id="console-title">{t(lang, "console")}</h2>
-  <div class="out">
+<section class="console" id="console" aria-labelledby="console-title" aria-busy={running}>
+  <div class="bar">
+    <h2 id="console-title">{t(lang, "console")}</h2>
+    {#if ontoggleheight}
+      <button type="button" class="size" onclick={ontoggleheight} aria-label={t(lang, tall ? "consoleSmaller" : "consoleTaller")} title={t(lang, tall ? "consoleSmaller" : "consoleTaller")}>
+        <Icon name={tall ? "shrink" : "expand"} size={14} />
+      </button>
+    {/if}
+  </div>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="out" bind:this={out} tabindex="0" role="region" aria-labelledby="console-title">
     {#if outcome === null}
       <p class="hint">{t(lang, "consoleEmpty")}</p>
     {:else if outcome.kind === "timeout"}
@@ -89,28 +115,78 @@
 </section>
 
 <style>
+  /* A terminal panel: dark, mono, light text; the act hue still marks the lit line. */
   .console {
+    --line-wash: color-mix(in oklab, var(--act) 34%, var(--term-bg));
+    --line-ring: color-mix(in oklab, var(--act) 45%, white);
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 14px 20px 16px;
+    background: var(--term-bg);
+    color: var(--term-ink);
+    color-scheme: dark;
+    scrollbar-color: var(--term-grip) transparent;
+  }
+
+  .console :focus-visible {
+    outline-color: var(--line-ring);
+  }
+
+  .console ::selection {
+    background: var(--line-wash);
+    color: var(--term-ink);
+  }
+
+  .bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px 2px 20px;
+  }
+
+  .size {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--term-mute);
+    cursor: pointer;
+  }
+
+  .size:hover {
+    background: var(--term-edge);
+    color: var(--term-ink);
   }
 
   h2 {
-    font-size: 14px;
+    padding: 4px 0 2px;
+    font-size: 13px;
     font-weight: 600;
-    margin-bottom: 8px;
+    color: var(--term-mute);
   }
 
   .out {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 20px 14px;
     font: 13px/22px var(--font-code);
     overflow-wrap: anywhere;
+  }
+
+  .out:focus-visible {
+    outline-offset: -3px;
   }
 
   .hint {
     font-family: var(--font-ui);
     font-size: 14px;
-    color: var(--mute);
+    color: var(--term-mute);
   }
 
   .line {
@@ -128,7 +204,7 @@
 
   .line.named:hover,
   .line.named:focus-visible {
-    background: var(--act-wash);
+    background: var(--line-wash);
   }
 
   .line.named:focus-visible {
@@ -137,8 +213,8 @@
 
   /* The line `view` is printing in the Flow band. */
   .line.flash {
-    background: var(--act-wash);
-    box-shadow: inset 0 0 0 1.5px var(--act);
+    background: var(--line-wash);
+    box-shadow: inset 0 0 0 1.5px var(--line-ring);
   }
 
   @keyframes settle {
@@ -148,9 +224,15 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .line {
+      animation: none;
+    }
+  }
+
   .err {
     margin-top: 6px;
-    color: var(--fault);
+    color: var(--term-fault);
     white-space: pre-wrap;
   }
 
@@ -159,7 +241,7 @@
     border: 0;
     background: none;
     font: inherit;
-    color: var(--fault);
+    color: var(--term-fault);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
@@ -172,7 +254,20 @@
   .explain {
     margin-top: 4px;
     font: 14px/1.5 var(--font-ui);
-    color: var(--ink2);
-    max-width: 60ch;
+    color: var(--term-mute);
+    max-width: 72ch;
+  }
+
+  details summary {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: var(--term-mute);
+    cursor: pointer;
+  }
+
+  pre {
+    margin: 6px 0 0;
+    font: inherit;
+    white-space: pre-wrap;
   }
 </style>

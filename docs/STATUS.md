@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Trous des méthodes de liste (#137)
+
+- **Fait** : `drop`, `count` (valeur ou closure), `collectEntries` (avec ou sans closure), `eachWithIndex`, `plus` et `+`, `minus` et `-` sur une liste. Cas `list-gaps` (77 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : `drop` d'un nombre négatif ne retire rien ; `count`, `minus` comparent par valeur (`[1, 2.0, 3].minus([2])` rend `[1, 3]`, `[1, 2].count(2.0)` rend `1`) ; `plus` d'une liste concatène, d'une autre valeur l'ajoute (`[1, 2] + null` rend `[1, 2, null]`) ; `collectEntries` lit un résultat `[clé, valeur]` (une liste courte est complétée par `null`, une liste longue est tronquée), une map (ses entrées s'ajoutent) ou `null` (rien) ; `eachWithIndex` rend la liste elle-même.
+- **Refusé, avec message** : un argument de `drop` qui n'est pas un entier, `count()` sans argument, une closure de `collectEntries` qui rend autre chose qu'une liste, une map ou `null`, une clé de map qui n'est ni chaîne, ni entier, ni booléen (liste, décimal, `null`), `eachWithIndex` avec une closure qui n'a pas deux paramètres, `plus` ou `minus` avec deux arguments.
+
 ### 2026-12-15 — Inventaire de couverture remis à jour (#137)
 
 - Les lignes de `docs/04-simulateur.md` pour les nombres, les méthodes de liste et les opérateurs de channel (PR #142, #145, #147) étaient restées à ⏳ : elles citent maintenant leurs cas de conformité. Les refus volontaires (`take(0)`, `randomSample` sans graine, `getIndices`, `toSet`) sont notés, et `drop`, `count`, `collectEntries`, `eachWithIndex`, `plus`, `minus` restent à faire (sondés : Nextflow les accepte).

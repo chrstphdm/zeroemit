@@ -56,6 +56,29 @@ describe("list methods (family 2, #137)", () => {
     expect(lines(body).stdout).toEqual(["A,B", "9", "14"]);
   });
 
+  it("drops, counts, collects entries, indexes, adds and subtracts lists (conformance case list-gaps)", () => {
+    const body = [
+      "println([1, 2, 3].drop(-1))",
+      "println([1, 2, 2].count(2))",
+      "println([1, 2, 2].count { x -> x > 1 })",
+      "println([[1, 2], [3, 4], [1, 5]].collectEntries())",
+      "println([1, 2].collectEntries { x -> [a: x] })",
+      "println([1, 2] + 3)",
+      "println([1, 2] + [[3]])",
+      "println([1, 2, 2, 3] - [2])",
+      "println([1, 2.0, 3].minus([2]))",
+    ].map((l) => `    ${l}`).join("\n");
+    expect(lines(body).stdout).toEqual(["[1, 2, 3]", "2", "2", "[1:5, 3:4]", "[a:2]", "[1, 2, 3]", "[1, 2, [3]]", "[1, 3]", "[1, 3]"]);
+    expect(lines("    def seen = []\n    [5, 6].eachWithIndex { x, i -> seen << (x * 10 + i) }\n    println(seen)").stdout).toEqual(["[50, 61]"]);
+  });
+
+  it("leaves the source list alone and refuses what Groovy fails on", () => {
+    expect(lines("    def l = [1, 2]\n    def p = l + [3]\n    p << 4\n    println(l)\n    println(p)").stdout).toEqual(["[1, 2]", "[1, 2, 3, 4]"]);
+    for (const call of ["[1].drop('a')", "[1].count()", "[1, 2].collectEntries { x -> x }", "[1].collectEntries { x -> [[x], x] }", "[1].eachWithIndex { x -> x }", "[1].minus(1, 2)"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
+
   it("handles decimals the way Groovy does (conformance case list-decimals)", () => {
     const body = [
       "println([1.10, 2.20].sum())",

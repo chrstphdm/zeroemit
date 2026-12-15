@@ -168,8 +168,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `sum` (entiers, chaînes, listes ; avec closure) | ✅ | `groovy-act1`, `read-json`, `list-methods` |
 | `groupBy` | ✅ | `groovy-act1` |
 | `[i]`, `[-i]` (`null` après la fin, erreur avant le début), `l[1..2]` | ✅ | `lists-maps`, `ranges` ; l'erreur : `try-catch` |
-| `any`, `every`, `inject` (avec ou sans valeur initiale), `max`, `min`, `toSorted`, `toUnique` (sans closure, avec clé, avec comparateur), `sort`, `unique` (en place, `false` pour une copie), `flatten`, `join()`, `collectMany`, `take`, `takeWhile`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect` | ✅ | `list-methods`, `list-methods-more`, `list-sort-unique` |
-| `drop`, `count`, `collectEntries`, `eachWithIndex`, `plus`, `minus`, `+` entre deux listes | ⏳ | sondés : le vrai Nextflow les accepte (`[1, 2, 3].drop(1)` donne `[2, 3]`) ; pas encore faits |
+| `any`, `every`, `inject` (avec ou sans valeur initiale), `max`, `min`, `toSorted`, `toUnique` (sans closure, avec clé, avec comparateur), `sort`, `unique` (en place, `false` pour une copie), `flatten`, `join()`, `collectMany`, `take`, `takeWhile`, `drop`, `count` (valeur ou closure), `collectEntries`, `eachWithIndex`, `plus` et `+`, `minus` et `-`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect` | ✅ | `list-methods`, `list-methods-more`, `list-sort-unique`, `list-gaps`, `list-decimals` |
 | `getIndices`, `toSet` | ⏳ | refusés exprès : le premier rend un intervalle, le second un `Set` dont l'ordre d'affichage vient du hachage de Java |
 | `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
 

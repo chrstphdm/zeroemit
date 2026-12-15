@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Délai des tests de conformité (#137)
+- **Constat** : `cases/workflow-named` dépassait les 5 s en CI. Cause mesurée : un script avec `take:` ou `emit:` fait échouer la passe SLL de l'analyseur, qui retombe sur la passe LL complète (environ 100 ms par analyse au lieu de quelques ms), et chaque cas relance le script 20 fois. Aucune régression de #170 (la config n'est pas lue sans `nextflow.config`).
+- **Fait** : délai explicite de 30 s pour les cas et niveaux de conformité, justifié en commentaire.
+- **Piste** : écrire la grammaire `workflowBody` pour que SLL réussisse (ou garder l'arbre entre deux `run` d'un même script), à faire si le lint du navigateur devient lent sur de gros scripts de workflows.
+
 ### 2026-12-15 — Listes de `Duration` et de `MemoryUnit` (#137, famille 6)
 - **Fait** : `sort`, `toSorted`, `max`, `min`, `sum`, `unique` et `toUnique` sur une liste de durées ou une liste de quantités. Cas `list-units` enregistré avec Nextflow 26.10.7 (`[2.h, 1.h].max()` rend `2h`, `[1.h, 60.min].unique()` rend `[1h]`, `[1.GB, 512.MB].sum()` rend `1.5 GB`).
 - **Refusé, avec message** : un mélange de types (`[1.h, 2].max()`, `[1.h, 'a'].sum()`, `[1.h, 1.GB].sort()`), que Nextflow refuse aussi.

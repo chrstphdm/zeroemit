@@ -15,6 +15,7 @@
   let { checks, results, lang }: Props = $props();
 
   function title(check: Check): string {
+    if ("task_link" in check) return t(lang,"checkTaskLink",{from:check.task_link.from,to:check.task_link.to,n:check.task_link.count});
     if ("treatment_budget" in check) return t(lang,"checkTreatmentBudget",{cost:check.treatment_budget.max_cost,n:check.treatment_budget.max_remaining});
     if ("shared_resource" in check) return t(lang,"checkSharedResource",{n:check.shared_resource.count});
     if ("task_resources" in check) return t(lang,"checkTaskResources",{n:check.task_resources.count});
@@ -41,7 +42,7 @@
               {#if r === null}<Icon name="dot" />{:else if r.ok}<Icon name="check" />{:else}<Icon name="cross" />{/if}
             </span>
             <span><Rich text={title(check)} /></span>
-            <span class="state">{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{r === null ? t(lang, "checksPending") : r.ok ? t(lang, "passed") : t(lang, "failed")}</span>
+            <span class="state">{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{r === null ? t(lang, "checksPending") : r.ok ? t(lang, "passed") : t(lang, "failed")}</span>
           </p>
           {#if r?.kind === "treatment-budget"}
             <p class="state">{t(lang,"budgetObserved",{cost:r.cost,covered:r.covered,total:r.total,remaining:r.remaining,residues:r.residues})}</p>

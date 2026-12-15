@@ -1,0 +1,60 @@
+name: RC HD pack
+on:
+  pull_request:
+    paths:
+      - 'packages/game/artwork/**'
+      - '.github/workflows/rc-hd.yml'
+      - 'docs/rc-hd-pack.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: 9d065f27616fc78ae1195cdc9bb620c1a56f4af9
+          path: .zeroemit/rc-main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 973d4cbe2d7bd7751a2a15f1cc5fd44aa7a7b56d
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile
+        working-directory: .zeroemit/rc-main
+      - run: pnpm --filter @zeroemit/levels build
+        working-directory: .zeroemit/rc-main
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: .zeroemit/biomerenderer
+      - run: npm run build
+        working-directory: .zeroemit/biomerenderer
+      - name: Rebuild pinned experimental masters and approved HD terrain
+        run: |
+          for stage in substrates disgusting-v2 disgusting-materials disgusting-faces disgusting-extra disgusting-corners; do
+            node "packages/game/artwork/build-${stage}.mjs" .zeroemit/disgusting-v2
+          done
+          node .zeroemit/rc-main/packages/game/artwork/build-substrates-hd.mjs .zeroemit/terrain-pack-hd
+      - name: Compose isolated candidate twice
+        run: |
+          node packages/game/artwork/build-rc-hd.mjs .zeroemit/disgusting-v2 .zeroemit/terrain-pack-hd .zeroemit/rc-hd
+          node packages/game/artwork/build-rc-hd.mjs .zeroemit/disgusting-v2 .zeroemit/terrain-pack-hd .zeroemit/rc-hd-repeat
+          diff -qr .zeroemit/rc-hd .zeroemit/rc-hd-repeat
+      - name: Verify the exact candidate pixels and real browser level maps
+        run: node packages/game/artwork/verify-rc-hd.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-hd-pack
+          include-hidden-files: true
+          path: .zeroemit/rc-hd/
+          if-no-files-found: error

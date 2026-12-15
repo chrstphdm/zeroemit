@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `MemoryUnit` (#137, famille 6, troisième PR)
+
+- **Fait** : `2.GB`, `512.MB`, `1.5.GB` (de `B` à `PB`), `'1.5 GB' as MemoryUnit` (unité en majuscules, `K`, `M`, `G`, `T`, `P` seuls acceptés), `1024 as MemoryUnit`, `+`, `-`, `* n`, `/ n`, comparaisons, `==` avec un entier, `toBytes`, `toKilo`, `toMega`, `toGiga`, `toUnit('MB')` (et `getX`, propriété). Code dans `runtime/memory.ts`. Cas `memory` (144 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : l'affichage prend la plus grande unité qui contient au moins une unité entière, avec au plus une décimale arrondie à la valeur paire (`1280.B` donne `1.2 KB`, `1048575.B` reste `1024 KB`), et zéro s'écrit `0` sans unité. `*` tronque, `/` arrondit comme `Duration`. Les octets décimaux (`1.5.B`) font échouer Nextflow.
+- **Refusé, avec message** : `EB` et `ZB` (au-delà de 2^53 octets, le simulateur n'a que des nombres JS), quantité négative, `+ n`, `MemoryUnit * MemoryUnit`, chaînes en minuscules (`'1 gb'` : Nextflow en accepte certaines, pas d'autres, sans règle simple), `==` avec une chaîne, `toBytes()` au-delà de `Integer`.
+- **Empilée** sur `feat/sim-duration` (#155), elle-même sur `feat/sim-set` (#154) : les trois PR partagent les points d'accroche de `RuntimeObject` et du suffixe d'unité de `interpreter.ts`.
+
 ### 2026-12-15 — `Duration` (#137, famille 6, deuxième PR)
 
 - **Fait** : `1.h`, `90.min`, `1500.ms` (toutes les unités de la page `Duration`), `'1day 6hours' as Duration`, `1000 as Duration`, `+`, `-`, `* n`, `/ n`, comparaisons, `==` avec un entier, `toDays()` à `toMillis()` (et `getX`, propriété), `plus`, `minus`, `multiply`, `div`, `compareTo`, `equals`. Code dans `runtime/duration.ts`. Cas `duration` (134 lignes) enregistré avec Nextflow 26.10.7.

@@ -40,6 +40,7 @@ import type { VirtualFs } from "./vfs.js";
 import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
+import { MemoryUnit, memoryBinary, zeroMemoryComparison, memoryGetter, memoryMethod, memorySuffix } from "./memory.js";
 import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
 import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
 import { indexRange } from "./ranges.js";
@@ -534,7 +535,12 @@ export class Interpreter {
       const result = durationBinary(op, left, right, expr.pos);
       if (result !== undefined) return result;
     }
+    if (left instanceof MemoryUnit) {
+      const result = memoryBinary(op, left, right, expr.pos);
+      if (result !== undefined) return result;
+    }
     if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
+    if (right instanceof MemoryUnit && (isNum(left) || left instanceof Decimal)) zeroMemoryComparison(op, left, right, expr.pos);
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
@@ -778,6 +784,12 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
   if (isNum(object)) {
     const duration = durationSuffix(object, name, at);
     if (duration !== undefined) return duration;
+    const memory = memorySuffix(object, name, at);
+    if (memory !== undefined) return memory;
+  }
+  if (object instanceof MemoryUnit) {
+    const converted = memoryGetter(object, name, "property");
+    if (converted !== undefined) return converted;
   }
   if (object instanceof Duration) {
     const converted = durationGetter(object, name, "property");
@@ -1082,6 +1094,10 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
   }
   if (object instanceof Duration) {
     const result = durationMethod(object, name, args, at);
+    if (result !== undefined) return result;
+  }
+  if (object instanceof MemoryUnit) {
+    const result = memoryMethod(object, name, args, at);
     if (result !== undefined) return result;
   }
   if (isNum(object)) {

@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Sélecteurs de configuration par process (#137, famille 10, PR 3b)
+- **Fait** : `processSettings(config, { name, labels, directives })` (`config/process.ts`) rend les réglages d'un process. Priorité sondée avec 26.10.7 grâce à des process `exec:` qui impriment `task.*` : réglage générique de `process {}` < directive écrite dans le process < blocs `withLabel:` < blocs `withName:` ; à l'intérieur d'une famille, tous les blocs qui correspondent s'appliquent dans l'ordre du **fichier** (pas dans celui des labels du process). Motif = expression régulière qui doit couvrir le nom entier (`'AL'` ne correspond pas à `ALIGN_ONE`, `'ALIGN_*'` non plus, `'.*ONE'` oui), `!` initial nie. Quatre cas `conformance/config-process/<nom>/`, enregistrés par `pnpm conformance:record config-process/<nom>`.
+- **Piège** : le vrai Nextflow refuse une tâche qui demande plus de CPU que la machine (`Task requirement exceeds available CPUs`) : les cas restent à 4 CPU au plus.
+- **Reste** : quantités `4.GB`/`1.h` dans la configuration (après #157 et #155), closures (PR 2), champs de niveau `launch` et `infrastructure` (ADR 0028).
+
 ### 2026-12-15 — `Path` en lecture (#137, famille 6, quatrième PR)
 
 - **Fait** : `exists`, `isFile`, `isDirectory`, `isEmpty`, `isHidden`, `isLink`, `isAbsolute`, `size`, `scheme`, `parent`, `resolve` et `/`, `resolveSibling`, `relativize`, `getText`, `readLines`, `eachLine` (une closure d'un paramètre), les accesseurs `getName`, `getBaseName`, `getSimpleName`, `getExtension`, `getParent`, `getScheme`, et la fonction `files(motif)`. Code dans `runtime/paths.ts`. Cas `paths` (100 lignes, dossier `data/`) enregistré avec Nextflow 26.10.7.

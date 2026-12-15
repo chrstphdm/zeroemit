@@ -158,6 +158,31 @@ for (const name of readdirSync(configDir).sort()) {
   }
 }
 
+// Per-process configuration cases: a script of `exec:` processes that print what `task.*` resolved to,
+// run with the nextflow.config of the case and the optional `profile` file.
+const processConfigDir = join(here, "config-process");
+for (const name of readdirSync(processConfigDir).sort()) {
+  const caseDir = join(processConfigDir, name);
+  if (!statSync(caseDir).isDirectory() || !wanted(`config-process/${name}`)) continue;
+  let profile = "";
+  try {
+    profile = readFileSync(join(caseDir, "profile"), "utf8").trim();
+  } catch {
+    // No profile file.
+  }
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-config-process-")));
+  try {
+    cpSync(caseDir, dir, { recursive: true });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...(profile === "" ? [] : ["-profile", profile])], { cwd: dir, env, encoding: "utf8" });
+    if (result.status !== 0) throw new Error(`config-process/${name}: exit ${result.status}\n${result.stderr}${result.stdout}`);
+    const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
+    runs[`config-process/${name}`] = { exit: 0, stdout: lines.sort() };
+    console.log(`config-process/${name}: ${lines.length} lines`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const pack = await loadPack(join(root, "levels"));
 if (pack.issues.length > 0) throw new Error(`levels/ is not a valid pack:\n${pack.issues.map((i) => formatIssue(i.file, i.issue)).join("\n")}`);
 for (const { file, level } of pack.levels) {

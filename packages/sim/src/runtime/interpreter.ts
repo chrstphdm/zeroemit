@@ -11,6 +11,7 @@ import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { NOT_HANDLED, listMethod } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
+import { tap } from "./operators-more.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
@@ -504,6 +505,7 @@ export class Interpreter {
         throw located(error, expr.pos);
       }
     }
+    if (object instanceof Channel && (name === "set" || name === "tap")) return this.nameOperator(object, name, expr, scope);
     const args = expr.args.positional.map((a) => this.eval(a, scope));
     try {
       const at = expr.method.pos ?? expr.pos;
@@ -511,6 +513,27 @@ export class Interpreter {
       if (object instanceof Channel) return channelOperator(this.ops, object, name, named, args, at);
       if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``);
       return method(object, name, args, this, expr.pos);
+    } catch (error) {
+      throw located(error, expr.pos);
+    }
+  }
+
+  /** `set { name }` and `tap { name }`: the closure holds only the name of the variable to declare. */
+  private nameOperator(object: Channel, name: "set" | "tap", expr: N.MethodCallExpr, scope: Scope): Value {
+    const [closure, ...rest] = expr.args.positional;
+    const only = closure?.kind === "closure" && closure.body.statements.length === 1 ? closure.body.statements[0]! : null;
+    if (rest.length > 0 || expr.args.named.length > 0 || only?.kind !== "expr" || only.expr.kind !== "variable" || closure?.kind !== "closure" || closure.params.length > 0) {
+      throw new UnsupportedFeature(`\`${name}\` without a closure holding only a variable name`, expr.pos);
+    }
+    try {
+      const at = expr.method.pos ?? expr.pos;
+      if (name === "set") {
+        scope.declare(only.expr.name, object);
+        return null;
+      }
+      const { out, copy } = tap(this.ops, object, at);
+      scope.declare(only.expr.name, copy);
+      return out;
     } catch (error) {
       throw located(error, expr.pos);
     }

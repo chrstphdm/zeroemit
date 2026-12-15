@@ -7,6 +7,7 @@ import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { moreOperator } from "./operators-more.js";
 import { globToRegex, type VirtualFs } from "./vfs.js";
 
 export interface OperatorContext {
@@ -40,6 +41,10 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
       noOptions("channel.value",named);
       if(args.length!==1||args[0]===null)throw new UnsupportedFeature("channel.value requires one non-null value");
       return ctx.network.source("value",at,()=>args,"value");
+    case "empty":
+      noOptions("channel.empty", named);
+      if (args.length > 0) throw new UnsupportedFeature("`channel.empty` with arguments");
+      return ctx.network.source("empty", at, () => []);
     case "of":
       noOptions("channel.of", named);
       // A range among the arguments is spread, a list is not (conformance case ranges).
@@ -75,6 +80,8 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
 
 export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
   if(source.mode==="value"&&!["first","map","view"].includes(method))throw new UnsupportedFeature("Operator "+method+" on value channel");
+  const more = moreOperator(ctx, source, method, named, args, at);
+  if (more !== undefined) return more;
   switch (method) {
     case "first": {
       noOptions(method,named);

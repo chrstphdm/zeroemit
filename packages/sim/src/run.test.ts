@@ -42,11 +42,11 @@ describe("run", () => {
   });
 
   it("refuses what it does not implement, with the position", () => {
-    const result = run(workflow("    channel.of(1, 2).unique().view()"));
+    const result = run(workflow("    channel.of(1, 2).transpose().view()"));
     expect(result.status).toBe("error");
     expect(result.error).toEqual({
       kind: "unsupported",
-      message: "Operator `unique` is not supported by the simulator: play this level in local mode",
+      message: "Operator `transpose` is not supported by the simulator: play this level in local mode",
       line: 2,
       column: 5,
     });

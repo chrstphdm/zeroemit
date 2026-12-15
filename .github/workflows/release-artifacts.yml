@@ -1,0 +1,79 @@
+name: Release artifacts
+
+# Builds the release artifacts of a ref (a tag or a commit) after the quality gates:
+# reproducible ZIP, SHA256SUMS, build manifest, CycloneDX SBOM, licenses (docs/RELEASING.md).
+# The repository is public: the game bundle is NOT attached to the GitHub Release and is kept
+# as a short-lived workflow artifact only when asked. Private distribution is a separate,
+# approved step.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit to build (for example v0.1.0-beta.1)
+        required: true
+      keep_bundle:
+        description: Keep the game ZIP as a 3-day workflow artifact (visible to signed-in GitHub users on a public repository)
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  build:
+    needs: gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build at the ref
+        # The commit of the checked-out ref, not the workflow's own GITHUB_SHA.
+        run: ZEROEMIT_COMMIT="$(git rev-parse HEAD)" pnpm build
+      - name: Release artifacts
+        env:
+          ZEROEMIT_GATES: architecture,parser,schema,typecheck,unit-tests,svelte-check,vite-build,local-levels,nextflow-conformance
+        run: node scripts/release/build-artifacts.mjs
+      - name: Summary
+        run: |
+          {
+            echo "### Release artifacts of \`${{ inputs.ref }}\`"
+            echo '```'
+            cat release-out/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Manifest, checksums, SBOM and licenses
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-metadata
+          path: |
+            release-out/SHA256SUMS
+            release-out/*.manifest.json
+            release-out/*.cdx.json
+            release-out/*.licenses.json
+          retention-days: 90
+      - name: Game bundle (on request only)
+        if: inputs.keep_bundle == true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: game-bundle
+          path: release-out/*.zip
+          retention-days: 3

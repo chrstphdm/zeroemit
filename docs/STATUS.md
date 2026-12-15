@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — ADR 0029 : ordonnanceur simulé (proposé, #137)
+- **Fait** : ADR 0029 au statut « proposé » : ordonnanceur à événements discrets avec temps simulé, ressources de `infrastructure`, garanties (trace v2 inchangée, sortie et trace de l'acte 4 identiques pour toutes les graines, empreintes jamais régénérées), frontière temps simulé / mesure réelle, ce qui n'est pas modélisé, procédure de divergence soumise au propriétaire. Aucun code.
+- **Reste** : l'acceptation par le propriétaire, puis la PR 4 sur une branche dédiée.
+
 ### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
 - **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
 - **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.

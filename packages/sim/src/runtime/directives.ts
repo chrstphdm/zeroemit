@@ -11,7 +11,7 @@
 import type { ClosureExpr, Expr, ProcessNode, Position } from "../ast/nodes.js";
 import { Duration } from "./duration.js";
 import { MemoryUnit } from "./memory.js";
-import type { Value } from "./values.js";
+import { Decimal, format, type Value } from "./values.js";
 import { parseMemory } from "./memory.js";
 import { parseDuration } from "./duration.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
@@ -69,20 +69,24 @@ export function directiveValue(name: string, value: Value, at: Position | null):
     throw new UnsupportedFeature(`\`${name}\` with a value the simulator does not read (${typeof value === "string" ? `'${value}'` : String(value)})`, at ?? undefined);
   };
   const here: Position = at ?? { line: 0, column: 0 };
+  // A zero given as a quantity ('0 GB', `0.s`) is a real zero in Nextflow, while the number 0 means "not set" (probed): not told apart here.
+  const quantityOrFail = (amount: number | null): number => (amount === null || amount === 0 ? fail() : amount);
   if (name === "cpus" || name === "maxRetries") return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : fail();
   if (name === "memory") {
-    if (value instanceof MemoryUnit) return value.bytes;
+    if (value instanceof MemoryUnit) return quantityOrFail(value.bytes);
     if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return value;
+    if (value instanceof Decimal || (typeof value === "number" && Number.isFinite(value))) throw new ScriptError(`Not a valid 'memory' value in process definition: ${String(value)}`, at);
     const bytes = typeof value === "string" ? quantity(value, "memory", here) : null;
-    return bytes !== null && Number.isInteger(bytes) ? bytes : fail();
+    return bytes !== null && Number.isInteger(bytes) ? quantityOrFail(bytes) : fail();
   }
   if (name === "time") {
-    if (value instanceof Duration) return value.ms;
+    if (value instanceof Duration) return quantityOrFail(value.ms);
     if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return value;
-    const ms = typeof value === "string" ? quantity(value, "time", here) : null;
-    return ms !== null ? ms : fail();
+    return quantityOrFail(typeof value === "string" ? quantity(value, "time", here) : null);
   }
-  if (name === "tag" || name === "queue") return typeof value === "string" ? value : fail();
+  // A tag is any value, written as text (`tag { x }` with a number or a path gives its text).
+  if (name === "tag") return format(value);
+  if (name === "queue") return typeof value === "string" ? value : fail();
   return fail();
 }
 
@@ -133,7 +137,7 @@ export function parseDirectives(p: ProcessNode): Directives {
       values[name] = arg;
     } else if (name === "memory" || name === "time") {
       const amount = typeof arg === "number" ? arg : quantity(arg, name, at);
-      if (amount === null || (name === "memory" && !Number.isInteger(amount))) {
+      if (amount === null || (name === "memory" && !Number.isInteger(amount)) || (typeof arg === "string" && amount === 0)) {
         const example = name === "memory" ? "'4 GB'" : "'1h'";
         throw new UnsupportedFeature(`\`${name}\` with the value '${arg}': write a number or a text such as ${example}`, at);
       }

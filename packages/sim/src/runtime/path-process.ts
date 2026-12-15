@@ -217,7 +217,12 @@ export class PathProcesses {
         if(!threshold||typeof threshold.value!=="number"||!Number.isSafeInteger(threshold.value)||threshold.value<0)throw new UnsupportedFeature("Third val input must be a nonnegative integer",at);
         bindings[p.threshold]=String(threshold.value);sharedThreshold={value:threshold.value,item:threshold.item};
       }
-      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},index,bindings);
+      // What a directive closure sees as the inputs: the path as a path, the vals as they are.
+      const inputValues:Record<string,Value>={[p.input]:file};
+      if(p.resource!==null)inputValues[p.resource]=resource!.value;
+      if(p.threshold!==null)inputValues[p.threshold]=threshold!.value;
+      if(p.meta!==null)inputValues[p.meta]=new Map(Object.entries(metadata!));
+      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},index,inputValues);
       schedule.taskSettings[task]=resolved.settings;
       for(const field of TASK_FIELDS)if(p.interpolations.includes("task."+field))bindings["task."+field]=format(resolved.task.get(field)??null);
       let script=p.script[0]??"";

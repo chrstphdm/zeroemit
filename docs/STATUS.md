@@ -42,7 +42,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 ### 2026-12-15 — `task.*` et directives dynamiques (#137, famille 10, PR 2)
 - **Fait** : `task` (`attempt`, `cpus`, `memory`, `time`, `process`, `index`, `queue`, `tag`, `maxRetries`) lisible dans le script d'un process et dans les closures de directives (`cpus`, `memory`, `time`, `tag`, `queue`), qui lisent aussi `params` et les entrées ; réglages de `process {}` appliqués par tâche avec la priorité du vrai Nextflow ; `TaskSchedule.taskSettings` garde ce que chaque tâche utilise (mémoire en octets, temps en ms). Cas `task/defaults`, `task/dynamic`, `task/config` (genre de cas : script `echo '…' > r.txt` joué par un exécuteur factice côté simulateur, imprimé par le workflow) et `cases/unit-multiply-left`.
 - **Piège sondé** : `task.name` vaut `A (1)` dans un bloc `exec:` mais null dans un bloc `script:` ; le simulateur le refuse. `task.index` suit l'ordre d'arrivée des entrées, pas l'ordre de fin.
-- **Dépend de** #170 (config résolue) : cette PR est basée sur `feat/sim-launch`.
+- **Revue de member_A (sondée)** : `null` d'une closure = non réglé (`cpus` 1) ; le nombre 0 pour `memory`/`time` aussi ; `cpus 0` donne 1 ; `cpus { -1 }` échoue (`Directive 'cpus' cannot be a negative value - offending value: -1`) ; `memory { 1.5 }` échoue (`Not a valid 'memory' value in process definition: 1.5`) ; `tag` prend toute valeur, écrite en texte ; une closure peut lire une entrée `path` (`f.name`, `f.size()`). Cas `task/edges`. `task.attempt` vaut 1 tant que les reprises n'existent pas.
 - **Reste** : ordonnanceur (ADR puis PR), `errorStrategy`/reprises, SLURM, cloud.
 
 ### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)

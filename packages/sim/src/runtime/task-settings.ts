@@ -7,6 +7,8 @@
  * - `task.process` is the process name, `task.index` counts the tasks of the
  *   process from 1 in the order the inputs arrive; `task.name` is `Name (index)` in
  *   an `exec:` block but null in a `script:` block, so the simulator refuses it;
+ * - `null` from a closure means "not set" (`cpus` then 1), and so does the number 0 for `memory`
+ *   and `time`; `cpus` 0 gives 1; a negative `cpus` fails the task; `tag` is any value written as text;
  * - a directive written as a closure (`cpus { 2 * task.attempt }`) is evaluated
  *   for each task and may read `task`, `params` and the process inputs; it may
  *   read another resolved setting (`memory { task.cpus * 512.MB }`);
@@ -19,7 +21,7 @@ import { ConfigScope } from "../config/parse.js";
 import { processSettings } from "../config/process.js";
 import { directiveValue, type DirectiveValue, type Directives } from "./directives.js";
 import { Duration } from "./duration.js";
-import { UnsupportedFeature } from "./errors.js";
+import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { MemoryUnit } from "./memory.js";
 import type { GMap, MapKey, Value } from "./values.js";
 
@@ -87,10 +89,15 @@ class TaskMap extends Map<MapKey, Value> {
       if (raw === DYNAMIC_MARK) {
         const closure = this.source.directives.dynamic[key]!;
         raw = this.source.evaluate(closure, { ...this.inputs, task: this });
+        if (key === "cpus" && typeof raw === "number" && raw < 0) throw new ScriptError(`Directive 'cpus' cannot be a negative value - offending value: ${raw}`, closure.pos);
         value = raw === null ? null : directiveValue(key, raw, closure.pos);
       } else if (raw === undefined) {
-        value = key === "cpus" || key === "maxRetries" ? 1 : null;
+        value = null;
       } else value = directiveValue(key, raw, null);
+      // Probed: null is "not set", and so is the number 0 for `memory` and `time`; `cpus` 0 or null gives 1.
+      if (value === 0 && (key === "memory" || key === "time")) value = null;
+      if ((value === null || value === 0) && key === "cpus") value = 1;
+      if (value === null && key === "maxRetries") value = 1;
       if (value !== null) this.resolved[key] = value;
       if (typeof value === "number" && key === "memory") return new MemoryUnit(value);
       if (typeof value === "number" && key === "time") return new Duration(value);

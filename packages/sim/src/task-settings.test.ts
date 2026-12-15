@@ -29,14 +29,26 @@ describe("task settings", () => {
     expect(result.stdout.sort()).toEqual(["cpus=2", "cpus=2"]);
   });
 
+  it("fails like Nextflow on a closure that gives a negative cpus or a fraction of a byte", () => {
+    const negative = play(script("cpus { -1 }", "x"));
+    expect(negative.error?.kind).toBe("script");
+    expect(negative.error?.message).toBe("Directive 'cpus' cannot be a negative value - offending value: -1");
+    const fraction = play(script("memory { 1.5 }", "x"));
+    expect(fraction.error?.kind).toBe("script");
+    expect(fraction.error?.message).toBe("Not a valid 'memory' value in process definition: 1.5");
+  });
+
   it.each([
     ["`task.name`", "name=${task.name}", "", "task.name"],
     ["an unknown field", "x=${task.foo}", "", "task"],
     ["a setting only the configuration gives", "x", "process.maxForks = 2", "maxForks"],
     ["a closure on a directive it does not read", "x", "", "errorStrategy"],
+    ["a boolean for cpus", "x", "", "cpus"],
+    ["a zero quantity written as a text", "x", "", "memory"],
     ["a closure that reads itself", "x", "", "depends on itself"],
   ])("refuses %s with a message that guides", (_name, body, config, needle) => {
-    const directives = needle === "errorStrategy" ? "errorStrategy { 'retry' }" : needle === "depends on itself" ? "cpus { task.cpus }" : "";
+    const directives =
+      needle === "errorStrategy" ? "errorStrategy { 'retry' }" : needle === "depends on itself" ? "cpus { task.cpus }" : needle === "cpus" ? "cpus { true }" : needle === "memory" ? "memory '0 GB'" : "";
     const result = play(script(directives, body), config === "" ? {} : { "nextflow.config": config });
     expect(result.status).toBe("error");
     expect(result.error?.kind).toBe("unsupported");

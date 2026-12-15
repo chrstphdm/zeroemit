@@ -2380,6 +2380,15 @@
         "B x=b cpus=2 mem=1 GB time=30m tag=tb",
         "C cpus=3 mem=1.5 GB"
       ]
+    },
+    "task/edges": {
+      "exit": 0,
+      "stdout": [
+        "F mem=6 B time=6s tag=data.txt",
+        "N cpus=1 mem=null time=null tag=null",
+        "T tag=42 mem=1 KB time=1s",
+        "Z cpus=1 mem=null time=null"
+      ]
     }
   }
 }

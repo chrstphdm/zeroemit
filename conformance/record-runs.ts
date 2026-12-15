@@ -184,6 +184,53 @@ for (const name of readdirSync(processConfigDir).sort()) {
   }
 }
 
+// Launch cases: `nextflow run main.nf` with the nextflow.config of the case and the launch line described
+// by `launch.json` (`profile`: names for `-profile a,b`; `params`: `--name value`), the level field `launch`.
+const launchDir = join(here, "launch");
+for (const name of readdirSync(launchDir).sort()) {
+  const caseDir = join(launchDir, name);
+  if (!statSync(caseDir).isDirectory() || !wanted(`launch/${name}`)) continue;
+  const launch = JSON.parse(readFileSync(join(caseDir, "launch.json"), "utf8")) as { profile?: string[]; params?: Record<string, string | number | boolean> };
+  const args = [...(launch.profile === undefined ? [] : ["-profile", launch.profile.join(",")]), ...Object.entries(launch.params ?? {}).flatMap(([k, v]) => [`--${k}`, String(v)])];
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-launch-")));
+  try {
+    cpSync(caseDir, dir, { recursive: true });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...args], { cwd: dir, env, encoding: "utf8" });
+    if (result.status !== 0) throw new Error(`launch/${name}: exit ${result.status}\n${result.stderr}${result.stdout}`);
+    const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
+    runs[`launch/${name}`] = { exit: 0, stdout: lines };
+    console.log(`launch/${name}: ${lines.length} lines`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// Task cases: a script of processes whose script writes what `task.*` resolved to into a file that the
+// workflow prints; run with the nextflow.config of the case and the optional `launch.json` (see launch/).
+const taskDir = join(here, "task");
+for (const name of readdirSync(taskDir).sort()) {
+  const caseDir = join(taskDir, name);
+  if (!statSync(caseDir).isDirectory() || !wanted(`task/${name}`)) continue;
+  let launch: { profile?: string[]; params?: Record<string, string | number | boolean> } = {};
+  try {
+    launch = JSON.parse(readFileSync(join(caseDir, "launch.json"), "utf8"));
+  } catch {
+    // No launch line.
+  }
+  const args = [...(launch.profile === undefined ? [] : ["-profile", launch.profile.join(",")]), ...Object.entries(launch.params ?? {}).flatMap(([k, v]) => [`--${k}`, String(v)])];
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-task-")));
+  try {
+    cpSync(caseDir, dir, { recursive: true });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...args], { cwd: dir, env, encoding: "utf8" });
+    if (result.status !== 0) throw new Error(`task/${name}: exit ${result.status}\n${result.stderr}${result.stdout}`);
+    const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
+    runs[`task/${name}`] = { exit: 0, stdout: lines.sort() };
+    console.log(`task/${name}: ${lines.length} lines`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const pack = await loadPack(join(root, "levels"));
 if (pack.issues.length > 0) throw new Error(`levels/ is not a valid pack:\n${pack.issues.map((i) => formatIssue(i.file, i.issue)).join("\n")}`);
 for (const { file, level } of pack.levels) {

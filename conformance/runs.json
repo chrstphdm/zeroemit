@@ -1991,6 +1991,16 @@
         "error"
       ]
     },
+    "cases/unit-multiply-left": {
+      "exit": 0,
+      "stdout": [
+        "1 GB",
+        "2h",
+        "1.5 GB",
+        "1h 30m",
+        "0"
+      ]
+    },
     "cases/view-closure": {
       "exit": 0,
       "stdout": [
@@ -2444,6 +2454,39 @@
         "[A01, sand, map/tiles/A01.json]",
         "[A02, clay, map/tiles/A02.json]",
         "[B01, sand, map/tiles/B01.json]"
+      ]
+    },
+    "task/config": {
+      "exit": 0,
+      "stdout": [
+        "P cpus=4 mem=1 GB time=10m queue=long",
+        "Q cpus=4 mem=2 GB time=10m queue=long",
+        "R cpus=3 mem=3 GB time=10m queue=null"
+      ]
+    },
+    "task/defaults": {
+      "exit": 0,
+      "stdout": [
+        "A x=a cpus=1 mem=null time=null attempt=1 process=A index=1 queue=null tag=null retries=1",
+        "A x=b cpus=1 mem=null time=null attempt=1 process=A index=2 queue=null tag=null retries=1",
+        "A x=c cpus=1 mem=null time=null attempt=1 process=A index=3 queue=null tag=null retries=1"
+      ]
+    },
+    "task/dynamic": {
+      "exit": 0,
+      "stdout": [
+        "B x=a cpus=2 mem=1 GB time=30m tag=ta",
+        "B x=b cpus=2 mem=1 GB time=30m tag=tb",
+        "C cpus=3 mem=1.5 GB"
+      ]
+    },
+    "task/edges": {
+      "exit": 0,
+      "stdout": [
+        "F mem=6 B time=6s tag=data.txt",
+        "N cpus=1 mem=null time=null tag=null",
+        "T tag=42 mem=1 KB time=1s",
+        "Z cpus=1 mem=null time=null"
       ]
     }
   }

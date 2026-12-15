@@ -15,6 +15,7 @@ import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
 import { resolveConfig, resolveScope } from "./config/resolve.js";
 import { processSettings } from "./config/process.js";
+import type { TaskExecutor } from "./runtime/path-process.js";
 import { run, type RunResult } from "./run.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -119,13 +120,30 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
   });
 
+  it("covers every task case directory", () => {
+    const cases = readdirSync(join(root, "conformance/task")).map((name) => `task/${name}`);
+    expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
+  });
+
   it("covers every launch case directory", () => {
     const cases = readdirSync(join(root, "conformance/launch")).map((name) => `launch/${name}`);
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
   });
 
   for (const [key, want] of Object.entries(recorded.runs)) {
-    if (key.startsWith("launch/")) {
+    if (key.startsWith("task/")) {
+      it(`${key}: the task.* of each task and the closures of the directives, like Nextflow`, () => {
+        const files = caseFiles(join(root, "conformance", key));
+        const launch = files["launch.json"] === undefined ? undefined : (JSON.parse(files["launch.json"]) as NonNullable<NonNullable<Parameters<typeof run>[1]>["launch"]>);
+        // The scripts are `echo '<text>' > <file>`: the executor writes the text, which the workflow prints.
+        const taskExecutor: TaskExecutor = ({ script }) => {
+          const match = /^echo '([^']*)' > (\S+)$/.exec(script);
+          return match === null ? { kind: "unsupported", message: `script ${script}` } : { kind: "success", files: { [match[2]!]: `${match[1]}\n` } };
+        };
+        const result = run(files["main.nf"]!, { files, taskExecutor, ...(launch === undefined ? {} : { launch }) });
+        expectSameOutput(result, want, true);
+      });
+    } else if (key.startsWith("launch/")) {
       it(`${key}: parameters from the configuration, the profiles and the launch line, like \`nextflow run -profile --name\``, () => {
         const files = caseFiles(join(root, "conformance", key));
         const launch = JSON.parse(files["launch.json"]!) as NonNullable<NonNullable<Parameters<typeof run>[1]>["launch"]>;

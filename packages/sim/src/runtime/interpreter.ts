@@ -42,6 +42,7 @@ import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
 import { pathMethod, pathProperty, resolvePath } from "./paths.js";
+import type { ConfigScope } from "../config/parse.js";
 import { checkDeclared, legacyOverrides, typedOverride, type LaunchParams } from "./launch-params.js";
 import { MemoryUnit, memoryBinary, zeroMemoryComparison, memoryGetter, memoryMethod, memorySuffix } from "./memory.js";
 import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
@@ -131,6 +132,8 @@ export interface InterpreterHost {
   taskDiagnostics?: TaskDiagnostic[];
   /** Parameters from the configuration and the launch line. */
   launchParams?: LaunchParams;
+  /** The resolved `nextflow.config` (base and selected profiles). */
+  config?: ConfigScope;
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
   /** Prints a line produced by `view`; returns its exact range in the standard output. */
@@ -150,7 +153,7 @@ export class Interpreter {
   private readonly functions = new Map<string, N.FunctionNode>();
 
   constructor(private readonly host: InterpreterHost) {
-    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? [],host.schedules ?? [],host.taskDiagnostics ?? []);
+    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? [],host.schedules ?? [],host.taskDiagnostics ?? [],() => this.host.config ?? null,(closure, variables) => this.evalDirective(closure, variables));
     this.ops = {
       network: host.network,
       fs: host.fs,
@@ -566,6 +569,13 @@ export class Interpreter {
     };
   }
 
+  /** A directive written as a closure, evaluated with `task` and the process inputs in scope. */
+  private evalDirective(closure: N.ClosureExpr, variables: Readonly<Record<string, Value>>): Value {
+    const scope = new Scope(null);
+    for (const [name, value] of Object.entries(variables)) scope.declare(name, value);
+    return this.closure(closure, scope).invoke([]);
+  }
+
   callClosure(closure: Closure, args: Value[]): Value {
     return closure.invoke(args);
   }
@@ -580,6 +590,11 @@ export class Interpreter {
     if (op === "||") return truth(this.eval(expr.left, scope)) || truth(this.eval(expr.right, scope));
     const left = this.eval(expr.left, scope);
     const right = this.eval(expr.right, scope);
+    // `2 * 512.MB` and `1.5 * 1.h` multiply like `512.MB * 2` (probed; `2 + 1.GB` has no such rule).
+    if (op === "*" && (typeof left === "number" || left instanceof Decimal)) {
+      const swapped = right instanceof Duration ? durationBinary(op, right, left, expr.pos) : right instanceof MemoryUnit ? memoryBinary(op, right, left, expr.pos) : undefined;
+      if (swapped !== undefined) return swapped;
+    }
     if (left instanceof Duration) {
       const result = durationBinary(op, left, right, expr.pos);
       if (result !== undefined) return result;

@@ -33,6 +33,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0026](0026-agent-consumables.md) | Fabrication et consommation des premiers agents | Proposé |
 | [0027](0027-couverture-du-simulateur.md) | Le simulateur couvre ce qu'un débutant peut écrire | Accepté |
 | [0028](0028-configuration-et-profil-navigateur.md) | Configuration, profil et infrastructure simulée en mode navigateur | Accepté |
+| [0029](0029-ordonnanceur-simule.md) | Ordonnanceur simulé : temps simulé, ressources et garanties | Accepté |
 
 ## Gabarit
 

@@ -1,0 +1,307 @@
+[
+  {
+    "name": "m-get1",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.get('oil'))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-get2",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.get('x', 0))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-getOrDefault",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.getOrDefault('x', 7))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-isEmpty",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.isEmpty())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-entrySet",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.entrySet().collect { e -> e.key })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-eachWithIndex",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.eachWithIndex { e, i -> println(\"$i ${e.key}\") }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-eachWithIndex3",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.eachWithIndex { k, v, i -> println(\"$i $k $v\") }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-remove",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.remove('oil'); println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-put",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.put('x', 1); println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-putAll",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.putAll([y: 2]); println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-clear",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.clear(); println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-containsValue",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.containsValue(8))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-setProp",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.x = 1; println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-setIdx",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np['x'] = 1; println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-plusAssign",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.oil += 1; println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-plusAssignIdx",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np['oil'] += 1; println(p.oil)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-incr",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.oil++; println(p.oil)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-elvisAssign",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.x = p.x ?: 5; println(p.x)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-shiftl",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np << [z: 1]; println(p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-find",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.find { k, v -> v < 10 })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-findKey",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.find { k, v -> v < 10 }?.key)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-sort",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.sort { a, b -> a.value <=> b.value })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-sortKey",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.sort { e -> e.value })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-toSorted",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.toSorted { a, b -> a.value <=> b.value })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-minmax",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.max { e -> e.value }.key); println(p.min { e -> e.value }.value)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-sumval",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.values().sum()); println(p.values().max()); println(p.values().toList().sort())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-groupBy",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.groupBy { k, v -> v > 5 })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-collectEntries",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.collectEntries { k, v -> [(k): v * 2] })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-collectEntries2",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.collectEntries { k, v -> [k.toUpperCase(), v] })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-subMap",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.subMap(['oil', 'x']))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-keySetSort",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.keySet().sort())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-keysList",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.keySet().toList())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-valuesList",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.values().toList())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-inject",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.inject(0) { acc, k, v -> acc + v })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-injectEntry",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.inject(0) { acc, e -> acc + e.value })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-sumClosure",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.sum { k, v -> v })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-sumClosureEntry",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.sum { e -> e.value })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-countBy",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.countBy { k, v -> v > 5 })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-findAll",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.findAll { k, v -> v > 5 }.keySet())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-findAllEntry",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.findAll { e -> e.value > 5 }.size())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-entryProps",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.each { e -> println(e.getKey() + e.getValue()) }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapOfMaps",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\ndef q = [a: [b: [c: 1]]]; println(q.a.b.c); println(q['a']['b']['c']); println(q?.a?.x?.c)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-dynKey",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\ndef k = 'oil'; println(p[k]); println(p.\"$k\"); println(p.\"${k}\"); println([(k): 1])\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-numkey",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\ndef r = [1: 'a', 2: 'b']; println(r[1]); println(r.get(2)); println(r)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapEq",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p == [oil: 42, metals: 8, plastics: 3]); println([a: 1] != [a: 2])\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapIn",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln('oil' in p); println(!('x' in p))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapAsBool",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p ? 'y' : 'n'); println([:] ? 'y' : 'n')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapSize",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.size()); println(p.keySet().size()); println(p.values().size())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapToString",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.toString()); println(\"$p\"); println('' + p)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapSpread",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p*.key); println(p.collect { k, v -> \"$k\" })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapPlus",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p + [oil: 1]); println(p - [oil: 42])\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapWith",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.with { println(oil) }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapKeyFilter",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.keySet().findAll { k -> k.startsWith('m') })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapAny",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.any { k, v -> v > 40 })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapEachKeyVal",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\np.each { k, v -> println(\"$k -> $v\") }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapCollectList",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.collect { k, v -> [k, v] })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapJoin",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.collect { k, v -> \"$k=$v\" }.join(';'))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapEntriesJoin",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\nprintln(p.entrySet().collect { e -> \"${e.key}=${e.value}\" }.join(';'))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapNested",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\ndef q = [a: [1, 2], b: [3]]; println(q.a.sum()); println(q.collect { k, v -> v.size() }); q.a << 3; println(q.a); q.c = []; q.c << 1; println(q)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapDefault",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\ndef q = [:].withDefault { 0 }; q.a += 1; println(q)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "m-mapKeysAsGString",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8, plastics: 3]\ndef z = 'A'; def q = [\"${z}1\": 1]; println(q); println(q.A1); println(q['A1'])\n}\n",
+    "unordered": false
+  }
+]

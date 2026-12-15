@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
+
+- **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.
+- **Fait** : bloc `params { }` typé et `params.x = v` hérité ; workflows nommés (`take:`, `main:`, `emit:`), `w.out`, une seule sortie utilisée comme un channel ; message d'`include` qui renvoie à un fichier unique. Cinq cas de conformité enregistrés avec Nextflow 26.10.7.
+- **Refusé, avec message** : types de paramètre autres que `Integer`, `String`, `Boolean`, affectation de `params` dans un workflow, appel d'un workflow avec autre chose qu'un channel, une sortie multiple utilisée comme un channel, `include`.
+- **Pas fait** : surcharge de `params` (`--n 7`) : le harnais ne lance Nextflow que sans arguments.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

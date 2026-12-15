@@ -305,6 +305,33 @@
         "mixed B02"
       ]
     },
+    "cases/params-block": {
+      "exit": 0,
+      "stdout": [
+        "4",
+        "North dock",
+        "false",
+        "null",
+        "null",
+        "6",
+        "North dock at 3",
+        "[depth:3, site:North dock, verbose:false, note:null, limit:null, doubled:6]",
+        "6",
+        "true",
+        "null",
+        "3",
+        "6"
+      ]
+    },
+    "cases/params-legacy": {
+      "exit": 0,
+      "stdout": [
+        "[depth:3, next:4, site:dock]",
+        "4",
+        "null",
+        "3"
+      ]
+    },
     "cases/println-values": {
       "exit": 0,
       "stdout": [
@@ -372,6 +399,41 @@
         "[[a:1], [2, 3]]",
         "[]",
         "[:]"
+      ]
+    },
+    "cases/workflow-named": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "4",
+        "6",
+        "l5",
+        "m5",
+        "m6",
+        "o5",
+        "p101",
+        "p102",
+        "r20",
+        "v20"
+      ]
+    },
+    "cases/workflow-nested": {
+      "exit": 0,
+      "stdout": [
+        "101",
+        "102",
+        "i107",
+        "s10",
+        "s20"
+      ]
+    },
+    "cases/workflow-out": {
+      "exit": 0,
+      "stdout": [
+        "direct10",
+        "last10",
+        "mix10",
+        "mix9"
       ]
     },
     "levels/act-01-read-the-map/01-a-tile-reading.yaml": {

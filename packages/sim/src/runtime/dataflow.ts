@@ -170,9 +170,14 @@ export function simpleOperator(
  * after its label for the trace.
  */
 export class ChannelOut extends RuntimeObject {
-  constructor(readonly channels: ReadonlyMap<string, Channel>) {
+  constructor(readonly channels: ReadonlyMap<string, Channel>, rename = true) {
     super();
-    for (const [name, channel] of channels) channel.name = name;
+    if (rename) for (const [name, channel] of channels) channel.name = name;
+  }
+
+  /** The channel itself when there is only one: a single output works wherever a channel does. */
+  get sole(): Channel | null {
+    return this.channels.size === 1 ? [...this.channels.values()][0]! : null;
   }
 
   describe(): string {
@@ -193,5 +198,6 @@ export class ChannelOut extends RuntimeObject {
 
 export function requireChannel(value: Value, operator: string): Channel {
   if (value instanceof Channel) return value;
+  if (value instanceof ChannelOut && value.sole !== null) return value.sole;
   throw new UnsupportedFeature(`Operator \`${operator}\` with an argument that is not a channel`);
 }

@@ -70,6 +70,29 @@ class ChannelNamespace extends RuntimeObject {
   }
 }
 
+/** The `emit:` of a workflow with a single unnamed expression: no name can reach it. */
+const EMIT_UNNAMED = " ";
+
+/** A named workflow as a value: `w.out` is the outputs of its last call. */
+class WorkflowRef extends RuntimeObject {
+  out: ChannelOut | null = null;
+
+  constructor(readonly node: N.WorkflowNode) {
+    super();
+  }
+
+  describe(): string {
+    return "WorkflowDef";
+  }
+}
+
+/** A channel, or the only channel of a ChannelOut. */
+function asChannel(value: Value): Channel | null {
+  if (value instanceof Channel) return value;
+  if (value instanceof ChannelOut) return value.sole;
+  return null;
+}
+
 class ReturnSignal {
   constructor(readonly value: Value) {}
 }
@@ -90,6 +113,9 @@ export interface InterpreterHost {
 export class Interpreter {
   private readonly ops: OperatorContext;
   private readonly processes: PathProcesses | null;
+  private readonly params: GMap = new Map();
+  private readonly workflows = new Map<string, WorkflowRef>();
+  private depth = 0;
   private readonly channelNamespace = new ChannelNamespace();
   /** Top-level functions of the script (`def f(x) { ... }`), by name. */
   private readonly functions = new Map<string, N.FunctionNode>();
@@ -115,11 +141,93 @@ export class Interpreter {
       }
       this.functions.set(fn.name, fn);
     }
+    for (const wf of script.workflows) {
+      if (wf.entry) continue;
+      if (this.functions.has(wf.name!) || this.workflows.has(wf.name!)) throw new UnsupportedFeature(`Two workflows or functions named \`${wf.name}\``, wf.pos);
+      this.workflows.set(wf.name!, new WorkflowRef(wf));
+    }
+    this.declareParams(script);
     const entry = script.entry;
     if (entry === null) throw new UnsupportedFeature("A script without an entry workflow");
     if (entry.emits.length > 0 || entry.publishers.length > 0) throw new UnsupportedFeature("`publish:` in the entry workflow", entry.pos);
     if (entry.onComplete !== null || entry.onError !== null) throw new UnsupportedFeature("`onComplete:` and `onError:`", entry.pos);
     this.exec(entry.main, new Scope(null));
+  }
+
+  /**
+   * `params`: the typed block of the strict syntax and the legacy
+   * `params.x = value`, in order. A parameter without a value is an error,
+   * except a Boolean (false) or a nullable one (null); conformance case params.
+   */
+  private declareParams(script: N.ScriptNode): void {
+    const scope = new Scope(null);
+    for (const legacy of script.paramsV1) {
+      const target = legacy.target;
+      if (target.kind !== "property" || target.object.kind !== "variable" || target.object.name !== "params" || target.spread) {
+        throw new UnsupportedFeature("A `params` assignment that is not `params.name = value`", legacy.pos);
+      }
+      this.params.set(memberName(target.property), this.eval(legacy.value, scope));
+    }
+    for (const param of script.params?.params ?? []) {
+      const type = param.type;
+      if (type === null || type.args.length > 0 || !["Integer", "String", "Boolean"].includes(type.name)) {
+        throw new UnsupportedFeature(`The type of the parameter \`${param.name}\` (the simulator knows Integer, String and Boolean)`, param.pos);
+      }
+      let value: Value;
+      if (param.defaultValue !== null) {
+        value = this.eval(param.defaultValue, scope);
+        const ok = type.name === "Integer" ? typeof value === "number" : type.name === "String" ? typeof value === "string" : typeof value === "boolean";
+        if (!ok && !(value === null && type.nullable)) throw new UnsupportedFeature(`The default value of the parameter \`${param.name}\`, which is not a ${type.name}`, param.pos);
+      } else if (type.nullable) {
+        value = null;
+      } else if (type.name === "Boolean") {
+        value = false;
+      } else {
+        throw new ScriptError(`Parameter \`${param.name}\` is required but no value was provided`, param.pos);
+      }
+      this.params.set(param.name, value);
+    }
+  }
+
+  /** A call to a named workflow: its `take:` channels are bound, `main:` runs, its `emit:` channels come back as a ChannelOut. */
+  private callWorkflow(ref: WorkflowRef, args: Value[], at: N.Position): Value {
+    const wf = ref.node;
+    if (this.depth >= 20) throw new UnsupportedFeature("Workflows that call each other more than 20 levels deep", at);
+    if (args.length !== wf.takes.length) {
+      throw new ScriptError(`Incorrect number of call arguments, expected ${wf.takes.length} but received ${args.length}`, at);
+    }
+    const scope = new Scope(null);
+    wf.takes.forEach((take, i) => {
+      const channel = asChannel(args[i]!);
+      if (channel === null) throw new UnsupportedFeature("A workflow called with something other than a channel", at);
+      scope.declare(take.name, channel);
+    });
+    this.depth++;
+    try {
+      if (wf.main.kind === "block") for (const stmt of wf.main.statements) this.exec(stmt, scope);
+      else this.exec(wf.main, scope);
+      const outs = new Map<string, Channel>();
+      for (const emit of wf.emits) {
+        let name = EMIT_UNNAMED;
+        let source: N.Expr;
+        if (emit.kind === "assignment" && emit.target.kind === "variable") {
+          name = emit.target.name;
+          source = emit.source;
+        } else if (emit.kind === "expr") {
+          source = emit.expr;
+          if (source.kind === "variable") name = source.name;
+        } else {
+          throw new UnsupportedFeature("This form of `emit:`", emit.pos);
+        }
+        const channel = asChannel(this.eval(source, scope));
+        if (channel === null) throw new UnsupportedFeature("An `emit:` that is not a channel", emit.pos);
+        outs.set(name, channel);
+      }
+      ref.out = new ChannelOut(outs, false);
+      return ref.out;
+    } finally {
+      this.depth--;
+    }
   }
 
   // -- statements -----------------------------------------------------------------
@@ -262,6 +370,9 @@ export class Interpreter {
     const value = scope.get(expr.name);
     if (value !== undefined) return value;
     if (expr.name === "channel") return this.channelNamespace;
+    if (expr.name === "params") return this.params;
+    const workflow = this.workflows.get(expr.name);
+    if (workflow !== undefined) return workflow;
     throw new UnsupportedFeature(`The name \`${expr.name}\``, expr.pos);
   }
 
@@ -438,6 +549,8 @@ export class Interpreter {
     const args = expr.args.positional.map((a) => this.eval(a, scope));
     try {
       const at = expr.method.pos ?? expr.pos;
+      // A workflow with one `emit:` is used as a channel: `w(x).view()`.
+      if (object instanceof ChannelOut && object.sole !== null) return channelOperator(this.ops, object.sole, name, named, args, at);
       if (object instanceof ChannelNamespace) return channelFactory(this.ops, name, named, args, at);
       if (object instanceof Channel) return channelOperator(this.ops, object, name, named, args, at);
       if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``);
@@ -450,6 +563,8 @@ export class Interpreter {
   private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {
     if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
     if (this.processes?.has(name)) return this.processes.call(name,args,at);
+    const workflow = this.workflows.get(name);
+    if (workflow !== undefined) return this.callWorkflow(workflow, args, at);
     const fn = this.functions.get(name);
     if (fn !== undefined) return this.callUserFunction(fn, args, at);
     if (name === "file") {
@@ -484,12 +599,10 @@ export class Interpreter {
 // -- helpers ------------------------------------------------------------------------
 
 function refuseDeclarations(script: N.ScriptNode, allowProcesses: boolean): void {
-  const first =
-    script.includes[0] ?? script.paramsV1[0] ?? script.params ?? (allowProcesses ? undefined : script.processes[0]) ??
-    script.outputs ?? script.opaque[0] ?? script.workflows.find((w) => !w.entry);
+  const first = script.includes[0] ?? (allowProcesses ? undefined : script.processes[0]) ?? script.outputs ?? script.opaque[0];
   if (first === undefined || first === null) return;
   const what: Record<N.Declaration["kind"], string> = {
-    include: "`include`",
+    include: "`include` (a level is a single file: write the workflow or the function in it)",
     paramV1: "`params`",
     params: "The `params` block",
     process: "Processes",
@@ -535,6 +648,12 @@ function destructure(value: Value, count: number, at: N.Position): Value[] {
 function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
+  if (object instanceof WorkflowRef && name === "out") {
+    if (object.out === null) {
+      throw new ScriptError(`Access to '${object.node.name}.out' is undefined since the workflow '${object.node.name}' has not been invoked before accessing the output attribute`, at);
+    }
+    return object.out;
+  }
   if (object instanceof ChannelOut) {
     try {
       return object.get(name);

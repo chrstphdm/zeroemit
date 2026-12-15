@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Refus du corpus, lot 2 : boucles entières, `countBy`, `Map - Map`, classes (#137)
+
+Cas `numbers-loops-classes`, comparé au vrai Nextflow 26.10.7 : `times`, `upto`, `downto`, `step(to, pas)` (la borne est exclue, messages d'erreur réels pour les bornes à l'envers), `compareTo` d'un entier ; `countBy`, `findIndexOf`, `findLastIndexOf` sur une liste ; `Map - Map` (retire les entrées de même clé et même valeur), `String - String` (première occurrence), `Boolean ^` ; arguments nommés d'une fonction utilisateur (réunis en une Map passée en premier argument) ; `.class` / `getClass()` (Integer, BigDecimal, Boolean, ArrayList ; refusé pour String et GString, indiscernables ici) avec `simpleName` et `name` ; `String.valueOf`, `String.format`, `Integer.parseInt` et `Integer.valueOf` (erreur `For input string: "x"`). Couverture des snippets régénérée.
+
 ### 2026-12-15 — `filter(Type)` (#137)
 
 `filter(Integer)`, `filter(List)`, `filter(Number)`… garde les éléments de ce type, avec les mêmes types que `instanceof` ; `String` reste refusé (un GString n'en est pas un). Cas `filter-type`.

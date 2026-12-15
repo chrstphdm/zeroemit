@@ -54,6 +54,22 @@ function comparable(name: string, values: readonly Value[]): Kind | null {
 
 const compareValues = (a: Value, b: Value): number => (a === b ? 0 : (a as number | string) < (b as number | string) ? -1 : 1);
 
+/** Groovy's order of two lists: the shorter first, then the first element that differs (numbers with numbers, strings with strings). */
+function compareLists(name: string): (a: Value, b: Value) => number {
+  return (a, b) => {
+    const [x, y] = [a as Value[], b as Value[]];
+    if (x.length !== y.length) return x.length < y.length ? -1 : 1;
+    for (let i = 0; i < x.length; i++) {
+      const [p, q] = [x[i]!, y[i]!];
+      if (typeof p !== typeof q || (typeof p !== "number" && typeof p !== "string")) {
+        throw new UnsupportedFeature(`\`${name}\` of lists whose elements are not all integers or all strings at the same position`);
+      }
+      if (p !== q) return p < q ? -1 : 1;
+    }
+    return 0;
+  };
+}
+
 /** A comparison from no closure, a key closure (one parameter) or a comparator (two). */
 function comparison(name: string, ctx: OperatorContext, closure: Closure | null, items: readonly Value[]): (a: Value, b: Value) => number {
   if (closure === null) {
@@ -437,6 +453,8 @@ export function moreOperator(ctx: OperatorContext, source: Channel, method: stri
       const closure = optionalClosure(method, args, 1, 2);
       return atEnd(ctx, source, method, at, (pending) => {
         const values = pending.map((p) => p.value);
+        // Lists sort by size first, then element by element (conformance case sort-lists).
+        if (closure === null && values.length > 0 && values.every((v) => Array.isArray(v))) return [...values].sort(compareLists(method));
         return [...values].sort(comparison(method, ctx, closure, values));
       });
     }

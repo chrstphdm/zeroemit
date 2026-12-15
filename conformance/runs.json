@@ -435,6 +435,35 @@
         "s2_x: [s2_x_R1.txt, s2_x_R2.txt]"
       ]
     },
+    "cases/from-file-pairs-options": {
+      "exit": 0,
+      "stdout": [
+        "all1 A01_1 [A01_1.fq]",
+        "all1 A01_2 [A01_2.fq]",
+        "all1 A02_1 [A02_1.fq]",
+        "all1 A02_2 [A02_2.fq]",
+        "all1 B01_1 [B01_1.fq]",
+        "all1 C01 [C01.fq]",
+        "flat A01 A01_1.fq A01_2.fq",
+        "flat A02 A02_1.fq A02_2.fq",
+        "len [[1], [1, 1], [1, 2], [0, 9, 9]]",
+        "mixed [[a, 1], [a, 2], [b, 1]]",
+        "pair A01 [A01_1.fq, A01_2.fq]",
+        "pair A02 [A02_1.fq, A02_2.fq]",
+        "s1 A01 [A01_1.fq]",
+        "s1 A01 [A01_2.fq]",
+        "s1 A02 [A02_1.fq]",
+        "s1 A02 [A02_2.fq]",
+        "s1 B01 [B01_1.fq]",
+        "s1flat A01 A01_1.fq",
+        "s1flat A01 A01_2.fq",
+        "s1flat A02 A02_1.fq",
+        "s1flat A02 A02_2.fq",
+        "s1flat B01 B01_1.fq",
+        "s2 A01",
+        "s2 A02"
+      ]
+    },
     "cases/from-list": {
       "exit": 0,
       "stdout": [

@@ -106,12 +106,18 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
       return ctx.network.source("fromList", at, () => [...list]);
     }
     case "fromFilePairs": {
-      noOptions("channel.fromFilePairs", named);
+      let flat = false;
+      let size = 2;
+      for (const [key, value] of named) {
+        if (key === "flat" && typeof value === "boolean") flat = value;
+        else if (key === "size" && (value === 1 || value === 2)) size = value;
+        else throw new UnsupportedFeature(`The \`channel.fromFilePairs\` option ${key}: ${format(value)}`);
+      }
       const pattern = args[0];
       if (args.length !== 1 || typeof pattern !== "string") {
         throw new UnsupportedFeature("`channel.fromFilePairs` with an argument that is not a single string");
       }
-      return ctx.network.source("fromFilePairs", at, () => filePairs(ctx.fs, pattern));
+      return ctx.network.source("fromFilePairs", at, () => filePairs(ctx.fs, pattern, size, flat));
     }
     default:
       throw new UnsupportedFeature(`\`channel.${method}\``);
@@ -593,24 +599,27 @@ function mix(ctx: OperatorContext, sources: Channel[], at: Position | null): Cha
  * `.`), each pair sorted by name. A file without its mate is dropped
  * (conformance case from-file-pairs).
  */
-function filePairs(fs: VirtualFs, pattern: string): Value[] {
+function filePairs(fs: VirtualFs, pattern: string, size = 2, flat = false): Value[] {
   let namePattern = pattern.slice(pattern.lastIndexOf("/") + 1);
   if (!/[*?]/.test(namePattern)) namePattern = `*${namePattern}`;
   const regex = new RegExp(`^${globToRegex(namePattern, true)}$`, "d");
   const groups = new Map<string, NfPath[]>();
+  const out: Value[] = [];
   for (const path of fs.match(pattern)) {
     const name = path.path.slice(path.path.lastIndexOf("/") + 1);
     const m = regex.exec(name);
     const end = m?.indices?.at(-1)?.[1];
     if (m === null || end === undefined) continue;
     const key = name.slice(0, end).replace(/[-_.]+$/, "");
-    groups.set(key, [...(groups.get(key) ?? []), path]);
+    // `size: 1` takes every file on its own, under its prefix (conformance case from-file-pairs-options).
+    if (size === 1) out.push(flat ? [key, path] : [key, [path]]);
+    else groups.set(key, [...(groups.get(key) ?? []), path]);
   }
-  const out: Value[] = [];
   for (const [key, files] of groups) {
     if (files.length > 2) throw new UnsupportedFeature(`\`channel.fromFilePairs\` with more than two files for '${key}'`);
     if (files.length < 2) continue;
-    out.push([key, [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))]);
+    const pair = [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+    out.push(flat ? [key, ...pair] : [key, pair]);
   }
   return out;
 }

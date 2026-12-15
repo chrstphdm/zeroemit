@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `fromFilePairs` (`flat`, `size`), `toSortedList` sur listes (#137, mission opérateurs, 8)
+
+`fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.
+
 ### 2026-12-15 — Opérateurs sur channels de valeur (#137, mission opérateurs, 7)
 
 Sondé avec un process à deux entrées : le résultat d'un channel de valeur est lui-même un channel de valeur (réutilisé par chaque tâche), sauf `flatMap` et `flatten` (file) ; `toList`, `collect`, `count`, `sum`, `min`, `max`, `last`, `toSortedList`, `first`, `reduce` rendent une valeur même depuis un channel de file. Le simulateur aligne le mode (`Channel.mode` devient modifiable) et accepte `filter`, `flatMap`, `flatten`, `toList`, `collect`, `count`, `sum`, `unique`, `last`, `toSortedList`, `ifEmpty`, `subscribe`, `branch` sur un channel de valeur. `reduce` et `take` y échouent dans Nextflow, `max`/`min` et `distinct` n'y finissent jamais (le lancement reste bloqué), `map` qui rend `null` non plus : refusés ou non enregistrables. Cas `value-channels`. Piège : #185 ajoute `combine` à la même liste d'opérateurs, fusion à la main attendue sur `channelOperator`.

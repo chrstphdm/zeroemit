@@ -1,6 +1,35 @@
 {
   "nextflow": "26.10.7",
   "runs": {
+    "cases/as-cast": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "3",
+        "2",
+        "null",
+        "2",
+        "true",
+        "x",
+        "null",
+        "[1, a]",
+        "[a:[1, 2]]",
+        "true",
+        "true",
+        "false",
+        "true",
+        "false",
+        "true",
+        "false",
+        "true",
+        "true",
+        "null",
+        "[1, 2]",
+        "1..3",
+        "[a, b, c]",
+        "[a:1]"
+      ]
+    },
     "cases/branch-basic": {
       "exit": 0,
       "stdout": [
@@ -623,6 +652,75 @@
         "no ${interpolation}"
       ]
     },
+    "cases/ranges": {
+      "exit": 0,
+      "stdout": [
+        "1..3",
+        "1..<3",
+        "3..1",
+        "3..<1",
+        "1..<1",
+        "1..3",
+        "[0..2]",
+        "x1..3",
+        "[1, 2, 3]",
+        "[1..3]",
+        "[2, 4, 6]",
+        "[2, 4]",
+        "[3, 2, 1]",
+        "n1",
+        "n2",
+        "n3",
+        "3",
+        "0",
+        "2",
+        "[1, 2, 3]",
+        "6",
+        "[2, 3]",
+        "true",
+        "true",
+        "true",
+        "1-2-3",
+        "1",
+        "3",
+        "1",
+        "3",
+        "40",
+        "10",
+        "null",
+        "[20, 30]",
+        "[20, 30]",
+        "[30, 20, 10]",
+        "[30, 40]",
+        "[20, 30, 40]",
+        "[40, 30, 20, 10]",
+        "[]",
+        "[30, 20]",
+        "[40, 30]",
+        "[]",
+        "bc",
+        "bc",
+        "cd",
+        "dcb",
+        "a",
+        "dcba",
+        "true",
+        "bcd"
+      ]
+    },
+    "cases/ranges-channels": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "1..3",
+        "2",
+        "2",
+        "3",
+        "3",
+        "[1..3]"
+      ]
+    },
     "cases/read-json": {
       "exit": 0,
       "stdout": [
@@ -767,6 +865,34 @@
         "_",
         "a_1}b",
         "a_b"
+      ]
+    },
+    "cases/try-catch": {
+      "exit": 0,
+      "stdout": [
+        "ok",
+        "For input string: \"abc\"",
+        "Division by zero",
+        "/ by zero",
+        "number format",
+        "other",
+        "exception",
+        "illegal argument",
+        "one of two",
+        "java.lang.NumberFormatException: For input string: \"abc\"",
+        "For input string: \"abc\"",
+        "Cannot invoke method size() on null object",
+        "3",
+        "Negative array index [-9] too large for array size 2",
+        "asserts passed",
+        "For input string: \"abc\"",
+        "assert 1 == 2",
+        "assert n == 4",
+        "assert    n   >   9   &&   n < 3",
+        "assert false",
+        "assert (1 == 2)",
+        "assert [1, 2].size() == 3",
+        "error"
       ]
     },
     "cases/view-closure": {

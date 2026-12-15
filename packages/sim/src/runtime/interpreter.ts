@@ -24,7 +24,10 @@ import {
   NfPath,
   parseJson,
   MapEntry,
+  ErrorValue,
+  Range,
   RuntimeObject,
+  makeRange,
   truth,
   typeName,
   type GMap,
@@ -34,6 +37,9 @@ import {
 import { PathProcesses, type TaskExecutor, type ProducedFile, type TaskSchedule, type TaskDiagnostic } from "./path-process.js";
 import type { VirtualFs } from "./vfs.js";
 import { charAt, repeat, stringMethod } from "./string-methods.js";
+import { castValue } from "./cast.js";
+import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
+import { indexRange } from "./ranges.js";
 
 class Scope {
   private readonly vars = new Map<string, Value>();
@@ -156,10 +162,34 @@ export class Interpreter {
         return null;
       case "throw":
         throw new UnsupportedFeature("`throw`", stmt.pos);
-      case "assert":
-        throw new UnsupportedFeature("`assert`", stmt.pos);
+      case "assert": {
+        if (truth(this.eval(stmt.condition, scope))) return null;
+        // The real message is the source of the statement, then a drawing of the values; only the first line is kept.
+        if (stmt.message !== null) {
+          throw new UnsupportedFeature("A failed `assert` with a message (the real message ends with an internal form of the expression)", stmt.pos);
+        }
+        if (stmt.source === null || stmt.source.includes("\n")) throw new UnsupportedFeature("A failed `assert` over several lines", stmt.pos);
+        throw new AssertionFailed(stmt.source, stmt.pos);
+      }
       case "try":
-        throw new UnsupportedFeature("`try`/`catch`", stmt.pos);
+        return this.tryCatch(stmt, scope);
+    }
+  }
+
+  /** `try`/`catch`: the first `catch` that takes the error runs; an error the simulator refuses is never caught. */
+  private tryCatch(stmt: N.TryCatchStmt, scope: Scope): Value {
+    try {
+      return this.exec(stmt.body, new Scope(scope));
+    } catch (error) {
+      if (!(error instanceof ScriptError)) throw error;
+      const exception = exceptionOf(error);
+      for (const clause of stmt.catches) {
+        if (!catches(clause.param.type === null ? null : clause.param.type.name, exception, clause.pos)) continue;
+        const inner = new Scope(scope);
+        inner.declare(clause.param.name, new ErrorValue(error.message, exception));
+        return this.exec(clause.body, inner);
+      }
+      throw error;
     }
   }
 
@@ -212,7 +242,11 @@ export class Interpreter {
         return constant(expr);
       case "gstring": {
         let text = expr.strings[0]!;
-        expr.values.forEach((v, i) => (text += format(this.eval(v, scope)) + (expr.strings[i + 1] ?? "")));
+        expr.values.forEach((v, i) => {
+          // A range in a GString is read as the list of its numbers (conformance case ranges).
+          const value = this.eval(v, scope);
+          text += format(value instanceof Range ? Array.from(value) : value) + (expr.strings[i + 1] ?? "");
+        });
         return text;
       }
       case "property": {
@@ -250,10 +284,14 @@ export class Interpreter {
         for (const entry of expr.entries) map.set(mapKey(this.eval(entry.key, scope), entry.pos), this.eval(entry.value, scope));
         return map;
       }
-      case "range":
-        throw new UnsupportedFeature("Ranges", expr.pos);
+      case "range": {
+        const from = this.eval(expr.from, scope);
+        const to = this.eval(expr.to, scope);
+        if (typeof from !== "number" || typeof to !== "number") throw new UnsupportedFeature("A range of anything but integers", expr.pos);
+        return makeRange(from, to, !expr.inclusive);
+      }
       case "cast":
-        throw new UnsupportedFeature("`as`", expr.pos);
+        return castValue(this.eval(expr.expr, scope), expr.type, expr.pos);
       case "instanceof":
         throw new UnsupportedFeature("`instanceof`", expr.pos);
       case "new":
@@ -568,6 +606,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
   if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
+  if (object instanceof ErrorValue && name === "message") return object.message;
   if (object instanceof ChannelOut) {
     try {
       return object.get(name);
@@ -601,8 +640,10 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
 function index(object: Value, key: Value, at: N.Position): Value {
   if (object === null) throw new ScriptError("Cannot invoke method getAt() on null object", at);
   if (isMap(object)) return object.get(mapKey(key, at)) ?? null;
+  if (key instanceof Range && (Array.isArray(object) || typeof object === "string")) return indexRange(object, key, at);
   if (typeof key === "number" && Array.isArray(object)) {
-    // List.getAt: negative indexes count from the end; out of range is null.
+    // List.getAt: negative indexes count from the end; past the end is null, before the start an error.
+    if (key < -object.length) throw new ScriptError(`Negative array index [${key}] too large for array size ${object.length}`, at);
     return object[key < 0 ? object.length + key : key] ?? null;
   }
   if (typeof key === "number" && typeof object === "string") {
@@ -636,6 +677,7 @@ function mapCall(interp: Interpreter, closure: Closure, [key, value]: [MapKey, V
 
 /** The Groovy methods of the subset, on strings, lists and maps. */
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
+  if (object instanceof ErrorValue && name === "getMessage" && args.length === 0) return object.message;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);

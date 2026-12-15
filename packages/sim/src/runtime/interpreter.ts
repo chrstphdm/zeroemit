@@ -12,11 +12,15 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
-import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
+import { printfText } from "./printf.js";
+import { TypeToken, instanceOf, isTypeName } from "./types.js";
+import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext, multiMap } from "./operators.js";
+import { Matcher, Pattern, fullMatch } from "./regex.js";
 import {
   Closure,
   equals,
   Decimal,
+  Bag,
   format,
   integer,
   isMap,
@@ -41,6 +45,7 @@ import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
 import { pathMethod, pathProperty, resolvePath } from "./paths.js";
+import type { ConfigScope } from "../config/parse.js";
 import { checkDeclared, legacyOverrides, typedOverride, type LaunchParams } from "./launch-params.js";
 import { MemoryUnit, memoryBinary, zeroMemoryComparison, memoryGetter, memoryMethod, memorySuffix } from "./memory.js";
 import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
@@ -130,8 +135,12 @@ export interface InterpreterHost {
   taskDiagnostics?: TaskDiagnostic[];
   /** Parameters from the configuration and the launch line. */
   launchParams?: LaunchParams;
+  /** The resolved `nextflow.config` (base and selected profiles). */
+  config?: ConfigScope;
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
+  /** Prints text with no end of line (`print`, `printf`). */
+  print: (text: string) => void;
   /** Prints a line produced by `view`; returns its exact range in the standard output. */
   view: (text: string) => { stdout: number; count: number };
 }
@@ -149,7 +158,7 @@ export class Interpreter {
   private readonly functions = new Map<string, N.FunctionNode>();
 
   constructor(private readonly host: InterpreterHost) {
-    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? [],host.schedules ?? [],host.taskDiagnostics ?? []);
+    this.processes = host.taskExecutor === undefined ? null : new PathProcesses(host.network,host.fs,host.taskExecutor,host.produced ?? [],host.schedules ?? [],host.taskDiagnostics ?? [],() => this.host.config ?? null,(closure, variables) => this.evalDirective(closure, variables));
     this.ops = {
       network: host.network,
       fs: host.fs,
@@ -164,8 +173,10 @@ export class Interpreter {
     if (this.processes !== null) for (const p of script.processes) this.processes.add(p);
     for (const fn of script.functions) {
       if (this.functions.has(fn.name)) throw new UnsupportedFeature(`Two functions named \`${fn.name}\``, fn.pos);
-      if (fn.returnType !== null || fn.params.some((p) => p.type !== null || p.defaultValue !== null)) {
-        throw new UnsupportedFeature("Functions with types or default values", fn.pos);
+      // Types are not checked at run time in the strict syntax (probed: `int n = 3.7` keeps 3.7, `g("a")` runs on a String): they are read and ignored.
+      const firstDefault = fn.params.findIndex((p) => p.defaultValue !== null);
+      if (firstDefault >= 0 && fn.params.slice(firstDefault).some((p) => p.defaultValue === null)) {
+        throw new UnsupportedFeature("A function whose default values are not the last parameters", fn.pos);
       }
       this.functions.set(fn.name, fn);
     }
@@ -340,7 +351,6 @@ export class Interpreter {
 
   private declare(stmt: N.DeclarationStmt, scope: Scope): Value {
     const value = stmt.init === null ? null : this.eval(stmt.init, scope);
-    if (stmt.targets.some((t) => t.type !== null)) throw new UnsupportedFeature("Type annotations", stmt.pos);
     if (!stmt.multiple) {
       scope.declare(stmt.targets[0]!.name, value);
       return value;
@@ -352,14 +362,33 @@ export class Interpreter {
 
   private assign(stmt: N.AssignmentStmt, scope: Scope): void {
     const target = stmt.target;
-    if (["+=", "-=", "*=", "/=", "%=", "**="].includes(stmt.op)) {
-      // `x += y` is `x = x + y` (conformance cases compound-assign and numbers), on a variable only.
-      if (target.kind !== "variable") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on a property, an index or a tuple`, stmt.pos);
+    const compound = ["+=", "-=", "*=", "/=", "%=", "**="].includes(stmt.op);
+    if (compound && target.kind === "variable") {
+      // `x += y` is `x = x + y` (conformance cases compound-assign and numbers).
       const sum: N.BinaryExpr = { kind: "binary", op: stmt.op.slice(0, -1), left: target, right: stmt.source, parens: 0, pos: stmt.pos };
       const value = this.binary(sum, scope);
       if (!scope.set(target.name, value)) throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on an undeclared variable`, stmt.pos);
       return;
     }
+    if (target.kind === "property" || target.kind === "index") {
+      // `m.k = v`, `m[k] = v` and their compound forms: the object and the key are evaluated once (conformance case assign-members).
+      if (!compound && stmt.op !== "=") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\``, stmt.pos);
+      if (target.kind === "property" && (target.spread || target.safe)) throw new UnsupportedFeature("Assigning through `*.` or `?.`", stmt.pos);
+      const object = this.eval(target.object, scope);
+      const key = target.kind === "property" ? memberName(target.property) : this.eval(target.index, scope);
+      let value: Value;
+      if (compound) {
+        const inner = new Scope(scope);
+        inner.declare("$current", index(object, key, stmt.pos));
+        const current: N.VariableExpr = { kind: "variable", name: "$current", type: null, parens: 0, pos: stmt.pos };
+        value = this.binary({ kind: "binary", op: stmt.op.slice(0, -1), left: current, right: stmt.source, parens: 0, pos: stmt.pos }, inner);
+      } else {
+        value = this.eval(stmt.source, scope);
+      }
+      store(object, key, value, stmt.pos);
+      return;
+    }
+    if (compound) throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on a tuple`, stmt.pos);
     if (stmt.op !== "=") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\``, stmt.pos);
     const value = this.eval(stmt.source, scope);
     if (target.kind === "variable") {
@@ -374,7 +403,7 @@ export class Interpreter {
       });
       return;
     }
-    throw new UnsupportedFeature("Assigning to a property or an index", stmt.pos);
+    throw new UnsupportedFeature("Assigning to this kind of target", stmt.pos);
   }
 
   // -- expressions ------------------------------------------------------------------
@@ -395,7 +424,12 @@ export class Interpreter {
         return text;
       }
       case "property": {
-        if (expr.spread) throw new UnsupportedFeature("The spread operator `*.`", expr.pos);
+        if (expr.spread) {
+          // `list*.name` is `list.collect { it?.name }`; a map spreads over its entries (conformance case spread).
+          const spread = this.eval(expr.object, scope);
+          if (spread === null) return null;
+          return spreadItems(spread, expr.pos).map((item) => (item === null ? null : property(item, memberName(expr.property), this.host.fs, expr.pos)));
+        }
         const object = this.eval(expr.object, scope);
         if (object === null && expr.safe) return null;
         return property(object, memberName(expr.property), this.host.fs, expr.pos);
@@ -412,6 +446,7 @@ export class Interpreter {
         if (expr.op === "-" && typeof operand === "number") return integer(-operand);
         if (expr.op === "-" && operand instanceof Decimal) return negate(operand);
         if (expr.op === "~" && typeof operand === "number") return ~operand;
+        if (expr.op === "~" && typeof operand === "string") return new Pattern(operand);
         throw new UnsupportedFeature(`The unary operator \`${expr.op}\` on a ${typeName(operand)}`, expr.pos);
       }
       case "ternary":
@@ -437,8 +472,14 @@ export class Interpreter {
       }
       case "cast":
         return castValue(this.eval(expr.expr, scope), expr.type, expr.pos);
-      case "instanceof":
-        throw new UnsupportedFeature("`instanceof`", expr.pos);
+      case "instanceof": {
+        const value = this.eval(expr.expr, scope);
+        try {
+          return instanceOf(value, expr.type.name) !== expr.negated;
+        } catch (error) {
+          throw located(error, expr.pos);
+        }
+      }
       case "new":
         // Only the JSON reader the levels give the player (ADR 0019, act 3).
         if (expr.type.name === "groovy.json.JsonSlurper" && expr.args.positional.length === 0 && expr.args.named.length === 0) return new JsonSlurper();
@@ -456,7 +497,16 @@ export class Interpreter {
     if (expr.name === "params") return this.params;
     const workflow = this.workflows.get(expr.name);
     if (workflow !== undefined) return workflow;
+    if (isTypeName(expr.name)) return new TypeToken(expr.name);
     throw new UnsupportedFeature(`The name \`${expr.name}\``, expr.pos);
+  }
+
+  private typeTest(value: Value, type: TypeToken, at: N.Position): boolean {
+    try {
+      return instanceOf(value, type.name);
+    } catch (error) {
+      throw located(error, at);
+    }
   }
 
   private closure(expr: N.ClosureExpr, scope: Scope): Closure {
@@ -506,18 +556,20 @@ export class Interpreter {
       if (stmt.kind === "expr" && labels.length === 1) {
         if (blocks.some((b) => b.label === labels[0])) throw new ScriptError(`Branch label already declared: ${labels[0]}`, stmt.pos);
         blocks.push({ label: labels[0]!, condition: stmt.expr, code: [] });
-      } else if (stmt.kind === "return") {
-        throw new UnsupportedFeature("`return` in a branch criteria", stmt.pos);
       } else if (blocks.length > 0) {
         blocks.at(-1)!.code.push(stmt);
+      } else if (stmt.kind === "return") {
+        throw new UnsupportedFeature("`return` before the first label of a branch criteria", stmt.pos);
       } else {
         preamble.push(stmt);
       }
     }
     if (blocks.length === 0) throw new ScriptError("Branch criteria should declare at least one branch", expr.pos);
     for (const block of blocks) {
+      // A closing `return value` gives the block's value like a closing expression (conformance case branch-return).
       const last = block.code.at(-1);
-      if (last !== undefined && last.kind !== "expr") throw new ScriptError("Unexpected statement in branch condition", last.pos);
+      if (last !== undefined && last.kind !== "expr" && last.kind !== "return") throw new ScriptError("Unexpected statement in branch condition", last.pos);
+      if (block.code.slice(0, -1).some((st) => st.kind === "return")) throw new UnsupportedFeature("`return` before the end of a branch block", last?.pos);
     }
     const names = expr.params.length === 0 ? ["it"] : expr.params.map((p) => p.name);
     return {
@@ -529,7 +581,7 @@ export class Interpreter {
           if (!truth(this.eval(block.condition, inner))) continue;
           const body = new Scope(inner);
           let result: Value = null;
-          for (const stmt of block.code) result = this.exec(stmt, body);
+          for (const stmt of block.code) result = stmt.kind === "return" ? (stmt.expr === null ? null : this.eval(stmt.expr, body)) : this.exec(stmt, body);
           if (block.code.length === 0) {
             const params = names.map((n) => inner.get(n) ?? null);
             result = params.length === 1 ? params[0]! : params;
@@ -539,6 +591,59 @@ export class Interpreter {
         return null;
       },
     };
+  }
+
+  /**
+   * The closure of `multiMap`: the statements before the first label run
+   * first; then every label gives one output, the value being the last
+   * expression of its block, or the label's own expression when it has no
+   * block (conformance case multi-map).
+   */
+  private multiMapCriteria(expr: N.ClosureExpr, scope: Scope): { labels: string[]; project: (value: Value) => Value[] } {
+    if (expr.params.some((p) => p.defaultValue !== null || p.type !== null)) {
+      throw new UnsupportedFeature("Closure parameters with a type or a default value", expr.pos);
+    }
+    const preamble: N.Stmt[] = [];
+    const blocks: { label: string; head: N.Expr; code: N.Stmt[] }[] = [];
+    for (const stmt of expr.body.statements) {
+      const labels = stmt.kind === "expr" ? stmt.labels : [];
+      if (labels.length > 1) throw new UnsupportedFeature("Several labels on one statement", stmt.pos);
+      if (stmt.kind === "expr" && labels.length === 1) {
+        if (blocks.some((b) => b.label === labels[0])) throw new ScriptError(`multiMap label already declared: ${labels[0]}`, stmt.pos);
+        blocks.push({ label: labels[0]!, head: stmt.expr, code: [] });
+      } else if (stmt.kind === "return") {
+        throw new UnsupportedFeature("`return` in a multiMap criteria", stmt.pos);
+      } else if (blocks.length > 0) {
+        blocks.at(-1)!.code.push(stmt);
+      } else {
+        preamble.push(stmt);
+      }
+    }
+    if (blocks.length === 0) throw new UnsupportedFeature("`multiMap` without a label", expr.pos);
+    for (const block of blocks) {
+      const last = block.code.at(-1);
+      if (last !== undefined && last.kind !== "expr") throw new UnsupportedFeature("A statement other than an expression closing a multiMap block", last.pos);
+    }
+    return {
+      labels: blocks.map((b) => b.label),
+      project: (value) => {
+        const inner = this.bind(expr, [value], scope);
+        for (const stmt of preamble) this.exec(stmt, inner);
+        return blocks.map((block) => {
+          const body = new Scope(inner);
+          let result: Value = this.eval(block.head, body);
+          for (const stmt of block.code) result = this.exec(stmt, body);
+          return result;
+        });
+      },
+    };
+  }
+
+  /** A directive written as a closure, evaluated with `task` and the process inputs in scope. */
+  private evalDirective(closure: N.ClosureExpr, variables: Readonly<Record<string, Value>>): Value {
+    const scope = new Scope(null);
+    for (const [name, value] of Object.entries(variables)) scope.declare(name, value);
+    return this.closure(closure, scope).invoke([]);
   }
 
   callClosure(closure: Closure, args: Value[]): Value {
@@ -555,6 +660,11 @@ export class Interpreter {
     if (op === "||") return truth(this.eval(expr.left, scope)) || truth(this.eval(expr.right, scope));
     const left = this.eval(expr.left, scope);
     const right = this.eval(expr.right, scope);
+    // `2 * 512.MB` and `1.5 * 1.h` multiply like `512.MB * 2` (probed; `2 + 1.GB` has no such rule).
+    if (op === "*" && (typeof left === "number" || left instanceof Decimal)) {
+      const swapped = right instanceof Duration ? durationBinary(op, right, left, expr.pos) : right instanceof MemoryUnit ? memoryBinary(op, right, left, expr.pos) : undefined;
+      if (swapped !== undefined) return swapped;
+    }
     if (left instanceof Duration) {
       const result = durationBinary(op, left, right, expr.pos);
       if (result !== undefined) return result;
@@ -567,14 +677,25 @@ export class Interpreter {
     if (op === "/" && left instanceof NfPath) return resolvePath(left.path, right, expr.pos);
     if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
     if (right instanceof MemoryUnit && (isNum(left) || left instanceof Decimal)) zeroMemoryComparison(op, left, right, expr.pos);
+    if ((op === "=~" || op === "==~") && typeof left === "string" && (typeof right === "string" || right instanceof Pattern)) {
+      const source = typeof right === "string" ? right : right.source;
+      try {
+        return op === "=~" ? new Matcher(source, left) : fullMatch(left, source, op);
+      } catch (error) {
+        throw located(error, expr.pos);
+      }
+    }
     switch (op) {
       case "in":
+        if (right instanceof TypeToken) return this.typeTest(left, right, expr.pos);
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
         if (right instanceof NfSet) return right.has(left);
         if (Array.isArray(right)) return right.some((item) => memberEquals(item, left));
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
       case "<=>": {
+        // null is below every value, and equal to itself (conformance case null-compare).
+        if (left === null || right === null) return left === right ? 0 : left === null ? -1 : 1;
         // Numbers (integers and decimals alike) and strings give -1, 0 or 1 (conformance cases list-methods, list-decimals).
         if (isNum(left) && isNum(right)) return Math.sign(compareNum(left, right));
         if (!(typeof left === "string" && typeof right === "string")) {
@@ -592,6 +713,11 @@ export class Interpreter {
       case ">=": {
         if (isNum(left) && isNum(right)) {
           const order = compareNum(left, right);
+          return op === "<" ? order < 0 : op === "<=" ? order <= 0 : op === ">" ? order > 0 : order >= 0;
+        }
+        // null is below every value, and equal to itself: `null > 10` is false, `null < 10` true (conformance case null-compare).
+        if (left === null || right === null) {
+          const order = left === right ? 0 : left === null ? -1 : 1;
           return op === "<" ? order < 0 : op === "<=" ? order <= 0 : op === ">" ? order > 0 : order >= 0;
         }
         const both = typeof left === "string" && typeof right === "string";
@@ -658,8 +784,15 @@ export class Interpreter {
   }
 
   private call(expr: N.MethodCallExpr, scope: Scope): Value {
-    if (expr.spread) throw new UnsupportedFeature("The spread operator `*.`", expr.pos);
     const name = memberName(expr.method);
+    if (expr.spread) {
+      if (expr.object === null) throw new UnsupportedFeature("The spread operator `*.` without an object", expr.pos);
+      const spread = this.eval(expr.object, scope);
+      if (spread === null) return null;
+      const args = expr.args.positional.map((a) => this.eval(a, scope));
+      if (expr.args.named.length > 0) throw new UnsupportedFeature("The spread operator `*.` with named arguments", expr.pos);
+      return spreadItems(spread, expr.pos).map((item) => (item === null ? null : method(item, name, args, this, expr.pos)));
+    }
     const named: Named = new Map();
     for (const entry of expr.args.named) {
       named.set(String(mapKey(this.eval(entry.key, scope), entry.pos)), this.eval(entry.value, scope));
@@ -670,12 +803,23 @@ export class Interpreter {
     }
     const object = this.eval(expr.object, scope);
     if (object === null && expr.safe) return null;
+    if (object instanceof ChannelOut && object.sole === null && name === "set") return this.setOutputs(object, expr, scope);
     if (object instanceof Channel && name === "branch") {
       const [criteria, ...rest] = expr.args.positional;
       if (criteria?.kind !== "closure" || rest.length > 0 || named.size > 0) throw new UnsupportedFeature("`branch` without a closure as its only argument", expr.pos);
       try {
         const { labels, choose } = this.branchCriteria(criteria, scope);
         return branch(this.ops, object, labels, choose, expr.method.pos ?? expr.pos);
+      } catch (error) {
+        throw located(error, expr.pos);
+      }
+    }
+    if (object instanceof Channel && name === "multiMap") {
+      const [criteria, ...rest] = expr.args.positional;
+      if (criteria?.kind !== "closure" || rest.length > 0 || named.size > 0) throw new UnsupportedFeature("`multiMap` without a closure as its only argument", expr.pos);
+      try {
+        const { labels, project } = this.multiMapCriteria(criteria, scope);
+        return multiMap(this.ops, object, labels, project, expr.method.pos ?? expr.pos);
       } catch (error) {
         throw located(error, expr.pos);
       }
@@ -716,6 +860,17 @@ export class Interpreter {
     }
   }
 
+  /** `set { name }` on several outputs (`multiMap`, `branch`): the name holds the outputs. */
+  private setOutputs(object: ChannelOut, expr: N.MethodCallExpr, scope: Scope): Value {
+    const [closure, ...rest] = expr.args.positional;
+    const only = closure?.kind === "closure" && closure.body.statements.length === 1 ? closure.body.statements[0]! : null;
+    if (rest.length > 0 || expr.args.named.length > 0 || only?.kind !== "expr" || only.expr.kind !== "variable" || closure?.kind !== "closure" || closure.params.length > 0) {
+      throw new UnsupportedFeature("`set` without a closure holding only a variable name", expr.pos);
+    }
+    scope.declare(only.expr.name, object);
+    return null;
+  }
+
   private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {
     if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
     if (this.processes?.has(name)) return this.processes.call(name,args,at);
@@ -739,6 +894,21 @@ export class Interpreter {
         throw located(error, at);
       }
     }
+    if (name === "print" && args.length === 1) {
+      this.host.print(format(args[0]!));
+      return null;
+    }
+    if (name === "printf" && args.length >= 1) {
+      if (typeof args[0] !== "string") throw new UnsupportedFeature("`printf` with a format that is not a string", at);
+      try {
+        this.host.print(printfText(args[0], args.slice(1)));
+      } catch (error) {
+        throw located(error, at);
+      }
+      return null;
+    }
+    // `tuple(a, b)` is the list [a, b] (an ArrayTuple in Nextflow, printed as a list; conformance case tuple-function).
+    if (name === "tuple") return [...args];
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));
       return null;
@@ -748,11 +918,13 @@ export class Interpreter {
 
   /** A function sees only its parameters and the other functions, not the workflow's variables. */
   private callUserFunction(fn: N.FunctionNode, args: Value[], at: N.Position): Value {
-    if (args.length !== fn.params.length) {
+    const required = fn.params.filter((p) => p.defaultValue === null).length;
+    if (args.length < required || args.length > fn.params.length) {
       throw new ScriptError(`No signature of method: ${fn.name}() is applicable for ${args.length} argument(s)`, at);
     }
     const scope = new Scope(null);
-    fn.params.forEach((p, i) => scope.declare(p.name, args[i]!));
+    // A default value is evaluated in the function's scope, after the parameters before it (conformance case typed-declarations).
+    fn.params.forEach((p, i) => scope.declare(p.name, i < args.length ? args[i]! : this.eval(p.defaultValue!, scope)));
     try {
       return this.exec(fn.body, scope);
     } catch (signal) {
@@ -798,6 +970,31 @@ function constant(expr: N.ConstantExpr): Value {
 function memberName(expr: N.Expr): string {
   if (expr.kind === "constant" && typeof expr.value === "string") return expr.value;
   throw new UnsupportedFeature("A dynamic member name", expr.pos);
+}
+
+/** `object[key] = value` and `object.key = value`: a map takes the key, a list the position (padded with nulls, as Groovy does). */
+function store(object: Value, key: Value, value: Value, at: N.Position): void {
+  if (object === null) throw new ScriptError(`Cannot set property '${format(key)}' on null object`, at);
+  if (isMap(object)) {
+    object.set(mapKey(key, at), value);
+    return;
+  }
+  if (Array.isArray(object) && !(object instanceof Range) && !(object instanceof Bag) && typeof key === "number") {
+    const position = key < 0 ? object.length + key : key;
+    if (position < 0) throw new ScriptError(`Negative array index [${key}] too large for array size ${object.length}`, at);
+    while (object.length < position) object.push(null);
+    object[position] = value;
+    return;
+  }
+  throw new UnsupportedFeature(`Assigning to a ${typeName(object)}${typeof key === "number" || typeof key === "string" ? "" : " with this key"}`, at);
+}
+
+/** What `*.` runs over: the elements of a list or a set, the entries of a map. */
+function spreadItems(value: Value, at: N.Position): Value[] {
+  if (Array.isArray(value)) return [...value];
+  if (value instanceof NfSet) return [...value.items];
+  if (isMap(value)) return [...value].map(([k, v]) => new MapEntry(k, v));
+  throw new UnsupportedFeature(`The spread operator \`*.\` on a ${typeName(value)}`, at);
 }
 
 function mapKey(value: Value, at: N.Position): MapKey {
@@ -869,12 +1066,15 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
     const other = pathProperty(object, name, fs, at);
     if (other !== undefined) return other;
   }
+  // `list.name` is `list*.name` (Groovy's GPath).
+  if (Array.isArray(object) && !(object instanceof Range)) return object.map((item) => (item === null ? null : property(item, name, fs, at)));
   throw new UnsupportedFeature(`The property \`${name}\` of a ${typeName(object)}`, at);
 }
 
 function index(object: Value, key: Value, at: N.Position): Value {
   if (object === null) throw new ScriptError("Cannot invoke method getAt() on null object", at);
   if (isMap(object)) return object.get(mapKey(key, at)) ?? null;
+  if (object instanceof Matcher && typeof key === "number") return object.all()[key < 0 ? object.all().length + key : key] ?? null;
   if (key instanceof Range && (Array.isArray(object) || typeof object === "string")) return indexRange(object, key, at);
   if (typeof key === "number" && Array.isArray(object)) {
     // List.getAt: negative indexes count from the end; past the end is null, before the start an error.
@@ -904,6 +1104,19 @@ function closureArg(args: Value[], name: string): Closure {
  * parameters gets the key and the value, one with one parameter (or `it`)
  * gets the entry (conformance case map-iteration).
  */
+/** The natural order of numbers, strings and booleans of one kind (anything else was not probed). */
+function naturalCompare(a: Value, b: Value, at: N.Position): number {
+  if (isNum(a) && isNum(b)) return Math.sign(compareNum(a, b));
+  if (typeof a === "string" && typeof b === "string") return a === b ? 0 : a < b ? -1 : 1;
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  throw new UnsupportedFeature(`Ordering a ${typeName(a)} and a ${typeName(b)}: only numbers, strings or booleans of one kind`, at);
+}
+
+function orderOf(value: Value, at: N.Position): number {
+  if (typeof value !== "number") throw new UnsupportedFeature("A comparator that does not return an integer", at);
+  return value;
+}
+
 function mapCall(interp: Interpreter, closure: Closure, [key, value]: [MapKey, Value], name: string): Value {
   if (closure.paramCount === 2) return interp.callClosure(closure, [key, value]);
   if (closure.paramCount <= 1) return interp.callClosure(closure, [new MapEntry(key, value)]);
@@ -970,10 +1183,22 @@ function setMethod(set: NfSet, name: string, args: Value[], interp: Interpreter,
 
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
   if (object instanceof ErrorValue && name === "getMessage" && args.length === 0) return object.message;
+  // `null.is(x)` is Object.is: identity, so true only against null (conformance case null-is).
+  if (object === null && name === "is" && args.length === 1) return args[0] === null;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
   };
+  if (object instanceof Matcher) {
+    arity(0);
+    if (name === "find") return object.find();
+    if (name === "matches") return object.matches();
+    if (name === "groupCount") return object.groupCount;
+    if (name === "size" || name === "count") return object.all().length;
+    throw new UnsupportedFeature(`The method \`${name}\` of a Matcher`, at);
+  }
+  if (name === "toString" && args.length === 0 && (Array.isArray(object) || isMap(object) || typeof object === "boolean" || object instanceof MapEntry)) return format(object);
+  if (object instanceof MapEntry && args.length === 0 && (name === "getKey" || name === "getValue")) return name === "getKey" ? object.key : object.value;
   if (object instanceof JsonSlurper) {
     const text = args[0];
     if (name !== "parseText" || args.length !== 1 || typeof text !== "string") throw new UnsupportedFeature(`The method \`${name}\` of a JsonSlurper other than \`parseText(text)\``, at);
@@ -1121,12 +1346,119 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return result;
       }
       case "inject": {
-        if (args.length !== 2 || !(args[1] instanceof Closure) || args[1].paramCount !== 2) {
-          throw new UnsupportedFeature("`inject` on a map other than `inject(initial) { acc, entry -> ... }`", at);
+        if (args.length !== 2 || !(args[1] instanceof Closure) || (args[1].paramCount !== 2 && args[1].paramCount !== 3)) {
+          throw new UnsupportedFeature("`inject` on a map other than `inject(initial) { acc, entry -> ... }` or `{ acc, k, v -> ... }`", at);
         }
         let acc: Value = args[0] ?? null;
-        for (const [k, v] of object) acc = interp.callClosure(args[1], [acc, new MapEntry(k, v)]);
+        for (const [k, v] of object) acc = interp.callClosure(args[1], args[1].paramCount === 3 ? [acc, k, v] : [acc, new MapEntry(k, v)]);
         return acc;
+      }
+      case "get": {
+        // `get(key, default)` stores the default when the key is missing (probed).
+        if (args.length === 1) return object.get(mapKey(args[0]!, at)) ?? null;
+        if (args.length !== 2) throw new UnsupportedFeature(`\`get\` with ${args.length} arguments`, at);
+        const key = mapKey(args[0]!, at);
+        if (!object.has(key)) object.set(key, args[1]!);
+        return object.get(key) ?? null;
+      }
+      case "getOrDefault": {
+        arity(2);
+        const key = mapKey(args[0]!, at);
+        return object.has(key) ? (object.get(key) ?? null) : args[1]!;
+      }
+      case "isEmpty":
+        arity(0);
+        return object.size === 0;
+      case "entrySet":
+        arity(0);
+        return [...object].map(([k, v]) => new MapEntry(k, v));
+      case "containsValue":
+        arity(1);
+        return [...object.values()].some((v) => equals(v, args[0]!));
+      case "put": {
+        arity(2);
+        const key = mapKey(args[0]!, at);
+        const previous = object.get(key) ?? null;
+        object.set(key, args[1]!);
+        return previous;
+      }
+      case "putAll":
+        arity(1);
+        if (!isMap(args[0] ?? null)) throw new UnsupportedFeature("`putAll` with an argument that is not a map", at);
+        for (const [k, v] of args[0] as GMap) object.set(k, v);
+        return null;
+      case "remove": {
+        arity(1);
+        const key = mapKey(args[0]!, at);
+        const previous = object.get(key) ?? null;
+        object.delete(key);
+        return previous;
+      }
+      case "clear":
+        arity(0);
+        object.clear();
+        return null;
+      case "subMap": {
+        arity(1);
+        if (!Array.isArray(args[0])) throw new UnsupportedFeature("`subMap` with an argument that is not a list", at);
+        const sub: GMap = new Map();
+        for (const k of args[0]) {
+          const key = mapKey(k, at);
+          if (object.has(key)) sub.set(key, object.get(key)!);
+        }
+        return sub;
+      }
+      case "eachWithIndex": {
+        arity(1);
+        const closure = closureArg(args, name);
+        let i = 0;
+        for (const [k, v] of object) {
+          if (closure.paramCount === 2) interp.callClosure(closure, [new MapEntry(k, v), i++]);
+          else if (closure.paramCount === 3) interp.callClosure(closure, [k, v, i++]);
+          else throw new UnsupportedFeature("`eachWithIndex` on a map with a closure that does not take (entry, index) or (key, value, index)", at);
+        }
+        return object;
+      }
+      case "countBy": {
+        const closure = closureArg(args, name);
+        const counts: GMap = new Map();
+        for (const entry of object) {
+          const key = mapKey(mapCall(interp, closure, entry, name), at);
+          counts.set(key, ((counts.get(key) as number | undefined) ?? 0) + 1);
+        }
+        return counts;
+      }
+      case "sort":
+      case "toSorted": {
+        // A comparator over two entries, or a closure of one entry that gives the key; without closure, by key.
+        const entries = [...object].map(([k, v]) => new MapEntry(k, v));
+        let order: (a: MapEntry, b: MapEntry) => number;
+        if (args.length === 0) order = (a, b) => naturalCompare(a.key, b.key, at);
+        else {
+          const closure = closureArg(args, name);
+          if (closure.paramCount === 2) order = (a, b) => orderOf(interp.callClosure(closure, [a, b]), at);
+          else if (closure.paramCount === 1) order = (a, b) => naturalCompare(interp.callClosure(closure, [a]), interp.callClosure(closure, [b]), at);
+          else throw new UnsupportedFeature(`\`${name}\` on a map with a closure of ${closure.paramCount} parameters`, at);
+        }
+        return new Map(entries.sort(order).map((e) => [e.key, e.value]));
+      }
+      case "max":
+      case "min": {
+        const closure = closureArg(args, name);
+        if (closure.paramCount > 2) throw new UnsupportedFeature(`\`${name}\` on a map with a closure of ${closure.paramCount} parameters`, at);
+        // A closure of two parameters is a comparator over entries; Nextflow fails when it is read as (key, value).
+        const entries = [...object].map(([k, v]) => new MapEntry(k, v));
+        if (entries.length === 0) return null;
+        const order: (a: MapEntry, b: MapEntry) => number =
+          closure.paramCount === 2
+            ? (a, b) => orderOf(interp.callClosure(closure, [a, b]), at)
+            : (a, b) => naturalCompare(interp.callClosure(closure, [a]), interp.callClosure(closure, [b]), at);
+        let best = entries[0]!;
+        for (const entry of entries.slice(1)) {
+          const o = order(entry, best);
+          if (name === "max" ? o > 0 : o < 0) best = entry;
+        }
+        return best;
       }
       case "sum":
         // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).

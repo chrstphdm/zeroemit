@@ -26,7 +26,7 @@ export function castValue(value: Value, type: TypeRef, at: Position): Value {
       return truth(value);
     case "List":
       if (Array.isArray(value)) return value;
-      if (typeof value === "string") return [...value];
+      if (typeof value === "string") return value.split("");
       break;
     case "Map":
       if (isMap(value)) return value;

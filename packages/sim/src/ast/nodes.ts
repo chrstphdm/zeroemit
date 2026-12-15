@@ -258,6 +258,8 @@ export interface AssertStmt extends Base {
   kind: "assert";
   condition: Expr;
   message: Expr | null;
+  /** The text of the statement as written, from `assert` to the end of the condition: the first line of a failure. */
+  source: string | null;
 }
 
 export interface TryCatchStmt extends Base {

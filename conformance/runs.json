@@ -465,7 +465,15 @@
         "Cannot invoke method size() on null object",
         "3",
         "Negative array index [-9] too large for array size 2",
-        "asserts passed"
+        "asserts passed",
+        "For input string: \"abc\"",
+        "assert 1 == 2",
+        "assert n == 4",
+        "assert    n   >   9   &&   n < 3",
+        "assert false",
+        "assert (1 == 2)",
+        "assert [1, 2].size() == 3",
+        "error"
       ]
     },
     "cases/view-closure": {

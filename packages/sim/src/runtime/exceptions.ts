@@ -56,7 +56,7 @@ export function exceptionOf(error: ScriptError): string | null {
   if (m.startsWith("For input string:")) return "java.lang.NumberFormatException";
   if (m === "Division by zero" || m === "/ by zero") return "java.lang.ArithmeticException";
   if (/^Cannot (invoke method|get property) .* on null object$/.test(m)) return "java.lang.NullPointerException";
-  if (/^Range \[-?\d+, -?\d+\) out of bounds for length \d+$/.test(m)) return "java.lang.StringIndexOutOfBoundsException";
+  if (/^Range \[-?\d+, -?\d+\) out of bounds for length \d+$/.test(m) || m.startsWith("String index out of range:")) return "java.lang.StringIndexOutOfBoundsException";
   if (m.startsWith("Negative array index")) return "java.lang.ArrayIndexOutOfBoundsException";
   if (m.startsWith("multiply() should be called")) return "java.lang.IllegalArgumentException";
   return null;

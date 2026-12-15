@@ -79,4 +79,48 @@ workflow {
     assert 'a'
     assert x == 3 : 'x should be 3'
     println('asserts passed')
+    try {
+        println('abc'.toInteger())
+    } catch (e) {
+        println(e.getMessage())
+    }
+    // The first line of a failed assert is its source, as written.
+    def n = 5
+    try {
+        assert 1 == 2
+    } catch (e: AssertionError) {
+        println(e.message.split('\n')[0])
+    }
+    try {
+        assert n == 4
+    } catch (e: AssertionError) {
+        println(e.message.split('\n')[0])
+    }
+    try {
+        assert    n   >   9   &&   n < 3
+    } catch (e: AssertionError) {
+        println(e.message.split('\n')[0])
+    }
+    try {
+        assert false
+    } catch (e: AssertionError) {
+        println(e.message.split('\n')[0])
+    }
+    try {
+        assert (1 == 2) // a comment
+    } catch (e: AssertionError) {
+        println(e.message.split('\n')[0])
+    }
+    try {
+        assert [1, 2].size() == 3
+    } catch (e: AssertionError) {
+        println(e.message.split('\n')[0])
+    }
+    try {
+        assert false
+    } catch (_e: Exception) {
+        println('never: an assert is an Error')
+    } catch (_e: Error) {
+        println('error')
+    }
 }

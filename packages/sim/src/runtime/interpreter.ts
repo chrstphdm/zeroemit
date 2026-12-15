@@ -158,9 +158,12 @@ export class Interpreter {
         throw new UnsupportedFeature("`throw`", stmt.pos);
       case "assert": {
         if (truth(this.eval(stmt.condition, scope))) return null;
-        // The real message draws the failed expression and its values; only its first line is kept.
-        const message = stmt.message === null ? "Assertion failed" : format(this.eval(stmt.message, scope));
-        throw new AssertionFailed(message, stmt.pos);
+        // The real message is the source of the statement, then a drawing of the values; only the first line is kept.
+        if (stmt.message !== null) {
+          throw new UnsupportedFeature("A failed `assert` with a message (the real message ends with an internal form of the expression)", stmt.pos);
+        }
+        if (stmt.source === null || stmt.source.includes("\n")) throw new UnsupportedFeature("A failed `assert` over several lines", stmt.pos);
+        throw new AssertionFailed(stmt.source, stmt.pos);
       }
       case "try":
         return this.tryCatch(stmt, scope);
@@ -632,6 +635,7 @@ function closureArg(args: Value[], name: string): Closure {
 
 /** The Groovy methods of the subset, on strings, lists and maps. */
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
+  if (object instanceof ErrorValue && name === "getMessage" && args.length === 0) return object.message;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);

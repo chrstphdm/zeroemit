@@ -81,10 +81,9 @@ describe("run", () => {
   });
 
   it.each([
-    ["a failed assert", "assert 1 + 1 == 3", "Assertion failed"],
-    ["a failed assert with a message", "assert 1 + 1 == 3 : 'math broke'", "math broke"],
-    ["an assert on an empty list", "assert []", "Assertion failed"],
-    ["an assert that no `catch (e)` takes", "try {\n        assert false : 'stop'\n    } catch (e) {\n        println('caught')\n    }", "stop"],
+    ["a failed assert", "assert 1 + 1 == 3", "assert 1 + 1 == 3"],
+    ["an assert on an empty list", "assert []", "assert []"],
+    ["an assert that no `catch (e)` takes", "try {\n        assert false\n    } catch (e) {\n        println('caught')\n    }", "assert false"],
     ["a list index before the start", "println([1, 2][-9])", "Negative array index [-9] too large for array size 2"],
     ["a list range past the end", "println([1, 2, 3, 4][1..9])", "toIndex = 10"],
     ["a list range before the start", "println([1, 2, 3, 4][-9..-1])", "fromIndex = -5"],
@@ -123,6 +122,8 @@ describe("run", () => {
     ["a range of a million numbers", "println((1..1000000).size())"],
     ["a range with `..<` out of the list", "println([1, 2][0..<5])"],
     ["`throw`", "throw new Exception('x')"],
+    ["a failed `assert` with a message", "assert 1 + 1 == 3 : 'math broke'"],
+    ["a failed `assert` over several lines", "assert 1 +\n        1 == 3"],
   ])("refuses %s", (_name, body) => {
     expect(run(workflow("    " + body)).error?.kind).toBe("unsupported");
   });

@@ -50,6 +50,40 @@ export function toBag(items: readonly Value[]): Bag {
   return bag;
 }
 
+/**
+ * An integer range, `1..3` or `1..<3` (Groovy IntRange). It is a list for
+ * every method, and prints as `1..3` (conformance case ranges).
+ */
+export class Range extends Array<Value> {
+  static override get [Symbol.species](): ArrayConstructor {
+    return Array;
+  }
+
+  from = 0;
+  to = 0;
+  exclusive = false;
+
+  get text(): string {
+    return `${this.from}..${this.exclusive ? "<" : ""}${this.to}`;
+  }
+}
+
+/** The most elements a range may have in the simulator. */
+export const RANGE_LIMIT = 100_000;
+
+export function makeRange(from: number, to: number, exclusive: boolean): Range {
+  const range = new Range();
+  range.from = from;
+  range.to = to;
+  range.exclusive = exclusive;
+  const step = from <= to ? 1 : -1;
+  const last = exclusive ? to - step : to;
+  if (exclusive && from === to) return range;
+  if (Math.abs(last - from) >= RANGE_LIMIT) throw new UnsupportedFeature(`A range of more than ${RANGE_LIMIT} numbers`);
+  for (let i = from; step > 0 ? i <= last : i >= last; i += step) range.push(i);
+  return range;
+}
+
 /** `groovy.json.JsonSlurper`, the only class `new` may build: `parseText` reads a JSON text. */
 export class JsonSlurper {
   describe(): string {
@@ -60,6 +94,20 @@ export class JsonSlurper {
 /** Other runtime objects (channels, the `channel` namespace): no Groovy value semantics. */
 export abstract class RuntimeObject {
   abstract describe(): string;
+}
+
+/** The exception a `catch` variable holds: `e.message`. */
+export class ErrorValue extends RuntimeObject {
+  constructor(
+    readonly message: string,
+    readonly exception: string | null,
+  ) {
+    super();
+  }
+
+  describe(): string {
+    return "Exception";
+  }
 }
 
 export function isMap(value: Value): value is GMap {
@@ -129,12 +177,17 @@ export function format(value: Value): string {
   if (value === null) return "null";
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (value instanceof Range) return value.text;
   if (Array.isArray(value)) return `[${value.map(format).join(", ")}]`;
   if (isMap(value)) {
     if (value.size === 0) return "[:]";
     return `[${[...value].map(([k, v]) => `${format(k)}:${format(v)}`).join(", ")}]`;
   }
   if (value instanceof NfPath) return value.path;
+  if (value instanceof ErrorValue) {
+    if (value.exception === null) throw new UnsupportedFeature("Printing an exception whose class the simulator does not know");
+    return `${value.exception}: ${value.message}`;
+  }
   throw new UnsupportedFeature(`Printing a ${typeName(value)}`);
 }
 

@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Intervalles, `as`, `assert`, `try`/`catch` (famille 5 de #137)
+
+- **Fait** : intervalles entiers (`..`, `..<`, descendants, indices négatifs, `l[1..2]`, `s[-2..-1]`), `as Integer|String|Boolean|List|Map`, `assert`, `try`/`catch` (types connus, `e.message`). Quatre cas de conformité (`ranges`, `ranges-channels`, `as-cast`, `try-catch`) enregistrés avec Nextflow 26.10.7.
+- **Corrigé au passage** : `list[-9]` hors de la liste est une erreur (pas `null`) ; `1 % 0` dit `/ by zero`.
+- **Refusé, avec message** : intervalles de chaînes ou de décimaux, plus de 100 000 nombres, `..<` qui sort de la liste, `as` vers un autre type, `catch` d'un type inconnu, `throw`.
+- **Limite** : un échec d'`assert` ne reprend que la première ligne du vrai message. Le harnais de conformité ne couvre pas les erreurs de script : les messages sont en tests unitaires.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

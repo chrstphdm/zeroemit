@@ -6,7 +6,7 @@
 import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { Bag, Closure, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
 import { globToRegex, type VirtualFs } from "./vfs.js";
 
 export interface OperatorContext {
@@ -42,7 +42,8 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
       return ctx.network.source("value",at,()=>args,"value");
     case "of":
       noOptions("channel.of", named);
-      return ctx.network.source("of", at, () => args);
+      // A range among the arguments is spread, a list is not (conformance case ranges).
+      return ctx.network.source("of", at, () => args.flatMap((a) => (a instanceof Range ? [...a] : [a])));
     case "fromPath": {
       noOptions("channel.fromPath", named);
       const pattern = args[0];

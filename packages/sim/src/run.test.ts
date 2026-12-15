@@ -80,6 +80,53 @@ describe("run", () => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
   });
 
+  it.each([
+    ["a failed assert", "assert 1 + 1 == 3", "Assertion failed"],
+    ["a failed assert with a message", "assert 1 + 1 == 3 : 'math broke'", "math broke"],
+    ["an assert on an empty list", "assert []", "Assertion failed"],
+    ["an assert that no `catch (e)` takes", "try {\n        assert false : 'stop'\n    } catch (e) {\n        println('caught')\n    }", "stop"],
+    ["a list index before the start", "println([1, 2][-9])", "Negative array index [-9] too large for array size 2"],
+    ["a list range past the end", "println([1, 2, 3, 4][1..9])", "toIndex = 10"],
+    ["a list range before the start", "println([1, 2, 3, 4][-9..-1])", "fromIndex = -5"],
+    ["a string range past the end", "println('abcd'[1..9])", "Range [1, 10) out of bounds for length 4"],
+    ["a modulo by zero", "println(1 % 0)", "/ by zero"],
+    ["an `as Integer` on a word", "println('abc' as Integer)", 'For input string: "abc"'],
+  ])("fails like Nextflow on %s", (_name, body, message) => {
+    const error = run(workflow("    " + body)).error;
+    expect(error?.kind).toBe("script");
+    expect(error?.message).toContain(message);
+  });
+
+  it("runs the first catch that takes the error, and skips the rest", () => {
+    const script = workflow([
+      "    try {",
+      "        println('abc'.toInteger())",
+      "    } catch (e: IOException) {",
+      "        println('io')",
+      "    } catch (e: IllegalArgumentException) {",
+      "        println(e.message)",
+      "    } catch (e) {",
+      "        println('other')",
+      "    }",
+    ].join("\n"));
+    expect(run(script).stdout).toEqual(['For input string: "abc"']);
+  });
+
+  it.each([
+    ["a `catch` of a class the simulator does not know", "try {\n        println(1 / 0)\n    } catch (e: SomeError) {\n        println(1)\n    }"],
+    ["a `catch` of a class that needs the error's class", "try {\n        println([1, 2, 3, 4][1..9])\n    } catch (e: IOException) {\n        println(1)\n    }"],
+    ["`as Float`", "println('2' as Float)"],
+    ["`as Set`", "println([1, 2] as Set)"],
+    ["`as` with type arguments", "println([1] as List<Integer>)"],
+    ["a range of strings", "println('a'..'c')"],
+    ["a range of decimals", "println(1.5..3)"],
+    ["a range of a million numbers", "println((1..1000000).size())"],
+    ["a range with `..<` out of the list", "println([1, 2][0..<5])"],
+    ["`throw`", "throw new Exception('x')"],
+  ])("refuses %s", (_name, body) => {
+    expect(run(workflow("    " + body)).error?.kind).toBe("unsupported");
+  });
+
   it("calls top-level functions, which do not see the workflow's variables", () => {
     const script = "def shout(s) {\n    return s.toUpperCase()\n}\n\ndef both(s) {\n    shout(s) + s\n}\n" + workflow("    println(both('a'))");
     expect(run(script).stdout).toEqual(["Aa"]);

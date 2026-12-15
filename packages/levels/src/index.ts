@@ -41,3 +41,5 @@ export { checkTaskConcurrency, type TaskConcurrencySpec, type TaskScheduleEviden
 export { checkTaskResources, type ResourceSpec } from "./task-resources.js";
 
 export { checkSharedResource, type SharedResourceSpec } from "./shared-resource.js";
+
+export { checkTaskLink, type TaskLinkSpec } from "./task-link.js";

@@ -762,6 +762,16 @@ export class Interpreter {
         if (op === "*" && typeof left === "string" && typeof right === "number") return repeat(left, right, expr.pos);
         if (op === "-" && left instanceof NfSet) return setMinus(left, right);
         if (op === "-" && Array.isArray(left)) return listMinus(left, right);
+        if (op === "-" && typeof left === "string" && typeof right === "string") {
+          // Removes the first occurrence (conformance case numbers-loops-classes).
+          const idx = left.indexOf(right);
+          return idx < 0 ? left : left.slice(0, idx) + left.slice(idx + right.length);
+        }
+        if (op === "-" && isMap(left) && isMap(right)) {
+          const kept: GMap = new Map();
+          for (const [k, v] of left) if (!(right.has(k) && equals(right.get(k) ?? null, v))) kept.set(k, v);
+          return kept;
+        }
         if (!isNum(left) || !isNum(right)) break;
         const ints = typeof left === "number" && typeof right === "number";
         if (op === "-") return ints ? integer(left - right) : subtract(left, right);
@@ -778,6 +788,7 @@ export class Interpreter {
       case "|":
       case "^":
       case ">>":
+        if (op === "^" && typeof left === "boolean" && typeof right === "boolean") return left !== right;
         if (typeof left === "number" && typeof right === "number") return bitwise(op, left, right);
         break;
     }
@@ -873,7 +884,12 @@ export class Interpreter {
   }
 
   private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {
-    if (named.size > 0) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
+    if (named.size > 0) {
+      // Named arguments of a function gather in a map, passed as its first argument (conformance case numbers-loops-classes).
+      const fn = this.functions.get(name);
+      if (fn === undefined || this.processes?.has(name) || this.workflows.has(name)) throw new UnsupportedFeature(`Named arguments of \`${name}\``, at);
+      return this.callUserFunction(fn, [new Map(named) as GMap, ...args], at);
+    }
     if (this.processes?.has(name)) return this.processes.call(name,args,at);
     const workflow = this.workflows.get(name);
     if (workflow !== undefined) return this.callWorkflow(workflow, args, at);
@@ -1010,9 +1026,80 @@ function destructure(value: Value, count: number, at: N.Position): Value[] {
   return value;
 }
 
+/** `value.class` and `value.getClass()`. */
+class ClassRef extends RuntimeObject {
+  constructor(
+    readonly simpleName: string,
+    readonly fullName: string,
+  ) {
+    super();
+  }
+  describe(): string {
+    return "Class";
+  }
+  override text(): string {
+    return `class ${this.fullName}`;
+  }
+}
+
+function classOf(object: Value, at: N.Position): Value {
+  if (typeof object === "number") return new ClassRef("Integer", "java.lang.Integer");
+  if (object instanceof Decimal) return new ClassRef("BigDecimal", "java.math.BigDecimal");
+  if (typeof object === "boolean") return new ClassRef("Boolean", "java.lang.Boolean");
+  if (Array.isArray(object) && !(object instanceof Bag)) return new ClassRef("ArrayList", "java.util.ArrayList");
+  throw new UnsupportedFeature(`The class of a ${typeName(object)} (the simulator cannot tell a String from a GString, and knows no Java class for the others)`, at);
+}
+
+/** Integer methods that call a closure or compare (conformance case numbers-loops-classes). */
+function integerMethod(n: number, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
+  if (name === "compareTo") {
+    const other = args[0];
+    if (args.length !== 1 || typeof other !== "number") throw new UnsupportedFeature("`compareTo` with something other than an integer", at);
+    return Math.sign(n - other);
+  }
+  const closure = args.at(-1);
+  if (!(closure instanceof Closure)) throw new UnsupportedFeature(`\`${name}\` without a closure`, at);
+  const call = (i: number) => interp.callClosure(closure, [i]);
+  if (name === "times") {
+    if (args.length !== 1) throw new UnsupportedFeature("`times` with arguments", at);
+    for (let i = 0; i < n; i++) call(i);
+    return null;
+  }
+  if (name === "upto" || name === "downto") {
+    const to = args[0];
+    if (args.length !== 2 || typeof to !== "number") throw new UnsupportedFeature(`\`${name}\` with something other than a number and a closure`, at);
+    if (name === "upto" && to < n) throw new ScriptError(`The argument (${to}) to upto() cannot be less than the value (${n}) it's called on.`, at);
+    if (name === "downto" && to > n) throw new ScriptError(`The argument (${to}) to downto() cannot be greater than the value (${n}) it's called on.`, at);
+    if (name === "upto") for (let i = n; i <= to; i++) call(i);
+    else for (let i = n; i >= to; i--) call(i);
+    return null;
+  }
+  const [to, by] = args;
+  if (args.length !== 3 || typeof to !== "number" || typeof by !== "number") throw new UnsupportedFeature("`step` with something other than two numbers and a closure", at);
+  if (by === 0 || (by > 0 && to < n) || (by < 0 && to > n)) throw new ScriptError(`Infinite loop in ${n}.step(${to}, ${by})`, at);
+  for (let i = n; by > 0 ? i < to : i > to; i += by) call(i);
+  return null;
+}
+
+/** `String.valueOf`, `String.format`, `Integer.parseInt`, `Integer.valueOf`. */
+function staticMethod(type: string, name: string, args: Value[], at: N.Position): Value {
+  if (type === "String" && name === "valueOf" && args.length === 1) return args[0] === null ? "null" : format(args[0]!);
+  if (type === "String" && name === "format" && typeof args[0] === "string") return printfText(args[0], args.slice(1));
+  if (type === "Integer" && (name === "parseInt" || name === "valueOf") && args.length === 1) {
+    const arg = args[0];
+    if (typeof arg === "number" && name === "valueOf") return arg;
+    if (typeof arg !== "string") throw new UnsupportedFeature(`\`Integer.${name}\` with something other than a text`, at);
+    if (!/^[+-]?[0-9]+$/.test(arg) || Math.abs(Number(arg)) > 2147483647) throw new ScriptError(`For input string: "${arg}"`, at);
+    return Number(arg);
+  }
+  throw new UnsupportedFeature(`The static method \`${type}.${name}\``, at);
+}
+
 function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
+  if (name === "class") return classOf(object, at);
+  if (object instanceof ClassRef && (name === "simpleName" || name === "name")) return name === "name" ? object.fullName : object.simpleName;
   if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
   if (object instanceof ErrorValue && name === "message") return object.message;
   if (isNum(object)) {
@@ -1210,6 +1297,9 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
       throw located(error, at);
     }
   }
+  if (name === "getClass" && args.length === 0) return classOf(object, at);
+  if (object instanceof TypeToken) return staticMethod(object.name, name, args, at);
+  if (typeof object === "number" && ["times", "upto", "downto", "step", "compareTo"].includes(name)) return integerMethod(object, name, args, interp, at);
   if (typeof object === "string") {
     const result = stringMethod(object, name, args, at);
     if (result !== undefined) return result;
@@ -1256,6 +1346,22 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         const closure = closureArg(args, name);
         for (const item of object) interp.callClosure(closure, [item]);
         return object;
+      }
+      case "countBy": {
+        const closure = closureArg(args, name);
+        const counts: GMap = new Map();
+        for (const item of object) {
+          const key = mapKey(interp.callClosure(closure, [item]), at);
+          counts.set(key, ((counts.get(key) as number | undefined) ?? 0) + 1);
+        }
+        return counts;
+      }
+      case "findIndexOf":
+      case "findLastIndexOf": {
+        const closure = closureArg(args, name);
+        const found = (name === "findIndexOf" ? object : [...object].reverse()).findIndex((item) => truth(interp.callClosure(closure, [item])));
+        if (found < 0) return -1;
+        return name === "findIndexOf" ? found : object.length - 1 - found;
       }
       case "groupBy": {
         const closure = closureArg(args, name);

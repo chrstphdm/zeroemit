@@ -1194,6 +1194,17 @@
         "mixed B02"
       ]
     },
+    "cases/null-is": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "false",
+        "null",
+        "null",
+        "",
+        "after the empty line"
+      ]
+    },
     "cases/numbers": {
       "exit": 0,
       "stdout": [

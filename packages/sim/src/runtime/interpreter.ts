@@ -970,6 +970,8 @@ function setMethod(set: NfSet, name: string, args: Value[], interp: Interpreter,
 
 function method(object: Value, name: string, args: Value[], interp: Interpreter, at: N.Position): Value {
   if (object instanceof ErrorValue && name === "getMessage" && args.length === 0) return object.message;
+  // `null.is(x)` is Object.is: identity, so true only against null (conformance case null-is).
+  if (object === null && name === "is" && args.length === 1) return args[0] === null;
   if (object === null) throw new ScriptError(`Cannot invoke method ${name}() on null object`, at);
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);

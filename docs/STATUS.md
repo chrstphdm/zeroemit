@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Maps modifiables, `null` comparé, spread (#137, mission Groovy, 1/N)
+- **Méthode** : un banc comparatif (ni versionné ni dans la CI) joue des variantes de solutions des actes 1 à 4 dans le simulateur et dans Nextflow 26.10.7 et liste les écarts. Il a montré que les écritures sur map (`counts[zone] = (counts[zone] ?: 0) + 1`), les méthodes de Map, le spread et la comparaison avec `null` manquaient.
+- **Fait** : affectation sur propriété ou index (et composée), comparaisons avec `null`, spread `*.` et `liste.propriété`, méthodes de Map (`get`, `getOrDefault`, `isEmpty`, `entrySet`, `eachWithIndex`, `put`, `putAll`, `remove`, `clear`, `containsValue`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject` à trois paramètres), `toString()` d'une liste, d'une map ou d'un booléen, `getKey()` et `getValue()`. Cas `null-compare`, `assign-members`, `map-methods`, `spread`.
+- **Sondé** : `null` est plus petit que toute valeur et égal à lui-même ; `m.get(k, d)` range `d` dans la map ; une liste complétée au-delà de sa fin prend des `null` ; `params.n = 1` est permis dans un workflow.
+- **Reste** (prochaines PR) : types annotés (`String x = ...`, paramètres de fonction typés ou avec valeur par défaut), méthodes de chaîne (`take`, `drop`, `formatted`, `String.format`), `print`, `instanceof`, `sum(initial)`, `countBy` sur liste, `Channel.of` en majuscule.
+
 ### 2026-12-15 — Listes de `Duration` et de `MemoryUnit` (#137, famille 6)
 - **Fait** : `sort`, `toSorted`, `max`, `min`, `sum`, `unique` et `toUnique` sur une liste de durées ou une liste de quantités. Cas `list-units` enregistré avec Nextflow 26.10.7 (`[2.h, 1.h].max()` rend `2h`, `[1.h, 60.min].unique()` rend `[1h]`, `[1.GB, 512.MB].sum()` rend `1.5 GB`).
 - **Refusé, avec message** : un mélange de types (`[1.h, 2].max()`, `[1.h, 'a'].sum()`, `[1.h, 1.GB].sort()`), que Nextflow refuse aussi.

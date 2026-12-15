@@ -70,7 +70,7 @@ describe("run", () => {
     ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],
     ["`collectEntries` without a closure on a map", workflow("    println([a: 1].collectEntries())")],
     ["`collectEntries` returning a scalar", workflow("    println([a: 1].collectEntries { k, v -> v })")],
-    ["`inject` on a map with a three-parameter closure", workflow("    println([a: 1].inject(0) { acc, k, v -> acc + v })")],
+    ["`inject` on a map with a four-parameter closure", workflow("    println([a: 1].inject(0) { acc, k, v, w -> acc + v })")],
     ["a map closure with three parameters", workflow("    [a: 1].each { a, b, c -> println(a) }")],
     ["`new` on another class", workflow("    println(new java.util.Random())")],
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
@@ -193,7 +193,6 @@ describe("run", () => {
   it.each([
     ["a parameter of another type", "params {\n    ratio: Float = 1.5\n}\n\nworkflow {\n    println(params.ratio)\n}\n"],
     ["a default that is not of the declared type", "params {\n    n: Integer = 'a'\n}\n\nworkflow {\n    println(params.n)\n}\n"],
-    ["a `params` assignment inside the workflow", "workflow {\n    params.n = 1\n    println(params.n)\n}\n"],
     ["an `include`", "include { w } from './w.nf'\n\nworkflow {\n    w(channel.of(1))\n}\n"],
     ["a workflow called with a value", "WFworkflow {\n    w(7)\n}\n"],
     ["a workflow with two outputs used as a channel", "workflow two {\n    take:\n    xs\n\n    emit:\n    a = xs\n    b = xs\n}\n\nworkflow {\n    two(channel.of(1)).view()\n}\n"],
@@ -270,8 +269,8 @@ describe("run", () => {
     const shift = run(workflow("    def x = 2\n    x <<= 3"));
     expect(shift.error?.kind).toBe("unsupported");
     expect(shift.error?.message).toContain("`<<=`");
-    const indexed = run(workflow("    def m = [a: 1]\n    m.a += 1"));
-    expect(indexed.error?.kind).toBe("unsupported");
+    // Members take the compound forms too (conformance case assign-members).
+    expect(run(workflow("    def m = [a: 1]\n    m.a += 1\n    m['a'] *= 5\n    println(m)")).stdout).toEqual(["[a:10]"]);
   });
 
   it("appends with << to a list in place, adds map entries, and keeps null values", () => {
@@ -340,5 +339,12 @@ describe("VirtualFs.match", () => {
 
   it("returns a path without glob as is, even when missing", () => {
     expect(fs.match("./d/../missing.txt").map((p) => p.path)).toEqual(["/launch/missing.txt"]);
+  });
+
+  it("refuses to assign into what is not a map or a list", () => {
+    for (const body of ["    def s = 'abc'\n    s[0] = 'x'", "    def n = null\n    n.a = 1", "    def r = 1..3\n    r[0] = 9"]) {
+      expect(run(workflow(body)).error).not.toBeNull();
+    }
+    expect(run(workflow("    def n = null\n    n.a = 1")).error?.kind).toBe("script");
   });
 });

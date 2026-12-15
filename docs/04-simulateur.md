@@ -121,7 +121,9 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Closures à paramètres explicites, déstructuration | ✅ | `closure-groovy`, `map-destructure` |
 | Closure à un seul paramètre sur une map (entrée de map) | ✅ | `map-iteration` |
 | `*=`, `/=`, `%=`, `**=` | ✅ | `numbers` |
-| `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Affectation sur une propriété ou un index (`m.k = v`, `m['k'] = v`, `l[i] = v`, avec `+=`, `-=`, `*=`, `/=`, `%=`), liste complétée de `null` après la fin | ✅ | `assign-members` ; hors d'une map ou d'une liste (une chaîne, un chemin…) : refusé |
+| `++`, `--`, affectation composée sur un tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
+| Comparaisons `<`, `<=`, `>`, `>=`, `<=>` avec `null` (`null` est plus petit que toute valeur) | ✅ | `null-compare` |
 | Décimaux (`1.5`, `BigDecimal`), `/` (toujours un `BigDecimal` : `10 / 4` donne `2.5`), `%` et `**` à exposant entier positif, comparaisons et `==` numériques | ✅ | `numbers`, `numbers-methods` |
 | `& \| ^ ~ << >>` sur entiers, `intdiv`, `abs`, `round`, `toInteger` sur décimal | ✅ | `numbers`, `numbers-methods` |
 | `Long`, `Double` (`**` à exposant négatif ou décimal), entiers hors de la plage `Integer`, littéraux à exposant ou à suffixe | ⏳ | refusés avec un message ; le comportement de Groovy (promotion, boucle) n'est pas reproduit |
@@ -129,7 +131,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Comparaison de types mixtes (nombre et chaîne), `=~`, `==~` | ⏳ | |
 | Intervalles `1..3`, `1..<3`, descendants, indexation `l[1..2]`, `s[-2..-1]` ; `as` vers `Integer`, `String`, `Boolean`, `List`, `Map` | ✅ | `ranges`, `ranges-channels`, `as-cast` |
 | `instanceof`, `new` (hors `JsonSlurper`), `as` vers un autre type, intervalles de chaînes ou de décimaux | ⏳ | refusés avec un message |
-| Spread `*.`, `*` dans les appels | ⏳ | |
+| Spread `*.` sur une liste, un ensemble ou une map (entrées), propriété ou méthode, `null` conservé ; `liste.propriété` (GPath) | ✅ | `spread` |
+| `*` dans les appels (`f(*liste)`) | ⏳ | |
 | `assert`, `try`/`catch` (types d'exception connus, `e.message`) | ✅ | `try-catch` ; le message d'un échec d'`assert` se limite à sa première ligne |
 | `throw`, étiquettes d'instruction | ⏳ | |
 | Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
@@ -182,7 +185,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `each` avec closure à deux paramètres | ✅ | `lists-maps`, `left-shift` |
 | `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map (une ou deux paramètres) | ✅ | `map-iteration` |
 | `inject`, `groupBy`, `count`, `collectEntries`, `findResults`, `sum` sur une map | ✅ | cas `map-gaps` (#149) ; `sum` avec closure et `collectEntries()` sans closure : refusés, le vrai Nextflow échoue |
-| `subMap`, `containsValue`, `getOrDefault`, `remove`, `put`, `entrySet`, `isEmpty`, `sort`, `collectEntries`, `findAll` sur entrées | ⏳ | `⚠ doc` pour `subMap` ; hors de la famille de member_B sauf les méthodes d'itération |
+| `get` (avec valeur par défaut, qui est rangée dans la map), `getOrDefault`, `isEmpty`, `entrySet`, `getKey`, `getValue`, `eachWithIndex`, `containsValue`, `put`, `putAll`, `remove`, `clear`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject { acc, k, v }`, `toString()` | ✅ | `map-methods` |
+| `withDefault`, `-` entre deux maps, `max`/`min` avec une closure à deux paramètres lue comme (clé, valeur) | ⏳ | refusés avec un message |
 
 `Set`, `Integer`, `Boolean`, `Duration`, `MemoryUnit`, `Path`, `Bag`, `Record`, `Tuple`
 

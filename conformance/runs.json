@@ -30,6 +30,18 @@
         "[a:1]"
       ]
     },
+    "cases/assign-members": {
+      "exit": 0,
+      "stdout": [
+        "[oil:43, metals:16, x:1, y:2]",
+        "[A:3, B:1]",
+        "[a:[b:5, c:6]]",
+        "[1, 9, 3, null, null, 1]",
+        "[1, 9, 3, null, null, 7]",
+        "[11, 9, 3, null, null, 7]",
+        "[sum:6]"
+      ]
+    },
     "cases/branch-basic": {
       "exit": 0,
       "stdout": [
@@ -859,6 +871,49 @@
         "true"
       ]
     },
+    "cases/map-methods": {
+      "exit": 0,
+      "stdout": [
+        "42",
+        "null",
+        "5",
+        "[oil:42, metals:8, plastics:3]",
+        "0",
+        "[oil:42, metals:8, plastics:3, x:0]",
+        "false",
+        "true",
+        "[oil, metals, plastics, x]",
+        "[oil42, metals8, plastics3, x0]",
+        "0 oil",
+        "1 metals",
+        "2 plastics",
+        "3 x",
+        "0 oil 42",
+        "1 metals 8",
+        "2 plastics 3",
+        "3 x 0",
+        "true",
+        "null",
+        "1",
+        "null",
+        "2",
+        "[oil:42, metals:8, plastics:3, x:0, q:1]",
+        "[oil:42, metals:8, plastics:3, q:1, x:0]",
+        "[oil:42, metals:8, plastics:3, q:1, x:0]",
+        "[metals:8, oil:42, plastics:3, q:1, x:0]",
+        "[metals:8, oil:42, plastics:3, q:1, x:0]",
+        "oil=42",
+        "x",
+        "[big:2, small:3]",
+        "[oil:42, metals:8]",
+        "54",
+        "[oil:42, metals:8, plastics:3, x:0, q:1]",
+        "[oil:42, metals:8, plastics:3, x:0, q:1]",
+        "[oil, metals, plastics, x, q]",
+        "[1, 2]true",
+        "[:]"
+      ]
+    },
     "cases/map-null": {
       "exit": 0,
       "stdout": [
@@ -1051,6 +1106,31 @@
         "mixed A03",
         "mixed B01",
         "mixed B02"
+      ]
+    },
+    "cases/null-compare": {
+      "exit": 0,
+      "stdout": [
+        "false",
+        "true",
+        "false",
+        "true",
+        "true",
+        "false",
+        "false",
+        "true",
+        "-1",
+        "1",
+        "0",
+        "false",
+        "true",
+        "true",
+        "true",
+        "true",
+        "false",
+        "A01: polluted",
+        "A02: ok",
+        "B01: ok"
       ]
     },
     "cases/numbers": {
@@ -1610,6 +1690,25 @@
       "stdout": [
         "[A01, sand]",
         "[A02, clay]"
+      ]
+    },
+    "cases/spread": {
+      "exit": 0,
+      "stdout": [
+        "[A01, A02, B01]",
+        "[A01, A02, B01]",
+        "[A, B]",
+        "A01+A02",
+        "[A, B]",
+        "[3, 2]",
+        "[2, 1]",
+        "[A, null, C]",
+        "[[oil], [plastics], [solvents]]",
+        "[oil, metals]",
+        "[42, 8]",
+        "[OIL, METALS]",
+        "[]",
+        "null"
       ]
     },
     "cases/string-methods": {

@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `collate`, `transpose`, `merge`, `splitText` (#137, mission opérateurs, 5)
+
+`collate(taille, pas, keepRemainder)` (un pas plus grand que la taille fait échouer Nextflow lui-même : refusé), `transpose` (colonnes liste ou `by`), `merge` (un channel, s'arrête au plus court ; raison de rejet `merge-unmatched`, ajoutée à `trace.ts`, à l'i18n et à l'ADR 0016), `splitText` (`by`, `limit`, closure ; la dernière ligne reçoit une fin de ligne, `\r\n` devient `\n`). `cross`, `keepHeader` restent refusés. Cas `collate-transpose-merge-split-text`.
+
 ### 2026-12-15 — `print`, `printf`, `instanceof` (#137, mission opérateurs, 4)
 
 `print` et `printf` gardent le texte sans fin de ligne pour le prochain affichage (un `view` ou un `println` s'y accole, comme sur un terminal). `printf` : `%s %S %d %x %o %n %%`, drapeaux `-`, `0`, `+`, largeur, précision ; un seul argument liste est déplié ; argument manquant : « Format specifier '%s' » ; le reste est refusé car il dépend de la langue (`%f`, `%,d`) ou de Java (Map, `null`). `instanceof`, `!(…)` et `x in Type` sur les types que le simulateur connaît ; `String` est refusé (un GString n'en est pas un en Groovy). Piège : `x !instanceof T` n'est pas lu par l'analyseur du simulateur (écrire `!(x instanceof T)`). `filter(Type)` viendra après la fusion de #181. Cas `print-printf-types`.

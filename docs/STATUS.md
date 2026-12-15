@@ -29,6 +29,27 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Release engineering : versions, Release Please, artefacts (#188, #97)
+- **Fait** :
+  - une seule version applicative (`package.json` racine, `0.0.0`), tenue par Release Please en mode manifeste, avec une cible `0.1.0-beta.1` depuis `40e72ea` (`bootstrap-sha`) ;
+  - `CHANGELOG.md` ;
+  - `release-please.yml`, sur `release/**` seulement ;
+  - `release-artifacts.yml` : la CI réutilisée sur le tag, puis le ZIP reproductible, le manifeste `zeroemit.build-manifest/1`, le SBOM CycloneDX, les licences et `SHA256SUMS` ;
+  - `pr-conventions.yml` (Conventional Commits) ;
+  - toutes les actions épinglées par SHA, et `ci.yml` réutilisable (`workflow_call`, `ref`) ;
+  - la version et le commit injectés dans le jeu (`__GAME_VERSION__`, `__GAME_COMMIT__`, `build-info.json`) ;
+  - `docs/RELEASING.md` et l'ADR 0030 (proposé).
+- **Vérifié** : deux constructions successives donnent le même ZIP, octet pour octet ; aucun chemin local dans les artefacts ; les YAML des workflows se lisent.
+- **Reste, sur décision du propriétaire** :
+  - accepter l'ADR 0030 ;
+  - créer `release/0.1` depuis `40e72ea` et y reprendre cette PR ;
+  - étendre le ruleset à `release/**` ;
+  - choisir le token de la release PR (GitHub App recommandée) ;
+  - choisir le canal de distribution privée ;
+  - décider de l'avenir de `pages.yml`.
+- **Suite** : afficher la version et le commit court dans l'interface (PR séparée, `/impeccable shape`).
+- **Piège** : un `GITHUB_TOKEN` ne déclenche aucun workflow. La release PR qu'il ouvre n'a donc pas de CI tant qu'aucune GitHub App n'est configurée.
+
 ### 2026-12-15 — Listes de `Duration` et de `MemoryUnit` (#137, famille 6)
 - **Fait** : `sort`, `toSorted`, `max`, `min`, `sum`, `unique` et `toUnique` sur une liste de durées ou une liste de quantités. Cas `list-units` enregistré avec Nextflow 26.10.7 (`[2.h, 1.h].max()` rend `2h`, `[1.h, 60.min].unique()` rend `[1h]`, `[1.GB, 512.MB].sum()` rend `1.5 GB`).
 - **Refusé, avec message** : un mélange de types (`[1.h, 2].max()`, `[1.h, 'a'].sum()`, `[1.h, 1.GB].sort()`), que Nextflow refuse aussi.

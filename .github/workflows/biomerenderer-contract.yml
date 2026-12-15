@@ -21,16 +21,16 @@ jobs:
   contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @zeroemit/levels build
       - name: Checkout the exact public alpha under test
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: chrstphdm/biomerenderer
           ref: d94c0b77b7731cef158352fc4e6e7ee5e1ee709e
@@ -44,7 +44,7 @@ jobs:
         run: node packages/game/artwork/build-substrates.mjs
       - name: Verify all custom frames and real compiled draw plans
         run: node packages/game/artwork/verify-substrates.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: zeroemit-substrate-pack
           path: .zeroemit/terrain-pack/

@@ -46,19 +46,30 @@ jobs:
         env:
           ZEROEMIT_RC_RENDERERS: ${{ github.workspace }}/.zeroemit
         run: pnpm exec vitest run packages/game/src/lib/rc-renderer-contract.test.ts
-      - name: Supply the pinned experimental renderer module
+      - name: Install locked BiomeRenderer consumer dependencies
+        working-directory: .zeroemit/biomerenderer
+        run: npm run test:consumer
+      - name: Supply the pinned experimental renderer modules
         run: |
           mkdir -p packages/game/src/rc-generated
           cat > packages/game/src/rc-generated/flow.ts <<'EOF'
           export { createReplay } from "../../../../.zeroemit/flowrenderer/dist/index.js";
           export { default as Graph } from "../../../../.zeroemit/flowrenderer/visual/FlowGraph.svelte";
           EOF
+          cat > packages/game/src/rc-generated/biome.ts <<'EOF'
+          import { BiomeRenderer, type VisualCatalog } from "../../../../.zeroemit/biomerenderer/dist/index.js";
+          import * as pixi from "../../../../.zeroemit/biomerenderer/examples/consumer/node_modules/pixi.js/lib/index.mjs";
+          export function create(container: HTMLElement, catalogue: VisualCatalog) {
+            return BiomeRenderer.create({ container, pixi, catalog: catalogue });
+          }
+          EOF
       - name: Build the experimental game (not deployed)
         env:
           VITE_RC_FLOW: '1'
+          VITE_RC_BIOME: '1'
         run: pnpm --filter @zeroemit/game build
       - uses: actions/upload-artifact@v4
         with:
-          name: rc-flow-experimental-game
+          name: rc-beta-combined-game
           path: packages/game/dist/
           if-no-files-found: error

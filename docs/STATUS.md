@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Nombres du simulateur (#137, famille 4)
+
+- **Fait** : les décimaux (`BigDecimal` de Groovy : `1.5`, `2.50`), `/` (toujours un `BigDecimal`, même sur deux entiers : `10 / 4` donne `2.5`, `1 / 3` donne `0.3333333333`), `%` sur décimaux, `**` (exposant entier positif), comparaisons et `==` numériques, `*=`, `/=`, `%=`, `**=`, `& | ^ ~ << >>` sur entiers, `intdiv`, `abs`, `round()`, `round(n)` et `toInteger()` sur décimal. Code dans `runtime/numbers.ts`. Cas de conformité `numbers` et `numbers-methods`, enregistrés avec Nextflow 26.10.7.
+- **Précision** : l'affichage reprend `BigDecimal.toString` (`1E-7`, `2E+1`) ; `contains`, `indexOf`, `in` utilisent `equals` de Java (`[2].contains(2.0)` est faux), alors que `==` compare les valeurs.
+- **Refusés** : `**` avec exposant négatif ou décimal (Groovy rend un `Double`), `Long` (`2 ** 31`, dépassement d'un `Integer`, que Groovy fait boucler), littéraux avec exposant ou suffixe, `round` d'un entier, `floor`/`ceil` (absents de Nextflow), décimaux comme clés de map.
+- **Reste** : `sum`, `max`, `min`, `toSorted` et `<=>` sur des décimaux, à faire une fois #142 fusionnée (mêmes fonctions). Décimaux dans `JsonSlurper`.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

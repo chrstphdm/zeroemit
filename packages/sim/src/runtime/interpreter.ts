@@ -9,14 +9,17 @@
 import type * as N from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
   equals,
+  Decimal,
   format,
   integer,
   isMap,
   JsonSlurper,
+  memberEquals,
   NfPath,
   parseJson,
   RuntimeObject,
@@ -171,10 +174,10 @@ export class Interpreter {
 
   private assign(stmt: N.AssignmentStmt, scope: Scope): void {
     const target = stmt.target;
-    if (stmt.op === "+=" || stmt.op === "-=") {
-      // `x += y` is `x = x + y` (conformance case compound-assign), on a variable only.
+    if (["+=", "-=", "*=", "/=", "%=", "**="].includes(stmt.op)) {
+      // `x += y` is `x = x + y` (conformance cases compound-assign and numbers), on a variable only.
       if (target.kind !== "variable") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on a property, an index or a tuple`, stmt.pos);
-      const sum: N.BinaryExpr = { kind: "binary", op: stmt.op[0]!, left: target, right: stmt.source, parens: 0, pos: stmt.pos };
+      const sum: N.BinaryExpr = { kind: "binary", op: stmt.op.slice(0, -1), left: target, right: stmt.source, parens: 0, pos: stmt.pos };
       const value = this.binary(sum, scope);
       if (!scope.set(target.name, value)) throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on an undeclared variable`, stmt.pos);
       return;
@@ -225,6 +228,8 @@ export class Interpreter {
         const operand = this.eval(expr.operand, scope);
         if (expr.op === "!") return !truth(operand);
         if (expr.op === "-" && typeof operand === "number") return integer(-operand);
+        if (expr.op === "-" && operand instanceof Decimal) return negate(operand);
+        if (expr.op === "~" && typeof operand === "number") return ~operand;
         throw new UnsupportedFeature(`The unary operator \`${expr.op}\` on a ${typeName(operand)}`, expr.pos);
       }
       case "ternary":
@@ -360,7 +365,7 @@ export class Interpreter {
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
-        if (Array.isArray(right)) return right.some((item) => equals(item, left));
+        if (Array.isArray(right)) return right.some((item) => memberEquals(item, left));
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
       case "==":
@@ -371,7 +376,11 @@ export class Interpreter {
       case "<=":
       case ">":
       case ">=": {
-        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
+        if (isNum(left) && isNum(right)) {
+          const order = compareNum(left, right);
+          return op === "<" ? order < 0 : op === "<=" ? order <= 0 : op === ">" ? order > 0 : order >= 0;
+        }
+        const both = typeof left === "string" && typeof right === "string";
         if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)}`, expr.pos);
         const l = left as number | string;
         const r = right as number | string;
@@ -379,6 +388,7 @@ export class Interpreter {
       }
       case "+":
         if (typeof left === "number" && typeof right === "number") return integer(left + right);
+        if (isNum(left) && isNum(right)) return add(left, right);
         if (typeof left === "string") return left + format(right);
         // Map.plus: a new map, the right one's entries override (conformance case map-plus).
         if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
@@ -394,20 +404,31 @@ export class Interpreter {
           for (const [k, v] of right) left.set(k, v);
           return left;
         }
+        if (typeof left === "number" && typeof right === "number") return bitwise(op, left, right);
         break;
       case "-":
       case "*":
       case "%":
-      case "/": {
-        if (typeof left !== "number" || typeof right !== "number") break;
-        if (op === "-") return integer(left - right);
-        if (op === "*") return integer(left * right);
-        if (right === 0) throw new ScriptError("Division by zero", expr.pos);
-        if (op === "%") return integer(left % right);
-        // Integer / Integer is a BigDecimal in Groovy: only exact quotients are supported.
-        if (left % right !== 0) throw new UnsupportedFeature("A division with a decimal result", expr.pos);
-        return integer(left / right);
+      case "/":
+      case "**": {
+        if (!isNum(left) || !isNum(right)) break;
+        const ints = typeof left === "number" && typeof right === "number";
+        if (op === "-") return ints ? integer(left - right) : subtract(left, right);
+        if (op === "*") return ints ? integer(left * right) : multiply(left, right);
+        if (op === "**") return power(left, right, expr.pos);
+        if (op === "%") {
+          if (ints && right === 0) throw new ScriptError("/ by zero", expr.pos);
+          return ints ? integer(left % right) : remainder(left, right, expr.pos);
+        }
+        // `/` is a BigDecimal division in Groovy, even on two integers (conformance case numbers).
+        return divide(left, right, expr.pos);
       }
+      case "&":
+      case "|":
+      case "^":
+      case ">>":
+        if (typeof left === "number" && typeof right === "number") return bitwise(op, left, right);
+        break;
     }
     throw new UnsupportedFeature(`The operator \`${op}\` on a ${typeName(left)} and a ${typeName(right)}`, expr.pos);
   }
@@ -508,6 +529,7 @@ function located(error: unknown, at: N.Position): unknown {
 }
 
 function constant(expr: N.ConstantExpr): Value {
+  if (typeof expr.value === "number" && /^[0-9]+\.[0-9]+$/.test(expr.verbatim ?? "")) return parseDecimalLiteral(expr.verbatim!);
   if (typeof expr.value === "number" && !/^[0-9]+$/.test(expr.verbatim ?? "")) {
     throw new UnsupportedFeature(`The number literal ${expr.verbatim ?? expr.value}`, expr.pos);
   }
@@ -662,10 +684,10 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return name === "first" ? object[0]! : object.at(-1)!;
       case "contains":
         arity(1);
-        return object.some((item) => equals(item, args[0]!));
+        return object.some((item) => memberEquals(item, args[0]!));
       case "indexOf":
         arity(1);
-        return object.findIndex((item) => equals(item, args[0]!));
+        return object.findIndex((item) => memberEquals(item, args[0]!));
       case "join":
         arity(1);
         return object.map(format).join(stringArg(args, 0, name));
@@ -729,6 +751,10 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return object;
       }
     }
+  }
+  if (isNum(object)) {
+    const result = numberMethod(object, name, args, at);
+    if (result !== undefined) return result;
   }
   throw new UnsupportedFeature(`The method \`${name}\` of a ${typeName(object)}`, at);
 }

@@ -54,8 +54,9 @@ describe("run", () => {
 
   it.each([
     ["a process", "process A {\n    script:\n    'true'\n}\n" + workflow("")],
-    ["a decimal number", workflow("    println(1.5)")],
-    ["a division with a decimal result", workflow("    println(1 / 2)")],
+    ["a decimal number with an exponent", workflow("    println(1.5e3)")],
+    ["a decimal number with a suffix", workflow("    println(1.5f)")],
+    ["a power that gives a Double", workflow("    println(2 ** -1)")],
     ["a regex separator", workflow("    println('a.b'.split('.'))")],
     ["a splitCsv option", workflow("    channel.fromPath('a.csv').splitCsv(quote: '\"').view()")],
     ["a glob with a character class", workflow("    channel.fromPath('[ab].csv').view()")],
@@ -176,9 +177,9 @@ describe("run", () => {
     const fn = "def total(reading) {\n    def sum = 0\n    reading.pollutants.each { _name, amount -> sum += amount }\n    return sum\n}\n";
     const body = "    def x = 10\n    x -= 3\n    x += 2\n    def s = 'A'\n    s += 1\n    println(x)\n    println(s)\n    println(total([pollutants: [oil: 42, metals: 8]]))\n    println(total([pollutants: [:]]))";
     expect(run(fn + workflow(body)).stdout).toEqual(["9", "A1", "50", "0"]);
-    const product = run(workflow("    def x = 2\n    x *= 3"));
-    expect(product.error?.kind).toBe("unsupported");
-    expect(product.error?.message).toContain("`*=`");
+    const shift = run(workflow("    def x = 2\n    x <<= 3"));
+    expect(shift.error?.kind).toBe("unsupported");
+    expect(shift.error?.message).toContain("`<<=`");
     const indexed = run(workflow("    def m = [a: 1]\n    m.a += 1"));
     expect(indexed.error?.kind).toBe("unsupported");
   });
@@ -186,7 +187,7 @@ describe("run", () => {
   it("appends with << to a list in place, adds map entries, and keeps null values", () => {
     const body = "    def kept = []\n    [[tile: 'A01'], [tile: 'A02']].each { r -> kept << r.tile }\n    def typo = []\n    [[tile: 'A01']].each { r -> typo << r.title }\n    def chained = []\n    chained << 'a' << 'b'\n    def totals = [A01: 50]\n    totals << [A02: 15]\n    println(kept.join(', '))\n    println(typo.join(', '))\n    println(chained)\n    println(totals)";
     expect(run(workflow(body)).stdout).toEqual(["A01, A02", "null", "[a, b]", "[A01:50, A02:15]"]);
-    expect(run(workflow("    def n = 1\n    n << 2")).error?.kind).toBe("unsupported");
+    expect(run(workflow("    def n = 'a'\n    n << 2")).error?.kind).toBe("unsupported");
   });
 
   it("reports a missing file read by an operator", () => {

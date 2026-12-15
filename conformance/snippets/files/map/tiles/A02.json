@@ -1,0 +1,8 @@
+{
+  "tile": "A02",
+  "zone": "A",
+  "terrain": "clay",
+  "pollutants": {
+    "plastics": 15
+  }
+}

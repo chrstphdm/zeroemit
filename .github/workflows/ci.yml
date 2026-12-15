@@ -55,4 +55,4 @@ jobs:
       - name: Local levels pass with the real Nextflow and nf-test
         run: node conformance/check-local-levels.ts
       - name: Recorded conformance runs are up to date
-        run: node conformance/record-runs.ts && git diff --exit-code conformance/runs.json
+        run: node conformance/record-runs.ts && git diff --exit-code conformance/runs.json conformance/snippets/runs.json

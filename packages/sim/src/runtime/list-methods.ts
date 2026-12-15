@@ -11,7 +11,7 @@ import { add, compareNum, isNum } from "./numbers.js";
 import { Duration } from "./duration.js";
 import { MemoryUnit } from "./memory.js";
 import { NfSet } from "./sets.js";
-import { Closure, Decimal, equals, format, hashKey, integer, isMap, truth, typeName, type GMap, type MapKey, type Value } from "./values.js";
+import { Bag, Closure, Decimal, equals, format, hashKey, integer, isMap, truth, typeName, type GMap, type MapKey, type Value } from "./values.js";
 
 /** Returned when the method is not one of this module's. */
 export const NOT_HANDLED = Symbol("not handled");
@@ -216,12 +216,116 @@ function collate(list: readonly Value[], args: Value[]): Value {
   return keepRemainder ? chunks : chunks.filter((c) => c.length === size);
 }
 
+const MUTATORS = new Set(["add", "addAll", "remove", "removeAt", "removeAll", "removeIf", "clear", "pop", "push", "set"]);
+
+function outOfBounds(index: number, length: number, at: Position): never {
+  throw new ScriptError(`Index ${index} out of bounds for length ${length}`, at);
+}
+
+function whole(value: Value | undefined, name: string): number {
+  if (typeof value !== "number") throw new UnsupportedFeature(`\`${name}\` with an index that is not an integer`);
+  return value;
+}
+
+/**
+ * The methods that change the list in place (conformance case list-mutators),
+ * with Groovy's results: `remove(int)` takes an index, as does `removeAt`;
+ * `push` and `pop` work at the front of the list (probed with Nextflow 26.10.7).
+ */
+function mutate(list: Value[], name: string, args: Value[], call: Call, at: Position): Value {
+  if (list instanceof Bag) throw new UnsupportedFeature(`\`${name}\` on the result of \`collect\` or \`groupTuple\``, at);
+  const arity = (n: number) => {
+    if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+  };
+  const listArg = (value: Value | undefined): Value[] => {
+    if (!Array.isArray(value)) throw new UnsupportedFeature(`\`${name}\` with something other than a list`);
+    return value;
+  };
+  switch (name) {
+    case "add": {
+      if (args.length === 1) {
+        list.push(args[0]!);
+        return true;
+      }
+      arity(2);
+      const i = whole(args[0], name);
+      if (i < 0 || i > list.length) throw new ScriptError(`Index: ${i}, Size: ${list.length}`, at);
+      list.splice(i, 0, args[1]!);
+      return null;
+    }
+    case "addAll": {
+      if (args.length === 1) {
+        const items = [...listArg(args[0])];
+        list.push(...items);
+        return items.length > 0;
+      }
+      arity(2);
+      const i = whole(args[0], name);
+      if (i < 0 || i > list.length) throw new ScriptError(`Index: ${i}, Size: ${list.length}`, at);
+      const items = [...listArg(args[1])];
+      list.splice(i, 0, ...items);
+      return items.length > 0;
+    }
+    case "remove":
+    case "removeAt": {
+      arity(1);
+      const key = args[0]!;
+      if (typeof key === "number") {
+        if (key < 0 || key >= list.length) outOfBounds(key, list.length, at);
+        return list.splice(key, 1)[0]!;
+      }
+      if (name === "removeAt") throw new UnsupportedFeature("`removeAt` with an index that is not an integer");
+      if (typeof key !== "string") throw new UnsupportedFeature(`\`remove\` with a ${typeName(key)}`);
+      const found = list.findIndex((item) => equals(item, key));
+      if (found < 0) return false;
+      list.splice(found, 1);
+      return true;
+    }
+    case "removeAll":
+    case "removeIf": {
+      arity(1);
+      const test = args[0];
+      let drop: (item: Value) => boolean;
+      if (test instanceof Closure) drop = (item) => truth(call(test, [item]));
+      else if (name === "removeAll") {
+        const others = listArg(test);
+        drop = (item) => others.some((other) => equals(item, other));
+      } else throw new UnsupportedFeature("`removeIf` without a closure");
+      const kept = list.filter((item) => !drop(item));
+      const changed = kept.length !== list.length;
+      list.splice(0, list.length, ...kept);
+      return changed;
+    }
+    case "clear":
+      arity(0);
+      list.length = 0;
+      return null;
+    case "pop":
+      arity(0);
+      if (list.length === 0) throw new ScriptError("Cannot pop() an empty List", at);
+      return list.shift()!;
+    case "push":
+      arity(1);
+      list.unshift(args[0]!);
+      return true;
+    default: {
+      arity(2);
+      const i = whole(args[0], name);
+      if (i < 0 || i >= list.length) outOfBounds(i, list.length, at);
+      const old = list[i]!;
+      list[i] = args[1]!;
+      return old;
+    }
+  }
+}
+
 export function listMethod(list: Value[], name: string, args: Value[], call: Call, at: Position): Value | typeof NOT_HANDLED {
   const arity = (n: number) => {
     if (args.length !== n) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
   };
   const notRecommended = NOT_RECOMMENDED[name];
   if (notRecommended !== undefined) throw new UnsupportedFeature(notRecommended, at);
+  if (MUTATORS.has(name)) return mutate(list, name, args, call, at);
   switch (name) {
     case "any":
     case "every": {

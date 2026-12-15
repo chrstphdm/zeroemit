@@ -30,6 +30,18 @@
         "[a:1]"
       ]
     },
+    "cases/assign-members": {
+      "exit": 0,
+      "stdout": [
+        "[oil:43, metals:16, x:1, y:2]",
+        "[A:3, B:1]",
+        "[a:[b:5, c:6]]",
+        "[1, 9, 3, null, null, 1]",
+        "[1, 9, 3, null, null, 7]",
+        "[11, 9, 3, null, null, 7]",
+        "[sum:6]"
+      ]
+    },
     "cases/branch-basic": {
       "exit": 0,
       "stdout": [
@@ -38,6 +50,20 @@
         "oil: A01 oil 42",
         "oil: B01 oil 10",
         "plastics: [A02, 0, 15]"
+      ]
+    },
+    "cases/branch-return-tuple": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "[A01, 84]",
+        "[B01, 14]",
+        "[]",
+        "[a, 1]",
+        "big 10",
+        "big 5",
+        "small 100",
+        "true"
       ]
     },
     "cases/channel-factories": {
@@ -62,6 +88,58 @@
       "stdout": [
         "[A01, soft, 5, true]",
         "[B02, hard, 5, no]"
+      ]
+    },
+    "cases/collate-transpose-merge-split-text": {
+      "exit": 0,
+      "stdout": [
+        "b [xN]",
+        "b [yN]",
+        "by3 [l1Nl2NN]",
+        "by3 [l4N]",
+        "c [aN]",
+        "c [bN]",
+        "c2 [1, 2]",
+        "c2 [3, 4]",
+        "c2 [5]",
+        "c2f [1, 2]",
+        "c2f [3, 4]",
+        "c31 [1, 2, 3]",
+        "c31 [2, 3, 4]",
+        "c31 [3, 4, 5]",
+        "c31 [4, 5]",
+        "c31 [5]",
+        "c31f [1, 2, 3]",
+        "c31f [2, 3, 4]",
+        "c31f [3, 4, 5]",
+        "c31short [1, 2]",
+        "c31short [2]",
+        "c5 [1, 2, 3]",
+        "cl []",
+        "cl [l1]",
+        "cl [l2]",
+        "cl [l4]",
+        "lim [l1N]",
+        "m [1, a]",
+        "m [2, b]",
+        "m [3, c]",
+        "m2 [1, a]",
+        "m2 [2, b]",
+        "m3 [1, 2, a]",
+        "m3 [3, 4, b]",
+        "s [N]",
+        "s [l1N]",
+        "s [l2N]",
+        "s [l4N]",
+        "t [1, a]",
+        "t [1, b]",
+        "t [2, c]",
+        "t3 [k, 1, 7]",
+        "t3 [k, 2, 8]",
+        "t4 [k, 1, [7, 8, 9]]",
+        "t4 [k, 2, [7, 8, 9]]",
+        "t5 [k, 1, 5]",
+        "t5 [k, 2, 5]"
       ]
     },
     "cases/collect-display": {
@@ -885,6 +963,44 @@
         "a, b"
       ]
     },
+    "cases/list-mutators": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "[1, 2, 3, 4]",
+        "true",
+        "false",
+        "1",
+        "[2, 3, 4, 5, 6]",
+        "2",
+        "[3, 4, 5, 6]",
+        "true",
+        "false",
+        "[3, 4, 6]",
+        "null",
+        "[9, 3, 4, 6]",
+        "true",
+        "[9, 7, 8, 3, 4, 6]",
+        "9",
+        "true",
+        "[7, 7, 8, 3, 4, 6]",
+        "7",
+        "[1, 7, 8, 3, 4, 6]",
+        "true",
+        "false",
+        "[1, 3]",
+        "false",
+        "null",
+        "[]",
+        "true",
+        "false",
+        "[b, a]",
+        "[1, 2, 3]",
+        "[1, 2, 3]",
+        "[1, 2, 3, 4, 5]",
+        "[X, Y]"
+      ]
+    },
     "cases/list-sort-unique": {
       "exit": 0,
       "stdout": [
@@ -1024,6 +1140,49 @@
         "null",
         "false",
         "true"
+      ]
+    },
+    "cases/map-methods": {
+      "exit": 0,
+      "stdout": [
+        "42",
+        "null",
+        "5",
+        "[oil:42, metals:8, plastics:3]",
+        "0",
+        "[oil:42, metals:8, plastics:3, x:0]",
+        "false",
+        "true",
+        "[oil, metals, plastics, x]",
+        "[oil42, metals8, plastics3, x0]",
+        "0 oil",
+        "1 metals",
+        "2 plastics",
+        "3 x",
+        "0 oil 42",
+        "1 metals 8",
+        "2 plastics 3",
+        "3 x 0",
+        "true",
+        "null",
+        "1",
+        "null",
+        "2",
+        "[oil:42, metals:8, plastics:3, x:0, q:1]",
+        "[oil:42, metals:8, plastics:3, q:1, x:0]",
+        "[oil:42, metals:8, plastics:3, q:1, x:0]",
+        "[metals:8, oil:42, plastics:3, q:1, x:0]",
+        "[metals:8, oil:42, plastics:3, q:1, x:0]",
+        "oil=42",
+        "x",
+        "[big:2, small:3]",
+        "[oil:42, metals:8]",
+        "54",
+        "[oil:42, metals:8, plastics:3, x:0, q:1]",
+        "[oil:42, metals:8, plastics:3, x:0, q:1]",
+        "[oil, metals, plastics, x, q]",
+        "[1, 2]true",
+        "[:]"
       ]
     },
     "cases/map-null": {
@@ -1218,6 +1377,59 @@
         "mixed A03",
         "mixed B01",
         "mixed B02"
+      ]
+    },
+    "cases/multi-map": {
+      "exit": 0,
+      "stdout": [
+        "amounts [0, 3]",
+        "amounts [42, 8]",
+        "mx 7",
+        "my -7",
+        "nothing null",
+        "nothing null",
+        "only 2",
+        "only 3",
+        "sum 100",
+        "sum 6",
+        "tile A01",
+        "tile A02"
+      ]
+    },
+    "cases/null-compare": {
+      "exit": 0,
+      "stdout": [
+        "false",
+        "true",
+        "false",
+        "true",
+        "true",
+        "false",
+        "false",
+        "true",
+        "-1",
+        "1",
+        "0",
+        "false",
+        "true",
+        "true",
+        "true",
+        "true",
+        "false",
+        "A01: polluted",
+        "A02: ok",
+        "B01: ok"
+      ]
+    },
+    "cases/null-is": {
+      "exit": 0,
+      "stdout": [
+        "true",
+        "false",
+        "null",
+        "null",
+        "",
+        "after the empty line"
       ]
     },
     "cases/numbers": {
@@ -1561,6 +1773,35 @@
         "[.a.b]"
       ]
     },
+    "cases/print-printf-types": {
+      "exit": 0,
+      "stdout": [
+        "ab",
+        "2",
+        "after",
+        "x-3",
+        "    a|ab  |0007|+3|UP",
+        "50%",
+        "1 and 2",
+        "ff 10",
+        "ab|       abc|",
+        "   -3|3    |",
+        "no newline at the endtrue",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "false",
+        "true",
+        "true",
+        "true",
+        "false",
+        "false"
+      ]
+    },
     "cases/println-values": {
       "exit": 0,
       "stdout": [
@@ -1651,6 +1892,34 @@
         "[1, two, true, null, [k:[3]]]",
         "A01: sand",
         "B01: urban"
+      ]
+    },
+    "cases/regex-basics": {
+      "exit": 0,
+      "stdout": [
+        "01",
+        "1",
+        "2",
+        "2",
+        "A",
+        "A.*",
+        "[A01, A, 01]",
+        "a1",
+        "b2",
+        "false",
+        "false",
+        "find A01",
+        "in zone B",
+        "java.util.regex.Matcher[pattern=A region=0,3 lastmatch=]",
+        "n",
+        "not in zone Z",
+        "number 2",
+        "regex A01",
+        "regex A03",
+        "true",
+        "true",
+        "true",
+        "value A01"
       ]
     },
     "cases/sets": {
@@ -1777,6 +2046,25 @@
       "stdout": [
         "[A01, sand]",
         "[A02, clay]"
+      ]
+    },
+    "cases/spread": {
+      "exit": 0,
+      "stdout": [
+        "[A01, A02, B01]",
+        "[A01, A02, B01]",
+        "[A, B]",
+        "A01+A02",
+        "[A, B]",
+        "[3, 2]",
+        "[2, 1]",
+        "[A, null, C]",
+        "[[oil], [plastics], [solvents]]",
+        "[oil, metals]",
+        "[42, 8]",
+        "[OIL, METALS]",
+        "[]",
+        "null"
       ]
     },
     "cases/string-methods": {
@@ -1916,6 +2204,40 @@
         "assert (1 == 2)",
         "assert [1, 2].size() == 3",
         "error"
+      ]
+    },
+    "cases/typed-declarations": {
+      "exit": 0,
+      "stdout": [
+        "x 3 4 true false [1] [a:1] 5",
+        "1",
+        "3.7",
+        "6",
+        "[a, 1]",
+        "null",
+        "A",
+        "4",
+        "5.0",
+        "3",
+        "6",
+        "9",
+        "8",
+        "label 1",
+        "kept",
+        "[1, 2, 3]",
+        "[1, 5, 6]",
+        "[1, 5, 0]",
+        "1"
+      ]
+    },
+    "cases/unit-multiply-left": {
+      "exit": 0,
+      "stdout": [
+        "1 GB",
+        "2h",
+        "1.5 GB",
+        "1h 30m",
+        "0"
       ]
     },
     "cases/view-closure": {
@@ -2371,6 +2693,39 @@
         "[A01, sand, map/tiles/A01.json]",
         "[A02, clay, map/tiles/A02.json]",
         "[B01, sand, map/tiles/B01.json]"
+      ]
+    },
+    "task/config": {
+      "exit": 0,
+      "stdout": [
+        "P cpus=4 mem=1 GB time=10m queue=long",
+        "Q cpus=4 mem=2 GB time=10m queue=long",
+        "R cpus=3 mem=3 GB time=10m queue=null"
+      ]
+    },
+    "task/defaults": {
+      "exit": 0,
+      "stdout": [
+        "A x=a cpus=1 mem=null time=null attempt=1 process=A index=1 queue=null tag=null retries=1",
+        "A x=b cpus=1 mem=null time=null attempt=1 process=A index=2 queue=null tag=null retries=1",
+        "A x=c cpus=1 mem=null time=null attempt=1 process=A index=3 queue=null tag=null retries=1"
+      ]
+    },
+    "task/dynamic": {
+      "exit": 0,
+      "stdout": [
+        "B x=a cpus=2 mem=1 GB time=30m tag=ta",
+        "B x=b cpus=2 mem=1 GB time=30m tag=tb",
+        "C cpus=3 mem=1.5 GB"
+      ]
+    },
+    "task/edges": {
+      "exit": 0,
+      "stdout": [
+        "F mem=6 B time=6s tag=data.txt",
+        "N cpus=1 mem=null time=null tag=null",
+        "T tag=42 mem=1 KB time=1s",
+        "Z cpus=1 mem=null time=null"
       ]
     }
   }

@@ -11,7 +11,7 @@ import type { Position } from "../ast/nodes.js";
 import { Channel, requireChannel, simpleOperator } from "./dataflow.js";
 import { UnsupportedFeature } from "./errors.js";
 import type { Named, OperatorContext } from "./operators.js";
-import { Closure, equals, hashKey, integer, truth, typeName, type Value } from "./values.js";
+import { Closure, NfPath, equals, hashKey, integer, truth, typeName, type Value } from "./values.js";
 import { NfSet } from "./sets.js";
 
 type Pending = { value: Value; item: number };
@@ -314,6 +314,123 @@ export function moreOperator(ctx: OperatorContext, source: Channel, method: stri
         },
       });
       return out;
+    }
+    case "collate": {
+      // collate(size), collate(size, keepRemainder), collate(size, step), collate(size, step, keepRemainder)
+      noNamed(method, named);
+      if (source.mode === "value") throw new UnsupportedFeature("collate on value channel");
+      const [size, second, third] = args;
+      if (typeof size !== "number" || size < 1 || args.length < 1 || args.length > 3) throw new UnsupportedFeature("`collate` without a positive size");
+      let step = size;
+      let keep = true;
+      if (typeof second === "boolean") keep = second;
+      else if (second !== undefined) {
+        if (typeof second !== "number" || second < 1) throw new UnsupportedFeature("`collate` with a step that is not a positive integer");
+        step = second;
+      }
+      if (third !== undefined) {
+        if (typeof third !== "boolean" || typeof second !== "number") throw new UnsupportedFeature("`collate` with these arguments");
+        keep = third;
+      }
+      // A step larger than the size makes Nextflow fail with "Cannot access first() element from an empty List" (probed).
+      if (step > size) throw new UnsupportedFeature("`collate` with a step larger than the size (Nextflow itself fails on it)");
+      const node = net.node(method, at);
+      const out = net.channel(node);
+      let window: Pending[] = [];
+      const emit = (): void => {
+        out.emit(window.map((p) => p.value), window.map((p) => p.item));
+      };
+      net.subscribe(source, {
+        node,
+        onNext: (_port, value, item) => {
+          window.push({ value, item });
+          if (window.length === size) {
+            emit();
+            window = window.slice(step);
+          }
+        },
+        onComplete: () => {
+          while (window.length > 0 && keep) {
+            emit();
+            window = window.slice(step);
+          }
+          for (const p of window) net.discard(node, p.item, "filter");
+          out.close();
+        },
+      });
+      return out;
+    }
+    case "transpose": {
+      // Each list column (or the ones in `by`) unfolds in parallel; the other elements repeat (conformance case collate-transpose).
+      const only = new Map(named);
+      const by = only.get("by");
+      only.delete("by");
+      if (only.size > 0 || args.length > 0) throw new UnsupportedFeature("`transpose` with options other than `by`");
+      const columns = by === undefined ? null : Array.isArray(by) ? by : [by];
+      if (columns !== null && columns.some((c) => typeof c !== "number" || c < 0)) throw new UnsupportedFeature("`transpose` with a `by` that is not a position");
+      return simpleOperator(net, source, method, at, (value, item, out) => {
+        if (!Array.isArray(value)) throw new UnsupportedFeature(`\`transpose\` on a ${typeName(value)}`);
+        const picked = value.map((v, i) => i).filter((i) => (columns === null ? Array.isArray(value[i]) : columns.includes(i)));
+        if (picked.length === 0 || picked.some((i) => !Array.isArray(value[i]))) throw new UnsupportedFeature("`transpose` on a tuple with no list to unfold, or where `by` points at something else than a list");
+        const length = (value[picked[0]!] as Value[]).length;
+        if (picked.some((i) => (value[i] as Value[]).length !== length)) throw new UnsupportedFeature("`transpose` on lists of different sizes");
+        if (length === 0) net.discard(out.node, item, "split-empty");
+        for (let k = 0; k < length; k++) out.emit(value.map((v, i) => (picked.includes(i) ? (v as Value[])[k]! : v)), [item]);
+      });
+    }
+    case "merge": {
+      noNamed(method, named);
+      if (args.length !== 1 || !(args[0] instanceof Channel)) throw new UnsupportedFeature("`merge` without a channel as its only argument");
+      const other = args[0];
+      if (source.mode === "value" || other.mode === "value") throw new UnsupportedFeature("merge with value input");
+      const node = net.node(method, at);
+      const out = net.channel(node);
+      const queues: Pending[][] = [[], []];
+      let open = 2;
+      const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
+      const operator = {
+        node,
+        onNext(port: number, value: Value, item: number) {
+          queues[port]!.push({ value, item });
+          while (queues[0]!.length > 0 && queues[1]!.length > 0) {
+            const l = queues[0]!.shift()!;
+            const r = queues[1]!.shift()!;
+            out.emit([...spread(l.value), ...spread(r.value)], [l.item, r.item]);
+          }
+        },
+        onComplete() {
+          if (--open > 0) return;
+          for (const queue of queues) for (const p of queue) net.discard(node, p.item, "merge-unmatched");
+          out.close();
+        },
+      };
+      net.subscribe(source, operator, 0);
+      net.subscribe(other, operator, 1);
+      return out;
+    }
+    case "splitText": {
+      // Lines keep their end of line, which a last line without one gets too; `by` groups lines, `limit` stops after that many lines (probed).
+      const options = new Map(named);
+      const by = options.get("by") ?? 1;
+      const limit = options.get("limit") ?? null;
+      options.delete("by");
+      options.delete("limit");
+      if (options.size > 0) throw new UnsupportedFeature(`Options of \`splitText\` (${[...options.keys()].join(", ")})`);
+      if (typeof by !== "number" || by < 1 || (limit !== null && (typeof limit !== "number" || limit < 1))) throw new UnsupportedFeature("`splitText` with a `by` or a `limit` that is not a positive integer");
+      const closure = optionalClosure(method, args, 1);
+      return simpleOperator(net, source, method, at, (value, item, out) => {
+        if (!(value instanceof NfPath)) throw new UnsupportedFeature(`\`splitText\` on a ${typeName(value)}`);
+        const lines = ctx.fs.read(value).split(/\r\n|\r|\n/);
+        if (lines.at(-1) === "") lines.pop();
+        const kept = (limit === null ? lines : lines.slice(0, limit as number)).map((l) => `${l}\n`);
+        if (kept.length === 0) net.discard(out.node, item, "split-empty");
+        for (let i = 0; i < kept.length; i += by as number) {
+          const chunk = kept.slice(i, i + (by as number)).join("");
+          const result = closure === null ? chunk : ctx.call(closure, [chunk]);
+          if (result === null) throw new UnsupportedFeature("`splitText` with a closure that returns null");
+          out.emit(result, [item]);
+        }
+      });
     }
     case "toSortedList": {
       noNamed(method, named);

@@ -6,9 +6,10 @@
 import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { Bag, Closure, Range, equals, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
 import { compareNum, isNum } from "./numbers.js";
 import { NfSet } from "./sets.js";
+import { Pattern, fullMatch } from "./regex.js";
 import { moreOperator } from "./operators-more.js";
 import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
 
@@ -154,9 +155,22 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
     }
     case "filter": {
       noOptions(method, named);
-      const closure = closureArg(method, args)!;
+      // A closure, a `~/regex/` (the whole text must match) or a plain value (equality), as a `switch` case does.
+      const only = args.length === 1 ? args[0]! : null;
+      const test: (value: Value) => boolean =
+        only instanceof Pattern
+          ? (value) => {
+              if (typeof value !== "string") throw new UnsupportedFeature(`\`filter\` with a regular expression on a ${typeName(value)}`);
+              return fullMatch(value, only.source, "filter");
+            }
+          : typeof only === "string" || typeof only === "number" || typeof only === "boolean"
+            ? (value) => equals(value, only)
+            : (() => {
+                const closure = closureArg(method, args)!;
+                return (value: Value) => truth(ctx.call(closure, [value]));
+              })();
       return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
-        if (truth(ctx.call(closure, [value]))) out.emit(value, [item]);
+        if (test(value)) out.emit(value, [item]);
         else ctx.network.discard(out.node, item, "filter");
       });
     }
@@ -319,6 +333,32 @@ function groupTupleOptions(ctx: OperatorContext, named: Named, at: Position | nu
     }
   }
   return options;
+}
+
+/**
+ * `multiMap` (MultiMapOp): one output per label; every item goes to every
+ * output, each through the expression of its label (conformance case
+ * multi-map). A `null` result is emitted like any other value.
+ */
+export function multiMap(
+  ctx: OperatorContext,
+  source: Channel,
+  labels: string[],
+  project: (value: Value) => Value[],
+  at: Position | null,
+): ChannelOut {
+  if (source.mode === "value") throw new UnsupportedFeature("multiMap on value channel");
+  const node = ctx.network.node("multiMap", at);
+  const outs = labels.map((_, i) => ctx.network.channel(node, i));
+  ctx.network.subscribe(source, {
+    node,
+    onNext: (_port, value, item) => {
+      const results = project(value);
+      outs.forEach((out, i) => out.emit(results[i]!, [item]));
+    },
+    onComplete: () => outs.forEach((out) => out.close()),
+  });
+  return new ChannelOut(new Map(labels.map((label, i) => [label, outs[i]!])));
 }
 
 /**

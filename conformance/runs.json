@@ -1394,6 +1394,35 @@
         "[.a.b]"
       ]
     },
+    "cases/print-printf-types": {
+      "exit": 0,
+      "stdout": [
+        "ab",
+        "2",
+        "after",
+        "x-3",
+        "    a|ab  |0007|+3|UP",
+        "50%",
+        "1 and 2",
+        "ff 10",
+        "ab|       abc|",
+        "   -3|3    |",
+        "no newline at the endtrue",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "true",
+        "false",
+        "true",
+        "true",
+        "true",
+        "false",
+        "false"
+      ]
+    },
     "cases/println-values": {
       "exit": 0,
       "stdout": [

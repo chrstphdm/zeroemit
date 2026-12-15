@@ -236,6 +236,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` | ⏳ | |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| `print`, `printf` (`%s %S %d %x %o %n %%`, drapeaux `- 0 +`, largeur, précision du texte ; `%f`, `%,d`, une Map et `null` refusés : dépendent de la langue ou de Java), `instanceof` et `x in Type` (`Integer`, `BigDecimal`, `Number`, `Boolean`, `List`, `Collection`, `Set`, `Map`, `Object`, `Path`, `Duration`, `MemoryUnit` ; `String` refusé : un GString n'en est pas un) | ✅ | `print-printf-types` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` avec closure ou options | ⏳ | |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |

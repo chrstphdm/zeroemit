@@ -12,6 +12,8 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
+import { printfText } from "./printf.js";
+import { TypeToken, instanceOf, isTypeName } from "./types.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
@@ -129,6 +131,8 @@ export interface InterpreterHost {
   taskDiagnostics?: TaskDiagnostic[];
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
+  /** Prints text with no end of line (`print`, `printf`). */
+  print: (text: string) => void;
   /** Prints a line produced by `view`; returns its exact range in the standard output. */
   view: (text: string) => { stdout: number; count: number };
 }
@@ -418,8 +422,14 @@ export class Interpreter {
       }
       case "cast":
         return castValue(this.eval(expr.expr, scope), expr.type, expr.pos);
-      case "instanceof":
-        throw new UnsupportedFeature("`instanceof`", expr.pos);
+      case "instanceof": {
+        const value = this.eval(expr.expr, scope);
+        try {
+          return instanceOf(value, expr.type.name) !== expr.negated;
+        } catch (error) {
+          throw located(error, expr.pos);
+        }
+      }
       case "new":
         // Only the JSON reader the levels give the player (ADR 0019, act 3).
         if (expr.type.name === "groovy.json.JsonSlurper" && expr.args.positional.length === 0 && expr.args.named.length === 0) return new JsonSlurper();
@@ -437,7 +447,16 @@ export class Interpreter {
     if (expr.name === "params") return this.params;
     const workflow = this.workflows.get(expr.name);
     if (workflow !== undefined) return workflow;
+    if (isTypeName(expr.name)) return new TypeToken(expr.name);
     throw new UnsupportedFeature(`The name \`${expr.name}\``, expr.pos);
+  }
+
+  private typeTest(value: Value, type: TypeToken, at: N.Position): boolean {
+    try {
+      return instanceOf(value, type.name);
+    } catch (error) {
+      throw located(error, at);
+    }
   }
 
   private closure(expr: N.ClosureExpr, scope: Scope): Closure {
@@ -550,6 +569,7 @@ export class Interpreter {
     if (right instanceof MemoryUnit && (isNum(left) || left instanceof Decimal)) zeroMemoryComparison(op, left, right, expr.pos);
     switch (op) {
       case "in":
+        if (right instanceof TypeToken) return this.typeTest(left, right, expr.pos);
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
         if (right instanceof NfSet) return right.has(left);
         if (Array.isArray(right)) return right.some((item) => memberEquals(item, left));
@@ -719,6 +739,19 @@ export class Interpreter {
       } catch (error) {
         throw located(error, at);
       }
+    }
+    if (name === "print" && args.length === 1) {
+      this.host.print(format(args[0]!));
+      return null;
+    }
+    if (name === "printf" && args.length >= 1) {
+      if (typeof args[0] !== "string") throw new UnsupportedFeature("`printf` with a format that is not a string", at);
+      try {
+        this.host.print(printfText(args[0], args.slice(1)));
+      } catch (error) {
+        throw located(error, at);
+      }
+      return null;
     }
     if (name === "println" && args.length <= 1) {
       this.host.println(args.length === 0 ? "" : format(args[0]!));

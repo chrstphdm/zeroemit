@@ -190,7 +190,9 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `Integer` : `abs`, `max`, `min`, `toString`, `intdiv`, `pow` | ⏳ | |
 | `Set` : `toSet()` (un `HashSet`, affiché dans l'ordre de sa table, que `sets.ts` reproduit), `as Set` (un `LinkedHashSet`, dans l'ordre d'insertion), `size`, `isEmpty`, `contains`, `in`, `+`, `-`, `intersect`, `<<`, `add`, `==`, `each`, `findAll`, `collect`, `any`, `every`, `find`, `inject`, `sum`, `max`, `min`, `join`, `sort`, `toSorted`, `groupBy`, `first`, `last`, `toList`, `toSet` | ✅ | `sets` (30 listes tirées au hasard, dont `+`, `-`, `intersect`) |
 | `Set` : éléments décimaux, listes ou maps, `take`, `drop`, `unique`, `[i]`, `containsAll`, `!in`, `.class` | ⏳ | refusés avec un message ; un décimal ou une liste se range selon un `hashCode` de Java que le simulateur ne reproduit pas |
-| `Duration` (`1.h`) et `MemoryUnit` (`2.GB`) | ⏳ | arrivent avec les directives de process |
+| `Duration` : `1.h`, `90.min`, `1500.ms` (toutes les unités de la page), `'1h 30m' as Duration`, `1000 as Duration`, `+`, `-` (jamais négatif), `* n`, `/ n`, comparaisons, `==`, `toDays`, `toHours`, `toMinutes`, `toSeconds`, `toMillis` (et `get…`, ou la propriété), affichage de Nextflow | ✅ | `duration` (134 lignes) |
+| `Duration` : durée négative, `+ n`, `Duration * Duration`, `==` avec une chaîne, `sort`, `max`, `min`, `sum`, `unique` sur des durées, `toMillis` au-delà de `Integer` (un `Long`) | ⏳ | refusés avec un message ; `sort`, `max`, `min`, `sum`, `unique` après la fusion des décimales dans les listes |
+| `MemoryUnit` (`2.GB`) | ⏳ | PR suivante de la famille 6 |
 | `Path` : `resolve`, `list`, `eachFile`, copie, écriture de fichier | ⏳ / 🚫 | lecture seule ⏳ ; écriture 🚫 ou virtuelle |
 | `Record`, `Tuple` | ⏳ | hors acte 1 à 4 |
 | `JsonSlurper().parseText` (sans décimaux ni clé numérique) | ✅ | `read-json` |

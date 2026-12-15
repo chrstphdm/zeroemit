@@ -40,6 +40,7 @@ import type { VirtualFs } from "./vfs.js";
 import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
+import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
 import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
 import { indexRange } from "./ranges.js";
 
@@ -529,6 +530,11 @@ export class Interpreter {
     if (op === "||") return truth(this.eval(expr.left, scope)) || truth(this.eval(expr.right, scope));
     const left = this.eval(expr.left, scope);
     const right = this.eval(expr.right, scope);
+    if (left instanceof Duration) {
+      const result = durationBinary(op, left, right, expr.pos);
+      if (result !== undefined) return result;
+    }
+    if (right instanceof Duration && (isNum(left) || left instanceof Decimal)) zeroDurationComparison(op, left, right, expr.pos);
     switch (op) {
       case "in":
         // `a in b` is `b.isCase(a)`: membership for a list, truth of the value for a map.
@@ -769,6 +775,14 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
   if (isMap(object)) return object.get(name) ?? null;
   if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
   if (object instanceof ErrorValue && name === "message") return object.message;
+  if (isNum(object)) {
+    const duration = durationSuffix(object, name, at);
+    if (duration !== undefined) return duration;
+  }
+  if (object instanceof Duration) {
+    const converted = durationGetter(object, name, "property");
+    if (converted !== undefined) return converted;
+  }
   if (object instanceof WorkflowRef && name === "out") {
     if (object.out === null) {
       throw new ScriptError(`Access to '${object.node.name}.out' is undefined since the workflow '${object.node.name}' has not been invoked before accessing the output attribute`, at);
@@ -1065,6 +1079,10 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).
         throw new UnsupportedFeature("`sum` on a map: Nextflow does not accept it. Sum the values instead, with `values().sum()` or `collect { k, v -> v }.sum()`", at);
     }
+  }
+  if (object instanceof Duration) {
+    const result = durationMethod(object, name, args, at);
+    if (result !== undefined) return result;
   }
   if (isNum(object)) {
     const result = numberMethod(object, name, args, at);

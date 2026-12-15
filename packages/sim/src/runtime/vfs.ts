@@ -33,8 +33,38 @@ export class VirtualFs {
 
   read(path: NfPath): string {
     const content = this.files.get(path.path);
-    if (content === undefined) throw new ScriptError(`No such file or directory: ${path.path}`);
+    if (content === undefined) {
+      if (this.isDirectory(path.path)) throw new ScriptError("Is a directory");
+      throw new ScriptError(`No such file or directory: ${path.path}`);
+    }
     return content;
+  }
+
+  isFile(path: string): boolean {
+    return this.files.has(path);
+  }
+
+  /** A directory exists as soon as a file lies under it (the virtual file system holds files only). */
+  isDirectory(path: string): boolean {
+    const prefix = path === "/" ? "/" : `${path}/`;
+    for (const key of this.files.keys()) if (key.startsWith(prefix)) return true;
+    return false;
+  }
+
+  exists(path: string): boolean {
+    return this.isFile(path) || this.isDirectory(path);
+  }
+
+  /** The length of a file in bytes (UTF-8). */
+  size(path: string): number | undefined {
+    const content = this.files.get(path);
+    if (content === undefined) return undefined;
+    let bytes = 0;
+    for (const char of content) {
+      const code = char.codePointAt(0)!;
+      bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    }
+    return bytes;
   }
 
   /** A task output must never overwrite an input or a previous output. */

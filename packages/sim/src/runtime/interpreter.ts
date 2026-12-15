@@ -9,7 +9,7 @@
 import type * as N from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { NOT_HANDLED, listMethod } from "./list-methods.js";
+import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
@@ -535,10 +535,12 @@ export class Interpreter {
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
       case "<=>": {
-        // Integers and strings give -1, 0 or 1 (conformance case list-methods).
-        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
-        if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
-        return left === right ? 0 : (left as number | string) < (right as number | string) ? -1 : 1;
+        // Numbers (integers and decimals alike) and strings give -1, 0 or 1 (conformance cases list-methods, list-decimals).
+        if (isNum(left) && isNum(right)) return Math.sign(compareNum(left, right));
+        if (!(typeof left === "string" && typeof right === "string")) {
+          throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
+        }
+        return left === right ? 0 : left < right ? -1 : 1;
       }
       case "==":
         return equals(left, right);
@@ -564,6 +566,8 @@ export class Interpreter {
         if (typeof left === "string") return left + format(right);
         // Map.plus: a new map, the right one's entries override (conformance case map-plus).
         if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
+        // List.plus: a list is concatenated, any other value appended (conformance case list-gaps).
+        if (Array.isArray(left)) return listPlus(left, right);
         break;
       case "<<":
         // Groovy leftShift: appends to the list (or adds the map's entries) in place
@@ -584,6 +588,7 @@ export class Interpreter {
       case "/":
       case "**": {
         if (op === "*" && typeof left === "string" && typeof right === "number") return repeat(left, right, expr.pos);
+        if (op === "-" && Array.isArray(left)) return listMinus(left, right);
         if (!isNum(left) || !isNum(right)) break;
         const ints = typeof left === "number" && typeof right === "number";
         if (op === "-") return ints ? integer(left - right) : subtract(left, right);
@@ -946,6 +951,48 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
       case "every": {
         const closure = closureArg(args, name);
         return [...object].every((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "count": {
+        const closure = closureArg(args, name);
+        return [...object].filter((entry) => truth(mapCall(interp, closure, entry, name))).length;
+      }
+      case "findResults": {
+        // Drops the null results, like the list method (conformance case map-gaps).
+        const closure = closureArg(args, name);
+        return [...object].map((entry) => mapCall(interp, closure, entry, name)).filter((result) => result !== null);
+      }
+      case "groupBy": {
+        // Each group is a map of the entries that share the key.
+        const closure = closureArg(args, name);
+        const groups: GMap = new Map();
+        for (const entry of object) {
+          const key = mapKey(mapCall(interp, closure, entry, name), at);
+          let group = groups.get(key) as GMap | undefined;
+          if (group === undefined) groups.set(key, (group = new Map()));
+          group.set(entry[0], entry[1]);
+        }
+        return groups;
+      }
+      case "collectEntries": {
+        // The closure returns a one-entry map, or a [key, value] pair; a later key overwrites an earlier one.
+        const closure = closureArg(args, name);
+        const result: GMap = new Map();
+        for (const entry of object) {
+          const returned = mapCall(interp, closure, entry, name);
+          if (isMap(returned)) for (const [k, v] of returned) result.set(k, v);
+          else if (returned instanceof MapEntry) result.set(returned.key, returned.value);
+          else if (Array.isArray(returned) && returned.length === 2) result.set(mapKey(returned[0]!, at), returned[1]!);
+          else throw new UnsupportedFeature("`collectEntries` with a closure that does not return a map or a [key, value] pair", at);
+        }
+        return result;
+      }
+      case "inject": {
+        if (args.length !== 2 || !(args[1] instanceof Closure) || args[1].paramCount !== 2) {
+          throw new UnsupportedFeature("`inject` on a map other than `inject(initial) { acc, entry -> ... }`", at);
+        }
+        let acc: Value = args[0] ?? null;
+        for (const [k, v] of object) acc = interp.callClosure(args[1], [acc, new MapEntry(k, v)]);
+        return acc;
       }
       case "sum":
         // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).

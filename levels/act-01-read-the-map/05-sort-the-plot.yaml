@@ -12,10 +12,14 @@ story:
     Les barrières se construisent zone par zone. La coordinatrice veut la liste des tuiles
     dont la pollution totale dépasse le seuil, puis leur nombre dans chaque zone.
     Ici, pas de boucle `for` : on décrit ce qu'on veut garder et comment regrouper.
+    En passant, l'équipe de terrain a noté une mousse blanche sur A03 et B02 : des traces de
+    polluants éternels, bien sous le seuil. Rien d'alarmant, mais elle les a notées.
   en: >
     Barriers are built zone by zone. The coordinator wants the list of tiles whose total
     pollution is above the threshold, then how many there are in each zone.
     No `for` loop here: you describe what to keep and how to group.
+    In passing, the field team noticed a white foam on A03 and B02: traces of forever
+    pollutants, well below the threshold. Nothing alarming, but they wrote it down.
 goal:
   fr: "Le code liste les six tuiles. Ne garde que celles dont la pollution totale dépasse le seuil, puis compte-les par zone."
   en: "The code lists all six tiles. Keep only those whose total pollution is above the threshold, then count them per zone."
@@ -25,9 +29,9 @@ map:
   tiles:
     - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
     - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
-    - { tile: A03, zone: A, terrain: rock, pollutants: { oil: 0 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { forever: 4 } }
     - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
-    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6, forever: 3 } }
     - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
 starter: |
   workflow {
@@ -35,9 +39,9 @@ starter: |
       def readings = [
           [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
           [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
-          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [:]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [forever: 4]],
           [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
-          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6, forever: 3]],
           [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
       ]
       def polluted = readings
@@ -62,9 +66,9 @@ solution: |
       def readings = [
           [tile: 'A01', zone: 'A', terrain: 'sand', pollutants: [oil: 42, metals: 8]],
           [tile: 'A02', zone: 'A', terrain: 'clay', pollutants: [plastics: 15]],
-          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [:]],
+          [tile: 'A03', zone: 'A', terrain: 'rock', pollutants: [forever: 4]],
           [tile: 'B01', zone: 'B', terrain: 'urban', pollutants: [solvents: 20, forever: 5]],
-          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6]],
+          [tile: 'B02', zone: 'B', terrain: 'marsh', pollutants: [oil: 6, forever: 3]],
           [tile: 'B03', zone: 'B', terrain: 'sand', pollutants: [metals: 12]],
       ]
       def polluted = readings.findAll { r -> (r.pollutants.values().sum() ?: 0) > threshold }

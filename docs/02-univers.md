@@ -56,8 +56,27 @@ Une parcelle, une vallée, une région, un continent. Chaque saut d'échelle cas
 
 ## L'histoire
 
-- **Fil rouge** : un même polluant revient, de site en site, même après traitement. Les indices viennent des résultats des pipelines du joueur (concentrations qui augmentent en aval, zones touchées). La source, en amont, n'est révélée qu'au dernier acte.
-- **Personnages** : peu nombreux, humains, au service de l'histoire (une coordinatrice de mission qui confie les sites, un collègue d'une autre région dont les résultats ne correspondent jamais). Pas d'animal mascotte.
+Décidé avec le propriétaire le 2026-12-15 (#68, revue `docs/revues/narration/`).
+
+- **Fil rouge : les polluants éternels (`forever`) reviennent.** Aucun agent n'en vient à bout, le filtre à charbon n'en retire qu'une partie, et ils réapparaissent de site en site, même après traitement. La source, en amont, n'est révélée qu'au dernier acte.
+- **Les indices viennent des sorties du pipeline du joueur** (concentrations qui ne baissent pas, qui reviennent, qui montent vers l'amont), jamais du récit seul. Le récit pose la question ; la console y répond. À l'acte 1, faute de pipeline, l'indice est dans les relevés que le joueur manipule.
+- **Le dernier niveau de chaque acte révèle l'indice suivant** ; le premier niveau d'un acte qui change d'échelle dit ce qui casse (trop de tuiles, plus de maquette, machine vide, file saturée).
+- **La dépollution réelle commence à l'acte 4** : c'est la première fois que le code du joueur change la parcelle, et le récit le dit.
+
+| Acte | Indice lu dans les sorties du joueur |
+| --- | --- |
+| 1 | Des traces de polluants éternels sous le seuil, dans plusieurs zones : rien d'alarmant. |
+| 2 | Avant/après le premier nettoyage de l'équipe de terrain : tout baisse, sauf les polluants éternels. |
+| 3 | Le bilan : ils sont dans toutes les zones. La coordinatrice ouvre la vallée. |
+| 4 | Aucune station ni aucun agent ne les efface ; le filtre à charbon les réduit. |
+| 5 | Zéro émission sur la vallée, puis le relevé du lendemain : ils sont revenus en aval. |
+| 6 | Les relevés traités de la zone D (6.4) : le séparateur laisse la mousse intacte, le filtre à charbon n'en retire qu'une partie. Le collègue (6.5) : chez lui aussi, plus épaisse vers l'amont. |
+| 7 | Une zone certifiée s'est de nouveau salie. |
+| 8 | À l'échelle du pays, leur carte dessine un gradient vers l'amont. |
+| 9 | La flotte remonte le gradient ; le budget oblige à choisir où chercher. |
+| 10 | La source, traitée ; *zero emit* sur toute la carte. |
+
+- **Personnages** : deux, récurrents, humains, sans nom pour l'instant. La **coordinatrice de mission** confie les sites et ouvre chaque nouvelle échelle. Le **collègue d'une autre région** demande la recette (5.4), confie son pipeline (6.5) et n'obtient pas les mêmes résultats que le joueur avec le même pipeline (7.1), ce qui justifie le kit scellé. Pas d'animal mascotte.
 - **Ton** : plein d'espoir, un peu d'humour, jamais moralisateur. La pollution est un problème à résoudre, pas un sermon.
 
 ## Glossaire (à compléter, jamais à contredire)
@@ -69,7 +88,7 @@ Le jeu fonctionne avec des polluants abstraits identifiés par une couleur ; les
 | Identifiant | Nom affiché | Couleur | Particularité |
 | --- | --- | --- | --- |
 | `oil` | Hydrocarbures | Bleu nuit, reflet irisé | Se traite bien, mais laisse des boues |
-| `metals` | Métaux lourds | Gris argent | Ne se dégrade pas : on l'extrait et on le stocke |
+| `metals` | Métaux lourds | Rouille (ADR 0025) | Ne se dégrade pas : on l'extrait et on le stocke |
 | `plastics` | Microplastiques | Rose | Retient parfois d'autres polluants : à séparer en premier |
 | `solvents` | Solvants | Violet | Volatils : les traiter vite |
 | `forever` | Polluants éternels | Blanc menthe (mousse) | Très difficiles : seule la station la plus chère en vient à bout |

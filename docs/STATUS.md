@@ -55,6 +55,27 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 - Premier atelier BRAID et application ABSORB, flatten, deux entrées de file, preuves de provenance des jetons, résidu soaked_booms. Modèle provisoire et contrat proposé ADR 0026. Leçon FR/EN, validation de pénurie native et tests à confirmer. Aucun nouveau graphisme ni déploiement.
 
+### 2026-12-15 — Recette navigateur de l'acte 4 (#126, #101)
+
+- **Fait** : 4.1 à 4.8 de #126 (`6373d0a`) joués dans Chrome en français et en anglais, départ puis solution, et `nextflow lint` 26.10.7 sur chaque code. Rapport : `docs/revues/recette-acte-4/README.md`.
+- **Résultat** : les huit niveaux se certifient dans les deux langues, sans fuite de français, clavier compris ; la parcelle suit les valeurs traitées.
+- **Bloquant** : la solution de 4.8 a six avertissements de lint (`f` inutilisé dans `view { meta, f -> … }`).
+- **Reste** (ChatGPT, #126) : forme de l'erreur de 4.7, consigne de 4.8, texte du panneau work, retouches narratives de l'acte 4 et indice de 4.8 ; règle de la parcelle après un lancement partiel (#64).
+- **Aussi** : #122 (indice de l'acte 6 dans les relevés traités de 6.4) et #124 (revue de lisibilité FlowRenderer, `docs/revues/flowrenderer-rc/`) fusionnées le 2026-12-15.
+
+### 2026-12-15 — Arc narratif décidé (#68)
+
+- **Décisions du propriétaire** : polluants éternels comme fil rouge, collègue de l'autre région comme second personnage récurrent (personnages sans nom pour l'instant), dernier niveau de chaque acte révélateur, retouches en une PR par acte.
+- **Fait** : arc reporté dans `02-univers.md` (section « L'histoire », indice par acte ; couleur des métaux du glossaire passée en rouille) et `06-curriculum.md` (un indice par acte).
+- **Reste** : retouches des actes 1, 2, 3, 6, 7 ; 4.1 et 4.2 côté ChatGPT (#103, #105).
+
+### 2026-12-15 — Revue narrative et proposition d'arc (#68)
+
+- **Fait** : revue des `story`/`goal` des 27 niveaux de main et de 4.1/4.2 (#103, #105, lus sans modification), face à `02-univers.md` et `06-curriculum.md`. Rapport : `docs/revues/narration/README.md`.
+- **Constats** : chaque niveau part bien d'un besoin concret et le ton est juste ; mais le fil rouge est absent, le passage à l'échelle n'est pas annoncé, la première dépollution (4.1) n'est pas mise en scène, 4.2 n'a pas de problème visible sur la carte, le collègue de l'autre région n'existe pas ; 3.4 contredit le glossaire (séparateur et roche).
+- **Proposition** : les polluants éternels comme fil rouge, un indice par acte lu dans les sorties du joueur, deux personnages récurrents, huit petites retouches.
+- **Reste** : quatre décisions du propriétaire, puis une PR de retouches par acte ; arc validé à reporter dans `02-univers.md` et `06-curriculum.md`.
+
 ### 2026-12-14 — Acte 4.4, sorties nommées et résidus (#108)
 
 - Deux sorties `emit`, fichiers atomiques, ports/parents réels, capacité separator du paquet stations. Niveau FR/EN, contrôles exacts sur fichiers/labels/fiches et bilan du modèle (300 = 113 + 187), stock textuel des boues issu des sorties. Validation native et recette CI ; aucun développement graphique ni déploiement.
@@ -76,6 +97,19 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 - Première capacité de tâche virtuelle injectée, process à une entrée et sortie path, résultats et filiation réels. Aucun métier dans le simulateur, aucune exécution shell ; ancien refus conservé sans capacité. Cas de comparaison native sur deux relevés, 20 graines, tests négatifs. Voir `docs/act4-first-process.md`.
 - CI et revue du contrat à confirmer ; le niveau bilingue et son intégration au worker et à la vérification des fichiers restent à réaliser. Pas de travaux graphiques.
+
+### 2026-12-14 — Revue Chrome du pack RC (#98)
+
+- **Fait** : revue en lecture seule de #98 (`a4e232f`) sur BiomeRenderer 6.7 (`973d4cb`), vrai GPU, 19 niveaux navigateur et deux fixtures. Rapport et captures : `docs/revues/rc-hd/`.
+- **Constats** : rouille réussie, raccords et coins fermés ; confettis à reprendre (trame régulière, éclats hors du bloc) ; bidon redessiné en rupture de style ; les sept autres objets s'intègrent.
+- **Piège** : l'adaptateur de main pointe encore vers les terrains du moteur (`sol`, `lac`) et n'active pas les nappes ; l'intégration (#97) devra le changer.
+
+### 2026-12-14 — Ton des objets révisé (ADR 0025)
+
+- **Décision du propriétaire** : aucun objet du pack Disgusting n'est exclu. Matières fécales, fût radioactif, explosifs, déchet biologique, sanitaire (#90), et couche souillée, toilettes, sac biologique (#77, #87) rétablis. Inchangé : un objet n'apparaît que si le niveau le déclare.
+- **Point ouvert** : pictogrammes réglementaires sur les nouveaux objets (le bidon corrosif reste sans pictogramme).
+- **Reste** : le pack RC (#98) doit élargir sa liste fermée d'objets.
+
 
 ### 2026-12-14 — Points ouverts de l'ADR 0025 tranchés
 

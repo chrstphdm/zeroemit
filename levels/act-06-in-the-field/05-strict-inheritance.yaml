@@ -9,15 +9,17 @@ title:
   en: A loose inheritance
 story:
   fr: >
-    Une équipe d'une région voisine te confie son pipeline pour la zone E : il saute les
-    tuiles déjà propres et envoie les autres au séparateur. Chez eux, il tournait. Chez
-    toi, Nextflow refuse de le lancer : ton Nextflow applique la syntaxe stricte, et ce
+    Un collègue d'une autre région te confie son pipeline pour la zone E : il saute les
+    tuiles déjà propres et envoie les autres au séparateur. Chez lui aussi, la mousse
+    blanche revient, et plus on remonte vers l'amont, plus elle est épaisse. Son pipeline
+    tournait chez lui. Chez toi, Nextflow refuse de le lancer : ton Nextflow applique la syntaxe stricte, et ce
     code a été écrit avec de vieilles habitudes. `nextflow lint` liste ce qui coince,
     ligne par ligne.
   en: >
-    A team from a neighbouring region hands you its pipeline for zone E: it skips the tiles
-    that are already clean and sends the others to the separator. It ran on their side.
-    On yours, Nextflow refuses to launch it: your Nextflow applies the strict syntax, and
+    A colleague from another region hands you their pipeline for zone E: it skips the tiles
+    that are already clean and sends the others to the separator. On their side too, the
+    white foam keeps coming back, and the further upstream, the thicker it gets. Their
+    pipeline ran on their side. On yours, Nextflow refuses to launch it: your Nextflow applies the strict syntax, and
     this code was written with old habits. `nextflow lint` lists what is wrong, line by
     line.
 goal:

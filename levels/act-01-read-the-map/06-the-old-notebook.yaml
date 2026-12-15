@@ -11,11 +11,13 @@ story:
   fr: >
     L'équipe précédente a laissé un carnet de calcul. Il marchait avec l'ancienne syntaxe
     de Nextflow ; la syntaxe stricte le refuse. Pas de panique : chaque erreur dit où
-    regarder, et chaque construction refusée a son équivalent.
+    regarder, et chaque construction refusée a son équivalent. Dans la marge, une note
+    au crayon : « mousse blanche, encore. » Ce n'est donc pas la première fois.
   en: >
     The previous team left a notebook. It worked with Nextflow's old syntax; the strict
     syntax refuses it. No panic: each error says where to look, and each refused
-    construction has an equivalent.
+    construction has an equivalent. In the margin, a pencilled note: "white foam,
+    again." So this is not the first time.
 goal:
   fr: "La syntaxe stricte refuse le carnet. Remplace une à une les constructions refusées, jusqu'à ce qu'il affiche de nouveau son bilan."
   en: "The strict syntax refuses the notebook. Replace the refused constructs one by one, until it prints its summary again."

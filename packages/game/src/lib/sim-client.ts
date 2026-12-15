@@ -3,7 +3,7 @@
  * recursion, say) is stopped by terminating the worker, which is then
  * started again.
  */
-import type { Check } from "@zeroemit/levels";
+import type { Check, Launch } from "@zeroemit/levels";
 import type { Diagnostic, RunResult, Trace } from "@zeroemit/sim";
 import type { CheckResult } from "./checks.js";
 import type { WorkerRequest, WorkerResponse } from "./sim.worker.js";
@@ -62,13 +62,13 @@ export class SimClient {
   }
 
   /** The plan of the network, wired by a silent run; null when it timed out or crashed. */
-  async plan(code: string, files: Record<string, string>, seed: number): Promise<Trace["graph"] | null> {
-    const response = await this.#send({ id: this.#next++, type: "plan", code, files, seed }, PLAN_TIMEOUT_S * 1000);
+  async plan(code: string, files: Record<string, string>, seed: number, launch?: Launch): Promise<Trace["graph"] | null> {
+    const response = await this.#send({ id: this.#next++, type: "plan", code, files, seed, ...(launch === undefined ? {} : { launch }) }, PLAN_TIMEOUT_S * 1000);
     return response?.type === "plan" ? response.graph : null;
   }
 
-  async run(code: string, files: Record<string, string>, seed: number, checks: Check[]): Promise<RunOutcome> {
-    const response = await this.#send({ id: this.#next++, type: "run", code, files, seed, checks }, RUN_TIMEOUT_S * 1000);
+  async run(code: string, files: Record<string, string>, seed: number, checks: Check[], launch?: Launch): Promise<RunOutcome> {
+    const response = await this.#send({ id: this.#next++, type: "run", code, files, seed, checks, ...(launch === undefined ? {} : { launch }) }, RUN_TIMEOUT_S * 1000);
     if (response === null) return { kind: "timeout" };
     if (response.type === "crash") return { kind: "crash", message: response.message };
     if (response.type !== "run") return { kind: "crash", message: "unexpected response" };

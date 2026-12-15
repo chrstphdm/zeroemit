@@ -34,6 +34,33 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Fait** : affectation sur propriété ou index (et composée), comparaisons avec `null`, spread `*.` et `liste.propriété`, méthodes de Map (`get`, `getOrDefault`, `isEmpty`, `entrySet`, `eachWithIndex`, `put`, `putAll`, `remove`, `clear`, `containsValue`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject` à trois paramètres), `toString()` d'une liste, d'une map ou d'un booléen, `getKey()` et `getValue()`. Cas `null-compare`, `assign-members`, `map-methods`, `spread`.
 - **Sondé** : `null` est plus petit que toute valeur et égal à lui-même ; `m.get(k, d)` range `d` dans la map ; une liste complétée au-delà de sa fin prend des `null` ; `params.n = 1` est permis dans un workflow.
 - **Reste** (prochaines PR) : types annotés (`String x = ...`, paramètres de fonction typés ou avec valeur par défaut), méthodes de chaîne (`take`, `drop`, `formatted`, `String.format`), `print`, `instanceof`, `sum(initial)`, `countBy` sur liste, `Channel.of` en majuscule.
+### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
+- **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
+- **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.
+- **Refusé, avec message** : `combine` avec `flat`, `by` négatif ou hors de l'élément, un channel de valeur ou une liste en argument ; `collect` avec tri de listes (Nextflow les compare ligne à ligne) ou de types mélangés, et une closure qui ne prend pas un paramètre.
+
+### 2026-12-15 — Options de `groupTuple` (#137, mission opérateurs, 2/4)
+- **Fait** : `by`, `size`, `remainder`, `sort` ; cas `group-tuple-options` (désordonné) enregistré avec Nextflow 26.10.7. Nouvelle raison de rejet `group-incomplete` (groupe qui n'atteint pas `size` sans `remainder`), avec son texte FR/EN.
+- **Sondé** : une position de clé garde sa place et les autres deviennent des listes (`by: [1, 2]` donne `[[1], a, 10]`) ; `sort` trie chaque liste indépendamment ; un comparateur à un paramètre sert de clé ; `size: 0` ou négatif est ignoré, `size: 2.5` est une erreur ; `by` hors du tuple regroupe tout dans un seul groupe et un `by` négatif fait un groupe par élément (refusés ici).
+- **Refusé, avec message** : `sort: 'hash'` et `'deep'`, `by` négatif ou hors du tuple, valeurs de types mélangés à trier.
+
+### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
+- **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.
+- **Reste** : appliquer `process {}` aux tâches (`task.*`, directives dynamiques), puis l'ordonnanceur.
+
+### 2026-12-15 — Options de `join` (#137, mission opérateurs, 1/4)
+- **Fait** : `remainder`, `by`, `failOnMismatch`, `failOnDuplicate`. Cas `join-options` (désordonné), `join-fail-mismatch`, `join-fail-duplicate` enregistrés avec Nextflow 26.10.7. `conformance.test.ts` accepte maintenant un cas qui échoue dans Nextflow (code de sortie non nul) : le simulateur doit échouer avec une erreur de script, sans comparer ce qui a été affiché avant.
+- **Sondé** : le côté absent d'un élément sans partenaire vaut un seul `null` quand tous les éléments de l'autre côté portent au moins une valeur (même avec plusieurs), aucun sinon (éléments scalaires, ou mélange) ; `by: [0, 0]` vaut `by: [0]` ; `by: [1, 0]` ne rapproche pas des clés dans l'ordre inverse.
+- **Refusé, avec message** : `by` négatif, vide, non entier ou au-delà de la taille d'un élément (Nextflow ignore silencieusement la position).
+
+### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
+- **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
+- **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.
+
+### 2026-12-15 — Délai des tests de conformité (#137)
+- **Constat** : `cases/workflow-named` dépassait les 5 s en CI. Cause mesurée : un script avec `take:` ou `emit:` fait échouer la passe SLL de l'analyseur, qui retombe sur la passe LL complète (environ 100 ms par analyse au lieu de quelques ms), et chaque cas relance le script 20 fois. Aucune régression de #170 (la config n'est pas lue sans `nextflow.config`).
+- **Fait** : délai explicite de 30 s pour les cas et niveaux de conformité, justifié en commentaire.
+- **Piste** : écrire la grammaire `workflowBody` pour que SLL réussisse (ou garder l'arbre entre deux `run` d'un même script), à faire si le lint du navigateur devient lent sur de gros scripts de workflows.
 
 ### 2026-12-15 — Listes de `Duration` et de `MemoryUnit` (#137, famille 6)
 - **Fait** : `sort`, `toSorted`, `max`, `min`, `sum`, `unique` et `toUnique` sur une liste de durées ou une liste de quantités. Cas `list-units` enregistré avec Nextflow 26.10.7 (`[2.h, 1.h].max()` rend `2h`, `[1.h, 60.min].unique()` rend `[1h]`, `[1.GB, 512.MB].sum()` rend `1.5 GB`).

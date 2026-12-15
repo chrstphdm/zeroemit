@@ -9,6 +9,8 @@
  * instead of failing later like Nextflow.
  */
 import type { Expr, ProcessNode, Position } from "../ast/nodes.js";
+import { parseMemory } from "./memory.js";
+import { parseDuration } from "./duration.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 
 /** The value of a directive as the scheduler reads it: numbers for resources (bytes, milliseconds), text for the others. */
@@ -22,8 +24,6 @@ export interface Directives {
 
 const STRATEGIES = ["terminate", "finish", "ignore", "retry"];
 const LABEL = /^[A-Za-z]([A-Za-z0-9_]*[A-Za-z0-9])?$/;
-const MEMORY_UNITS: Record<string, number> = { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 };
-const TIME_UNITS: Record<string, number> = { ms: 1, s: 1000, sec: 1000, m: 60_000, min: 60_000, h: 3_600_000, d: 86_400_000 };
 const STRING_ONLY = ["tag", "queue", "clusterOptions"];
 const REFUSED: Record<string, string> = {
   container: "`container` in the browser: there is no container here, the stations are built in",
@@ -40,10 +40,14 @@ function literal(e: Expr): string | number | null {
   return e.kind === "constant" && (typeof e.value === "string" || typeof e.value === "number") ? e.value : null;
 }
 
-function quantity(text: string, units: Record<string, number>): number | null {
-  const match = /^(\d+(?:\.\d+)?) ?([A-Za-z]+)$/.exec(text.trim());
-  const unit = match === null ? undefined : units[match[2]!];
-  return match === null || unit === undefined ? null : Number(match[1]) * unit;
+/** `'4 GB'`, `'1h 30m'`: read by the same parsers as `as MemoryUnit` and `as Duration`; null when they refuse the text. */
+function quantity(text: string, name: "memory" | "time", at: Position): number | null {
+  try {
+    return name === "memory" ? parseMemory(text, at).bytes : parseDuration(text, at).ms;
+  } catch (error) {
+    if (error instanceof ScriptError || error instanceof UnsupportedFeature) return null;
+    throw error;
+  }
 }
 
 export function parseDirectives(p: ProcessNode): Directives {
@@ -80,9 +84,7 @@ export function parseDirectives(p: ProcessNode): Directives {
       if (typeof arg !== "number" || !Number.isSafeInteger(arg) || arg < 0) throw new UnsupportedFeature(`\`${name}\` other than a whole number from 0`, at);
       values[name] = arg;
     } else if (name === "memory" || name === "time") {
-      const units = name === "memory" ? MEMORY_UNITS : TIME_UNITS;
-      const amount = typeof arg === "number" ? arg : quantity(arg, units);
-      // A fraction of a byte fails on the first task in Nextflow (`memory '0.5 B'`), so it is refused here.
+      const amount = typeof arg === "number" ? arg : quantity(arg, name, at);
       if (amount === null || (name === "memory" && !Number.isInteger(amount))) {
         const example = name === "memory" ? "'4 GB'" : "'1h'";
         throw new UnsupportedFeature(`\`${name}\` with the value '${arg}': write a number or a text such as ${example}`, at);

@@ -25,4 +25,10 @@ describe("MemoryUnit (family 6, #137)", () => {
       expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
     }
   });
+
+  it("refuses a zero quantity in a comparison, and the types Nextflow stops on (probed)", () => {
+    for (const call of ["0.B == 0", "0.B == 0.B", "0 == 0.B", "0.B < 1", "1 > 0.B", "1.GB == 1.s", "1.GB == true", "1.GB == [1]", "1.GB.toMega", "1.GB.toMEGA()"]) {
+      expect(lines(`    println(${call})`).error, call).toBeDefined();
+    }
+  });
 });

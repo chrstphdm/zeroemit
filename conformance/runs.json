@@ -792,7 +792,20 @@
         "1",
         "2",
         "2",
-        "2621440"
+        "2621440",
+        "true",
+        "true",
+        "false",
+        "true",
+        "true",
+        "false",
+        "true",
+        "false",
+        "true",
+        "false",
+        "false",
+        "true",
+        "1024"
       ]
     },
     "cases/mix": {

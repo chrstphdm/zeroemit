@@ -754,6 +754,24 @@
         "[1, 2, 5]"
       ]
     },
+    "cases/list-units": {
+      "exit": 0,
+      "stdout": [
+        "2h",
+        "1h",
+        "[1h, 1h 30m, 2h]",
+        "[1h, 1h 30m, 2h]",
+        "3h",
+        "[1h]",
+        "[1h, 2h]",
+        "2 GB",
+        "512 MB",
+        "[512 MB, 1 GB, 2 GB]",
+        "[1 GB]",
+        "1.5 GB",
+        "[1 GB]"
+      ]
+    },
     "cases/lists-maps": {
       "exit": 0,
       "stdout": [

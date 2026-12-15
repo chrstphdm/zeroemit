@@ -22,7 +22,7 @@ describe("Duration (family 6, #137)", () => {
   it("is false when empty, and refuses what Nextflow fails on", () => {
     expect(lines("    println(0.s ? 'y' : 'n')").stdout).toEqual(["n"]);
     expect(lines("    println((-1).h)").error?.message).toContain("Duration unit cannot be a negative number");
-    for (const call of ["1.h - 2.h", "1.h + 5", "1.h * 2.h", "1.h / -1", "1.s == '1s'", "30.d.toMillis()", "[2.h, 1.h].max()", "0.s == 0", "0.s < 1.s", "0 == 0.s", "1.s == true", "1.s == [1000]", "1.s != 1.GB"]) {
+    for (const call of ["1.h - 2.h", "1.h + 5", "1.h * 2.h", "1.h / -1", "1.s == '1s'", "30.d.toMillis()", "[1.h, 2].max()", "0.s == 0", "0.s < 1.s", "0 == 0.s", "1.s == true", "1.s == [1000]", "1.s != 1.GB"]) {
       expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
     }
   });

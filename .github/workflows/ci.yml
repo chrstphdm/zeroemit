@@ -23,6 +23,8 @@ jobs:
         run: pnpm architecture:check
       - name: Generated parser is up to date
         run: pnpm parser:generate && git diff --exit-code packages/sim/src/parser/generated
+      - name: Level JSON schema is up to date
+        run: pnpm schema:write && git diff --exit-code schemas/level.schema.json
       - run: pnpm typecheck
       - run: pnpm test
       - name: Browser game (svelte-check, Vite build)

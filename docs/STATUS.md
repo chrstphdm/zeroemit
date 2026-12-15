@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Décimales dans les méthodes de liste (#137)
+
+- **Fait** : `sum`, `max`, `min`, `sort`, `toSorted`, `unique`, `toUnique` et `<=>` acceptent les `BigDecimal`, mêlés ou non aux entiers (comparaison par valeur, `sum` exacte à l'échelle la plus grande). Cas `list-decimals` (39 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : `[2, 2.0].max()` rend `2` et `[2.0, 2].max()` rend `2.0` (le premier des extrêmes égaux gagne) ; `[1.0, 1, 1.00].unique()` rend `[1.0]` (1.0, 1 et 1.00 sont une seule valeur) ; `sort` est stable.
+- **Toujours refusé** : un nombre mêlé à une chaîne ou à `null` (`[1.5, 'a'].max()`, `[1.5, null].sum()`), `sum(initial)`, `unique` avec une closure sur des décimales.
+
 ### 2026-12-15 — Trous des Map : `count`, `findResults`, `groupBy`, `collectEntries`, `inject` (#137)
 - **Fait** : ces cinq méthodes sur une map, avec une closure à un paramètre (entrée) ou à deux (clé, valeur). `groupBy` rend une map de maps, `findResults` écarte les `null`, `collectEntries` accepte une map d'une entrée ou une paire `[k, v]` (une clé plus tardive écrase), `inject(initial) { acc, e -> }` reçoit l'entrée. Cas `cases/map-gaps` enregistré avec Nextflow 26.10.7.
 - **Piège** : `collectEntries()` sans closure n'existe pas sur une map dans Nextflow ; refusé.

@@ -535,10 +535,12 @@ export class Interpreter {
         if (isMap(right)) return truth(right.get(mapKey(left, expr.pos)) ?? null);
         break;
       case "<=>": {
-        // Integers and strings give -1, 0 or 1 (conformance case list-methods).
-        const both = (typeof left === "number" && typeof right === "number") || (typeof left === "string" && typeof right === "string");
-        if (!both) throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
-        return left === right ? 0 : (left as number | string) < (right as number | string) ? -1 : 1;
+        // Numbers (integers and decimals alike) and strings give -1, 0 or 1 (conformance cases list-methods, list-decimals).
+        if (isNum(left) && isNum(right)) return Math.sign(compareNum(left, right));
+        if (!(typeof left === "string" && typeof right === "string")) {
+          throw new UnsupportedFeature(`Comparing a ${typeName(left)} with a ${typeName(right)} using \`<=>\``, expr.pos);
+        }
+        return left === right ? 0 : left < right ? -1 : 1;
       }
       case "==":
         return equals(left, right);

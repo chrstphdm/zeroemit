@@ -175,7 +175,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `size`, `keySet`, `values`, `containsKey`, `m.k`, `m['k']`, `+` | ✅ | `lists-maps`, `map-plus` |
 | `each` avec closure à deux paramètres | ✅ | `lists-maps`, `left-shift` |
 | `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map (une ou deux paramètres) | ✅ | `map-iteration` |
-| `inject`, `groupBy`, `count`, `collectEntries`, `findResults`, `sum` sur une map | ⏳ | `sum` avec closure : refusé, le vrai Nextflow échoue ; les autres : à sonder |
+| `inject`, `groupBy`, `count`, `collectEntries`, `findResults`, `sum` sur une map | ✅ | cas `map-gaps` (#149) ; `sum` avec closure et `collectEntries()` sans closure : refusés, le vrai Nextflow échoue |
 | `subMap`, `containsValue`, `getOrDefault`, `remove`, `put`, `entrySet`, `isEmpty`, `sort`, `collectEntries`, `findAll` sur entrées | ⏳ | `⚠ doc` pour `subMap` ; hors de la famille de member_B sauf les méthodes d'itération |
 
 `Set`, `Integer`, `Boolean`, `Duration`, `MemoryUnit`, `Path`, `Bag`, `Record`, `Tuple`

@@ -12,6 +12,7 @@ import { Channel, requireChannel, simpleOperator } from "./dataflow.js";
 import { UnsupportedFeature } from "./errors.js";
 import type { Named, OperatorContext } from "./operators.js";
 import { Closure, equals, hashKey, integer, truth, typeName, type Value } from "./values.js";
+import { NfSet } from "./sets.js";
 
 type Pending = { value: Value; item: number };
 
@@ -134,7 +135,7 @@ export function moreOperator(ctx: OperatorContext, source: Channel, method: stri
       return simpleOperator(net, source, method, at, (value, item, out) => {
         const result = closure === null ? value : ctx.call(closure, [value]);
         if (result instanceof Map) throw new UnsupportedFeature("`flatMap` with a closure that returns a map");
-        const items = Array.isArray(result) ? result : [result];
+        const items = Array.isArray(result) ? result : result instanceof NfSet ? result.items : [result];
         if (items.length === 0) net.discard(out.node, item, "filter");
         for (const each of items) out.emit(each, [item]);
       });

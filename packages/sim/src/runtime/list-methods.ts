@@ -116,7 +116,7 @@ function mutateFlag(args: Value[], name: string): [boolean, Value[]] {
 }
 
 function flatten(list: readonly Value[]): Value[] {
-  return list.flatMap((item) => (Array.isArray(item) ? flatten(item) : [item]));
+  return list.flatMap((item) => (Array.isArray(item) ? flatten(item) : item instanceof NfSet ? flatten(item.items) : [item]));
 }
 
 /** The first of each equal element (or key, or comparator class), in order. */
@@ -226,6 +226,7 @@ export function listMethod(list: Value[], name: string, args: Value[], call: Cal
       const closure = closureOf(args[0], name, 1);
       return list.flatMap((item) => {
         const result = call(closure, [item]);
+        if (result instanceof NfSet) return result.items;
         if (!Array.isArray(result)) throw new UnsupportedFeature(`\`collectMany\` with a closure that returns a ${typeName(result)}`);
         return result;
       });

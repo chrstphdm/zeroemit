@@ -86,4 +86,7 @@ workflow {
     [5, 3, 9].toSet().each { x -> seen << x }
     println(seen)
     println([1, 2, 2, 3].toSet().collect { x -> x * 10 })
+    println((1..3) as Set)
+    println([1, [3, 1].toSet(), [2]].flatten())
+    println([1, 2].collectMany { x -> [x, 5].toSet() })
 }

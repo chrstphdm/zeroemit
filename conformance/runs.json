@@ -235,6 +235,16 @@
         "[A02, clay, A, 18, [oil:18]]"
       ]
     },
+    "cases/left-shift": {
+      "exit": 0,
+      "stdout": [
+        "A01, A02",
+        "null, null, null",
+        "3",
+        "[a, b]",
+        "[A01:50, A02:15]"
+      ]
+    },
     "cases/lists-maps": {
       "exit": 0,
       "stdout": [

@@ -101,8 +101,12 @@ const UI = {
   failed: { fr: "échouée", en: "failed" },
   lintErrors: { fr: "Le code ne compile pas : corrige l'erreur soulignée.", en: "The code does not compile: fix the underlined error." },
   unsupported: {
-    fr: "Le simulateur ne sait pas encore vérifier cette construction. Le vrai Nextflow l'accepte peut-être : le jeu préfère refuser que deviner.",
-    en: "The simulator cannot check this construct yet. The real Nextflow may accept it: the game would rather refuse than guess.",
+    fr: "Cette construction n'est pas encore vérifiée contre le vrai Nextflow, alors le jeu préfère la refuser que deviner son résultat. Écris-la autrement, avec ce que le niveau enseigne, ou joue ce niveau en mode local.",
+    en: "This construct is not verified against the real Nextflow yet, so the game refuses it rather than guess its result. Write it another way, with what the level teaches, or play this level in local mode.",
+  },
+  unsupportedNull: {
+    fr: "Une des valeurs vaut `null`. Souvent, elle vient d'une clé mal orthographiée : `r.title` au lieu de `r.tile` rend `null`, sans erreur. Vérifie les noms à la ligne {line}.",
+    en: "One of the values is `null`. It often comes from a misspelt key: `r.title` instead of `r.tile` gives `null`, without an error. Check the names on line {line}.",
   },
   explainNull: {
     fr: "Une valeur vaut `null` à la ligne {line} : on ne peut pas lire sa propriété. Vérifie-la d'abord, ou lis-la avec `?.`.",

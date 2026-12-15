@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `<<` et messages de refus (#134)
+
+- **Fait** : `<<` ajoute à une liste en place (y compris `null`) et ajoute les entrées d'une map, chaînable. Cas de conformité `cases/left-shift` enregistré avec Nextflow 26.10.7. Sur un nombre (décalage de bits), il reste refusé.
+- **Messages** : un refus ne dit plus que le vrai Nextflow accepte « peut-être » le code. Il propose d'écrire autrement ou le mode local. Quand une valeur `null` est en cause, il rappelle qu'une clé mal orthographiée rend `null` sans erreur.
+- **Reste** : `each` sur une map avec une closure à un seul paramètre (entrée de map), à traiter avec l'inventaire (#137).
+
 ### 2026-12-15 — `+=` et `-=` dans le simulateur (#134)
 
 - **Constat du propriétaire en jouant 1.4** : le simulateur refusait `sum += amount`, alors que `04-simulateur.md` déclarait `+=` et `-=` pris en charge et que le vrai Nextflow l'accepte.

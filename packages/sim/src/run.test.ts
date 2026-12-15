@@ -110,6 +110,12 @@ describe("run", () => {
     expect(indexed.error?.kind).toBe("unsupported");
   });
 
+  it("appends with << to a list in place, adds map entries, and keeps null values", () => {
+    const body = "    def kept = []\n    [[tile: 'A01'], [tile: 'A02']].each { r -> kept << r.tile }\n    def typo = []\n    [[tile: 'A01']].each { r -> typo << r.title }\n    def chained = []\n    chained << 'a' << 'b'\n    def totals = [A01: 50]\n    totals << [A02: 15]\n    println(kept.join(', '))\n    println(typo.join(', '))\n    println(chained)\n    println(totals)";
+    expect(run(workflow(body)).stdout).toEqual(["A01, A02", "null", "[a, b]", "[A01:50, A02:15]"]);
+    expect(run(workflow("    def n = 1\n    n << 2")).error?.kind).toBe("unsupported");
+  });
+
   it("reports a missing file read by an operator", () => {
     const result = run(workflow("    channel.fromPath('none.csv').splitCsv().view()"));
     expect(result.error).toMatchObject({ kind: "script", message: "No such file or directory: /launch/none.csv" });

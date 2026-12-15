@@ -383,6 +383,18 @@ export class Interpreter {
         // Map.plus: a new map, the right one's entries override (conformance case map-plus).
         if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
         break;
+      case "<<":
+        // Groovy leftShift: appends to the list (or adds the map's entries) in place
+        // and returns the same object (conformance case left-shift).
+        if (Array.isArray(left)) {
+          left.push(right);
+          return left;
+        }
+        if (isMap(left) && isMap(right)) {
+          for (const [k, v] of right) left.set(k, v);
+          return left;
+        }
+        break;
       case "-":
       case "*":
       case "%":

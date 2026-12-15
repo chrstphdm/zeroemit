@@ -1,6 +1,35 @@
 {
   "nextflow": "26.10.7",
   "runs": {
+    "cases/as-cast": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "3",
+        "2",
+        "null",
+        "2",
+        "true",
+        "x",
+        "null",
+        "[1, a]",
+        "[a:[1, 2]]",
+        "true",
+        "true",
+        "false",
+        "true",
+        "false",
+        "true",
+        "false",
+        "true",
+        "true",
+        "null",
+        "[1, 2]",
+        "1..3",
+        "[a, b, c]",
+        "[a:1]"
+      ]
+    },
     "cases/branch-basic": {
       "exit": 0,
       "stdout": [
@@ -613,6 +642,95 @@
         "4"
       ]
     },
+    "cases/operators-more": {
+      "exit": 0,
+      "stdout": [
+        "buffer exact: [[1, 2], [3, 4]]",
+        "buffer remainder: [[1, 2], [3, 4], [5]]",
+        "buffer: [[1, 2], [3, 4]]",
+        "concat empty first: [1]",
+        "concat three: [1, 2, 3, 4, 5]",
+        "concat: [1, 2, 3, 4]",
+        "count closure: 2",
+        "count empty: 0",
+        "count value: 2",
+        "count: 3",
+        "distinct key: [1, 2, 1]",
+        "distinct: [1, 2, 1]",
+        "first closure: 2",
+        "flatMap empty: []",
+        "flatMap list: [1, 10, 2, 20, 3, 30]",
+        "flatMap nested: [[1, a], [2, a]]",
+        "flatMap plain: [1, 2, 3]",
+        "flatMap single: [2, 4]",
+        "ifEmpty closure: lazy",
+        "ifEmpty full: 1",
+        "ifEmpty list: [1, 2]",
+        "ifEmpty value: none",
+        "last empty: null",
+        "last: 3",
+        "max empty: null",
+        "max key: bb",
+        "max strings: b",
+        "max tie: [1, a]",
+        "max: 3",
+        "min comparator: a",
+        "min tie: [1, a]",
+        "min: 1",
+        "reduce empty seed: 5",
+        "reduce seed: 16",
+        "reduce: 6",
+        "sample 1/6 seed 0: [4]",
+        "sample 3/6 seed 7: [1, 2, 4]",
+        "sample 4/10 seed 42: [9, 2, 3, 6]",
+        "sample all seed 1: [2, 3, 1]",
+        "set: [1, 2, 3]",
+        "sum closure: 12",
+        "sum empty: null",
+        "sum: 6",
+        "take all: [1, 2, 3, 4]",
+        "take more: [1, 2]",
+        "take: [1, 2]",
+        "tap copy: [1, 2, 3]",
+        "tap main: [2, 4, 6]",
+        "toSortedList comparator: [3, 2, 1]",
+        "toSortedList empty: []",
+        "toSortedList key: [ccc, bb, a]",
+        "toSortedList strings: [a, b]",
+        "toSortedList: [1, 2, 3]",
+        "unique key: [aa, b]",
+        "unique tuples: [[1, a], [1, b]]",
+        "unique: [1, 2, 3]",
+        "until: [1, 2]"
+      ]
+    },
+    "cases/params-block": {
+      "exit": 0,
+      "stdout": [
+        "4",
+        "North dock",
+        "false",
+        "null",
+        "null",
+        "6",
+        "North dock at 3",
+        "[depth:3, site:North dock, verbose:false, note:null, limit:null, doubled:6]",
+        "6",
+        "true",
+        "null",
+        "3",
+        "6"
+      ]
+    },
+    "cases/params-legacy": {
+      "exit": 0,
+      "stdout": [
+        "[depth:3, next:4, site:dock]",
+        "4",
+        "null",
+        "3"
+      ]
+    },
     "cases/println-values": {
       "exit": 0,
       "stdout": [
@@ -621,6 +739,75 @@
         "tile A01 has 42 oil, 84 doubled",
         "[A01, true, null]",
         "no ${interpolation}"
+      ]
+    },
+    "cases/ranges": {
+      "exit": 0,
+      "stdout": [
+        "1..3",
+        "1..<3",
+        "3..1",
+        "3..<1",
+        "1..<1",
+        "1..3",
+        "[0..2]",
+        "x1..3",
+        "[1, 2, 3]",
+        "[1..3]",
+        "[2, 4, 6]",
+        "[2, 4]",
+        "[3, 2, 1]",
+        "n1",
+        "n2",
+        "n3",
+        "3",
+        "0",
+        "2",
+        "[1, 2, 3]",
+        "6",
+        "[2, 3]",
+        "true",
+        "true",
+        "true",
+        "1-2-3",
+        "1",
+        "3",
+        "1",
+        "3",
+        "40",
+        "10",
+        "null",
+        "[20, 30]",
+        "[20, 30]",
+        "[30, 20, 10]",
+        "[30, 40]",
+        "[20, 30, 40]",
+        "[40, 30, 20, 10]",
+        "[]",
+        "[30, 20]",
+        "[40, 30]",
+        "[]",
+        "bc",
+        "bc",
+        "cd",
+        "dcb",
+        "a",
+        "dcba",
+        "true",
+        "bcd"
+      ]
+    },
+    "cases/ranges-channels": {
+      "exit": 0,
+      "stdout": [
+        "1",
+        "1",
+        "1..3",
+        "2",
+        "2",
+        "3",
+        "3",
+        "[1..3]"
       ]
     },
     "cases/read-json": {
@@ -769,6 +956,34 @@
         "a_b"
       ]
     },
+    "cases/try-catch": {
+      "exit": 0,
+      "stdout": [
+        "ok",
+        "For input string: \"abc\"",
+        "Division by zero",
+        "/ by zero",
+        "number format",
+        "other",
+        "exception",
+        "illegal argument",
+        "one of two",
+        "java.lang.NumberFormatException: For input string: \"abc\"",
+        "For input string: \"abc\"",
+        "Cannot invoke method size() on null object",
+        "3",
+        "Negative array index [-9] too large for array size 2",
+        "asserts passed",
+        "For input string: \"abc\"",
+        "assert 1 == 2",
+        "assert n == 4",
+        "assert    n   >   9   &&   n < 3",
+        "assert false",
+        "assert (1 == 2)",
+        "assert [1, 2].size() == 3",
+        "error"
+      ]
+    },
     "cases/view-closure": {
       "exit": 0,
       "stdout": [
@@ -791,6 +1006,49 @@
         "[[a:1], [2, 3]]",
         "[]",
         "[:]"
+      ]
+    },
+    "cases/workflow-named": {
+      "exit": 0,
+      "stdout": [
+        "2",
+        "4",
+        "6",
+        "l5",
+        "m5",
+        "m6",
+        "o5",
+        "p101",
+        "p102",
+        "r20",
+        "v20"
+      ]
+    },
+    "cases/workflow-nested": {
+      "exit": 0,
+      "stdout": [
+        "101",
+        "102",
+        "i107",
+        "s10",
+        "s20"
+      ]
+    },
+    "cases/workflow-out": {
+      "exit": 0,
+      "stdout": [
+        "direct10",
+        "last10",
+        "mix10",
+        "mix9"
+      ]
+    },
+    "cases/workflow-out-scope": {
+      "exit": 0,
+      "stdout": [
+        "b-plus: 11",
+        "b-seen: 20",
+        "entry-a: 1"
       ]
     },
     "levels/act-01-read-the-map/01-a-tile-reading.yaml": {
@@ -1025,264 +1283,6 @@
         "[A01, sand, map/tiles/A01.json]",
         "[A02, clay, map/tiles/A02.json]",
         "[B01, sand, map/tiles/B01.json]"
-      ]
-    },
-    "cases/as-cast": {
-      "exit": 0,
-      "stdout": [
-        "2",
-        "3",
-        "2",
-        "null",
-        "2",
-        "true",
-        "x",
-        "null",
-        "[1, a]",
-        "[a:[1, 2]]",
-        "true",
-        "true",
-        "false",
-        "true",
-        "false",
-        "true",
-        "false",
-        "true",
-        "true",
-        "null",
-        "[1, 2]",
-        "1..3",
-        "[a, b, c]",
-        "[a:1]"
-      ]
-    },
-    "cases/ranges": {
-      "exit": 0,
-      "stdout": [
-        "1..3",
-        "1..<3",
-        "3..1",
-        "3..<1",
-        "1..<1",
-        "1..3",
-        "[0..2]",
-        "x1..3",
-        "[1, 2, 3]",
-        "[1..3]",
-        "[2, 4, 6]",
-        "[2, 4]",
-        "[3, 2, 1]",
-        "n1",
-        "n2",
-        "n3",
-        "3",
-        "0",
-        "2",
-        "[1, 2, 3]",
-        "6",
-        "[2, 3]",
-        "true",
-        "true",
-        "true",
-        "1-2-3",
-        "1",
-        "3",
-        "1",
-        "3",
-        "40",
-        "10",
-        "null",
-        "[20, 30]",
-        "[20, 30]",
-        "[30, 20, 10]",
-        "[30, 40]",
-        "[20, 30, 40]",
-        "[40, 30, 20, 10]",
-        "[]",
-        "[30, 20]",
-        "[40, 30]",
-        "[]",
-        "bc",
-        "bc",
-        "cd",
-        "dcb",
-        "a",
-        "dcba",
-        "true",
-        "bcd"
-      ]
-    },
-    "cases/ranges-channels": {
-      "exit": 0,
-      "stdout": [
-        "1",
-        "1",
-        "1..3",
-        "2",
-        "2",
-        "3",
-        "3",
-        "[1..3]"
-      ]
-    },
-    "cases/try-catch": {
-      "exit": 0,
-      "stdout": [
-        "ok",
-        "For input string: \"abc\"",
-        "Division by zero",
-        "/ by zero",
-        "number format",
-        "other",
-        "exception",
-        "illegal argument",
-        "one of two",
-        "java.lang.NumberFormatException: For input string: \"abc\"",
-        "For input string: \"abc\"",
-        "Cannot invoke method size() on null object",
-        "3",
-        "Negative array index [-9] too large for array size 2",
-        "asserts passed",
-        "For input string: \"abc\"",
-        "assert 1 == 2",
-        "assert n == 4",
-        "assert    n   >   9   &&   n < 3",
-        "assert false",
-        "assert (1 == 2)",
-        "assert [1, 2].size() == 3",
-        "error"
-      ]
-    },
-    "cases/operators-more": {
-      "exit": 0,
-      "stdout": [
-        "buffer exact: [[1, 2], [3, 4]]",
-        "buffer remainder: [[1, 2], [3, 4], [5]]",
-        "buffer: [[1, 2], [3, 4]]",
-        "concat empty first: [1]",
-        "concat three: [1, 2, 3, 4, 5]",
-        "concat: [1, 2, 3, 4]",
-        "count closure: 2",
-        "count empty: 0",
-        "count value: 2",
-        "count: 3",
-        "distinct key: [1, 2, 1]",
-        "distinct: [1, 2, 1]",
-        "first closure: 2",
-        "flatMap empty: []",
-        "flatMap list: [1, 10, 2, 20, 3, 30]",
-        "flatMap nested: [[1, a], [2, a]]",
-        "flatMap plain: [1, 2, 3]",
-        "flatMap single: [2, 4]",
-        "ifEmpty closure: lazy",
-        "ifEmpty full: 1",
-        "ifEmpty list: [1, 2]",
-        "ifEmpty value: none",
-        "last empty: null",
-        "last: 3",
-        "max empty: null",
-        "max key: bb",
-        "max strings: b",
-        "max tie: [1, a]",
-        "max: 3",
-        "min comparator: a",
-        "min tie: [1, a]",
-        "min: 1",
-        "reduce empty seed: 5",
-        "reduce seed: 16",
-        "reduce: 6",
-        "sample 1/6 seed 0: [4]",
-        "sample 3/6 seed 7: [1, 2, 4]",
-        "sample 4/10 seed 42: [9, 2, 3, 6]",
-        "sample all seed 1: [2, 3, 1]",
-        "set: [1, 2, 3]",
-        "sum closure: 12",
-        "sum empty: null",
-        "sum: 6",
-        "take all: [1, 2, 3, 4]",
-        "take more: [1, 2]",
-        "take: [1, 2]",
-        "tap copy: [1, 2, 3]",
-        "tap main: [2, 4, 6]",
-        "toSortedList comparator: [3, 2, 1]",
-        "toSortedList empty: []",
-        "toSortedList key: [ccc, bb, a]",
-        "toSortedList strings: [a, b]",
-        "toSortedList: [1, 2, 3]",
-        "unique key: [aa, b]",
-        "unique tuples: [[1, a], [1, b]]",
-        "unique: [1, 2, 3]",
-        "until: [1, 2]"
-      ]
-    },
-    "cases/params-block": {
-      "exit": 0,
-      "stdout": [
-        "4",
-        "North dock",
-        "false",
-        "null",
-        "null",
-        "6",
-        "North dock at 3",
-        "[depth:3, site:North dock, verbose:false, note:null, limit:null, doubled:6]",
-        "6",
-        "true",
-        "null",
-        "3",
-        "6"
-      ]
-    },
-    "cases/params-legacy": {
-      "exit": 0,
-      "stdout": [
-        "[depth:3, next:4, site:dock]",
-        "4",
-        "null",
-        "3"
-      ]
-    },
-    "cases/workflow-named": {
-      "exit": 0,
-      "stdout": [
-        "2",
-        "4",
-        "6",
-        "l5",
-        "m5",
-        "m6",
-        "o5",
-        "p101",
-        "p102",
-        "r20",
-        "v20"
-      ]
-    },
-    "cases/workflow-nested": {
-      "exit": 0,
-      "stdout": [
-        "101",
-        "102",
-        "i107",
-        "s10",
-        "s20"
-      ]
-    },
-    "cases/workflow-out": {
-      "exit": 0,
-      "stdout": [
-        "direct10",
-        "last10",
-        "mix10",
-        "mix9"
-      ]
-    },
-    "cases/workflow-out-scope": {
-      "exit": 0,
-      "stdout": [
-        "b-plus: 11",
-        "b-seen: 20",
-        "entry-a: 1"
       ]
     }
   }

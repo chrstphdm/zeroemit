@@ -79,7 +79,7 @@ describe("run", () => {
     ["`return` before the end of a branch block", workflow("    channel.of(1).branch { n ->\n        a: n > 0\n            return n\n            n + 1\n    }.a.view()")],
     ["`groupTuple` on a value that is not a list", workflow("    channel.of(1, 2).groupTuple().view()")],
     ["`groupTuple` with a hash sort", workflow("    channel.of([1, 2]).groupTuple(sort: 'hash').view()")],
-    ["`combine` with a list", workflow("    channel.of(1).combine([2, 3]).view()")],
+    ["`combine` with a string", workflow("    channel.of(1).combine('2').view()")],
     ["`collect` with a two-parameter closure", workflow("    channel.of(1).collect { n, m -> n }.view()")],
   ])("refuses %s", (_name, script) => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");

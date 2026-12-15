@@ -215,6 +215,32 @@
         "scalar-right [a, 1]"
       ]
     },
+    "cases/combine-value-csv-options": {
+      "exit": 0,
+      "stdout": [
+        "cl [1, a]",
+        "cl [1, b]",
+        "cl [2, a]",
+        "cl [2, b]",
+        "cls [1, 2, a]",
+        "cv [1, x]",
+        "cv [2, x]",
+        "hl [t:A01, z:A]",
+        "hl [t:A02, z:B]",
+        "hl [t:A03, z:C]",
+        "lim [tile:A01, zone:A]",
+        "lim [tile:A02, zone:B]",
+        "lim2 [A01, A]",
+        "lim2 [tile, zone]",
+        "sh [tile:A01, zone:A]",
+        "sk [A01, A]",
+        "sk [A02, B]",
+        "sk [A03, C]",
+        "vc [1, a]",
+        "vc [1, b]",
+        "vv [1, 2]"
+      ]
+    },
     "cases/compound-assign": {
       "exit": 0,
       "stdout": [

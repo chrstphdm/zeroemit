@@ -121,7 +121,7 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
 // -- operators --------------------------------------------------------------------
 
 export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
-  if(source.mode==="value"&&!["first","map","view"].includes(method))throw new UnsupportedFeature("Operator "+method+" on value channel");
+  if(source.mode==="value"&&!["first","map","view","combine"].includes(method))throw new UnsupportedFeature("Operator "+method+" on value channel");
   const more = moreOperator(ctx, source, method, named, args, at);
   if (more !== undefined) return more;
   switch (method) {
@@ -205,8 +205,19 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       return groupTuple(ctx, source, groupTupleOptions(ctx, named, at), at);
     case "combine": {
       const right = args[0];
-      if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel argument");
-      if(right.mode==="value")throw new UnsupportedFeature("combine with value input");
+      if (args.length === 1 && Array.isArray(right)) {
+        // A list pairs every item with each of its elements (conformance case combine-value-list).
+        if (named.size > 0) throw new UnsupportedFeature("`combine` with a list and options");
+        if (source.mode === "value") throw new UnsupportedFeature("`combine` of a value channel with a list");
+        return simpleOperator(ctx.network, source, "combine", at, (value, item, out) => {
+          const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
+          for (const each of right) {
+            const result = [...spread(value), ...spread(each)];
+            out.emit(result.length === 1 ? result[0]! : result, [item]);
+          }
+        });
+      }
+      if (args.length !== 1 || !(right instanceof Channel)) throw new UnsupportedFeature("`combine` without exactly one channel or list argument");
       return combine(ctx, source, right, combineBy(named, at), at);
     }
     case "collect":
@@ -441,7 +452,7 @@ function combineBy(named: Named, at: Position | null): number[] | null {
  */
 function combine(ctx: OperatorContext, left: Channel, right: Channel, by: number[] | null, at: Position | null): Channel {
   const node = ctx.network.node("combine", at);
-  const out = ctx.network.channel(node);
+  const out = ctx.network.channel(node, 0, left.mode === "value" && right.mode === "value" ? "value" : "queue");
   const seen: { value: Value; item: number; hash: string; keys: Value[]; rest: Value[]; paired: boolean }[][] = [[], []];
   let open = 2;
   const spread = (v: Value): Value[] => (Array.isArray(v) ? [...v] : [v]);
@@ -695,11 +706,16 @@ function join(ctx: OperatorContext, left: Channel, right: Channel, options: Join
 
 /** `splitCsv` (CsvSplitter, CsvParser) with the options `header: true` and `sep`. */
 function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Position | null): Channel {
-  let header = false;
+  let header: boolean | string[] = false;
   let sep = ",";
+  let skip = 0;
+  let limit: number | null = null;
   for (const [key, value] of named) {
     if (key === "header" && typeof value === "boolean") header = value;
+    else if (key === "header" && Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === "string")) header = value as string[];
     else if (key === "sep" && typeof value === "string" && value.length === 1) sep = value;
+    else if (key === "skip" && typeof value === "number" && value >= 0) skip = value;
+    else if (key === "limit" && typeof value === "number" && value >= 1) limit = value;
     else throw new UnsupportedFeature(`The \`splitCsv\` option ${key}: ${format(value)}`);
   }
   return simpleOperator(ctx.network, source, "splitCsv", at, (item, id, out) => {
@@ -708,9 +724,10 @@ function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Posit
     // BufferedReader.readLine: \n, \r and \r\n end a line; blank lines are skipped
     const lines = ctx.fs.read(item).split(/\r\n|\r|\n/);
     if (lines.at(-1) === "") lines.pop();
-    let columns: string[] | null = null;
-    let i = 0;
-    if (header) {
+    let columns: string[] | null = Array.isArray(header) ? header : null;
+    // `skip` drops the first lines of the file before the header is read (conformance case split-csv-options).
+    let i = Math.min(skip, lines.length);
+    if (header === true) {
       const first = lines[i++];
       if (first === undefined || first === "") throw new ScriptError("Missing 'header' in CSV file");
       columns = parseCsvLine(first, sep);
@@ -719,6 +736,7 @@ function splitCsv(ctx: OperatorContext, source: Channel, named: Named, at: Posit
     for (; i < lines.length; i++) {
       const line = lines[i]!;
       if (line === "") continue;
+      if (limit !== null && rows >= limit) break;
       const tokens = parseCsvLine(line, sep);
       rows++;
       if (columns === null) {

@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `combine` avec valeur ou liste, options de `splitCsv` (#137, mission opérateurs, 6)
+
+`combine` accepte un channel de valeur (à droite ou à gauche) et une liste (chaque élément s'apparie à chaque élément de la liste) ; valeur avec valeur rend un channel de valeur ; une chaîne seule reste refusée (Nextflow aussi échoue). `splitCsv` : `skip` (lignes ignorées avant l'en-tête), `header` en liste de noms, `limit`. `by`, `strip` restent refusés. Cas `combine-value-csv-options`.
+
 ### 2026-12-15 — `collate`, `transpose`, `merge`, `splitText` (#137, mission opérateurs, 5)
 
 `collate(taille, pas, keepRemainder)` (un pas plus grand que la taille fait échouer Nextflow lui-même : refusé), `transpose` (colonnes liste ou `by`), `merge` (un channel, s'arrête au plus court ; raison de rejet `merge-unmatched`, ajoutée à `trace.ts`, à l'i18n et à l'ADR 0016), `splitText` (`by`, `limit`, closure ; la dernière ligne reçoit une fin de ligne, `\r\n` devient `\n`). `cross`, `keepHeader` restent refusés. Cas `collate-transpose-merge-split-text`.

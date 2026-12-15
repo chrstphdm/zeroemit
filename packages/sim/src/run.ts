@@ -68,6 +68,7 @@ export function run(script: string, options: RunOptions = {}): RunResult {
     return result;
   }
 
+  let partial = "";
   const network = new Network(seededRandom(seed), tracer);
   const produced: ProducedFile[] = [];
   const schedules:TaskSchedule[]=[];
@@ -78,13 +79,29 @@ export function run(script: string, options: RunOptions = {}): RunResult {
     ...(options.taskExecutor === undefined ? {} : {taskExecutor: options.taskExecutor, produced,schedules,taskDiagnostics}),
     fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
     println: (text) => {
-      const lines = normalise(text).split("\n");
+      const lines = normalise(partial + text).split("\n");
+      partial = "";
+      const stdout = result.stdout.length;
+      result.stdout.push(...lines);
+      tracer.println(stdout, lines.length);
+    },
+    print: (text) => {
+      // Text without an end of line waits for the next one, as on a terminal.
+      const all = partial + text;
+      const end = all.lastIndexOf("\n");
+      if (end < 0) {
+        partial = all;
+        return;
+      }
+      const lines = normalise(all.slice(0, end)).split("\n");
+      partial = all.slice(end + 1);
       const stdout = result.stdout.length;
       result.stdout.push(...lines);
       tracer.println(stdout, lines.length);
     },
     view: (text) => {
-      const line = normalise(text);
+      const line = normalise(partial + text);
+      partial = "";
       const rank = result.stdout.length;
       result.viewLines.push(line);
       const lines = line.split("\n");
@@ -96,8 +113,10 @@ export function run(script: string, options: RunOptions = {}): RunResult {
   try {
     const config = options.files?.["nextflow.config"];
     if (config !== undefined || options.launch !== undefined) {
+      const scope = resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] });
+      host.config = scope;
       host.launchParams = {
-        config: configParams(resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] })),
+        config: configParams(scope),
         launch: options.launch?.params ?? {},
       };
     }
@@ -114,6 +133,11 @@ export function run(script: string, options: RunOptions = {}): RunResult {
       column: at.column,
     };
     tracer.error(at, error.message);
+  }
+  if (partial !== "") {
+    const stdout = result.stdout.length;
+    result.stdout.push(normalise(partial));
+    tracer.println(stdout, 1);
   }
   result.trace = tracer.finish();
   return result;

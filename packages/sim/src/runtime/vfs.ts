@@ -91,7 +91,7 @@ export class VirtualFs {
     return this.matchWith(pattern, {});
   }
 
-  /** The directories that hold at least one file (a directory of the virtual file system is implicit). */
+  /** Every directory that holds a file, for matching directories by pattern (`isDirectory` answers for one path). */
   private directories(): Set<string> {
     const dirs = new Set<string>();
     for (const path of this.files.keys()) {
@@ -115,7 +115,7 @@ export class VirtualFs {
     if (globstar && type !== "file") throw new UnsupportedFeature(`The glob pattern '${pattern}' with \`type: '${type}'\``);
     const absolute = this.resolve(pattern);
     if (!/[*?{]/.test(pattern)) {
-      if (options.checkIfExists === true && !this.files.has(absolute) && !this.directories().has(absolute)) {
+      if (options.checkIfExists === true && !this.exists(absolute)) {
         throw new ScriptError(`No such file or directory: ${absolute}`);
       }
       return [new NfPath(absolute)];

@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/rc-renderer-contracts.yml'
       - 'packages/game/**'
+      - 'docs/STATUS.md'
       - 'packages/sim/**'
       - 'packages/levels/**'
       - 'levels/**'

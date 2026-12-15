@@ -1,6 +1,6 @@
 # 0030 — Versions, branches de release et livraison
 
-- Statut : proposé
+- Statut : accepté (par le propriétaire, 2026-12-15)
 - Date : 2026-12-15
 
 ## Contexte

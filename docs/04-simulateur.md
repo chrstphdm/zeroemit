@@ -236,7 +236,8 @@ Seul un **sous-ensemble opt-in** existe (acte 4.1, `docs/act4-first-process.md`,
 | `input:` : `val`, `path`, `tuple`, `env`, `stdin`, `each` | ⏳ | seuls `path` et tuple `val`/`path` sont pris en charge |
 | `output:` : `val`, `path`, `tuple`, `stdout`, `emit:`, `optional`, glob de sortie | ⏳ | `emit:` (nom) existe dans le sous-ensemble étroit |
 | `script:` interpolé, `shell:`, `exec:`, `stub:` | ⏳ | interprétation de script : mini-shell de `04-simulateur.md` |
-| Directives : `tag`, `cpus`, `memory`, `time`, `label`, `publishDir`, `errorStrategy`, `maxRetries`, `maxForks`, `queue`, `clusterOptions`, `container` | ⏳ | `container` : refus dans le navigateur (pas de conteneur), voir ci-dessous |
+| Directives littérales du process étroit : `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` | ✅ | sondées sur 26.10.7 ; tests unitaires (`path-process.test.ts`) ; sans effet sur l'ordonnancement avant la PR 4 de la famille 10 ; `label` et `errorStrategy` invalides échouent comme Nextflow |
+| Directives dynamiques (closure, variable), `container`, `conda`, `module`, `publishDir`, `disk`, `scratch` | ⏳ / 🚫 | refusées avec un message ; `container` : pas de conteneur dans le navigateur |
 | `task.attempt`, `task.cpus`, `task.index`, ressources dynamiques | ⏳ | |
 | Conteneurs (`docker`, `singularity`, `apptainer`), `conda`, `module` | 🚫 | simulés par la station nommée ; une vraie image exige le mode local |
 | Exécuteurs `slurm`, `awsbatch`, `google-batch`, `k8s`… | 🚫 | simulés par l'ordonnanceur (actes 8 et 9), jamais exécutés pour de vrai |

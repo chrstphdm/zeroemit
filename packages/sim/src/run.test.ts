@@ -78,7 +78,7 @@ describe("run", () => {
     ["`file` with a glob", workflow("    println(file('*.csv'))")],
     ["`return` in a branch criteria", workflow("    channel.of(1).branch { n ->\n        a: n > 0\n            return n\n    }.a.view()")],
     ["`groupTuple` on a value that is not a list", workflow("    channel.of(1, 2).groupTuple().view()")],
-    ["`groupTuple` with options", workflow("    channel.of([1, 2]).groupTuple(by: 1).view()")],
+    ["`groupTuple` with a hash sort", workflow("    channel.of([1, 2]).groupTuple(sort: 'hash').view()")],
     ["`combine` with a list", workflow("    channel.of(1).combine([2, 3]).view()")],
     ["`collect` with a closure", workflow("    channel.of(1).collect { n -> n * 2 }.view()")],
   ])("refuses %s", (_name, script) => {

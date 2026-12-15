@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Messages d'erreur du débutant : méthode absente (#137)
+
+Une méthode qui n'existe pas arrête Nextflow avec `Missing process or function name(args)` (arguments affichés en liste, rien s'il n'y en a pas ; une closure y porte un nom de classe avec un code de hachage, que le simulateur ne reproduit pas). Le simulateur s'arrête de la même façon (erreur d'exécution, plus un refus) pour les méthodes sondées : `max`, `min`, `pow`, `sqrt`, `ceil`, `floor`, `round` sur un entier, `ceil` et `floor` sur un décimal, `length` et `sumBy` sur une liste, `sum`, `sumBy` et `length` sur une Map, `upper`, `lower`, `toUpper`, `substr`, `splitBy` sur un texte, chacune suivie de ce qu'il faut écrire. Une méthode hors de cette liste reste un refus : le simulateur ne sait pas si Nextflow la connaît. Extraits `error-messages` (21 qui échouent dans Nextflow, 6 qui réussissent et ne doivent pas être touchés).
+
 ### 2026-12-15 — `fromFilePairs` (`flat`, `size`), `toSortedList` sur listes (#137, mission opérateurs, 8)
 
 `fromFilePairs` : `flat: true` (`[clé, f1, f2]`), `size: 1` (chaque fichier seul sous son préfixe, comme Nextflow) ou `2`. `toSortedList` sur des listes : la liste la plus courte d'abord, puis le premier élément qui diffère (sondé ; `min`/`max` sur des listes échouent dans Nextflow). `view(tag: ...)` : Nextflow n'affiche rien sans closure, resté refusé. Cas `from-file-pairs-options`.

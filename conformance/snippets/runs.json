@@ -984,6 +984,124 @@
         "4"
       ]
     },
+    "error-messages/dec-ceil": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/dec-floor": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/in-function": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-ceil": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-floor": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-max": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-min": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-pow": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-round": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/int-sqrt": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/list-append": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/list-length": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/list-sumby": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-length": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-sum": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-sum-entry": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/map-sum-plain": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/ok-decimal-max": {
+      "exit": 0,
+      "stdout": [
+        "5.5"
+      ]
+    },
+    "error-messages/ok-decimal-round": {
+      "exit": 0,
+      "stdout": [
+        "6"
+      ]
+    },
+    "error-messages/ok-int-abs": {
+      "exit": 0,
+      "stdout": [
+        "5"
+      ]
+    },
+    "error-messages/ok-map-size": {
+      "exit": 0,
+      "stdout": [
+        "1"
+      ]
+    },
+    "error-messages/ok-str-length": {
+      "exit": 0,
+      "stdout": [
+        "3"
+      ]
+    },
+    "error-messages/str-lower": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-splitby": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-substr": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-toupper": {
+      "exit": 1,
+      "stdout": []
+    },
+    "error-messages/str-upper": {
+      "exit": 1,
+      "stdout": []
+    },
     "groovy/a1-assert": {
       "exit": 0,
       "stdout": [

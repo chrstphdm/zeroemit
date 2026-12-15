@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Méthodes de chaîne (#141, famille 3 de #137)
+
+- **Fait** : les méthodes de la page String de la référence, dans `packages/sim/src/runtime/string-methods.ts`, avec les messages d'erreur du vrai Nextflow (`substring`, `s[i]` hors limites, `* -1`, `toInteger`). Cas de conformité `cases/string-methods` enregistré avec Nextflow 26.10.7. `toInteger` et `isInteger` ignorent maintenant les espaces autour, comme Groovy ; `replace('', x)` insère comme Java.
+- **Expressions régulières** : `replaceAll` et `replaceFirst` acceptent les constructions lues pareil par Java et JavaScript ; le reste est refusé avec un message.
+- **Refusé** : décimaux et Long, `md5`, `sha256`, `execute`, `stripIndent`, intervalles `s[1..2]` (les intervalles sont une autre famille), et `padLeft`, `take`… que la page ne documente pas.
+- **Limite du harnais** : un cas de conformité ne peut pas se terminer par une erreur de script ; les messages d'erreur sont vérifiés par des tests unitaires, sondés à la main contre Nextflow.
+- **Reste** : les méthodes de map `collectEntries`, `count`, `groupBy`, `findResults`, à faire après la fusion de #140.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

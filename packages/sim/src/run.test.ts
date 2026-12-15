@@ -80,6 +80,37 @@ describe("run", () => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
   });
 
+  it.each([
+    ["substring past the end", "println('abc'.substring(1, 9))", "Range [1, 9) out of bounds for length 3"],
+    ["substring with a negative start", "println('abc'.substring(-1))", "Range [-1, 3) out of bounds for length 3"],
+    ["an index past the end", "println('abc'[3])", "Range [3, 4) out of bounds for length 3"],
+    ["a negative index too large", "println('abc'[-5])", "Negative array index [-5] too large for array size 3"],
+    ["multiply by a negative number", "println('ab' * -1)", "multiply() should be called with a number of 0 or greater not: -1"],
+    ["toInteger on a word", "println(' x '.toInteger())", 'For input string: "x"'],
+    ["toInteger out of range", "println('99999999999'.toInteger())", 'For input string: "99999999999"'],
+    ["a missing group", "println('a'.replaceAll('(a)', '$2'))", "No group 2"],
+  ])("fails like Nextflow on %s", (_name, line, message) => {
+    const error = run(workflow("    " + line)).error;
+    expect(error?.kind).toBe("script");
+    expect(error?.message).toContain(message);
+  });
+
+  it.each([
+    ["a lookahead", "println('a'.replaceAll('(?=a)', 'x'))"],
+    ["a possessive quantifier", "println('a'.replaceAll('a++', 'x'))"],
+    ["an escape that differs", "println('a'.replaceAll('\\\\p{Alpha}', 'x'))"],
+    ["a backslash in the replacement", "println('a'.replaceAll('a', '\\\\n'))"],
+    ["a $ in the replacement", "println('a'.replaceAll('a', '$$'))"],
+    ["`.` on a text with several lines", "println('a\\nb'.replaceAll('.', 'x'))"],
+    ["`toDouble`", "println('1'.toDouble())"],
+    ["`md5`", "println('a'.md5())"],
+    ["`execute`", "println('ls'.execute())"],
+    ["a range index", "println('abc'[1..2])"],
+    ["`padLeft`", "println('7'.padLeft(3))"],
+  ])("refuses %s", (_name, line) => {
+    expect(run(workflow("    " + line)).error?.kind).toBe("unsupported");
+  });
+
   it("calls top-level functions, which do not see the workflow's variables", () => {
     const script = "def shout(s) {\n    return s.toUpperCase()\n}\n\ndef both(s) {\n    shout(s) + s\n}\n" + workflow("    println(both('a'))");
     expect(run(script).stdout).toEqual(["Aa"]);

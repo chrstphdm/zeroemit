@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Candidate HD et recette navigateur (#133)
+
+- Build combiné HD `255aef0` : génération des atlas, compilation, artefact et initialisation du canvas Chromium réussis. CI générale et conformité native vertes ; smoke en échec sur un niveau introductif sans graphe. Correction `108c014` : exercice 4.1 first-treatment et capture en échec. Nouvelle validation attendue.
+- Pack HD #98 `dde83f0` : 16 objets, 276 slots hors terrains, 10 workflows verts. Revue artistique finale encore ouverte.
+- Moteurs privés Apache-2.0, versions alpha verrouillées ; audit de distribution des dépendances et notices à terminer. Ne pas publier avant satisfaction de l'ADR 0024. Claude traite #136 (console/indices), #132 et #135 séparément.
+
 ### 2026-12-15 — Assemblage bêta des quatre actes et des deux moteurs (#97)
 
 - Base main `3dfd3ea` (acte 4 fusionné), changements FlowRenderer #131 réappliqués ; ses deux CI étaient vertes sur l'ancienne base.

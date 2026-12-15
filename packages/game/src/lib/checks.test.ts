@@ -189,7 +189,7 @@ describe("bounded task scheduling",()=>{
   }
  });
  it("refuses unsupported directives and cannot pass through an empty or incomplete schedule",()=>{
-  for(const directive of ["maxForks 0","maxForks -1","maxForks 1.5","cpus 2"]){
+  for(const directive of ["maxForks 0","maxForks -1","maxForks 1.5","container 'ubuntu'"]){
    const {result,checks}=exercise(solution.replace("maxForks 2",directive));
    expect(result.status).toBe("error");
    expect(checks.find(c=>c.kind==="task-concurrency")?.ok).toBe(false);

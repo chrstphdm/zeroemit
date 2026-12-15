@@ -15,13 +15,13 @@ const {parseLevel}=await import(pathToFileURL(join(game,"packages/levels/dist/in
 const read=(d,n)=>JSON.parse(readFileSync(join(d,n),"utf8"));
 const sha=b=>createHash("sha256").update(b).digest("hex");
 const study=read(dir,"rc-study.json"),original=read(source,"combined-corners-4x-manifest.json");
-const allowed=["sewer","fatberg","battery","electronics","rotten-food","stagnant-tire","leaking-pipe","chemical-jerrycan","fecal-waste","radioactive-drum","explosive-crate","biohazard-bin","sanitary-waste"];
+const allowed=["sewer","fatberg","battery","electronics","rotten-food","stagnant-tire","leaking-pipe","chemical-jerrycan","fecal-waste","radioactive-drum","explosive-crate","biohazard-bin","sanitary-waste","diaper","toilet","biohazard-bag"];
 const map={oil:"hydrocarbures",metals:"metaux",plastics:"microplastiques",solvents:"solvants",forever:"pfas"};
 const colors={oil:"#30334a",metals:"#c8612b",plastics:"#f38cc9",solvents:"#b66cf4",forever:"#c4f9ef"};
 const grounds=["sand","clay","rock","marsh","urban"];
 assert.deepEqual(study.approved,allowed);
 const expected=[...Object.values(map).flatMap(id=>["","/1","/2"].map(v=>"symbol/"+id+v)),...allowed.map(id=>"agent/ze-"+id),...Object.values(map).flatMap(id=>study.materialMasks.map(mask=>"material/ze-"+id+"/"+mask)),...Object.values(map).flatMap(id=>["x","y"].map(face=>"material-side/ze-"+id+"/"+face))].sort();
-assert.equal(expected.length,273);
+assert.equal(expected.length,276);
 const contexts=[],sourcePages=new Map(),masters=new Map();
 for(const density of [4,2]){
  const raw=read(dir,"manifest-"+density+"x.json"),pack=api.defineAssetPack(raw);

@@ -379,6 +379,8 @@
       <Flow
         trace={flow.trace}
         code={flow.code}
+        stdout={outcome?.kind === "done" && flow.trace === outcome.result.trace ? outcome.result.stdout : undefined}
+        viewLines={outcome?.kind === "done" && flow.trace === outcome.result.trace ? outcome.result.viewLines : undefined}
         {seed}
         tiles={level.map.tiles}
         {lang}

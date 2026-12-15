@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Déclarations typées et paramètres par défaut (#137, mission Groovy, 2/N)
+- **Fait** : `String s = ...`, `int n`, `List<String> xs`, paramètres typés, valeurs par défaut (évaluées dans la fonction, après les paramètres précédents) et type de retour. Cas `typed-declarations`.
+- **Sondé** : la syntaxe stricte ne vérifie ni ne convertit les types à l'exécution : `double d = 1` affiche 1, `int n = 3.7` garde 3.7, `String s = 5` reste un entier, `g("a")` sur `int` s'exécute. Le simulateur lit donc le type et l'ignore ; une déclaration sans valeur donne `null`.
+- **Reste refusé** : une valeur par défaut qui n'est pas en dernière position, les closures à paramètres typés.
+
 ### 2026-12-15 — Maps modifiables, `null` comparé, spread (#137, mission Groovy, 1/N)
 - **Méthode** : un banc comparatif (ni versionné ni dans la CI) joue des variantes de solutions des actes 1 à 4 dans le simulateur et dans Nextflow 26.10.7 et liste les écarts. Il a montré que les écritures sur map (`counts[zone] = (counts[zone] ?: 0) + 1`), les méthodes de Map, le spread et la comparaison avec `null` manquaient.
 - **Fait** : affectation sur propriété ou index (et composée), comparaisons avec `null`, spread `*.` et `liste.propriété`, méthodes de Map (`get`, `getOrDefault`, `isEmpty`, `entrySet`, `eachWithIndex`, `put`, `putAll`, `remove`, `clear`, `containsValue`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject` à trois paramètres), `toString()` d'une liste, d'une map ou d'un booléen, `getKey()` et `getValue()`. Cas `null-compare`, `assign-members`, `map-methods`, `spread`.

@@ -64,7 +64,7 @@ describe("run", () => {
     ["`fromFilePairs` with options", workflow("    channel.fromFilePairs('*_{1,2}.csv', size: 3).view()")],
     ["`fromFilePairs` with three files for a key", workflow("    channel.fromFilePairs('*_{1,2,3}.csv').view()")],
     ["`fromList` on a string", workflow("    channel.fromList('abc').view()")],
-    ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
+    ["a function whose default value is not last", "def f(x = 1, y) {\n    x\n}\n" + workflow("    println(f(0, 2))")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
     ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
     ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],

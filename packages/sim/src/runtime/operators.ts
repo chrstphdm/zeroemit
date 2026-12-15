@@ -7,6 +7,7 @@ import type { Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, requireChannel, simpleOperator, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { Bag, Closure, Range, format, formatView, toBag, hashKey, NfPath, truth, typeName, type GMap, type Value } from "./values.js";
+import { NfSet } from "./sets.js";
 import { moreOperator } from "./operators-more.js";
 import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
 
@@ -146,7 +147,7 @@ export function channelOperator(ctx: OperatorContext, source: Channel, method: s
       noOptions(method,named);
       if(args.length)throw new UnsupportedFeature("flatten with arguments");
       return simpleOperator(ctx.network,source,method,at,(value,item,out)=>{
-        const emit=(v:Value):void=>{if(Array.isArray(v)){for(const member of v)emit(member);}else out.emit(v,[item]);};
+        const emit=(v:Value):void=>{if(Array.isArray(v)||v instanceof NfSet){for(const member of v instanceof NfSet?v.items:v)emit(member);}else out.emit(v,[item]);};
         emit(value);
       });
     }

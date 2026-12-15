@@ -106,6 +106,18 @@ export class JsonSlurper {
 /** Other runtime objects (channels, the `channel` namespace): no Groovy value semantics. */
 export abstract class RuntimeObject {
   abstract describe(): string;
+  /** What `println` prints, for the objects that have value semantics (a set); null for the others. */
+  text(): string | null {
+    return null;
+  }
+  /** Groovy truth: an empty collection is false. */
+  isFalsy(): boolean {
+    return false;
+  }
+  /** `==` against another value, for the objects that have value semantics; null when this object has none. */
+  equalTo(_other: Value): boolean | null {
+    return null;
+  }
 }
 
 /** The exception a `catch` variable holds: `e.message`. */
@@ -230,6 +242,7 @@ export function format(value: Value): string {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
   if (value instanceof Decimal) return value.toString();
+  if (value instanceof RuntimeObject && value.text() !== null) return value.text()!;
   if (value instanceof Range) return value.text;
   if (Array.isArray(value)) return `[${value.map(format).join(", ")}]`;
   if (isMap(value)) {
@@ -251,6 +264,7 @@ export function truth(value: Value): boolean {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0;
   if (value instanceof Decimal) return value.unscaled !== 0n;
+  if (value instanceof RuntimeObject && value.isFalsy()) return false;
   if (typeof value === "string") return value !== "";
   if (Array.isArray(value)) return value.length > 0;
   if (isMap(value)) return value.size > 0;
@@ -260,6 +274,7 @@ export function truth(value: Value): boolean {
 /** Groovy `==` on the supported values. */
 export function equals(a: Value, b: Value): boolean {
   if (a === null || b === null) return a === b;
+  if (a instanceof RuntimeObject && a.equalTo(b) !== null) return a.equalTo(b)!;
   if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => equals(x, b[i]!));
   if (isMap(a)) {
     if (!isMap(b) || a.size !== b.size) return false;
@@ -269,6 +284,7 @@ export function equals(a: Value, b: Value): boolean {
   if (a instanceof NfPath) return b instanceof NfPath && a.path === b.path;
   if (a instanceof MapEntry) return b instanceof MapEntry && a.key === b.key && equals(a.value, b.value);
   // `==` on numbers compares values: 2 == 2.0 and 1.5 == 1.50 (conformance case numbers).
+  if ((typeof a === "number" || a instanceof Decimal) && b instanceof RuntimeObject && b.equalTo(a) === true) return true;
   if (a instanceof Decimal) return b instanceof Decimal ? a.compare(b) === 0 : typeof b === "number" && a.compare(new Decimal(BigInt(b), 0)) === 0;
   if (typeof a === "number" && b instanceof Decimal) return b.compare(new Decimal(BigInt(a), 0)) === 0;
   return a === b;

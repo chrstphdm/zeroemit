@@ -136,10 +136,23 @@ describe("parseLevel", () => {
     expect(found).toEqual([expect.objectContaining({ path: "/stations", message: expect.stringMatching(/reserved/) })]);
   });
 
-  it("explains that the simulated world is the reserved field 'infrastructure'", () => {
-    const found = issues(variant((l) => (l["infrastructure"] = { model: "slurm" })));
-    expect(found).toEqual([expect.objectContaining({ path: "/infrastructure", message: expect.stringMatching(/reserved/) })]);
+  it("reads the local infrastructure of a browser level and checks it", () => {
+    const withWorld = (world: unknown) => variant((l) => (l["infrastructure"] = world));
+    const ok = parseLevel(withWorld({ model: "local", cpus: 4, memory: "8 GB" }));
+    expect(ok.ok && ok.level.infrastructure).toEqual({ model: "local", cpus: 4, memory: "8 GB" });
+    expect(issues(withWorld({ model: "local", cpus: 0, memory: "8 GB" }))[0]!.path).toBe("/infrastructure/cpus");
+    expect(issues(withWorld({ model: "local", cpus: 4, memory: "lots" }))[0]!.path).toBe("/infrastructure/memory");
+    expect(issues(withWorld({ model: "local", cpus: 4 }))[0]!.message).toMatch(/memory/);
+    expect(issues(withWorld({ model: "slurm" }))).toEqual([expect.objectContaining({ path: "/infrastructure/model", message: expect.stringMatching(/reserved.*only 'local'/) })]);
     expect(issues(variant((l) => (l["executor"] = "slurm")))[0]!.message).toMatch(/Unknown|additional/i);
+  });
+
+  it("keeps the infrastructure for browser levels", () => {
+    const local = variant((l) => {
+      l["mode"] = "local";
+      l["infrastructure"] = { model: "local", cpus: 2, memory: "1 GB" };
+    });
+    expect(issues(local).some((i) => i.path === "/infrastructure" && /browser levels only/.test(i.message))).toBe(true);
   });
 
   it("reads the launch of a browser level, and checks it", () => {

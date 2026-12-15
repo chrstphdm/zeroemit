@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Méthodes de chaîne (#141, famille 3 de #137)
+
+- **Fait** : les méthodes de la page String de la référence, dans `packages/sim/src/runtime/string-methods.ts`, avec les messages d'erreur du vrai Nextflow (`substring`, `s[i]` hors limites, `* -1`, `toInteger`). Cas de conformité `cases/string-methods` enregistré avec Nextflow 26.10.7. `toInteger` et `isInteger` ignorent maintenant les espaces autour, comme Groovy ; `replace('', x)` insère comme Java.
+- **Expressions régulières** : `replaceAll` et `replaceFirst` acceptent les constructions lues pareil par Java et JavaScript ; le reste est refusé avec un message.
+- **Refusé** : décimaux et Long, `md5`, `sha256`, `execute`, `stripIndent`, intervalles `s[1..2]` (les intervalles sont une autre famille), et `padLeft`, `take`… que la page ne documente pas.
+- **Limite du harnais** : un cas de conformité ne peut pas se terminer par une erreur de script ; les messages d'erreur sont vérifiés par des tests unitaires, sondés à la main contre Nextflow.
+- **Reste** : les méthodes de map `collectEntries`, `count`, `groupBy`, `findResults`, à faire après la fusion de #140.
+
 ### 2026-12-15 — Console en terminal, indices repliables (#136)
 
 - **Fait** : la console s'accroche sous l'éditeur, sur fond sombre. Sa hauteur se règle avec une poignée (souris, flèches, Début et Fin, double-clic pour la hauteur par défaut), est gardée dans le navigateur, et l'éditeur garde toujours 140px. Les indices payés se replient et se rouvrent gratuitement : le dernier payé s'ouvre, tous sont repliés à l'arrivée. « Attendu » reste dans la colonne de droite. Amendement de l'ADR 0015 ; `DESIGN.md`, `12-ecran-de-jeu.md` et le brief d'écran alignés.

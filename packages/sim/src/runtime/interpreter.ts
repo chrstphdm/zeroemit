@@ -30,6 +30,7 @@ import {
 } from "./values.js";
 import { PathProcesses, type TaskExecutor, type ProducedFile, type TaskSchedule, type TaskDiagnostic } from "./path-process.js";
 import type { VirtualFs } from "./vfs.js";
+import { charAt, repeat, stringMethod } from "./string-methods.js";
 
 class Scope {
   private readonly vars = new Map<string, Value>();
@@ -407,6 +408,7 @@ export class Interpreter {
       case "*":
       case "%":
       case "/": {
+        if (op === "*" && typeof left === "string" && typeof right === "number") return repeat(left, right, expr.pos);
         if (typeof left !== "number" || typeof right !== "number") break;
         if (op === "-") return integer(left - right);
         if (op === "*") return integer(left * right);
@@ -582,9 +584,7 @@ function index(object: Value, key: Value, at: N.Position): Value {
     return object[key < 0 ? object.length + key : key] ?? null;
   }
   if (typeof key === "number" && typeof object === "string") {
-    const i = key < 0 ? object.length + key : key;
-    if (i < 0 || i >= object.length) throw new ScriptError(`String index out of range: ${key}`, at);
-    return object[i]!;
+    return charAt(object, key, at);
   }
   throw new UnsupportedFeature(`Indexing a ${typeName(object)} with a ${typeName(key)}`, at);
 }
@@ -628,45 +628,8 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
     }
   }
   if (typeof object === "string") {
-    switch (name) {
-      case "size":
-        arity(0);
-        return object.length;
-      case "toUpperCase":
-        arity(0);
-        return object.toUpperCase();
-      case "toLowerCase":
-        arity(0);
-        return object.toLowerCase();
-      case "trim":
-        arity(0);
-        return object.trim();
-      case "startsWith":
-        arity(1);
-        return object.startsWith(stringArg(args, 0, name));
-      case "endsWith":
-        arity(1);
-        return object.endsWith(stringArg(args, 0, name));
-      case "replace":
-        arity(2);
-        return object.split(stringArg(args, 0, name)).join(stringArg(args, 1, name));
-      case "toInteger": {
-        arity(0);
-        if (!/^[+-]?[0-9]+$/.test(object)) throw new ScriptError(`For input string: "${object}"`, at);
-        return integer(Number(object));
-      }
-      case "split": {
-        arity(1);
-        // String.split takes a regex: only separators without regex characters are supported.
-        const sep = stringArg(args, 0, name);
-        if (sep === "" || /[\\^$.|?*+()[\]{}]/.test(sep)) throw new UnsupportedFeature(`\`split\` with the separator '${sep}'`);
-        if (object === "") return [""];
-        const parts = object.split(sep);
-        // Java drops the trailing empty strings.
-        while (parts.length > 0 && parts.at(-1) === "") parts.pop();
-        return parts;
-      }
-    }
+    const result = stringMethod(object, name, args, at);
+    if (result !== undefined) return result;
   } else if (Array.isArray(object)) {
     const handled = listMethod(object, name, args, (closure, values) => interp.callClosure(closure, values), at);
     if (handled !== NOT_HANDLED) return handled;

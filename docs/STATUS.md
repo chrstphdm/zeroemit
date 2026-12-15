@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Bêta actes 1 à 4 et montage expérimental FlowRenderer (#97)
+
+- Priorité bêta validée par le propriétaire : actes 1–4, deux moteurs, progression FR/EN, retours des testeurs ; acte 5 complet, HPC/cloud et classement hors chemin critique.
+- Vue FlowRenderer optionnelle dans le vrai écran, contrôleur historique et curseur commun conservés, retour SVG, sorties réelles transmises, chargement asynchrone et gestion d'erreur. Build CI expérimental uniquement, module généré depuis le SHA verrouillé. Pas de publication ni nouvelle dépendance du build standard.
+- Reste : CI du montage, recette navigateur, FR/EN du moteur, animations et interactions, intégration BiomeRenderer/pack HD, licences et assemblage actes 1–4. Pas de test local exécuté.
+
 ### 2026-12-15 — Pré-intégration des moteurs RC (#97)
 
 - Branche isolée depuis main `d4d3224`. CI conjointe : BiomeRenderer `84e1119`, FlowRenderer `3a928ae`, installations verrouillées `npm ci`, compilation et architecture ; comparaison des valeurs de parcelle et de chaque préfixe de rejeu console sur trois graines par niveau navigateur.

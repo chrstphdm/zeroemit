@@ -1,6 +1,6 @@
 # 0029 — Ordonnanceur simulé : temps simulé, ressources et garanties
 
-- Statut : proposé (le propriétaire tranche)
+- Statut : accepté (par le propriétaire, 2026-12-15)
 - Date : 2026-12-15
 
 ## Contexte

@@ -23,8 +23,7 @@ describe("resolveConfig", () => {
     ["includeConfig", "includeConfig 'other.config'", "includeConfig"],
     ["a variable", "def x = 3", "`def`"],
     ["a closure", "process.cpus = { 4 * task.attempt }", "closure"],
-    ["a quantity", "process.memory = 4.GB", "4.GB"],
-    ["a duration", "process.time = 1.h", "1.h"],
+    ["an unknown unit", "process.memory = 4.XB", "unit"],
     ["a name in a value", "params.q = params.a", "`params`"],
     ["an interpolated text", 'params.a = "x${y}"', "interpolation"],
     ["a multi-line text", "params.a = '''x'''", "multi-line"],
@@ -37,6 +36,16 @@ describe("resolveConfig", () => {
     } catch (error) {
       expect((error as Error).message).toContain("is not supported by the simulator");
     }
+  });
+});
+
+describe("quantities", () => {
+  it("reads 4.GB and 1.h as the text Nextflow prints", () => {
+    expect(resolveConfig("process.memory = 4.GB\nprocess.time = 2.5.h\nparams.l = [1.GB, 2.min]")).toEqual([
+      "process.memory = '4 GB'",
+      "process.time = '2h 30m'",
+      "params.l = ['1 GB', '2m']",
+    ]);
   });
 });
 

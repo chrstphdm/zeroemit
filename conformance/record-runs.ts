@@ -100,9 +100,10 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         const selected=tasks.filter(t=>t.process===spec.process);
         if(selected.length!==spec.completed||new Set(selected.map(t=>t.task_id)).size!==spec.completed)throw Error("Native completed task count mismatch: "+spec.process);
         const endpoints:{time:number;delta:number}[]=[];
+        // A task can start and complete within the same millisecond of the trace (macOS, probed): an empty interval, not an invalid one.
         for(const t of selected){
           const start=Number(t.start),end=Number(t.complete);
-          if(t.status!=="COMPLETED"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<=start)throw Error("Invalid native task interval");
+          if(t.status!=="COMPLETED"||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<=0||end<start)throw Error("Invalid native task interval");
           endpoints.push({time:start,delta:1},{time:end,delta:-1});
         }
         let active=0,peak=0;

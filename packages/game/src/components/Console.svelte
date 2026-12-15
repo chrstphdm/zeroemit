@@ -73,7 +73,7 @@
               <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>main.nf:{result.error.line}:{result.error.column}</button>
             {/if}
           </p>
-          <p class="explain"><Rich text={t(lang, result.error.kind === "unsupported" ? "unsupported" : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
+          <p class="explain"><Rich text={t(lang, result.error.kind === "unsupported" ? (/ (on|and) a null\b/.test(result.error.message) ? "unsupportedNull" : "unsupported") : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
         {/if}
         {#if projection?.pending}
           {#if lines.length === 0}<p class="hint">{t(lang, "consolePending")}</p>{/if}

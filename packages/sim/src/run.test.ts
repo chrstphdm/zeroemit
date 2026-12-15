@@ -99,6 +99,23 @@ describe("run", () => {
     expect(result.stdout).toEqual(["1:[3, 1]", "0:[2]"]);
   });
 
+  it("applies += and -= to variables, also from a closure, and refuses them elsewhere", () => {
+    const fn = "def total(reading) {\n    def sum = 0\n    reading.pollutants.each { _name, amount -> sum += amount }\n    return sum\n}\n";
+    const body = "    def x = 10\n    x -= 3\n    x += 2\n    def s = 'A'\n    s += 1\n    println(x)\n    println(s)\n    println(total([pollutants: [oil: 42, metals: 8]]))\n    println(total([pollutants: [:]]))";
+    expect(run(fn + workflow(body)).stdout).toEqual(["9", "A1", "50", "0"]);
+    const product = run(workflow("    def x = 2\n    x *= 3"));
+    expect(product.error?.kind).toBe("unsupported");
+    expect(product.error?.message).toContain("`*=`");
+    const indexed = run(workflow("    def m = [a: 1]\n    m.a += 1"));
+    expect(indexed.error?.kind).toBe("unsupported");
+  });
+
+  it("appends with << to a list in place, adds map entries, and keeps null values", () => {
+    const body = "    def kept = []\n    [[tile: 'A01'], [tile: 'A02']].each { r -> kept << r.tile }\n    def typo = []\n    [[tile: 'A01']].each { r -> typo << r.title }\n    def chained = []\n    chained << 'a' << 'b'\n    def totals = [A01: 50]\n    totals << [A02: 15]\n    println(kept.join(', '))\n    println(typo.join(', '))\n    println(chained)\n    println(totals)";
+    expect(run(workflow(body)).stdout).toEqual(["A01, A02", "null", "[a, b]", "[A01:50, A02:15]"]);
+    expect(run(workflow("    def n = 1\n    n << 2")).error?.kind).toBe("unsupported");
+  });
+
   it("reports a missing file read by an operator", () => {
     const result = run(workflow("    channel.fromPath('none.csv').splitCsv().view()"));
     expect(result.error).toMatchObject({ kind: "script", message: "No such file or directory: /launch/none.csv" });

@@ -273,6 +273,45 @@
         "[6, 59, true]"
       ]
     },
+    "cases/map-iteration": {
+      "exit": 0,
+      "stdout": [
+        "oil=42",
+        "plastic=3",
+        "metal=12",
+        "acid=7",
+        "oil:42",
+        "plastic:3",
+        "metal:12",
+        "acid:7",
+        "oil=42",
+        "plastic=3",
+        "metal=12",
+        "acid=7",
+        "[oil:42, plastic:3, metal:12, acid:7]",
+        "[84, 6, 24, 14]",
+        "[oil42, plastic3, metal12, acid7]",
+        "[oil=42, plastic=3, metal=12, acid=7]",
+        "[oil:42, metal:12, acid:7]",
+        "[plastic:3, acid:7]",
+        "oil=42",
+        "oil",
+        "null",
+        "true",
+        "false",
+        "true",
+        "false",
+        "[acid=7]",
+        "[found:metal=12]",
+        "64",
+        "64",
+        "[]",
+        "[:]",
+        "null",
+        "false",
+        "true"
+      ]
+    },
     "cases/map-null": {
       "exit": 0,
       "stdout": [

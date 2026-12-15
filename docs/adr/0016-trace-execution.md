@@ -54,7 +54,7 @@ Ils sont dans l'ordre exact où le simulateur les a produits. Chaque événement
 | --- | --- |
 | `emit` | Un nœud pose une valeur sur un lien |
 | `deliver` | Le nœud cible prend la valeur |
-| `discard` | Une valeur ne va pas plus loin, avec la raison : `filter`, `map-null` (un `map` qui rend `null`), `join-unmatched` (en fin de lancement, sans partenaire) |
+| `discard` | Une valeur ne va pas plus loin, avec la raison : `filter`, `map-null` (un `map` qui rend `null`), `join-unmatched` (en fin de lancement, sans partenaire), `split-empty` (un fichier passé à `splitCsv` sans aucune ligne), `branch-none` (aucune étiquette de `branch` ne convient), `group-incomplete` (un groupe de `groupTuple` qui n'atteint pas `size`, sans `remainder`), `combine-unmatched` (un élément de `combine` sans partenaire de même clé) |
 | `view` | Une ligne affichée, avec son rang dans la sortie standard (la console et le flux se répondent) |
 | `close` | Un lien est fermé |
 | `task-submit`, `task-start`, `task-end` | Cycle d'une tâche (à partir de l'acte 4) : poste occupé, temps simulé, statut, code de sortie |

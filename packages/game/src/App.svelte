@@ -5,6 +5,7 @@
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
   import Console from "./components/Console.svelte";
   import Expected from "./components/Expected.svelte";
+  import { projectTreatmentChain } from "./lib/treatment-chain.js";
   import { projectTreatedTiles, projectResidueStock } from "./lib/treated-tiles.js";
   import DepartureBand from "./components/DepartureBand.svelte";
   import Editor from "./components/Editor.svelte";
@@ -165,12 +166,18 @@
     return timeline(replayPosition?.trace === flow.trace ? replayPosition.step : -1);
   });
   const visibleResults = $derived(consoleProjection?.pending ? null : results);
+  const chainProjection = $derived.by(() => {
+    if (level.act !== 5 || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return null;
+    return projectTreatmentChain(level.map.tiles, outcome.result);
+  });
   const displayedTiles = $derived.by(() => {
+    if (chainProjection) return chainProjection.tiles;
     if (level.act !== 4 || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return level.map.tiles;
     return projectTreatedTiles(level.map.tiles, outcome.result);
   });
 
   const residueStock = $derived.by(() => {
+    if (chainProjection) return chainProjection.residueStock;
     if (level.id !== "separate-residue" || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return null;
     return projectResidueStock(level.map.tiles, outcome.result);
   });
@@ -462,7 +469,7 @@
 
       <DepartureBand tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
       {#if residueStock !== null}
-        <p class="mono" style="padding: 0 20px 12px">{t(lang, "residueStock")} : {residueStock} {t(lang, "residueUnits")}</p>
+        <p class="mono" style="padding: 0 20px 12px">{t(lang, chainProjection ? "residualSludge" : "residueStock")} : {residueStock} {t(lang, "residueUnits")}</p>
       {/if}
 
       {#if mine.hints > 0}

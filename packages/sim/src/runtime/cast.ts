@@ -35,7 +35,7 @@ export function castValue(value: Value, type: TypeRef, at: Position): Value {
       break;
     case "Set":
       if (value instanceof NfSet) return value;
-      if (Array.isArray(value) && !(value instanceof Range)) return NfSet.linkedFrom(value);
+      if (Array.isArray(value)) return NfSet.linkedFrom([...value]);
       break;
     case "Duration":
       if (value === null || value instanceof Duration) return value;

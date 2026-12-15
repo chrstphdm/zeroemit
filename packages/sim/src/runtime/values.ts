@@ -284,9 +284,9 @@ export function equals(a: Value, b: Value): boolean {
   if (a instanceof NfPath) return b instanceof NfPath && a.path === b.path;
   if (a instanceof MapEntry) return b instanceof MapEntry && a.key === b.key && equals(a.value, b.value);
   // `==` on numbers compares values: 2 == 2.0 and 1.5 == 1.50 (conformance case numbers).
+  if ((typeof a === "number" || a instanceof Decimal) && b instanceof RuntimeObject && b.equalTo(a) === true) return true;
   if (a instanceof Decimal) return b instanceof Decimal ? a.compare(b) === 0 : typeof b === "number" && a.compare(new Decimal(BigInt(b), 0)) === 0;
   if (typeof a === "number" && b instanceof Decimal) return b.compare(new Decimal(BigInt(a), 0)) === 0;
-  if (typeof a === "number" && b instanceof RuntimeObject && b.equalTo(a) === true) return true;
   return a === b;
 }
 

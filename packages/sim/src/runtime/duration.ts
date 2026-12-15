@@ -55,6 +55,7 @@ export class Duration extends RuntimeObject {
   override equalTo(other: Value): boolean | null {
     if (other instanceof Duration) return this.ms === other.ms;
     if (typeof other === "number") return this.ms === other;
+    if (other instanceof Decimal) return this.ms === truncated(other);
     if (typeof other === "string") throw new UnsupportedFeature("Comparing a Duration with a String: Nextflow reads the string as a duration, which the simulator does not do here");
     return false;
   }
@@ -77,7 +78,7 @@ export function durationSuffix(value: number | Decimal, unit: string, at: Positi
 
 /** `'1day 6hours 3minutes' as Duration`: a list of `number unit` parts, lower case, added up. */
 export function parseDuration(text: string, at: Position): Duration {
-  const part = /(\d+(?:\.\d+)?)\s*(millis|milli|ms|seconds|second|sec|s|minutes|minute|min|m|hours|hour|h|days|day|d)/y;
+  const part = /(\d+(?:\.\d+)?)[ \t\n\r\f\v]*(millis|milli|ms|seconds|second|sec|s|minutes|minute|min|m|hours|hour|h|days|day|d)/y;
   let total = 0;
   let index = 0;
   let any = false;
@@ -88,7 +89,7 @@ export function parseDuration(text: string, at: Position): Duration {
     total += Math.round(Number(match[1]) * UNITS[match[2]!]!);
     index = part.lastIndex;
     any = true;
-    while (text[index] === " ") index++;
+    while (index < text.length && " \t\n\r\f\v".includes(text[index]!)) index++;
   }
   if (!any || index < text.length) throw new ScriptError(`Not a valid duration value: ${text}`, at);
   return new Duration(total);
@@ -96,15 +97,43 @@ export function parseDuration(text: string, at: Position): Duration {
 
 const GETTERS: Readonly<Record<string, number>> = { Millis: 1, Seconds: 1000, Minutes: 60000, Hours: 3600000, Days: 86400000 };
 
-/** The conversions: `toHours()`, `getHours()` and the property `hours`, rounded down. */
-export function durationGetter(duration: Duration, name: string): Value | undefined {
-  const key = name.replace(/^(to|get)/, "");
+/**
+ * The conversions, rounded down: the calls `toHours()` and `getHours()`, and the
+ * property `hours`. The names are exact (probed: `toseconds()` and the property
+ * `toHours` fail in Nextflow).
+ */
+export function durationGetter(duration: Duration, name: string, form: "call" | "property"): Value | undefined {
+  const match = form === "call" ? /^(?:to|get)([A-Z][a-z]+)$/.exec(name) : /^([a-z]+)$/.exec(name);
+  if (match === null) return undefined;
+  const key = match[1]!;
   const unit = GETTERS[key.charAt(0).toUpperCase() + key.slice(1)];
   if (unit === undefined) return undefined;
   return integer(Math.floor(duration.ms / unit));
 }
 
+/** A decimal compared with a Duration is truncated to a whole number of milliseconds (probed: `1.s == 1000.5` is true). */
+function truncated(value: Decimal): number {
+  return Math.trunc(Number(value.toString()));
+}
+
+const COMPARISONS = new Set(["==", "!=", "<", "<=", ">", ">="]);
+
+/** Nextflow stops the run on a comparison where a zero Duration stands on the left, or on the right of a number (probed: `0.s == 0`, `0 == 0.s`). */
+export function zeroDurationComparison(op: string, left: Value, right: Value, at: Position): void {
+  if (!COMPARISONS.has(op) || left === null || right === null) return;
+  const zeroLeft = left instanceof Duration && left.ms === 0;
+  const zeroRight = right instanceof Duration && right.ms === 0 && (typeof left === "number" || left instanceof Decimal);
+  if (zeroLeft || zeroRight) throw new UnsupportedFeature("Comparing a zero Duration: Nextflow stops the run with an error", at);
+}
+
 export function durationBinary(op: string, left: Duration, right: Value, at: Position): Value | undefined {
+  zeroDurationComparison(op, left, right, at);
+  if (op === "==" || op === "!=") {
+    if (right !== null && !(right instanceof Duration) && typeof right !== "number" && !(right instanceof Decimal) && typeof right !== "string") {
+      throw new UnsupportedFeature(`Comparing a Duration with a ${typeName(right)}: Nextflow stops the run with an error`, at);
+    }
+    return undefined;
+  }
   const refuse = (): never => {
     throw new UnsupportedFeature(`The operator \`${op}\` on a Duration and a ${typeName(right)}`, at);
   };
@@ -128,7 +157,7 @@ export function durationBinary(op: string, left: Duration, right: Value, at: Pos
     case "<=":
     case ">":
     case ">=": {
-      const other = right instanceof Duration ? right.ms : typeof right === "number" ? right : refuse();
+      const other = right instanceof Duration ? right.ms : typeof right === "number" ? right : right instanceof Decimal ? truncated(right) : refuse();
       return op === "<" ? left.ms < other : op === "<=" ? left.ms <= other : op === ">" ? left.ms > other : left.ms >= other;
     }
     case "<=>":
@@ -144,7 +173,7 @@ const METHOD_OPERATORS: Readonly<Record<string, string>> = { plus: "+", minus: "
 export function durationMethod(duration: Duration, name: string, args: Value[], at: Position): Value | undefined {
   if (args.length === 0) {
     if (name === "toString") return duration.text();
-    if (/^(to|get)/.test(name)) return durationGetter(duration, name);
+    if (/^(to|get)/.test(name)) return durationGetter(duration, name, "call");
     return undefined;
   }
   if (args.length !== 1) return undefined;

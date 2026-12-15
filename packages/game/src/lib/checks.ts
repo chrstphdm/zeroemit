@@ -3,7 +3,7 @@
  * every check, passed or not, with a line-by-line comparison for the output
  * checks, so the screen can say exactly what is missing.
  */
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, type Check } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
 import type { Ast, RunResult } from "@zeroemit/sim";
 
@@ -18,6 +18,7 @@ export type CheckResult =
   | { kind: "task-resources"; prepared: number; consumed: number; ok: boolean }
   | { kind: "shared-resource"; prepared: number; applied: number; ok: boolean }
   | ({ kind: "treatment-budget" } & BudgetResult)
+  | { kind: "task-link"; linked:number; expected:number; ok:boolean }
   | { kind: "unsupported"; name: string; ok: false };
 
 /** True when the script calls a method named `name` (same walk as the CLI). */
@@ -59,6 +60,10 @@ export function evaluateChecks(checks: readonly Check[], script: Ast.ScriptNode 
       const [source, spec, got] = "stdout" in check ? (["stdout", check.stdout, run.stdout] as const) : (["view", check.view, run.viewLines] as const);
       const unordered = spec.unordered === true;
       return { kind: "lines", source, unordered, ...compareLines(spec.lines, got, unordered) };
+    }
+    if ("task_link" in check) {
+      const match=checkTaskLink(check.task_link,run.producedFiles??[],run.trace);
+      return {kind:"task-link",...match,ok:run.status==="success"&&match.ok};
     }
     if ("treatment_budget" in check) {
       const score=assessTreatmentBudget(check.treatment_budget,initialFiles,run.taskDiagnostics??[],run.producedFiles??[]);

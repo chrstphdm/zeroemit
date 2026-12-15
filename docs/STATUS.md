@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Recette navigateur de l'acte 4 (#126, #101)
+
+- **Fait** : 4.1 à 4.8 de #126 (`6373d0a`) joués dans Chrome en français et en anglais, départ puis solution, et `nextflow lint` 26.10.7 sur chaque code. Rapport : `docs/revues/recette-acte-4/README.md`.
+- **Résultat** : les huit niveaux se certifient dans les deux langues, sans fuite de français, clavier compris ; la parcelle suit les valeurs traitées.
+- **Bloquant** : la solution de 4.8 a six avertissements de lint (`f` inutilisé dans `view { meta, f -> … }`).
+- **Reste** (ChatGPT, #126) : forme de l'erreur de 4.7, consigne de 4.8, texte du panneau work, retouches narratives de l'acte 4 et indice de 4.8 ; règle de la parcelle après un lancement partiel (#64).
+- **Aussi** : #122 (indice de l'acte 6 dans les relevés traités de 6.4) et #124 (revue de lisibilité FlowRenderer, `docs/revues/flowrenderer-rc/`) fusionnées le 2026-12-15.
+
 ### 2026-12-15 — Arc narratif décidé (#68)
 
 - **Décisions du propriétaire** : polluants éternels comme fil rouge, collègue de l'autre région comme second personnage récurrent (personnages sans nom pour l'instant), dernier niveau de chaque acte révélateur, retouches en une PR par acte.

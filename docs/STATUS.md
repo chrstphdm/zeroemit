@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
+- **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.
+- **Reste** : appliquer `process {}` aux tâches (`task.*`, directives dynamiques), puis l'ordonnanceur.
+
 ### 2026-12-15 — Options de `join` (#137, mission opérateurs, 1/4)
 - **Fait** : `remainder`, `by`, `failOnMismatch`, `failOnDuplicate`. Cas `join-options` (désordonné), `join-fail-mismatch`, `join-fail-duplicate` enregistrés avec Nextflow 26.10.7. `conformance.test.ts` accepte maintenant un cas qui échoue dans Nextflow (code de sortie non nul) : le simulateur doit échouer avec une erreur de script, sans comparer ce qui a été affiché avant.
 - **Sondé** : le côté absent d'un élément sans partenaire vaut un seul `null` quand tous les éléments de l'autre côté portent au moins une valeur (même avec plusieurs), aucun sinon (éléments scalaires, ou mélange) ; `by: [0, 0]` vaut `by: [0]` ; `by: [1, 0]` ne rapproche pas des clés dans l'ordre inverse.

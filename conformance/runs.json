@@ -73,6 +73,27 @@
         "true"
       ]
     },
+    "cases/collect-options": {
+      "exit": 0,
+      "stdout": [
+        "closure-nested [[3, 30], [1, 10], [2, 20]]",
+        "comparator [3, 2, 1]",
+        "flat-false [[1, 2], [3, 4]]",
+        "flat-true [1, 2, 3, 4]",
+        "key [1, 2, 3]",
+        "map [2, 4, 6]",
+        "maps [[k:1], [k:2]]",
+        "nulls [null, 2, 3]",
+        "one-level [1, [2, 3], 4, [5]]",
+        "sort [1, 2, 3]",
+        "sort-closure [1, 2, 3, 10, 20, 30]",
+        "sort-false [3, 1, 2]",
+        "sort-flat [0, 1, 2, 5]",
+        "spread [1, 1, 2, 2, 3, 3]",
+        "strings [a, b]",
+        "upper [A, B]"
+      ]
+    },
     "cases/collect-to-list": {
       "exit": 0,
       "stdout": [
@@ -93,6 +114,27 @@
         "[A01, 42, sorbent]",
         "[B01, 7, skimmer]",
         "[B01, 7, sorbent]"
+      ]
+    },
+    "cases/combine-by": {
+      "exit": 0,
+      "stdout": [
+        "by-list [a, 1, x]",
+        "by-list [a, 1, y]",
+        "by-list [a, 3, x]",
+        "by-list [a, 3, y]",
+        "by0 [a, 1, x]",
+        "by0 [a, 1, y]",
+        "by0 [a, 3, x]",
+        "by0 [a, 3, y]",
+        "by01 [a, b, 1, x]",
+        "by01 [a, b, 1, y]",
+        "by1 [a, 1, 9]",
+        "by1 [b, 2, 8]",
+        "scalar-left [a, 8]",
+        "scalar-left [a, 9]",
+        "scalar-right [a, 1]",
+        "scalar-right [a, 1]"
       ]
     },
     "cases/compound-assign": {
@@ -445,6 +487,54 @@
         "[C, [C01]]"
       ]
     },
+    "cases/group-tuple-options": {
+      "exit": 0,
+      "stdout": [
+        "by-list [[1, 3, 5], a, [10, 30, 50]]",
+        "by-list [[2, 4], b, [20, 40]]",
+        "by01 [1, a, [10]]",
+        "by01 [2, b, [20]]",
+        "by01 [3, a, [30]]",
+        "by01 [4, b, [40]]",
+        "by01 [5, a, [50]]",
+        "by1 [[1, 3, 5], a, [10, 30, 50]]",
+        "by1 [[2, 4], b, [20, 40]]",
+        "by12 [[1], a, 10]",
+        "by12 [[2], b, 20]",
+        "by12 [[3], a, 30]",
+        "by12 [[4], b, 40]",
+        "by12 [[5], a, 50]",
+        "comparator [a, [3, 2, 1], [z, x, v]]",
+        "comparator [b, [9, 2], [y, w]]",
+        "key [a, [1, 2, 3], [v, x, z]]",
+        "key [b, [2, 9], [w, y]]",
+        "natural [a, [1, 2, 3], [v, x, z]]",
+        "natural [b, [2, 9], [w, y]]",
+        "remainder-only [[1, 3, 5], a, [10, 30, 50]]",
+        "remainder-only [[2, 4], b, [20, 40]]",
+        "size-sort [a, [1, 3], [x, z]]",
+        "size-sort [b, [2, 9], [w, y]]",
+        "size0 [[1, 3, 5], a, [10, 30, 50]]",
+        "size0 [[2, 4], b, [20, 40]]",
+        "size1 [[1], a, [10]]",
+        "size1 [[2], b, [20]]",
+        "size1 [[3], a, [30]]",
+        "size1 [[4], b, [40]]",
+        "size1 [[5], a, [50]]",
+        "size2 [[1, 3], a, [10, 30]]",
+        "size2 [[2, 4], b, [20, 40]]",
+        "size2-remainder [[1, 3], a, [10, 30]]",
+        "size2-remainder [[2, 4], b, [20, 40]]",
+        "size2-remainder [[5], a, [50]]",
+        "size3 [[1, 3, 5], a, [10, 30, 50]]",
+        "sort [a, [1, 2, 3], [v, x, z]]",
+        "sort [b, [2, 9], [w, y]]",
+        "sort-by1 [[a, b], 2, [v, y]]",
+        "sort-by1 [[a], 1, [x]]",
+        "sort-by1 [[a], 3, [z]]",
+        "sort-by1 [[b], 9, [w]]"
+      ]
+    },
     "cases/group-tuple-shapes": {
       "exit": 0,
       "stdout": [
@@ -476,11 +566,62 @@
         "[A02, 3, y]"
       ]
     },
+    "cases/join-fail-duplicate": {
+      "exit": 1,
+      "stdout": [
+        "got [a, 1, x]"
+      ]
+    },
+    "cases/join-fail-mismatch": {
+      "exit": 1,
+      "stdout": [
+        "got [a, 1, x]"
+      ]
+    },
     "cases/join-multi-values": {
       "exit": 0,
       "stdout": [
         "[A01, sand, A, 42, [oil:42]]",
         "[A02, clay, A, 18, [oil:18]]"
+      ]
+    },
+    "cases/join-options": {
+      "exit": 0,
+      "stdout": [
+        "by0 [a, 1, x]",
+        "by0 [b, 2, y]",
+        "by01 [a, b, 1, x]",
+        "by01 [a, c, 2, y]",
+        "by1 [a, 1, 10, 100]",
+        "by1 [b, 2, 20, 200]",
+        "by1-remainder [a, 1, 3]",
+        "by1-remainder [b, 2, null]",
+        "empty-left [a, null, 1]",
+        "empty-right [a, 1, null]",
+        "left-valued [a, 1]",
+        "left-valued [b, 2]",
+        "left-valued [c, null]",
+        "mismatch-off [a, 1, x]",
+        "mismatch-off [b, 2, y]",
+        "mixed [a, null, p]",
+        "mixed [b, 2]",
+        "mixed [c, null]",
+        "pairs [a, 1, x]",
+        "pairs [a, 2, y]",
+        "plain [a, 1, x]",
+        "plain [b, 2, y]",
+        "remainder [a, 1, x]",
+        "remainder [b, 2, y]",
+        "remainder [c, 3, null]",
+        "remainder [d, null, z]",
+        "scalars a",
+        "scalars b",
+        "scalars c",
+        "strict [a, 1, x]",
+        "strict [b, 2, y]",
+        "wide [a, 1, 9, p, q]",
+        "wide [b, 2, 8, null]",
+        "wide [c, null, r, s]"
       ]
     },
     "cases/left-shift": {
@@ -1975,6 +2116,30 @@
         "process.'withName:A|B'.queue = 'q'",
         "process.'withName:TREAT'.memory = '8 GB'",
         "process.cpus = 1"
+      ]
+    },
+    "launch/legacy": {
+      "exit": 0,
+      "stdout": [
+        "x=31 name=n flag=true y=cfg"
+      ]
+    },
+    "launch/typed": {
+      "exit": 0,
+      "stdout": [
+        "x=4 name=a flag=true other=8"
+      ]
+    },
+    "launch/typed-convert": {
+      "exit": 0,
+      "stdout": [
+        "x=8 name=7 flag=false other=4"
+      ]
+    },
+    "launch/typed-profile": {
+      "exit": 0,
+      "stdout": [
+        "x=9 name=from-p flag=true other=2"
       ]
     },
     "levels/act-01-read-the-map/01-a-tile-reading.yaml": {

@@ -61,7 +61,7 @@ Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sour
   - `view` donne son rang dans `viewLines` et dans la sortie standard ;
   - `close` est enregistré quand la fin d'un lien est délivrée ;
   - une erreur d'exécution termine la trace.
-- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, et **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016).
+- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé, et **`combine-unmatched`** quand un élément de `combine` ne trouve aucun partenaire de même clé.
 - **Garanties** vérifiées par `trace.test.ts`, sur tous les cas de conformité et cinq graines :
   - même graine, même trace ;
   - les `view` donnent exactement `viewLines` ;
@@ -142,6 +142,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
 | `nextflow.config` : `params`, `process {}` (directives, `ext.*`, sélecteurs `withName:` et `withLabel:`), `executor {}`, `env`, `docker`, `workDir`, `profiles {}` — lecture et résolution (`config/`) | ✅ | `config-scopes`, `config-selectors`, `config-profiles`, `config-profiles-order`, `config-merge`, comparés à `nextflow config -flat` ; valeurs littérales seulement |
 | `nextflow.config` : closures, variables, expressions, `includeConfig`, textes multi-lignes ou interpolés | ⏳ | refusés avec un message ; les quantités `4.GB` / `1.h` sont lues (✅ `config/quantities`, affichées `'4 GB'`, `'1h'` comme le fait Nextflow) ; les sélecteurs sont résolus par process (voir la ligne suivante) |
+| `params` de `nextflow.config`, profils (`-profile a,b`) et paramètres de lancement (`--nom valeur`, champ de niveau `launch`) | ✅ `launch/*` | priorité ligne de commande > profils (le dernier gagne) > config > défaut du script ; params typés contrôlés (`Parameter \`x\` with type Integer cannot be assigned to text [String]`), paramètre de lancement non déclaré refusé, paramètre de config non déclaré ignoré ; syntaxe héritée : la ligne de commande donne toujours du texte. Les réglages `process {}` de la config ne sont pas encore appliqués aux tâches |
 | Réglages d'un process après configuration (`processSettings`) : réglage générique < directive du process < `withLabel:` < `withName:`, dans l'ordre du fichier à l'intérieur d'une famille ; motifs en expression régulière sur le nom entier, `!` pour nier | ✅ | `config-process/precedence`, `label-order`, `patterns`, `profile-selectors`, comparés au `task.*` d'un vrai process `exec:` ; motifs avec `:` ou échappement refusés |
 | `file(...)` sans glob ; propriétés `name`, `baseName`, `simpleName`, `extension`, `text` | ✅ | `read-json`, `from-path-glob`, `from-file-pairs` |
 | `file(...)` avec glob | ⏳ | |
@@ -229,16 +230,16 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `view` (avec ou sans closure) | ✅ | `view-values`, `view-closure` |
 | `splitCsv` (`header`, `sep`) | ✅ | `split-csv-header`, `split-csv-sep`, `split-csv-blank-line` |
 | `join` (clé simple, doublons, valeurs multiples) | ✅ | `join-basic`, `join-bare-key`, `join-duplicates`, `join-multi-values` |
-| `join` : `remainder`, `failOnMismatch`, `by`, `failOnDuplicate` | ⏳ | |
+| `join` : `remainder` (un `null` pour le côté absent, et aucun quand les éléments de ce côté ne portent pas tous une valeur), `by` (entier ou liste d'entiers, la clé passe en tête), `failOnMismatch`, `failOnDuplicate` (erreurs comme Nextflow ; `remainder` avec `failOnMismatch` est une erreur, une option inconnue ou de mauvais type aussi) | ✅ | `join-options`, `join-fail-mismatch`, `join-fail-duplicate` ; `by` négatif, hors limites, vide ou non entier : refusé avec un message |
 | `groupTuple` (clé en tête ; sans options) | ✅ | `group-tuple`, `group-tuple-shapes` |
-| `groupTuple` : `by`, `size`, `remainder`, `sort` | ⏳ | |
+| `groupTuple` : `by` (entier ou liste, les positions de clé gardent leur place), `size` (le groupe sort dès qu'il est plein ; `size` ≤ 0 est ignoré), `remainder`, `sort` (`true`, `'natural'`, comparateur à deux paramètres ou clé à un paramètre, chaque liste triée seule), erreurs de Nextflow pour une option inconnue ou mal typée et `sort: false` | ✅ | `group-tuple-options` ; `sort: 'hash'` et `'deep'` (ordre par code de hachage), `by` négatif ou hors du tuple, tri de valeurs non comparables : refusés avec un message |
 | `combine` (produit croisé) | ✅ | `combine` |
-| `combine` : `by` | ⏳ | |
+| `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
 | `print`, `printf` (`%s %S %d %x %o %n %%`, drapeaux `- 0 +`, largeur, précision du texte ; `%f`, `%,d`, une Map et `null` refusés : dépendent de la langue ou de Java), `instanceof` et `x in Type` (`Integer`, `BigDecimal`, `Number`, `Boolean`, `List`, `Collection`, `Set`, `Map`, `Object`, `Path`, `Duration`, `MemoryUnit` ; `String` refusé : un GString n'en est pas un) | ✅ | `print-printf-types` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
-| `collect` avec closure ou options | ⏳ | |
+| `collect` : closure (une par élément, avant l'aplatissement), `flat`, `sort` (`true`, `false`, comparateur, clé) | ✅ | `collect-options` ; trier des listes ou des types mélangés, et `sort` autre qu'un booléen ou une closure sont refusés ou en erreur comme Nextflow |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |
 | Dérivation implicite en fourche (un channel lu deux fois) | ✅ | `fork` |
 | `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `take`, `last`, `first { condition }`, `until`, `min`, `max`, `sum`, `reduce`, `concat`, `ifEmpty` (valeur ou closure), `buffer(size:, remainder:)`, `toSortedList` (sans closure, avec clé, avec comparateur), `subscribe`, `set` et `tap` (`{ nom }`), `randomSample(n, seed)` | ✅ | `operators-more` ; `channel.empty` aussi |

@@ -43,6 +43,7 @@ import { charAt, repeat, stringMethod } from "./string-methods.js";
 import { castValue } from "./cast.js";
 import { NfSet, setIntersect, setMinus, setPlus } from "./sets.js";
 import { pathMethod, pathProperty, resolvePath } from "./paths.js";
+import { checkDeclared, legacyOverrides, typedOverride, type LaunchParams } from "./launch-params.js";
 import { MemoryUnit, memoryBinary, zeroMemoryComparison, memoryGetter, memoryMethod, memorySuffix } from "./memory.js";
 import { Duration, durationBinary, zeroDurationComparison, durationGetter, durationMethod, durationSuffix } from "./duration.js";
 import { AssertionFailed, catches, exceptionOf } from "./exceptions.js";
@@ -129,6 +130,8 @@ export interface InterpreterHost {
   produced?: ProducedFile[];
   schedules?: TaskSchedule[];
   taskDiagnostics?: TaskDiagnostic[];
+  /** Parameters from the configuration and the launch line. */
+  launchParams?: LaunchParams;
   /** Prints a line on the standard output (`println`). */
   println: (text: string) => void;
   /** Prints text with no end of line (`print`, `printf`). */
@@ -190,17 +193,32 @@ export class Interpreter {
    */
   private declareParams(script: N.ScriptNode): void {
     const scope = new Scope(null);
+    const outside = this.host.launchParams;
+    const overrides = outside === undefined ? new Map<string, Value>() : legacyOverrides(outside);
+    const declared = new Set<string>();
+    const typed = (script.params?.params ?? []).length > 0;
+    // Legacy: the values from outside are in place before the script's own assignments, which then do not apply.
+    if (!typed) for (const [name, value] of overrides) this.params.set(name, value);
     for (const legacy of script.paramsV1) {
       const target = legacy.target;
       if (target.kind !== "property" || target.object.kind !== "variable" || target.object.name !== "params" || target.spread) {
         throw new UnsupportedFeature("A `params` assignment that is not `params.name = value`", legacy.pos);
       }
-      this.params.set(memberName(target.property), this.eval(legacy.value, scope));
+      const name = memberName(target.property);
+      declared.add(name);
+      if (!typed && overrides.has(name)) continue;
+      this.params.set(name, this.eval(legacy.value, scope));
     }
     for (const param of script.params?.params ?? []) {
       const type = param.type;
       if (type === null || type.args.length > 0 || !["Integer", "String", "Boolean"].includes(type.name)) {
         throw new UnsupportedFeature(`The type of the parameter \`${param.name}\` (the simulator knows Integer, String and Boolean)`, param.pos);
+      }
+      declared.add(param.name);
+      const outer = outside === undefined ? undefined : typedOverride(param.name, type.name as "Integer" | "String" | "Boolean", outside);
+      if (outer !== undefined) {
+        this.params.set(param.name, outer);
+        continue;
       }
       let value: Value;
       if (param.defaultValue !== null) {
@@ -216,6 +234,7 @@ export class Interpreter {
       }
       this.params.set(param.name, value);
     }
+    if (outside !== undefined && typed) checkDeclared(declared, outside);
   }
 
   /** A call to a named workflow: its `take:` channels are bound, `main:` runs, its `emit:` channels come back as a ChannelOut. */

@@ -25,8 +25,8 @@
     trace: Trace;
     /** The code the trace comes from, to read each call's arguments. */
     code: string;
-    stdout?: readonly string[];
-    viewLines?: readonly string[];
+    stdout?: readonly string[] | undefined;
+    viewLines?: readonly string[] | undefined;
     seed: number;
     tiles: readonly Tile[];
     lang: Lang;

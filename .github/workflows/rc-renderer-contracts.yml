@@ -46,3 +46,19 @@ jobs:
         env:
           ZEROEMIT_RC_RENDERERS: ${{ github.workspace }}/.zeroemit
         run: pnpm exec vitest run packages/game/src/lib/rc-renderer-contract.test.ts
+      - name: Supply the pinned experimental renderer module
+        run: |
+          mkdir -p packages/game/src/rc-generated
+          cat > packages/game/src/rc-generated/flow.ts <<'EOF'
+          export { createReplay } from "../../../../.zeroemit/flowrenderer/dist/index.js";
+          export { default as Graph } from "../../../../.zeroemit/flowrenderer/visual/FlowGraph.svelte";
+          EOF
+      - name: Build the experimental game (not deployed)
+        env:
+          VITE_RC_FLOW: '1'
+        run: pnpm --filter @zeroemit/game build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-flow-experimental-game
+          path: packages/game/dist/
+          if-no-files-found: error

@@ -7,7 +7,7 @@
  */
 import type { Position } from "../ast/nodes.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { Closure, equals, format, hashKey, integer, truth, typeName, type Value } from "./values.js";
+import { Closure, equals, format, hashKey, integer, isMap, truth, typeName, type GMap, type MapKey, type Value } from "./values.js";
 
 /** Returned when the method is not one of this module's. */
 export const NOT_HANDLED = Symbol("not handled");
@@ -143,6 +143,41 @@ function uniqueOf(list: readonly Value[], args: Value[], call: Call, name: strin
   return kept;
 }
 
+/** `plus` and `+`: a list is concatenated, anything else (even null, or a list in a list) is appended. */
+export function listPlus(list: readonly Value[], other: Value): Value[] {
+  return Array.isArray(other) ? [...list, ...other] : [...list, other];
+}
+
+/** `minus` and `-`: every element equal to one of the other list's (or to the single value) is removed. */
+export function listMinus(list: readonly Value[], other: Value): Value[] {
+  const out = Array.isArray(other) ? other : [other];
+  return list.filter((item) => !out.some((o) => equals(item, o)));
+}
+
+/** The entries one closure result stands for: a list is [key, value] (a short one pads with null), a map adds its entries, null nothing. */
+function entriesOf(result: Value, what: string): [MapKey, Value][] {
+  if (result === null) return [];
+  if (isMap(result)) return [...result];
+  if (Array.isArray(result)) {
+    const key = result[0] ?? null;
+    if (typeof key !== "string" && typeof key !== "number" && typeof key !== "boolean") {
+      throw new UnsupportedFeature(`${what} with a key that is a ${typeName(key)}: a map key must be a string, an integer or a boolean`);
+    }
+    return [[key, result[1] ?? null]];
+  }
+  throw new UnsupportedFeature(`${what} with a closure that returns a ${typeName(result)}: it must return a [key, value] list or a map`);
+}
+
+function collectEntries(list: readonly Value[], args: Value[], call: Call): GMap {
+  if (args.length > 1) throw new UnsupportedFeature(`\`collectEntries\` with ${args.length} arguments`);
+  const closure = args.length === 1 ? closureOf(args[0], "collectEntries", 1) : null;
+  const map: GMap = new Map();
+  for (const item of list) {
+    for (const [k, v] of entriesOf(closure === null ? item : call(closure, [item]), "`collectEntries`")) map.set(k, v);
+  }
+  return map;
+}
+
 function collate(list: readonly Value[], args: Value[]): Value {
   let keepRemainder = true;
   const rest = [...args];
@@ -213,6 +248,33 @@ export function listMethod(list: Value[], name: string, args: Value[], call: Cal
       const closure = closureOf(args[0], name, 1);
       return sum(list.map((item) => call(closure, [item])));
     }
+    case "drop":
+      // A negative count drops nothing (probed); anything but an integer is a Groovy error, so it is refused.
+      arity(1);
+      return list.slice(Math.max(0, intArg(args[0], name)));
+    case "count": {
+      if (args.length !== 1) throw new UnsupportedFeature(`\`count\` with ${args.length} arguments`);
+      const [what] = args;
+      if (what instanceof Closure) {
+        const closure = closureOf(what, name, 1);
+        return list.filter((item) => truth(call(closure, [item]))).length;
+      }
+      return list.filter((item) => equals(item, what!)).length;
+    }
+    case "collectEntries":
+      return collectEntries(list, args, call);
+    case "eachWithIndex": {
+      arity(1);
+      const closure = closureOf(args[0], name, 2);
+      list.forEach((item, i) => call(closure, [item, i]));
+      return list;
+    }
+    case "plus":
+      arity(1);
+      return listPlus(list, args[0]!);
+    case "minus":
+      arity(1);
+      return listMinus(list, args[0]!);
     case "join":
       // join() has the empty string as its separator; join(sep) is the older implementation.
       if (args.length !== 0) return NOT_HANDLED;

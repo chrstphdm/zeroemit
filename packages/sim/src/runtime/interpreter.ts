@@ -9,7 +9,7 @@
 import type * as N from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { NOT_HANDLED, listMethod } from "./list-methods.js";
+import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
 import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
@@ -564,6 +564,8 @@ export class Interpreter {
         if (typeof left === "string") return left + format(right);
         // Map.plus: a new map, the right one's entries override (conformance case map-plus).
         if (isMap(left) && isMap(right)) return new Map([...left, ...right]);
+        // List.plus: a list is concatenated, any other value appended (conformance case list-gaps).
+        if (Array.isArray(left)) return listPlus(left, right);
         break;
       case "<<":
         // Groovy leftShift: appends to the list (or adds the map's entries) in place
@@ -584,6 +586,7 @@ export class Interpreter {
       case "/":
       case "**": {
         if (op === "*" && typeof left === "string" && typeof right === "number") return repeat(left, right, expr.pos);
+        if (op === "-" && Array.isArray(left)) return listMinus(left, right);
         if (!isNum(left) || !isNum(right)) break;
         const ints = typeof left === "number" && typeof right === "number";
         if (op === "-") return ints ? integer(left - right) : subtract(left, right);

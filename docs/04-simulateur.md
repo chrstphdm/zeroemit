@@ -162,7 +162,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `sum` (entiers) | ✅ | `groovy-act1`, `read-json` |
 | `groupBy` | ✅ | `groovy-act1` |
 | `[i]`, `[-i]` (renvoie `null` hors bornes) | ✅ | `lists-maps` |
-| `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`) : famille prioritaire |
+| `any`, `every`, `inject` (avec ou sans valeur initiale), `max`, `min`, `toSorted`, `toUnique` (sans closure, avec clé, avec comparateur), `sort`, `unique` (en place, `false` pour une copie), `flatten`, `join()`, `collectMany`, `take`, `takeWhile`, `drop`, `count` (valeur ou closure), `collectEntries`, `eachWithIndex`, `plus` et `+`, `minus` et `-`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect` | ✅ | `list-methods`, `list-methods-more`, `list-sort-unique`, `list-gaps` |
+| `getIndices`, `toSet` | ⏳ | refusés exprès : le premier rend un intervalle, le second un `Set` dont l'ordre d'affichage vient du hachage de Java |
 | `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
 
 `Map`

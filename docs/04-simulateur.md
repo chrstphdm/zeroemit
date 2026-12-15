@@ -134,7 +134,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `include`, `params`, workflows nommés, `take:`/`main:`/`emit:`, `publish:`, `output {}` | ⏳ | prochaine famille, avec les process |
 | `onComplete:`, `onError:`, handlers de workflow | ⏳ | |
 | Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
-| `nextflow.config` : `process {}`, `profiles`, `executor`, `params` | ⏳ | prévu aux actes 8 et 9 |
+| `nextflow.config` : `params`, `process {}` (directives, `ext.*`, sélecteurs `withName:` et `withLabel:`), `executor {}`, `env`, `docker`, `workDir`, `profiles {}` — lecture et résolution (`config/`) | ✅ | `config-scopes`, `config-selectors`, `config-profiles`, `config-profiles-order`, `config-merge`, comparés à `nextflow config -flat` ; valeurs littérales seulement |
+| `nextflow.config` : closures, variables, expressions, `includeConfig`, quantités `4.GB` / `1.h`, textes multi-lignes ou interpolés | ⏳ | refusés avec un message ; les quantités attendent MemoryUnit et Duration (famille 6) ; la résolution par process (priorité des sélecteurs) est la PR suivante |
 | `file(...)` sans glob ; propriétés `name`, `baseName`, `simpleName`, `extension`, `text` | ✅ | `read-json`, `from-path-glob`, `from-file-pairs` |
 | `file(...)` avec glob | ⏳ | |
 | Autres propriétés et méthodes de chemin (`parent`, `size()`, `exists()`, `readLines()`…) | ⏳ | à lire dans la page `Path` de `stdlib-types` |

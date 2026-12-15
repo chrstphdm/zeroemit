@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
+
+- **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.
+- **Fait** : bloc `params { }` typé et `params.x = v` hérité ; workflows nommés (`take:`, `main:`, `emit:`), `w.out`, une seule sortie utilisée comme un channel ; message d'`include` qui renvoie à un fichier unique. Cinq cas de conformité enregistrés avec Nextflow 26.10.7.
+- **Refusé, avec message** : types de paramètre autres que `Integer`, `String`, `Boolean`, affectation de `params` dans un workflow, appel d'un workflow avec autre chose qu'un channel, une sortie multiple utilisée comme un channel, `include`.
+- **Pas fait** : surcharge de `params` (`--n 7`) : le harnais ne lance Nextflow que sans arguments.
+
 ### 2026-12-15 — Opérateurs de channel manquants (#137, famille 8)
 
 - **Fait** : `channel.empty`, `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `set` et `tap` (`{ nom }`), `concat`, `ifEmpty` (valeur ou closure), `first { condition }`, `last`, `take`, `until`, `buffer(size:, remainder:)`, `toSortedList` (sans closure, clé, comparateur), `sum`, `min`, `max`, `reduce`, `subscribe` et `randomSample(n, seed)` (générateur de Java reproduit : `java.util.Random` et `Collections.shuffle`). Code dans `runtime/operators-more.ts`. Cas de conformité `operators-more`, enregistré avec Nextflow 26.10.7.

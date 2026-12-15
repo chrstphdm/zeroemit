@@ -169,6 +169,41 @@ describe("run", () => {
     expect(run(workflow("    " + line)).error?.kind).toBe("unsupported");
   });
 
+  const WF = "workflow w {\n    take:\n    xs\n\n    main:\n    ys = xs.map { x -> x * 2 }\n\n    emit:\n    ys\n}\n\n";
+
+  it("fails like Nextflow on a parameter without a value", () => {
+    const error = run("params {\n    req: String\n}\n\nworkflow {\n    println(params.req)\n}\n").error;
+    expect(error?.kind).toBe("script");
+    expect(error?.message).toBe("Parameter `req` is required but no value was provided");
+  });
+
+  it.each([
+    ["a workflow output read before the call", "workflow {\n    w.out.ys.view()\n}\n", "Access to 'w.out' is undefined since the workflow 'w' has not been invoked before accessing the output attribute"],
+    ["a workflow output read where the workflow was only called by another workflow", "workflow a2 {\n    take:\n    x\n\n    emit:\n    x\n}\n\nworkflow b2 {\n    take:\n    x\n\n    main:\n    r = a2(x).map { v -> v + 1 }\n\n    emit:\n    r\n}\n\nworkflow {\n    b2(channel.of(10)).view()\n    a2.out.view()\n}\n", "Access to 'a2.out' is undefined since the workflow 'a2' has not been invoked before accessing the output attribute"],
+    ["an output that does not exist", "workflow {\n    w(channel.of(1))\n    w.out.nope.view()\n}\n", "No such property: nope"],
+  ])("fails like Nextflow on %s", (_name, entry, message) => {
+    const error = run(WF + entry).error;
+    expect(error?.kind).toBe("script");
+    expect(error?.message).toContain(message);
+  });
+
+  it.each([
+    ["a parameter of another type", "params {\n    ratio: Float = 1.5\n}\n\nworkflow {\n    println(params.ratio)\n}\n"],
+    ["a default that is not of the declared type", "params {\n    n: Integer = 'a'\n}\n\nworkflow {\n    println(params.n)\n}\n"],
+    ["a `params` assignment inside the workflow", "workflow {\n    params.n = 1\n    println(params.n)\n}\n"],
+    ["an `include`", "include { w } from './w.nf'\n\nworkflow {\n    w(channel.of(1))\n}\n"],
+    ["a workflow called with a value", "WFworkflow {\n    w(7)\n}\n"],
+    ["a workflow with two outputs used as a channel", "workflow two {\n    take:\n    xs\n\n    emit:\n    a = xs\n    b = xs\n}\n\nworkflow {\n    two(channel.of(1)).view()\n}\n"],
+    ["a workflow printed", "WFworkflow {\n    println(w)\n}\n"],
+  ])("refuses %s", (_name, script) => {
+    expect(run(script.replace(/^WF/, "workflow w {\n    take:\n    xs\n\n    main:\n    ys = xs.map { x -> x * 2 }\n\n    emit:\n    ys\n}\n\n")).error?.kind).toBe("unsupported");
+  });
+
+  it("guides the player when a level includes a module", () => {
+    const error = run("include { w } from './w.nf'\n\nworkflow {\n    w(channel.of(1))\n}\n").error;
+    expect(error?.message).toContain("a level is a single file");
+  });
+
   it("calls top-level functions, which do not see the workflow's variables", () => {
     const script = "def shout(s) {\n    return s.toUpperCase()\n}\n\ndef both(s) {\n    shout(s) + s\n}\n" + workflow("    println(both('a'))");
     expect(run(script).stdout).toEqual(["Aa"]);

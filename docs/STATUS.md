@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `filter(Type)` (#137)
+
+`filter(Integer)`, `filter(List)`, `filter(Number)`… garde les éléments de ce type, avec les mêmes types que `instanceof` ; `String` reste refusé (un GString n'en est pas un). Cas `filter-type`.
+
 ### 2026-12-15 — Messages d'erreur du débutant : méthode absente (#137)
 
 Une méthode qui n'existe pas arrête Nextflow avec `Missing process or function name(args)` (arguments affichés en liste, rien s'il n'y en a pas ; une closure y porte un nom de classe avec un code de hachage, que le simulateur ne reproduit pas). Le simulateur s'arrête de la même façon (erreur d'exécution, plus un refus) pour les méthodes sondées : `max`, `min`, `pow`, `sqrt`, `ceil`, `floor`, `round` sur un entier, `ceil` et `floor` sur un décimal, `length` et `sumBy` sur une liste, `sum`, `sumBy` et `length` sur une Map, `upper`, `lower`, `toUpper`, `substr`, `splitBy` sur un texte, chacune suivie de ce qu'il faut écrire. Une méthode hors de cette liste reste un refus : le simulateur ne sait pas si Nextflow la connaît. Extraits `error-messages` (21 qui échouent dans Nextflow, 6 qui réussissent et ne doivent pas être touchés).

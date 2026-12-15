@@ -54,8 +54,7 @@ Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregis
 Décidé (ADR 0016) : `run` rend une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
 
 Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sources et les opérateurs actuels :
-- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `collate`, `transpose`, `merge`, `splitText`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
-- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `multiMap`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
+- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `multiMap`, `collate`, `transpose`, `merge`, `splitText`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
 - **Liens** : un lien par abonnement. Un lien porte le nom de la première variable qui reçoit le channel (`tiles = …`), ou de son étiquette pour une sortie de `branch` (`sorted.oil`), et la sortie du nœud qu'il lit (`output`, complément de l'ADR 0016). `set` et les sorties de process viendront avec ces constructions.
 - **Événements** :
   - chaque valeur émise reçoit un identifiant et ses parents ;
@@ -243,6 +242,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| Channels de valeur : `filter`, `flatMap`, `flatten`, `toList`, `collect`, `count`, `sum`, `unique`, `last`, `toSortedList`, `ifEmpty`, `subscribe`, `branch` en plus de `map`, `first`, `view` ; résultat de valeur pour `toList`, `collect`, `count`, `sum`, `min`, `max`, `last`, `toSortedList`, `first`, `reduce` quelle que soit la source, de file pour `flatMap` et `flatten` ; `reduce`, `take`, `max`, `min`, `distinct` refusés (Nextflow les refuse ou attend sans fin) | ✅ | `value-channels` |
 | `combine` avec un channel de valeur ou une liste (valeur avec valeur : un channel de valeur) ; `splitCsv` : `skip`, `header` en liste de noms, `limit` | ✅ | `combine-value-csv-options` |
 | `collate` (taille, pas ≤ taille, `keepRemainder`), `transpose` (colonnes liste, `by`), `merge` (un channel, listes dépliées, s'arrête au plus court), `splitText` (fichier ; `by`, `limit`, closure ; lignes avec leur fin de ligne, `\r\n` ramené à `\n`) ; pas > taille de `collate`, `keepHeader` et autres options refusés | ✅ | `collate-transpose-merge-split-text` |
 | Listes : `add`, `addAll`, `remove` (entier : indice ; texte : valeur), `removeAt`, `removeAll`, `removeIf`, `clear`, `pop` et `push` (en tête de liste), `set` ; erreurs d'indice comme Java ; refusés sur le résultat de `collect`/`groupTuple` | ✅ | `list-mutators` |

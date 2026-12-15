@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Opérateurs sur channels de valeur (#137, mission opérateurs, 7)
+
+Sondé avec un process à deux entrées : le résultat d'un channel de valeur est lui-même un channel de valeur (réutilisé par chaque tâche), sauf `flatMap` et `flatten` (file) ; `toList`, `collect`, `count`, `sum`, `min`, `max`, `last`, `toSortedList`, `first`, `reduce` rendent une valeur même depuis un channel de file. Le simulateur aligne le mode (`Channel.mode` devient modifiable) et accepte `filter`, `flatMap`, `flatten`, `toList`, `collect`, `count`, `sum`, `unique`, `last`, `toSortedList`, `ifEmpty`, `subscribe`, `branch` sur un channel de valeur. `reduce` et `take` y échouent dans Nextflow, `max`/`min` et `distinct` n'y finissent jamais (le lancement reste bloqué), `map` qui rend `null` non plus : refusés ou non enregistrables. Cas `value-channels`. Piège : #185 ajoute `combine` à la même liste d'opérateurs, fusion à la main attendue sur `channelOperator`.
+
 ### 2026-12-15 — `combine` avec valeur ou liste, options de `splitCsv` (#137, mission opérateurs, 6)
 
 `combine` accepte un channel de valeur (à droite ou à gauche) et une liste (chaque élément s'apparie à chaque élément de la liste) ; valeur avec valeur rend un channel de valeur ; une chaîne seule reste refusée (Nextflow aussi échoue). `splitCsv` : `skip` (lignes ignorées avant l'en-tête), `header` en liste de noms, `limit`. `by`, `strip` restent refusés. Cas `combine-value-csv-options`.

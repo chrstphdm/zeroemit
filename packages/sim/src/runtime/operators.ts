@@ -120,8 +120,25 @@ export function channelFactory(ctx: OperatorContext, method: string, named: Name
 
 // -- operators --------------------------------------------------------------------
 
+/** Operators whose result is a value channel whatever their source (probed with a process input: it is reused by every task). */
+const SINGLE_VALUE = new Set(["toList", "collect", "count", "sum", "min", "max", "last", "toSortedList", "first", "reduce"]);
+/** Operators that keep working on a value channel; `flatMap` and `flatten` then give a queue channel, the others a value channel (conformance case value-channels). */
+const ON_VALUE = new Set(["first", "map", "view", "filter", "toList", "collect", "count", "sum", "unique", "last", "toSortedList", "ifEmpty", "flatMap", "flatten", "subscribe", "combine"]);
+const QUEUE_FROM_VALUE = new Set(["flatMap", "flatten"]);
+/** Operators that set the mode of their result themselves: `combine` gives a value channel only when both sides are values (conformance case combine-value-csv-options). */
+const OWN_MODE = new Set(["combine"]);
+
 export function channelOperator(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null = null): Channel {
-  if(source.mode==="value"&&!["first","map","view","combine"].includes(method))throw new UnsupportedFeature("Operator "+method+" on value channel");
+  if (source.mode === "value" && !ON_VALUE.has(method)) {
+    throw new UnsupportedFeature(`Operator \`${method}\` on a value channel (${["reduce", "take", "max", "min", "distinct"].includes(method) ? "Nextflow itself refuses it or waits for it forever" : "not checked against Nextflow yet"})`);
+  }
+  const result = channelOperatorOn(ctx, source, method, named, args, at);
+  if (result.mode === "queue" && SINGLE_VALUE.has(method)) result.mode = "value";
+  else if (source.mode === "value" && !QUEUE_FROM_VALUE.has(method) && !OWN_MODE.has(method)) result.mode = "value";
+  return result;
+}
+
+function channelOperatorOn(ctx: OperatorContext, source: Channel, method: string, named: Named, args: Value[], at: Position | null): Channel {
   const more = moreOperator(ctx, source, method, named, args, at);
   if (more !== undefined) return more;
   switch (method) {
@@ -250,9 +267,8 @@ export function branch(
   choose: (value: Value) => BranchChoice | null,
   at: Position | null,
 ): ChannelOut {
-  if(source.mode==="value")throw new UnsupportedFeature("branch on value channel");
   const node = ctx.network.node("branch", at);
-  const outs = labels.map((_, i) => ctx.network.channel(node, i));
+  const outs = labels.map((_, i) => ctx.network.channel(node, i, source.mode));
   ctx.network.subscribe(source, {
     node,
     onNext: (_port, value, item) => {

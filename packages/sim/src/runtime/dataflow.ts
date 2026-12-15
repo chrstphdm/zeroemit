@@ -36,7 +36,7 @@ export class Channel extends RuntimeObject {
     readonly node: number,
     /** Which output of that node it is (`branch`: one per label). */
     readonly output = 0,
-    readonly mode: "queue" | "value" = "queue",
+    public mode: "queue" | "value" = "queue",
   ) {
     super();
   }

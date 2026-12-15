@@ -2240,6 +2240,32 @@
         "0"
       ]
     },
+    "cases/value-channels": {
+      "exit": 0,
+      "stdout": [
+        "branch 5",
+        "collect [5]",
+        "collect-filter [1, 2, 3]",
+        "collect-flatMap 1",
+        "collect-flatMap 2",
+        "collect-flatMap 3",
+        "collect-size 3",
+        "count 1",
+        "filter 5",
+        "first 5",
+        "flatMap 5",
+        "flatMap 6",
+        "flatten 5",
+        "ifEmpty 5",
+        "last 5",
+        "map 11",
+        "subscribe 5",
+        "sum 5",
+        "toList [5]",
+        "toSortedList [5]",
+        "unique 5"
+      ]
+    },
     "cases/view-closure": {
       "exit": 0,
       "stdout": [

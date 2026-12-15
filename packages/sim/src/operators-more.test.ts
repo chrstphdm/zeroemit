@@ -30,7 +30,8 @@ describe("channel operators (family 8, #137)", () => {
   });
 
   it("does not allow these operators on a value channel", () => {
-    expect(refused("    channel.of(1, 2).first().count().view()")).toBe("unsupported");
+    expect(refused("    channel.of(1, 2).first().take(1).view()")).toBe("unsupported");
+    expect(refused("    channel.of(1, 2).first().reduce { a, b -> a + b }.view()")).toBe("unsupported");
   });
 
   it("names the channel of set and tap, and refuses other closures", () => {

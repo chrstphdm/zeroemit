@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Champs de niveau `launch` et `infrastructure` (#137, ADR 0028)
+- **Fait** : `launch` (`profile` : liste de noms uniques ; `params` : nom → texte, nombre ou booléen ; au moins une clé) lu par le schéma, refusé dans un niveau local, et `launch.profile` exige un champ `config`. `executor` n'est plus un champ réservé : c'est `infrastructure` qui l'est (le monde simulé), et `executor` est maintenant un champ inconnu. `schemas/level.schema.json` régénéré.
+- **Remarque** : la régénération a aussi remis dans le schéma les `required` des vérifications `task_concurrency`, `task_resources`, `shared_resource` et `treatment_budget`, que le fichier versionné avait perdus.
+- **Reste** : le simulateur ne lit pas encore `launch` (il faudra le brancher sur `resolveConfig` quand #161 sera fusionnée) ; le modèle d'`infrastructure` arrive avec l'ordonnanceur.
+
 ### 2026-12-15 — Sélecteurs de configuration par process (#137, famille 10, PR 3b)
 - **Fait** : `processSettings(config, { name, labels, directives })` (`config/process.ts`) rend les réglages d'un process. Priorité sondée avec 26.10.7 grâce à des process `exec:` qui impriment `task.*` : réglage générique de `process {}` < directive écrite dans le process < blocs `withLabel:` < blocs `withName:` ; à l'intérieur d'une famille, tous les blocs qui correspondent s'appliquent dans l'ordre du **fichier** (pas dans celui des labels du process). Motif = expression régulière qui doit couvrir le nom entier (`'AL'` ne correspond pas à `ALIGN_ONE`, `'ALIGN_*'` non plus, `'.*ONE'` oui), `!` initial nie. Quatre cas `conformance/config-process/<nom>/`, enregistrés par `pnpm conformance:record config-process/<nom>`.
 - **Piège** : le vrai Nextflow refuse une tâche qui demande plus de CPU que la machine (`Task requirement exceeds available CPUs`) : les cas restent à 4 CPU au plus.

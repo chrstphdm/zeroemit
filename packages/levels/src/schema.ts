@@ -116,6 +116,17 @@ export const TreatmentBudgetCheck = Type.Object({
 },closed);
 export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck]);
 
+/** `-profile a,b` and `--name value`: profile names and parameter values of the launch. */
+export const Launch = Type.Object(
+  {
+    profile: Type.Optional(Type.Array(Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$" }), { minItems: 1, uniqueItems: true })),
+    params: Type.Optional(
+      Type.Record(Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$" }), Type.Union([Type.String(), Type.Number(), Type.Boolean()]), { minProperties: 1, additionalProperties: false }),
+    ),
+  },
+  { ...closed, minProperties: 1 },
+);
+
 export const Level = Type.Object(
   {
     id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
@@ -132,6 +143,8 @@ export const Level = Type.Object(
     files: Type.Optional(Type.Record(Type.String(), Type.String())),
     starter: Code,
     config: Type.Optional(Type.String()),
+    // Browser levels only (ADR 0028): what the command line would give, fixed by the level, never by the player.
+    launch: Type.Optional(Launch),
     checks: Type.Array(Check, { minItems: 1 }),
     hints: Type.Array(I18nText, { minItems: 3, maxItems: 3 }),
     solution: Code,
@@ -155,6 +168,7 @@ export type LevelMap = Type.Static<typeof LevelMap>;
 export type Code = Type.Static<typeof Code>;
 export type Check = Type.Static<typeof Check>;
 export type Level = Type.Static<typeof Level>;
+export type Launch = Type.Static<typeof Launch>;
 
 /**
  * Fields described in docs/07-format-niveau.md whose shape is not specified
@@ -164,7 +178,7 @@ export const RESERVED_FIELDS = [
   "variants",
   "leaderboard",
   "stations",
-  "executor",
+  "infrastructure",
   "scores",
 ] as const;
 

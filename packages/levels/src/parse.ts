@@ -156,6 +156,12 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
       out.push(issue(["checks", i, "catches_fault"], "'catches_fault' needs the stations of bin/: Docker does not pass ZEROEMIT_FAULTY_STATION to the container (ADR 0014)"));
     }
   });
+  if (level.launch !== undefined) {
+    if (level.mode !== "browser") out.push(issue(["launch"], "'launch' is for browser levels only: a local level passes its options to nf-test (ADR 0028)"));
+    if (level.mode === "browser" && level.launch.profile !== undefined && level.config === undefined) {
+      out.push(issue(["launch", "profile"], "'launch.profile' needs a 'config' that declares the profile (Unknown configuration profile otherwise)"));
+    }
+  }
   if (level.mode === "browser" && level.environment !== undefined) {
     out.push(issue(["environment"], "'environment' is for local levels only: the browser simulates the stations"));
   }

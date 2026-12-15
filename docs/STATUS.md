@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `print`, `printf`, `instanceof` (#137, mission opérateurs, 4)
+
+`print` et `printf` gardent le texte sans fin de ligne pour le prochain affichage (un `view` ou un `println` s'y accole, comme sur un terminal). `printf` : `%s %S %d %x %o %n %%`, drapeaux `-`, `0`, `+`, largeur, précision ; un seul argument liste est déplié ; argument manquant : « Format specifier '%s' » ; le reste est refusé car il dépend de la langue (`%f`, `%,d`) ou de Java (Map, `null`). `instanceof`, `!(…)` et `x in Type` sur les types que le simulateur connaît ; `String` est refusé (un GString n'en est pas un en Groovy). Piège : `x !instanceof T` n'est pas lu par l'analyseur du simulateur (écrire `!(x instanceof T)`). `filter(Type)` viendra après la fusion de #181. Cas `print-printf-types`.
+
 ### 2026-12-15 — Expressions régulières : `~/re/`, `==~`, `=~`, `filter` (#137, mission opérateurs, 3)
 
 `~/re/` (Pattern, affiché comme sa source), `==~` (texte entier), `=~` (matcher : vrai si `find()`, `find`, `matches`, `groupCount`, `m[i]`, `m[i][j]`, `size`), `String.matches`, `filter(~/re/)` (texte entier, une valeur non texte est refusée) et `filter(valeur)` (égalité). Le traducteur Java vers JavaScript de `string-methods.ts` reste la seule porte d'entrée : ce qui se lit différemment est refusé. Cas `regex-basics`. `filter(Type)` viendra avec `instanceof`.

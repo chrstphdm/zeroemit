@@ -99,3 +99,27 @@ jobs:
           name: rc-beta-combined-game
           path: packages/game/dist/
           if-no-files-found: error
+      - name: Install locked browser test dependencies
+        working-directory: .zeroemit/flowrenderer
+        run: npm run test:visual
+      - name: Install Chromium
+        working-directory: .zeroemit/flowrenderer/examples/svelte-consumer
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the combined game
+        env:
+          RC_PLAYWRIGHT: ${{ github.workspace }}/.zeroemit/flowrenderer/examples/svelte-consumer/node_modules/@playwright/test
+        run: |
+          pnpm --filter @zeroemit/game preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/rc-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node packages/game/browser/rc-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc-browser-smoke
+          path: rc-browser-smoke.png
+          if-no-files-found: warn

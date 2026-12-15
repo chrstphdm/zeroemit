@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
+- **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.
+- **Reste** : appliquer `process {}` aux tâches (`task.*`, directives dynamiques), puis l'ordonnanceur.
+
 ### 2026-12-15 — Listes de `Duration` et de `MemoryUnit` (#137, famille 6)
 - **Fait** : `sort`, `toSorted`, `max`, `min`, `sum`, `unique` et `toUnique` sur une liste de durées ou une liste de quantités. Cas `list-units` enregistré avec Nextflow 26.10.7 (`[2.h, 1.h].max()` rend `2h`, `[1.h, 60.min].unique()` rend `[1h]`, `[1.GB, 512.MB].sum()` rend `1.5 GB`).
 - **Refusé, avec message** : un mélange de types (`[1.h, 2].max()`, `[1.h, 'a'].sum()`, `[1.h, 1.GB].sort()`), que Nextflow refuse aussi.

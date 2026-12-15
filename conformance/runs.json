@@ -1931,6 +1931,30 @@
         "process.cpus = 1"
       ]
     },
+    "launch/legacy": {
+      "exit": 0,
+      "stdout": [
+        "x=31 name=n flag=true y=cfg"
+      ]
+    },
+    "launch/typed": {
+      "exit": 0,
+      "stdout": [
+        "x=4 name=a flag=true other=8"
+      ]
+    },
+    "launch/typed-convert": {
+      "exit": 0,
+      "stdout": [
+        "x=8 name=7 flag=false other=4"
+      ]
+    },
+    "launch/typed-profile": {
+      "exit": 0,
+      "stdout": [
+        "x=9 name=from-p flag=true other=2"
+      ]
+    },
     "levels/act-01-read-the-map/01-a-tile-reading.yaml": {
       "exit": 0,
       "stdout": [

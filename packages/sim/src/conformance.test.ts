@@ -102,8 +102,20 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
   });
 
+  it("covers every launch case directory", () => {
+    const cases = readdirSync(join(root, "conformance/launch")).map((name) => `launch/${name}`);
+    expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
+  });
+
   for (const [key, want] of Object.entries(recorded.runs)) {
-    if (key.startsWith("config-process/")) {
+    if (key.startsWith("launch/")) {
+      it(`${key}: parameters from the configuration, the profiles and the launch line, like \`nextflow run -profile --name\``, () => {
+        const files = caseFiles(join(root, "conformance", key));
+        const launch = JSON.parse(files["launch.json"]!) as NonNullable<NonNullable<Parameters<typeof run>[1]>["launch"]>;
+        const result = run(files["main.nf"]!, { files, launch });
+        expectSameOutput(result, want, false);
+      });
+    } else if (key.startsWith("config-process/")) {
       it(`${key}: the settings of each process, like the task.* of Nextflow`, () => {
         const dir = join(root, "conformance", key);
         const script = lintScript(readFileSync(join(dir, "main.nf"), "utf8")).script!;
@@ -156,7 +168,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         const script = files["main.nf"]!;
         const unordered = parsed.level.checks.some((c) => ("view" in c && c.view.unordered === true) || "treatment_budget" in c);
         for (const seed of SEEDS) {
-          const result = run(script, { files, seed, ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
+          const result = run(script, { files, seed, ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }), ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
         }

@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `branch` avec `return`, `tuple()` (#137, mission opérateurs, 2)
+
+`return valeur` en fin de bloc d'étiquette de `branch` donne la valeur du bloc, comme une dernière expression (sonde Nextflow 26.10.7) ; un `return` ailleurs reste refusé. `tuple(a, b)` donne la liste `[a, b]`. Cas `branch-return-tuple`.
+
 ### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
 - **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
 - **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.

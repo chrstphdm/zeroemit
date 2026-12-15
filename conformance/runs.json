@@ -40,6 +40,20 @@
         "plastics: [A02, 0, 15]"
       ]
     },
+    "cases/branch-return-tuple": {
+      "exit": 0,
+      "stdout": [
+        "3",
+        "[A01, 84]",
+        "[B01, 14]",
+        "[]",
+        "[a, 1]",
+        "big 10",
+        "big 5",
+        "small 100",
+        "true"
+      ]
+    },
     "cases/channel-factories": {
       "exit": 0,
       "stdout": [

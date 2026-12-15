@@ -1,0 +1,267 @@
+[
+  {
+    "name": "a1-interp-nobrace",
+    "code": "\n\nworkflow {\ndef tile = 'A01'\ndef oil = 42\nprintln(\"Tile $tile: $oil units\")\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-concat",
+    "code": "\n\nworkflow {\ndef tile = 'A01'\ndef oil = 42\nprintln('Tile ' + tile + ': ' + oil + ' units')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-single-interp",
+    "code": "\n\nworkflow {\ndef tile = 'A01'\nprintln('Tile ${tile}')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-slashy",
+    "code": "\n\nworkflow {\ndef tile = 'A01'\nprintln(/Tile ${tile}/)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-dollar-slashy",
+    "code": "\n\nworkflow {\ndef tile = 'A01'\nprintln($/Tile ${tile}/$)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-triple",
+    "code": "\n\nworkflow {\ndef tile = 'A01'\nprintln(\"\"\"Tile ${tile}\"\"\")\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-prop-expr",
+    "code": "\n\nworkflow {\ndef r = [tile: 'A01', n: 2]\nprintln(\"T ${r.tile} ${r.n * 2} ${r['tile']} $r.tile\")\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-string-format",
+    "code": "\n\nworkflow {\nprintln(String.format('%s: %d', 'A01', 42))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-format-method",
+    "code": "\n\nworkflow {\nprintln('%s: %d'.formatted('A01', 42))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-println-cmd",
+    "code": "\n\nworkflow {\nprintln 'hello'\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-print",
+    "code": "\n\nworkflow {\nprint('a')\nprint('b\\n')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-map-bracket",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8]\nprintln(p['oil'])\nprintln(p.get('metals'))\nprintln(p.get('solvents'))\nprintln(p.get('solvents', 0))\nprintln(p.solvents)\nprintln(p.containsKey('solvents'))\nprintln('solvents' in p)\nprintln(p.keySet().contains('solvents'))\nprintln(p.solvents != null)\nprintln(p.oil ?: 'none')\nprintln(p.containsKey('oil') ? 'yes' : 'no')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-map-iter",
+    "code": "\n\nworkflow {\ndef p = [oil: 42, metals: 8]\np.each { k, v -> println(\"$k=$v\") }\np.each { e -> println(\"${e.key}:${e.value}\") }\np.eachWithIndex { e, i -> println(\"$i ${e.key}\") }\nprintln(p.keySet())\nprintln(p.values())\nprintln(p.size())\nprintln(p.collect { k, v -> k })\nprintln(p.entrySet().collect { e -> e.value })\nprintln(p.findAll { k, v -> v > 10 })\nprintln(p.any { k, v -> v > 40 })\nprintln(p.every { k, v -> v > 40 })\nprintln(p.count { k, v -> v > 10 })\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-map-ops",
+    "code": "\n\nworkflow {\ndef p = [oil: 42]\np.metals = 8\np['plastics'] = 3\nprintln(p)\np.remove('oil')\nprintln(p)\nprintln(p + [x: 1])\nprintln(p.isEmpty())\nprintln([:].isEmpty())\nprintln(p.sort { a, b -> a.value <=> b.value })\nprintln(p.keySet().sort())\nprintln(p.collectEntries { k, v -> [k.toUpperCase(), v * 2] })\nprintln(p.subMap(['metals']))\nprintln(p.min { e -> e.value }.key)\nprintln(p.max { e -> e.value }.key)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-closure-var",
+    "code": "def total(reading) {\n  def t = 0\n  reading.pollutants.each { k, v -> t += v }\n  return t\n}\n\nworkflow {\nprintln(total([pollutants: [oil: 42, metals: 8]]))\nprintln(total([pollutants: [:]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-inject",
+    "code": "def total(reading) { reading.pollutants.values().inject(0) { acc, v -> acc + v } }\n\nworkflow {\nprintln(total([pollutants: [oil: 42, metals: 8]]))\nprintln(total([pollutants: [:]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-sum0",
+    "code": "def total(reading) { reading.pollutants.values().sum(0) }\n\nworkflow {\nprintln(total([pollutants: [oil: 42, metals: 8]]))\nprintln(total([pollutants: [:]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-collect",
+    "code": "def total(reading) { reading.pollutants.collect { k, v -> v }.sum() ?: 0 }\n\nworkflow {\nprintln(total([pollutants: [oil: 42]]))\nprintln(total([pollutants: [:]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-entries",
+    "code": "def total(reading) { reading.pollutants.entrySet().sum { e -> e.value } ?: 0 }\n\nworkflow {\nprintln(total([pollutants: [oil: 42, metals: 8]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-sumclosure",
+    "code": "def total(reading) { reading.pollutants.sum { k, v -> v } ?: 0 }\n\nworkflow {\nprintln(total([pollutants: [oil: 42, metals: 8]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-explicit-return-if",
+    "code": "def total(reading) {\n  if (reading.pollutants.isEmpty()) {\n    return 0\n  }\n  return reading.pollutants.values().sum()\n}\n\nworkflow {\nprintln(total([pollutants: [oil: 42, metals: 8]]))\nprintln(total([pollutants: [:]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-typed",
+    "code": "int total(Map reading) {\n  return reading.pollutants.values().sum() ?: 0\n}\n\nworkflow {\nprintln(total([pollutants: [oil: 42]]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-total-typed-def",
+    "code": "def total(Map reading, int base = 0) {\n  return base + (reading.pollutants.values().sum() ?: 0)\n}\n\nworkflow {\nprintln(total([pollutants: [oil: 42]]))\nprintln(total([pollutants: [oil: 42]], 5))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-cond-ternary",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.each { r ->\n  def oil = r.pollutants?.oil ?: 0\n  println(\"${r.tile}: ${oil > 10 ? 'polluted' : oil > 0 ? 'below threshold' : 'clean'}\")\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-cond-nullcheck",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.each { r ->\n  if (r.pollutants == null) {\n    println(\"${r.tile}: clean\")\n  } else if (r.pollutants.oil > 10) {\n    println(\"${r.tile}: polluted\")\n  } else if (r.pollutants.oil) {\n    println(\"${r.tile}: below\")\n  } else {\n    println(\"${r.tile}: clean\")\n  }\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-cond-bang",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.each { r ->\n  if (!r.pollutants) { println(\"${r.tile}: empty\"); return }\n  println(\"${r.tile}: has\")\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-cond-safe-get",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.each { r ->\n  def oil = r.pollutants?.get('oil')\n  println(\"${r.tile}: ${oil}\")\n  def x = r?.pollutants?.containsKey('oil')\n  println(x)\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-cond-and-or",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.each { r ->\n  def oil = r.pollutants?.oil\n  if (oil != null && oil > 10 || r.zone == 'B' && !oil) println(r.tile)\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-cond-else-if-chain-nobrace",
+    "code": "\n\nworkflow {\ndef x = 5\nif (x > 3) println('big')\nelse println('small')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-eachWithIndex",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.eachWithIndex { r, i -> println(\"${i + 1}. ${r.tile}\") }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-list-ops",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nprintln(readings.size())\nprintln(readings[0].tile)\nprintln(readings.first().tile)\nprintln(readings.last().tile)\nprintln(readings[-1].tile)\nprintln(readings*.tile)\nprintln(readings.collect { r -> r.tile })\nprintln(readings.tile)\nprintln(readings.findAll { r -> r.zone == 'A' }*.tile)\nprintln(readings.find { r -> r.zone == 'B' }.tile)\nprintln(readings.any { r -> r.zone == 'C' })\nprintln(readings.count { r -> r.zone == 'A' })\nprintln(readings.groupBy { r -> r.zone }.keySet())\nprintln(readings.countBy { r -> r.zone })\nprintln(readings.sort { r -> r.tile }.reverse()*.tile)\nprintln(readings.take(2)*.tile)\nprintln(readings.drop(4)*.tile)\nprintln(readings.indexOf(readings[2]))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-groupby-each",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nreadings.groupBy { r -> r.zone }.each { zone, rs -> println(\"Zone ${zone}: ${rs.size()}\") }\nreadings.groupBy { r -> r.zone }.each { e -> println(\"Zone ${e.key}: ${e.value.size()}\") }\nreadings.groupBy { r -> r.zone }.collectEntries { z, rs -> [z, rs.size()] }.each { z, n -> println(\"$z $n\") }\nreadings.countBy { r -> r.zone }.each { z, n -> println(\"$z $n\") }\nprintln(readings.groupBy { r -> r.zone }.collect { z, rs -> \"$z=${rs.size()}\" }.join(', '))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-sum-expr",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\nprintln(readings.collect { r -> r.pollutants?.values()?.sum() ?: 0 }.sum())\nprintln(readings.sum { r -> r.pollutants?.values()?.sum() ?: 0 })\nprintln(readings.inject(0) { acc, r -> acc + (r.pollutants?.values()?.sum() ?: 0) })\nprintln(readings.findAll { r -> r.pollutants }.collect { r -> r.pollutants.values().sum() }.max())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-threshold-filter",
+    "code": "\n\nworkflow {\ndef readings = [\n [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]],\n [tile: 'A02', zone: 'A', pollutants: [plastics: 15]],\n [tile: 'A03', zone: 'A', pollutants: null],\n [tile: 'B01', zone: 'B', pollutants: [solvents: 20, forever: 5]],\n [tile: 'B02', zone: 'B', pollutants: [oil: 6, forever: 3]],\n [tile: 'B03', zone: 'B', pollutants: [metals: 12]],\n]\ndef threshold = 10\ndef polluted = readings.findAll { r -> (r.pollutants?.values()?.sum() ?: 0) > threshold }\nprintln(polluted.collect { r -> r.tile }.join(', '))\nprintln(polluted.size())\nprintln(polluted.collect { r -> r.tile }.sort().join(', '))\nprintln(polluted.collect { r -> r.tile }.toString())\nprintln(polluted*.tile.join('-'))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-for",
+    "code": "\n\nworkflow {\ndef xs = [1, 2, 3]\nfor (x in xs) {\n  println(x)\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-while",
+    "code": "\n\nworkflow {\ndef i = 0\nwhile (i < 3) {\n  println(i)\n  i++\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-switch",
+    "code": "\n\nworkflow {\ndef x = 'a'\nswitch (x) {\n  case 'a':\n    println('A')\n    break\n  default:\n    println('other')\n}\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-it",
+    "code": "\n\nworkflow {\n[1, 2].each { println(it) }\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-class",
+    "code": "\n\nworkflow {\nclass Foo {}\nprintln(1)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-import",
+    "code": "\n\nworkflow {\nimport groovy.json.JsonSlurper\nprintln(1)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-strict-uppercase-channel",
+    "code": "\n\nworkflow {\nChannel.of(1, 2).view()\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-incr-ops",
+    "code": "\n\nworkflow {\ndef i = 0\ni++\ni += 2\ni -= 1\ni *= 3\nprintln(i)\nprintln(i % 4)\nprintln(i / 2)\nprintln(i.intdiv(2))\nprintln(7 / 2)\nprintln(Math.max(1, 2))\nprintln(Math.round(2.5))\nprintln(Math.abs(-3))\nprintln((int) 3.7)\nprintln(3.7 as int)\nprintln(Math.floor(3.7))\nprintln(Math.ceil(3.2))\nprintln(10 ** 2)\nprintln(2 ** 10)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-string-methods",
+    "code": "\n\nworkflow {\ndef s = 'A01'\nprintln(s[0])\nprintln(s[1..2])\nprintln(s.substring(1))\nprintln(s.take(1))\nprintln(s.drop(1))\nprintln(s.charAt(0))\nprintln(s.toLowerCase())\nprintln(s.length())\nprintln(s.size())\nprintln(s.startsWith('A'))\nprintln(s.padLeft(5, '0'))\nprintln(s.reverse())\nprintln(s.contains('0'))\nprintln(s * 2)\nprintln(s.replace('0', 'x'))\nprintln(s.replaceAll('[0-9]', '#'))\nprintln(s =~ /\\d+/)\nprintln(s ==~ /A\\d+/)\nprintln(s.split('0'))\nprintln(s.toList())\nprintln(s.isNumber())\nprintln('42'.toInteger() + 1)\nprintln('4.5'.toDouble())\nprintln(s.capitalize())\nprintln(s.center(7, '*'))\nprintln(s.indexOf('0'))\nprintln(s.endsWith('1'))\nprintln(s.trim())\nprintln(\"a,b\".tokenize(','))\nprintln(s.equalsIgnoreCase('a01'))\nprintln(s.compareTo('A02'))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-def-types",
+    "code": "\n\nworkflow {\nString a = 'x'\nint b = 3\nList<String> c = ['a']\nMap<String, Integer> d = [k: 1]\nboolean e = true\ndouble f = 1.5\nlong g = 5\nprintln(\"$a $b $c $d $e $f $g\")\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-lists-nested",
+    "code": "\n\nworkflow {\ndef m = [[1, 2], [3, 4]]\nprintln(m.flatten())\nprintln(m.collect { r -> r.sum() })\nprintln(m.transpose())\nprintln(m*.first())\nprintln(m.sum())\nprintln(m.collectMany { r -> r })\nprintln(m[1][0])\nprintln(m.inject([]) { acc, r -> acc + r })\nprintln([3, 1, 2].sort())\nprintln([3, 1, 2].sort(false) { a, b -> b <=> a })\nprintln([1, 2, 3].reverse())\nprintln([1, 2, 2].unique())\nprintln([1, 2, 3].contains(2))\nprintln([1, 2, 3].sum())\nprintln([1, 2, 3].max())\nprintln([1, 2, 3].join('-'))\nprintln([1, 2, 3] + [4])\nprintln([1, 2, 3] - [2])\nprintln([1, 2, 3].indexOf(3))\nprintln([1, 2, 3][1..2])\nprintln([1, 2, 3].isEmpty())\nprintln([] ?: 'empty')\nprintln([1, 2, 3].findIndexOf { x -> x > 1 })\nprintln((1..3).collect { x -> x * 2 })\nprintln((1..<3).toList())\nprintln([1, 2, 3].withIndex())\nprintln([1, 2, 3].collate(2))\nprintln([1, 2, 3, 4].split { x -> x > 2 })\nprintln([1, 2, 3].take(2))\nprintln([[a: 1], [a: 2]].sum { m -> m.a })\nprintln([1, 2, 3].average())\nprintln([\"b\", \"a\"].sort())\nprintln([1, 2, 3].min())\nprintln(['a', 'b'].join())\nprintln([1, 2, 3].tail())\nprintln([1, 2, 3].init())\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-spread-call",
+    "code": "def f(a, b) { a + b }\n\nworkflow {\nprintln(f(*[1, 2]))\ndef l = [1, 2]\nprintln([*l, 3])\nprintln([a: 1, *: [b: 2]])\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-closure-var",
+    "code": "\n\nworkflow {\ndef double = { x -> x * 2 }\nprintln(double(4))\nprintln([1, 2].collect(double))\ndef add = { a, b -> a + b }\nprintln(add(1, 2))\nprintln(add.call(1, 2))\ndef c = { -> 5 }\nprintln(c())\nprintln([1, 2, 3].inject(0, add))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-func-default-named",
+    "code": "def greet(name, greeting = 'Hello') { \"$greeting $name\" }\ndef f(Map opts = [:]) { opts.x ?: 'none' }\n\nworkflow {\nprintln(greet('A'))\nprintln(greet('A', 'Hi'))\nprintln(f())\nprintln(f(x: 3))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-assert",
+    "code": "\n\nworkflow {\nassert 1 + 1 == 2\nassert 2 > 1 : 'msg'\nprintln('ok')\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-elvis-assign",
+    "code": "\n\nworkflow {\ndef x = null\nx = x ?: 5\nprintln(x)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-nullsafe",
+    "code": "\n\nworkflow {\ndef r = null\nprintln(r?.a)\nprintln(r?.a?.b)\nprintln(r?.size())\nprintln(r == null)\nprintln(r.is(null))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-multiassign",
+    "code": "\n\nworkflow {\ndef (a, b) = [1, 2]\nprintln(\"$a $b\")\ndef (x, y) = 'A01'.split('0')\nprintln(\"$x $y\")\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "a1-ternary-nested",
+    "code": "\n\nworkflow {\ndef n = 5\nprintln(n > 3 ? n > 4 ? 'a' : 'b' : 'c')\nprintln(n in [1, 5] ? 'in' : 'out')\nprintln(!(n in [1, 2]))\nprintln(n instanceof Integer)\nprintln(n.class.simpleName)\nprintln(n.toString().padLeft(3, '0'))\nprintln(n.getClass().getName())\n}\n",
+    "unordered": false
+  }
+]

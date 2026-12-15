@@ -1,0 +1,8 @@
+{
+  "tile": "C01",
+  "zone": "C",
+  "terrain": "rock",
+  "pollutants": {
+    "metals": 11
+  }
+}

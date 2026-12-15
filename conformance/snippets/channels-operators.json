@@ -1,0 +1,527 @@
+[
+  {
+    "name": "c-frompath-view",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-viewclosure",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').view { f -> f.name }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-viewimplicit",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').view { f -> \"${f.baseName}: ${f.size()}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-props",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').view { f -> [f.name, f.baseName, f.simpleName, f.extension, f.parent.name, f.isFile(), f.exists()].join(' ') }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-text",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').view { f -> f.text.size() }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-readlines",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').view { f -> f.readLines().size() }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-two-patterns",
+    "code": "\n\nworkflow {\nchannel.fromPath(['map/tiles/A*.json', 'map/tiles/B*.json']).view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-braces",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/{A,B}*.json').view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-q",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/?01.json').view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-file",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').view { f -> f.name }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-checkifexists",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json', checkIfExists: true).view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-nomatch",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/nothing/*.json').view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-frompath-nomatch-check",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/nothing/*.json', checkIfExists: true).view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromlist",
+    "code": "\n\nworkflow {\ndef mission = ['A01', 'A03', 'B02']\nchannel.fromList(mission).map { tile -> \"Mission: ${tile}\" }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-of-spread",
+    "code": "\n\nworkflow {\ndef mission = ['A01', 'A03', 'B02']\nchannel.of(*mission).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-of-list",
+    "code": "\n\nworkflow {\nchannel.of(['A01', 'A03']).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-of-multi",
+    "code": "\n\nworkflow {\nchannel.of('A01', 'A03', 'B02').map { t -> t + '!' }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-of-range",
+    "code": "\n\nworkflow {\nchannel.of(1..3).view()\nchannel.of(1..3).map { x -> x * 2 }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-of-map",
+    "code": "\n\nworkflow {\nchannel.of([a: 1], [a: 2]).view { m -> m.a }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromlist-view-closure",
+    "code": "\n\nworkflow {\nchannel.fromList([1, 2, 3]).view { x -> \"n=$x\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-map-string-methods",
+    "code": "\n\nworkflow {\nchannel.of('A01', 'B02').map { t -> t.toLowerCase() }.view()\nchannel.of('A01', 'B02').map { t -> t[0] }.view()\nchannel.of('A01', 'B02').map { t -> t.take(1) }.view()\nchannel.of('A01', 'B02').map { t -> t.substring(1) }.view()\nchannel.of('A01', 'B02').map { t -> \"$t!\" }.view()\nchannel.of('A01', 'B02').map { t -> t.size() }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-map-tuple",
+    "code": "\n\nworkflow {\nchannel.of('A01', 'B02').map { t -> [t, t[0]] }.view()\nchannel.of('A01', 'B02').map { t -> [id: t, zone: t[0]] }.view()\nchannel.of('A01', 'B02').map { t -> tuple(t, t[0]) }.view { a, b -> \"$a $b\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-map-multi-param",
+    "code": "\n\nworkflow {\nchannel.of(['A01', 1], ['B02', 2]).map { id, n -> \"$id $n\" }.view()\nchannel.of(['A01', 1], ['B02', 2]).map { pair -> pair[0] + pair[1] }.view()\nchannel.of(['A01', 1], ['B02', 2]).map { pair -> pair.first() }.view()\nchannel.of(['A01', 1], ['B02', 2]).map { pair -> pair.collect { x -> \"$x\" }.join('|') }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromfilepairs",
+    "code": "\n\nworkflow {\nchannel.fromFilePairs('map/pairs/*_{before,after}.json').map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromfilepairs-pair",
+    "code": "\n\nworkflow {\nchannel.fromFilePairs('map/pairs/*_{before,after}.json').map { pair -> pair[0] }.view()\nchannel.fromFilePairs('map/pairs/*_{before,after}.json').view { id, files -> \"$id ${files*.name}\" }\nchannel.fromFilePairs('map/pairs/*_{before,after}.json').view { id, files -> \"$id ${files.collect { f -> f.name }}\" }\nchannel.fromFilePairs('map/pairs/*_{before,after}.json').view { id, files -> \"$id ${files.size()}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromfilepairs-size",
+    "code": "\n\nworkflow {\nchannel.fromFilePairs('map/pairs/*_{before,after}.json', size: 1).view { id, files -> \"$id\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromfilepairs-flat",
+    "code": "\n\nworkflow {\nchannel.fromFilePairs('map/pairs/*_{before,after}.json', flat: true).view { id, a, b -> \"$id ${a.name} ${b.name}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-fromfilepairs-sorted",
+    "code": "\n\nworkflow {\nchannel.fromFilePairs('map/pairs/*_{before,after}.json').toSortedList { a, b -> a[0] <=> b[0] }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-mix",
+    "code": "\n\nworkflow {\ndef a = channel.fromPath('map/tiles/A*.json')\ndef b = channel.fromPath('map/tiles/B*.json')\na.mix(b).view { f -> \"${f.baseName} (zone ${f.baseName[0]})\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-mix-multi",
+    "code": "\n\nworkflow {\ndef a = channel.of(1)\ndef b = channel.of(2)\ndef c = channel.of(3)\na.mix(b, c).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-mix-assign",
+    "code": "\n\nworkflow {\nteamA = channel.fromPath('map/tiles/A*.json')\nteamB = channel.fromPath('map/tiles/B*.json')\nteamA.mix(teamB).view { f -> f.baseName }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-concat",
+    "code": "\n\nworkflow {\nchannel.of(1, 2).concat(channel.of(3)).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-filter-closure",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3, 4).filter { n -> n % 2 == 0 }.view()\nchannel.of('a', 'bb').filter { s -> s.size() > 1 }.view()\nchannel.of(1, 2, 3).filter { n -> n > 1 && n < 3 }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-filter-regex",
+    "code": "\n\nworkflow {\nchannel.of('A01', 'B02', 'A03').filter(~/A.*/).view()\nchannel.of('A01', 'B02').filter { t -> t =~ /^A/ }.view()\nchannel.of('A01', 'B02').filter { t -> t.startsWith('A') }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-filter-type",
+    "code": "\n\nworkflow {\nchannel.of(1, 'a', 2).filter(Integer).view()\nchannel.of(1, 'a', 2).filter(String).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-filter-json",
+    "code": "def readTile(f) { new groovy.json.JsonSlurper().parseText(f.text) }\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').map { f -> readTile(f) }.filter { r -> r.pollutants.values().sum() > 10 }.view { r -> \"${r.tile}: ${r.pollutants.values().sum()}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-json-inline",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.view { r -> r.tile }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-json-parse-file",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').map { f -> new groovy.json.JsonSlurper().parse(f) }.view { r -> r.tile }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-json-nested",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.view { r -> r.pollutants.keySet().sort().join(',') }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-json-output",
+    "code": "\n\nworkflow {\nprintln(new groovy.json.JsonOutput().toJson([a: 1, b: [1, 2]]))\nprintln(groovy.json.JsonOutput.toJson([a: 1]))\nprintln(groovy.json.JsonOutput.prettyPrint('{\"a\":1}'))\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "c-splitcsv-header",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).view { row -> \"${row.tile} ${row.zone} ${row.priority}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-plain",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv().view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-skip",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(skip: 1).view { row -> row[0] }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-headerlist",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: ['t', 'z', 'p'], skip: 1).view { row -> \"${row.t}-${row.z}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-bracket",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).view { row -> row['tile'] + row.get('zone') }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-map-card",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-file-concat",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row, file('map/tiles/' + row.tile + '.json')] }.view { row, f -> \"${row.tile} ${f.name}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-card-single-param",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile], file(\"map/tiles/${row.tile}.json\")] }.view { card -> \"${card[0].id} ${card[1].name}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-meta-plus",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile], row.zone] }.map { meta, zone -> [meta + [zone: zone], zone] }.view { meta, z -> \"${meta}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitcsv-strings",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> row.tile }.collect().view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-branch",
+    "code": "def readTile(f) { new groovy.json.JsonSlurper().parseText(f.text) }\n\nworkflow {\ntiles = channel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile, zone: row.zone], file(\"map/tiles/${row.tile}.json\")] }\nsorted = tiles.branch { meta, reading ->\n  oil: readTile(reading).pollutants.containsKey('oil')\n  other: true\n}\nsorted.oil.view { meta, reading -> \"oil: ${meta.id}\" }\nsorted.other.view { meta, reading -> \"other: ${meta.id}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-branch-single",
+    "code": "\n\nworkflow {\nch = channel.of(1, 2, 3, 4, 5)\nr = ch.branch { n ->\n  small: n < 3\n  big: n >= 3\n}\nr.small.view { n -> \"s$n\" }\nr.big.view { n -> \"b$n\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-branch-return",
+    "code": "\n\nworkflow {\nr = channel.of(1, 2, 3).branch { n ->\n  small: n < 2\n    return n * 10\n  big: true\n    return n\n}\nr.small.view()\nr.big.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-branch-ifelse",
+    "code": "\n\nworkflow {\nr = channel.of(1, 2, 3).branch { n ->\n  small: n < 2\n  big: n >= 2\n}\nr.small.view()\nr.big.view()\nprintln(r.size())\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-branch-multi-out",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3).branch { n ->\n  small: n < 2\n  big: n >= 2\n}.set { r }\nr.small.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-branch-named-out",
+    "code": "\n\nworkflow {\ndef ch = channel.of(1, 2, 3).branch { n ->\n  small: n < 2\n  big: n >= 2\n}\nch.small.view { n -> \"s$n\" }\nch.big.view { n -> \"b$n\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-multimap",
+    "code": "\n\nworkflow {\nr = channel.of(1, 2, 3).multiMap { n ->\n  doubled: n * 2\n  tripled: n * 3\n}\nr.doubled.view { n -> \"d$n\" }\nr.tripled.view { n -> \"t$n\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-two-filters",
+    "code": "\n\nworkflow {\ndef t = channel.of(1, 2, 3, 4)\nt.filter { n -> n < 3 }.view { n -> \"low $n\" }\nt.filter { n -> n >= 3 }.view { n -> \"high $n\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-join",
+    "code": "\n\nworkflow {\ndef a = channel.of(['A01', 1], ['B01', 2])\ndef b = channel.of(['A01', 'x'], ['B01', 'y'], ['C01', 'z'])\na.join(b).view()\na.join(b).view { id, n, s -> \"$id $n $s\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-join-cadastre",
+    "code": "\n\nworkflow {\ntiles = channel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile, zone: row.zone], file(\"map/tiles/${row.tile}.json\")] }\ncadastre = channel.fromPath('map/cadastre.csv').splitCsv(header: true).map { row -> [row.tile, row.terrain] }\ntiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }.view { meta, reading -> \"${meta.id}: zone ${meta.zone}, terrain ${meta.terrain} (${reading.name})\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-join-by-meta",
+    "code": "\n\nworkflow {\ntiles = channel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile], row.zone] }\ncad = channel.fromPath('map/cadastre.csv').splitCsv(header: true).map { row -> [[id: row.tile], row.terrain] }\ntiles.join(cad).view { meta, zone, terrain -> \"${meta.id} $zone $terrain\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-join-rowmaps",
+    "code": "\n\nworkflow {\na = channel.fromPath('map/mission.csv').splitCsv(header: true)\nb = channel.fromPath('map/cadastre.csv').splitCsv(header: true)\na.join(b).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-join-by-column",
+    "code": "\n\nworkflow {\na = channel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, row.tile] }\nb = channel.of(['A', 'alpha'], ['B', 'beta'])\na.join(b).view { z, t, n -> \"$z $t $n\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-join-remainder",
+    "code": "\n\nworkflow {\na = channel.of(['A01', 1], ['B01', 2])\nb = channel.of(['A01', 'x'], ['C01', 'z'])\na.join(b, remainder: true).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple",
+    "code": "\n\nworkflow {\ntiles = channel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [[id: row.tile, zone: row.zone], file(\"map/tiles/${row.tile}.json\")] }\ntiles.map { meta, r -> [meta.zone, meta.id] }.groupTuple().view { zone, ids -> \"Zone ${zone}: ${ids}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple-view",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, row.tile] }.groupTuple().view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple-size",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, row.tile] }.groupTuple(size: 1).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple-sort",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, row.tile] }.groupTuple(sort: true).view { z, ts -> \"$z ${ts.join('+')}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple-by",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.tile, row.zone] }.groupTuple(by: 1).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple-map",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, row.tile] }.groupTuple().map { z, ts -> \"$z: ${ts.size()}\" }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-grouptuple-meta",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, [id: row.tile]] }.groupTuple().view { z, metas -> \"$z ${metas*.id}\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-groupby-collect",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.zone, row.tile] }.collect().view()\nchannel.fromPath('map/mission.csv').splitCsv(header: true).collect { row -> row.tile }.view()\nchannel.fromPath('map/mission.csv').splitCsv(header: true).toList().view { rows -> rows.groupBy { r -> r.zone }.keySet() }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine",
+    "code": "\n\nworkflow {\ndef oily = channel.of('A01', 'B02')\ndef agents = channel.of('bact', 'enzyme')\noily.combine(agents).view { t, a -> \"$t with $a\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine-agents",
+    "code": "\n\nworkflow {\nagents = channel.fromPath('map/agents.csv').splitCsv(header: true).filter { row -> row.target == 'oil' }.map { row -> row.agent }\noily = channel.of([[id: 'A01'], 'f1'], [[id: 'B02'], 'f2'])\noily.combine(agents).view { meta, reading, agent -> \"${meta.id} with $agent\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine-reverse",
+    "code": "\n\nworkflow {\nchannel.of('bact', 'enzyme').combine(channel.of('A01', 'B02')).view { a, t -> \"$t with $a\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine-view-plain",
+    "code": "\n\nworkflow {\nchannel.of('a', 'b').combine(channel.of(1, 2)).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine-value",
+    "code": "\n\nworkflow {\nchannel.of('a', 'b').combine(channel.value(1)).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine-list",
+    "code": "\n\nworkflow {\nchannel.of('a', 'b').combine([1, 2]).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-combine-three",
+    "code": "\n\nworkflow {\nchannel.of('a').combine(channel.of(1, 2)).combine(channel.of('x')).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-cross",
+    "code": "\n\nworkflow {\nchannel.of(['a', 1], ['b', 2]).cross(channel.of(['a', 'x'], ['b', 'y'])).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-tolist",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitCsv(header: true).map { row -> [row.tile, 1] }.toList().view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-tolist-sum",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3).toList().view { l -> l.sum() }\nchannel.of(1, 2, 3).sum().view()\nchannel.of(1, 2, 3).count().view()\nchannel.of(1, 2, 3).max().view()\nchannel.of(1, 2, 3).min().view()\nchannel.of(3, 1, 2).toSortedList().view()\nchannel.of(1, 1, 2).unique().view()\nchannel.of(1, 1, 2).distinct().view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-reduce",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3).reduce { a, b -> a + b }.view()\nchannel.of(1, 2, 3).reduce(10) { a, b -> a + b }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-collect-plain",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3).collect().view()\nchannel.of(1, 2, 3).collect().view { l -> l.size() }\nchannel.of(1, 2, 3).collect().map { l -> l.sum() }.view()\nchannel.of(1, 2, 3).collect { n -> n * 2 }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-first-last-take",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3).first().view()\nchannel.of(1, 2, 3).last().view()\nchannel.of(1, 2, 3).take(2).view()\nchannel.of(1, 2, 3).take(-1).view()\nchannel.of(1, 2, 3).first { n -> n > 1 }.view()\nchannel.of(1, 2, 3).until { n -> n > 2 }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-flatten",
+    "code": "\n\nworkflow {\nchannel.of([1, 2], [3, [4]]).flatten().view()\nchannel.of([1, 2], [3]).flatMap { l -> l }.view()\nchannel.of([1, 2], [3]).flatMap { l -> l.collect { x -> x * 2 } }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-ifempty",
+    "code": "\n\nworkflow {\nchannel.empty().ifEmpty('none').view()\nchannel.of(1).ifEmpty('none').view()\nchannel.empty().ifEmpty { 5 }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-set-tap-subscribe",
+    "code": "\n\nworkflow {\nchannel.of(1, 2).set { ch }\nch.view()\nchannel.of(3).tap { t }.view()\nt.view { x -> \"tap $x\" }\nchannel.of(4).subscribe { x -> println(\"sub $x\") }\nchannel.of(5).subscribe onNext: { x -> println(\"n $x\") }, onComplete: { println('done') }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-buffer-collate",
+    "code": "\n\nworkflow {\nchannel.of(1, 2, 3, 4, 5).collate(2).view()\nchannel.of(1, 2, 3, 4, 5).buffer(size: 2).view()\nchannel.of(1, 2, 3, 4, 5).buffer(size: 2, remainder: true).view()\nchannel.of(1, 2, 3, 4).collate(2, false).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-transpose-merge",
+    "code": "\n\nworkflow {\nchannel.of(['a', [1, 2]]).transpose().view()\nchannel.of(1, 2).merge(channel.of('x', 'y')).view()\nchannel.of(1, 2).merge(channel.of('x', 'y')) { a, b -> \"$a$b\" }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splittext",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/mission.csv').splitText().view { l -> l.trim() }\nchannel.fromPath('map/mission.csv').splitText(by: 2).view { l -> l.size() }\nchannel.fromPath('map/mission.csv').splitText { l -> l.trim().toUpperCase() }.view()\nchannel.fromPath('map/mission.csv').splitText(limit: 2).view { l -> l.trim() }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-splitjson",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/A01.json').splitJson().view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-count-etc",
+    "code": "\n\nworkflow {\nchannel.fromPath('map/tiles/*.json').count().view()\nchannel.fromPath('map/tiles/*.json').collect().view { l -> l.size() }\nchannel.fromPath('map/tiles/*.json').toList().view { l -> l.size() }\nchannel.fromPath('map/tiles/*.json').toSortedList { a, b -> a.name <=> b.name }.view { l -> l*.name }\nchannel.fromPath('map/tiles/*.json').toSortedList().view { l -> l*.name }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-value-ops",
+    "code": "\n\nworkflow {\nv = channel.value(5)\nv.map { x -> x * 2 }.view()\nv.view()\nv.combine(channel.of(1, 2)).view()\nv.filter { x -> x > 1 }.view()\nchannel.value(5).view { x -> \"v$x\" }\nchannel.of(1, 2).first().map { x -> x + 1 }.view()\nchannel.of(1, 2).collect().map { l -> l.size() }.view()\nchannel.value([1, 2]).flatten().view()\nchannel.value(1).mix(channel.value(2)).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-view-no-braces",
+    "code": "\n\nworkflow {\nchannel.of(1, 2).view { \"item $it\" }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-view-it",
+    "code": "\n\nworkflow {\nchannel.of(1, 2).view { it }\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-view-verbose",
+    "code": "\n\nworkflow {\nchannel.of(1, 2).view(tag: 'x')\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-chain-format",
+    "code": "\n\nworkflow {\nchannel\n  .of(1, 2)\n  .map { x -> x * 2 }\n  .view()\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "c-workflow-main",
+    "code": "workflow {\n  main:\n  ch = channel.of(1, 2)\n  ch.view()\n}",
+    "unordered": true
+  },
+  {
+    "name": "c-workflow-named",
+    "code": "workflow GO {\n  take: xs\n  main:\n  ys = xs.map { x -> x * 2 }\n  emit: ys\n}\nworkflow {\n  GO(channel.of(1, 2)).view()\n}",
+    "unordered": true
+  },
+  {
+    "name": "c-workflow-named-emit",
+    "code": "workflow GO {\n  take: xs\n  main:\n  ys = xs.map { x -> x * 2 }\n  emit: out = ys\n}\nworkflow {\n  GO(channel.of(1, 2))\n  GO.out.out.view()\n}",
+    "unordered": true
+  },
+  {
+    "name": "c-function-in-pipe",
+    "code": "def label(t) { \"tile ${t}\" }\n\nworkflow {\nchannel.of('A01').map { t -> label(t) }.view()\nchannel.of('A01').map(label).view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-closure-pipe",
+    "code": "\n\nworkflow {\ndef lab = { t -> \"tile ${t}\" }\nchannel.of('A01').map(lab).view()\nchannel.of('A01').map { t -> lab(t) }.view()\n}\n",
+    "unordered": true
+  },
+  {
+    "name": "c-env-file",
+    "code": "\n\nworkflow {\nprintln(file('map/mission.csv').name)\nprintln(file('map/mission.csv').text.size())\nprintln(file('map/mission.csv').readLines().size())\nprintln(file('map/tiles/A01.json').exists())\nprintln(file('map/nothing.json').exists())\nprintln(file('map/tiles').isDirectory())\nprintln(files('map/tiles/*.json').size())\nprintln(file('map/tiles/A01.json').parent.name)\nprintln(file('map/tiles/A01.json').baseName)\n}\n",
+    "unordered": false
+  },
+  {
+    "name": "c-text-lines",
+    "code": "\n\nworkflow {\nfile('map/mission.csv').readLines().each { l -> println(l) }\nfile('map/mission.csv').eachLine { l -> println(l.size()) }\nprintln(file('map/mission.csv').text.split('\\n').size())\nprintln(file('map/mission.csv').text.readLines().size())\nprintln(file('map/mission.csv').text.trim().split('\\n')[1])\n}\n",
+    "unordered": false
+  }
+]

@@ -228,7 +228,7 @@ describe("run", () => {
     ["a `catch` of a class the simulator does not know", "try {\n        println(1 / 0)\n    } catch (e: SomeError) {\n        println(1)\n    }"],
     ["a `catch` of a class that needs the error's class", "try {\n        println([1, 2, 3, 4][1..9])\n    } catch (e: IOException) {\n        println(1)\n    }"],
     ["`as Float`", "println('2' as Float)"],
-    ["`as Set`", "println([1, 2] as Set)"],
+    ["`as Set` of a string", "println('ab' as Set)"],
     ["`as` with type arguments", "println([1] as List<Integer>)"],
     ["a range of strings", "println('a'..'c')"],
     ["a range of decimals", "println(1.5..3)"],

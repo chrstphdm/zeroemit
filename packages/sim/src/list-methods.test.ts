@@ -7,7 +7,7 @@ const lines = (body: string) => run(workflow(body));
 describe("list methods (family 2, #137)", () => {
   it("refuses what it cannot represent faithfully and says why", () => {
     expect(lines("    println([1].getIndices())").error?.kind).toBe("unsupported");
-    expect(lines("    println([2, 1].toSet())").error?.message).toContain("hashing");
+    expect(lines("    println([1.5, 2.5].toSet())").error?.message).toContain("hashing");
   });
 
   it("sorts and removes duplicates in place, and returns the same list", () => {
@@ -54,5 +54,38 @@ describe("list methods (family 2, #137)", () => {
   it("works on a list from a variable, in a closure and on a chained call", () => {
     const body = "    def tiles = [[id: 'B', v: 5], [id: 'A', v: 9]]\n    println(tiles.toSorted { t -> t.id }.collect { t -> t.id }.join(','))\n    println(tiles.collect { t -> t.v }.max())\n    println(tiles.inject(0) { acc, t -> acc + t.v })";
     expect(lines(body).stdout).toEqual(["A,B", "9", "14"]);
+  });
+
+  it("prints a HashSet in the order of its table, as Java does (conformance case sets)", () => {
+    const body = [
+      "println([100, 17, 33, 16, 1].toSet())",
+      "println(['zeta', 'alpha', 'mike', 'bravo', 'x', 'yy'].toSet())",
+      "println([true, false].toSet())",
+      "println(([3, 1, 2] as Set) + [1, 5, 4])",
+      "println([1, 2, 3].toSet() - [2])",
+      "println([3, 1, 2].toSet().intersect([2, 3, 9]))",
+      "println(2 in [1, 2, 3].toSet())",
+      "println([1, 2, 3].toSet() == [3, 2, 1].toSet())",
+      "println([1, 2, 3].toSet() == [1, 2, 3])",
+      "println([1, 2, 3].toSet().findAll { x -> x > 1 })",
+    ].map((l) => `    ${l}`).join("\n");
+    expect(lines(body).stdout).toEqual([
+      "[16, 17, 33, 1, 100]",
+      "[zeta, bravo, x, yy, mike, alpha]",
+      "[false, true]",
+      "[3, 1, 2, 5, 4]",
+      "[1, 3]",
+      "[2, 3]",
+      "true",
+      "true",
+      "false",
+      "[2, 3]",
+    ]);
+  });
+
+  it("refuses sets it cannot print like Java", () => {
+    for (const call of ["[[1], [2]].toSet()", "[1.5].toSet()", "[1, 2].toSet().take(1)", "[1, 2].toSet().reverse()", "'ab' as Set"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
   });
 });

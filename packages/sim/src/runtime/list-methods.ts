@@ -7,6 +7,7 @@
  */
 import type { Position } from "../ast/nodes.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { NfSet } from "./sets.js";
 import { Closure, equals, format, hashKey, integer, truth, typeName, type Value } from "./values.js";
 
 /** Returned when the method is not one of this module's. */
@@ -17,7 +18,6 @@ type Call = (closure: Closure, args: Value[]) => Value;
 /** Methods whose result the simulator cannot represent faithfully: refused, with the reason. */
 const NOT_RECOMMENDED: Readonly<Record<string, string>> = {
   getIndices: "`getIndices` returns a range, which the simulator does not support",
-  toSet: "`toSet` returns a Set, whose print order depends on Java hashing, which the simulator does not reproduce",
 };
 
 function closureOf(value: Value | undefined, name: string, ...counts: number[]): Closure {
@@ -213,6 +213,10 @@ export function listMethod(list: Value[], name: string, args: Value[], call: Cal
       const closure = closureOf(args[0], name, 1);
       return sum(list.map((item) => call(closure, [item])));
     }
+    case "toSet":
+      // A HashSet: printed in the order of its table, which sets.ts reproduces (conformance case sets).
+      arity(0);
+      return NfSet.hashed(list, list.length);
     case "join":
       // join() has the empty string as its separator; join(sep) is the older implementation.
       if (args.length !== 0) return NOT_HANDLED;

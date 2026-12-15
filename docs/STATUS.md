@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `Set` (#137, famille 6, première PR)
+
+- **Fait** : `toSet()` (un `HashSet`), `as Set` (un `LinkedHashSet`), `size`, `isEmpty`, `contains`, `in`, `+`, `-`, `intersect`, `<<`, `add`, `==`, `each`, `findAll`, `collect`, `any`, `every`, `find`, `inject`, `sum`, `max`, `min`, `join`, `sort`, `toSorted`, `groupBy`, `first`, `last`, `toList`. Code dans `runtime/sets.ts`. Cas `sets` (80 lignes) enregistré avec Nextflow 26.10.7.
+- **Le piège** : un `HashSet` s'affiche dans l'ordre de sa table. `sets.ts` reproduit celle de `java.util.HashMap` (hachage des entiers, des chaînes et des booléens, index, doublement, ordre des chaînes). Sondé : `toSet()` crée la table avec pour capacité la taille de la liste (pas le défaut de 16), et `Set + x` avec la somme des tailles ; `-`, `intersect` et `findAll` rendent un `LinkedHashSet`. Vérifié sur 272 expressions tirées au hasard (listes de 0 à 100 éléments, entiers, chaînes et mélanges) sans aucune différence ; 30 d'entre elles sont dans le cas de conformité.
+- **Refusé, avec message** : les éléments décimaux, listes et maps (leur `hashCode` n'est pas reproduit), les chaînes de collision à partir de 64 cases (arbres de Java), `take`, `drop`, `unique`, `[i]`, `containsAll`, `.class`. `count` et `collectEntries` sur un set attendent #153.
+- **Pas fait** : `Path`, `Duration`, `MemoryUnit` (les PR suivantes de la famille 6).
+
 ### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
 
 - **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.

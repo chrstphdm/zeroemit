@@ -14,6 +14,7 @@ workflow {
     channel.fromPath('data/**', maxDepth: 1).view { f -> "depth1 ${f.name}" }
     channel.fromPath('data/**/*.txt', maxDepth: 1).view { f -> "slashdepth1 ${f.name}" }
     channel.fromPath('data/**.txt', maxDepth: 0).view { f -> "depth0 ${f.name}" }
+    channel.fromPath('data/**', maxDepth: -1).view { f -> "negative ${f.name}" }
     channel.fromPath('data/.*').view { f -> "dotglob ${f.name}" }
     channel.fromPath('data/a.txt', checkIfExists: true).view { f -> "exists ${f.name}" }
     channel.fromPath('data/sub', checkIfExists: true).view { f -> "direxists ${f.name}" }

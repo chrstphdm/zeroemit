@@ -53,10 +53,15 @@ function fromPathOptions(named: Named): FromPathOptions {
       }
       options.hidden = value;
     } else if (key === "checkIfExists") {
-      if (typeof value !== "boolean") throw new UnsupportedFeature(`\`checkIfExists\` with a value that is not true or false`);
+      if (typeof value !== "boolean") {
+        throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter 'checkIfExists' for operator 'path' -- Value don't match: class java.lang.Boolean`);
+      }
       options.checkIfExists = value;
     } else if (key === "maxDepth") {
-      if (typeof value !== "number" || !Number.isInteger(value) || value < 0) throw new UnsupportedFeature("`maxDepth` with a value that is not a whole number from 0");
+      if (typeof value !== "number" || !Number.isInteger(value)) {
+        throw new ScriptError(`Value '${format(value)}' cannot be used in in parameter 'maxDepth' for operator 'path' -- Value don't match: class java.lang.Integer`);
+      }
+      // A negative depth finds nothing, like in Nextflow.
       options.maxDepth = value;
     } else {
       throw new UnsupportedFeature(`The option \`${key}\` of \`channel.fromPath\``);

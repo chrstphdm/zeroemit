@@ -1,0 +1,15 @@
+workflow {
+  println([2.h, 1.h, 90.min].max())
+  println([2.h, 1.h, 90.min].min())
+  println([2.h, 1.h, 90.min].sort())
+  println([2.h, 1.h, 90.min].toSorted())
+  println([1.h, 2.h].sum())
+  println([1.h, 60.min].unique())
+  println([1.h, 60.min, 2.h].toUnique())
+  println([2.GB, 1.GB, 512.MB].max())
+  println([2.GB, 1.GB, 512.MB].min())
+  println([2.GB, 1.GB, 512.MB].sort())
+  println([1.GB, 1.GB].unique())
+  println([1.GB, 512.MB].sum())
+  println([1024.MB, 1.GB].toUnique())
+}

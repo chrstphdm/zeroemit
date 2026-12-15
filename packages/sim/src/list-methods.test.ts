@@ -131,4 +131,18 @@ describe("list methods (family 2, #137)", () => {
       expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
     }
   });
+  it("sorts, compares and sums durations and memory sizes (conformance case list-units)", () => {
+    const body = [
+      "println([2.h, 1.h, 90.min].max())",
+      "println([2.h, 1.h, 90.min].sort())",
+      "println([1.h, 2.h].sum())",
+      "println([1.h, 60.min].unique())",
+      "println([2.GB, 1.GB, 512.MB].min())",
+      "println([1.GB, 512.MB].sum())",
+    ].map((l) => `    ${l}`).join("\n");
+    expect(lines(body).stdout).toEqual(["2h", "[1h, 1h 30m, 2h]", "3h", "[1h]", "512 MB", "1.5 GB"]);
+    for (const call of ["[1.h, 2].max()", "[1.h, 'a'].sum()", "[1.h, 1.GB].sort()"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
 });

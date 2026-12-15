@@ -5,14 +5,16 @@ const workflow = (body: string): string => `workflow {\n${body}\n}\n`;
 const lines = (body: string) => run(workflow(body));
 
 describe("list methods (family 2, #137)", () => {
-  it("refuses the undocumented in-place methods and says which documented one to use", () => {
-    const sort = lines("    println([2, 1].sort())");
-    expect(sort.error?.kind).toBe("unsupported");
-    expect(sort.error?.message).toContain("toSorted");
-    const unique = lines("    println([2, 2].unique())");
-    expect(unique.error?.message).toContain("toUnique");
-    expect(lines("    println([[1], [2]].flatten())").error?.message).toContain("collectMany");
+  it("refuses what it cannot represent faithfully and says why", () => {
     expect(lines("    println([1].getIndices())").error?.kind).toBe("unsupported");
+    expect(lines("    println([2, 1].toSet())").error?.message).toContain("hashing");
+  });
+
+  it("sorts and removes duplicates in place, and returns the same list", () => {
+    const body = "    def a = [3, 1, 2, 1]\n    def r = a.sort()\n    r << 9\n    println(a)\n    def b = [3, 1, 3]\n    println(b.unique(false))\n    println(b)\n    println(b.unique())\n    println(b)";
+    expect(lines(body).stdout).toEqual(["[1, 1, 2, 3, 9]", "[3, 1]", "[3, 1, 3]", "[3, 1]", "[3, 1]"]);
+    expect(lines("    println([1, 'a'].sort())").error?.kind).toBe("unsupported");
+    expect(lines("    println([1, 2].sort(1))").error?.kind).toBe("unsupported");
   });
 
   it("leaves the list untouched when sorting or reversing", () => {

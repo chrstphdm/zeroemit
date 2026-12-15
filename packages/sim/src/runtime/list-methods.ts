@@ -14,13 +14,10 @@ export const NOT_HANDLED = Symbol("not handled");
 
 type Call = (closure: Closure, args: Value[]) => Value;
 
-/** Methods that exist in Groovy but that the documentation does not recommend: refused, with the documented way. */
+/** Methods whose result the simulator cannot represent faithfully: refused, with the reason. */
 const NOT_RECOMMENDED: Readonly<Record<string, string>> = {
-  sort: "`sort` changes the list in place and is not documented; use `toSorted`",
-  unique: "`unique` changes the list in place and is not documented; use `toUnique`",
-  flatten: "`flatten` on a list is not documented; use `collectMany`",
   getIndices: "`getIndices` returns a range, which the simulator does not support",
-  toSet: "`toSet` returns a Set, which the simulator does not support",
+  toSet: "`toSet` returns a Set, whose print order depends on Java hashing, which the simulator does not reproduce",
 };
 
 function closureOf(value: Value | undefined, name: string, ...counts: number[]): Closure {
@@ -111,6 +108,41 @@ function sum(values: readonly Value[]): Value {
   throw new UnsupportedFeature("`sum` of values that are not all integers, all strings or all lists");
 }
 
+/** `sort(false)` and `unique(false)` work on a copy; the flag may only come first. */
+function mutateFlag(args: Value[], name: string): [boolean, Value[]] {
+  if (typeof args[0] === "boolean") return [args[0] === false, args.slice(1)];
+  if (args.length > 1) throw new UnsupportedFeature(`\`${name}\` with these arguments`);
+  return [false, args];
+}
+
+function flatten(list: readonly Value[]): Value[] {
+  return list.flatMap((item) => (Array.isArray(item) ? flatten(item) : [item]));
+}
+
+/** The first of each equal element (or key, or comparator class), in order. */
+function uniqueOf(list: readonly Value[], args: Value[], call: Call, name: string): Value[] {
+  if (args.length > 1) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);
+  const kept: Value[] = [];
+  if (args.length === 0) {
+    comparableKind(list, `\`${name}\``);
+    const seen = new Set<string>();
+    for (const item of list) if (!seen.has(hashKey(item))) (seen.add(hashKey(item)), kept.push(item));
+    return kept;
+  }
+  const closure = closureOf(args[0], name, 1, 2);
+  if (closure.paramCount === 1) {
+    const seen = new Set<string>();
+    for (const item of list) {
+      const key = hashKey(call(closure, [item]));
+      if (!seen.has(key)) (seen.add(key), kept.push(item));
+    }
+    return kept;
+  }
+  const compare = comparator(closure, call, list, `\`${name}\``);
+  for (const item of list) if (!kept.some((k) => compare(k, item) === 0)) kept.push(item);
+  return kept;
+}
+
 function collate(list: readonly Value[], args: Value[]): Value {
   let keepRemainder = true;
   const rest = [...args];
@@ -151,31 +183,26 @@ export function listMethod(list: Value[], name: string, args: Value[], call: Cal
       for (const item of items) acc = call(closure, [acc, item]);
       return acc;
     }
+    case "sort": {
+      // In place (the list itself is returned); `sort(false)` sorts a copy. Probed: conformance case list-sort-unique.
+      const [copy, rest] = mutateFlag(args, name);
+      const sorted = sortedCopy(list, rest, call, name);
+      return copy ? sorted : (list.splice(0, list.length, ...sorted), list);
+    }
+    case "unique": {
+      const [copy, rest] = mutateFlag(args, name);
+      const kept = uniqueOf(list, rest, call, name);
+      return copy ? kept : (list.splice(0, list.length, ...kept), list);
+    }
+    case "flatten":
+      arity(0);
+      return flatten(list);
     case "toSorted":
       if (args.length > 1) throw new UnsupportedFeature(`\`toSorted\` with ${args.length} arguments`);
       return sortedCopy(list, args, call, name);
-    case "toUnique": {
+    case "toUnique":
       if (args.length > 1) throw new UnsupportedFeature(`\`toUnique\` with ${args.length} arguments`);
-      const kept: Value[] = [];
-      if (args.length === 0) {
-        comparableKind(list, "`toUnique`");
-        const seen = new Set<string>();
-        for (const item of list) if (!seen.has(hashKey(item))) (seen.add(hashKey(item)), kept.push(item));
-        return kept;
-      }
-      const closure = closureOf(args[0], name, 1, 2);
-      if (closure.paramCount === 1) {
-        const seen = new Set<string>();
-        for (const item of list) {
-          const key = hashKey(call(closure, [item]));
-          if (!seen.has(key)) (seen.add(key), kept.push(item));
-        }
-        return kept;
-      }
-      const compare = comparator(closure, call, list, "`toUnique`");
-      for (const item of list) if (!kept.some((k) => compare(k, item) === 0)) kept.push(item);
-      return kept;
-    }
+      return uniqueOf(list, args, call, name);
     case "max":
     case "min":
       if (args.length > 1) throw new UnsupportedFeature(`\`${name}\` with ${args.length} arguments`);

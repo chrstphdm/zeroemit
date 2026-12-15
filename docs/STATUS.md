@@ -33,6 +33,29 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 `print` et `printf` gardent le texte sans fin de ligne pour le prochain affichage (un `view` ou un `println` s'y accole, comme sur un terminal). `printf` : `%s %S %d %x %o %n %%`, drapeaux `-`, `0`, `+`, largeur, précision ; un seul argument liste est déplié ; argument manquant : « Format specifier '%s' » ; le reste est refusé car il dépend de la langue (`%f`, `%,d`) ou de Java (Map, `null`). `instanceof`, `!(…)` et `x in Type` sur les types que le simulateur connaît ; `String` est refusé (un GString n'en est pas un en Groovy). Piège : `x !instanceof T` n'est pas lu par l'analyseur du simulateur (écrire `!(x instanceof T)`). `filter(Type)` viendra après la fusion de #181. Cas `print-printf-types`.
 
+### 2026-12-15 — Expressions régulières : `~/re/`, `==~`, `=~`, `filter` (#137, mission opérateurs, 3)
+
+`~/re/` (Pattern, affiché comme sa source), `==~` (texte entier), `=~` (matcher : vrai si `find()`, `find`, `matches`, `groupCount`, `m[i]`, `m[i][j]`, `size`), `String.matches`, `filter(~/re/)` (texte entier, une valeur non texte est refusée) et `filter(valeur)` (égalité). Le traducteur Java vers JavaScript de `string-methods.ts` reste la seule porte d'entrée : ce qui se lit différemment est refusé. Cas `regex-basics`. `filter(Type)` viendra avec `instanceof`.
+
+### 2026-12-15 — `branch` avec `return`, `tuple()` (#137, mission opérateurs, 2)
+
+`return valeur` en fin de bloc d'étiquette de `branch` donne la valeur du bloc, comme une dernière expression (sonde Nextflow 26.10.7) ; un `return` ailleurs reste refusé. `tuple(a, b)` donne la liste `[a, b]`. Cas `branch-return-tuple`.
+
+### 2026-12-15 — `multiMap` et `.set` sur plusieurs sorties (#137, mission opérateurs, 1)
+
+`multiMap` : un channel de sortie par étiquette, chaque élément passe par toutes les étiquettes ; l'expression de l'étiquette donne la valeur, ou la dernière expression de son bloc ; les instructions avant la première étiquette s'exécutent d'abord ; un résultat `null` est émis (sonde Nextflow 26.10.7). Étiquette répétée : erreur comme Nextflow ; `return` : refusé. `.set { r }` accepté sur les sorties multiples (`multiMap`, `branch`). Cas `multi-map`.
+
+### 2026-12-15 — Déclarations typées et paramètres par défaut (#137, mission Groovy, 2/N)
+- **Fait** : `String s = ...`, `int n`, `List<String> xs`, paramètres typés, valeurs par défaut (évaluées dans la fonction, après les paramètres précédents) et type de retour. Cas `typed-declarations`.
+- **Sondé** : la syntaxe stricte ne vérifie ni ne convertit les types à l'exécution : `double d = 1` affiche 1, `int n = 3.7` garde 3.7, `String s = 5` reste un entier, `g("a")` sur `int` s'exécute. Le simulateur lit donc le type et l'ignore ; une déclaration sans valeur donne `null`.
+- **Reste refusé** : une valeur par défaut qui n'est pas en dernière position, les closures à paramètres typés.
+
+### 2026-12-15 — Maps modifiables, `null` comparé, spread (#137, mission Groovy, 1/N)
+- **Méthode** : un banc comparatif (ni versionné ni dans la CI) joue des variantes de solutions des actes 1 à 4 dans le simulateur et dans Nextflow 26.10.7 et liste les écarts. Il a montré que les écritures sur map (`counts[zone] = (counts[zone] ?: 0) + 1`), les méthodes de Map, le spread et la comparaison avec `null` manquaient.
+- **Fait** : affectation sur propriété ou index (et composée), comparaisons avec `null`, spread `*.` et `liste.propriété`, méthodes de Map (`get`, `getOrDefault`, `isEmpty`, `entrySet`, `eachWithIndex`, `put`, `putAll`, `remove`, `clear`, `containsValue`, `subMap`, `countBy`, `sort`, `toSorted`, `min`, `max`, `inject` à trois paramètres), `toString()` d'une liste, d'une map ou d'un booléen, `getKey()` et `getValue()`. Cas `null-compare`, `assign-members`, `map-methods`, `spread`.
+- **Sondé** : `null` est plus petit que toute valeur et égal à lui-même ; `m.get(k, d)` range `d` dans la map ; une liste complétée au-delà de sa fin prend des `null` ; `params.n = 1` est permis dans un workflow.
+- **Reste** (prochaines PR) : types annotés (`String x = ...`, paramètres de fonction typés ou avec valeur par défaut), méthodes de chaîne (`take`, `drop`, `formatted`, `String.format`), `print`, `instanceof`, `sum(initial)`, `countBy` sur liste, `Channel.of` en majuscule.
+
 ### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
 - **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
 - **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.
@@ -42,6 +65,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Fait** : `by`, `size`, `remainder`, `sort` ; cas `group-tuple-options` (désordonné) enregistré avec Nextflow 26.10.7. Nouvelle raison de rejet `group-incomplete` (groupe qui n'atteint pas `size` sans `remainder`), avec son texte FR/EN.
 - **Sondé** : une position de clé garde sa place et les autres deviennent des listes (`by: [1, 2]` donne `[[1], a, 10]`) ; `sort` trie chaque liste indépendamment ; un comparateur à un paramètre sert de clé ; `size: 0` ou négatif est ignoré, `size: 2.5` est une erreur ; `by` hors du tuple regroupe tout dans un seul groupe et un `by` négatif fait un groupe par élément (refusés ici).
 - **Refusé, avec message** : `sort: 'hash'` et `'deep'`, `by` négatif ou hors du tuple, valeurs de types mélangés à trier.
+
+### 2026-12-15 — `task.*` et directives dynamiques (#137, famille 10, PR 2)
+- **Fait** : `task` (`attempt`, `cpus`, `memory`, `time`, `process`, `index`, `queue`, `tag`, `maxRetries`) lisible dans le script d'un process et dans les closures de directives (`cpus`, `memory`, `time`, `tag`, `queue`), qui lisent aussi `params` et les entrées ; réglages de `process {}` appliqués par tâche avec la priorité du vrai Nextflow ; `TaskSchedule.taskSettings` garde ce que chaque tâche utilise (mémoire en octets, temps en ms). Cas `task/defaults`, `task/dynamic`, `task/config` (genre de cas : script `echo '…' > r.txt` joué par un exécuteur factice côté simulateur, imprimé par le workflow) et `cases/unit-multiply-left`.
+- **Piège sondé** : `task.name` vaut `A (1)` dans un bloc `exec:` mais null dans un bloc `script:` ; le simulateur le refuse. `task.index` suit l'ordre d'arrivée des entrées, pas l'ordre de fin.
+- **Revue de member_A (sondée)** : `null` d'une closure = non réglé (`cpus` 1) ; le nombre 0 pour `memory`/`time` aussi ; `cpus 0` donne 1 ; `cpus { -1 }` échoue (`Directive 'cpus' cannot be a negative value - offending value: -1`) ; `memory { 1.5 }` échoue (`Not a valid 'memory' value in process definition: 1.5`) ; `tag` prend toute valeur, écrite en texte ; une closure peut lire une entrée `path` (`f.name`, `f.size()`). Cas `task/edges`. `task.attempt` vaut 1 tant que les reprises n'existent pas.
+- **Reste** : ordonnanceur (ADR puis PR), `errorStrategy`/reprises, SLURM, cloud.
 
 ### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
 - **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.

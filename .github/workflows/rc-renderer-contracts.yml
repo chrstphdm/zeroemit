@@ -49,6 +49,26 @@ jobs:
       - name: Install locked BiomeRenderer consumer dependencies
         working-directory: .zeroemit/biomerenderer
         run: npm run test:consumer
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: dde83f0b68873242ec753cd41af91ae57e7fd950
+          path: .zeroemit/rc-art-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: 9d065f27616fc78ae1195cdc9bb620c1a56f4af9
+          path: .zeroemit/rc-terrain-source
+          persist-credentials: false
+      - name: Generate the exact HD pack
+        run: |
+          for stage in substrates disgusting-v2 disgusting-materials disgusting-faces disgusting-extra disgusting-corners; do
+            node ".zeroemit/rc-art-source/packages/game/artwork/build-${stage}.mjs" .zeroemit/disgusting-v2
+          done
+          node .zeroemit/rc-terrain-source/packages/game/artwork/build-substrates-hd.mjs .zeroemit/terrain-pack-hd
+          node .zeroemit/rc-art-source/packages/game/artwork/build-rc-hd.mjs .zeroemit/disgusting-v2 .zeroemit/terrain-pack-hd .zeroemit/rc-hd
+          node .zeroemit/rc-art-source/packages/game/artwork/verify-rc-hd.mjs .zeroemit/rc-hd .zeroemit/biomerenderer . .zeroemit/disgusting-v2
       - name: Supply the pinned experimental renderer modules
         run: |
           mkdir -p packages/game/src/rc-generated
@@ -57,16 +77,22 @@ jobs:
           export { default as Graph } from "../../../../.zeroemit/flowrenderer/visual/FlowGraph.svelte";
           EOF
           cat > packages/game/src/rc-generated/biome.ts <<'EOF'
-          import { BiomeRenderer, type VisualCatalog } from "../../../../.zeroemit/biomerenderer/dist/index.js";
+          import { BiomeRenderer, type VisualCatalog, type AssetPack } from "../../../../.zeroemit/biomerenderer/dist/index.js";
           import * as pixi from "../../../../.zeroemit/biomerenderer/examples/consumer/node_modules/pixi.js/lib/index.mjs";
+          import manifest from "./hd/manifest-2x.json";
+          const pages = import.meta.glob<string>("./hd/*.png", { eager: true, query: "?url", import: "default" });
+          const assetPack = { ...manifest, pages: manifest.pages.map(page => ({ ...page, src: pages["./hd/" + page.src.replace(/^\.\//, "")]! })) } as AssetPack;
           export function create(container: HTMLElement, catalogue: VisualCatalog) {
-            return BiomeRenderer.create({ container, pixi, catalog: catalogue });
+            return BiomeRenderer.create({ container, pixi, catalog: catalogue, assetPack });
           }
           EOF
+          mkdir -p packages/game/src/rc-generated/hd
+          cp .zeroemit/rc-hd/*2x*.png .zeroemit/rc-hd/manifest-2x.json packages/game/src/rc-generated/hd/
       - name: Build the experimental game (not deployed)
         env:
           VITE_RC_FLOW: '1'
           VITE_RC_BIOME: '1'
+          VITE_RC_HD: '1'
         run: pnpm --filter @zeroemit/game build
       - uses: actions/upload-artifact@v4
         with:

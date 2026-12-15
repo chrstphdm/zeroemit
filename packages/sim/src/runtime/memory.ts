@@ -44,6 +44,7 @@ export class MemoryUnit extends RuntimeObject {
   override equalTo(other: Value): boolean | null {
     if (other instanceof MemoryUnit) return this.bytes === other.bytes;
     if (typeof other === "number") return this.bytes === other;
+    if (other instanceof Decimal) return this.bytes === truncated(other);
     if (typeof other === "string") throw new UnsupportedFeature("Comparing a MemoryUnit with a String: Nextflow reads the string as a size, which the simulator does not do here");
     return false;
   }
@@ -89,15 +90,39 @@ export function parseMemory(text: string, at: Position): MemoryUnit {
 
 const GETTERS: Readonly<Record<string, number>> = { Bytes: 1, Kilo: 1024, Mega: 1024 ** 2, Giga: 1024 ** 3 };
 
-/** `toBytes()`, `getMega()` and the property `mega`: rounded down. */
-export function memoryGetter(memory: MemoryUnit, name: string): Value | undefined {
-  const key = name.replace(/^(to|get)/, "");
+/** `toBytes()`, `getMega()` and the property `mega`, rounded down; the names are exact (probed: `toMega` as a property and `toMEGA()` fail). */
+export function memoryGetter(memory: MemoryUnit, name: string, form: "call" | "property"): Value | undefined {
+  const match = form === "call" ? /^(?:to|get)([A-Z][a-z]+)$/.exec(name) : /^([a-z]+)$/.exec(name);
+  if (match === null) return undefined;
+  const key = match[1]!;
   const unit = GETTERS[key.charAt(0).toUpperCase() + key.slice(1)];
   if (unit === undefined) return undefined;
   return integer(Math.floor(memory.bytes / unit));
 }
 
+/** A decimal compared with a MemoryUnit is truncated to a whole number of bytes (probed: `1.B == 1.9` is true). */
+function truncated(value: Decimal): number {
+  return Math.trunc(Number(value.toString()));
+}
+
+const COMPARISONS = new Set(["==", "!=", "<", "<=", ">", ">="]);
+
+/** Nextflow stops the run on a comparison where a zero MemoryUnit stands on the left, or on the right of a number (probed: `0.B == 0`, `0 == 0.B`). */
+export function zeroMemoryComparison(op: string, left: Value, right: Value, at: Position): void {
+  if (!COMPARISONS.has(op) || left === null || right === null) return;
+  const zeroLeft = left instanceof MemoryUnit && left.bytes === 0;
+  const zeroRight = right instanceof MemoryUnit && right.bytes === 0 && (typeof left === "number" || left instanceof Decimal);
+  if (zeroLeft || zeroRight) throw new UnsupportedFeature("Comparing a zero MemoryUnit: Nextflow stops the run with an error", at);
+}
+
 export function memoryBinary(op: string, left: MemoryUnit, right: Value, at: Position): Value | undefined {
+  zeroMemoryComparison(op, left, right, at);
+  if (op === "==" || op === "!=") {
+    if (right !== null && !(right instanceof MemoryUnit) && typeof right !== "number" && !(right instanceof Decimal) && typeof right !== "string") {
+      throw new UnsupportedFeature(`Comparing a MemoryUnit with a ${typeName(right)}: Nextflow stops the run with an error`, at);
+    }
+    return undefined;
+  }
   const refuse = (): never => {
     throw new UnsupportedFeature(`The operator \`${op}\` on a MemoryUnit and a ${typeName(right)}`, at);
   };
@@ -121,7 +146,7 @@ export function memoryBinary(op: string, left: MemoryUnit, right: Value, at: Pos
     case "<=":
     case ">":
     case ">=": {
-      const other = right instanceof MemoryUnit ? right.bytes : typeof right === "number" ? right : refuse();
+      const other = right instanceof MemoryUnit ? right.bytes : typeof right === "number" ? right : right instanceof Decimal ? truncated(right) : refuse();
       return op === "<" ? left.bytes < other : op === "<=" ? left.bytes <= other : op === ">" ? left.bytes > other : left.bytes >= other;
     }
     case "<=>":
@@ -136,7 +161,7 @@ const METHOD_OPERATORS: Readonly<Record<string, string>> = { plus: "+", minus: "
 export function memoryMethod(memory: MemoryUnit, name: string, args: Value[], at: Position): Value | undefined {
   if (args.length === 0) {
     if (name === "toString") return memory.text();
-    if (/^(to|get)/.test(name)) return memoryGetter(memory, name);
+    if (/^(to|get)/.test(name)) return memoryGetter(memory, name, "call");
     return undefined;
   }
   if (args.length !== 1) return undefined;

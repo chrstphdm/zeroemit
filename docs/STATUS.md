@@ -32,7 +32,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 ### 2026-12-15 — Opérateurs de channel manquants (#137, famille 8)
 
 - **Fait** : `channel.empty`, `flatMap`, `unique`, `distinct`, `count` (sans argument, avec une valeur, avec une closure), `set` et `tap` (`{ nom }`), `concat`, `ifEmpty` (valeur ou closure), `first { condition }`, `last`, `take`, `until`, `buffer(size:, remainder:)`, `toSortedList` (sans closure, clé, comparateur), `sum`, `min`, `max`, `reduce`, `subscribe` et `randomSample(n, seed)` (générateur de Java reproduit : `java.util.Random` et `Collections.shuffle`). Code dans `runtime/operators-more.ts`. Cas de conformité `operators-more`, enregistré avec Nextflow 26.10.7.
-- **Piège** : `take(0)` ne se termine jamais dans Nextflow 26.10.7 (la sonde reste bloquée) : refusé avec ce message. Un `view` sur `channel.empty().first()` est resté bloqué aussi pendant la sonde.
+- **Piège** : `take(0)` ne se termine jamais dans Nextflow 26.10.7 (la sonde reste bloquée) : refusé avec ce message.
 - **Refusés** : `randomSample` sans graine, `buffer` positionnel ou avec `skip`, `flatMap` rendant une map, tris de valeurs mixtes, `ifEmpty(null)`, `reduce` d'un channel vide sans valeur initiale, `collectFile`, opérateurs sur un channel de valeur.
 - **Trace** : les éléments retenus sans être transmis (doublons de `unique`, reste de `buffer`, au-delà de `take`) sont notés `filter` ; une raison plus précise demanderait une clé de traduction dans le jeu.
 - **Reste** : `merge`, `collate`, `transpose`, `cross`, `splitText`, `multiMap`, `toInteger`, `collectFile` ; décimaux dans `sum`, `min`, `max` (après #145).

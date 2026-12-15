@@ -241,7 +241,7 @@
     const diagnostics = await sim.lint(text);
     if (diagnostics !== null && !diagnostics.some((d) => d.severity === "error")) {
       const seq = ++planSeq;
-      const graph = await sim.plan(text, $state.snapshot(current.files), seed);
+      const graph = await sim.plan(text, $state.snapshot(current.files), seed, $state.snapshot(current.level.launch));
       if (seq === planSeq && graph !== null) plan = { code: text, trace: { graph, events: [], truncated: false } };
     }
     return diagnostics;
@@ -277,7 +277,7 @@
     announce = t(lang, "running");
     // Plain copies: Svelte state proxies cannot cross to the worker.
     const source = code();
-    const ran = await sim.run(source, $state.snapshot(current.files), seed, $state.snapshot(level.checks));
+    const ran = await sim.run(source, $state.snapshot(current.files), seed, $state.snapshot(level.checks), $state.snapshot(level.launch));
     running = false;
     outcome = ran;
     ranCode = source;

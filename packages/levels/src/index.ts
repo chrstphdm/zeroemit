@@ -11,6 +11,7 @@ export {
   type Check,
   type Code,
   type I18nText,
+  type Launch,
   type LevelMap,
   type Tile,
 } from "./schema.js";

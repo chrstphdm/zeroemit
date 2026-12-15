@@ -68,6 +68,9 @@ describe("run", () => {
     ["`in` on a string", workflow("    println('a' in 'abc')")],
     ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
     ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],
+    ["`collectEntries` without a closure on a map", workflow("    println([a: 1].collectEntries())")],
+    ["`collectEntries` returning a scalar", workflow("    println([a: 1].collectEntries { k, v -> v })")],
+    ["`inject` on a map with a three-parameter closure", workflow("    println([a: 1].inject(0) { acc, k, v -> acc + v })")],
     ["a map closure with three parameters", workflow("    [a: 1].each { a, b, c -> println(a) }")],
     ["`new` on another class", workflow("    println(new java.util.Random())")],
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
@@ -296,6 +299,33 @@ describe("run", () => {
   it("emits join results for items without values as the bare key", () => {
     const result = run(workflow("    channel.of('A01', 'A02').join(channel.of('A02')).view()"));
     expect(result.stdout).toEqual(["A02"]);
+  });
+});
+
+describe("channel.fromPath options", () => {
+  const files = { "d/a.txt": "", "d/s/b.txt": "" };
+  const errorOf = (line: string) => run(workflow("    " + line), { files }).error;
+
+  it.each([
+    ["a missing file", "channel.fromPath('d/x.txt', checkIfExists: true).view()", "No such file or directory: /launch/d/x.txt"],
+    ["a glob without a match", "channel.fromPath('d/*.csv', checkIfExists: true).view()", "No files match pattern `*.csv` at path: d/"],
+    ["an unknown option", "channel.fromPath('d/*', foo: true).view()", "Unknown argument 'foo' for operator 'path' -- Possible arguments: type, followLinks, hidden, maxDepth, checkIfExists, glob, relative"],
+    ["a wrong type", "channel.fromPath('d/*', type: 'folder').view()", "Value 'folder' cannot be used in in parameter 'type' for operator 'path' -- Possible values: file, dir, any"],
+    ["a hidden option that is not a boolean", "channel.fromPath('d/*', hidden: 'yes').view()", "Value 'yes' cannot be used in in parameter 'hidden' for operator 'path' -- Value don't match: class java.lang.Boolean"],
+    ["a checkIfExists that is not a boolean", "channel.fromPath('d/*', checkIfExists: 'x').view()", "Value 'x' cannot be used in in parameter 'checkIfExists' for operator 'path' -- Value don't match: class java.lang.Boolean"],
+    ["a maxDepth that is not a whole number", "channel.fromPath('d/*', maxDepth: 1.5).view()", "Value '1.5' cannot be used in in parameter 'maxDepth' for operator 'path' -- Value don't match: class java.lang.Integer"],
+    ["an empty list of patterns", "channel.fromPath([]).view()", "Missing `fromPath` parameter"],
+  ])("fails like Nextflow on %s", (_name, line, message) => {
+    expect(errorOf(line)).toMatchObject({ kind: "script", message });
+  });
+
+  it.each([
+    ["followLinks", "channel.fromPath('d/*', followLinks: false).view()"],
+    ["maxDepth on a glob in a directory name", "channel.fromPath('*/a.txt', maxDepth: 1).view()"],
+    ["a recursive glob with type any", "channel.fromPath('d/**', type: 'any').view()"],
+    ["checkIfExists with an unmatched recursive glob", "channel.fromPath('d/**/*.csv', checkIfExists: true).view()"],
+  ])("refuses %s", (_name, line) => {
+    expect(errorOf(line)).toMatchObject({ kind: "unsupported" });
   });
 });
 

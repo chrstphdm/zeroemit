@@ -237,6 +237,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| Channels de valeur : `filter`, `flatMap`, `flatten`, `toList`, `collect`, `count`, `sum`, `unique`, `last`, `toSortedList`, `ifEmpty`, `subscribe`, `branch` en plus de `map`, `first`, `view` ; résultat de valeur pour `toList`, `collect`, `count`, `sum`, `min`, `max`, `last`, `toSortedList`, `first`, `reduce` quelle que soit la source, de file pour `flatMap` et `flatten` ; `reduce`, `take`, `max`, `min`, `distinct` refusés (Nextflow les refuse ou attend sans fin) | ✅ | `value-channels` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` : closure (une par élément, avant l'aplatissement), `flat`, `sort` (`true`, `false`, comparateur, clé) | ✅ | `collect-options` ; trier des listes ou des types mélangés, et `sort` autre qu'un booléen ou une closure sont refusés ou en erreur comme Nextflow |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |

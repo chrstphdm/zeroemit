@@ -40,6 +40,23 @@
         "plastics: [A02, 0, 15]"
       ]
     },
+    "cases/channel-factories": {
+      "exit": 0,
+      "stdout": [
+        "empty was empty",
+        "from-list 1",
+        "from-list [2, 3]",
+        "from-list a",
+        "of 1",
+        "of [2, 3]",
+        "of a",
+        "of-lists [1, 2]",
+        "of-lists [3, 4]",
+        "value-list [1, 2]",
+        "value-map xx",
+        "value-map-literal [a:1]"
+      ]
+    },
     "cases/closure-groovy": {
       "exit": 0,
       "stdout": [
@@ -145,6 +162,54 @@
       "stdout": [
         "[a.txt, a, a, txt, content of a.txt]",
         "[b.tar.txt, b.tar, b, txt, content of b.tar.txt]"
+      ]
+    },
+    "cases/from-path-options": {
+      "exit": 0,
+      "stdout": [
+        "any a.txt",
+        "any sub",
+        "anyhidden .h.txt",
+        "anyhidden .hid",
+        "anyhidden a.txt",
+        "anyhidden sub",
+        "braces a.txt",
+        "braces sub",
+        "default a.txt",
+        "depth0 a.txt",
+        "depth1 a.txt",
+        "depth1 b.txt",
+        "depth1 z.txt",
+        "dir sub",
+        "direxists sub",
+        "dotglob .h.txt",
+        "exists a.txt",
+        "globexists a.txt",
+        "hidden .h.txt",
+        "hidden a.txt",
+        "list a.txt",
+        "list b.txt",
+        "list nope.txt",
+        "slashdepth1 b.txt",
+        "slashdepth1 z.txt",
+        "star2 a.txt",
+        "star2 b.txt",
+        "star2 c.txt",
+        "star2 z.txt",
+        "star2hidden .h.txt",
+        "star2hidden a.txt",
+        "star2hidden b.txt",
+        "star2hidden c.txt",
+        "star2hidden z.txt",
+        "star2slash b.txt",
+        "star2slash c.txt",
+        "star2slash z.txt",
+        "star2txt a.txt",
+        "star2txt b.txt",
+        "star2txt c.txt",
+        "star2txt z.txt",
+        "sub b.txt",
+        "sub deep"
       ]
     },
     "cases/from-path-view": {

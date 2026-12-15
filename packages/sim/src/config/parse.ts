@@ -6,11 +6,14 @@
  * Values are literals: strings, numbers, booleans, null, lists, maps.
  *
  * What it does not read is refused with a message that guides (ADR 0027):
- * `includeConfig`, `def`, closures, variables, expressions, quantities such as
- * `4.GB` (they wait for the MemoryUnit and Duration types).
+ * `includeConfig`, `def`, closures, variables, expressions. A quantity such as
+ * `4.GB` or `1.h` reads as the text Nextflow prints for it (`'4 GB'`, `'1h'`).
  */
 import { ScriptError, UnsupportedFeature } from "../runtime/errors.js";
 import type { Position } from "../ast/nodes.js";
+import { Decimal } from "../runtime/values.js";
+import { memorySuffix } from "../runtime/memory.js";
+import { durationSuffix } from "../runtime/duration.js";
 
 export type ConfigValue = string | number | boolean | null | ConfigValue[];
 
@@ -29,7 +32,14 @@ export interface ParsedConfig {
 
 type Token = { kind: "ident" | "number" | "string" | "punct" | "end"; text: string; value?: string | number; pos: Position; newlineBefore: boolean };
 
-const GUIDE_QUANTITY = "A quantity such as `4.GB` or `1.h` in the configuration: write the value as a text such as '4 GB' or '1h'";
+/** `4.GB`, `1.5.h`: the text Nextflow prints for the quantity (`'4 GB'`, `'1h 30m'`), probed with `nextflow config -flat`. */
+function quantityText(amount: string, unit: string, pos: Position): string {
+  const [whole = "0", fraction = ""] = amount.split(".");
+  const value = fraction === "" ? Number(whole) : new Decimal(BigInt(whole + fraction), fraction.length);
+  const quantity = memorySuffix(value, unit, pos) ?? durationSuffix(value, unit, pos);
+  if (quantity === undefined) throw new UnsupportedFeature(`The quantity unit \`${unit}\` in the configuration: use B, KB, MB, GB, TB, PB or ms, s, min, h, d`, pos);
+  return quantity.text();
+}
 
 function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
@@ -66,7 +76,14 @@ function tokenize(source: string): Token[] {
     } else if (/[0-9]/.test(c)) {
       const m = /^\d+(?:\.\d+)?/.exec(source.slice(i))![0];
       const after = source.slice(i + m.length);
-      if (/^\.[A-Za-z]/.test(after)) throw new UnsupportedFeature(GUIDE_QUANTITY, pos);
+      const suffix = /^\.([A-Za-z]+)/.exec(after);
+      if (suffix !== null) {
+        const text = quantityText(m, suffix[1]!, pos);
+        tokens.push({ kind: "string", text: source.slice(i, i + m.length + suffix[0].length), value: text, pos, newlineBefore: newline });
+        newline = false;
+        advance(m.length + suffix[0].length);
+        continue;
+      }
       if (/^[eE_lLgGdDfFiI]/.test(after) || /^[0-9]*[xX]/.test(m)) throw new UnsupportedFeature("A number with an exponent or a suffix in the configuration", pos);
       tokens.push({ kind: "number", text: m, value: Number(m), pos, newlineBefore: newline });
       newline = false;

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `task.*` et directives dynamiques (#137, famille 10, PR 2)
+- **Fait** : `task` (`attempt`, `cpus`, `memory`, `time`, `process`, `index`, `queue`, `tag`, `maxRetries`) lisible dans le script d'un process et dans les closures de directives (`cpus`, `memory`, `time`, `tag`, `queue`), qui lisent aussi `params` et les entrées ; réglages de `process {}` appliqués par tâche avec la priorité du vrai Nextflow ; `TaskSchedule.taskSettings` garde ce que chaque tâche utilise (mémoire en octets, temps en ms). Cas `task/defaults`, `task/dynamic`, `task/config` (genre de cas : script `echo '…' > r.txt` joué par un exécuteur factice côté simulateur, imprimé par le workflow) et `cases/unit-multiply-left`.
+- **Piège sondé** : `task.name` vaut `A (1)` dans un bloc `exec:` mais null dans un bloc `script:` ; le simulateur le refuse. `task.index` suit l'ordre d'arrivée des entrées, pas l'ordre de fin.
+- **Dépend de** #170 (config résolue) : cette PR est basée sur `feat/sim-launch`.
+- **Reste** : ordonnanceur (ADR puis PR), `errorStrategy`/reprises, SLURM, cloud.
+
 ### 2026-12-15 — `launch` branché sur la config (#137, ADR 0028)
 - **Fait** : `run()` lit `nextflow.config` des fichiers du niveau et `launch` (`profile`, `params`) ; les `params` suivent la priorité du vrai Nextflow (cas `launch/typed`, `typed-profile`, `typed-convert`, `legacy`, nouveau genre de cas : `launch.json` à côté de `main.nf`). Le jeu transmet `launch` au worker. Correctif séparé #168 : l'enregistreur acceptait mal une tâche de 0 ms sur macOS.
 - **Reste** : appliquer `process {}` aux tâches (`task.*`, directives dynamiques), puis l'ordonnanceur.

@@ -1,8 +1,10 @@
 import type { ProcessNode, Expr, Stmt, Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { parseDirectives, type DirectiveValue } from "./directives.js";
-import { NfPath, isMap, type Value } from "./values.js";
+import { parseDirectives, type DirectiveValue, type Directives } from "./directives.js";
+import { resolveTask, type EvaluateDirective } from "./task-settings.js";
+import type { ConfigScope } from "../config/parse.js";
+import { NfPath, format, isMap, type Value } from "./values.js";
 import type { VirtualFs } from "./vfs.js";
 
 /** A pure host capability, not a shell. Only task-local staged files are supplied. */
@@ -56,6 +58,8 @@ export interface TaskSchedule {
   readonly maxForks:number|null;
   /** The literal directives of the process (resources as bytes and milliseconds). */
   readonly directives:Readonly<Record<string,DirectiveValue>>;
+  /** What each task runs with once the configuration and the closures are resolved (memory in bytes, time in milliseconds), by task number. */
+  readonly taskSettings:Record<number,Readonly<Record<string,DirectiveValue>>>;
   readonly events:TaskScheduleEvent[];
 }
 interface PathProcess {
@@ -68,6 +72,7 @@ interface PathProcess {
   meta: string | null;
   maxForks: number | null;
   directives: Readonly<Record<string, DirectiveValue>>;
+  parsed: Directives;
   script: string[];
   interpolations: string[];
 }
@@ -83,10 +88,12 @@ function argsOf(e: Expr | undefined, name: string, count: number): Expr[] | unde
 function declaration(stmt: Stmt | undefined): Expr | undefined {
   return stmt?.kind === "expr" && stmt.labels.length === 0 ? stmt.expr : undefined;
 }
+const TASK_FIELDS=["attempt","cpus","memory","time","process","index","queue","tag","maxRetries"];
 function compile(p: ProcessNode): PathProcess {
   if ((p.inputs.length < 1 || p.inputs.length > 3) || (p.outputs.length < 1 || p.outputs.length > 2) || p.when !== null ||
       p.stub !== null || p.type !== "script" || p.exec.statements.length !== 1) return unsupported(p);
-  const {maxForks,values:directives}=parseDirectives(p);
+  const parsed=parseDirectives(p);
+  const {maxForks,values:directives}=parsed;
   const inDecl=declaration(p.inputs[0]),body=p.exec.statements[0];
   const inTuple=argsOf(inDecl,"tuple",2);
   let meta:string|null=null;
@@ -137,9 +144,19 @@ function compile(p: ProcessNode): PathProcess {
   if(outputs.length===1?outputs[0]!.label!==null:outputs.some(o=>o.label===null))return unsupported(p);
   const expr = body.expr;
   if (expr.kind === "constant" && typeof expr.value === "string")
-    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,script:[expr.value],interpolations:[]};
-  if (expr.kind === "gstring" && expr.values.every(v=>v.kind==="variable" && (v.name===input.name||v.name===resource||v.name===threshold)))
-    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,script:expr.strings,interpolations:expr.values.map(v=>v.kind==='variable'?v.name:'')};
+    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,parsed,script:[expr.value],interpolations:[]};
+  const interpolation=(v:Expr):string|null=>{
+    if(v.kind==="variable"&&(v.name===input.name||v.name===resource||v.name===threshold))return v.name;
+    // `${task.cpus}`: a setting of the task (conformance cases config-process/task-*).
+    if(v.kind==="property"&&!v.safe&&!v.spread&&v.object.kind==="variable"&&v.object.name==="task"&&v.property.kind==="constant"&&v.property.value!==undefined){
+      const field=v.property.value;
+      if(typeof field==="string"&&TASK_FIELDS.includes(field))return "task."+field;
+      throw new UnsupportedFeature(field==="name"?"`task.name` in a script (it is null there in Nextflow, set only in an `exec:` block)":`\`task.${String(field)}\` in a script (the simulator reads ${TASK_FIELDS.join(", ")})`,v.pos);
+    }
+    return null;
+  };
+  if (expr.kind === "gstring" && expr.values.every(v=>interpolation(v)!==null))
+    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,parsed,script:expr.strings,interpolations:expr.values.map(v=>interpolation(v)!)};
   return unsupported(p);
 }
 
@@ -149,7 +166,8 @@ export class PathProcesses {
   private readonly invoked = new Set<string>();
   private task = 0;
   constructor(private readonly network: Network, private readonly fs: VirtualFs,
-              private readonly execute: TaskExecutor, private readonly produced: ProducedFile[], private readonly schedules: TaskSchedule[], private readonly diagnostics: TaskDiagnostic[]) {}
+              private readonly execute: TaskExecutor, private readonly produced: ProducedFile[], private readonly schedules: TaskSchedule[], private readonly diagnostics: TaskDiagnostic[],
+              private readonly config: () => ConfigScope | null, private readonly evaluate: EvaluateDirective) {}
   add(p: ProcessNode): void { this.definitions.set(p.name, compile(p)); }
   has(name: string): boolean { return this.definitions.has(name); }
   call(name: string, args: Value[], at: Position): Channel | ChannelOut {
@@ -162,11 +180,12 @@ export class PathProcesses {
     if(channels[2]&&channels[2].mode!=="value")throw new UnsupportedFeature("Third val input requires a value channel",at);
     const allValues=channels.every(c=>c.mode==="value");
     const node=this.network.node(name,at),outs=p.outputs.map((_,i)=>this.network.channel(node,i,allValues?"value":"queue"));
-    const schedule:TaskSchedule={process:name,maxForks:p.maxForks,directives:p.directives,events:[]};
+    const schedule:TaskSchedule={process:name,maxForks:p.maxForks,directives:p.directives,taskSettings:{},events:[]};
+    let taskIndex=0;
     this.schedules.push(schedule);
     const pending:{value:Value;item:number;resource?:{value:Value;item:number};threshold?:{value:Value;item:number}}[]=[];
     let active=0,ended=false,closed=false;
-    const complete=(value:Value,item:number,task:number,resource?:{value:Value;item:number},threshold?:{value:Value;item:number})=>{
+    const complete=(value:Value,item:number,task:number,index:number,resource?:{value:Value;item:number},threshold?:{value:Value;item:number})=>{
       let metadata:Record<string,string>|undefined;
       let file:Value=value;
       if(p.meta!==null){
@@ -198,6 +217,9 @@ export class PathProcesses {
         if(!threshold||typeof threshold.value!=="number"||!Number.isSafeInteger(threshold.value)||threshold.value<0)throw new UnsupportedFeature("Third val input must be a nonnegative integer",at);
         bindings[p.threshold]=String(threshold.value);sharedThreshold={value:threshold.value,item:threshold.item};
       }
+      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},index,bindings);
+      schedule.taskSettings[task]=resolved.settings;
+      for(const field of TASK_FIELDS)if(p.interpolations.includes("task."+field))bindings["task."+field]=format(resolved.task.get(field)??null);
       let script=p.script[0]??"";
       for(const [i,name] of p.interpolations.entries())script+=bindings[name]!+(p.script[i+1]??"");
       const response=this.execute({script,files:Object.freeze(staged),...(consumed?{resource:consumed.value,resourceMode:consumed.mode}:{}),...(sharedThreshold?{threshold:sharedThreshold.value}:{})});
@@ -231,11 +253,11 @@ export class PathProcesses {
     const closeIfDone=()=>{if(ended&&active===0&&pending.length===0&&!closed){closed=true;for(const out of outs)out.close();}};
     const admit=()=>{
       while(pending.length&&active<(p.maxForks??Infinity)){
-        const {value,item,resource,threshold}=pending.shift()!,task=++this.task;
+        const {value,item,resource,threshold}=pending.shift()!,task=++this.task,index=++taskIndex;
         active++;
         schedule.events.push({process:name,task,phase:"start",active});
         this.network.deferTask(()=>{
-          try{complete(value,item,task,resource,threshold);}
+          try{complete(value,item,task,index,resource,threshold);}
           catch(error){active--;schedule.events.push({process:name,task,phase:"error",active});throw error;}
           active--;
           schedule.events.push({process:name,task,phase:"finish",active});

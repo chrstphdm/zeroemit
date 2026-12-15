@@ -88,15 +88,66 @@ export class VirtualFs {
    * the file does not exist (conformance case from-path-view).
    */
   match(pattern: string): NfPath[] {
-    if (/[[\]]|\*\*|\{[^}]*\{/.test(pattern)) throw new UnsupportedFeature(`The glob pattern '${pattern}'`);
-    const absolute = this.resolve(pattern);
-    if (!/[*?{]/.test(pattern)) return [new NfPath(absolute)];
-    const regex = new RegExp(`^${globToRegex(absolute, false)}$`);
-    // A pattern whose last segment starts with a dot asks for hidden files (probed: `data/.*`).
-    const wantsHidden = pattern.slice(pattern.lastIndexOf("/") + 1).startsWith(".");
-    return [...this.files.keys()]
-      .filter((path) => regex.test(path) && (wantsHidden || !path.slice(path.lastIndexOf("/") + 1).startsWith(".")))
-      .sort()
-      .map((path) => new NfPath(path));
+    return this.matchWith(pattern, {});
   }
+
+  /** The directories that hold at least one file (a directory of the virtual file system is implicit). */
+  private directories(): Set<string> {
+    const dirs = new Set<string>();
+    for (const path of this.files.keys()) {
+      for (let i = path.indexOf("/", 1); i !== -1; i = path.indexOf("/", i + 1)) dirs.add(path.slice(0, i));
+    }
+    return dirs;
+  }
+
+  /**
+   * `channel.fromPath` with its options (conformance case from-path-options).
+   * `hidden` only looks at the name of the file, `maxDepth` counts the
+   * directories below the one before the first glob character, and
+   * `**` crosses directories (`**` + `/` needs at least one directory).
+   */
+  matchWith(pattern: string, options: FromPathOptions): NfPath[] {
+    const type = options.type ?? "file";
+    // A pattern whose last segment starts with a dot (`.*`) matches hidden files without the option.
+    const hidden = (options.hidden ?? false) || pattern.slice(pattern.lastIndexOf("/") + 1).startsWith(".");
+    const globstar = pattern.includes("**");
+    if (/[[\]]|\{[^}]*\{/.test(pattern)) throw new UnsupportedFeature(`The glob pattern '${pattern}'`);
+    if (globstar && type !== "file") throw new UnsupportedFeature(`The glob pattern '${pattern}' with \`type: '${type}'\``);
+    const absolute = this.resolve(pattern);
+    if (!/[*?{]/.test(pattern)) {
+      if (options.checkIfExists === true && !this.files.has(absolute) && !this.directories().has(absolute)) {
+        throw new ScriptError(`No such file or directory: ${absolute}`);
+      }
+      return [new NfPath(absolute)];
+    }
+    const lastSlash = pattern.lastIndexOf("/");
+    if (options.maxDepth !== undefined && !globstar && /[*?{]/.test(pattern.slice(0, lastSlash + 1))) {
+      throw new UnsupportedFeature(`\`maxDepth\` with the glob pattern '${pattern}'`);
+    }
+    const body = globToRegex(absolute.replace(/\*\*\//g, "\u0000").replace(/\*\*/g, "\u0001"), false)
+      .replace(/\u0000/g, "(?:[^/]+/)+")
+      .replace(/\u0001/g, ".*");
+    const regex = new RegExp(`^${body}$`);
+    const baseLength = this.resolve(pattern.slice(0, Math.max(pattern.search(/[*?{]/), 0)).replace(/[^/]*$/, "") || ".").length;
+    const dirs = this.directories();
+    const candidates = type === "file" ? [...this.files.keys()] : type === "dir" ? [...dirs] : [...this.files.keys(), ...dirs];
+    const found = candidates
+      .filter((path) => regex.test(path))
+      .filter((path) => hidden || !path.slice(path.lastIndexOf("/") + 1).startsWith("."))
+      .filter((path) => options.maxDepth === undefined || path.slice(baseLength).split("/").filter(Boolean).length - 1 <= options.maxDepth)
+      .sort();
+    if (found.length === 0 && options.checkIfExists === true) {
+      if (globstar || lastSlash === -1) throw new UnsupportedFeature(`\`checkIfExists\` with no match for the glob pattern '${pattern}'`);
+      throw new ScriptError(`No files match pattern \`${pattern.slice(lastSlash + 1)}\` at path: ${pattern.slice(0, lastSlash + 1)}`);
+    }
+    return found.map((path) => new NfPath(path));
+  }
+}
+
+/** The options of `channel.fromPath` that the simulator reads. */
+export interface FromPathOptions {
+  readonly type?: "file" | "dir" | "any";
+  readonly hidden?: boolean;
+  readonly maxDepth?: number;
+  readonly checkIfExists?: boolean;
 }

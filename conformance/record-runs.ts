@@ -247,5 +247,36 @@ for (const { file, level } of pack.levels) {
   console.log(`${key}: ${runs[key]!.stdout.length} lines`);
 }
 
+// Snippets: short scripts a beginner could write (conformance/snippets/<theme>.json, with the input files of
+// conformance/snippets/files/), recorded into their own file conformance/snippets/runs.json and replayed by
+// packages/sim/src/snippets.test.ts. Selected with `snippets` (all of them) or `snippets/<theme>`.
+const snippetsDir = join(here, "snippets");
+const snippetsOutput = join(snippetsDir, "runs.json");
+const wantedThemes = (theme: string) => only.length === 0 || only.includes("snippets") || only.includes(`snippets/${theme}`);
+const themes = readdirSync(snippetsDir).filter((f) => f.endsWith(".json") && !["runs.json", "coverage.json"].includes(f) && wantedThemes(f.slice(0, -5)));
+if (themes.length > 0) {
+  let previous: Record<string, RecordedRun> = {};
+  try {
+    if (only.length > 0) previous = (JSON.parse(readFileSync(snippetsOutput, "utf8")) as { runs: Record<string, RecordedRun> }).runs;
+  } catch {
+    // Not recorded yet.
+  }
+  const snippetRuns: Record<string, RecordedRun> = { ...previous };
+  for (const file of themes) {
+    const theme = file.slice(0, -5);
+    const list = JSON.parse(readFileSync(join(snippetsDir, file), "utf8")) as { name: string; code: string; unordered: boolean }[];
+    for (const snippet of list) {
+      const recorded = await run((dir) => {
+        cpSync(join(snippetsDir, "files"), dir, { recursive: true });
+        writeFileSync(join(dir, "main.nf"), snippet.code);
+      });
+      snippetRuns[`${theme}/${snippet.name}`] = sortedIf(snippet.unordered, recorded);
+    }
+    console.log(`snippets/${theme}: ${list.length} snippets`);
+  }
+  const sortedSnippets = Object.fromEntries(Object.entries(snippetRuns).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(snippetsOutput, `${JSON.stringify({ nextflow: pinned, runs: sortedSnippets }, null, 2)}\n`);
+}
+
 const sorted = Object.fromEntries(Object.entries(runs).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(output, `${JSON.stringify({ nextflow: pinned, runs: sorted }, null, 2)}\n`);

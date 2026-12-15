@@ -1,0 +1,9 @@
+{
+  "tile": "B01",
+  "zone": "B",
+  "terrain": "urban",
+  "pollutants": {
+    "solvents": 20,
+    "forever": 5
+  }
+}

@@ -39,8 +39,17 @@ export class VirtualFs {
 
   /** A task output must never overwrite an input or a previous output. */
   writeNew(path: string, content: string): void {
-    if (this.files.has(path)) throw new ScriptError(`Task output already exists: ${path}`);
-    this.files.set(path, content);
+    this.writeBatchNew([{path,content}]);
+  }
+
+  /** A multi-output task commits all declared files or none. */
+  writeBatchNew(entries: readonly {path:string;content:string}[]): void {
+    const seen=new Set<string>();
+    for(const {path} of entries){
+      if(this.files.has(path)||seen.has(path))throw new ScriptError(`Task output already exists: ${path}`);
+      seen.add(path);
+    }
+    for(const {path,content} of entries)this.files.set(path,content);
   }
 
   /**

@@ -1,0 +1,230 @@
+id: choose-treatment
+act: 4
+order: 8
+kind: optimize
+mode: browser
+title:
+  fr: Une vallée, plusieurs stratégies
+  en: One valley, several strategies
+story:
+  fr: "Trois tuiles ont des polluants différents. L'incinérateur traite presque tout, mais coûte trop cher et produit des émissions. Les stations spécialisées et les agents permettent de choisir une approche moins coûteuse."
+  en: "Three tiles have different pollutants. The incinerator treats almost everything, but costs too much and produces emissions. Specialized stations and agents allow a cheaper approach."
+goal:
+  fr: "Traite chaque tuile exactement une fois, laisse au plus 40 unités par polluant et dépense au plus 7 crédits du modèle. Plusieurs solutions sont valides. Les résidus restent comptés séparément. Coûts par tâche : tamis 1, digesteur 1, séparateur 3, filtre 3, incinérateur 15 ; fabriquer un boudin 1 et l'appliquer 2 (coûts provisoires)."
+  en: "Treat each tile exactly once, leave at most 40 units per pollutant and spend no more than 7 model credits. Several solutions are valid. Residues are counted separately. Costs per task: sieve 1, digester 1, separator 3, filter 3, incinerator 15; make one boom 1 and apply it 2 (provisional costs)."
+concepts: [process, filter, treatment-budget, optimization]
+map:
+  threshold: 40
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 100}
+    - tile: A02
+      zone: A
+      terrain: marsh
+      pollutants: {oil: 100}
+    - tile: A03
+      zone: A
+      terrain: urban
+      pollutants: {solvents: 100}
+starter: |
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  process DIGEST {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station digester --in ${reading} --out treated.json
+      """
+  }
+  
+  process SEPARATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station separator --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  
+  process FILTER {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station filter --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  
+  process INCINERATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station incinerator --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  
+  process BRAID {
+      input:
+      val agent
+      output:
+      path 'booms.json'
+      script:
+      """
+      station braid --agent ${agent} --out booms.json --count 1
+      """
+  }
+  
+  process ABSORB {
+      input:
+      tuple val(meta), path(reading)
+      val boom
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station hair_boom --in ${reading} --boom ${boom} --out treated.json --residue residue.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      plastics = readings.filter { meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('plastics') }
+      oil = readings.filter { meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('oil') }
+      solvents = readings.filter { meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('solvents') }
+      // Replace this expensive strategy.
+      burned = INCINERATE(readings)
+      burned.treated.view { meta, f -> meta.id }
+  }
+checks:
+  - exit: success
+  - treatment_budget:
+      max_cost: 7
+      max_remaining: 40
+hints:
+  - fr: "Les trois filtres du workflow isolent les relevés par polluant. Évite de traiter les trois tuiles à l'incinérateur."
+    en: "The three workflow filters separate readings by pollutant. Avoid incinerating all three tiles."
+  - fr: "SIEVE(plastics), FILTER(solvents) et un traitement de oil peuvent être exécutés indépendamment. Sur le marais, DIGEST est efficace ; SEPARATE ou un boudin sont aussi possibles."
+    en: "SIEVE(plastics), FILTER(solvents) and an oil treatment can run independently. On marsh soil, DIGEST is effective; SEPARATE or a boom also work."
+  - fr: "Appelle SIEVE(plastics), DIGEST(oil) et FILTER(solvents), puis consulte les sorties traitées. Pour le filtre, accède à la sortie nommée treated."
+    en: "Call SIEVE(plastics), DIGEST(oil) and FILTER(solvents), then inspect the treated outputs. For the filter, access its named treated output."
+solution: |
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  process DIGEST {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station digester --in ${reading} --out treated.json
+      """
+  }
+  
+  process SEPARATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station separator --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  
+  process FILTER {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station filter --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  
+  process INCINERATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station incinerator --in ${reading} --out treated.json --residue residue.json
+      """
+  }
+  
+  process BRAID {
+      input:
+      val agent
+      output:
+      path 'booms.json'
+      script:
+      """
+      station braid --agent ${agent} --out booms.json --count 1
+      """
+  }
+  
+  process ABSORB {
+      input:
+      tuple val(meta), path(reading)
+      val boom
+      output:
+      tuple val(meta), path('treated.json'), emit: treated
+      tuple val(meta), path('residue.json'), emit: residue
+      script:
+      """
+      station hair_boom --in ${reading} --boom ${boom} --out treated.json --residue residue.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      plastics = readings.filter { _meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('plastics') }
+      oil = readings.filter { _meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('oil') }
+      solvents = readings.filter { _meta, f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.containsKey('solvents') }
+      SIEVE(plastics).view { meta, _f -> meta.id }
+      DIGEST(oil).view { meta, _f -> meta.id }
+      filtered = FILTER(solvents)
+      filtered.treated.view { meta, _f -> meta.id }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html
+  - https://www.nextflow.io/docs/latest/reference/operator.html#filter

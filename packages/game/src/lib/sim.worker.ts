@@ -4,6 +4,7 @@
  */
 import type { Check } from "@zeroemit/levels";
 import { lintScript, run, type Diagnostic, type RunResult, type Trace } from "@zeroemit/sim";
+import { executeStationTask } from "@zeroemit/stations";
 import { evaluateChecks, type CheckResult } from "./checks.js";
 
 export type WorkerRequest =
@@ -25,10 +26,10 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       response = { id: request.id, type: "lint", diagnostics: lintScript(request.code).diagnostics };
     } else if (request.type === "plan") {
       // The plan of the network is wired by running the workflow body; only the plan is sent back.
-      response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed }).trace.graph };
+      response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask }).trace.graph };
     } else {
-      const result = run(request.code, { files: request.files, seed: request.seed });
-      const checks = evaluateChecks(request.checks, lintScript(request.code).script, result);
+      const result = run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask });
+      const checks = evaluateChecks(request.checks, lintScript(request.code).script, result, request.files);
       response = { id: request.id, type: "run", result, checks };
     }
   } catch (error) {

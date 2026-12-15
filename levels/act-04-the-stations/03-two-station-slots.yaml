@@ -1,0 +1,137 @@
+id: two-station-slots
+act: 4
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Deux places dans la station
+  en: Two slots in the station
+story:
+  fr: "Quatre relevés arrivent maintenant ensemble. La station dispose de deux places de traitement, pas quatre. Il faut traiter tous les fichiers sans dépasser cette capacité, tout en conservant leurs fiches."
+  en: "Four readings now arrive together. The station has two treatment slots, not four. Treat every file without exceeding its capacity, while keeping its metadata."
+goal:
+  fr: "Limite à deux le nombre de tâches SIEVE actives grâce à maxForks. Les quatre relevés doivent être traités et identifiés correctement. Le pic affiché est celui de l'ordonnanceur simulé, pas une durée réelle."
+  en: "Use maxForks to limit SIEVE to two active tasks. All four readings must be treated and identified correctly. The displayed peak belongs to the simulated scheduler, not a real elapsed time."
+concepts: [process, maxForks, tuple]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 100, oil: 8}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {plastics: 100}
+    - tile: A03
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 50}
+    - tile: A04
+      zone: A
+      terrain: clay
+      pollutants: {plastics: 50}
+starter: |
+  process SIEVE {
+      maxForks 4
+      input:
+      tuple val(meta), path(reading)
+  
+      output:
+      tuple val(meta), path('treated.json')
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      tagged = readings.map { f -> [[id: f.baseName], f] }
+      SIEVE(tagged).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["A01: 10", "A02: 28", "A03: 5", "A04: 14"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10,
+              "oil": 8
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 28
+            }
+          }
+      - |
+          {
+            "tile": "A03",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 5
+            }
+          }
+      - |
+          {
+            "tile": "A04",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 14
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+        - {id: A03}
+        - {id: A04}
+  - task_concurrency:
+      process: SIEVE
+      max_forks: 2
+      completed: 4
+hints:
+  - fr: "Une tâche est créée pour chaque élément du canal. Limiter les tâches actives ne doit supprimer aucun élément."
+    en: "Each channel item creates a task. Limiting active tasks must not discard any input."
+  - fr: "maxForks est une directive du process, placée avant input. Elle limite les tâches actives de ce process, pas le nombre de sorties."
+    en: "maxForks is a process directive placed before input. It limits active tasks for that process, not the number of outputs."
+  - fr: "Remplace maxForks 4 par maxForks 2. Vérifie que le pic simulé vaut deux et que les quatre tâches se terminent."
+    en: "Replace maxForks 4 with maxForks 2. Check that the simulated peak is two and all four tasks complete."
+solution: |
+  process SIEVE {
+      maxForks 2
+      input:
+      tuple val(meta), path(reading)
+  
+      output:
+      tuple val(meta), path('treated.json')
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      tagged = readings.map { f -> [[id: f.baseName], f] }
+      SIEVE(tagged).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html

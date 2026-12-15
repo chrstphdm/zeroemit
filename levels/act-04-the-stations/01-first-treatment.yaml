@@ -1,0 +1,98 @@
+id: first-treatment
+act: 4
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Une première station
+  en: A first treatment station
+story:
+  fr: "Les relevés sont enfin triés. La première station est prête : un tamis retire les microplastiques, mais son efficacité dépend du terrain. Les deux tuiles ont la même charge de plastique. Pour savoir ce qui restera après traitement, il faut faire passer leurs fichiers dans la station, et non simplement les lire."
+  en: "The readings are finally sorted. The first treatment station is ready: a sieve removes microplastics, but its efficiency depends on the terrain. Both tiles have the same plastic load. To find out what remains after treatment, send their files through the station instead of simply reading them."
+goal:
+  fr: "Le flux affiche les concentrations initiales. Appelle le process SIEVE avec le canal readings et lis ses fichiers de sortie pour obtenir les concentrations après traitement."
+  en: "The flow shows the initial concentrations. Call process SIEVE with channel readings and read its output files to obtain the concentrations after treatment."
+concepts: [process, path-input, path-output]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 100, oil: 8}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {plastics: 100}
+starter: |
+  process SIEVE {
+      input:
+      path reading
+  
+      output:
+      path 'treated.json'
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      readings.view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["10", "28"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10,
+              "oil": 8
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 28
+            }
+          }
+hints:
+  - fr: "La déclaration du process ne lance pas une tâche. C'est l'appel dans le workflow qui relie le canal à la station."
+    en: "Declaring a process does not launch a task. Calling it in the workflow connects the channel to the station."
+  - fr: "Remplace la source de view : le résultat de SIEVE(readings) est le flux de fichiers traités."
+    en: "Replace the source of view: the result of SIEVE(readings) is the channel of treated files."
+  - fr: "Garde la closure de lecture du JSON et appelle SIEVE(readings).view à la place de readings.view."
+    en: "Keep the JSON-reading closure and call SIEVE(readings).view instead of readings.view."
+solution: |
+  process SIEVE {
+      input:
+      path reading
+  
+      output:
+      path 'treated.json'
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html

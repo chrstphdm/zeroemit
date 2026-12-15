@@ -33,3 +33,11 @@ export {
   type Progress,
   type ProgressParse,
 } from "./progress.js";
+
+export { compareTaskOutputs, type TaskOutputFile } from "./task-outputs.js";
+
+export { checkTaskConcurrency, type TaskConcurrencySpec, type TaskScheduleEvidence } from "./task-concurrency.js";
+
+export { checkTaskResources, type ResourceSpec } from "./task-resources.js";
+
+export { checkSharedResource, type SharedResourceSpec } from "./shared-resource.js";

@@ -54,14 +54,14 @@ Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregis
 Décidé (ADR 0016) : `run` rend une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
 
 Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sources et les opérateurs actuels :
-- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
+- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `collate`, `transpose`, `merge`, `splitText`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
 - **Liens** : un lien par abonnement. Un lien porte le nom de la première variable qui reçoit le channel (`tiles = …`), ou de son étiquette pour une sortie de `branch` (`sorted.oil`), et la sortie du nœud qu'il lit (`output`, complément de l'ADR 0016). `set` et les sorties de process viendront avec ces constructions.
 - **Événements** :
   - chaque valeur émise reçoit un identifiant et ses parents ;
   - `view` donne son rang dans `viewLines` et dans la sortie standard ;
   - `close` est enregistré quand la fin d'un lien est délivrée ;
   - une erreur d'exécution termine la trace.
-- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé, et **`combine-unmatched`** quand un élément de `combine` ne trouve aucun partenaire de même clé.
+- **Rejets** : `filter`, `map-null`, `join-unmatched` (à la fermeture des deux entrées), **`split-empty`** quand un fichier passé à `splitCsv` ne donne aucune ligne, **`branch-none`** quand aucune étiquette de `branch` ne convient (complément de l'ADR 0016), **`group-incomplete`** quand un groupe de `groupTuple` n'atteint pas `size` et que `remainder` n'est pas demandé, **`combine-unmatched`** quand un élément de `combine` ne trouve aucun partenaire de même clé, et **`merge-unmatched`** quand un élément de `merge` n'a pas de vis-à-vis.
 - **Garanties** vérifiées par `trace.test.ts`, sur tous les cas de conformité et cinq graines :
   - même graine, même trace ;
   - les `view` donnent exactement `viewLines` ;
@@ -237,6 +237,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` (entier ou liste ; seuls les éléments de même clé s'apparient, la clé passe en tête) | ✅ | `combine-by` ; `flat`, `by` négatif ou hors d'un élément, un channel de valeur ou une liste en argument : refusés avec un message |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| `collate` (taille, pas ≤ taille, `keepRemainder`), `transpose` (colonnes liste, `by`), `merge` (un channel, listes dépliées, s'arrête au plus court), `splitText` (fichier ; `by`, `limit`, closure ; lignes avec leur fin de ligne, `\r\n` ramené à `\n`) ; pas > taille de `collate`, `keepHeader` et autres options refusés | ✅ | `collate-transpose-merge-split-text` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` : closure (une par élément, avant l'aplatissement), `flat`, `sort` (`true`, `false`, comparateur, clé) | ✅ | `collect-options` ; trier des listes ou des types mélangés, et `sort` autre qu'un booléen ou une closure sont refusés ou en erreur comme Nextflow |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |

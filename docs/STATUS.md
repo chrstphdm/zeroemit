@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `collate`, `transpose`, `merge`, `splitText` (#137, mission opérateurs, 5)
+
+`collate(taille, pas, keepRemainder)` (un pas plus grand que la taille fait échouer Nextflow lui-même : refusé), `transpose` (colonnes liste ou `by`), `merge` (un channel, s'arrête au plus court ; raison de rejet `merge-unmatched`, ajoutée à `trace.ts`, à l'i18n et à l'ADR 0016), `splitText` (`by`, `limit`, closure ; la dernière ligne reçoit une fin de ligne, `\r\n` devient `\n`). `cross`, `keepHeader` restent refusés. Cas `collate-transpose-merge-split-text`.
+
 ### 2026-12-15 — `combine` avec `by`, `collect` avec closure et options (#137, mission opérateurs, 3/4)
 - **Fait** : `combine(by:)` ; `collect { closure }`, `collect(flat:)` et `collect(sort:)`. Cas `combine-by` et `collect-options` (désordonnés) enregistrés avec Nextflow 26.10.7. Les options `sort` partagent leur code avec `groupTuple` (PR #171, dont cette branche part).
 - **Sondé** : la closure de `collect` s'applique à chaque élément avant l'aplatissement d'un niveau ; `flat: false` garde les listes ; `sort` s'applique au résultat aplati ; un `null` rendu par la closure reste dans le sac ; `combine(flat:)` ne change rien de visible.

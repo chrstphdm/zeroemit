@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Décimales dans les méthodes de liste (#137)
+
+- **Fait** : `sum`, `max`, `min`, `sort`, `toSorted`, `unique`, `toUnique` et `<=>` acceptent les `BigDecimal`, mêlés ou non aux entiers (comparaison par valeur, `sum` exacte à l'échelle la plus grande). Cas `list-decimals` (39 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : `[2, 2.0].max()` rend `2` et `[2.0, 2].max()` rend `2.0` (le premier des extrêmes égaux gagne) ; `[1.0, 1, 1.00].unique()` rend `[1.0]` (1.0, 1 et 1.00 sont une seule valeur) ; `sort` est stable.
+- **Toujours refusé** : un nombre mêlé à une chaîne ou à `null` (`[1.5, 'a'].max()`, `[1.5, null].sum()`), `sum(initial)`, `unique` avec une closure sur des décimales.
+
 ### 2026-12-15 — `params` et workflows nommés (famille 7 de #137)
 
 - **État des lieux** : un process ne s'exécute que par le `TaskExecutor` de l'hôte (acte 4.1, une directive `maxForks`, une commande de station). Directives et qualificateurs de process n'ont pas de sens sans exécuter un script, et le harnais de conformité n'a pas d'exécuteur : ils sont renvoyés à la famille 10 (exécuteur simulé), sans changement.

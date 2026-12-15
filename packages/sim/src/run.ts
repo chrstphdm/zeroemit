@@ -12,6 +12,8 @@ import type { TaskExecutor, ProducedFile, TaskSchedule, TaskDiagnostic } from ".
 import { VirtualFs } from "./runtime/vfs.js";
 import { resolveScope } from "./config/resolve.js";
 import { configParams } from "./runtime/launch-params.js";
+import { parseMemory } from "./runtime/memory.js";
+import { ResourcePool, Scheduler, SimulatedCompletion } from "./runtime/scheduler.js";
 import { Tracer, type Trace } from "./trace.js";
 
 /** Launch directory of the virtual file system. Printed paths are shown relative to it. */
@@ -25,6 +27,8 @@ export interface RunOptions {
   /** Optional pure capability for the supported process subset; never a shell. */
   taskExecutor?: TaskExecutor;
   /** The launch line of the level (`launch` field): profiles of `-profile a,b` and `--name value` parameters. */
+  /** The simulated workstation of the level (`infrastructure`, ADR 0029): without it tasks are not limited and there is no clock. */
+  infrastructure?: { model: "local"; cpus: number; memory: string };
   launch?: { profile?: readonly string[]; params?: Readonly<Record<string, string | number | boolean>> };
 }
 
@@ -69,7 +73,11 @@ export function run(script: string, options: RunOptions = {}): RunResult {
   }
 
   let partial = "";
-  const network = new Network(seededRandom(seed), tracer);
+  const random = seededRandom(seed);
+  const world = options.infrastructure;
+  const scheduler =
+    world === undefined ? undefined : new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, parseMemory(world.memory, { line: 0, column: 0 }).bytes));
+  const network = new Network(random, tracer, scheduler);
   const produced: ProducedFile[] = [];
   const schedules:TaskSchedule[]=[];
   const taskDiagnostics:TaskDiagnostic[]=[];

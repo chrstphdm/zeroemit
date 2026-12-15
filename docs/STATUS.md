@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Ordonnanceur, 3/n : ressources du poste et horloge simulée (#137, ADR 0029)
+- **Fait** : `run()` lit `infrastructure` (modèle `local`) ; `ResourcePool` (CPU, mémoire), politique `SimulatedCompletion` (la fin la plus proche d'abord, égalités tirées de la graine), admission « la première tâche qui tient part » entre process, erreurs `Task requirement exceeds available CPUs/memory` (messages sondés, avec la phrase qui guide). Les événements de `taskSchedules` portent `time` (ms simulées) seulement avec `infrastructure`. Les 621 empreintes passent sans être touchées.
+- **Sondé** : sur le vrai Nextflow, l'ordre de départ des tâches qui se disputent les CPU varie d'un lancement à l'autre ; une tâche qui ne tient pas attend et une plus petite peut passer devant. Le simulateur choisit un ordre déterministe (graine) : documenté comme approximation.
+- **Reste** : durée des tâches déclarée par le niveau, `maxForks`/`queueSize`/`submitRateLimit` de `executor {}`, reprises (`errorStrategy`), SLURM, cloud.
+
 ### 2026-12-15 — Champ de niveau `infrastructure`, modèle `local` (#137, ADR 0028/0029)
 - **Fait** : `infrastructure` n'est plus réservé : `model: local`, `cpus` (1 à 1024), `memory` (`'8 GB'`), niveaux navigateur seulement ; `slurm` et `cloud` restent réservés avec un message ; `schemas/level.schema.json` régénéré. Le simulateur ne le lit pas encore : sans champ, rien ne change (empreintes de l'ordonnanceur).
 - **Reste** : lire `infrastructure` dans `run()`, l'horloge simulée, l'admission selon les ressources.

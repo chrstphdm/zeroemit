@@ -73,6 +73,27 @@
         "true"
       ]
     },
+    "cases/collect-options": {
+      "exit": 0,
+      "stdout": [
+        "closure-nested [[3, 30], [1, 10], [2, 20]]",
+        "comparator [3, 2, 1]",
+        "flat-false [[1, 2], [3, 4]]",
+        "flat-true [1, 2, 3, 4]",
+        "key [1, 2, 3]",
+        "map [2, 4, 6]",
+        "maps [[k:1], [k:2]]",
+        "nulls [null, 2, 3]",
+        "one-level [1, [2, 3], 4, [5]]",
+        "sort [1, 2, 3]",
+        "sort-closure [1, 2, 3, 10, 20, 30]",
+        "sort-false [3, 1, 2]",
+        "sort-flat [0, 1, 2, 5]",
+        "spread [1, 1, 2, 2, 3, 3]",
+        "strings [a, b]",
+        "upper [A, B]"
+      ]
+    },
     "cases/collect-to-list": {
       "exit": 0,
       "stdout": [
@@ -93,6 +114,27 @@
         "[A01, 42, sorbent]",
         "[B01, 7, skimmer]",
         "[B01, 7, sorbent]"
+      ]
+    },
+    "cases/combine-by": {
+      "exit": 0,
+      "stdout": [
+        "by-list [a, 1, x]",
+        "by-list [a, 1, y]",
+        "by-list [a, 3, x]",
+        "by-list [a, 3, y]",
+        "by0 [a, 1, x]",
+        "by0 [a, 1, y]",
+        "by0 [a, 3, x]",
+        "by0 [a, 3, y]",
+        "by01 [a, b, 1, x]",
+        "by01 [a, b, 1, y]",
+        "by1 [a, 1, 9]",
+        "by1 [b, 2, 8]",
+        "scalar-left [a, 8]",
+        "scalar-left [a, 9]",
+        "scalar-right [a, 1]",
+        "scalar-right [a, 1]"
       ]
     },
     "cases/compound-assign": {

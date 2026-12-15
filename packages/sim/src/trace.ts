@@ -42,7 +42,7 @@ export interface TraceValue {
   data: TraceData;
 }
 
-export type DiscardReason = "filter" | "map-null" | "join-unmatched" | "split-empty" | "branch-none" | "group-incomplete";
+export type DiscardReason = "filter" | "map-null" | "join-unmatched" | "split-empty" | "branch-none" | "group-incomplete" | "combine-unmatched";
 
 export type TraceEvent =
   | { step: number; type: "emit"; node: number; output: number; item: number; parents: number[]; value: TraceValue }

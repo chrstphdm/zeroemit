@@ -78,4 +78,24 @@ describe("list methods (family 2, #137)", () => {
       expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
     }
   });
+
+  it("handles decimals the way Groovy does (conformance case list-decimals)", () => {
+    const body = [
+      "println([1.10, 2.20].sum())",
+      "println([1, 2.5].sum())",
+      "println([2, 2.0].max())",
+      "println([2.0, 2].min())",
+      "println([2.5, 1.5, 3, 2.0, 2].toSorted())",
+      "println([1.0, 1, 1.00].unique())",
+      "println(2 <=> 2.5)",
+      "println(1.50 <=> 1.5)",
+    ].map((l) => `    ${l}`).join("\n");
+    expect(lines(body).stdout).toEqual(["3.30", "3.5", "2", "2.0", "[1.5, 2.0, 2, 2.5, 3]", "[1.0]", "-1", "0"]);
+  });
+
+  it("still refuses a decimal mixed with a string or a null", () => {
+    for (const call of ["[1.5, 'a'].max()", "[1.5, null].sum()", "1.5 <=> 'a'", "['a', 1.5].sort()"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
 });

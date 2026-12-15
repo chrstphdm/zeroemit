@@ -73,7 +73,7 @@ Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sour
 - `def` (avec annotation de type optionnelle `def a: Integer = 1`, ignorée ou vérifiée simplement) ;
 - nombres, booléens, `null`, chaînes simples, doubles (interpolées `"${x}"`), multilignes ;
 - listes `[1, 2]`, maps `[id: 'S1', cond: 'A']`, accès `m.id`, `m['id']`, `l[0]`, `l[-1]` ;
-- opérateurs arithmétiques, comparaisons, `&&`, `||`, `!`, `?.`, `?:`, `in`, `as`, `+=`, `-=` ;
+- opérateurs arithmétiques, comparaisons, `&&`, `||`, `!`, `?.`, `?:`, `in`, `as`, `+=`, `-=` (sur une variable seulement) ;
 - `if` / `else if` / `else`, `return` ;
 - closures à paramètres explicites `{ a, b -> ... }`, déstructuration de tuple dans les paramètres ;
 - méthodes usuelles : chaînes (`size`, `toUpperCase`, `toLowerCase`, `split`, `tokenize`, `replace`, `startsWith`, `endsWith`, `contains`, `trim`, `toInteger`), listes (`each`, `collect`, `findAll`, `find`, `any`, `every`, `inject`, `sum`, `max`, `min`, `sort`, `unique`, `groupBy`, `size`, `first`, `last`, `join`), maps (`each`, `collect`, `findAll`, `keySet`, `values`, `containsKey`, `subMap`, `plus`) ;

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `+=` et `-=` dans le simulateur (#134)
+
+- **Constat du propriétaire en jouant 1.4** : le simulateur refusait `sum += amount`, alors que `04-simulateur.md` déclarait `+=` et `-=` pris en charge et que le vrai Nextflow l'accepte.
+- **Fait** : `+=` et `-=` sur une variable, closures comprises (même sémantique que `+` et `-`). Cas de conformité `cases/compound-assign` enregistré avec Nextflow 26.10.7. Les autres opérateurs composés et l'affectation composée sur une propriété ou un index restent refusés.
+- **Reste** : reformuler le message de `each` sur une map avec une closure à un seul paramètre, qui laisse croire au joueur que son code est peut-être juste (#134).
+
 ### 2026-12-15 — Régression des variantes de l'acte 4.8 (#126)
 
 - CI 49429261960 : 3 tests en échec, 109 verts. Le renommage `_f` dans la solution a invalidé les substitutions textuelles des stratégies alternatives. Correction des deux harnais (`d834183`, `45754ea`) et garde de présence unique de la ligne canonique. Aucun changement de coût, de rendement ou de certification.

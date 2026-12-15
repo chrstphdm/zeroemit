@@ -7,7 +7,8 @@
  */
 import type { Position } from "../ast/nodes.js";
 import { ScriptError, UnsupportedFeature } from "./errors.js";
-import { Closure, equals, format, hashKey, integer, truth, typeName, type Value } from "./values.js";
+import { add, compareNum, isNum } from "./numbers.js";
+import { Closure, Decimal, equals, format, hashKey, integer, isMap, truth, typeName, type GMap, type MapKey, type Value } from "./values.js";
 
 /** Returned when the method is not one of this module's. */
 export const NOT_HANDLED = Symbol("not handled");
@@ -35,17 +36,23 @@ function intArg(value: Value | undefined, name: string): number {
 
 type Kind = "number" | "string" | "boolean";
 
+/** Integers and decimals mix freely (Groovy compares numbers by value); a number and a string do not (not verified). */
+function kindOf(value: Value): string {
+  return isNum(value) ? "number" : typeof value;
+}
+
 /** Values Java can compare with `compareTo`: all numbers, all strings or all booleans. */
 function comparableKind(values: readonly Value[], what: string): Kind | null {
   if (values.length === 0) return null;
-  const kind = typeof values[0];
-  if ((kind !== "number" && kind !== "string" && kind !== "boolean") || values.some((v) => typeof v !== kind)) {
-    throw new UnsupportedFeature(`${what} of values that are not all integers, all strings or all booleans`);
+  const kind = kindOf(values[0]!);
+  if ((kind !== "number" && kind !== "string" && kind !== "boolean") || values.some((v) => kindOf(v) !== kind)) {
+    throw new UnsupportedFeature(`${what} of values that are not all numbers, all strings or all booleans`);
   }
   return kind;
 }
 
 function compareValues(a: Value, b: Value): number {
+  if (a instanceof Decimal || b instanceof Decimal) return compareNum(a as Decimal, b as Decimal);
   if (typeof a === "boolean") return Number(a) - Number(b as boolean);
   return a === b ? 0 : (a as number | string) < (b as number | string) ? -1 : 1;
 }
@@ -99,13 +106,14 @@ function extreme(list: readonly Value[], args: Value[], call: Call, name: "max" 
   return best;
 }
 
-/** `sum`: integers add, strings and lists concatenate; an empty list sums to null. */
+/** `sum`: numbers add (exactly, once a decimal is in), strings and lists concatenate; an empty list sums to null. */
 function sum(values: readonly Value[]): Value {
   if (values.length === 0) return null;
+  if (values.some((v) => v instanceof Decimal) && values.every(isNum)) return (values as Decimal[]).reduce((a, b) => add(a, b));
   if (values.every((v) => typeof v === "number")) return integer((values as number[]).reduce((a, b) => a + b, 0));
   if (values.every((v) => typeof v === "string")) return (values as string[]).join("");
   if (values.every((v) => Array.isArray(v))) return (values as Value[][]).flat(1);
-  throw new UnsupportedFeature("`sum` of values that are not all integers, all strings or all lists");
+  throw new UnsupportedFeature("`sum` of values that are not all numbers, all strings or all lists");
 }
 
 /** `sort(false)` and `unique(false)` work on a copy; the flag may only come first. */
@@ -125,6 +133,11 @@ function uniqueOf(list: readonly Value[], args: Value[], call: Call, name: strin
   const kept: Value[] = [];
   if (args.length === 0) {
     comparableKind(list, `\`${name}\``);
+    // With a decimal in the list, 1.0, 1 and 1.00 are one value (probed): numbers are compared, not hashed.
+    if (list.some((v) => v instanceof Decimal)) {
+      for (const item of list) if (!kept.some((k) => compareNum(k as Decimal, item as Decimal) === 0)) kept.push(item);
+      return kept;
+    }
     const seen = new Set<string>();
     for (const item of list) if (!seen.has(hashKey(item))) (seen.add(hashKey(item)), kept.push(item));
     return kept;
@@ -141,6 +154,41 @@ function uniqueOf(list: readonly Value[], args: Value[], call: Call, name: strin
   const compare = comparator(closure, call, list, `\`${name}\``);
   for (const item of list) if (!kept.some((k) => compare(k, item) === 0)) kept.push(item);
   return kept;
+}
+
+/** `plus` and `+`: a list is concatenated, anything else (even null, or a list in a list) is appended. */
+export function listPlus(list: readonly Value[], other: Value): Value[] {
+  return Array.isArray(other) ? [...list, ...other] : [...list, other];
+}
+
+/** `minus` and `-`: every element equal to one of the other list's (or to the single value) is removed. */
+export function listMinus(list: readonly Value[], other: Value): Value[] {
+  const out = Array.isArray(other) ? other : [other];
+  return list.filter((item) => !out.some((o) => equals(item, o)));
+}
+
+/** The entries one closure result stands for: a list is [key, value] (a short one pads with null), a map adds its entries, null nothing. */
+function entriesOf(result: Value, what: string): [MapKey, Value][] {
+  if (result === null) return [];
+  if (isMap(result)) return [...result];
+  if (Array.isArray(result)) {
+    const key = result[0] ?? null;
+    if (typeof key !== "string" && typeof key !== "number" && typeof key !== "boolean") {
+      throw new UnsupportedFeature(`${what} with a key that is a ${typeName(key)}: a map key must be a string, an integer or a boolean`);
+    }
+    return [[key, result[1] ?? null]];
+  }
+  throw new UnsupportedFeature(`${what} with a closure that returns a ${typeName(result)}: it must return a [key, value] list or a map`);
+}
+
+function collectEntries(list: readonly Value[], args: Value[], call: Call): GMap {
+  if (args.length > 1) throw new UnsupportedFeature(`\`collectEntries\` with ${args.length} arguments`);
+  const closure = args.length === 1 ? closureOf(args[0], "collectEntries", 1) : null;
+  const map: GMap = new Map();
+  for (const item of list) {
+    for (const [k, v] of entriesOf(closure === null ? item : call(closure, [item]), "`collectEntries`")) map.set(k, v);
+  }
+  return map;
 }
 
 function collate(list: readonly Value[], args: Value[]): Value {
@@ -213,6 +261,33 @@ export function listMethod(list: Value[], name: string, args: Value[], call: Cal
       const closure = closureOf(args[0], name, 1);
       return sum(list.map((item) => call(closure, [item])));
     }
+    case "drop":
+      // A negative count drops nothing (probed); anything but an integer is a Groovy error, so it is refused.
+      arity(1);
+      return list.slice(Math.max(0, intArg(args[0], name)));
+    case "count": {
+      if (args.length !== 1) throw new UnsupportedFeature(`\`count\` with ${args.length} arguments`);
+      const [what] = args;
+      if (what instanceof Closure) {
+        const closure = closureOf(what, name, 1);
+        return list.filter((item) => truth(call(closure, [item]))).length;
+      }
+      return list.filter((item) => equals(item, what!)).length;
+    }
+    case "collectEntries":
+      return collectEntries(list, args, call);
+    case "eachWithIndex": {
+      arity(1);
+      const closure = closureOf(args[0], name, 2);
+      list.forEach((item, i) => call(closure, [item, i]));
+      return list;
+    }
+    case "plus":
+      arity(1);
+      return listPlus(list, args[0]!);
+    case "minus":
+      arity(1);
+      return listMinus(list, args[0]!);
     case "join":
       // join() has the empty string as its separator; join(sep) is the older implementation.
       if (args.length !== 0) return NOT_HANDLED;

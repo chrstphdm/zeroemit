@@ -211,3 +211,7 @@ export function lint(script: string): Diagnostic[];
 - unitaires (vitest) par opérateur, par construction Groovy, par station virtuelle, par modèle d'exécuteur ;
 - conformité : `conformance/cases/<nom>/` contient un script, des fichiers, la sortie attendue ; le même cas est lancé dans le simulateur et dans le vrai Nextflow ;
 - tests de propriétés sur l'ordre : un résultat déclaré « non ordonné » doit être identique, au tri près, pour 20 graines différentes.
+
+### Premier sous-ensemble process (acte 4.1, #101)
+
+Le contrat opt-in et ses limitations sont décrits dans [act4-first-process.md](act4-first-process.md). Le worker du jeu fournit la capacité `executeStationTask` du paquet stations, qui reconnaît exclusivement la commande sieve à deux arguments fichier. Pas de shell général. Le simulateur n'importe pas le métier. Le nouveau contrôle `task_outputs` compare le contenu réel ; la projection de la parcelle conserve l'identité des relevés et n'interprète pas une certification comme une disparition des polluants. Les autres formes de process, parallélisme, cache, résidus et directives restent hors périmètre.

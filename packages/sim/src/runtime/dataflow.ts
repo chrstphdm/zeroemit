@@ -36,6 +36,7 @@ export class Channel extends RuntimeObject {
     readonly node: number,
     /** Which output of that node it is (`branch`: one per label). */
     readonly output = 0,
+    readonly mode: "queue" | "value" = "queue",
   ) {
     super();
   }
@@ -81,6 +82,9 @@ export function seededRandom(seed: number): () => number {
 
 export class Network {
   private readonly edges: Edge[] = [];
+  private readonly completions: (() => void)[] = [];
+  /** Logical task completion, independent of wall-clock time. */
+  deferTask(complete: () => void): void { this.completions.push(complete); }
   private readonly sources: { channel: Channel; items: () => Value[] }[] = [];
 
   constructor(
@@ -93,13 +97,13 @@ export class Network {
     return this.tracer.node(kind, at);
   }
 
-  channel(node: number, output = 0): Channel {
-    return new Channel(this, node, output);
+  channel(node: number, output = 0, mode: "queue" | "value" = "queue"): Channel {
+    return new Channel(this, node, output, mode);
   }
 
   /** A channel that emits `items` (computed when the network starts), then closes. */
-  source(kind: string, at: Position | null, items: () => Value[]): Channel {
-    const channel = this.channel(this.node(kind, at));
+  source(kind: string, at: Position | null, items: () => Value[], mode: "queue" | "value" = "queue"): Channel {
+    const channel = this.channel(this.node(kind, at),0,mode);
     this.sources.push({ channel, items });
     return channel;
   }
@@ -122,7 +126,14 @@ export class Network {
     }
     for (;;) {
       const ready = this.edges.filter((edge) => edge.queue.length > 0);
-      if (ready.length === 0) return;
+      // Drain ready dataflow messages before completing a logical task.
+      // This allows waiting tasks to be admitted up to the process limit.
+      if (ready.length === 0) {
+        if (this.completions.length === 0) return;
+        const index=Math.floor(this.random()*this.completions.length);
+        this.completions.splice(index,1)[0]!();
+        continue;
+      }
       const edge = ready[Math.floor(this.random() * ready.length)]!;
       const message = edge.queue.shift()!;
       if (message === END) {
@@ -145,7 +156,7 @@ export function simpleOperator(
   next: (value: Value, item: number, out: Channel) => void,
 ): Channel {
   const node = network.node(kind, at);
-  const out = network.channel(node);
+  const out = network.channel(node,0,source.mode);
   network.subscribe(source, {
     node,
     onNext: (_port, value, item) => next(value, item, out),

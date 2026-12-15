@@ -2,8 +2,10 @@
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import Checks from "./components/Checks.svelte";
+  import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
   import Console from "./components/Console.svelte";
   import Expected from "./components/Expected.svelte";
+  import { projectTreatedTiles, projectResidueStock } from "./lib/treated-tiles.js";
   import DepartureBand from "./components/DepartureBand.svelte";
   import Editor from "./components/Editor.svelte";
   import Flow from "./components/Flow.svelte";
@@ -163,6 +165,15 @@
     return timeline(replayPosition?.trace === flow.trace ? replayPosition.step : -1);
   });
   const visibleResults = $derived(consoleProjection?.pending ? null : results);
+  const displayedTiles = $derived.by(() => {
+    if (level.act !== 4 || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return level.map.tiles;
+    return projectTreatedTiles(level.map.tiles, outcome.result);
+  });
+
+  const residueStock = $derived.by(() => {
+    if (level.id !== "separate-residue" || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return null;
+    return projectResidueStock(level.map.tiles, outcome.result);
+  });
 
   async function lintAndPlan(text: string): Promise<Diagnostic[] | null> {
     const diagnostics = await sim.lint(text);
@@ -449,7 +460,10 @@
         </div>
       </details>
 
-      <DepartureBand tiles={level.map.tiles} threshold={level.map.threshold} {lang} {lit} cleaned={success !== null} />
+      <DepartureBand tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
+      {#if residueStock !== null}
+        <p class="mono" style="padding: 0 20px 12px">{t(lang, "residueStock")} : {residueStock} {t(lang, "residueUnits")}</p>
+      {/if}
 
       {#if mine.hints > 0}
         <section class="hints" aria-labelledby="hints-title" bind:this={hintsSection}>
@@ -468,6 +482,9 @@
 
       <Expected checks={level.checks} results={visibleResults} {lang} />
       <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+      {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
+        <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
+      {/if}
       <Checks checks={level.checks} results={visibleResults} {lang} />
     </div>
   </main>

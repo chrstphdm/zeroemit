@@ -54,7 +54,7 @@ Conformité : `conformance/cases/<nom>/` (un `main.nf` et ses fichiers), enregis
 Décidé (ADR 0016) : `run` rend une trace, faite du plan du réseau (nœuds, liens nommés, postes des process) et des événements ordonnés (`emit`, `deliver`, `discard`, `view`, `close`, tâches). Elle note la filiation de chaque valeur, et les tâches portent un temps simulé. L'écran de niveau la rejoue (ADR 0015).
 
 Implémenté dans `packages/sim/src/trace.ts` (`RunResult.trace`), pour les sources et les opérateurs actuels :
-- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
+- **Nœuds** : `of`, `fromPath`, `fromList`, `fromFilePairs`, `map`, `filter`, `view`, `splitCsv`, `join`, `mix`, `branch`, `multiMap`, `groupTuple`, `combine`, `collect`, `toList`. Chacun est placé à la position du nom de la méthode.
 - **Liens** : un lien par abonnement. Un lien porte le nom de la première variable qui reçoit le channel (`tiles = …`), ou de son étiquette pour une sortie de `branch` (`sorted.oil`), et la sortie du nœud qu'il lit (`output`, complément de l'ADR 0016). `set` et les sorties de process viendront avec ces constructions.
 - **Événements** :
   - chaque valeur émise reçoit un identifiant et ses parents ;
@@ -236,6 +236,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `combine` : `by` | ⏳ | |
 | `mix` (entrées file) | ✅ | `mix` |
 | `branch` (étiquettes, condition) | ✅ | `branch-basic` |
+| `multiMap` (étiquettes, bloc par étiquette, `.set { r }` sur plusieurs sorties ; étiquette répétée et `return` refusés) | ✅ | `multi-map` |
 | `collect`, `toList` (sans option) | ✅ | `collect-to-list`, `collect-display` |
 | `collect` avec closure ou options | ⏳ | |
 | `flatten`, `first` (sur channel file ou valeur) | 🟡 | implémentés ; aucun cas de conformité ni niveau ne les cite (`first` de liste : `lists-maps`) |

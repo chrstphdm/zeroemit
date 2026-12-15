@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `multiMap` et `.set` sur plusieurs sorties (#137, mission opérateurs, 1)
+
+`multiMap` : un channel de sortie par étiquette, chaque élément passe par toutes les étiquettes ; l'expression de l'étiquette donne la valeur, ou la dernière expression de son bloc ; les instructions avant la première étiquette s'exécutent d'abord ; un résultat `null` est émis (sonde Nextflow 26.10.7). Étiquette répétée : erreur comme Nextflow ; `return` : refusé. `.set { r }` accepté sur les sorties multiples (`multiMap`, `branch`). Cas `multi-map`.
+
 ### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
 - **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
 - **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.

@@ -10,3 +10,13 @@ Les règles communes du projet sont dans [CLAUDE.md](CLAUDE.md). Les lire intég
 - Fin de session : exécuter les vérifications disponibles, signaler explicitement celles non exécutées, mettre à jour docs/STATUS.md, pousser les commits autorisés et publier un compte rendu sur l'issue/PR (SHA, tests, résultats, limites et prochaine action).
 - Pour une modification de dépendances, lancer `pnpm architecture:check`. Les contrôles actuels sont partiels ; vérifier en revue les imports, les types, les adaptateurs et la fidélité Nextflow.
 - Ne pas introduire de métier dans les moteurs ou le socle réutilisable. Ne pas créer de nouveaux dépôts ni étendre le périmètre Nextflow sans décision explicite.
+
+## Versions et releases
+
+- Suivre [docs/RELEASING.md](docs/RELEASING.md) et l'[ADR 0030](docs/adr/0030-versions-et-livraison.md) (proposé).
+- Titres de PR et sujets de commits en Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`), vérifiés par `pr-conventions.yml`.
+- Ne jamais modifier la version à la main : Release Please la tient. Une seule version applicative, celle du `package.json` racine.
+- La bêta 0.1 vit sur `release/0.1`, issue de `40e72ea` (#97). Une correction y entre par cherry-pick (`-x`) d'un commit déjà fusionné sur `main`, dans une PR dédiée.
+- L'intégration graphique cible `release/0.1`, pas `main` : `pages.yml` publie `main`. Elle renseigne `release/components.json` avec les SHA des moteurs et du pack.
+- Aucun tag, aucune release, aucun déploiement sans l'accord explicite du propriétaire. Une GitHub Release ou un artefact de ce dépôt public n'est pas un canal privé.
+- Toute action GitHub tierce est épinglée par SHA de commit ; chaque workflow déclare ses `permissions`.

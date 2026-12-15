@@ -12,7 +12,7 @@ import { ScriptError, UnsupportedFeature } from "./errors.js";
 import { NOT_HANDLED, listMethod, listMinus, listPlus } from "./list-methods.js";
 import { add, bitwise, compareNum, divide, isNum, multiply, negate, numberMethod, parseDecimalLiteral, power, remainder, subtract } from "./numbers.js";
 import { tap } from "./operators-more.js";
-import { branch, channelFactory, channelOperator, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
+import { branch, channelFactory, channelOperator, multiMap, type BranchChoice, type Named, type OperatorContext } from "./operators.js";
 import {
   Closure,
   equals,
@@ -570,6 +570,52 @@ export class Interpreter {
     };
   }
 
+  /**
+   * The closure of `multiMap`: the statements before the first label run
+   * first; then every label gives one output, the value being the last
+   * expression of its block, or the label's own expression when it has no
+   * block (conformance case multi-map).
+   */
+  private multiMapCriteria(expr: N.ClosureExpr, scope: Scope): { labels: string[]; project: (value: Value) => Value[] } {
+    if (expr.params.some((p) => p.defaultValue !== null || p.type !== null)) {
+      throw new UnsupportedFeature("Closure parameters with a type or a default value", expr.pos);
+    }
+    const preamble: N.Stmt[] = [];
+    const blocks: { label: string; head: N.Expr; code: N.Stmt[] }[] = [];
+    for (const stmt of expr.body.statements) {
+      const labels = stmt.kind === "expr" ? stmt.labels : [];
+      if (labels.length > 1) throw new UnsupportedFeature("Several labels on one statement", stmt.pos);
+      if (stmt.kind === "expr" && labels.length === 1) {
+        if (blocks.some((b) => b.label === labels[0])) throw new ScriptError(`multiMap label already declared: ${labels[0]}`, stmt.pos);
+        blocks.push({ label: labels[0]!, head: stmt.expr, code: [] });
+      } else if (stmt.kind === "return") {
+        throw new UnsupportedFeature("`return` in a multiMap criteria", stmt.pos);
+      } else if (blocks.length > 0) {
+        blocks.at(-1)!.code.push(stmt);
+      } else {
+        preamble.push(stmt);
+      }
+    }
+    if (blocks.length === 0) throw new UnsupportedFeature("`multiMap` without a label", expr.pos);
+    for (const block of blocks) {
+      const last = block.code.at(-1);
+      if (last !== undefined && last.kind !== "expr") throw new UnsupportedFeature("A statement other than an expression closing a multiMap block", last.pos);
+    }
+    return {
+      labels: blocks.map((b) => b.label),
+      project: (value) => {
+        const inner = this.bind(expr, [value], scope);
+        for (const stmt of preamble) this.exec(stmt, inner);
+        return blocks.map((block) => {
+          const body = new Scope(inner);
+          let result: Value = this.eval(block.head, body);
+          for (const stmt of block.code) result = this.exec(stmt, body);
+          return result;
+        });
+      },
+    };
+  }
+
   /** A directive written as a closure, evaluated with `task` and the process inputs in scope. */
   private evalDirective(closure: N.ClosureExpr, variables: Readonly<Record<string, Value>>): Value {
     const scope = new Scope(null);
@@ -725,12 +771,23 @@ export class Interpreter {
     }
     const object = this.eval(expr.object, scope);
     if (object === null && expr.safe) return null;
+    if (object instanceof ChannelOut && object.sole === null && name === "set") return this.setOutputs(object, expr, scope);
     if (object instanceof Channel && name === "branch") {
       const [criteria, ...rest] = expr.args.positional;
       if (criteria?.kind !== "closure" || rest.length > 0 || named.size > 0) throw new UnsupportedFeature("`branch` without a closure as its only argument", expr.pos);
       try {
         const { labels, choose } = this.branchCriteria(criteria, scope);
         return branch(this.ops, object, labels, choose, expr.method.pos ?? expr.pos);
+      } catch (error) {
+        throw located(error, expr.pos);
+      }
+    }
+    if (object instanceof Channel && name === "multiMap") {
+      const [criteria, ...rest] = expr.args.positional;
+      if (criteria?.kind !== "closure" || rest.length > 0 || named.size > 0) throw new UnsupportedFeature("`multiMap` without a closure as its only argument", expr.pos);
+      try {
+        const { labels, project } = this.multiMapCriteria(criteria, scope);
+        return multiMap(this.ops, object, labels, project, expr.method.pos ?? expr.pos);
       } catch (error) {
         throw located(error, expr.pos);
       }
@@ -769,6 +826,17 @@ export class Interpreter {
     } catch (error) {
       throw located(error, expr.pos);
     }
+  }
+
+  /** `set { name }` on several outputs (`multiMap`, `branch`): the name holds the outputs. */
+  private setOutputs(object: ChannelOut, expr: N.MethodCallExpr, scope: Scope): Value {
+    const [closure, ...rest] = expr.args.positional;
+    const only = closure?.kind === "closure" && closure.body.statements.length === 1 ? closure.body.statements[0]! : null;
+    if (rest.length > 0 || expr.args.named.length > 0 || only?.kind !== "expr" || only.expr.kind !== "variable" || closure?.kind !== "closure" || closure.params.length > 0) {
+      throw new UnsupportedFeature("`set` without a closure holding only a variable name", expr.pos);
+    }
+    scope.declare(only.expr.name, object);
+    return null;
   }
 
   private callFunction(name: string, named: Named, args: Value[], at: N.Position): Value {

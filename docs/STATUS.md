@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `multiMap` et `.set` sur plusieurs sorties (#137, mission opérateurs, 1)
+
+`multiMap` : un channel de sortie par étiquette, chaque élément passe par toutes les étiquettes ; l'expression de l'étiquette donne la valeur, ou la dernière expression de son bloc ; les instructions avant la première étiquette s'exécutent d'abord ; un résultat `null` est émis (sonde Nextflow 26.10.7). Étiquette répétée : erreur comme Nextflow ; `return` : refusé. `.set { r }` accepté sur les sorties multiples (`multiMap`, `branch`). Cas `multi-map`.
+
 ### 2026-12-15 — Déclarations typées et paramètres par défaut (#137, mission Groovy, 2/N)
 - **Fait** : `String s = ...`, `int n`, `List<String> xs`, paramètres typés, valeurs par défaut (évaluées dans la fonction, après les paramètres précédents) et type de retour. Cas `typed-declarations`.
 - **Sondé** : la syntaxe stricte ne vérifie ni ne convertit les types à l'exécution : `double d = 1` affiche 1, `int n = 3.7` garde 3.7, `String s = 5` reste un entier, `g("a")` sur `int` s'exécute. Le simulateur lit donc le type et l'ignore ; une déclaration sans valeur donne `null`.

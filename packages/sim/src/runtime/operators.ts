@@ -311,6 +311,32 @@ function groupTupleOptions(ctx: OperatorContext, named: Named, at: Position | nu
 }
 
 /**
+ * `multiMap` (MultiMapOp): one output per label; every item goes to every
+ * output, each through the expression of its label (conformance case
+ * multi-map). A `null` result is emitted like any other value.
+ */
+export function multiMap(
+  ctx: OperatorContext,
+  source: Channel,
+  labels: string[],
+  project: (value: Value) => Value[],
+  at: Position | null,
+): ChannelOut {
+  if (source.mode === "value") throw new UnsupportedFeature("multiMap on value channel");
+  const node = ctx.network.node("multiMap", at);
+  const outs = labels.map((_, i) => ctx.network.channel(node, i));
+  ctx.network.subscribe(source, {
+    node,
+    onNext: (_port, value, item) => {
+      const results = project(value);
+      outs.forEach((out, i) => out.emit(results[i]!, [item]));
+    },
+    onComplete: () => outs.forEach((out) => out.close()),
+  });
+  return new ChannelOut(new Map(labels.map((label, i) => [label, outs[i]!])));
+}
+
+/**
  * `groupTuple` (GroupTupleOp): the items of a key gather; a key position keeps
  * its value, each other position becomes the list of its values, in arrival
  * order. The groups leave when the input is done, in the order their key first

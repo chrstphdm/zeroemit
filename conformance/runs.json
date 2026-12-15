@@ -1249,6 +1249,23 @@
         "mixed B02"
       ]
     },
+    "cases/multi-map": {
+      "exit": 0,
+      "stdout": [
+        "amounts [0, 3]",
+        "amounts [42, 8]",
+        "mx 7",
+        "my -7",
+        "nothing null",
+        "nothing null",
+        "only 2",
+        "only 3",
+        "sum 100",
+        "sum 6",
+        "tile A01",
+        "tile A02"
+      ]
+    },
     "cases/null-compare": {
       "exit": 0,
       "stdout": [

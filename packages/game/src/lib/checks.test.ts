@@ -437,11 +437,11 @@ describe("open treatment strategy and budget",()=>{
  }
  it("accepts three different strategies with actual costs and residues over twenty seeds",()=>{
   for(let seed=0;seed<20;seed++){
-   for(const [code,cost,remaining,residues] of [[solution,5,62,76],[separator,7,70,140],[boom,7,74,136]] as const){
+   for(const [code,cost,remaining,residues] of [[solution,5,69,79],[separator,7,77,143],[boom,7,81,139]] as const){
     const {result,checks,score}=exercise(code,seed);
     expect(result.error).toBeNull();
     expect(checks.every(c=>c.ok)).toBe(true);
-    expect(score).toMatchObject({ok:true,valid:true,cost,remaining,residues,covered:3,total:3,withinTarget:3,removed:300-remaining});
+    expect(score).toMatchObject({ok:true,valid:true,cost,remaining,residues,covered:3,total:3,withinTarget:3,removed:310-remaining});
     expect(projectTreatedTiles(level.map.tiles,result).reduce((sum,t)=>sum+Object.values(t.pollutants).reduce((a,v)=>a+v,0),0)).toBe(remaining);
    }
   }
@@ -449,7 +449,7 @@ describe("open treatment strategy and budget",()=>{
  it("rejects expensive complete work, incomplete work, wrong treatment and duplicate work",()=>{
   const expensive=exercise(starter);
   expect(expensive.result.status).toBe("success");
-  expect(expensive.score).toMatchObject({ok:false,valid:true,cost:45,covered:3,withinTarget:3,remaining:15,residues:141});
+  expect(expensive.score).toMatchObject({ok:false,valid:true,cost:45,covered:3,withinTarget:3,remaining:16,residues:146});
   for(const code of [solution.replace(digestLine,""),solution.replace("DIGEST(oil)","DIGEST(solvents)"),solution.replace("SIEVE(plastics)","SIEVE(readings)")]){
    const {score}=exercise(code);expect(score.ok).toBe(false);
   }

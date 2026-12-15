@@ -13,7 +13,7 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const p=parseLevel(readFileSync(join(root,"levels/act-04-the-stations/08-choose-treatment.yaml"),"utf8"));
 assert(p.ok);
 const line="DIGEST(oil).view { meta, _f -> meta.id }";
-for(const [kind,cost,remaining,residues,ok] of [["starter",45,15,141,false],["separator",7,70,140,true],["boom",7,74,136,true]] as const){
+for(const [kind,cost,remaining,residues,ok] of [["starter",45,16,146,false],["separator",7,77,143,true],["boom",7,81,139,true]] as const){
  const dir=realpathSync(mkdtempSync(join(tmpdir(),"zeroemit-budget-")));
  try{
   await writeLevelFiles(p.level,kind==="starter"?"starter":"solution",dir);

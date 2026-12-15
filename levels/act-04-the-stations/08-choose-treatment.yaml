@@ -7,11 +7,11 @@ title:
   fr: Une vallée, plusieurs stratégies
   en: One valley, several strategies
 story:
-  fr: "Trois tuiles ont des polluants différents. L'incinérateur traite presque tout, mais coûte trop cher et produit des émissions. Les stations spécialisées et les agents permettent de choisir une approche moins coûteuse."
-  en: "Three tiles have different pollutants. The incinerator treats almost everything, but costs too much and produces emissions. Specialized stations and agents allow a cheaper approach."
+  fr: "Dernier chantier de la vallée : trois tuiles, chacune son problème. L'incinérateur traite presque tout, mais il coûte cher et rejette des émissions. Les stations spécialisées et les agents de l'atelier font le travail pour bien moins. Sur A03, une mousse blanche se mêle aux solvants : regarde ce qu'il en reste après traitement."
+  en: "The valley's last site: three tiles, each with its own problem. The incinerator treats almost everything, but it is expensive and releases emissions. Specialized stations and the workshop's agents do the job for much less. On A03, a white foam mixes with the solvents: see what is left of it after treatment."
 goal:
-  fr: "Traite chaque tuile exactement une fois, laisse au plus 40 unités par polluant et dépense au plus 7 crédits du modèle. Plusieurs solutions sont valides. Les résidus restent comptés séparément. Coûts par tâche : tamis 1, digesteur 1, séparateur 3, filtre 3, incinérateur 15 ; fabriquer un boudin 1 et l'appliquer 2 (coûts provisoires)."
-  en: "Treat each tile exactly once, leave at most 40 units per pollutant and spend no more than 7 model credits. Several solutions are valid. Residues are counted separately. Costs per task: sieve 1, digester 1, separator 3, filter 3, incinerator 15; make one boom 1 and apply it 2 (provisional costs)."
+  fr: "Traite chaque tuile une seule fois, laisse au plus 40 unités par polluant et dépense au plus 7 crédits. Plusieurs stratégies sont valides. Coût par tâche : tamis 1, digesteur 1, séparateur 3, filtre 3, incinérateur 15 ; un boudin coûte 1 à fabriquer et 2 à poser."
+  en: "Treat each tile once, leave at most 40 units per pollutant and spend no more than 7 credits. Several strategies are valid. Cost per task: sieve 1, digester 1, separator 3, filter 3, incinerator 15; a boom costs 1 to make and 2 to apply."
 concepts: [process, filter, treatment-budget, optimization]
 map:
   threshold: 40
@@ -27,7 +27,7 @@ map:
     - tile: A03
       zone: A
       terrain: urban
-      pollutants: {solvents: 100}
+      pollutants: {solvents: 100, forever: 10}
 starter: |
   process SIEVE {
       input:

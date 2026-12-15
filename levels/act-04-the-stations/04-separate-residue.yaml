@@ -10,8 +10,8 @@ story:
   fr: "Le séparateur extrait des hydrocarbures et des solvants. Il produit un relevé traité et des boues qu'il faudra encore traiter. Les deux fichiers ne doivent pas être confondus : la parcelle est moins polluée, mais les déchets restent dans la vallée."
   en: "The separator removes oil and solvents. It produces a treated reading and sludge that still needs treatment. Do not confuse these files: the plot is less polluted, but the waste remains in the valley."
 goal:
-  fr: "Utilise les sorties nommées treated et residue pour lire les deux flux. Vérifie les concentrations restantes et les boues collectées. Le bilan correspond aux unités du modèle du séparateur."
-  en: "Read both named outputs, treated and residue. Check the remaining concentrations and collected sludge. The balance uses the separator's model units."
+  fr: "Utilise les sorties nommées treated et residue pour lire les deux flux. Vérifie les concentrations restantes et les boues collectées."
+  en: "Read both named outputs, treated and residue. Check the remaining concentrations and the collected sludge."
 concepts: [process, tuple, emit]
 map:
   threshold: 15

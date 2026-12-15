@@ -35,6 +35,27 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Vérifié** dans Chrome (1440 × 900) : actes 1 et 2, avec et sans Flux, erreur de simulateur, poignée au clavier et à la souris, rechargement.
 - **Reste** : à rebaser selon l'ordre de fusion avec `test/rc-flow-browser` (ChatGPT, #131), qui touche aussi `App.svelte`.
 
+### 2026-12-15 — Méthodes de liste du simulateur (#137, famille 2)
+
+- **Fait** : `any`, `every`, `inject` (avec ou sans valeur initiale), `toSorted` (sans closure, clé, comparateur), `toUnique` (idem), `max`, `min` (idem), `sum` (entiers, chaînes, listes ; avec closure), `join()`, `collectMany`, `take`, `takeWhile`, `reverse`, `head`, `tail`, `init`, `subList`, `withIndex`, `collate`, `intersect`, et `<=>` sur entiers et chaînes. Code dans `runtime/list-methods.ts`. Cas de conformité `list-methods` et `list-methods-more`, enregistrés avec Nextflow 26.10.7.
+- **Ajouté ensuite** : `sort` et `unique` (sans closure, clé, comparateur ; `sort(false)` et `unique(false)` travaillent sur une copie), qui modifient la liste en place et renvoient la même liste, et `flatten` ; cas `list-sort-unique`.
+- **Refusés avec message** : `getIndices` (intervalle), `toSet` (l'ordre d'un HashSet dépend du hachage Java), tris de valeurs non comparables, closures à mauvais nombre de paramètres, `subList` hors bornes, `collate` de taille 0.
+- **Piège** : `sort()` et `unique()` changent la liste d'origine et renvoient cette même liste. La page `List` de la stdlib ne les documente pas, mais un débutant les écrit.
+- **Reste** : mettre à jour les lignes « List » de l'inventaire (#141) à la fusion.
+
+### 2026-12-15 — Inventaire de couverture du simulateur (#137)
+
+- **Fait** : section « Inventaire de couverture » et plan de familles de PR dans `04-simulateur.md`, relevés dans `packages/sim/src/runtime` et `conformance/cases`. Quatre états : vérifié, refusé pas encore fait, refusé hors navigateur, implémenté non vérifié.
+- **Écart de doc corrigé par l'inventaire** : `04-simulateur.md` annonçait des méthodes absentes du code (`any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `subMap`, `tokenize`, `flatMap`, `count`, `take`, `last`, `set`, `channel.empty`…). Elles sont marquées `⚠ doc`.
+- **À vérifier** : `find`, `first`, `flatten`, `channel.value` existent sans cas de conformité.
+- **Reste** : les familles de PR (itération sur Map : member_B).
+
+### 2026-12-15 — Itération sur une Map (#137)
+
+- **Fait** : `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map, avec une closure à un paramètre (une entrée `e.key`, `e.value`) ou à deux (`k, v`). `findAll` rend une map, `find` une entrée (affichée `k=v`). Cas de conformité `cases/map-iteration` enregistré avec Nextflow 26.10.7 (ordre d'insertion, entrée seule, dans une liste et dans une map, map vide).
+- **Refusé, avec message** : `sum { … }` sur une map (le vrai Nextflow échoue ; le message propose `values().sum()`), closure à trois paramètres ou plus.
+- **Piège** : un paramètre de closure inutilisé donne un avertissement de lint ; le préfixer par `_`.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

@@ -65,8 +65,9 @@ describe("run", () => {
     ["`fromList` on a string", workflow("    channel.fromList('abc').view()")],
     ["a function with a default value", "def f(x = 1) {\n    x\n}\n" + workflow("    println(f())")],
     ["`in` on a string", workflow("    println('a' in 'abc')")],
-    ["`sum` of strings", workflow("    println(['a', 'b'].sum())")],
-    ["`each` on a map with one parameter", workflow("    [a: 1].each { e -> println(e) }")],
+    ["`sum` of mixed values", workflow("    println(['a', 1].sum())")],
+    ["`sum` with a closure on a map", workflow("    [a: 1].sum { k, v -> v }")],
+    ["a map closure with three parameters", workflow("    [a: 1].each { a, b, c -> println(a) }")],
     ["`new` on another class", workflow("    println(new java.util.Random())")],
     ["a decimal number in JSON", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"oil\": 4.5}'))")],
     ["a numeric JSON key", workflow("    println(new groovy.json.JsonSlurper().parseText('{\"10\": 1}'))")],
@@ -78,6 +79,41 @@ describe("run", () => {
     ["`collect` with a closure", workflow("    channel.of(1).collect { n -> n * 2 }.view()")],
   ])("refuses %s", (_name, script) => {
     expect(run(script, { files: { "a.csv": "x\n", "s_1.csv": "x\n", "s_2.csv": "x\n", "s_3.csv": "x\n" } }).error?.kind).toBe("unsupported");
+  });
+
+  it("iterates over a map with an entry or a key and a value", () => {
+    const script = workflow([
+      "    def m = [oil: 42, plastic: 3, metal: 12]",
+      "    m.each { e -> println(\"${e.key}=${e.value}\") }",
+      "    m.each { k, v -> println(\"${k}:${v}\") }",
+      "    println(m.collect { e -> e })",
+      "    println(m.collect { k, v -> v * 2 })",
+      "    println(m.findAll { e -> e.value > 5 })",
+      "    println(m.find { k, v -> v < 10 })",
+      "    println(m.find { e -> e.value > 99 })",
+      "    println([m.find { k, v -> k == 'metal' }])",
+      "    println(m.any { k, v -> v > 40 })",
+      "    println(m.every { e -> e.value > 5 })",
+      "    println([:].find { k, v -> true })",
+    ].join("\n"));
+    expect(run(script).stdout).toEqual([
+      "oil=42", "plastic=3", "metal=12",
+      "oil:42", "plastic:3", "metal:12",
+      "[oil=42, plastic=3, metal=12]",
+      "[84, 6, 24]",
+      "[oil:42, metal:12]",
+      "plastic=3",
+      "null",
+      "[metal=12]",
+      "true",
+      "false",
+      "null",
+    ]);
+  });
+
+  it("guides the player when `sum` is used with a closure on a map", () => {
+    const error = run(workflow("    [a: 1].sum { k, v -> v }")).error;
+    expect(error?.message).toContain("values().sum()");
   });
 
   it("calls top-level functions, which do not see the workflow's variables", () => {

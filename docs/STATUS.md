@@ -37,6 +37,19 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 - **Piège** : `sort()` et `unique()` changent la liste d'origine et renvoient cette même liste. La page `List` de la stdlib ne les documente pas, mais un débutant les écrit.
 - **Reste** : mettre à jour les lignes « List » de l'inventaire (#141) à la fusion.
 
+### 2026-12-15 — Inventaire de couverture du simulateur (#137)
+
+- **Fait** : section « Inventaire de couverture » et plan de familles de PR dans `04-simulateur.md`, relevés dans `packages/sim/src/runtime` et `conformance/cases`. Quatre états : vérifié, refusé pas encore fait, refusé hors navigateur, implémenté non vérifié.
+- **Écart de doc corrigé par l'inventaire** : `04-simulateur.md` annonçait des méthodes absentes du code (`any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `subMap`, `tokenize`, `flatMap`, `count`, `take`, `last`, `set`, `channel.empty`…). Elles sont marquées `⚠ doc`.
+- **À vérifier** : `find`, `first`, `flatten`, `channel.value` existent sans cas de conformité.
+- **Reste** : les familles de PR (itération sur Map : member_B).
+
+### 2026-12-15 — Itération sur une Map (#137)
+
+- **Fait** : `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map, avec une closure à un paramètre (une entrée `e.key`, `e.value`) ou à deux (`k, v`). `findAll` rend une map, `find` une entrée (affichée `k=v`). Cas de conformité `cases/map-iteration` enregistré avec Nextflow 26.10.7 (ordre d'insertion, entrée seule, dans une liste et dans une map, map vide).
+- **Refusé, avec message** : `sum { … }` sur une map (le vrai Nextflow échoue ; le message propose `values().sum()`), closure à trois paramètres ou plus.
+- **Piège** : un paramètre de closure inutilisé donne un avertissement de lint ; le préfixer par `_`.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

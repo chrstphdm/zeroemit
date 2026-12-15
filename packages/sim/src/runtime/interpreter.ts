@@ -20,6 +20,7 @@ import {
   JsonSlurper,
   NfPath,
   parseJson,
+  MapEntry,
   RuntimeObject,
   truth,
   typeName,
@@ -542,6 +543,7 @@ function destructure(value: Value, count: number, at: N.Position): Value[] {
 function property(object: Value, name: string, fs: VirtualFs, at: N.Position): Value {
   if (object === null) throw new ScriptError(`Cannot get property '${name}' on null object`, at);
   if (isMap(object)) return object.get(name) ?? null;
+  if (object instanceof MapEntry && (name === "key" || name === "value")) return object[name];
   if (object instanceof ChannelOut) {
     try {
       return object.get(name);
@@ -597,6 +599,17 @@ function closureArg(args: Value[], name: string): Closure {
   const value = args[0];
   if (args.length !== 1 || !(value instanceof Closure)) throw new UnsupportedFeature(`\`${name}\` without a closure as its only argument`);
   return value;
+}
+
+/**
+ * Calls the closure of a map method on one entry: a closure with two
+ * parameters gets the key and the value, one with one parameter (or `it`)
+ * gets the entry (conformance case map-iteration).
+ */
+function mapCall(interp: Interpreter, closure: Closure, [key, value]: [MapKey, Value], name: string): Value {
+  if (closure.paramCount === 2) return interp.callClosure(closure, [key, value]);
+  if (closure.paramCount <= 1) return interp.callClosure(closure, [new MapEntry(key, value)]);
+  throw new UnsupportedFeature(`\`${name}\` on a map with a closure of ${closure.paramCount} parameters: take the entry, or a key and a value`);
 }
 
 /** The Groovy methods of the subset, on strings, lists and maps. */
@@ -726,10 +739,35 @@ function method(object: Value, name: string, args: Value[], interp: Interpreter,
         return object.has(mapKey(args[0]!, at));
       case "each": {
         const closure = closureArg(args, name);
-        if (closure.paramCount !== 2) throw new UnsupportedFeature("`each` on a map with a closure that does not take a key and a value");
-        for (const [k, v] of object) interp.callClosure(closure, [k, v]);
+        for (const entry of object) mapCall(interp, closure, entry, name);
         return object;
       }
+      case "collect": {
+        const closure = closureArg(args, name);
+        return [...object].map((entry) => mapCall(interp, closure, entry, name));
+      }
+      case "findAll": {
+        const closure = closureArg(args, name);
+        const kept: GMap = new Map();
+        for (const entry of object) if (truth(mapCall(interp, closure, entry, name))) kept.set(entry[0], entry[1]);
+        return kept;
+      }
+      case "find": {
+        const closure = closureArg(args, name);
+        for (const entry of object) if (truth(mapCall(interp, closure, entry, name))) return new MapEntry(entry[0], entry[1]);
+        return null;
+      }
+      case "any": {
+        const closure = closureArg(args, name);
+        return [...object].some((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "every": {
+        const closure = closureArg(args, name);
+        return [...object].every((entry) => truth(mapCall(interp, closure, entry, name)));
+      }
+      case "sum":
+        // The real Nextflow fails on `sum` with a closure over a map (conformance case map-iteration).
+        throw new UnsupportedFeature("`sum` on a map: Nextflow does not accept it. Sum the values instead, with `values().sum()` or `collect { k, v -> v }.sum()`", at);
     }
   }
   throw new UnsupportedFeature(`The method \`${name}\` of a ${typeName(object)}`, at);

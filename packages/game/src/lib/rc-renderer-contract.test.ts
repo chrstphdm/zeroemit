@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { loadPack } from "@zeroemit/levels/node";
 import { levelFiles } from "@zeroemit/levels";
 import { run } from "@zeroemit/sim";
+import { executeStationTask } from "@zeroemit/stations";
 import { expect, it } from "vitest";
 import { projectPlot, plotCatalog, PLOT_OPTIONS, tileAt } from "./biome-adapter.js";
 import { consoleTimeline } from "./console-replay.js";
@@ -19,7 +20,7 @@ it.runIf(Boolean(rendererRoot))("matches public renderer projections to the same
   const catalogue = biome.defineCatalog(plotCatalog("fr"));
   let levels = 0, prefixes = 0;
   for (const { level } of pack.levels) {
-    if (level.mode !== "browser" || level.act > 3) continue;
+    if (level.mode !== "browser" || level.act > 4) continue;
     const plot = projectPlot(level.map);
     const inspected = biome.inspectScene(plot.scene, PLOT_OPTIONS, catalogue);
     expect(inspected.activeCells, level.id).toBe(plot.scene.cells.length);
@@ -32,7 +33,7 @@ it.runIf(Boolean(rendererRoot))("matches public renderer projections to the same
     const code = files["main.nf"];
     expect(code, level.id).toBeDefined();
     for (const seed of [0, 1, 2]) {
-      const result = run(code!, { files, seed });
+      const result = run(code!, { files, seed, taskExecutor: executeStationTask });
       expect(result.status, level.id).toBe("success");
       const { trace, stdout, viewLines } = result;
       const session = flow.createReplay({ trace, stdout, viewLines });

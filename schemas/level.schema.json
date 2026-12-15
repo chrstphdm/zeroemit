@@ -213,6 +213,42 @@
     "config": {
       "type": "string"
     },
+    "launch": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "params": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]*$": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "minProperties": 1,
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
     "checks": {
       "type": "array",
       "items": {
@@ -381,9 +417,17 @@
           },
           {
             "type": "object",
+            "required": [
+              "task_concurrency"
+            ],
             "properties": {
               "task_concurrency": {
                 "type": "object",
+                "required": [
+                  "process",
+                  "max_forks",
+                  "completed"
+                ],
                 "properties": {
                   "process": {
                     "type": "string",
@@ -398,24 +442,24 @@
                     "minimum": 1
                   }
                 },
-                "required": [
-                  "process",
-                  "max_forks",
-                  "completed"
-                ],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "task_concurrency"
-            ],
             "additionalProperties": false
           },
           {
             "type": "object",
+            "required": [
+              "task_resources"
+            ],
             "properties": {
               "task_resources": {
                 "type": "object",
+                "required": [
+                  "producer",
+                  "process",
+                  "count"
+                ],
                 "properties": {
                   "producer": {
                     "type": "string",
@@ -430,24 +474,25 @@
                     "minimum": 1
                   }
                 },
-                "required": [
-                  "producer",
-                  "process",
-                  "count"
-                ],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "task_resources"
-            ],
             "additionalProperties": false
           },
           {
             "type": "object",
+            "required": [
+              "shared_resource"
+            ],
             "properties": {
               "shared_resource": {
                 "type": "object",
+                "required": [
+                  "producer",
+                  "process",
+                  "count",
+                  "threshold"
+                ],
                 "properties": {
                   "producer": {
                     "type": "string",
@@ -466,25 +511,23 @@
                     "minimum": 0
                   }
                 },
-                "required": [
-                  "producer",
-                  "process",
-                  "count",
-                  "threshold"
-                ],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "shared_resource"
-            ],
             "additionalProperties": false
           },
           {
             "type": "object",
+            "required": [
+              "treatment_budget"
+            ],
             "properties": {
               "treatment_budget": {
                 "type": "object",
+                "required": [
+                  "max_cost",
+                  "max_remaining"
+                ],
                 "properties": {
                   "max_cost": {
                     "type": "integer",
@@ -495,16 +538,9 @@
                     "minimum": 0
                   }
                 },
-                "required": [
-                  "max_cost",
-                  "max_remaining"
-                ],
                 "additionalProperties": false
               }
             },
-            "required": [
-              "treatment_budget"
-            ],
             "additionalProperties": false
           }
         ]

@@ -136,6 +136,37 @@ describe("parseLevel", () => {
     expect(found).toEqual([expect.objectContaining({ path: "/stations", message: expect.stringMatching(/reserved/) })]);
   });
 
+  it("explains that the simulated world is the reserved field 'infrastructure'", () => {
+    const found = issues(variant((l) => (l["infrastructure"] = { model: "slurm" })));
+    expect(found).toEqual([expect.objectContaining({ path: "/infrastructure", message: expect.stringMatching(/reserved/) })]);
+    expect(issues(variant((l) => (l["executor"] = "slurm")))[0]!.message).toMatch(/Unknown|additional/i);
+  });
+
+  it("reads the launch of a browser level, and checks it", () => {
+    const withLaunch = (launch: unknown) => variant((l) => {
+      l["config"] = "profiles { fast { params.x = 1 } }\n";
+      l["launch"] = launch;
+    });
+    const ok = parseLevel(withLaunch({ profile: ["fast"], params: { threshold: 5, label: "a", flag: true } }));
+    expect(ok.ok ? [] : ok.issues).toEqual([]);
+    expect(issues(withLaunch({})).map((i) => i.path)).toEqual(["/launch"]);
+    expect(issues(withLaunch({ profile: ["a b"] })).map((i) => i.path)).toEqual(["/launch/profile/0"]);
+    expect(issues(withLaunch({ profile: ["fast", "fast"] })).map((i) => i.path)).toEqual(["/launch/profile"]);
+    expect(issues(withLaunch({ params: { "1x": 1 } })).length).toBeGreaterThan(0);
+    expect(issues(withLaunch({ params: { a: [1] } })).length).toBeGreaterThan(0);
+    expect(issues(withLaunch({ other: 1 })).length).toBeGreaterThan(0);
+    const withoutConfig = issues(variant((l) => (l["launch"] = { profile: ["fast"] })));
+    expect(withoutConfig).toEqual([expect.objectContaining({ path: "/launch/profile", message: expect.stringMatching(/needs a 'config'/) })]);
+  });
+
+  it("refuses a launch on a local level", () => {
+    const localText = readFileSync(new URL("../../../levels/act-06-in-the-field/04-a-profile-for-solvents.yaml", import.meta.url), "utf8");
+    const level = parse(localText) as Record<string, any>;
+    level["launch"] = { profile: ["solvents"] };
+    const result = parseLevel(stringify(level));
+    expect(result.ok ? [] : result.issues.map((i) => i.path)).toEqual(["/launch"]);
+  });
+
   it("explains reserved check types", () => {
     const found = issues(variant((l) => l["checks"].push({ published: { path: "results/A01.json" } })));
     expect(found).toEqual([expect.objectContaining({ path: "/checks/2/published", message: expect.stringMatching(/reserved/) })]);

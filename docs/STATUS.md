@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Champs de niveau `launch` et `infrastructure` (#137, ADR 0028)
+- **Fait** : `launch` (`profile` : liste de noms uniques ; `params` : nom → texte, nombre ou booléen ; au moins une clé) lu par le schéma, refusé dans un niveau local, et `launch.profile` exige un champ `config`. `executor` n'est plus un champ réservé : c'est `infrastructure` qui l'est (le monde simulé), et `executor` est maintenant un champ inconnu. `schemas/level.schema.json` régénéré.
+- **Remarque** : la régénération a aussi remis dans le schéma les `required` des vérifications `task_concurrency`, `task_resources`, `shared_resource` et `treatment_budget`, que le fichier versionné avait perdus.
+- **Reste** : le simulateur ne lit pas encore `launch` (il faudra le brancher sur `resolveConfig` quand #161 sera fusionnée) ; le modèle d'`infrastructure` arrive avec l'ordonnanceur.
+
 ### 2026-12-15 — Directives littérales (#137, famille 10, PR 1)
 - **Fait** : `runtime/directives.ts` lit `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` (une seule directive n'est plus imposée) ; elles sont conservées sur `taskSchedules[].directives` (mémoire en octets, durée en millisecondes). Le plan en sept PR est sur #137.
 - **Sondé avec Nextflow 26.10.7** : à la lecture, seuls `label` (`Not a valid process label: …`) et `errorStrategy` (`Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry`) échouent ; `cpus 'a'`, `memory 'abc'`, `time 'x'` échouent à la première tâche, `cpus 0`, `queue 1`, `maxRetries -1` et `maxRetries 'a'` passent ; une directive répétée garde la dernière valeur. Le simulateur refuse plutôt qu'imiter les valeurs invalides dont l'échec vient plus tard.

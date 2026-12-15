@@ -42,7 +42,8 @@ levels/
 | `variants` | réservé | tous | Générateur de variantes cachées pour le classement (voir `11-classement.md`) |
 | `leaderboard` | réservé | tous | `true` si le niveau est ouvert au classement (niveaux `optimize` en général) |
 | `stations` | réservé | browser | Stations virtuelles disponibles dans les process (identifiants du glossaire, paramètres surchargeables) |
-| `executor` | réservé | browser | Modèle d'exécution simulé (`local`, `slurm`, `cloud`) et ses paramètres |
+| `launch` | non | browser | Ce que donnerait la ligne de commande, fixé par le niveau et jamais par le joueur (ADR 0028) : `profile` (liste de noms de profils, comme `-profile a,b`, qui doivent exister dans `config`) et `params` (nom → texte, nombre ou booléen, comme `--seuil 5`). Au moins une des deux clés. Refusé dans un niveau local : il passe ses options à nf-test |
+| `infrastructure` | réservé | browser | Le monde simulé que le joueur subit (ADR 0028) : `model` (`local`, `slurm`, `cloud`) et ses paramètres (ressources, partitions, instances, budget). Remplace l'ancien champ réservé `executor`, qui se confondait avec `executor { }` de la configuration. Réservé jusqu'à l'implémentation du premier modèle |
 | `scores` | réservé | tous | Axes notés (`depollution`, `wallTime`, `cost`, `residue`) et solutions de référence pour l'histogramme |
 | `tests` | oui en local, interdit en navigateur | local | Fichiers nf-test de l'exercice : chemin relatif → contenu (tests, `nf-test.config`, `tests/nextflow.config`). Écrits avec le code de départ ; le joueur les lit. Mêmes règles de chemin que `files`, sans recouvrement avec les autres fichiers du niveau |
 | `environment` | non | local | `station: bin` (par défaut) ou `container` : où les tâches trouvent la commande `station` (ADR 0013). Avec `container`, pas de `bin/station` dans l'exercice ; le niveau référence l'image `localhost/zeroemit-stations:<n>` à sa version courante (un test le vérifie) |

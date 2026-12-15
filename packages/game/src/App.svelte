@@ -7,6 +7,7 @@
   import Expected from "./components/Expected.svelte";
   import { projectTreatedTiles, projectResidueStock } from "./lib/treated-tiles.js";
   import DepartureBand from "./components/DepartureBand.svelte";
+  import RcBiomeView from "./components/RcBiomeView.svelte";
   import Editor from "./components/Editor.svelte";
   import Flow from "./components/Flow.svelte";
   import Icon from "./components/Icon.svelte";
@@ -390,6 +391,8 @@
       <Flow
         trace={flow.trace}
         code={flow.code}
+        stdout={outcome?.kind === "done" && flow.trace === outcome.result.trace ? outcome.result.stdout : undefined}
+        viewLines={outcome?.kind === "done" && flow.trace === outcome.result.trace ? outcome.result.viewLines : undefined}
         {seed}
         tiles={level.map.tiles}
         {lang}
@@ -460,6 +463,9 @@
         </div>
       </details>
 
+      {#if import.meta.env.VITE_RC_BIOME === "1"}
+        <RcBiomeView tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
+      {/if}
       <DepartureBand tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
       {#if residueStock !== null}
         <p class="mono" style="padding: 0 20px 12px">{t(lang, "residueStock")} : {residueStock} {t(lang, "residueUnits")}</p>

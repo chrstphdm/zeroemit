@@ -119,19 +119,22 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `<<` sur liste et map ; `+` sur deux maps | ✅ | `left-shift`, `map-plus` |
 | `if` / `else`, `return`, fonctions `def f(x)` | ✅ | `groovy-act1`, `read-json` |
 | Closures à paramètres explicites, déstructuration | ✅ | `closure-groovy`, `map-destructure` |
-| Closure à un seul paramètre sur une map (entrée de map) | ⏳ | en cours, member_B |
+| Closure à un seul paramètre sur une map (entrée de map) | ✅ | `map-iteration` |
 | `*=`, `/=`, `%=`, `++`, `--`, affectation sur propriété, index ou tuple | ⏳ | `x++` est refusé aussi par la syntaxe stricte |
 | Division non entière, décimaux (`1.5`), `BigDecimal`, `Long`, `**` | ⏳ | `A division with a decimal result` |
 | Comparaison de types mixtes, `<=>`, `=~`, `==~` | ⏳ | |
-| Intervalles `1..3`, `as`, `instanceof`, `new` (hors `JsonSlurper`) | ⏳ | `as` et intervalles sont dans la doc d'acte 1 |
+| Intervalles `1..3`, `1..<3`, descendants, indexation `l[1..2]`, `s[-2..-1]` ; `as` vers `Integer`, `String`, `Boolean`, `List`, `Map` | ✅ | `ranges`, `ranges-channels`, `as-cast` |
+| `instanceof`, `new` (hors `JsonSlurper`), `as` vers un autre type, intervalles de chaînes ou de décimaux | ⏳ | refusés avec un message |
 | Spread `*.`, `*` dans les appels | ⏳ | |
-| `assert`, `throw`, `try`/`catch`, étiquettes d'instruction | ⏳ | |
+| `assert`, `try`/`catch` (types d'exception connus, `e.message`) | ✅ | `try-catch` ; le message d'un échec d'`assert` se limite à sa première ligne |
+| `throw`, étiquettes d'instruction | ⏳ | |
 | Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
 | Closures à paramètres typés ou par défaut | ⏳ | |
 | Arguments nommés dans un appel de fonction | ⏳ | |
 | Entiers hors de la plage `Integer` | ⏳ | |
 | `for`, `while`, `switch`, `class`, `import`, `x++` dans l'expression | refusé par la syntaxe stricte | message de `nextflow lint`, pas du simulateur |
-| `include`, `params`, workflows nommés, `take:`/`main:`/`emit:`, `publish:`, `output {}` | ⏳ | prochaine famille, avec les process |
+| `params` (bloc typé et `params.x = v`), workflows nommés, `take:`/`main:`/`emit:`, `w.out` | ✅ | `params-block`, `params-legacy`, `workflow-named`, `workflow-nested`, `workflow-out` |
+| `include`, `publish:`, `output {}`, surcharge de `params` en ligne de commande | ⏳ | `include` refusé : un niveau est un seul fichier |
 | `onComplete:`, `onError:`, handlers de workflow | ⏳ | |
 | Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
 | `nextflow.config` : `process {}`, `profiles`, `executor`, `params` | ⏳ | prévu aux actes 8 et 9 |
@@ -148,9 +151,9 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Méthode | État | Preuve |
 | --- | --- | --- |
 | `size`, `toUpperCase`, `toLowerCase`, `trim`, `startsWith`, `endsWith`, `replace` (texte littéral), `toInteger`, `split` (séparateur sans caractère d'expression régulière) | ✅ | `groovy-more`, `closure-groovy`, `lists-maps` |
-| `contains`, `indexOf`, `substring`, `charAt`, `isEmpty`, `strip`, `repeat`… | ⏳ | `contains` sur chaîne n'est pas implémenté ; seul `List.contains` l'est |
-| `tokenize`, `split` avec expression régulière, `replaceAll`, `matches`, `=~` | ⏳ | `⚠ doc` pour `tokenize` ; les expressions régulières demandent un cas par cas |
-| `toFloat`, `toDouble`, `toBoolean`, `toLong`, `isInteger`, `padLeft` | ⏳ | |
+| `contains`, `startsWith`, `endsWith`, `indexOf`, `lastIndexOf` (avec ou sans position), `substring`, `tokenize`, `replaceAll`, `replaceFirst` (expression régulière limitée à ce que Java et JavaScript lisent pareil), `strip`, `stripLeading`, `stripTrailing`, `reverse`, `length`, `isEmpty`, `isBlank`, `isInteger`, `toBoolean`, `readLines`, `'ab' * 3`, `s[i]` | ✅ | `string-methods` |
+| `charAt`, `repeat`, `padLeft`, `padRight`, `take`, `drop`, `capitalize`, `matches`, `=~` | ⏳ | la page String de la référence ne documente pas `padLeft` et les autres ; refusés avec un message |
+| `toFloat`, `toDouble`, `toLong`, `isDouble`, `isFloat`, `isLong`, `md5`, `sha256`, `execute`, `stripIndent` | ⏳ | refusés avec un message ; certains (`toDouble`) peuvent être repris avec les décimaux |
 
 `List` (et collections)
 
@@ -161,7 +164,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | `find` | 🟡 | aucun cas ne le cite |
 | `sum` (entiers) | ✅ | `groovy-act1`, `read-json` |
 | `groupBy` | ✅ | `groovy-act1` |
-| `[i]`, `[-i]` (renvoie `null` hors bornes) | ✅ | `lists-maps` |
+| `[i]`, `[-i]` (`null` après la fin, erreur avant le début), `l[1..2]` | ✅ | `lists-maps`, `ranges` ; l'erreur : `try-catch` |
 | `any`, `every`, `inject`, `sort`, `unique`, `max`, `min`, `flatten`, `take`, `drop`, `reverse`, `sum` non entier, `count`, `collectEntries`, `withIndex`, `eachWithIndex`, `toSorted`, `plus`/`minus` | ⏳ | `⚠ doc` pour `any`, `every`, `inject`, `sort`, `unique`, `max`, `min` (annoncés, absents). `inject` fait partie de ce que le jeu enseigne (`CLAUDE.md`) : famille prioritaire |
 | `each`/`collect` à deux paramètres sur une liste de listes (déstructuration) | ⏳ | |
 
@@ -171,7 +174,8 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | --- | --- | --- |
 | `size`, `keySet`, `values`, `containsKey`, `m.k`, `m['k']`, `+` | ✅ | `lists-maps`, `map-plus` |
 | `each` avec closure à deux paramètres | ✅ | `lists-maps`, `left-shift` |
-| `each`, `collect`, `findAll`, `find`, `any`, `every`, `inject`, `groupBy`… sur une map | ⏳ | **en cours, member_B** |
+| `each`, `collect`, `findAll`, `find`, `any`, `every` sur une map (une ou deux paramètres) | ✅ | `map-iteration` |
+| `inject`, `groupBy`, `count`, `collectEntries`, `findResults`, `sum` sur une map | ⏳ | `sum` avec closure : refusé, le vrai Nextflow échoue ; les autres : à sonder |
 | `subMap`, `containsValue`, `getOrDefault`, `remove`, `put`, `entrySet`, `isEmpty`, `sort`, `collectEntries`, `findAll` sur entrées | ⏳ | `⚠ doc` pour `subMap` ; hors de la famille de member_B sauf les méthodes d'itération |
 
 `Set`, `Integer`, `Boolean`, `Duration`, `MemoryUnit`, `Path`, `Bag`, `Record`, `Tuple`

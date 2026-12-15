@@ -550,6 +550,37 @@
         "treated A02: 44"
       ]
     },
+    "levels/act-04-the-stations/05-braid-enough.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 40",
+        "A02: 32",
+        "A03: 20"
+      ]
+    },
+    "levels/act-04-the-stations/06-share-the-culture.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 30",
+        "A02: 24",
+        "A03: 15"
+      ]
+    },
+    "levels/act-04-the-stations/07-inspect-task-work.yaml": {
+      "exit": 0,
+      "stdout": [
+        "10",
+        "28"
+      ]
+    },
+    "levels/act-04-the-stations/08-choose-treatment.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "A02",
+        "A03"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

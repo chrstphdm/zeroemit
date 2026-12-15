@@ -2,6 +2,7 @@
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import Checks from "./components/Checks.svelte";
+  import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
   import Console from "./components/Console.svelte";
   import Expected from "./components/Expected.svelte";
   import { projectTreatedTiles, projectResidueStock } from "./lib/treated-tiles.js";
@@ -481,6 +482,9 @@
 
       <Expected checks={level.checks} results={visibleResults} {lang} />
       <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} />
+      {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
+        <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
+      {/if}
       <Checks checks={level.checks} results={visibleResults} {lang} />
     </div>
   </main>

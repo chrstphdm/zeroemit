@@ -20,6 +20,7 @@ import { cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nativeTreatmentBudget } from "./native-treatment-budget.ts";
 import { compareTaskOutputs, type Check } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
@@ -59,8 +60,9 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
     if(concurrency.length){
       writeFileSync(join(dir,"nextflow.config"),"trace {\n  enabled = true\n  file = 'concurrency.tsv'\n  raw = true\n  fields = 'task_id,process,status,start,complete'\n}\n",{flag:"wx"});
     }
+    const budgets=checks.flatMap(c=>"treatment_budget" in c?[c.treatment_budget]:[]);
     const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
-    if (outputs.length) {
+    if (outputs.length||budgets.length) {
       mkdirSync(join(dir,"bin"), {recursive:true});
       const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
       writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
@@ -83,6 +85,10 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         if(view.view.unordered){actual.sort();want.sort();}
         if(JSON.stringify(actual)!==JSON.stringify(want))throw Error("Native tuple observation failed");
       }
+    }
+    if(budgets.length){
+      if(result.status!==0)throw Error("Native budget run failed");
+      for(const spec of budgets){const score=nativeTreatmentBudget(dir,spec);if(!score.ok)throw Error("Native budget objective failed: "+JSON.stringify(score));console.log("Native budget "+JSON.stringify(score));}
     }
     if(concurrency.length){
       if(result.status!==0)throw Error("Native concurrency run failed");
@@ -132,7 +138,7 @@ for (const { file, level } of pack.levels) {
   if (level.mode !== "browser") continue;
   const key = `levels/${file}`;
   if (!wanted(key)) continue;
-  const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true));
+  const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true) || "treatment_budget" in c);
   runs[key] = sortedIf(
     unordered,
     await run(async (dir) => {

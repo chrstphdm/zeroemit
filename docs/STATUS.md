@@ -29,6 +29,32 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Régression des variantes de l'acte 4.8 (#126)
+
+- CI 49429261960 : 3 tests en échec, 109 verts. Le renommage `_f` dans la solution a invalidé les substitutions textuelles des stratégies alternatives. Correction des deux harnais (`d834183`, `45754ea`) et garde de présence unique de la ligne canonique. Aucun changement de coût, de rendement ou de certification.
+- Nouvelle CI à confirmer ; aucun test natif exécuté localement dans cette session. Ne pas fusionner ni publier avant validation.
+
+### 2026-12-15 — Reprise recette de l'acte 4 (#126/#129)
+
+- Correctif ciblé sur la solution du niveau 4.8 : les trois paramètres de fiche inutilisés des filtres deviennent `_meta`, et les trois paramètres fichier inutilisés de `view` deviennent `_f`. Code de départ, traitements et critères de certification inchangés (commit `4f5436d`).
+- Validation locale Nextflow non exécutée dans cette session (pas d'environnement natif attaché) ; relance des CI GitHub et nouvelle recette `nextflow lint` à confirmer par Claude. Les autres constats de #129 (narration, console, présentation des erreurs et de la parcelle) restent ouverts et non corrigés ici. Aucune fusion ni publication.
+
+### 2026-12-15 — Acte 4.8, premier défi ouvert (#125)
+
+- Huit leçons implémentées sur branches empilées : sélection de traitements et budget réel du modèle, trois stratégies de référence, coûts/quantités/résidus calculés à partir des tâches et sorties. CI native et recette interactive à confirmer. Coûts boudin provisoires dans ADR 0026. Pas de classement, de fusion ou déploiement.
+
+### 2026-12-15 — Acte 4.7, diagnostic des tâches (#121)
+
+- Instantanés des commandes effectivement soumises, logs et codes de sortie fournis par le host, inspecteur work virtuel bilingue, niveau de réparation du nom staged. Cas d'erreur native et solution vérifiés en CI ; recette interactive à confirmer. Aucun renderer modifié.
+
+### 2026-12-15 — Acte 4.6, culture partageable (#119)
+
+- Canaux value, first, conservation du mode map/view, valeurs réutilisées par le process, seuil partagé, contrôle de provenance. Leçon FR/EN et modèle culture proposé dans ADR 0026. Validation native starter/solution et tests de non-régression à confirmer. Aucun nouveau graphisme ni déploiement.
+
+### 2026-12-15 — Acte 4.5, agents consommables (#117)
+
+- Premier atelier BRAID et application ABSORB, flatten, deux entrées de file, preuves de provenance des jetons, résidu soaked_booms. Modèle provisoire et contrat proposé ADR 0026. Leçon FR/EN, validation de pénurie native et tests à confirmer. Aucun nouveau graphisme ni déploiement.
+
 ### 2026-12-14 — Acte 4.4, sorties nommées et résidus (#108)
 
 - Deux sorties `emit`, fichiers atomiques, ports/parents réels, capacité separator du paquet stations. Niveau FR/EN, contrôles exacts sur fichiers/labels/fiches et bilan du modèle (300 = 113 + 187), stock textuel des boues issu des sorties. Validation native et recette CI ; aucun développement graphique ni déploiement.

@@ -161,8 +161,10 @@ export class Interpreter {
     if (this.processes !== null) for (const p of script.processes) this.processes.add(p);
     for (const fn of script.functions) {
       if (this.functions.has(fn.name)) throw new UnsupportedFeature(`Two functions named \`${fn.name}\``, fn.pos);
-      if (fn.returnType !== null || fn.params.some((p) => p.type !== null || p.defaultValue !== null)) {
-        throw new UnsupportedFeature("Functions with types or default values", fn.pos);
+      // Types are not checked at run time in the strict syntax (probed: `int n = 3.7` keeps 3.7, `g("a")` runs on a String): they are read and ignored.
+      const firstDefault = fn.params.findIndex((p) => p.defaultValue !== null);
+      if (firstDefault >= 0 && fn.params.slice(firstDefault).some((p) => p.defaultValue === null)) {
+        throw new UnsupportedFeature("A function whose default values are not the last parameters", fn.pos);
       }
       this.functions.set(fn.name, fn);
     }
@@ -321,7 +323,6 @@ export class Interpreter {
 
   private declare(stmt: N.DeclarationStmt, scope: Scope): Value {
     const value = stmt.init === null ? null : this.eval(stmt.init, scope);
-    if (stmt.targets.some((t) => t.type !== null)) throw new UnsupportedFeature("Type annotations", stmt.pos);
     if (!stmt.multiple) {
       scope.declare(stmt.targets[0]!.name, value);
       return value;
@@ -729,11 +730,13 @@ export class Interpreter {
 
   /** A function sees only its parameters and the other functions, not the workflow's variables. */
   private callUserFunction(fn: N.FunctionNode, args: Value[], at: N.Position): Value {
-    if (args.length !== fn.params.length) {
+    const required = fn.params.filter((p) => p.defaultValue === null).length;
+    if (args.length < required || args.length > fn.params.length) {
       throw new ScriptError(`No signature of method: ${fn.name}() is applicable for ${args.length} argument(s)`, at);
     }
     const scope = new Scope(null);
-    fn.params.forEach((p, i) => scope.declare(p.name, args[i]!));
+    // A default value is evaluated in the function's scope, after the parameters before it (conformance case typed-declarations).
+    fn.params.forEach((p, i) => scope.declare(p.name, i < args.length ? args[i]! : this.eval(p.defaultValue!, scope)));
     try {
       return this.exec(fn.body, scope);
     } catch (signal) {

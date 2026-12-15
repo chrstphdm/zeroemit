@@ -132,7 +132,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Spread `*.`, `*` dans les appels | ⏳ | |
 | `assert`, `try`/`catch` (types d'exception connus, `e.message`) | ✅ | `try-catch` ; le message d'un échec d'`assert` se limite à sa première ligne |
 | `throw`, étiquettes d'instruction | ⏳ | |
-| Fonctions à paramètres typés ou par défaut ; annotations de type | ⏳ | |
+| Fonctions à paramètres typés ou par défaut (évalués dans la fonction, après les paramètres précédents), type de retour, déclarations typées (`String s = ...`, `int n`, `List<String> xs`) | ✅ | `typed-declarations` ; le type est lu et **ignoré**, comme le fait la syntaxe stricte à l'exécution (`int n = 3.7` garde 3.7) ; une valeur par défaut qui n'est pas en dernier : refusé |
 | Closures à paramètres typés ou par défaut | ⏳ | |
 | Arguments nommés dans un appel de fonction | ⏳ | |
 | `for`, `while`, `switch`, `class`, `import`, `x++` dans l'expression | refusé par la syntaxe stricte | message de `nextflow lint`, pas du simulateur |

@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Déclarations typées et paramètres par défaut (#137, mission Groovy, 2/N)
+- **Fait** : `String s = ...`, `int n`, `List<String> xs`, paramètres typés, valeurs par défaut (évaluées dans la fonction, après les paramètres précédents) et type de retour. Cas `typed-declarations`.
+- **Sondé** : la syntaxe stricte ne vérifie ni ne convertit les types à l'exécution : `double d = 1` affiche 1, `int n = 3.7` garde 3.7, `String s = 5` reste un entier, `g("a")` sur `int` s'exécute. Le simulateur lit donc le type et l'ignore ; une déclaration sans valeur donne `null`.
+- **Reste refusé** : une valeur par défaut qui n'est pas en dernière position, les closures à paramètres typés.
+
 ### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
 - **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
 - **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.

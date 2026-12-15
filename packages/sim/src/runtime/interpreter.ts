@@ -170,9 +170,17 @@ export class Interpreter {
   }
 
   private assign(stmt: N.AssignmentStmt, scope: Scope): void {
+    const target = stmt.target;
+    if (stmt.op === "+=" || stmt.op === "-=") {
+      // `x += y` is `x = x + y` (conformance case compound-assign), on a variable only.
+      if (target.kind !== "variable") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on a property, an index or a tuple`, stmt.pos);
+      const sum: N.BinaryExpr = { kind: "binary", op: stmt.op[0]!, left: target, right: stmt.source, parens: 0, pos: stmt.pos };
+      const value = this.binary(sum, scope);
+      if (!scope.set(target.name, value)) throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\` on an undeclared variable`, stmt.pos);
+      return;
+    }
     if (stmt.op !== "=") throw new UnsupportedFeature(`The assignment operator \`${stmt.op}\``, stmt.pos);
     const value = this.eval(stmt.source, scope);
-    const target = stmt.target;
     if (target.kind === "variable") {
       // In a workflow, `x = ...` without `def` declares x.
       if (!scope.set(target.name, value)) scope.declare(target.name, value);

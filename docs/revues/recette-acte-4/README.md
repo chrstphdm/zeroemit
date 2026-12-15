@@ -17,7 +17,7 @@ Fonctionnellement vert : les huit niveaux se certifient en français et en angla
 |---|---|---|---|
 | 4.1 Une première station | `100`, `100` | `10`, `28` | oui / oui |
 | 4.2 La fiche voyage avec le relevé | `unknown: 28`… | `A02: 28`, `A01: 10` | oui / oui |
-| 4.3 Deux places dans la station | pic à 4 places, échoue | 4 tuiles, pic 2 | oui / oui |
+| 4.3 Deux places dans la station | 4 tuiles, mais pic de 4 places : vérification en échec | 4 tuiles, pic dans la limite | oui / oui |
 | 4.4 Rien ne disparaît | `residue A02: null` | `residue A02: 77` | oui / oui |
 | 4.5 Assez de boudins pour chaque tuile | 2 tuiles sur 3 | 3 tuiles | oui / oui |
 | 4.6 Une seule culture, trois tuiles | 1 tuile | 3 tuiles | oui / oui |

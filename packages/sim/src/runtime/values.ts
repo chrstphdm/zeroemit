@@ -286,6 +286,7 @@ export function equals(a: Value, b: Value): boolean {
   // `==` on numbers compares values: 2 == 2.0 and 1.5 == 1.50 (conformance case numbers).
   if (a instanceof Decimal) return b instanceof Decimal ? a.compare(b) === 0 : typeof b === "number" && a.compare(new Decimal(BigInt(b), 0)) === 0;
   if (typeof a === "number" && b instanceof Decimal) return b.compare(new Decimal(BigInt(a), 0)) === 0;
+  if (typeof a === "number" && b instanceof RuntimeObject && b.equalTo(a) === true) return true;
   return a === b;
 }
 

@@ -29,6 +29,13 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — `Duration` (#137, famille 6, deuxième PR)
+
+- **Fait** : `1.h`, `90.min`, `1500.ms` (toutes les unités de la page `Duration`), `'1day 6hours' as Duration`, `1000 as Duration`, `+`, `-`, `* n`, `/ n`, comparaisons, `==` avec un entier, `toDays()` à `toMillis()` (et `getX`, propriété), `plus`, `minus`, `multiply`, `div`, `compareTo`, `equals`. Code dans `runtime/duration.ts`. Cas `duration` (134 lignes) enregistré avec Nextflow 26.10.7.
+- **Sondé** : une durée est un nombre de millisecondes. Affichage : `Nms` sous 1 s ; de 1 s à 1 min, des dixièmes de seconde arrondis (`1.5s`, `60s` pour 59 950 ms) ; au-delà, des secondes entières arrondies, découpées en `1d 2h 3m 4s`. `*` tronque (`3.ms * 0.5` donne `1ms`), `/` arrondit à l'unité la plus proche (`7.ms / 2` donne `4ms`). Une durée à zéro est fausse. `1.s == 1000` est vrai. `toMinutes()` rend un `Long`.
+- **Refusé, avec message** : durée négative (Nextflow arrête la run : `1.h - 2.h`), `+` d'un entier, `Duration * Duration`, `==` avec une chaîne, `<=>` avec un entier, `toMillis()` au-delà de `Integer`, décimal en durée (`1.5 as Duration`). `sort`, `max`, `min`, `sum`, `unique` sur des durées attendent la fusion de #151 (même fichier).
+- **Dépend de #154** (`RuntimeObject.text`, `isFalsy`, `equalTo`) : la PR est empilée sur `feat/sim-set`.
+
 ### 2026-12-15 — `Set` (#137, famille 6, première PR)
 
 - **Fait** : `toSet()` (un `HashSet`), `as Set` (un `LinkedHashSet`), `size`, `isEmpty`, `contains`, `in`, `+`, `-`, `intersect`, `<<`, `add`, `==`, `each`, `findAll`, `collect`, `any`, `every`, `find`, `inject`, `sum`, `max`, `min`, `join`, `sort`, `toSorted`, `groupBy`, `first`, `last`, `toList`. Code dans `runtime/sets.ts`. Cas `sets` (80 lignes) enregistré avec Nextflow 26.10.7.

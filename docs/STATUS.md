@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Pré-intégration des moteurs RC (#97)
+
+- Branche isolée depuis main `d4d3224`. CI conjointe : BiomeRenderer `84e1119`, FlowRenderer `3a928ae`, installations verrouillées `npm ci`, compilation et architecture ; comparaison des valeurs de parcelle et de chaque préfixe de rejeu console sur trois graines par niveau navigateur.
+- Aucun changement au runtime ou au bundle public. Respect de l'ADR 0024 : versions distribuables verrouillées et notices de licences avant dépendances de production. Pack HD #98 non intégré, revue graphique et objets restants ouverts. CI conjointe à confirmer, aucun test local ou GPU dans cette session.
+
 ### 2026-12-15 — Recette navigateur de l'acte 4 (#126, #101)
 
 - **Fait** : 4.1 à 4.8 de #126 (`6373d0a`) joués dans Chrome en français et en anglais, départ puis solution, et `nextflow lint` 26.10.7 sur chaque code. Rapport : `docs/revues/recette-acte-4/README.md`.

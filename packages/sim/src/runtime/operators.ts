@@ -10,6 +10,7 @@ import { Bag, Closure, Range, equals, format, formatView, toBag, hashKey, NfPath
 import { compareNum, isNum } from "./numbers.js";
 import { NfSet } from "./sets.js";
 import { Pattern, fullMatch } from "./regex.js";
+import { TypeToken, instanceOf } from "./types.js";
 import { moreOperator } from "./operators-more.js";
 import { globToRegex, type FromPathOptions, type VirtualFs } from "./vfs.js";
 
@@ -178,7 +179,7 @@ function channelOperatorOn(ctx: OperatorContext, source: Channel, method: string
     }
     case "filter": {
       noOptions(method, named);
-      // A closure, a `~/regex/` (the whole text must match) or a plain value (equality), as a `switch` case does.
+      // A closure, a `~/regex/` (the whole text must match), a type (`Integer`) or a plain value (equality), as a `switch` case does.
       const only = args.length === 1 ? args[0]! : null;
       const test: (value: Value) => boolean =
         only instanceof Pattern
@@ -186,12 +187,14 @@ function channelOperatorOn(ctx: OperatorContext, source: Channel, method: string
               if (typeof value !== "string") throw new UnsupportedFeature(`\`filter\` with a regular expression on a ${typeName(value)}`);
               return fullMatch(value, only.source, "filter");
             }
-          : typeof only === "string" || typeof only === "number" || typeof only === "boolean"
-            ? (value) => equals(value, only)
-            : (() => {
-                const closure = closureArg(method, args)!;
-                return (value: Value) => truth(ctx.call(closure, [value]));
-              })();
+          : only instanceof TypeToken
+            ? (value) => instanceOf(value, only.name)
+            : typeof only === "string" || typeof only === "number" || typeof only === "boolean"
+              ? (value) => equals(value, only)
+              : (() => {
+                  const closure = closureArg(method, args)!;
+                  return (value: Value) => truth(ctx.call(closure, [value]));
+                })();
       return simpleOperator(ctx.network, source, method, at, (value, item, out) => {
         if (test(value)) out.emit(value, [item]);
         else ctx.network.discard(out.node, item, "filter");

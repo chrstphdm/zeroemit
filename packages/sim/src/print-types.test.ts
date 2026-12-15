@@ -27,4 +27,9 @@ describe("instanceof", () => {
   it("refuses String, which a GString is not", () => {
     expect(play("println('a' instanceof String)").error?.kind).toBe("unsupported");
   });
+
+  it("filters a channel by type, and refuses String there too", () => {
+    expect(play("channel.of(1, [2], 3).filter(Integer).view()").stdout.sort()).toEqual(["1", "3"]);
+    expect(play("channel.of(1, 'a').filter(String).view()").error?.kind).toBe("unsupported");
+  });
 });

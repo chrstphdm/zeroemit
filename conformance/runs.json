@@ -414,6 +414,18 @@
         "true"
       ]
     },
+    "cases/filter-type": {
+      "exit": 0,
+      "stdout": [
+        "bool true",
+        "dec 2.5",
+        "int 1",
+        "list [1]",
+        "map [a:1]",
+        "num 1",
+        "num 2.5"
+      ]
+    },
     "cases/fork": {
       "exit": 0,
       "stdout": [

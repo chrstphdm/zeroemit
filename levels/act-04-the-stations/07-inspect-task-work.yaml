@@ -1,0 +1,98 @@
+id: inspect-task-work
+act: 4
+order: 7
+kind: fix
+mode: browser
+title:
+  fr: Le fichier introuvable
+  en: The missing file
+story:
+  fr: "Le tamis fonctionne sur le relevé A01, mais une autre tâche échoue. Chaque tâche reçoit son propre fichier dans un répertoire isolé. Inspecte les informations de la tâche en erreur avant de corriger la commande."
+  en: "The sieve works on reading A01, but another task fails. Every task receives its own file in an isolated directory. Inspect the failed task before correcting the command."
+goal:
+  fr: "Lance le pipeline, ouvre le répertoire work simulé de la tâche en échec et lis .command.sh et .command.err. Corrige le nom du fichier d'entrée en utilisant la variable reading, puis relance pour traiter les deux tuiles."
+  en: "Run the pipeline, open the failed task's simulated work directory and read .command.sh and .command.err. Correct the input filename using the reading variable, then rerun to treat both tiles."
+concepts: [process, path-input, work-directory, debugging]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 100, oil: 8}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {plastics: 100}
+starter: |
+  process SIEVE {
+      input:
+      path reading
+  
+      output:
+      path 'treated.json'
+  
+      script:
+      """
+      station sieve --in A01.json --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["10", "28"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10,
+              "oil": 8
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 28
+            }
+          }
+hints:
+  - fr: "Dans work, compare le fichier préparé avec celui que la commande essaie de lire. Le code de retour appartient à la tâche, pas au pipeline entier."
+    en: "In work, compare the staged file with the file the command tries to read. The exit code belongs to the task, not the whole pipeline."
+  - fr: "Le nom A01.json est écrit en dur. Une tâche qui reçoit A02.json n'a pas accès au fichier de la première tâche."
+    en: "The name A01.json is hardcoded. A task receiving A02.json cannot access the first task's file."
+  - fr: 'Remplace A01.json dans la commande par ${reading}, puis relance le pipeline.'
+    en: 'Replace A01.json in the command with ${reading}, then rerun the pipeline.'
+solution: |
+  process SIEVE {
+      input:
+      path reading
+  
+      output:
+      path 'treated.json'
+  
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+  
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html

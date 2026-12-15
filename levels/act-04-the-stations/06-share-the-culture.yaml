@@ -1,0 +1,163 @@
+id: share-the-culture
+act: 4
+order: 6
+kind: fix
+mode: browser
+title:
+  fr: Une seule culture, trois tuiles
+  en: One culture, three tiles
+story:
+  fr: "Après les consommables, l'atelier prépare une culture de bactéries. Dans notre modèle, une culture sert à toute la zone. Pourtant, une seule tuile est traitée : le pipeline manipule encore la culture comme un boudin consommable."
+  en: "After consumables, the workshop prepares a bacterial culture. In our model one culture serves the whole zone. Yet only one tile is treated: the pipeline still handles the culture like a consumable boom."
+goal:
+  fr: "Transforme le canal de la culture en canal de valeur avec first(). Conserve le seuil partagé via channel.value(15). Les trois tâches doivent utiliser la même culture et le même seuil."
+  en: "Turn the culture channel into a value channel with first(). Keep the shared target via channel.value(15). All three tasks must use the same culture and target."
+concepts: [process, first, value-channel]
+map:
+  threshold: 15
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {oil: 100}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {oil: 80}
+    - tile: A03
+      zone: A
+      terrain: marsh
+      pollutants: {oil: 50}
+files:
+  agents.csv: |
+    id,target,preparation
+    oil_bacteria,oil,cultivate
+starter: |
+  process CULTIVATE {
+      input:
+      val agent
+      output:
+      path 'culture.json'
+      script:
+      """
+      station cultivate --agent ${agent} --out culture.json
+      """
+  }
+  
+  process BIOREMEDIATE {
+      input:
+      tuple val(meta), path(reading)
+      val culture
+      val threshold
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station oil_bacteria --in ${reading} --culture ${culture} --out treated.json --threshold ${threshold}
+      """
+  }
+  
+  workflow {
+      catalogue = channel.fromPath('agents.csv').splitCsv(header: true)
+      agents = catalogue.filter { row -> row.id == 'oil_bacteria' }.map { row -> row.id }
+      culture = CULTIVATE(agents).map { f -> new groovy.json.JsonSlurper().parseText(f.text).id }
+      threshold = channel.value(15)
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      BIOREMEDIATE(readings, culture, threshold).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["A01: 30", "A02: 24", "A03: 15"]
+      unordered: true
+  - task_outputs:
+      name: culture.json
+      contents:
+      - |
+          {
+            "id": "culture-1",
+            "agent": "oil_bacteria"
+          }
+  - task_outputs:
+      name: treated.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "oil": 30
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "oil": 24
+            }
+          }
+      - |
+          {
+            "tile": "A03",
+            "zone": "A",
+            "terrain": "marsh",
+            "pollutants": {
+              "oil": 15
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+        - {id: A03}
+  - shared_resource:
+      producer: CULTIVATE
+      process: BIOREMEDIATE
+      count: 3
+      threshold: 15
+hints:
+  - fr: "Un canal de file contenant un seul élément n'est pas un canal de valeur. L'élément de file est reçu par une seule tâche."
+    en: "A queue containing one item is not a value channel. Only one task receives that queue item."
+  - fr: "first() sélectionne le premier élément et retourne un canal de valeur réutilisable. channel.value(15) fournit déjà un seuil partagé."
+    en: "first() selects the first item and returns a reusable value channel. channel.value(15) already supplies a shared target."
+  - fr: "Ajoute .first() après le map de CULTIVATE(agents), sans fabriquer d'autres cultures."
+    en: "Add .first() after the map of CULTIVATE(agents), without making more cultures."
+solution: |
+  process CULTIVATE {
+      input:
+      val agent
+      output:
+      path 'culture.json'
+      script:
+      """
+      station cultivate --agent ${agent} --out culture.json
+      """
+  }
+  
+  process BIOREMEDIATE {
+      input:
+      tuple val(meta), path(reading)
+      val culture
+      val threshold
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station oil_bacteria --in ${reading} --culture ${culture} --out treated.json --threshold ${threshold}
+      """
+  }
+  
+  workflow {
+      catalogue = channel.fromPath('agents.csv').splitCsv(header: true)
+      agents = catalogue.filter { row -> row.id == 'oil_bacteria' }.map { row -> row.id }
+      culture = CULTIVATE(agents).map { f -> new groovy.json.JsonSlurper().parseText(f.text).id }.first()
+      threshold = channel.value(15)
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      BIOREMEDIATE(readings, culture, threshold).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html
+  - https://www.nextflow.io/docs/latest/reference/operator.html#first
+  - https://www.nextflow.io/docs/latest/reference/channel.html#value

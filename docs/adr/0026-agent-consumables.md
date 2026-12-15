@@ -23,3 +23,13 @@ La CI compare les fichiers natifs de la solution et vérifie indépendamment la 
 ## Options écartées
 
 Un compteur global caché ne permettrait pas d'enseigner les channels. Une nouvelle implémentation des traitements en shell divergerait du modèle. La règle 60 % n'a aucune vocation scientifique.
+
+## Extension proposée — culture partageable (4.6)
+
+`station cultivate --agent oil_bacteria --out culture.json` produit une fiche JSON {id: culture-1, agent: oil_bacteria}. `station oil_bacteria --in reading.json --culture culture-1 --out treated.json --threshold T` retire au maximum floor(70 % de oil), ou 80 % en marais, sans descendre sous le seuil T lorsque la valeur initiale lui est supérieure. Les autres polluants restent inchangés ; aucune nouvelle matière résiduelle dans ce modèle d'élimination. Coefficients provisoires et unités abstraites, non des performances biologiques ni un modèle de minéralisation. Une préparation dans la leçon. Le seuil ne garantit pas que la cible soit atteinte.
+
+La culture et le seuil peuvent être des canaux de valeur : une émission unique, réutilisée par chaque tâche. Le navigateur vérifie la correspondance des valeurs interpolées avec les entrées reçues ; les boudins restent des consommables de file. Aucun temps natif inventé. Pas de modification des stations historiques.
+
+## Extension proposée — coût du premier défi (4.8)
+
+Pour le défi à un seul boudin : fabrication du lot de 1 = 1 crédit, application = 2 crédits. Ces coûts provisoires sont des règles de jeu, non des coûts économiques réels ; ils ne changent pas le rendement ni les commandes. Une fabrication inutilisée est facturée. Les lots de plusieurs boudins, cultures et autres coûts d'agents ne sont pas évalués par ce contrôle. Les coûts des stations restent ceux de STATIONS (ADR 0011).

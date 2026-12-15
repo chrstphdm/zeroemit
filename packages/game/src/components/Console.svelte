@@ -28,7 +28,7 @@
   const lines = $derived(describeOutput((result?.stdout ?? []).slice(0, projection?.count ?? result?.stdout.length ?? 0), resolveReferences));
 </script>
 
-<section class="console" aria-labelledby="console-title" aria-busy={running}>
+<section class="console" id="console" aria-labelledby="console-title" aria-busy={running}>
   <h2 id="console-title">{t(lang, "console")}</h2>
   <div class="out">
     {#if outcome === null}
@@ -89,20 +89,41 @@
 </section>
 
 <style>
+  /* A terminal panel: dark, mono, light text; the act hue still marks the lit line. */
   .console {
+    --line-wash: color-mix(in oklab, var(--act) 34%, var(--term-bg));
+    --line-ring: color-mix(in oklab, var(--act) 45%, white);
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 14px 20px 16px;
+    background: var(--term-bg);
+    color: var(--term-ink);
+    color-scheme: dark;
+    scrollbar-color: var(--term-grip) transparent;
+  }
+
+  .console :focus-visible {
+    outline-color: var(--line-ring);
+  }
+
+  .console ::selection {
+    background: var(--line-wash);
+    color: var(--term-ink);
   }
 
   h2 {
-    font-size: 14px;
+    flex: none;
+    padding: 8px 20px 6px;
+    font-size: 13px;
     font-weight: 600;
-    margin-bottom: 8px;
+    color: var(--term-mute);
   }
 
   .out {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 20px 14px;
     font: 13px/22px var(--font-code);
     overflow-wrap: anywhere;
   }
@@ -110,7 +131,7 @@
   .hint {
     font-family: var(--font-ui);
     font-size: 14px;
-    color: var(--mute);
+    color: var(--term-mute);
   }
 
   .line {
@@ -128,7 +149,7 @@
 
   .line.named:hover,
   .line.named:focus-visible {
-    background: var(--act-wash);
+    background: var(--line-wash);
   }
 
   .line.named:focus-visible {
@@ -137,8 +158,8 @@
 
   /* The line `view` is printing in the Flow band. */
   .line.flash {
-    background: var(--act-wash);
-    box-shadow: inset 0 0 0 1.5px var(--act);
+    background: var(--line-wash);
+    box-shadow: inset 0 0 0 1.5px var(--line-ring);
   }
 
   @keyframes settle {
@@ -148,9 +169,15 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .line {
+      animation: none;
+    }
+  }
+
   .err {
     margin-top: 6px;
-    color: var(--fault);
+    color: var(--term-fault);
     white-space: pre-wrap;
   }
 
@@ -159,7 +186,7 @@
     border: 0;
     background: none;
     font: inherit;
-    color: var(--fault);
+    color: var(--term-fault);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
@@ -172,7 +199,20 @@
   .explain {
     margin-top: 4px;
     font: 14px/1.5 var(--font-ui);
-    color: var(--ink2);
-    max-width: 60ch;
+    color: var(--term-mute);
+    max-width: 72ch;
+  }
+
+  details summary {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    color: var(--term-mute);
+    cursor: pointer;
+  }
+
+  pre {
+    margin: 6px 0 0;
+    font: inherit;
+    white-space: pre-wrap;
   }
 </style>

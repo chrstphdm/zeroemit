@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Console en terminal, indices repliables (#136)
+
+- **Fait** : la console s'accroche sous l'éditeur, sur fond sombre. Sa hauteur se règle avec une poignée (souris, flèches, Début et Fin, double-clic pour la hauteur par défaut), est gardée dans le navigateur, et l'éditeur garde toujours 140px. Les indices payés se replient et se rouvrent gratuitement : le dernier payé s'ouvre, tous sont repliés à l'arrivée. « Attendu » reste dans la colonne de droite. Amendement de l'ADR 0015 ; `DESIGN.md`, `12-ecran-de-jeu.md` et le brief d'écran alignés.
+- **Vérifié** dans Chrome (1440 × 900) : actes 1 et 2, avec et sans Flux, erreur de simulateur, poignée au clavier et à la souris, rechargement.
+- **Reste** : à rebaser selon l'ordre de fusion avec `test/rc-flow-browser` (ChatGPT, #131), qui touche aussi `App.svelte`.
+
 ### 2026-12-15 — ADR 0027 : couverture du simulateur
 
 - **Décision du propriétaire** : le simulateur doit accepter tout ce qu'un débutant peut écrire en suivant la documentation, sans attendre qu'un niveau en ait besoin. Il ne doit jamais inventer de comportement : chaque ajout passe par la conformité. Les refus doivent guider, sans laisser croire que le code est peut-être juste.

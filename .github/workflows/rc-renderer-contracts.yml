@@ -1,0 +1,125 @@
+name: RC renderer integration contracts
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/rc-renderer-contracts.yml'
+      - 'packages/game/**'
+      - 'packages/sim/**'
+      - 'packages/levels/**'
+      - 'levels/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm architecture:check
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: 84e1119210403761593de10e2edb4d0eac163cfd
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/flowrenderer
+          ref: 3a928ae28440205c7530dfbbb8c9a6f7230246cf
+          path: .zeroemit/flowrenderer
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund && npm run build
+        working-directory: .zeroemit/biomerenderer
+      - run: npm ci --no-audit --no-fund && npm run build
+        working-directory: .zeroemit/flowrenderer
+      - run: pnpm --filter @zeroemit/game exec tsc -p tsconfig.biomerenderer-contract.json
+      - name: Verify the two public APIs against the same host state
+        env:
+          ZEROEMIT_RC_RENDERERS: ${{ github.workspace }}/.zeroemit
+        run: pnpm exec vitest run packages/game/src/lib/rc-renderer-contract.test.ts
+      - name: Install locked BiomeRenderer consumer dependencies
+        working-directory: .zeroemit/biomerenderer
+        run: npm run test:consumer
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: dde83f0b68873242ec753cd41af91ae57e7fd950
+          path: .zeroemit/rc-art-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: 9d065f27616fc78ae1195cdc9bb620c1a56f4af9
+          path: .zeroemit/rc-terrain-source
+          persist-credentials: false
+      - name: Generate the exact HD pack
+        run: |
+          for stage in substrates disgusting-v2 disgusting-materials disgusting-faces disgusting-extra disgusting-corners; do
+            node ".zeroemit/rc-art-source/packages/game/artwork/build-${stage}.mjs" .zeroemit/disgusting-v2
+          done
+          node .zeroemit/rc-terrain-source/packages/game/artwork/build-substrates-hd.mjs .zeroemit/terrain-pack-hd
+          node .zeroemit/rc-art-source/packages/game/artwork/build-rc-hd.mjs .zeroemit/disgusting-v2 .zeroemit/terrain-pack-hd .zeroemit/rc-hd
+          node .zeroemit/rc-art-source/packages/game/artwork/verify-rc-hd.mjs .zeroemit/rc-hd .zeroemit/biomerenderer . .zeroemit/disgusting-v2
+      - name: Supply the pinned experimental renderer modules
+        run: |
+          mkdir -p packages/game/src/rc-generated
+          cat > packages/game/src/rc-generated/flow.ts <<'EOF'
+          export { createReplay } from "../../../../.zeroemit/flowrenderer/dist/index.js";
+          export { default as Graph } from "../../../../.zeroemit/flowrenderer/visual/FlowGraph.svelte";
+          EOF
+          cat > packages/game/src/rc-generated/biome.ts <<'EOF'
+          import { BiomeRenderer, type VisualCatalog, type AssetPack } from "../../../../.zeroemit/biomerenderer/dist/index.js";
+          import * as pixi from "../../../../.zeroemit/biomerenderer/examples/consumer/node_modules/pixi.js/lib/index.mjs";
+          import manifest from "./hd/manifest-2x.json";
+          const pages = import.meta.glob<string>("./hd/*.png", { eager: true, query: "?url", import: "default" });
+          const assetPack = { ...manifest, pages: manifest.pages.map(page => ({ ...page, src: pages["./hd/" + page.src.replace(/^\.\//, "")]! })) } as AssetPack;
+          export function create(container: HTMLElement, catalogue: VisualCatalog) {
+            return BiomeRenderer.create({ container, pixi, catalog: catalogue, assetPack });
+          }
+          EOF
+          mkdir -p packages/game/src/rc-generated/hd
+          cp .zeroemit/rc-hd/*2x*.png .zeroemit/rc-hd/manifest-2x.json packages/game/src/rc-generated/hd/
+      - name: Build the experimental game (not deployed)
+        env:
+          VITE_RC_FLOW: '1'
+          VITE_RC_BIOME: '1'
+          VITE_RC_HD: '1'
+        run: pnpm --filter @zeroemit/game build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-beta-combined-game
+          path: packages/game/dist/
+          if-no-files-found: error
+      - name: Install locked browser test dependencies
+        working-directory: .zeroemit/flowrenderer
+        run: npm run test:visual
+      - name: Install Chromium
+        working-directory: .zeroemit/flowrenderer/examples/svelte-consumer
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise the combined game
+        env:
+          RC_PLAYWRIGHT: ${{ github.workspace }}/.zeroemit/flowrenderer/examples/svelte-consumer/node_modules/@playwright/test
+        run: |
+          pnpm --filter @zeroemit/game preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/rc-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node packages/game/browser/rc-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc-browser-smoke
+          path: rc-browser-smoke.png
+          if-no-files-found: warn

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Assemblage bêta des quatre actes et des deux moteurs (#97)
+
+- Base main `3dfd3ea` (acte 4 fusionné), changements FlowRenderer #131 réappliqués ; ses deux CI étaient vertes sur l'ancienne base.
+- BiomeRenderer monté sur `displayedTiles`, mises à jour explicites, carte HTML maintenue. Catalogue de référence provisoire, pas encore le pack HD. Compilation expérimentale conjointe avec PixiJS 8.23.0 du consommateur verrouillé ; tests de contrat étendus aux quatre actes avec exécuteur de stations réel du navigateur.
+- Artefact CI `rc-beta-combined-game` demandé. CI et test navigateur/GPU restent à confirmer. Pas de publication, pas de fusion ; licences, pack HD et recette humaine restent ouverts.
+
 ### 2026-12-15 — Régression des variantes de l'acte 4.8 (#126)
 
 - CI 49429261960 : 3 tests en échec, 109 verts. Le renommage `_f` dans la solution a invalidé les substitutions textuelles des stratégies alternatives. Correction des deux harnais (`d834183`, `45754ea`) et garde de présence unique de la ligne canonique. Aucun changement de coût, de rendement ou de certification.

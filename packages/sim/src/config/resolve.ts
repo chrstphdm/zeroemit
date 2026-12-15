@@ -45,8 +45,8 @@ export interface ResolveOptions {
   readonly profiles?: readonly string[];
 }
 
-/** The resolved configuration, one `key = value` line per setting, in the order of the file. */
-export function resolveConfig(source: string, options: ResolveOptions = {}): string[] {
+/** The configuration tree after the base and the selected profiles. */
+export function resolveScope(source: string, options: ResolveOptions = {}): ConfigScope {
   const parsed = parseConfig(source);
   const resolved = new ConfigScope();
   merge(resolved, parsed.base);
@@ -57,8 +57,13 @@ export function resolveConfig(source: string, options: ResolveOptions = {}): str
     }
     merge(resolved, profile);
   }
+  return resolved;
+}
+
+/** The resolved configuration, one `key = value` line per setting, in the order of the file. */
+export function resolveConfig(source: string, options: ResolveOptions = {}): string[] {
   const lines: string[] = [];
-  flatten(resolved, [], lines);
+  flatten(resolveScope(source, options), [], lines);
   return lines;
 }
 

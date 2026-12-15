@@ -1051,6 +1051,46 @@
         "entry-a: 1"
       ]
     },
+    "config-process/label-order": {
+      "exit": 0,
+      "stdout": [
+        "A cpus=4 queue=third-AB station=null note=later-y",
+        "ALIGN_ONE cpus=1 queue=null station=null note=null",
+        "B cpus=3 queue=third-AB station=null note=later-y",
+        "C cpus=2 queue=dir station=null note=null",
+        "D cpus=3 queue=ly station=null note=later-y"
+      ]
+    },
+    "config-process/patterns": {
+      "exit": 0,
+      "stdout": [
+        "A cpus=1 queue=null station=null note=one-char-label",
+        "ALIGN_ONE cpus=1 queue=null station=suffix note=notA",
+        "B cpus=1 queue=class station=null note=notA",
+        "C cpus=2 queue=class station=null note=notA",
+        "D cpus=4 queue=dirD station=null note=notA"
+      ]
+    },
+    "config-process/precedence": {
+      "exit": 0,
+      "stdout": [
+        "A cpus=3 queue=nameA station=lx note=null",
+        "ALIGN_ONE cpus=1 queue=generic station=base note=null",
+        "B cpus=3 queue=ly station=base note=bc",
+        "C cpus=4 queue=dir station=base note=bc",
+        "D cpus=3 queue=ly station=base note=null"
+      ]
+    },
+    "config-process/profile-selectors": {
+      "exit": 0,
+      "stdout": [
+        "A cpus=4 queue=base-A station=null note=null",
+        "ALIGN_ONE cpus=4 queue=null station=null note=null",
+        "B cpus=4 queue=big-y station=null note=null",
+        "C cpus=2 queue=dir station=null note=null",
+        "D cpus=4 queue=big-y station=null note=null"
+      ]
+    },
     "config/merge": {
       "exit": 0,
       "stdout": [

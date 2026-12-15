@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "./resolve.js";
+import { processSettings } from "./process.js";
+import { resolveConfig, resolveScope } from "./resolve.js";
 
 describe("resolveConfig", () => {
   it("applies the profiles in order, the last one winning", () => {
@@ -36,5 +37,20 @@ describe("resolveConfig", () => {
     } catch (error) {
       expect((error as Error).message).toContain("is not supported by the simulator");
     }
+  });
+});
+
+describe("processSettings", () => {
+  const config = resolveScope("process {\n cpus = 1\n withLabel: big { cpus = 4 }\n withName: A { queue = 'q' }\n}\n");
+  it("applies the generic setting, the directive, the label, then the name", () => {
+    expect([...processSettings(config, { name: "B", labels: [], directives: { cpus: 2 } })]).toEqual([["cpus", 2]]);
+    expect(processSettings(config, { name: "B", labels: ["big"], directives: { cpus: 2 } }).get("cpus")).toBe(4);
+    expect(processSettings(config, { name: "A", labels: ["big"] }).get("queue")).toBe("q");
+    expect(processSettings(config, { name: "AB", labels: [] }).get("queue")).toBeUndefined();
+  });
+
+  it("refuses a selector with an escape or a qualified name", () => {
+    const odd = resolveScope("process {\n withName: 'WF:A' { cpus = 2 }\n}\n");
+    expect(() => processSettings(odd, { name: "A", labels: [] })).toThrow("is not supported by the simulator");
   });
 });

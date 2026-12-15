@@ -12,7 +12,8 @@ import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkShar
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
-import { resolveConfig } from "./config/resolve.js";
+import { resolveConfig, resolveScope } from "./config/resolve.js";
+import { processSettings } from "./config/process.js";
 import { run, type RunResult } from "./run.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -91,13 +92,44 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
   });
 
+  it("covers every per-process configuration case directory", () => {
+    const cases = readdirSync(join(root, "conformance/config-process")).map((name) => `config-process/${name}`);
+    expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
+  });
+
   it("covers every configuration case directory", () => {
     const cases = readdirSync(join(root, "conformance/config")).map((name) => `config/${name}`);
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
   });
 
   for (const [key, want] of Object.entries(recorded.runs)) {
-    if (key.startsWith("config/")) {
+    if (key.startsWith("config-process/")) {
+      it(`${key}: the settings of each process, like the task.* of Nextflow`, () => {
+        const dir = join(root, "conformance", key);
+        const script = lintScript(readFileSync(join(dir, "main.nf"), "utf8")).script!;
+        let profile = "";
+        try {
+          profile = readFileSync(join(dir, "profile"), "utf8").trim();
+        } catch {
+          // No profile file.
+        }
+        const config = resolveScope(readFileSync(join(dir, "nextflow.config"), "utf8"), { profiles: profile === "" ? [] : profile.split(",") });
+        const lines = script.processes.map((p) => {
+          const labels: string[] = [];
+          const directives: Record<string, string | number> = {};
+          for (const stmt of p.directives) {
+            const e = stmt.kind === "expr" ? stmt.expr : null;
+            if (e?.kind !== "call" || e.method.kind !== "constant" || e.args.positional[0]?.kind !== "constant") throw new Error(`${p.name}: a directive the test does not read`);
+            const value = e.args.positional[0].value as string | number;
+            if (e.method.value === "label") labels.push(value as string);
+            else directives[e.method.value as string] = value;
+          }
+          const settings = processSettings(config, { name: p.name, labels, directives });
+          return `${p.name} cpus=${settings.get("cpus") ?? 1} queue=${settings.get("queue") ?? null} station=${settings.get("ext.station") ?? null} note=${settings.get("ext.note") ?? null}`;
+        });
+        expect([...lines].sort()).toEqual(want.stdout);
+      });
+    } else if (key.startsWith("config/")) {
       it(`${key}: same resolved configuration as \`nextflow config -flat\``, () => {
         const dir = join(root, "conformance", key);
         const source = readFileSync(join(dir, "nextflow.config"), "utf8");

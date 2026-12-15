@@ -424,9 +424,10 @@ describe("open treatment strategy and budget",()=>{
  const parsed=parseLevel(readFileSync(join(import.meta.dirname,"../../../../levels/act-04-the-stations/08-choose-treatment.yaml"),"utf8"));
  if(!parsed.ok)throw Error("Invalid optimization lesson");
  const level=parsed.level,files=Object.fromEntries(levelFiles(level,"solution")),solution=files["main.nf"]!,starter=Object.fromEntries(levelFiles(level,"starter"))["main.nf"]!;
- const digestLine="DIGEST(oil).view { meta, f -> meta.id }";
- const separator=solution.replace(digestLine,"separated = SEPARATE(oil)\n    separated.treated.view { meta, f -> meta.id }");
- const boom=solution.replace(digestLine,"booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, f -> meta.id }");
+ const digestLine="DIGEST(oil).view { meta, _f -> meta.id }";
+ if(solution.split(digestLine).length!==2)throw Error("Expected exactly one canonical treatment line");
+ const separator=solution.replace(digestLine,"separated = SEPARATE(oil)\n    separated.treated.view { meta, _f -> meta.id }");
+ const boom=solution.replace(digestLine,"booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, _f -> meta.id }");
  function exercise(script:string,seed=0){
   const result=run(script,{files,seed,taskExecutor:executeStationTask});
   const checks=evaluateChecks(level.checks,lintScript(script).script,result,files);

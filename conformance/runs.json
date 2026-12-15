@@ -1866,6 +1866,23 @@
         "process.queue = 'long'"
       ]
     },
+    "config/quantities": {
+      "exit": 0,
+      "stdout": [
+        "params.d = '1d'",
+        "params.f = '2h 30m'",
+        "params.l = ['1 GB', '2m']",
+        "params.m = '0'",
+        "params.s = '10s'",
+        "process.'withLabel:x'.ext.m = '512 MB'",
+        "process.'withLabel:x'.memory = '2 GB'",
+        "process.'withLabel:x'.time = '1day 2h'",
+        "process.'withName:A'.memory = '1.5 GB'",
+        "process.'withName:A'.time = '1h 30m'",
+        "process.memory = '4 GB'",
+        "process.time = '1h'"
+      ]
+    },
     "config/scopes": {
       "exit": 0,
       "stdout": [

@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Quantités dans la config, analyseurs partagés (#137)
+- **Fait** : `4.GB`, `1.5.h` lus dans `nextflow.config` (affichés `'4 GB'`, `'1h 30m'`, comme `nextflow config -flat`, cas `config/quantities`) avec `memorySuffix`/`durationSuffix` ; les directives `memory`/`time` du process lisent leurs textes avec `parseMemory`/`parseDuration` (plus d'analyseur propre).
+- **Reste** : brancher `launch` sur `resolveConfig`, `task.*` et directives dynamiques.
+
 ### 2026-12-15 — Champs de niveau `launch` et `infrastructure` (#137, ADR 0028)
 - **Fait** : `launch` (`profile` : liste de noms uniques ; `params` : nom → texte, nombre ou booléen ; au moins une clé) lu par le schéma, refusé dans un niveau local, et `launch.profile` exige un champ `config`. `executor` n'est plus un champ réservé : c'est `infrastructure` qui l'est (le monde simulé), et `executor` est maintenant un champ inconnu. `schemas/level.schema.json` régénéré.
 - **Remarque** : la régénération a aussi remis dans le schéma les `required` des vérifications `task_concurrency`, `task_resources`, `shared_resource` et `treatment_budget`, que le fichier versionné avait perdus.

@@ -127,6 +127,22 @@ export const Launch = Type.Object(
   { ...closed, minProperties: 1 },
 );
 
+/**
+ * The simulated world the player's pipeline runs in (ADR 0028, ADR 0029). Only the
+ * `local` model is specified: the resources of the workstation. Other models
+ * (`slurm`, `cloud`) are reserved until their PR.
+ */
+export const LocalInfrastructure = Type.Object(
+  {
+    model: Type.Literal("local"),
+    cpus: Type.Integer({ minimum: 1, maximum: 1024 }),
+    // A memory size as `'8 GB'`; read like `as MemoryUnit` by the simulator.
+    memory: Type.String({ pattern: "^[1-9][0-9]* ?(KB|MB|GB|TB)$" }),
+  },
+  closed,
+);
+export const Infrastructure = LocalInfrastructure;
+
 export const Level = Type.Object(
   {
     id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
@@ -145,6 +161,8 @@ export const Level = Type.Object(
     config: Type.Optional(Type.String()),
     // Browser levels only (ADR 0028): what the command line would give, fixed by the level, never by the player.
     launch: Type.Optional(Launch),
+    // Browser levels only (ADR 0028): the simulated world; without it, tasks have no resource limit.
+    infrastructure: Type.Optional(Infrastructure),
     checks: Type.Array(Check, { minItems: 1 }),
     hints: Type.Array(I18nText, { minItems: 3, maxItems: 3 }),
     solution: Code,
@@ -169,6 +187,7 @@ export type Code = Type.Static<typeof Code>;
 export type Check = Type.Static<typeof Check>;
 export type Level = Type.Static<typeof Level>;
 export type Launch = Type.Static<typeof Launch>;
+export type Infrastructure = Type.Static<typeof Infrastructure>;
 
 /**
  * Fields described in docs/07-format-niveau.md whose shape is not specified
@@ -178,7 +197,6 @@ export const RESERVED_FIELDS = [
   "variants",
   "leaderboard",
   "stations",
-  "infrastructure",
   "scores",
 ] as const;
 

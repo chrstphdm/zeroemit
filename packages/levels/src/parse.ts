@@ -91,6 +91,10 @@ function reservedIssues(value: unknown, issue: Issuer): LevelIssue[] {
   for (const key of RESERVED_FIELDS) {
     if (key in value) out.push(issue([key], `field '${key}' is reserved: its format is not specified yet (docs/07-format-niveau.md)`));
   }
+  const infrastructure = value["infrastructure"];
+  if (isRecord(infrastructure) && typeof infrastructure["model"] === "string" && infrastructure["model"] !== "local") {
+    out.push(issue(["infrastructure", "model"], `infrastructure model '${infrastructure["model"]}' is reserved: only 'local' is specified yet (ADR 0028)`));
+  }
   if (isRecord(value["map"]) && "generator" in value["map"]) {
     out.push(issue(["map", "generator"], "field 'map.generator' is reserved: its format is not specified yet (docs/07-format-niveau.md)"));
   }
@@ -156,6 +160,9 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
       out.push(issue(["checks", i, "catches_fault"], "'catches_fault' needs the stations of bin/: Docker does not pass ZEROEMIT_FAULTY_STATION to the container (ADR 0014)"));
     }
   });
+  if (level.infrastructure !== undefined && level.mode !== "browser") {
+    out.push(issue(["infrastructure"], "'infrastructure' is for browser levels only: a local level runs on the player's own machine"));
+  }
   if (level.launch !== undefined) {
     if (level.mode !== "browser") out.push(issue(["launch"], "'launch' is for browser levels only: a local level passes its options to nf-test (ADR 0028)"));
     if (level.mode === "browser" && level.launch.profile !== undefined && level.config === undefined) {

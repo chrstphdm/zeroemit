@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Champ de niveau `infrastructure`, modèle `local` (#137, ADR 0028/0029)
+- **Fait** : `infrastructure` n'est plus réservé : `model: local`, `cpus` (1 à 1024), `memory` (`'8 GB'`), niveaux navigateur seulement ; `slurm` et `cloud` restent réservés avec un message ; `schemas/level.schema.json` régénéré. Le simulateur ne le lit pas encore : sans champ, rien ne change (empreintes de l'ordonnanceur).
+- **Reste** : lire `infrastructure` dans `run()`, l'horloge simulée, l'admission selon les ressources.
+
 ### 2026-12-15 — Ordonnanceur, 1/n : la couture (#137, ADR 0029)
 - **Fait** : `runtime/scheduler.ts` : `Scheduler` et la politique `SeededCompletion` (l'ordre des fins tiré de la graine, tirage pour tirage comme l'ancien code de `Network`). `Network` lui délègue `deferTask` et le choix de la prochaine fin. Aucun changement de comportement : les 621 empreintes (54 niveau×code) de `scheduler-fingerprints.json` passent sans être touchées.
 - **Reste** : le champ `infrastructure` (modèle `local`), l'horloge simulée, l'admission selon les ressources, le temps des tâches.

@@ -29,6 +29,11 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-15 — Sélecteurs de configuration par process (#137, famille 10, PR 3b)
+- **Fait** : `processSettings(config, { name, labels, directives })` (`config/process.ts`) rend les réglages d'un process. Priorité sondée avec 26.10.7 grâce à des process `exec:` qui impriment `task.*` : réglage générique de `process {}` < directive écrite dans le process < blocs `withLabel:` < blocs `withName:` ; à l'intérieur d'une famille, tous les blocs qui correspondent s'appliquent dans l'ordre du **fichier** (pas dans celui des labels du process). Motif = expression régulière qui doit couvrir le nom entier (`'AL'` ne correspond pas à `ALIGN_ONE`, `'ALIGN_*'` non plus, `'.*ONE'` oui), `!` initial nie. Quatre cas `conformance/config-process/<nom>/`, enregistrés par `pnpm conformance:record config-process/<nom>`.
+- **Piège** : le vrai Nextflow refuse une tâche qui demande plus de CPU que la machine (`Task requirement exceeds available CPUs`) : les cas restent à 4 CPU au plus.
+- **Reste** : quantités `4.GB`/`1.h` dans la configuration (après #157 et #155), closures (PR 2), champs de niveau `launch` et `infrastructure` (ADR 0028).
+
 ### 2026-12-15 — Directives littérales (#137, famille 10, PR 1)
 - **Fait** : `runtime/directives.ts` lit `tag`, `label`, `cpus`, `memory`, `time`, `queue`, `clusterOptions`, `maxRetries`, `errorStrategy`, `maxForks` (une seule directive n'est plus imposée) ; elles sont conservées sur `taskSchedules[].directives` (mémoire en octets, durée en millisecondes). Le plan en sept PR est sur #137.
 - **Sondé avec Nextflow 26.10.7** : à la lecture, seuls `label` (`Not a valid process label: …`) et `errorStrategy` (`Unknown error strategy 'foo' ― Available strategies are: terminate,finish,ignore,retry`) échouent ; `cpus 'a'`, `memory 'abc'`, `time 'x'` échouent à la première tâche, `cpus 0`, `queue 1`, `maxRetries -1` et `maxRetries 'a'` passent ; une directive répétée garde la dernière valeur. Le simulateur refuse plutôt qu'imiter les valeurs invalides dont l'échec vient plus tard.

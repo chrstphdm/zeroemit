@@ -98,4 +98,13 @@ workflow {
     println(files('data/sub/*').collect { f -> f.name })
     println(files('data/sub').collect { f -> f.name })
     println(files('data').collect { f -> f.name })
+    println(file('data/.a.b').simpleName)
+    println(file('data/.a.b').baseName)
+    println(file('data/.tar.gz').simpleName)
+    println(file('data/.tar.gz').baseName)
+    println(file('data/.tar.gz').extension)
+    println(files('data/.*').collect { f -> f.name }.sort())
+    println(files('data/.a*').collect { f -> f.name }.sort())
+    println(files('data/*').collect { f -> f.name }.sort())
+    println(files('data/.*.b').collect { f -> f.name }.sort())
 }

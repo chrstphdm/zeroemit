@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { run } from "./run.js";
 
-const files = { "data/a.txt": "hello\nworld\n", "data/empty.txt": "", "data/.hidden": "x", "data/sub/b.txt": "bee", "data/blank.txt": "\n\nx\n\n" };
+const files = { "data/a.txt": "hello\nworld\n", "data/empty.txt": "", "data/.hidden": "x", "data/.a.b": "x", "data/.tar.gz": "x", "data/sub/b.txt": "bee", "data/blank.txt": "\n\nx\n\n" };
 const lines = (body: string) => run(`workflow {\n${body}\n}\n`, { files });
 
 describe("Path (family 6, #137)", () => {
@@ -22,6 +22,17 @@ describe("Path (family 6, #137)", () => {
 
   it("refuses what depends on the machine or was not checked", () => {
     for (const call of ["file('data/nope').size()", "file('data/a.txt').lastModified()", "file('data/a.txt').toUriString()", "file('data').resolve('../x')", "file('data').relativize(file('other/x'))", "file('data/a.txt').eachLine { l, n -> l }"]) {
+      expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
+    }
+  });
+
+  it("cuts a simple name at the first dot after the first character, and lists hidden files for a dotted pattern (probed)", () => {
+    const out = lines("    println(file('data/.a.b').simpleName)\n    println(file('data/.tar.gz').simpleName)\n    println(files('data/.*').collect { f -> f.name }.sort())\n    println(files('data/*').size())");
+    expect(out.stdout).toEqual([".a", ".tar", "[.a.b, .hidden, .tar.gz]", "3"]);
+  });
+
+  it("refuses what depends on the folder the script runs in", () => {
+    for (const call of ["file('data/a.txt').parent.parent.name", "file('data/a.txt').parent.parent.parent"]) {
       expect(lines(`    println(${call})`).error?.kind, call).toBe("unsupported");
     }
   });

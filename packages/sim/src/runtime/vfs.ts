@@ -92,8 +92,10 @@ export class VirtualFs {
     const absolute = this.resolve(pattern);
     if (!/[*?{]/.test(pattern)) return [new NfPath(absolute)];
     const regex = new RegExp(`^${globToRegex(absolute, false)}$`);
+    // A pattern whose last segment starts with a dot asks for hidden files (probed: `data/.*`).
+    const wantsHidden = pattern.slice(pattern.lastIndexOf("/") + 1).startsWith(".");
     return [...this.files.keys()]
-      .filter((path) => regex.test(path) && !path.slice(path.lastIndexOf("/") + 1).startsWith("."))
+      .filter((path) => regex.test(path) && (wantsHidden || !path.slice(path.lastIndexOf("/") + 1).startsWith(".")))
       .sort()
       .map((path) => new NfPath(path));
   }

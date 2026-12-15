@@ -36,12 +36,18 @@ function relativize(from: string, to: string): NfPath {
 }
 
 /** The properties of a path that are not a name. Undefined when the name is none of them. */
-export function pathProperty(path: NfPath, name: string, at: Position): Value | undefined {
+export function pathProperty(path: NfPath, name: string, fs: VirtualFs, at: Position): Value | undefined {
   switch (name) {
     case "scheme":
       return "file";
-    case "parent":
-      return parentOf(path.path, at);
+    case "parent": {
+      const parent = parentOf(path.path, at);
+      // The launch directory is a stand-in: what lies above it, and its name, are those of the real folder.
+      if (parent !== null && parent.path !== fs.launchDir && !parent.path.startsWith(`${fs.launchDir}/`)) {
+        throw new UnsupportedFeature("The `parent` of the launch directory: it is the folder the script runs in", at);
+      }
+      return parent;
+    }
   }
   return undefined;
 }

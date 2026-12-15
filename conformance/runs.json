@@ -1153,7 +1153,16 @@
         "[]",
         "[b.txt]",
         "[sub]",
-        "[data]"
+        "[data]",
+        ".a",
+        ".a",
+        ".tar",
+        ".tar",
+        "gz",
+        "[.a.b, .hidden, .tar.gz]",
+        "[.a.b]",
+        "[a.txt, archive.tar.gz, blank.txt, crlf.txt, empty.txt, noext, one, utf.txt]",
+        "[.a.b]"
       ]
     },
     "cases/println-values": {

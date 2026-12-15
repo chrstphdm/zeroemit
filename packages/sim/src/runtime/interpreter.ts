@@ -821,6 +821,9 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
     }
   }
   if (object instanceof NfPath) {
+    if (object.path === fs.launchDir && ["name", "baseName", "simpleName", "extension"].includes(name)) {
+      throw new UnsupportedFeature(`The \`${name}\` of the launch directory: it is the name of the folder the script runs in`, at);
+    }
     const fileName = object.name;
     const dot = fileName.lastIndexOf(".");
     switch (name) {
@@ -829,7 +832,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
       case "baseName":
         return dot < 0 ? fileName : fileName.slice(0, dot);
       case "simpleName":
-        return fileName.indexOf(".") > 0 ? fileName.slice(0, fileName.indexOf(".")) : fileName;
+        return fileName.indexOf(".", 1) > 0 ? fileName.slice(0, fileName.indexOf(".", 1)) : fileName;
       case "extension":
         return dot < 0 ? "" : fileName.slice(dot + 1);
       case "text":
@@ -839,7 +842,7 @@ function property(object: Value, name: string, fs: VirtualFs, at: N.Position): V
           throw located(error, at);
         }
     }
-    const other = pathProperty(object, name, at);
+    const other = pathProperty(object, name, fs, at);
     if (other !== undefined) return other;
   }
   throw new UnsupportedFeature(`The property \`${name}\` of a ${typeName(object)}`, at);

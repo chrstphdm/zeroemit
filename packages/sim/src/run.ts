@@ -96,8 +96,10 @@ export function run(script: string, options: RunOptions = {}): RunResult {
   try {
     const config = options.files?.["nextflow.config"];
     if (config !== undefined || options.launch !== undefined) {
+      const scope = resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] });
+      host.config = scope;
       host.launchParams = {
-        config: configParams(resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] })),
+        config: configParams(scope),
         launch: options.launch?.params ?? {},
       };
     }

@@ -72,7 +72,7 @@
   });
 </script>
 
-<div class="rc-plot" bind:this={container} aria-hidden="true" hidden={failed}></div>
+<div class="rc-plot" bind:this={container} aria-hidden="true" data-renderer-ready={renderer !== null && !failed} hidden={failed}></div>
 {#if failed}
   <p role="status">{lang === "fr" ? "Vue isométrique indisponible. La carte détaillée reste accessible." : "Isometric view unavailable. The detailed map remains accessible."}</p>
 {/if}

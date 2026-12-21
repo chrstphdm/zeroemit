@@ -283,9 +283,13 @@
     }
     announce = t(lang, "running");
     // Plain copies: Svelte state proxies cannot cross to the worker.
+    const runKey = current.key;
+    const runLoads = loads;
     const source = code();
     const ran = await sim.run(source, $state.snapshot(current.files), seed, $state.snapshot(level.checks), $state.snapshot(level.launch), $state.snapshot(level.infrastructure));
     running = false;
+    // A previous level's result must never certify the next level or an imported draft.
+    if (current.key !== runKey || loads !== runLoads || source !== code()) return;
     outcome = ran;
     ranCode = source;
     codeNow = source;
@@ -297,7 +301,7 @@
     const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
     announce = t(lang, "summary", { lines, ok: passed, all: level.checks.length });
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
-      const score = progress.succeed(current.key, code(), seed);
+      const score = progress.succeed(runKey, source, seed);
       success = { score };
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
       await tick();
@@ -318,6 +322,13 @@
     await tick();
     hintsSection?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     hintsSection?.querySelector<HTMLElement>("li:last-child summary")?.focus();
+  }
+
+  function runSolution(): void {
+    if (running || !editor) return;
+    editor.setCode(current.solution);
+    progress.useSolution(current.key, current.solution);
+    void runCode();
   }
 
   function resetCode(): void {
@@ -477,7 +488,18 @@
     <section class="code" id="editor-section" aria-label={t(lang, "editor")}>
       <div class="file">
         <span class="fname">main.nf</span>
-        <button type="button" class="pill quiet" onclick={resetCode}><Icon name="reset" size={14} />{t(lang, "reset")}</button>
+        <button type="button" class="pill quiet" onclick={resetCode} disabled={running} title={t(lang, "reset")}>
+          <Icon name="reset" size={14} />{t(lang, "resetShort")}
+        </button>
+        <button
+          type="button"
+          class="pill quiet solution"
+          onclick={runSolution}
+          disabled={running}
+          title={t(lang, "solutionHelp")}
+          aria-describedby="solution-help"
+        >{t(lang, "solution")}</button>
+        <span id="solution-help" class="visually-hidden">{t(lang, "solutionHelp")}</span>
       </div>
       {#key `${current.key}:${loads}`}
         <Editor
@@ -522,7 +544,7 @@
           <div class="success-text">
             <h2 id="success-title">{t(lang, "certifiedLead")}</h2>
             <p class="score">{t(lang, "score")} <span class="mono">{success.score}</span><span class="of">/100</span></p>
-            <p class="note">{t(lang, "scoreNote")}</p>
+            <p class="note">{t(lang, success.score === 0 ? "solutionNote" : "scoreNote")}</p>
             <div class="success-actions">
               {#if next !== null}
                 <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
@@ -856,12 +878,13 @@
   .file {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
     padding: 10px 16px 10px 24px;
     border-bottom: 1px solid var(--hair2);
   }
 
   .fname {
+    margin-right: auto;
     font: 600 13px var(--font-code);
     color: var(--ink2);
   }
@@ -1108,6 +1131,17 @@
 
   .success-actions {
     margin-top: 12px;
+  }
+
+  @media (max-width: 1300px) {
+    .success {
+      gap: 14px;
+      padding-inline: 14px;
+    }
+
+    .success-actions .pill {
+      padding-inline: 12px;
+    }
   }
 
   @keyframes settle {

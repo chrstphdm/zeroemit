@@ -29,6 +29,16 @@ const UI = {
   run: { fr: "Lancer", en: "Run" },
   running: { fr: "Lancement…", en: "Running…" },
   rerun: { fr: "Relancer", en: "Run again" },
+  solution: { fr: "Solution · 0 pt", en: "Solution · 0 pts" },
+  solutionHelp: {
+    fr: "Remplir et lancer la solution. Ce niveau vaudra 0 point, même après réinitialisation.",
+    en: "Fill in and run the solution. This level will earn 0 points, even after a reset.",
+  },
+  solutionNote: {
+    fr: "Solution utilisée. Ce niveau reste à 0 point pour les prochains essais.",
+    en: "Solution used. Future attempts at this level will also earn 0 points.",
+  },
+  resetShort: { fr: "Réinitialiser", en: "Reset code" },
   reset: { fr: "Remettre le code de départ", en: "Restore the starter code" },
   resetConfirm: {
     fr: "Remettre le code de départ ? Ton code actuel sera perdu (les indices déjà ouverts restent comptés).",

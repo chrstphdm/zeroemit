@@ -21,6 +21,7 @@ La clé est la même que dans la CLI : `<pack>/<id du niveau>`.
 | --- | --- |
 | `done` | Niveau réussi, au moins une fois |
 | `hints` | Nombre d'indices montrés (0 à 3) : ne redescend jamais, même après une remise à zéro du code |
+| `solutionUsed` | Facultatif. Vrai dès que le joueur a demandé la solution de ce niveau |
 | `draft` | Le code en cours |
 | `best` | Le code de la meilleure réussite, avec ses scores locaux et la graine |
 | `seenStory` | Le briefing et la suite de l'histoire déjà lus |
@@ -51,6 +52,12 @@ S'y ajoutent, pour tout le jeu : la langue, les packs chargés et l'acte en cour
   - le nombre d'indices est déclaré par le joueur ; il n'est ni vérifiable ni envoyé.
 - La pénalité est **annoncée avant** de montrer l'indice (« Indice 1/3 · −5 % »), jamais découverte après.
 - Remettre le code à zéro ne remet pas les indices à zéro. Seule une remise à zéro explicite de la progression du niveau le fait, et elle est confirmée.
+
+### Solution de référence (ajout du 21 décembre 2026)
+
+Le joueur peut remplir l’éditeur avec la solution de référence. Le bouton indique le coût avant son utilisation. Le simulateur vérifie le code comme pour toute autre tentative. Une réussite débloque la suite avec **0/100** pour cette tentative et les suivantes sur ce niveau. Un meilleur score acquis auparavant est conservé. Les autres niveaux gardent leur barème.
+
+La demande est enregistrée avec le brouillon. Une modification du code ou le retour au code de départ conserve cette information. La fusion de deux sauvegardes conserve `solutionUsed` si l’une des deux le porte. Les sauvegardes anciennes restent lisibles. Un ancien lecteur strict peut refuser un export contenant ce champ.
 
 ## Conséquences
 

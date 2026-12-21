@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Solution en un clic et score local (#97, ADR 0017)
+
+Le bouton « Solution · 0 pt » à côté de la réinitialisation remplit `main.nf` et lance les contrôles du niveau. Une réussite donne accès à la suite. Les tentatives aidées et suivantes sur ce niveau rapportent zéro point, sans effacer un meilleur score antérieur. L’information est enregistrée avec le brouillon, conservée à la réinitialisation et lors d’une fusion de sauvegardes. Une ancienne version du jeu peut refuser un export enrichi.
+
+Test Chrome à 1 100 px en français et anglais, au clavier et à la souris, avec réussite autonome, aide, changement de niveau, rechargement, retour au code initial et export. Tests de lecture et fusion dans `packages/levels`. Reste à observer l’utilisation du bouton pendant la recette débutant.
+
 ### 2026-12-21 — Essai local des quatre actes et de la première chaîne (#68, #127, #137)
 
 Cette branche de vérification combine les textes et le schéma de `423302c`, le niveau 5.1 de `a5e8ba8` et les modifications du simulateur de `e75074d` et `f8d0f77`. Elle reprend aussi la version visible de `e60e3df` et les corrections du cache de `09f14bd`. Elle reste indépendante du ZIP de la bêta et des branches de PR.

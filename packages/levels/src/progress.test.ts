@@ -6,6 +6,22 @@ describe("progress", () => {
     expect([0, 1, 2, 3, 4].map(localScore)).toEqual([100, 95, 85, 65, 65]);
   });
 
+  it("keeps the zero-point solution flag across export, import and merges without losing an earlier best", () => {
+    const best = { code: "my answer", seed: 1, score: 95 };
+    const earned: Progress = { ...emptyProgress("fr"), exercises: { "core/a": { done: true, hints: 1, best } } };
+    const helped: Progress = {
+      ...emptyProgress("fr"),
+      exercises: { "core/a": { done: true, hints: 0, solutionUsed: true, best: { code: "answer", seed: 0, score: 0 } } },
+    };
+    const raw = JSON.parse(JSON.stringify(exportProgress(helped, "0.0.0", new Date())));
+    expect(parseProgress(raw)).toEqual({ ok: true, progress: helped });
+    for (const merged of [mergeProgress(earned, helped), mergeProgress(helped, earned)]) {
+      expect(merged.exercises["core/a"]).toMatchObject({ done: true, hints: 1, solutionUsed: true, best });
+    }
+    raw.exercises["core/a"].solutionUsed = "false";
+    expect(parseProgress(raw)).toMatchObject({ ok: false, detail: "core/a.solutionUsed: not a boolean" });
+  });
+
   it("accepts the CLI's state.json as it is", () => {
     const cli = { format: 1, lang: "fr", packs: ["/p"], exercises: { "core/a": { dir: "exercises/a", done: true, hints: 2 } } };
     expect(parseProgress(cli)).toEqual({ ok: true, progress: cli });

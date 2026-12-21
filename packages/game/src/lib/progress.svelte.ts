@@ -94,6 +94,12 @@ class ProgressStore {
     this.#save();
   }
 
+  /** Save the solution and its cost together, even if the player immediately reloads. */
+  useSolution(key: string, code: string): void {
+    this.#update(key, (l) => ({ ...l, solutionUsed: true, draft: code }));
+    this.#save();
+  }
+
   /** One more hint shown; the count never goes down. */
   showHint(key: string): void {
     this.#update(key, (l) => ({ ...l, hints: Math.min(3, l.hints + 1) }));
@@ -108,7 +114,7 @@ class ProgressStore {
   /** A success: done, and the best run kept if this one scores higher. Returns the score. */
   succeed(key: string, code: string, seed: number): number {
     const level = this.level(key);
-    const score = localScore(level.hints);
+    const score = level.solutionUsed ? 0 : localScore(level.hints);
     const best = level.best === undefined || score > level.best.score ? { code, seed, score } : level.best;
     this.#update(key, (l) => ({ ...l, done: true, best }));
     this.#save();

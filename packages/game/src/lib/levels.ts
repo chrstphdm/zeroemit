@@ -18,6 +18,8 @@ export interface GameLevel {
   level: Level;
   /** Starter code of main.nf. */
   starter: string;
+  /** Reference answer for the same launch directory. */
+  solution: string;
   /** The other files of the launch directory (tiles, data files, config). */
   files: Record<string, string>;
   /** A development example, reached by its address only: never the next level. */
@@ -33,9 +35,10 @@ function load(): GameLevel[] {
     if (level.mode !== "browser") continue;
     const files = Object.fromEntries(levelFiles(level, "starter"));
     const starter = files["main.nf"];
-    if (starter === undefined) throw new Error(`${path}: multi-file starters are not playable in the browser yet`);
+    const solution = levelFiles(level, "solution").get("main.nf");
+    if (starter === undefined || solution === undefined) throw new Error(`${path}: browser levels need main.nf for starter and solution`);
     delete files["main.nf"];
-    out.push({ key: `${PACK_ID}/${level.id}`, level, starter, files, example: path in examples });
+    out.push({ key: `${PACK_ID}/${level.id}`, level, starter, solution, files, example: path in examples });
   }
   return out.sort((a, b) => a.level.act - b.level.act || a.level.order - b.level.order);
 }

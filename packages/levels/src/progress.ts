@@ -21,6 +21,8 @@ export interface LevelProgress {
   done: boolean;
   /** Hints shown so far (0 to 3). Never decreases, even when the code is reset. */
   hints: number;
+  /** Filling the reference solution makes this level worth zero on subsequent runs. */
+  solutionUsed?: boolean;
   /** Code being written (browser). */
   draft?: string;
   best?: BestRun;
@@ -59,7 +61,7 @@ export function emptyProgress(lang: Lang): Progress {
 export type ProgressParse = { ok: true; progress: Progress } | { ok: false; reason: "format-newer" | "invalid"; detail: string };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const LEVEL_KEYS = new Set(["dir", "done", "hints", "draft", "best", "seenStory"]);
+const LEVEL_KEYS = new Set(["dir", "done", "hints", "draft", "best", "seenStory", "solutionUsed"]);
 const TOP_KEYS = new Set(["format", "lang", "packs", "act", "saved", "exercises", "exported", "game"]);
 
 function levelIssue(key: string, value: unknown): string | null {
@@ -69,7 +71,9 @@ function levelIssue(key: string, value: unknown): string | null {
   const hints = value["hints"];
   if (typeof hints !== "number" || !Number.isInteger(hints) || hints < 0 || hints > 3) return `${key}.hints: not an integer from 0 to 3`;
   for (const k of ["dir", "draft"] as const) if (value[k] !== undefined && typeof value[k] !== "string") return `${key}.${k}: not a string`;
-  if (value["seenStory"] !== undefined && typeof value["seenStory"] !== "boolean") return `${key}.seenStory: not a boolean`;
+  for (const k of ["seenStory", "solutionUsed"] as const) {
+    if (value[k] !== undefined && typeof value[k] !== "boolean") return `${key}.${k}: not a boolean`;
+  }
   const best = value["best"];
   if (best !== undefined) {
     if (!isRecord(best) || typeof best["code"] !== "string" || typeof best["seed"] !== "number" || typeof best["score"] !== "number") {
@@ -127,6 +131,7 @@ export function mergeProgress(older: Progress, newer: Progress): Progress {
     const best = [a.best, b.best].filter((x) => x !== undefined).sort((x, y) => y.score - x.score)[0];
     if (best !== undefined) merged.best = best;
     if (a.seenStory === true || b.seenStory === true) merged.seenStory = true;
+    if (a.solutionUsed || b.solutionUsed) merged.solutionUsed = true;
     exercises[key] = merged;
   }
   return { ...newer, packs: [...new Set([...older.packs, ...newer.packs])], exercises };

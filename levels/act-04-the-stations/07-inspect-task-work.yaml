@@ -12,6 +12,13 @@ story:
 goal:
   fr: "Lance le pipeline, ouvre le répertoire work simulé de la tâche en échec et lis .command.sh et .command.err. Corrige le nom du fichier d'entrée en utilisant la variable reading, puis relance pour traiter les deux tuiles."
   en: "Run the pipeline, open the failed task's simulated work directory and read .command.sh and .command.err. Correct the input filename using the reading variable, then rerun to treat both tiles."
+debrief:
+  fr: >
+    La tâche en échec cherchait un fichier qui n'était pas dans son répertoire. Corrigée,
+    elle rend A02 à 28, comme A01 à 10. Le répertoire `work` dit toujours où regarder.
+  en: >
+    The failing task was looking for a file that was not in its directory. Fixed, it returns
+    A02 at 28, like A01 at 10. The `work` directory always tells you where to look.
 concepts: [process, path-input, work-directory, debugging]
 map:
   threshold: 15

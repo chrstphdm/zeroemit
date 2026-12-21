@@ -20,6 +20,14 @@ story:
 goal:
   fr: "Aucune tuile n'a encore d'agent. Avec `combine`, forme chaque essai : une tuile à hydrocarbures avec un agent qui les cible."
   en: "No tile has an agent yet. With `combine`, form each trial: an oily tile with an agent that targets oil."
+debrief:
+  fr: >
+    Quatre essais prêts : A01 et B03, chacune avec le boudin de cheveux et avec les
+    bactéries mangeuses d'hydrocarbures. L'atelier sait quoi préparer, et pour quelles
+    tuiles.
+  en: >
+    Four trials ready: A01 and B03, each with the hair boom and with the oil-eating
+    bacteria. The workshop knows what to prepare, and for which tiles.
 concepts: [combine, filter, splitCsv]
 map:
   threshold: 10

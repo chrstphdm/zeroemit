@@ -57,10 +57,12 @@ describe("levels/", () => {
   });
 
   it("tells the story of the written acts: act screens and a debrief for every level (ADR 0031)", async () => {
-    const written = [1, 2];
+    const written = [1, 2, 3, 4];
     const loaded = await loadPack(join(root, "levels"));
     expect(loaded.pack?.acts?.map((a) => a.act)).toEqual(written);
-    const missing = loaded.levels.filter(({ level }) => written.includes(level.act) && level.debrief === undefined).map(({ file }) => file);
+    // The development example (examples/) is not part of the campaign.
+    const campaign = loaded.levels.filter(({ file }) => !file.startsWith("examples/"));
+    const missing = campaign.filter(({ level }) => written.includes(level.act) && level.debrief === undefined).map(({ file }) => file);
     expect(missing).toEqual([]);
   });
 });

@@ -21,6 +21,13 @@ story:
 goal:
   fr: "Le pipeline affiche les six tuiles. Avec `filter`, ne laisse passer que celles dont la pollution totale dépasse 10."
   en: "The pipeline shows all six tiles. With `filter`, let through only those whose total pollution is above 10."
+debrief:
+  fr: >
+    Quatre tuiles dépassent le seuil : A01 à 50, A03 à 12, B01 à 25 et B03 à 24. A02 et B02
+    restent en dessous : aucune équipe ne se déplacera pour elles.
+  en: >
+    Four tiles are above the threshold: A01 at 50, A03 at 12, B01 at 25 and B03 at 24. A02
+    and B02 stay below: no team will travel for them.
 concepts: [filter, closure, json]
 map:
   threshold: 10

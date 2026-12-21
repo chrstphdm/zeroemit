@@ -12,6 +12,14 @@ story:
 goal:
   fr: "Limite à deux le nombre de tâches SIEVE actives grâce à maxForks. Les quatre relevés doivent être traités et identifiés correctement."
   en: "Use maxForks to limit SIEVE to two active tasks. All four readings must be treated and identified correctly."
+debrief:
+  fr: >
+    Quatre tuiles traitées, jamais plus de deux à la fois : A01 à 10, A02 à 28, A03 à 5, A04
+    à 14. Sur l'argile, A02 reste au-dessus du seuil ; A04, partie de moins haut, passe
+    dessous.
+  en: >
+    Four tiles treated, never more than two at once: A01 at 10, A02 at 28, A03 at 5, A04 at
+    14. On clay, A02 stays above the threshold; A04, which started lower, gets below it.
 concepts: [process, maxForks, tuple]
 map:
   threshold: 15

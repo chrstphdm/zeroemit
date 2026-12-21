@@ -12,6 +12,13 @@ story:
 goal:
   fr: "Transforme le canal de la culture en canal de valeur avec first(). Conserve le seuil partagé via channel.value(15). Les trois tâches doivent utiliser la même culture et le même seuil."
   en: "Turn the culture channel into a value channel with first(). Keep the shared target via channel.value(15). All three tasks must use the same culture and target."
+debrief:
+  fr: >
+    Une seule culture a traité les trois tuiles, avec le même seuil : A01 à 30, A02 à 24,
+    A03 à 15. Une culture ne s'use pas : elle sert toute la zone.
+  en: >
+    A single culture treated all three tiles, with the same threshold: A01 at 30, A02 at 24,
+    A03 at 15. A culture does not wear out: it serves the whole zone.
 concepts: [process, first, value-channel]
 map:
   threshold: 15

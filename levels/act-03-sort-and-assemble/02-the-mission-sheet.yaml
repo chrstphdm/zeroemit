@@ -9,19 +9,26 @@ title:
   en: The mission sheet
 story:
   fr: >
-    La coordinatrice a envoyé la feuille de mission, `map/mission.csv` : les tuiles confiées à
+    Rachel a envoyé la feuille de mission, `map/mission.csv` : les tuiles confiées à
     l'équipe, avec leur zone et leur priorité. Le code de départ la découpe en lignes, mais
     l'en-tête passe pour une tuile, et rien ne relie une ligne à son relevé. Désormais, chaque
     tuile voyage avec sa **fiche** : une map, la *meta*, suivie de son fichier de relevé,
     `[meta, relevé]`.
   en: >
-    The coordinator sent the mission sheet, `map/mission.csv`: the tiles given to the team, with
+    Rachel sent the mission sheet, `map/mission.csv`: the tiles given to the team, with
     their zone and priority. The starter code splits it into rows, but the header passes for a
     tile, and nothing ties a row to its reading. From now on, each tile travels with its **card**:
     a map, the *meta*, followed by its reading file, `[meta, reading]`.
 goal:
   fr: "L'en-tête passe pour une tuile, et rien ne relie une ligne à son relevé. Fais de chaque ligne une fiche `[meta, relevé]`."
   en: "The header passes for a tile, and nothing links a row to its reading. Turn each row into a card, `[meta, reading]`."
+debrief:
+  fr: >
+    Quatre fiches, et l'en-tête ne se prend plus pour une tuile. Chaque tuile voyage avec sa
+    zone, sa priorité et son relevé : A01 et B01 passent en priorité haute.
+  en: >
+    Four cards, and the header no longer passes for a tile. Each tile travels with its zone,
+    its priority and its reading: A01 and B01 come first, at high priority.
 concepts: [splitCsv, meta-map, file, tuple]
 map:
   threshold: 10

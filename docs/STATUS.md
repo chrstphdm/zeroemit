@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Récit des actes 3 et 4 : débriefs et écrans d'acte (#68, ADR 0031)
+
+Les quinze niveaux des actes 3 et 4 ont un `debrief` `{ fr, en }`, et `levels/pack.yaml` les écrans d'ouverture et de clôture des actes 3 et 4. Rachel est nommée dans les `story` de 3.2, 3.7 et 4.1 ; Charles attend sa première intervention (5.4). Chaque chiffre vient des sorties attendues (`checks`) ou de la carte, donc vaut pour toute solution valide. En 4.8, où plusieurs stratégies passent, le débrief ne cite que ce que toutes partagent : chaque tuile traitée une fois, budget et seuil tenus, et de la mousse blanche qui reste sur A03 quelle que soit la station (séparateur : intacte ; filtre à charbon : en partie ; l'incinérateur, à 15 crédits, dépasse le budget de 7). Objectifs, cartes et code des niveaux inchangés ; pas d'interface. Le test du pack de base exige maintenant les actes 1 à 4.
+
 ### 2026-12-21 — Récit des actes 1 et 2 : débriefs et écrans d'acte (#68, ADR 0031)
 
 Les onze niveaux des actes 1 et 2 ont un `debrief` `{ fr, en }` et `levels/pack.yaml` a les écrans d'ouverture et de clôture des actes 1 et 2. Rachel, la coordinatrice, ouvre et ferme chaque acte. Chaque débrief ne cite que des faits que le niveau montre (sorties attendues, carte, fichiers) : A01 à 42 puis 50 unités, 108 unités en tout, quatre tuiles au-dessus du seuil, la mousse blanche sous le seuil en A et en B (1.5, 2.5), les paires avant/après où tout baisse sauf les polluants éternels (2.4). Objectifs, cartes et code des niveaux inchangés ; le jeu n'affiche pas encore ces textes. Un test du pack de base exige les écrans des actes écrits et un débrief pour chacun de leurs niveaux.

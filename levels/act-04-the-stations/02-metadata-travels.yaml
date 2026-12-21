@@ -12,6 +12,13 @@ story:
 goal:
   fr: "Associe à chaque fichier une fiche [id: f.baseName], fais passer le couple dans SIEVE et conserve la fiche en sortie. Affiche l'identifiant avec la concentration réellement obtenue."
   en: "Associate each file with a record [id: f.baseName], send the pair through SIEVE and preserve the record in its output. Display the identifier together with the actual resulting concentration."
+debrief:
+  fr: >
+    Plus de « unknown » : la console dit A01 à 10, A02 à 28. Chaque relevé traité garde sa
+    fiche, et le jeu sait quelle tuile allumer sur la carte.
+  en: >
+    No more "unknown": the console says A01 at 10, A02 at 28. Each treated reading keeps its
+    card, and the game knows which tile to light up on the map.
 concepts: [tuple, val, path-input, path-output]
 map:
   threshold: 15

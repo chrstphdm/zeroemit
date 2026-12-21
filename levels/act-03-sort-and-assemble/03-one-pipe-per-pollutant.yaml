@@ -22,6 +22,13 @@ story:
 goal:
   fr: "Seules les tuiles à hydrocarbures arrivent, les autres se perdent. Avec `branch`, envoie chaque tuile dans le tuyau `oil` ou `other`."
   en: "Only the oily tiles get through; the others are lost. With `branch`, send each tile into the `oil` or the `other` pipe."
+debrief:
+  fr: >
+    Quatre fiches entrent, quatre sortent : A01 et B03 dans le tuyau des hydrocarbures, A03
+    et B01 dans l'autre. Plus aucune tuile ne se perd en route.
+  en: >
+    Four cards go in, four come out: A01 and B03 in the oil pipe, A03 and B01 in the other
+    one. No tile gets lost on the way any more.
 concepts: [branch, meta-map]
 map:
   threshold: 10

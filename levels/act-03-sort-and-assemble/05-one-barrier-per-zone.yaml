@@ -20,6 +20,13 @@ story:
 goal:
   fr: "Le code annonce une barrière par tuile. Avec `groupTuple`, annonce-en une par zone, avec ses tuiles."
   en: "The code announces one barrier per tile. With `groupTuple`, announce one per zone, with its tiles."
+debrief:
+  fr: >
+    Deux barrières au lieu de quatre : une autour de A01 et A03, une autour de B01 et B03.
+    Deux fois moins de piquets, et rien ne déborde.
+  en: >
+    Two barriers instead of four: one around A01 and A03, one around B01 and B03. Half as
+    many posts, and nothing spills over.
 concepts: [groupTuple, meta-map]
 map:
   threshold: 10

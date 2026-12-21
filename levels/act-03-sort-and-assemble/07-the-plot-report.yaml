@@ -9,14 +9,14 @@ title:
   en: The plot report
 story:
   fr: >
-    La coordinatrice veut le bilan de la mission sur une seule ligne : chaque tuile avec sa
+    Rachel veut le bilan de la mission sur une seule ligne : chaque tuile avec sa
     pollution totale. Le code de départ rassemble bien tout en un seul élément, mais `collect`
     met les paires à plat : impossible de savoir quel nombre va avec quelle tuile. Un autre
     opérateur rassemble aussi, sans rien déplier. Une fois le bilan lisible, elle relève un
     détail : la mousse blanche est dans les deux zones, et rien sur la parcelle ne l'explique.
     Elle vient d'ailleurs. Prochaine mission : la vallée.
   en: >
-    The coordinator wants the mission report on a single line: each tile with its total
+    Rachel wants the mission report on a single line: each tile with its total
     pollution. The starter code does gather everything into a single item, but `collect`
     flattens the pairs: no way to tell which number goes with which tile. Another operator also
     gathers, without flattening anything. Once the report is readable, she notices a detail:
@@ -25,6 +25,15 @@ story:
 goal:
   fr: "`collect` met les paires à plat : on ne sait plus quel nombre va avec quelle tuile. Rassemble-les sans rien déplier."
   en: "`collect` flattens the pairs: no way to tell which number goes with which tile. Gather them without flattening anything."
+debrief:
+  fr: >
+    Le bilan tient sur une ligne, et chaque nombre reste avec sa tuile : A01 50, A03 15, B01
+    25, B03 24. Rachel le relit deux fois. La mousse blanche est en zone A comme en zone B,
+    et rien sur la parcelle ne l'explique.
+  en: >
+    The report fits on one line, and each number stays with its tile: A01 50, A03 15, B01
+    25, B03 24. Rachel reads it twice. The white foam is in zone A as in zone B, and nothing
+    on the plot explains it.
 concepts: [collect, toList]
 map:
   threshold: 10

@@ -12,6 +12,16 @@ story:
 goal:
   fr: "Traite chaque tuile une seule fois, laisse au plus 40 unités par polluant et dépense au plus 7 crédits. Plusieurs stratégies sont valides. Coût par tâche : tamis 1, digesteur 1, séparateur 3, filtre 3, incinérateur 15 ; un boudin coûte 1 à fabriquer et 2 à poser."
   en: "Treat each tile once, leave at most 40 units per pollutant and spend no more than 7 credits. Several strategies are valid. Cost per task: sieve 1, digester 1, separator 3, filter 3, incinerator 15; a boom costs 1 to make and 2 to apply."
+debrief:
+  fr: >
+    Les trois tuiles sont traitées, sans dépasser le budget ni laisser plus de 40 unités par
+    polluant. Mais sur A03, quelle que soit la station choisie, la mousse blanche est
+    toujours là : le séparateur la laisse intacte, le filtre à charbon n'en retire qu'une
+    partie.
+  en: >
+    All three tiles are treated, within budget and with no more than 40 units of any
+    pollutant left. But on A03, whichever station you chose, the white foam is still there:
+    the separator leaves it intact, the carbon filter only removes part of it.
 concepts: [process, filter, treatment-budget, optimization]
 map:
   threshold: 40

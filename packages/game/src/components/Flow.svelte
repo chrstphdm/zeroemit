@@ -311,14 +311,15 @@
     </p>
     <div class="tools">
       {#if onreseed !== undefined && !planned}
-        <button type="button" class="pill quiet" onclick={onreseed} disabled={busy} title={t(lang, "flowReseedTip")}>
+        <button type="button" class="pill quiet reseed" aria-label={t(lang, "flowReseed")} onclick={onreseed} disabled={busy} title={t(lang, "flowReseedTip")}>
           <Icon name="shuffle" size={14} />
-          {t(lang, "flowReseed")}
+          <span>{t(lang, "flowReseed")}</span>
         </button>
       {/if}
-      <button type="button" class="pill quiet" onclick={ontoggle} aria-pressed={big}>
+      <button type="button" class="pill quiet expand" onclick={ontoggle} aria-pressed={big}
+        aria-label={t(lang, big ? "flowSmaller" : "flowBigger")} title={t(lang, big ? "flowSmaller" : "flowBigger")}>
         <Icon name={big ? "shrink" : "expand"} size={14} />
-        {big ? t(lang, "flowSmaller") : t(lang, "flowBigger")}
+        <span>{t(lang, big ? "flowSmaller" : "flowBigger")}</span>
       </button>
     </div>
   </div>
@@ -564,6 +565,7 @@
 
 <style>
   .flow {
+    container-type: inline-size;
     position: relative;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -573,10 +575,9 @@
 
   .bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px 14px;
-    padding: 12px 16px 0 24px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 0;
   }
 
   h2 {
@@ -585,7 +586,7 @@
   }
 
   .meta {
-    flex: 1 1 12rem;
+    flex: 1;
     min-width: 0;
     font-size: 13px;
     color: var(--mute);
@@ -595,7 +596,7 @@
     font-family: var(--font-code);
   }
 
-  /* The pills move together: they drop below the meta as one group, kept right. */
+  /* Keep the actions in one row so the diagram has room on a laptop. */
   .tools {
     display: flex;
     flex-wrap: wrap;
@@ -605,6 +606,26 @@
     max-width: 100%;
     margin-left: auto;
     align-self: center;
+  }
+
+  .tools .pill {
+    padding-inline: 10px;
+  }
+
+  @container (max-width: 640px) {
+    .tools .reseed, .tools .expand {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .reseed span, .expand span {
+      display: none;
+    }
+
+    .tools {
+      gap: 4px;
+    }
   }
 
   .stage {
@@ -851,8 +872,8 @@
   .controls {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 8px 16px 12px;
+    gap: 10px;
+    padding: 4px 12px 6px;
   }
 
   .buttons {
@@ -900,6 +921,8 @@
   }
 
   .caption {
+    max-height: 3.2em;
+    overflow-y: auto;
     flex: 1;
     min-width: 0;
     font-size: 14px;

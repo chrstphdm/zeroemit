@@ -22,7 +22,7 @@
     projection?: ConsoleProjection | null;
     /** The console is at its tallest; the header button brings it back to the default height. */
     tall?: boolean;
-    ontoggleheight?: () => void;
+    ontoggleheight?: (() => void) | undefined;
   }
 
   let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();

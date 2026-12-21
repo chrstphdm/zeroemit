@@ -74,7 +74,7 @@
   /** The plan of the code in the editor, from a silent run after each clean lint. */
   let plan = $state.raw<{ code: string; trace: Trace } | null>(null);
   let planSeq = 0;
-  /** After a run the Flow band takes most of the column; typing gives it back to the code. */
+  /** Only the player expands the Flow band. Editing returns to the code. */
   let flowBig = $state(false);
   /** The console line `view` is printing in the Flow band. */
   let flash = $state<number | null>(null);
@@ -97,10 +97,13 @@
   const CONSOLE_MIN = 96;
   let consoleHeight = $state(readConsoleHeight());
   let workHeight = $state(0);
-  /** The editor keeps a few lines whatever the console's height (the Flow band above can take most of the column). */
-  const EDITOR_MIN = 140;
-  const consoleMax = $derived(Math.max(CONSOLE_MIN, Math.round(Math.min(workHeight * 0.7, workHeight - EDITOR_MIN - 7))));
-  const consoleShown = $derived(Math.min(Math.max(consoleHeight, CONSOLE_MIN), consoleMax));
+  // Keep the file bar out of the editor's usable height. A saved console
+  // preference is only constrained on screen, never overwritten by a resize.
+  const FILE_BAR = 55;
+  const GRIP = 7;
+  const consoleMax = $derived(Math.max(CONSOLE_MIN, workHeight - FILE_BAR - GRIP - (flowBig ? 100 : 200)));
+  const consoleDefault = $derived(Math.min(CONSOLE_DEFAULT, Math.round(workHeight * 0.29)));
+  const consoleShown = $derived(Math.min(consoleMax, Math.max(CONSOLE_MIN, consoleHeight ?? consoleDefault)));
   let nextButton = $state<HTMLButtonElement | null>(null);
   /** The progress file being imported, once read and checked. */
   let importing = $state.raw<ImportCheck | null>(null);
@@ -112,20 +115,21 @@
   /** Below 1100px (a small window, or a zoomed page), the player chose to go on: the grid keeps its width and the page scrolls. */
   let anyway = $state(globalThis.sessionStorage?.getItem("zeroemit:narrow-anyway") === "1");
 
-  function readConsoleHeight(): number {
+  function readConsoleHeight(): number | null {
     try {
       const saved = Number(globalThis.localStorage?.getItem(CONSOLE_KEY));
-      return Number.isFinite(saved) && saved >= CONSOLE_MIN ? saved : CONSOLE_DEFAULT;
+      return Number.isFinite(saved) && saved >= CONSOLE_MIN ? saved : null;
     } catch {
       // Storage refused (private mode, policy): the default height.
-      return CONSOLE_DEFAULT;
+      return null;
     }
   }
 
-  function setConsoleHeight(px: number): void {
-    consoleHeight = Math.round(Math.min(Math.max(px, CONSOLE_MIN), consoleMax));
+  function setConsoleHeight(px: number | null): void {
+    consoleHeight = px === null ? null : Math.round(Math.min(Math.max(px, CONSOLE_MIN), consoleMax));
     try {
-      localStorage.setItem(CONSOLE_KEY, String(consoleHeight));
+      if (consoleHeight === null) localStorage.removeItem(CONSOLE_KEY);
+      else localStorage.setItem(CONSOLE_KEY, String(consoleHeight));
     } catch {
       // Storage refused: the height lasts until the page is reloaded.
     }
@@ -134,7 +138,7 @@
   /** The single-pointer alternative to dragging (WCAG 2.5.7): the console at its tallest, or back to the default. */
   const consoleTall = $derived(consoleShown >= consoleMax);
   function toggleConsole(): void {
-    setConsoleHeight(consoleTall ? CONSOLE_DEFAULT : consoleMax);
+    setConsoleHeight(consoleTall ? (consoleDefault >= consoleMax ? CONSOLE_MIN : null) : consoleMax);
   }
 
   function dragConsole(event: PointerEvent): void {
@@ -293,7 +297,6 @@
     outcome = ran;
     ranCode = source;
     codeNow = source;
-    flowBig = ran.kind === "done" && ran.result.trace.graph.nodes.length > 0;
     results = ran.kind === "done" ? ran.checks : null;
     const error = ran.kind === "done" ? ran.result.error : null;
     if (error !== null && error.line > 0) editor?.markRunError({ severity: "error", line: error.line, column: error.column, message: error.message });
@@ -528,9 +531,9 @@
       title={t(lang, "consoleResizeHelp")}
       onpointerdown={dragConsole}
       onkeydown={keyConsole}
-      ondblclick={() => setConsoleHeight(CONSOLE_DEFAULT)}
+      ondblclick={() => setConsoleHeight(null)}
     ></div>
-    <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} tall={consoleTall} ontoggleheight={toggleConsole} />
+    <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
     </div>
     </div>
 
@@ -781,7 +784,7 @@
     transition: grid-template-columns 0.45s var(--ease-out);
   }
 
-  /* A replay on screen: the flow takes width from the side column too. */
+  /* Explicitly enlarged: the flow takes width from the side column too. */
   .body.flow-wide {
     grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr);
   }
@@ -801,7 +804,8 @@
   }
 
   .left.with-flow {
-    grid-template-rows: minmax(0, 40fr) minmax(0, 60fr);
+    grid-template-rows: minmax(180px, 32fr) minmax(358px, 68fr);
+    overflow-y: auto;
     gap: 8px;
     padding: 8px 0 0 8px;
     background: var(--ground);
@@ -809,7 +813,7 @@
   }
 
   .left.with-flow.flow-big {
-    grid-template-rows: minmax(0, 64fr) minmax(0, 36fr);
+    grid-template-rows: minmax(240px, 60fr) minmax(258px, 40fr);
   }
 
   .left.with-flow > :global(*) {
@@ -825,7 +829,7 @@
   /* The editor above, the console docked below it like an editor's terminal panel. */
   .work {
     display: grid;
-    grid-template-rows: minmax(140px, 1fr) auto var(--console-h);
+    grid-template-rows: minmax(0, 1fr) auto var(--console-h);
     min-height: 0;
     background: var(--paper);
   }

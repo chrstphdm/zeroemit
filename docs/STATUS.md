@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Espace du code après exécution (#97, #136)
+
+L’éditeur conserve sa place pendant la relecture. Le joueur peut agrandir le flux puis revenir au code. La console s’adapte à la hauteur disponible et respecte la préférence enregistrée dès que l’espace le permet. Sur les fenêtres basses, la colonne défile pour garder au moins 200 px de code en disposition normale. La carte détaillée de cette branche reste en HTML.
+
 ### 2026-12-21 — Validation des capacités du poste dès la lecture du niveau (#137, #198)
 
 `parseLevel` signale sur la clé `/infrastructure/memory` le format attendu ou le maximum dans l’unité choisie. Le chargeur refuse ainsi `8192 TB` avant la simulation et accepte `8191 TB`. Les tests couvrent les bornes en KB, MB, GB et TB, les erreurs de saisie et les limites de CPU. Le schéma JSON contrôle la forme du texte. La validation sémantique du YAML applique la limite de précision en octets. Les appels directs à `run()` gardent leur propre contrôle.

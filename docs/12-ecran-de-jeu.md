@@ -99,7 +99,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - erreur de syntaxe ;
 - lancement en cours, en pause ou pas à pas ;
 - vérification échouée : le bidon fautif est marqué, avec un message qui dit quel jeton il a refusé et pourquoi ;
-- réussite : un tampon « certifiée », puis la suite de l'histoire, puis le niveau suivant. Pour l'instant, la suite de l'histoire est le briefing du niveau suivant : le format de niveau n'a pas de champ d'épilogue, et on n'en ajoutera un que si un niveau en a besoin.
+- réussite avec le tampon et le score, puis le débrief facultatif et le niveau suivant. Dans la version de développement, le premier niveau présente l’ouverture de l’acte avant le briefing. Le dernier niveau certifié affiche la clôture sous le débrief. Le joueur peut passer et relire ces textes dans la colonne de droite, y compris au clavier (ADR 0031).
 
 **Les volumes :**
 - de 4 à environ 50 tuiles par niveau ; au-delà de 15 à 20, la bande Départ défile ou se replie par zone ;

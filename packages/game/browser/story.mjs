@@ -1,0 +1,73 @@
+// Check the development campaign against the authored text, including levels
+// without a debrief. Use a fresh browser context for each language.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { loadPack } from "@zeroemit/levels/node";
+
+const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
+const { pack, levels, issues } = await loadPack("levels");
+assert.deepEqual(issues, []);
+const campaign = levels.filter(({ file, level }) => file.startsWith("act-") && level.mode === "browser")
+  .map(({ level }) => level).sort((a, b) => a.act - b.act || a.order - b.order);
+const plain = text => text.replaceAll("`", "").replace(/\s+/g, " ").trim();
+const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL });
+try {
+  for (const [lang, width] of [["fr", 1100], ["en", 1440]]) {
+    const page = await browser.newPage({ viewport: { width, height: 720 }, reducedMotion: "reduce" });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(process.env.GAME_URL ?? "http://127.0.0.1:4185/");
+    await page.locator(`.langs [lang=${lang}]`).click();
+    const checkScreen = async (selector, text) => {
+      const story = page.locator(selector);
+      const summary = story.locator("summary");
+      await story.locator("p").waitFor();
+      assert.equal(plain(await story.locator("p").innerText()), plain(text));
+      await summary.press("Space");
+      assert.equal(await story.locator("p").isVisible(), false);
+      await summary.press("Enter");
+      assert(await story.locator("p").isVisible());
+    };
+    for (const [index, level] of campaign.entries()) {
+      const number = `${level.act}.${level.order}`;
+      await page.waitForFunction(id => document.querySelector(".head .num")?.textContent === id, number);
+      const screens = pack.acts?.find(item => item.act === level.act);
+      if (screens && campaign[index - 1]?.act !== level.act) {
+        await checkScreen(".act-story:not(.closing)", screens.opening[lang]);
+      } else {
+        assert.equal(await page.locator(".act-story[open]").count(), 0, number);
+      }
+      assert.equal(await page.locator(".debrief").count(), 0);
+      await page.locator("button.solution").click();
+      await page.locator(".success").waitFor();
+      assert.equal(await page.locator(".act-story:not(.closing)[open]").count(), 0);
+      if (level.debrief) {
+        assert.equal(plain(await page.locator(".debrief").innerText()), plain(level.debrief[lang]), number);
+      } else {
+        assert.equal(await page.locator(".debrief").count(), 0);
+      }
+      if (screens && campaign[index + 1]?.act !== level.act) {
+        await checkScreen(".success .closing", screens.closing[lang]);
+      } else {
+        assert.equal(await page.locator(".closing").count(), 0);
+      }
+      assert(await page.locator(".side").evaluate(side => side.scrollWidth <= side.clientWidth), number);
+      if (campaign[index + 1]) await page.locator(".success-actions button").click();
+    }
+    // A completed act stays readable when the transient score panel is gone.
+    const last = campaign.findLast(level => pack.acts?.some(item => item.act === level.act));
+    if (last) {
+      await page.goto(new URL("#/" + last.id, page.url()).href);
+      await page.locator(".closing:not([open])").waitFor();
+      await page.reload();
+      await page.locator(".closing summary").press("Enter");
+      assert(await page.locator(".closing p").isVisible());
+      assert.equal(await page.locator(".success").count(), 0);
+    }
+    assert.deepEqual(errors, []);
+    console.log(`${lang}: ${campaign.length} levels, act screens and debriefs verified`);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -2,9 +2,13 @@
  * The levels embedded in the game: the YAML files of the base pack, parsed
  * at start-up with the same parser as the CLI and the CI.
  */
-import { levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { levelFiles, parseLevel, parsePack, type Level } from "@zeroemit/levels";
+import manifest from "../../../../levels/pack.yaml?raw";
 
-export const PACK_ID = "zeroemit";
+const parsed = parsePack(manifest);
+if (!parsed.ok) throw new Error(`pack.yaml: ${parsed.issues.map((i) => i.message).join("; ")}`);
+export const PACK_ID = parsed.pack.id;
+export const ACT_SCREENS = new Map((parsed.pack.acts ?? []).map((screens) => [screens.act, screens]));
 
 /** Acts playable in the browser so far. */
 const played = import.meta.glob<string>(["../../../../levels/act-01-*/*.yaml", "../../../../levels/act-02-*/*.yaml", "../../../../levels/act-03-*/*.yaml", "../../../../levels/act-04-*/*.yaml", "../../../../levels/act-05-*/*.yaml"], { query: "?raw", import: "default", eager: true });

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
+  import ActStory from "./components/ActStory.svelte";
   import Checks from "./components/Checks.svelte";
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
   import Console from "./components/Console.svelte";
@@ -19,7 +20,7 @@
   import { levelsCertified, t } from "./lib/i18n.js";
   import { consoleTimeline } from "./lib/console-replay.js";
   import { seedMatters } from "./lib/flow.js";
-  import { LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
+  import { ACT_SCREENS, LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
   import { registerOffline } from "./lib/offline.js";
   import { progress } from "./lib/progress.svelte.js";
   import { SimClient, type RunOutcome } from "./lib/sim-client.js";
@@ -86,6 +87,11 @@
   let success = $state<{ score: number } | null>(null);
   let lit = $state<ReadonlySet<string>>(new Set());
   let announce = $state("");
+  const screens = $derived(current.example ? undefined : ACT_SCREENS.get(level.act));
+  const firstInAct = $derived(levelsOfAct(level.act)[0]?.key === current.key);
+  const lastInAct = $derived(next?.level.act !== level.act);
+  let opening = $state(false);
+  let closing = $state(false);
   let briefingOpen = $state(false);
   let side = $state<HTMLElement | null>(null);
   let hintsSection = $state<HTMLElement | null>(null);
@@ -208,6 +214,9 @@
     lit = new Set();
     hintOpen = [];
     briefingOpen = progress.level(target.key).seenStory !== true;
+    opening = firstInAct && briefingOpen && !isDone(target.key);
+    closing = false;
+    side?.scrollTo(0, 0);
     if (location.hash !== `#/${target.level.id}`) history.replaceState(null, "", `#/${target.level.id}`);
   }
 
@@ -280,6 +289,8 @@
     if (running) return;
     running = true;
     success = null;
+    opening = false;
+    closing = false;
     // Running the code means the briefing was read: fold it away.
     if (briefingOpen) {
       briefingOpen = false;
@@ -306,6 +317,7 @@
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
       const score = progress.succeed(runKey, source, seed);
       success = { score };
+      closing = lastInAct;
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
       await tick();
       side?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -548,20 +560,36 @@
             <h2 id="success-title">{t(lang, "certifiedLead")}</h2>
             <p class="score">{t(lang, "score")} <span class="mono">{success.score}</span><span class="of">/100</span></p>
             <p class="note">{t(lang, success.score === 0 ? "solutionNote" : "scoreNote")}</p>
-            <div class="success-actions">
-              {#if next !== null}
-                <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
-                  {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
-                  <Icon name="arrow" />
-                </button>
-              {:else}
-                <p class="note">{t(lang, "lastOfAct")}</p>
-              {/if}
+          </div>
+          {#if level.debrief}
+            <p class="debrief"><Rich text={level.debrief[lang]} /></p>
+          {/if}
+          {#if screens && lastInAct}
+            <div class="ending">
+              <ActStory {screens} {lang} part="closing" bind:open={closing} />
             </div>
+          {/if}
+          <div class="success-actions">
+            {#if next !== null}
+              <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
+                {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
+                <Icon name="arrow" />
+              </button>
+            {:else}
+              <p class="note">{t(lang, "lastOfAct")}</p>
+            {/if}
           </div>
         </section>
       {/if}
 
+      {#key current.key}
+        {#if screens && firstInAct}
+          <ActStory {screens} {lang} part="opening" bind:open={opening} />
+        {/if}
+        {#if screens && lastInAct && mine.done && !success}
+          <ActStory {screens} {lang} part="closing" bind:open={closing} />
+        {/if}
+      {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
         <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
         <div class="story">
@@ -1053,7 +1081,7 @@
   .success {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 22px;
+    gap: 14px 22px;
     align-items: center;
     padding: 22px 20px 22px 24px;
     background: var(--treated-wash);
@@ -1133,8 +1161,20 @@
     max-width: 52ch;
   }
 
+  .success > .debrief,
+  .success > .ending,
   .success-actions {
-    margin-top: 12px;
+    grid-column: 1 / -1;
+  }
+
+  .debrief {
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 62ch;
+  }
+
+  .success-actions {
+    justify-self: end;
   }
 
   @media (max-width: 1300px) {

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Débrief et écrans des actes dans la version de développement (#68, ADR 0031)
+
+Le jeu lit les huit textes d’ouverture et de clôture de `pack.yaml` et les 26 débriefs des actes 1 à 4. Une ouverture se replie au lancement. Le score précède le débrief et la clôture, que l’on peut relire en revenant au dernier niveau certifié. La lecture reste facultative, sans bloquer le code. Le niveau 5.1 n’a pas encore ces textes. La bêta reste séparée.
+
+Le parcours Chrome `packages/game/browser/story.mjs` compare le français et l’anglais aux textes du pack sur les 27 niveaux. Il vérifie la navigation au clavier et le défilement dans la colonne de droite. Restent la page d’introduction générale et l’essai débutant.
+
 ### 2026-12-21 — Fiches de tuiles dans la colonne de droite (#97)
 
 Une fiche masquée de 196 px pouvait étendre la largeur d’une colonne de 360 à 457 px. Chaque fiche se décale désormais vers la gauche au bord de la rangée. La vérification navigateur compare la largeur de la colonne à celle de son contenu sur toute la campagne en français et en anglais.

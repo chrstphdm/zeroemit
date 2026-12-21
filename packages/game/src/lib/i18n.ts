@@ -11,6 +11,9 @@ type Dict = Record<string, { fr: string; en: string }>;
 
 const UI = {
   acts: { fr: "Actes", en: "Acts" },
+  actEnd: { fr: "Fin de l’acte", en: "End of act" },
+  skipStory: { fr: "Passer", en: "Skip" },
+  rereadStory: { fr: "Relire", en: "Read again" },
   act: { fr: "Acte", en: "Act" },
   levels: { fr: "Niveaux", en: "Levels" },
   actLocked: { fr: "pas encore dans le navigateur", en: "not in the browser yet" },

@@ -169,6 +169,45 @@ describe("parseLevel", () => {
     expect(issues(variant((l) => (l["executor"] = "slurm")))[0]!.message).toMatch(/Unknown|additional/i);
   });
 
+  const workstation = (memory: unknown, cpus = 4) =>
+    variant((l) => (l["infrastructure"] = { model: "local", cpus, memory }));
+
+  it.each([
+    ["KB", 8_796_093_022_207],
+    ["MB", 8_589_934_591],
+    ["GB", 8_388_607],
+    ["TB", 8_191],
+  ] as const)("checks the last safe whole %s at the YAML key", (unit, max) => {
+    expect(parseLevel(workstation(`${max}${unit}`)).ok).toBe(true);
+    const text = workstation(`${max + 1} ${unit}`);
+    const line = text.split("\n").findIndex((s) => s.startsWith("  memory:")) + 1;
+    expect(issues(text)).toEqual([{
+      path: "/infrastructure/memory",
+      line,
+      column: 3,
+      message: expect.stringContaining(`${max} ${unit}`),
+    }]);
+  });
+
+  it.each(["lots", "0 GB", "1.5 GB", "-1 KB", "8 PB", "8 gb", 42])("explains invalid memory %s", (memory) => {
+    expect(issues(workstation(memory))).toEqual([
+      expect.objectContaining({ path: "/infrastructure/memory", message: expect.stringContaining("8 GB") }),
+    ]);
+  });
+
+  it("reports both invalid capacities together", () => {
+    expect(issues(workstation("lots", 0)).map((i) => i.path).sort()).toEqual(["/infrastructure/cpus", "/infrastructure/memory"]);
+  });
+
+  it("rejects a memory size with thousands of digits", () => {
+    expect(issues(workstation("9".repeat(10_000) + "TB"))[0]?.message).toContain("8191 TB");
+  });
+
+  it("keeps the CPU and minimum memory bounds", () => {
+    for (const cpus of [1, 1024]) expect(parseLevel(workstation("1 KB", cpus)).ok).toBe(true);
+    for (const cpus of [0, 1.5, 1025]) expect(issues(workstation("1 KB", cpus))[0]?.path).toBe("/infrastructure/cpus");
+  });
+
   it("keeps the infrastructure for browser levels", () => {
     const local = variant((l) => {
       l["mode"] = "local";

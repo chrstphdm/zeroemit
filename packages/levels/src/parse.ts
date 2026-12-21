@@ -26,6 +26,9 @@ export type Segment = string | number;
 export function parseLevel(text: string): ParseResult {
   const result = parseYaml(text, Level, {
     before: (value, issue) => reservedIssues(value, issue),
+    schemaMessages: {
+      "/infrastructure/memory": "use a positive whole number of KB, MB, GB or TB, for example '8 GB'",
+    },
     after: (value, issue) => semanticIssues(value, issue),
   });
   return result.ok ? { ok: true, level: result.value } : result;
@@ -43,6 +46,8 @@ export function parseYaml<S extends Type.TSchema>(
   schema: S,
   hooks: {
     before?: (value: unknown, issue: Issuer) => LevelIssue[];
+    /** Replace a generic schema error at a JSON pointer without hiding other errors. */
+    schemaMessages?: Readonly<Record<string, string>>;
     after?: (value: Type.Static<S>, issue: Issuer) => LevelIssue[];
   } = {},
 ): { ok: true; value: Type.Static<S> } | { ok: false; issues: LevelIssue[] } {
@@ -62,7 +67,8 @@ export function parseYaml<S extends Type.TSchema>(
   if (issues.length === 0) {
     for (const e of simplifyErrors(allErrors(schema, value))) {
       const path = fromPointer(e.instancePath);
-      issues.push(issue(e.extraKey === undefined ? path : [...path, e.extraKey], e.message));
+      const message = hooks.schemaMessages?.[e.instancePath] ?? e.message;
+      issues.push(issue(e.extraKey === undefined ? path : [...path, e.extraKey], message));
     }
   }
   if (issues.length === 0) issues.push(...(hooks.after?.(value as Type.Static<S>, issue) ?? []));
@@ -109,6 +115,8 @@ function reservedIssues(value: unknown, issue: Issuer): LevelIssue[] {
   }
   return out;
 }
+
+const BYTES_PER_UNIT: Readonly<Record<string, number>> = { KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 };
 
 /** Rules a JSON schema cannot express. */
 function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
@@ -161,8 +169,17 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
       out.push(issue(["checks", i, "catches_fault"], "'catches_fault' needs the stations of bin/: Docker does not pass ZEROEMIT_FAULTY_STATION to the container (ADR 0014)"));
     }
   });
-  if (level.infrastructure !== undefined && level.mode !== "browser") {
-    out.push(issue(["infrastructure"], "'infrastructure' is for browser levels only: a local level runs on the player's own machine"));
+  if (level.infrastructure !== undefined) {
+    if (level.mode !== "browser") {
+      out.push(issue(["infrastructure"], "'infrastructure' is for browser levels only: a local level runs on the player's own machine"));
+    }
+    // The schema guarantees a positive integer and unit. The simulator stores bytes as safe integers.
+    const { memory } = level.infrastructure;
+    const unit = memory.slice(-2);
+    const max = Math.floor(Number.MAX_SAFE_INTEGER / BYTES_PER_UNIT[unit]!);
+    if (Number.parseInt(memory, 10) > max) {
+      out.push(issue(["infrastructure", "memory"], `this capacity exceeds the simulator's safe integer range in bytes. Use at most ${max} ${unit}.`));
+    }
   }
   if (level.launch !== undefined) {
     if (level.mode !== "browser") out.push(issue(["launch"], "'launch' is for browser levels only: a local level passes its options to nf-test (ADR 0028)"));

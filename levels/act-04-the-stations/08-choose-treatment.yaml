@@ -15,13 +15,14 @@ goal:
 debrief:
   fr: >
     Les trois tuiles sont traitées, sans dépasser le budget ni laisser plus de 40 unités par
-    polluant. Mais sur A03, quelle que soit la station choisie, la mousse blanche est
-    toujours là : le séparateur la laisse intacte, le filtre à charbon n'en retire qu'une
-    partie.
+    polluant. Mais sur A03, quelle que soit la station choisie, la mousse blanche reste : 10
+    unités avec le séparateur, qui la laisse intacte, 7 avec le filtre à charbon, qui n'en
+    retire qu'une partie.
   en: >
     All three tiles are treated, within budget and with no more than 40 units of any
-    pollutant left. But on A03, whichever station you chose, the white foam is still there:
-    the separator leaves it intact, the carbon filter only removes part of it.
+    pollutant left. But on A03, whichever station you chose, the white foam stays: 10 units
+    with the separator, which leaves it intact, 7 with the carbon filter, which only removes
+    part of it.
 concepts: [process, filter, treatment-budget, optimization]
 map:
   threshold: 40

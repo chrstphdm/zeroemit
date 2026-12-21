@@ -23,10 +23,10 @@ goal:
 debrief:
   fr: >
     Deux barrières au lieu de quatre : une autour de A01 et A03, une autour de B01 et B03.
-    Deux fois moins de piquets, et rien ne déborde.
+    Un chantier par zone, et chaque tuile reste dans sa zone.
   en: >
-    Two barriers instead of four: one around A01 and A03, one around B01 and B03. Half as
-    many posts, and nothing spills over.
+    Two barriers instead of four: one around A01 and A03, one around B01 and B03. One site
+    per zone, and every tile stays in its zone.
 concepts: [groupTuple, meta-map]
 map:
   threshold: 10

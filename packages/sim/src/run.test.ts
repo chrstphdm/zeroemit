@@ -5,6 +5,15 @@ import { VirtualFs } from "./runtime/vfs.js";
 const workflow = (body: string) => `workflow {\n${body}\n}\n`;
 
 describe("run", () => {
+  it("returns the original text from each and the last closure result from eachLine", () => {
+    const result = run(workflow(`    println('abc'.each { c -> c.toUpperCase() })
+    println('a\\nb'.eachLine { line -> line.toUpperCase() })
+    println(''.eachLine { line -> line })
+    println('a\\r\\n\\nb\\n'.eachLine { line, n -> "\${n}:\${line}" })`));
+    expect(result.status).toBe("success");
+    expect(result.stdout).toEqual(["abc", "B", "null", "2:b"]);
+  });
+
   it("does not run a script with lint errors", () => {
     const result = run(workflow("    println(missing)"));
     expect(result.status).toBe("error");
@@ -126,6 +135,17 @@ describe("run", () => {
     expect(error?.message).toContain("values().sum()");
   });
 
+  it.each(["parseInt", "valueOf"])("accepts both signed Integer bounds in Integer.%s", (method) => {
+    const result = run(workflow(`    println(Integer.${method}('-2147483648'))\n    println(Integer.${method}('2147483647'))`));
+    expect(result.status).toBe("success");
+    expect(result.stdout).toEqual(["-2147483648", "2147483647"]);
+  });
+
+  it.each(["x", "-2147483649", "2147483648"])("reports an invalid Integer input '%s'", (input) => {
+    const result = run(workflow(`    println(Integer.parseInt('${input}'))`));
+    expect(result.error).toMatchObject({ kind: "script", message: `For input string: "${input}"` });
+  });
+
   it.each([
     ["substring past the end", "println('abc'.substring(1, 9))", "Range [1, 9) out of bounds for length 3"],
     ["substring with a negative start", "println('abc'.substring(-1))", "Range [-1, 3) out of bounds for length 3"],
@@ -173,7 +193,7 @@ describe("run", () => {
     ["`toDouble`", "println('1'.toDouble())"],
     ["`md5`", "println('a'.md5())"],
     ["`execute`", "println('ls'.execute())"],
-    ["`padLeft`", "println('7'.padLeft(3))"],
+    ["`padLeft` with a padding of several characters", "println('7'.padLeft(3, 'ab'))"],
   ])("refuses %s", (_name, line) => {
     expect(run(workflow("    " + line)).error?.kind).toBe("unsupported");
   });

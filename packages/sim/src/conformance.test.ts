@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
@@ -78,6 +78,8 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       const { lines, unordered } = check.stdout;
       if (unordered === true) expect([...result.stdout].sort()).toEqual([...lines].sort());
       else expect(result.stdout).toEqual(lines);
+    } else if ("task_link" in check) {
+      expect(checkTaskLink(check.task_link,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("treatment_budget" in check) {
       const score=assessTreatmentBudget(check.treatment_budget,Object.fromEntries(levelFiles(level,"solution")),result.taskDiagnostics??[],result.producedFiles??[]);
       expect(score.ok).toBe(true);
@@ -203,7 +205,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         const script = files["main.nf"]!;
         const unordered = parsed.level.checks.some((c) => ("view" in c && c.view.unordered === true) || "treatment_budget" in c);
         for (const seed of SEEDS) {
-          const result = run(script, { files, seed, ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }), ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
+          const result = run(script, { files, seed, ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }), ...(parsed.level.infrastructure === undefined ? {} : { infrastructure: parsed.level.infrastructure }), ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
         }

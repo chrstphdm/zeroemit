@@ -15,10 +15,10 @@ goal:
 debrief:
   fr: >
     Plus de « unknown » : la console dit A01 à 10, A02 à 28. Chaque relevé traité garde sa
-    fiche, et le jeu sait quelle tuile allumer sur la carte.
+    fiche, et chaque ligne nomme enfin sa tuile.
   en: >
     No more "unknown": the console says A01 at 10, A02 at 28. Each treated reading keeps its
-    card, and the game knows which tile to light up on the map.
+    card, and every line finally names its tile.
 concepts: [tuple, val, path-input, path-output]
 map:
   threshold: 15

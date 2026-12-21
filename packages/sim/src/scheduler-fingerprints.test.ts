@@ -46,6 +46,7 @@ function fingerprint(path: string, code: "starter" | "solution", seed: number): 
     seed,
     taskExecutor: executeStationTask,
     ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }),
+    ...(parsed.level.infrastructure === undefined ? {} : { infrastructure: parsed.level.infrastructure }),
   });
   const { stdout, viewLines, status, error, producedFiles, taskSchedules, taskDiagnostics, trace } = result;
   const text = JSON.stringify({ status, error, stdout, viewLines, producedFiles, taskSchedules, taskDiagnostics, trace });

@@ -66,14 +66,14 @@ acts:
         tiles aside, sort what remains and assemble what belongs together.
     closing:
       fr: >
-        Le bilan est là, tuile par tuile, et il dit une chose que personne n'attendait : la
-        mousse blanche est dans les deux zones de la parcelle, et rien ici ne l'explique.
-        Rachel ferme le dossier de la parcelle et en ouvre un autre. Prochaine mission : la
-        vallée, en aval.
+        Le bilan est là, tuile par tuile, et il confirme ce qu'on soupçonnait : la mousse
+        blanche est dans les deux zones de la parcelle, et rien ici ne l'explique. Rachel
+        ferme le dossier de la parcelle et en ouvre un autre. Prochaine mission : la vallée,
+        en aval.
       en: >
-        The report is in, tile by tile, and it says something nobody expected: the white
-        foam is in both zones of the plot, and nothing here explains it. Rachel closes the
-        plot's file and opens another one. Next mission: the valley, downstream.
+        The report is in, tile by tile, and it confirms what we suspected: the white foam is
+        in both zones of the plot, and nothing here explains it. Rachel closes the plot's
+        file and opens another one. Next mission: the valley, downstream.
   - act: 4
     opening:
       fr: >
@@ -88,12 +88,13 @@ acts:
         processes will run them.
     closing:
       fr: >
-        La vallée a vu ses premières tuiles propres, et chaque déchet a sa place. Mais un
-        polluant résiste à tout ce que tu as essayé : aucune station abordable, aucun agent
-        ne fait disparaître la mousse blanche, et le filtre à charbon n'en retire qu'une
-        partie. Rachel veut maintenant une vraie chaîne de traitement, de bout en bout.
+        La vallée a vu ses premières tuiles passer sous le seuil, et chaque déchet est rangé
+        à part. Mais un polluant résiste à tout ce que tu as essayé : aucune station
+        abordable, aucun agent ne fait disparaître la mousse blanche, et le filtre à charbon
+        n'en retire qu'une partie. Rachel veut maintenant une vraie chaîne de traitement, de
+        bout en bout.
       en: >
-        The valley has seen its first clean tiles, and every waste has its place. But one
-        pollutant resists everything you tried: no affordable station, no agent makes the
-        white foam disappear, and the carbon filter only removes part of it. Rachel now
-        wants a real treatment chain, from end to end.
+        The valley has seen its first tiles drop below the threshold, and every waste is set
+        apart. But one pollutant resists everything you tried: no affordable station, no
+        agent makes the white foam disappear, and the carbon filter only removes part of it.
+        Rachel now wants a real treatment chain, from end to end.

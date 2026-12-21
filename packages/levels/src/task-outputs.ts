@@ -1,7 +1,7 @@
 /** Match real produced file contents and, when specified, the emitted metadata paired with each file. */
 export interface TaskOutputFile {readonly path:string;readonly content:string;readonly output?:string;readonly metadata?:Readonly<Record<string,string>>}
 export interface TaskOutputSpec {readonly name:string;readonly contents:readonly string[];readonly emit?:string;readonly metadata?:readonly Readonly<Record<string,string>>[]}
-function equalMeta(a:Readonly<Record<string,string>>|undefined,b:Readonly<Record<string,string>>|undefined):boolean{
+export function equalMeta(a:Readonly<Record<string,string>>|undefined,b:Readonly<Record<string,string>>|undefined):boolean{
  if(a===undefined||b===undefined)return false;
  return Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([k,v])=>Object.hasOwn(b,k)&&b[k]===v);
 }

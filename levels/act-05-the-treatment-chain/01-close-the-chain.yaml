@@ -1,0 +1,242 @@
+id: close-the-chain
+act: 5
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Les déchets d'une station nourrissent la suivante
+  en: One station's waste feeds the next
+story:
+  fr: "Objectif zéro émission dans la vallée. Sur A01 et A02, le tamis retire les plastiques et le séparateur extrait les hydrocarbures et les solvants. Mais les 187 unités de boues du séparateur s’entassent pendant que le digesteur traite une deuxième fois le sol."
+  en: "Our goal is zero emissions across the valley. On A01 and A02, the sieve removes plastics and the separator extracts oil and solvents. But 187 units of sludge are piling up while the digester treats the soil a second time."
+goal:
+  fr: "Corrige la chaîne pour que le digesteur ne reçoive que les boues. Garde les relevés du sol pour la carte. Il doit rester 38 unités de boues."
+  en: "Fix the chain so that only sludge reaches the digester. Keep the soil readings for the map. You should have 38 units of sludge left."
+concepts: [process, tuple, emit, pipeline]
+map:
+  threshold: 40
+  tiles:
+    - tile: A01
+      zone: A
+      terrain: sand
+      pollutants: {plastics: 100, oil: 100, solvents: 50}
+    - tile: A02
+      zone: A
+      terrain: clay
+      pollutants: {plastics: 100, oil: 100, solvents: 50}
+starter: |
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('sieved.json')
+      script:
+      """
+      station sieve --in ${reading} --out sieved.json
+      """
+  }
+
+  process SEPARATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('separated.json'), emit: treated
+      tuple val(meta), path('sludge.json'), emit: residue
+      script:
+      """
+      station separator --in ${reading} --out separated.json --residue sludge.json
+      """
+  }
+
+  process DIGEST {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('residual.json')
+      script:
+      """
+      station digester --in ${reading} --out residual.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      sieved = SIEVE(readings)
+      separated = SEPARATE(sieved)
+      remaining = DIGEST(separated.treated)
+      separated.treated.view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+      remaining.view { meta, f -> "sludge ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["A01: 20", "A02: 44", "sludge A01: 22", "sludge A02: 16"]
+      unordered: true
+  - task_outputs:
+      name: sieved.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10,
+              "oil": 100,
+              "solvents": 50
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 28,
+              "oil": 100,
+              "solvents": 50
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+  - task_outputs:
+      name: separated.json
+      emit: treated
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10,
+              "oil": 20,
+              "solvents": 20
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "plastics": 28,
+              "oil": 44,
+              "solvents": 29
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+  - task_outputs:
+      name: sludge.json
+      emit: residue
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "sludge": 110
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "sludge": 77
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+  - task_outputs:
+      name: residual.json
+      contents:
+      - |
+          {
+            "tile": "A01",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "sludge": 22
+            }
+          }
+      - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "clay",
+            "pollutants": {
+              "sludge": 16
+            }
+          }
+      metadata:
+        - {id: A01}
+        - {id: A02}
+  - task_link:
+      from: SIEVE
+      output: sieved.json
+      to: SEPARATE
+      count: 2
+  - task_link:
+      from: SEPARATE
+      output: sludge.json
+      to: DIGEST
+      count: 2
+hints:
+  - fr: "Suis les deux sorties du séparateur. Laquelle transporte le relevé du sol et laquelle transporte les boues ?"
+    en: "Follow the two outputs of the separator. Which one carries the soil reading and which one carries the sludge?"
+  - fr: "Cherche le fichier sludge.json dans le bloc output de SEPARATE. Le nom après emit te permet de choisir cette sortie."
+    en: "Find sludge.json in the output block of SEPARATE. The name after emit lets you select that output."
+  - fr: "Dans le workflow, appelle DIGEST(separated.residue). Garde separated.treated pour afficher les relevés du sol."
+    en: "In the workflow, call DIGEST(separated.residue). Keep separated.treated for displaying the soil readings."
+solution: |
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('sieved.json')
+      script:
+      """
+      station sieve --in ${reading} --out sieved.json
+      """
+  }
+
+  process SEPARATE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('separated.json'), emit: treated
+      tuple val(meta), path('sludge.json'), emit: residue
+      script:
+      """
+      station separator --in ${reading} --out separated.json --residue sludge.json
+      """
+  }
+
+  process DIGEST {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('residual.json')
+      script:
+      """
+      station digester --in ${reading} --out residual.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json').map { f -> [[id: f.baseName], f] }
+      sieved = SIEVE(readings)
+      separated = SEPARATE(sieved)
+      remaining = DIGEST(separated.residue)
+      separated.treated.view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
+      remaining.view { meta, f -> "sludge ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/process.html

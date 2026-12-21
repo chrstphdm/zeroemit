@@ -15,6 +15,8 @@ const PUBLIC = ["favicon.svg", "manifest.webmanifest"];
 export function offline(): Plugin {
   return {
     name: "zeroemit-offline",
+    // Include Vite's generated HTML and CSS in the first offline install.
+    enforce: "post",
     apply: "build",
     config: () => ({
       build: {

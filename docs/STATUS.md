@@ -29,9 +29,15 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Essai local des quatre actes et de la première chaîne (#68, #127, #137)
+
+Cette branche de vérification combine les textes et le schéma de `423302c`, le niveau 5.1 de `a5e8ba8` et les modifications du simulateur de `e75074d` et `f8d0f77`. Elle reprend aussi la version visible de `e60e3df` et les corrections du cache de `09f14bd`. Elle reste indépendante du ZIP de la bêta et des branches de PR.
+
+Les 27 solutions de la campagne et quatre cas de conformité ont été rejoués avec Nextflow 26.10.7 sans écart. La sonde `node conformance/check-resource-admission.ts` vérifie les refus avant exécution sur un poste restreint. Les deux chaînages de 5.1 utilisent chacun deux liens symboliques. Chrome a validé les 27 niveaux hors ligne en français et en anglais, avec export et réimport des certifications. Le jeu ne présente pas encore les écrans d’acte ni les débriefs. Prochaines étapes, intégrer ces écrans et observer un débutant sur le passage de 4.8 à 5.1.
+
 ### 2026-12-21 — Récit des actes 3 et 4 : débriefs et écrans d'acte (#68, ADR 0031)
 
-Les quinze niveaux des actes 3 et 4 ont un `debrief` `{ fr, en }`, et `levels/pack.yaml` les écrans d'ouverture et de clôture des actes 3 et 4. Rachel est nommée dans les `story` de 3.2, 3.7 et 4.1 ; Charles attend sa première intervention (5.4). Chaque chiffre vient des sorties attendues (`checks`) ou de la carte, donc vaut pour toute solution valide. En 4.8, où plusieurs stratégies passent, le débrief ne cite que ce que toutes partagent : chaque tuile traitée une fois, budget et seuil tenus, et de la mousse blanche qui reste sur A03 quelle que soit la station (séparateur : intacte ; filtre à charbon : en partie ; l'incinérateur, à 15 crédits, dépasse le budget de 7). Objectifs, cartes et code des niveaux inchangés ; pas d'interface. Le test du pack de base exige maintenant les actes 1 à 4.
+Les quinze niveaux des actes 3 et 4 ont un `debrief` `{ fr, en }`, et `levels/pack.yaml` les écrans d'ouverture et de clôture des actes 3 et 4. Rachel est nommée dans les `story` de 3.2, 3.7 et 4.1 ; Charles attend sa première intervention (5.4). Chaque chiffre vient des sorties attendues (`checks`) ou de la carte, donc vaut pour toute solution valide. En 4.8, où plusieurs stratégies passent, le débrief ne cite que ce que toutes partagent : chaque tuile traitée une fois, budget et seuil tenus, et de la mousse blanche qui reste sur A03 quelle que soit la station (séparateur : intacte ; filtre à charbon : en partie ; l'incinérateur, à 15 crédits, dépasse le budget de 7). Objectifs, cartes et code des niveaux inchangés ; pas d'interface. Le test du pack de base exige maintenant les actes 1 à 4. Relecture de member_A appliquée : 4.8 chiffre la mousse restante pour les deux stations possibles (10 ou 7), 4.2 ne prétend plus que la carte s'allume grâce à la fiche, la clôture de l'acte 3 confirme la mousse au lieu de la découvrir, 3.5 n'invente plus de piquets, et 3.7 ne répète plus sa story. Piège : la console de 4.5 et 4.8 n'affiche pas tout ce que citent les débriefs (résidus, mousse) ; les chiffres viennent des fichiers produits, imposés par les `task_outputs`.
 
 ### 2026-12-21 — Récit des actes 1 et 2 : débriefs et écrans d'acte (#68, ADR 0031)
 
@@ -41,7 +47,7 @@ Reste : actes 3 et 4 ; interface du débrief et des écrans d'acte ; page d'intr
 
 ### 2026-12-21 — Débrief de niveau et écrans d'acte : schéma (#68, ADR 0031 accepté)
 
-Première étape du chantier narration. Champ de niveau facultatif `debrief` `{ fr, en }` (affiché à la certification) et champ facultatif `acts` de `pack.yaml` (écrans `opening` et `closing` par acte, au plus un par acte, seulement pour un acte qui a des niveaux). Les deux sont compatibles avec tous les niveaux et packs existants ; le jeu ne les affiche pas encore. Schéma JSON régénéré, `07-format-niveau.md` à jour. Personnages, choisis par le propriétaire : Rachel (coordinatrice) et Charles (collègue), en hommage à Rachel Carson et Charles Darwin, personnages de fiction sans citation (glossaire de `02-univers.md`).
+Première étape du chantier narration. Champ de niveau facultatif `debrief` `{ fr, en }` (affiché à la certification) et champ facultatif `acts` de `pack.yaml` (écrans `opening` et `closing` par acte, au plus un par acte, seulement pour un acte qui a des niveaux). Les deux sont compatibles avec tous les niveaux et packs existants ; le jeu ne les affiche pas encore. Schéma JSON régénéré, `07-format-niveau.md` à jour. Personnages, prénoms proposés par Codex à la demande du propriétaire (des noms de scientifiques) : Rachel (coordinatrice) et Charles (collègue), en hommage à Rachel Carson et Charles Darwin, personnages de fiction sans citation (glossaire de `02-univers.md`).
 
 Piège : le brief prévoyait un `act.yaml` par dossier d'acte, mais cinq lecteurs de `levels/` prennent tout `*.yaml` pour un niveau (jeu, `loadPack`, tests de niveaux et de vérifications, empreintes). Les écrans vont donc dans `pack.yaml`, déjà exclu partout (options écartées de l'ADR 0031).
 

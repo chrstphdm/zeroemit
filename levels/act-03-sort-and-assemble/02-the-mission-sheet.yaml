@@ -28,7 +28,7 @@ debrief:
     zone, sa priorité et son relevé : A01 et B01 passent en priorité haute.
   en: >
     Four cards, and the header no longer passes for a tile. Each tile travels with its zone,
-    its priority and its reading: A01 and B01 come first, at high priority.
+    its priority and its reading: A01 and B01 are the high-priority ones.
 concepts: [splitCsv, meta-map, file, tuple]
 map:
   threshold: 10

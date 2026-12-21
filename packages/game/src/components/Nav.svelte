@@ -26,6 +26,8 @@
     if (file !== undefined) onimport(file);
   }
 
+  const version = __GAME_VERSION__;
+  const commit = __GAME_COMMIT__.slice(0, 12);
   const acts = Array.from({ length: ACT_COUNT }, (_, i) => i + 1);
   const levels = $derived(levelsOfAct(act));
   const done = $derived(levels.filter((l) => isDone(l.key)).length);
@@ -104,9 +106,15 @@
         <input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={picked} />
       </div>
     </section>
-    <div class="langs" role="group" aria-label={t(lang, "language")}>
-      <button type="button" aria-pressed={lang === "fr"} lang="fr" onclick={() => onlang("fr")}>FR</button>
-      <button type="button" aria-pressed={lang === "en"} lang="en" onclick={() => onlang("en")}>EN</button>
+    <div class="preferences">
+      <div class="langs" role="group" aria-label={t(lang, "language")}>
+        <button type="button" aria-pressed={lang === "fr"} lang="fr" onclick={() => onlang("fr")}>FR</button>
+        <button type="button" aria-pressed={lang === "en"} lang="en" onclick={() => onlang("en")}>EN</button>
+      </div>
+      <p class="build-info">
+        <span><span class="visually-hidden">{"Version "}</span>v{version}</span>
+        <span><span class="visually-hidden">{"Commit "}</span>{commit}</span>
+      </p>
     </div>
   </div>
 </nav>
@@ -145,6 +153,22 @@
     height: 32px;
     padding: 0 8px;
     font-size: 14px;
+  }
+
+  .preferences {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .build-info {
+    display: grid;
+    font: 400 12px/1.5 var(--font-code);
+    text-align: right;
+    color: var(--ink2);
+    user-select: text;
+    overflow-wrap: anywhere;
   }
 
   .langs {

@@ -83,9 +83,9 @@ export function seededRandom(seed: number): () => number {
 
 export class Network {
   private readonly edges: Edge[] = [];
-  private readonly scheduler: Scheduler;
+  readonly scheduler: Scheduler;
   /** Logical task completion, independent of wall-clock time; the scheduler decides the order of the ends. */
-  deferTask(complete: () => void): void { this.scheduler.submit(complete); }
+  deferTask(complete: () => void, durationMs = 0): void { this.scheduler.submit(complete, durationMs); }
   private readonly sources: { channel: Channel; items: () => Value[] }[] = [];
 
   constructor(

@@ -1,5 +1,6 @@
 import { parseLevel, levelFiles } from "@zeroemit/levels";
 import { executeStationTask } from "@zeroemit/stations";
+import { projectTreatmentChain } from "./treatment-chain.js";
 import { projectTreatedTiles, projectResidueStock } from "./treated-tiles.js";
 import { lintScript, run } from "@zeroemit/sim";
 import { readdirSync, readFileSync } from "node:fs";
@@ -7,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareLines, evaluateChecks, firstDiff, tilesNamed } from "./checks.js";
 
-const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble", "act-04-the-stations"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
+const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble", "act-04-the-stations", "act-05-the-treatment-chain"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
 
 describe("compareLines", () => {
   it("marks each expected line, in order, and counts extra lines", () => {
@@ -468,4 +469,106 @@ describe("open treatment strategy and budget",()=>{
   const changed={...tampered.result,producedFiles:outputs.map((f,i)=>i===0?{...f,content:"{}"}:f)};
   expect(evaluateChecks(level.checks,lintScript(solution).script,changed,files).every(c=>c.ok)).toBe(false);
  });
+});
+
+describe("multistage soil and residue lineage", () => {
+  const parsed = parseLevel(
+    readFileSync(join(import.meta.dirname, "../../../../levels/act-05-the-treatment-chain/01-close-the-chain.yaml"), "utf8"),
+  );
+  if (!parsed.ok) throw Error("Invalid chain lesson");
+  const level = parsed.level,
+    files = Object.fromEntries(levelFiles(level, "solution")),
+    solution = files["main.nf"]!,
+    starter = Object.fromEntries(levelFiles(level, "starter"))["main.nf"]!;
+  function exercise(code: string, seed = 0) {
+    const result = run(code, { files, seed, taskExecutor: executeStationTask });
+    return { result, checks: evaluateChecks(level.checks, lintScript(code).script, result, files) };
+  }
+  it("follows actual staged paths and terminal sludge over twenty seeds", () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const { result, checks } = exercise(solution, seed);
+      expect(result.error).toBeNull();
+      expect(checks.every((c) => c.ok)).toBe(true);
+      const produced = result.producedFiles!;
+      expect(produced).toHaveLength(8);
+      for (const tile of level.map.tiles) {
+        const files = produced.filter((f) => f.metadata?.id === tile.tile);
+        const sieved = files.find((f) => f.path.endsWith("/sieved.json"))!,
+          soil = files.find((f) => f.path.endsWith("/separated.json"))!,
+          sludge = files.find((f) => f.path.endsWith("/sludge.json"))!,
+          remaining = files.find((f) => f.path.endsWith("/residual.json"))!;
+        expect(sieved.input).toBe("/launch/map/tiles/" + tile.tile + ".json");
+        expect(soil.input).toBe(sieved.path);
+        expect(sludge.input).toBe(sieved.path);
+        expect(remaining.input).toBe(sludge.path);
+      }
+      const projection = projectTreatmentChain(level.map.tiles, result);
+      expect(projection.tiles.map((t) => t.pollutants)).toEqual([
+        { plastics: 10, oil: 20, solvents: 20 },
+        { plastics: 28, oil: 44, solvents: 29 },
+      ]);
+      expect(projection.residueStock).toBe(38);
+      expect(projection.ambiguous).toEqual([]);
+      expect(projectTreatmentChain(level.map.tiles, { ...result, producedFiles: [...produced].reverse() })).toEqual(projection);
+    }
+  });
+  it("distinguishes wrong-stream digestion from residue treatment", () => {
+    const { result, checks } = exercise(starter);
+    expect(result.status).toBe("success");
+    expect(checks.filter((c) => c.kind === "task-link").map((c) => c.ok)).toEqual([true, false]);
+    const projection = projectTreatmentChain(level.map.tiles, result);
+    expect(projection.residueStock).toBe(187);
+    expect(projection.tiles.map((t) => t.pollutants.oil)).toEqual([8, 18]);
+  });
+  it("rejects falsified lineage even with identical bytes and stdout", () => {
+    const { result } = exercise(solution);
+    const tampered = {
+      ...result,
+      producedFiles: result.producedFiles!.map((f) =>
+        f.path.endsWith("/residual.json") ? { ...f, input: "/launch/map/tiles/" + f.metadata?.id + ".json" } : f,
+      ),
+    };
+    const checks = evaluateChecks(level.checks, lintScript(solution).script, tampered, files);
+    expect(checks.filter((c) => c.kind === "task-outputs").every((c) => c.ok)).toBe(true);
+    expect(checks.filter((c) => c.kind === "task-link").map((c) => c.ok)).toEqual([true, false]);
+    const truncated = { ...result, trace: { ...result.trace, truncated: true } };
+    expect(
+      evaluateChecks(level.checks, lintScript(solution).script, truncated, files)
+        .filter((c) => c.kind === "task-link")
+        .every((c) => !c.ok),
+    ).toBe(true);
+  });
+  it("rejects duplicated outputs, changed metadata and missing deliveries", () => {
+    const { result } = exercise(solution);
+    const produced = result.producedFiles!;
+    const digest = produced.find((f) => f.process === "DIGEST")!;
+    const check = (changed: typeof result) =>
+      evaluateChecks(level.checks, lintScript(solution).script, changed, files)
+        .filter((c) => c.kind === "task-link")
+        .map((c) => c.ok);
+    expect(check({ ...result, producedFiles: [...produced, digest] })).toEqual([true, false]);
+    const metadata = produced.map((f) => (f === digest ? { ...f, metadata: { ...f.metadata, extra: "different" } } : f));
+    expect(check({ ...result, producedFiles: metadata })).toEqual([true, false]);
+    const input = produced.find((f) => f.path === digest.input)!;
+    const events = result.trace.events.filter((e) => e.type !== "deliver" || e.item !== input.item);
+    expect(check({ ...result, trace: { ...result.trace, events } })).toEqual([true, false]);
+  });
+  it("never chooses an arbitrary branch or double-counts residue", () => {
+    const { result } = exercise(solution);
+    const f = result.producedFiles!.find((f) => f.path.endsWith("/residual.json") && f.metadata?.id === "A01")!;
+    const fork = { ...result, producedFiles: [...result.producedFiles!, { ...f, path: "/launch/work/sim/999/residual.json" }] };
+    const projection = projectTreatmentChain(level.map.tiles, fork);
+    expect(projection.ambiguous).toEqual(["A01"]);
+    expect(projection.residueStock).toBeNull();
+    expect(projection.tiles[0]).toEqual(level.map.tiles[0]);
+    const malformed = { ...result, producedFiles: result.producedFiles!.map((p) => (p === f ? { ...p, content: "{}" } : p)) };
+    expect(projectTreatmentChain(level.map.tiles, malformed).residueStock).toBeNull();
+    const empty = {
+      ...result,
+      producedFiles: result.producedFiles!.map((p) =>
+        p.output === "residue" ? { ...p, content: JSON.stringify({ ...JSON.parse(p.content), pollutants: {} }) } : p,
+      ),
+    };
+    expect(projectTreatmentChain(level.map.tiles, empty).ambiguous).toEqual(["A01", "A02"]);
+  });
 });

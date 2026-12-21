@@ -15,10 +15,11 @@ goal:
 debrief:
   fr: >
     Trois boudins, trois tuiles : les hydrocarbures tombent à 40, 32 et 20. Les boudins
-    imbibés, eux, sont à stocker : 138 unités en tout. Un boudin ne sert qu'une fois.
+    imbibés sont à stocker : 60, 48 et 30 unités, 138 en tout. Un boudin ne sert qu'une
+    fois.
   en: >
     Three booms, three tiles: oil drops to 40, 32 and 20. The soaked booms have to be
-    stored: 138 units in all. A boom only works once.
+    stored: 60, 48 and 30 units, 138 in all. A boom only works once.
 concepts: [process, flatten, queue-channel]
 map:
   threshold: 15

@@ -114,7 +114,22 @@ export const SharedResourceCheck = Type.Object({
 export const TreatmentBudgetCheck = Type.Object({
   treatment_budget: Type.Object({max_cost:Type.Integer({minimum:1}),max_remaining:Type.Integer({minimum:0})},closed),
 },closed);
-export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck]);
+
+export const TaskLinkCheck = Type.Object(
+  {
+    task_link: Type.Object(
+      {
+        from: Identifier,
+        output: Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$" }),
+        to: Identifier,
+        count: Type.Integer({ minimum: 1 }),
+      },
+      closed,
+    ),
+  },
+  closed,
+);
+export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
 
 /** `-profile a,b` and `--name value`: profile names and parameter values of the launch. */
 export const Launch = Type.Object(

@@ -16,8 +16,10 @@ declare const __CACHE__: string;
 const CACHE = __CACHE__;
 const scoped = (path: string): string => new URL(path, self.registration.scope).href;
 
+const precache = new Set(__PRECACHE__.map(scoped));
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(__PRECACHE__.map(scoped))));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...precache])));
 });
 
 self.addEventListener("activate", (event) => {
@@ -41,7 +43,9 @@ async function answer(request: Request): Promise<Response> {
     const page = await cache.match(scoped("index.html"));
     if (page !== undefined) return page;
   }
-  const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
+  // Use the same URL-only request as install for our own static files.
+  // Module and CSS requests can carry Origin on servers with Vary: Origin.
+  const cached = await cache.match(precache.has(request.url) ? request.url : request, { ignoreSearch: request.mode === "navigate" });
   if (cached !== undefined) return cached;
   const response = await fetch(request);
   if (response.ok) void cache.put(request, response.clone());

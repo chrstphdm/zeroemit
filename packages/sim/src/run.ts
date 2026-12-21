@@ -12,6 +12,8 @@ import type { TaskExecutor, ProducedFile, TaskSchedule, TaskDiagnostic } from ".
 import { VirtualFs } from "./runtime/vfs.js";
 import { resolveScope } from "./config/resolve.js";
 import { configParams } from "./runtime/launch-params.js";
+import { parseMemory } from "./runtime/memory.js";
+import { ResourcePool, Scheduler, SimulatedCompletion } from "./runtime/scheduler.js";
 import { Tracer, type Trace } from "./trace.js";
 
 /** Launch directory of the virtual file system. Printed paths are shown relative to it. */
@@ -24,6 +26,8 @@ export interface RunOptions {
   seed?: number;
   /** Optional pure capability for the supported process subset; never a shell. */
   taskExecutor?: TaskExecutor;
+  /** The simulated workstation of the level (`infrastructure`, ADR 0029): without it tasks are not limited and there is no clock. */
+  infrastructure?: { model: "local"; cpus: number; memory: string };
   /** The launch line of the level (`launch` field): profiles of `-profile a,b` and `--name value` parameters. */
   launch?: { profile?: readonly string[]; params?: Readonly<Record<string, string | number | boolean>> };
 }
@@ -69,15 +73,11 @@ export function run(script: string, options: RunOptions = {}): RunResult {
   }
 
   let partial = "";
-  const network = new Network(seededRandom(seed), tracer);
   const produced: ProducedFile[] = [];
   const schedules:TaskSchedule[]=[];
   const taskDiagnostics:TaskDiagnostic[]=[];
   if (options.taskExecutor !== undefined) {result.producedFiles = produced;result.taskSchedules=schedules;result.taskDiagnostics=taskDiagnostics;}
-  const host: InterpreterHost = {
-    network,
-    ...(options.taskExecutor === undefined ? {} : {taskExecutor: options.taskExecutor, produced,schedules,taskDiagnostics}),
-    fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
+  const output: Pick<InterpreterHost, "println" | "print" | "view"> = {
     println: (text) => {
       const lines = normalise(partial + text).split("\n");
       partial = "";
@@ -109,8 +109,22 @@ export function run(script: string, options: RunOptions = {}): RunResult {
       return { stdout: rank, count: lines.length };
     },
   };
-  const interpreter = new Interpreter(host);
   try {
+    const random = seededRandom(seed);
+    const world = options.infrastructure;
+    let scheduler: Scheduler | undefined;
+    if (world !== undefined) {
+      const memory = parseMemory(world.memory, { line: 0, column: 0 });
+      scheduler = new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, memory.bytes));
+    }
+    const network = new Network(random, tracer, scheduler);
+    const host: InterpreterHost = {
+      network,
+      ...(options.taskExecutor === undefined ? {} : {taskExecutor: options.taskExecutor, produced,schedules,taskDiagnostics}),
+      fs: new VirtualFs(LAUNCH_DIR, options.files ?? {}),
+      ...output,
+    };
+    const interpreter = new Interpreter(host);
     const config = options.files?.["nextflow.config"];
     if (config !== undefined || options.launch !== undefined) {
       const scope = resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] });

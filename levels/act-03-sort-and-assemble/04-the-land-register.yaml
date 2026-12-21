@@ -24,12 +24,11 @@ goal:
 debrief:
   fr: >
     Chaque fiche connaît maintenant son terrain : sable pour A01 et B03, roche pour A03,
-    urbain pour B01. C07, hors mission, reste dans le cadastre : `join` ne garde que les
-    tuiles présentes des deux côtés.
+    urbain pour B01. C07, hors mission, n'apparaît pas : `join` ne garde que les tuiles
+    présentes des deux côtés.
   en: >
     Each card now knows its terrain: sand for A01 and B03, rock for A03, urban for B01. C07,
-    outside the mission, stays in the land register: `join` keeps only the tiles found on
-    both sides.
+    outside the mission, does not show up: `join` only keeps the tiles found on both sides.
 concepts: [join, meta-map, map-plus]
 map:
   threshold: 10

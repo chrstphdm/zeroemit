@@ -28,12 +28,12 @@ goal:
 debrief:
   fr: >
     Le bilan tient sur une ligne, et chaque nombre reste avec sa tuile : A01 50, A03 15, B01
-    25, B03 24. Rachel le relit deux fois. La mousse blanche est en zone A comme en zone B,
-    et rien sur la parcelle ne l'explique.
+    25, B03 24. Rachel le relit deux fois : A03 pèse 3 de plus que ses seuls métaux, et ces
+    3-là sont de la mousse blanche.
   en: >
     The report fits on one line, and each number stays with its tile: A01 50, A03 15, B01
-    25, B03 24. Rachel reads it twice. The white foam is in zone A as in zone B, and nothing
-    on the plot explains it.
+    25, B03 24. Rachel reads it twice: A03 weighs 3 more than its metals alone, and those 3
+    are white foam.
 concepts: [collect, toList]
 map:
   threshold: 10

@@ -98,6 +98,18 @@ describe("parseLevel", () => {
     ]);
   });
 
+  it("requires a safe basename and a positive task count for browser task links", () => {
+    const link = { from: "FIRST", output: "result.json", to: "SECOND", count: 2 };
+    const text = (task_link: typeof link, local = false) => variant((l) => {
+      l["checks"] = [{ task_link }];
+      if (local) Object.assign(l, { mode: "local", tests: { "tests/main.nf.test": "x" } });
+    });
+    expect(parseLevel(text(link)).ok).toBe(true);
+    expect(parseLevel(text({ ...link, output: "../result.json" })).ok).toBe(false);
+    expect(parseLevel(text({ ...link, count: 0 })).ok).toBe(false);
+    expect(issues(text(link, true))[0]?.path).toBe("/checks/0/task_link");
+  });
+
   it("accepts environment.station on local levels only (ADR 0013)", () => {
     const local = (station: unknown) =>
       parseLevel(variant((l) => Object.assign(l, { mode: "local", tests: { "tests/main.nf.test": "x" }, environment: { station } })));

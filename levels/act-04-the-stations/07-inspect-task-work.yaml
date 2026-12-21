@@ -15,10 +15,10 @@ goal:
 debrief:
   fr: >
     La tâche en échec cherchait un fichier qui n'était pas dans son répertoire. Corrigée,
-    elle rend A02 à 28, comme A01 à 10. Le répertoire `work` dit toujours où regarder.
+    elle rend A02 à 28, comme A01 à 10. Le répertoire `work` de la tâche dit où regarder.
   en: >
     The failing task was looking for a file that was not in its directory. Fixed, it returns
-    A02 at 28, like A01 at 10. The `work` directory always tells you where to look.
+    A02 at 28, like A01 at 10. The task's `work` directory tells you where to look.
 concepts: [process, path-input, work-directory, debugging]
 map:
   threshold: 15

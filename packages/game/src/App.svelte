@@ -106,7 +106,8 @@
   // preference is only constrained on screen, never overwritten by a resize.
   const FILE_BAR = 55;
   const GRIP = 7;
-  const consoleMax = $derived(Math.max(CONSOLE_MIN, workHeight - FILE_BAR - GRIP - (flowBig ? 100 : 200)));
+  const codeMin = $derived(FILE_BAR + (flowBig ? 100 : 200));
+  const consoleMax = $derived(Math.max(CONSOLE_MIN, workHeight - codeMin - GRIP));
   const consoleDefault = $derived(Math.min(CONSOLE_DEFAULT, Math.round(workHeight * 0.29)));
   const consoleShown = $derived(Math.min(consoleMax, Math.max(CONSOLE_MIN, consoleHeight ?? consoleDefault)));
   let nextButton = $state<HTMLButtonElement | null>(null);
@@ -495,7 +496,7 @@
         ongoto={(l, c) => editor?.goto(l, c)}
       />
     {/if}
-    <div class="work" bind:clientHeight={workHeight} style:--console-h="{consoleShown}px">
+    <div class="work" bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
     <section class="code" id="editor-section" aria-label={t(lang, "editor")}>
       <div class="file">
         <span class="fname">main.nf</span>
@@ -853,7 +854,8 @@
   /* The editor above, the console docked below it like an editor's terminal panel. */
   .work {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto var(--console-h);
+    /* Protect the code even before ResizeObserver adjusts a saved console height. */
+    grid-template-rows: minmax(var(--code-min), 1fr) auto minmax(96px, var(--console-h));
     min-height: 0;
     background: var(--paper);
   }

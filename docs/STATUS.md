@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Hauteur du code au premier affichage (#97, #136)
+
+Avec une console réglée à 350 px, le chargement du flux pouvait réduire le code jusqu’à la prochaine mesure du navigateur. La grille réserve désormais sa place dès le premier affichage. La préférence de console reste intacte quand on agrandit la fenêtre.
+
 ### 2026-12-21 — Débrief et écrans des actes dans la version de développement (#68, ADR 0031)
 
 Le jeu lit les huit textes d’ouverture et de clôture de `pack.yaml` et les 26 débriefs des actes 1 à 4. Une ouverture se replie au lancement. Le score précède le débrief et la clôture, que l’on peut relire en revenant au dernier niveau certifié. La lecture reste facultative, sans bloquer le code. Le niveau 5.1 n’a pas encore ces textes. La bêta reste séparée.

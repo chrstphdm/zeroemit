@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Fiches de tuiles dans la colonne de droite (#97)
+
+Une fiche masquée de 196 px pouvait étendre la largeur d’une colonne de 360 à 457 px. Chaque fiche se décale désormais vers la gauche au bord de la rangée. La vérification navigateur compare la largeur de la colonne à celle de son contenu sur toute la campagne en français et en anglais.
+
 ### 2026-12-21 — Espace du code après exécution (#97, #136)
 
 L’éditeur conserve sa place pendant la relecture. Le joueur peut agrandir le flux puis revenir au code. La console s’adapte à la hauteur disponible et respecte la préférence enregistrée dès que l’espace le permet. Sur les fenêtres basses, la colonne défile pour garder au moins 200 px de code en disposition normale. La carte détaillée de cette branche reste en HTML.

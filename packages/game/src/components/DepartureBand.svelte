@@ -165,7 +165,7 @@
           {#if slot === null}
             <span class="hole" aria-hidden="true"></span>
           {:else}
-            <div class="slot">
+            <div class="slot" style:--col={c}>
               <button
                 type="button"
                 class="tile"
@@ -283,9 +283,12 @@
   }
 
   .row {
+    position: relative;
+    --zone: 22px;
+    --seam: 2px;
     display: grid;
-    grid-template-columns: 22px repeat(var(--cols), minmax(0, 92px));
-    gap: 2px;
+    grid-template-columns: var(--zone) repeat(var(--cols), minmax(0, 92px));
+    gap: var(--seam);
   }
 
   .zone {
@@ -301,10 +304,6 @@
     box-shadow:
       inset 2px 2px 0 rgb(27 35 48 / 0.12),
       inset -2px -2px 0 rgb(255 255 255 / 0.6);
-  }
-
-  .slot {
-    position: relative;
   }
 
   .tile {
@@ -384,8 +383,12 @@
     position: absolute;
     z-index: 5;
     top: calc(100% + 8px);
-    left: 0;
-    width: 196px;
+    /* Anchor to the tile, shifting the last cards left to stay inside the row.
+       A short row still has room for a card in the wider side panel. */
+    --card: 196px;
+    --stride: calc((100% - var(--zone)) / var(--cols));
+    left: clamp(0px, var(--zone) + var(--seam) + var(--col) * var(--stride), 100% - var(--card));
+    width: var(--card);
     padding: 12px;
     border: 1px solid var(--hair);
     border-radius: var(--radius);

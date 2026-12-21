@@ -29,9 +29,9 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
-### 2026-12-21 — Débrief de niveau et écrans d'acte : schéma (#68, ADR 0031 proposé)
+### 2026-12-21 — Débrief de niveau et écrans d'acte : schéma (#68, ADR 0031 accepté)
 
-Première étape du chantier narration. Champ de niveau facultatif `debrief` `{ fr, en }` (affiché à la certification) et champ facultatif `acts` de `pack.yaml` (écrans `opening` et `closing` par acte, au plus un par acte, seulement pour un acte qui a des niveaux). Les deux sont compatibles avec tous les niveaux et packs existants ; le jeu ne les affiche pas encore. Schéma JSON régénéré, `07-format-niveau.md` à jour. Personnages, base de travail : Léna (coordinatrice) et Arno (collègue), à valider par le propriétaire.
+Première étape du chantier narration. Champ de niveau facultatif `debrief` `{ fr, en }` (affiché à la certification) et champ facultatif `acts` de `pack.yaml` (écrans `opening` et `closing` par acte, au plus un par acte, seulement pour un acte qui a des niveaux). Les deux sont compatibles avec tous les niveaux et packs existants ; le jeu ne les affiche pas encore. Schéma JSON régénéré, `07-format-niveau.md` à jour. Personnages, choisis par le propriétaire : Rachel (coordinatrice) et Charles (collègue), en hommage à Rachel Carson et Charles Darwin, personnages de fiction sans citation (glossaire de `02-univers.md`).
 
 Piège : le brief prévoyait un `act.yaml` par dossier d'acte, mais cinq lecteurs de `levels/` prennent tout `*.yaml` pour un niveau (jeu, `loadPack`, tests de niveaux et de vérifications, empreintes). Les écrans vont donc dans `pack.yaml`, déjà exclu partout (options écartées de l'ADR 0031).
 

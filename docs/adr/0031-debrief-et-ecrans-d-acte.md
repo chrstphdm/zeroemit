@@ -1,6 +1,6 @@
 # 0031 — Débrief de niveau et écrans d'acte
 
-- Statut : proposé
+- Statut : accepté (par le propriétaire, 2026-12-21 : manifeste `pack.yaml` et débriefs facultatifs)
 - Date : 2026-12-21
 
 ## Contexte
@@ -18,7 +18,7 @@ Le brief « intro + narration » validé au shape (« Débrief + écran d'acte �
    - Une entrée par acte au plus ; un acte qui a des écrans doit avoir au moins un niveau dans le pack (`loadPack`). Un pack d'équipe peut avoir ses propres écrans.
    - Le titre et l'échelle de l'acte restent dans le jeu (`ACT_TITLES`, `ACT_SCALES`) pour cette étape.
 3. **Compatibilité ascendante** : les deux champs sont facultatifs. Tout niveau et tout `pack.yaml` valides restent valides, sans changer de version de format. Le jeu sans texte de débrief ou d'écran garde son comportement actuel.
-4. **Personnages, base de travail** : la coordinatrice de mission s'appelle **Léna** et le collègue d'une autre région **Arno** (deux prénoms valables en français et en anglais, et deux fleuves : un clin d'œil à la remontée vers la source). Ils parlent par leurs messages et leurs documents ; aucun portrait, aucun personnage sur la carte. Les noms entrent dans le glossaire de `02-univers.md` avec le premier texte qui les emploie.
+4. **Personnages** : la coordinatrice de mission s'appelle **Rachel** et le collègue d'une autre région **Charles**, en hommage à Rachel Carson et à Charles Darwin (choix du propriétaire). Ce sont des personnages de fiction : ni nom de famille, ni biographie, ni citation attribuée aux personnes réelles. Ils parlent par leurs messages et leurs documents ; aucun portrait, aucun personnage sur la carte. Les noms entrent dans le glossaire de `02-univers.md`.
 5. **Ordre de livraison** (#68) : cet ADR et le schéma ; les textes des actes 1 et 2 ; les textes des actes 3 et 4 ; l'interface du débrief et des écrans d'acte ; la page d'intro. Les textes et l'interface peuvent avancer en parallèle une fois ce schéma fusionné.
 
 ## Conséquences
@@ -33,7 +33,6 @@ Le brief « intro + narration » validé au shape (« Débrief + écran d'acte �
 
 - Rendre `debrief` obligatoire pour les actes 1 à 4 une fois leurs textes écrits (un test du pack de base suffit, sans toucher au schéma).
 - Déplacer `ACT_TITLES` et `ACT_SCALES` du jeu vers `acts`, pour que le récit d'un acte tienne en un seul endroit.
-- Validation finale des noms Léna et Arno par le propriétaire.
 
 ## Options écartées
 

@@ -35,7 +35,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0028](0028-configuration-et-profil-navigateur.md) | Configuration, profil et infrastructure simulée en mode navigateur | Accepté |
 | [0029](0029-ordonnanceur-simule.md) | Ordonnanceur simulé : temps simulé, ressources et garanties | Accepté |
 | [0030](0030-versions-et-livraison.md) | Versions, branches de release et livraison | Accepté |
-| [0031](0031-debrief-et-ecrans-d-acte.md) | Débrief de niveau et écrans d'acte | Proposé |
+| [0031](0031-debrief-et-ecrans-d-acte.md) | Débrief de niveau et écrans d'acte | Accepté |
 
 ## Gabarit
 

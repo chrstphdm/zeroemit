@@ -76,7 +76,7 @@ Décidé avec le propriétaire le 2026-12-15 (#68, revue `docs/revues/narration/
 | 9 | La flotte remonte le gradient ; le budget oblige à choisir où chercher. |
 | 10 | La source, traitée ; *zero emit* sur toute la carte. |
 
-- **Personnages** : deux, récurrents, humains, sans nom pour l'instant. La **coordinatrice de mission** confie les sites et ouvre chaque nouvelle échelle. Le **collègue d'une autre région** demande la recette (5.4), confie son pipeline (6.5) et n'obtient pas les mêmes résultats que le joueur avec le même pipeline (7.1), ce qui justifie le kit scellé. Pas d'animal mascotte.
+- **Personnages** : deux, récurrents, humains, de fiction. **Rachel**, la **coordinatrice de mission**, et **Charles**, le **collègue d'une autre région** : leurs prénoms rendent hommage à Rachel Carson et à Charles Darwin (ADR 0031), sans nom de famille, sans biographie et sans citation attribuée aux personnes réelles. Ils parlent par leurs messages et leurs documents, jamais par un portrait. La coordinatrice confie les sites et ouvre chaque nouvelle échelle. Le collègue demande la recette (5.4), confie son pipeline (6.5) et n'obtient pas les mêmes résultats que le joueur avec le même pipeline (7.1), ce qui justifie le kit scellé. Pas d'animal mascotte.
 - **Ton** : plein d'espoir, un peu d'humour, jamais moralisateur. La pollution est un problème à résoudre, pas un sermon.
 
 ## Glossaire (à compléter, jamais à contredire)

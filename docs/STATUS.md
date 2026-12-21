@@ -33,7 +33,7 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 Les onze niveaux des actes 1 et 2 ont un `debrief` `{ fr, en }` et `levels/pack.yaml` a les écrans d'ouverture et de clôture des actes 1 et 2. Rachel, la coordinatrice, ouvre et ferme chaque acte. Chaque débrief ne cite que des faits que le niveau montre (sorties attendues, carte, fichiers) : A01 à 42 puis 50 unités, 108 unités en tout, quatre tuiles au-dessus du seuil, la mousse blanche sous le seuil en A et en B (1.5, 2.5), les paires avant/après où tout baisse sauf les polluants éternels (2.4). Objectifs, cartes et code des niveaux inchangés ; le jeu n'affiche pas encore ces textes. Un test du pack de base exige les écrans des actes écrits et un débrief pour chacun de leurs niveaux.
 
-Reste : actes 3 et 4 ; interface du débrief et des écrans d'acte ; page d'intro. Les `story` existantes disent encore « la coordinatrice » sans la nommer : à reprendre avec les actes 3 et 4 si le propriétaire le souhaite.
+Reste : actes 3 et 4 ; interface du débrief et des écrans d'acte ; page d'intro. Rachel est aussi nommée dans les `story` de 1.1, 1.5 et 2.2. Relecture de member_A appliquée : le débrief 2.4 renvoie aux fichiers de `map/pairs/` (la console n'affiche que les noms), le débrief 2.5 ne cite plus de tuile (la mousse n'est pas sur les mêmes tuiles qu'en 1.5), l'ouverture de l'acte 1 ne répète plus « Bienvenue sur la parcelle A ».
 
 ### 2026-12-21 — Débrief de niveau et écrans d'acte : schéma (#68, ADR 0031 accepté)
 

@@ -23,13 +23,15 @@ goal:
   en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."
 debrief:
   fr: >
-    Trois paires réunies ; B02 attend son relevé d'après. Dans chaque paire, le nettoyage a
-    fait baisser presque tout : hydrocarbures de 42 à 12, plastiques de 15 à 9, solvants de
-    20 à 6. Presque : les polluants éternels valent 3, 2 et 5, avant comme après.
+    Trois paires réunies ; B02 attend son relevé d'après. Ouvre les fichiers de `map/pairs/`
+    : d'une paire à l'autre, le nettoyage a fait baisser presque tout (hydrocarbures de 42 à
+    12, plastiques de 15 à 9, solvants de 20 à 6). Presque : les polluants éternels valent
+    3, 2 et 5, avant comme après.
   en: >
-    Three pairs brought together; B02 is still waiting for its after reading. In every pair,
-    the clean-up brought almost everything down: oil from 42 to 12, plastics from 15 to 9,
-    solvents from 20 to 6. Almost: the forever pollutants read 3, 2 and 5, before and after.
+    Three pairs brought together; B02 is still waiting for its after reading. Open the files
+    in `map/pairs/`: from one pair to the next, the clean-up brought almost everything down
+    (oil from 42 to 12, plastics from 15 to 9, solvents from 20 to 6). Almost: the forever
+    pollutants read 3, 2 and 5, before and after.
 concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10

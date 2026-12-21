@@ -26,12 +26,12 @@ goal:
 debrief:
   fr: >
     Les deux équipes arrivent dans un seul flux, et chaque ligne dit sa tuile et sa zone.
-    L'ordre change d'un lancement à l'autre, les six lignes restent les mêmes. La mousse
-    blanche aussi : A03 en zone A, B01 en zone B.
+    L'ordre change d'un lancement à l'autre, les six lignes restent les mêmes. Comme la
+    mousse blanche, que les deux équipes signalent encore, en A comme en B.
   en: >
     Both teams arrive in a single flow, and each line gives its tile and its zone. The order
-    changes from one run to the next, the six lines stay the same. So does the white foam:
-    A03 in zone A, B01 in zone B.
+    changes from one run to the next, the six lines stay the same. So does the white foam,
+    which both teams report again, in A as in B.
 concepts: [mix, arrival-order, seed]
 map:
   threshold: 10

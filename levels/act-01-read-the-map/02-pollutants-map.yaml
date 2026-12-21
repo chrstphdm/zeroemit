@@ -26,7 +26,7 @@ debrief:
     le confirme.
   en: >
     The workshop knows what awaits it on A01: 42 units of oil, 8 of metals, and no solvents.
-    A missing key breaks nothing: it is `null`, and `containsKey` confirms it.
+    A missing key breaks nothing: it just reads as `null`, and `containsKey` confirms it.
 concepts: [map, map-access, containsKey]
 map:
   threshold: 10

@@ -9,11 +9,11 @@ title:
   en: The mission list
 story:
   fr: >
-    La coordinatrice a noté dans le code les trois tuiles à visiter aujourd'hui. Le code de départ
+    Rachel a noté dans le code les trois tuiles à visiter aujourd'hui. Le code de départ
     les met dans un channel, mais la console n'affiche qu'une ligne, avec toute la liste dedans.
     Compte les jetons qui sortent de la première station : ils devraient être trois.
   en: >
-    The coordinator wrote today's three tiles to visit in the code. The starter code puts them in
+    Rachel wrote today's three tiles to visit in the code. The starter code puts them in
     a channel, but the console shows a single line, with the whole list in it.
     Count the tokens leaving the first station: there should be three.
 goal:
@@ -22,10 +22,10 @@ goal:
 debrief:
   fr: >
     Trois jetons, trois tuiles : A01, A03 et B02. L'équipe de terrain sait où aller
-    aujourd'hui, et dans quel ordre la coordinatrice les a notées.
+    aujourd'hui, et dans quel ordre Rachel les a notées.
   en: >
     Three tokens, three tiles: A01, A03 and B02. The field team knows where to go today, and
-    in which order the coordinator wrote them down.
+    in which order Rachel wrote them down.
 concepts: [channel-of, fromList, map]
 map:
   threshold: 10

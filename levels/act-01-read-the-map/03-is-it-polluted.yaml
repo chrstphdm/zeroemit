@@ -25,8 +25,8 @@ debrief:
     polluant parmi d'autres : A02, B01 et B03 en portent d'autres.
   en: >
     Only one tile is above the oil threshold: A01. B02 has a little, below the threshold,
-    and A03's empty reading no longer stops the count. But oil is only one pollutant among
-    others: A02, B01 and B03 carry different ones.
+    and A03's empty reading no longer stops the run. But oil is only one pollutant among
+    others: A02, B01 and B03 carry other ones.
 concepts: [if-else, comparison, safe-navigation, elvis, each]
 map:
   threshold: 10

@@ -23,7 +23,8 @@ debrief:
     avec 50. La fonction `total` resservira : le même calcul vaut pour toutes les tuiles.
   en: >
     One number per tile, and 108 units in all on the plot. A01 is still the heaviest, at 50.
-    The `total` function will be used again: the same calculation holds for every tile.
+    The `total` function will come in handy again: the same calculation works for every
+    tile.
 concepts: [function, closure, collect, sum, elvis]
 map:
   threshold: 10

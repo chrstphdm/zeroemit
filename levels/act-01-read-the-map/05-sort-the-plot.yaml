@@ -9,13 +9,13 @@ title:
   en: Sorting the plot
 story:
   fr: >
-    Les barrières se construisent zone par zone. La coordinatrice veut la liste des tuiles
+    Les barrières se construisent zone par zone. Rachel veut la liste des tuiles
     dont la pollution totale dépasse le seuil, puis leur nombre dans chaque zone.
     Ici, pas de boucle `for` : on décrit ce qu'on veut garder et comment regrouper.
     En passant, l'équipe de terrain a noté une mousse blanche sur A03 et B02 : des traces de
     polluants éternels, bien sous le seuil. Rien d'alarmant, mais elle les a notées.
   en: >
-    Barriers are built zone by zone. The coordinator wants the list of tiles whose total
+    Barriers are built zone by zone. Rachel wants the list of tiles whose total
     pollution is above the threshold, then how many there are in each zone.
     No `for` loop here: you describe what to keep and how to group.
     In passing, the field team noticed a white foam on A03 and B02: traces of forever

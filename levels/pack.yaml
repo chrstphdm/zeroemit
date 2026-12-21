@@ -11,13 +11,13 @@ acts:
   - act: 1
     opening:
       fr: >
-        Bienvenue sur la parcelle A. Rachel, la coordinatrice de mission, te confie ses
-        premiers relevés : quelques tuiles, deux zones, des polluants à nommer. Avant de
-        dépolluer, il faut savoir lire. Pas de station ni de pipeline pour l'instant : du
-        code, une console, et la carte.
+        Rachel, la coordinatrice de mission, te confie les premiers relevés de la parcelle A
+        : quelques tuiles, deux zones, des polluants à nommer. Avant de dépolluer, il faut
+        savoir lire. Pas de station ni de pipeline pour l'instant : du code, une console, et
+        la carte.
       en: >
-        Welcome to plot A. Rachel, the mission coordinator, hands you her first readings: a
-        few tiles, two zones, pollutants to name. Before cleaning up, you need to be able to
+        Rachel, the mission coordinator, hands you the first readings of plot A: a few
+        tiles, two zones, pollutants to name. Before cleaning up, you need to be able to
         read. No station and no pipeline yet: code, a console, and the map.
     closing:
       fr: >

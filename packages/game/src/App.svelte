@@ -91,7 +91,6 @@
   const firstInAct = $derived(levelsOfAct(level.act)[0]?.key === current.key);
   const lastInAct = $derived(next?.level.act !== level.act);
   let opening = $state(false);
-  let closing = $state(false);
   let briefingOpen = $state(false);
   let side = $state<HTMLElement | null>(null);
   let hintsSection = $state<HTMLElement | null>(null);
@@ -215,7 +214,6 @@
     hintOpen = [];
     briefingOpen = progress.level(target.key).seenStory !== true;
     opening = firstInAct && briefingOpen && !isDone(target.key);
-    closing = false;
     side?.scrollTo(0, 0);
     if (location.hash !== `#/${target.level.id}`) history.replaceState(null, "", `#/${target.level.id}`);
   }
@@ -290,7 +288,6 @@
     running = true;
     success = null;
     opening = false;
-    closing = false;
     // Running the code means the briefing was read: fold it away.
     if (briefingOpen) {
       briefingOpen = false;
@@ -317,7 +314,6 @@
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
       const score = progress.succeed(runKey, source, seed);
       success = { score };
-      closing = lastInAct;
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
       await tick();
       side?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -566,7 +562,7 @@
           {/if}
           {#if screens && lastInAct}
             <div class="ending">
-              <ActStory {screens} {lang} part="closing" bind:open={closing} />
+              <ActStory {screens} {lang} part="closing" open />
             </div>
           {/if}
           <div class="success-actions">
@@ -587,7 +583,7 @@
           <ActStory {screens} {lang} part="opening" bind:open={opening} />
         {/if}
         {#if screens && lastInAct && mine.done && !success}
-          <ActStory {screens} {lang} part="closing" bind:open={closing} />
+          <ActStory {screens} {lang} part="closing" />
         {/if}
       {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>

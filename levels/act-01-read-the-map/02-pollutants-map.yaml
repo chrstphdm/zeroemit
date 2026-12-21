@@ -19,6 +19,14 @@ story:
 goal:
   fr: "Le code n'affiche que `A01`. Affiche ses hydrocarbures, ses métaux, ses solvants, puis s'il a la clé `solvents`."
   en: "The code only prints `A01`. Print its oil, its metals, its solvents, then whether it has the `solvents` key."
+debrief:
+  fr: >
+    L'atelier sait ce qui l'attend sur A01 : 42 unités d'hydrocarbures, 8 de métaux, et pas
+    de solvants. Une clé absente ne fait rien planter : elle vaut `null`, et `containsKey`
+    le confirme.
+  en: >
+    The workshop knows what awaits it on A01: 42 units of oil, 8 of metals, and no solvents.
+    A missing key breaks nothing: it is `null`, and `containsKey` confirms it.
 concepts: [map, map-access, containsKey]
 map:
   threshold: 10

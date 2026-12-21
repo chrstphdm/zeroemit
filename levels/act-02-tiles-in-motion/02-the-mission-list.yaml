@@ -19,6 +19,13 @@ story:
 goal:
   fr: "Toute la liste sort en un seul jeton. Avec `fromList`, fais sortir une tuile par jeton."
   en: "The whole list comes out as a single token. With `fromList`, make one token per tile."
+debrief:
+  fr: >
+    Trois jetons, trois tuiles : A01, A03 et B02. L'équipe de terrain sait où aller
+    aujourd'hui, et dans quel ordre la coordinatrice les a notées.
+  en: >
+    Three tokens, three tiles: A01, A03 and B02. The field team knows where to go today, and
+    in which order the coordinator wrote them down.
 concepts: [channel-of, fromList, map]
 map:
   threshold: 10

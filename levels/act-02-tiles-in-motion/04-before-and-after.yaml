@@ -21,6 +21,15 @@ story:
 goal:
   fr: "Les relevés d'avant et d'après arrivent un par un. Avec `fromFilePairs`, réunis-les par tuile ; B02, sans relevé d'après, reste de côté."
   en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."
+debrief:
+  fr: >
+    Trois paires réunies ; B02 attend son relevé d'après. Dans chaque paire, le nettoyage a
+    fait baisser presque tout : hydrocarbures de 42 à 12, plastiques de 15 à 9, solvants de
+    20 à 6. Presque : les polluants éternels valent 3, 2 et 5, avant comme après.
+  en: >
+    Three pairs brought together; B02 is still waiting for its after reading. In every pair,
+    the clean-up brought almost everything down: oil from 42 to 12, plastics from 15 to 9,
+    solvents from 20 to 6. Almost: the forever pollutants read 3, 2 and 5, before and after.
 concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10

@@ -21,6 +21,13 @@ story:
 goal:
   fr: "Le code ne lit que le relevé de A01. Avec `fromPath`, fais passer tous ceux de `map/tiles/` dans le channel."
   en: "The code only reads A01's reading. With `fromPath`, send every reading in `map/tiles/` through the channel."
+debrief:
+  fr: >
+    Les huit relevés de la parcelle circulent dans le channel, un jeton par fichier, sans en
+    recopier un seul à la main. Qu'il y en ait huit ou cinquante, le code reste le même.
+  en: >
+    The plot's eight readings move through the channel, one token per file, without copying
+    a single one by hand. Eight or fifty, the code stays the same.
 concepts: [channel-of, fromPath, view]
 map:
   threshold: 10

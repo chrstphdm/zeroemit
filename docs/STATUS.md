@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-21 — Récit des actes 1 et 2 : débriefs et écrans d'acte (#68, ADR 0031)
+
+Les onze niveaux des actes 1 et 2 ont un `debrief` `{ fr, en }` et `levels/pack.yaml` a les écrans d'ouverture et de clôture des actes 1 et 2. Rachel, la coordinatrice, ouvre et ferme chaque acte. Chaque débrief ne cite que des faits que le niveau montre (sorties attendues, carte, fichiers) : A01 à 42 puis 50 unités, 108 unités en tout, quatre tuiles au-dessus du seuil, la mousse blanche sous le seuil en A et en B (1.5, 2.5), les paires avant/après où tout baisse sauf les polluants éternels (2.4). Objectifs, cartes et code des niveaux inchangés ; le jeu n'affiche pas encore ces textes. Un test du pack de base exige les écrans des actes écrits et un débrief pour chacun de leurs niveaux.
+
+Reste : actes 3 et 4 ; interface du débrief et des écrans d'acte ; page d'intro. Les `story` existantes disent encore « la coordinatrice » sans la nommer : à reprendre avec les actes 3 et 4 si le propriétaire le souhaite.
+
 ### 2026-12-21 — Débrief de niveau et écrans d'acte : schéma (#68, ADR 0031 accepté)
 
 Première étape du chantier narration. Champ de niveau facultatif `debrief` `{ fr, en }` (affiché à la certification) et champ facultatif `acts` de `pack.yaml` (écrans `opening` et `closing` par acte, au plus un par acte, seulement pour un acte qui a des niveaux). Les deux sont compatibles avec tous les niveaux et packs existants ; le jeu ne les affiche pas encore. Schéma JSON régénéré, `07-format-niveau.md` à jour. Personnages, choisis par le propriétaire : Rachel (coordinatrice) et Charles (collègue), en hommage à Rachel Carson et Charles Darwin, personnages de fiction sans citation (glossaire de `02-univers.md`).

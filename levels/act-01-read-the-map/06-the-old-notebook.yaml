@@ -21,6 +21,13 @@ story:
 goal:
   fr: "La syntaxe stricte refuse le carnet. Remplace une à une les constructions refusées, jusqu'à ce qu'il affiche de nouveau son bilan."
   en: "The strict syntax refuses the notebook. Replace the refused constructs one by one, until it prints its summary again."
+debrief:
+  fr: >
+    Le carnet de l'équipe précédente affiche de nouveau son bilan, en syntaxe stricte cette
+    fois. Sa note dans la marge, elle, n'a pas changé : « mousse blanche, encore. »
+  en: >
+    The previous team's notebook prints its summary again, in strict syntax this time. Its
+    note in the margin has not changed: "white foam, again."
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10

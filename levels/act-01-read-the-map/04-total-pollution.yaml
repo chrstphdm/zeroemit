@@ -17,6 +17,13 @@ story:
 goal:
   fr: "La fonction `total` rend toujours 0. Fais-lui additionner tous les polluants d'une tuile."
   en: "The `total` function always returns 0. Make it add up all of a tile's pollutants."
+debrief:
+  fr: >
+    Un chiffre par tuile, et 108 unités en tout sur la parcelle. A01 reste la plus chargée,
+    avec 50. La fonction `total` resservira : le même calcul vaut pour toutes les tuiles.
+  en: >
+    One number per tile, and 108 units in all on the plot. A01 is still the heaviest, at 50.
+    The `total` function will be used again: the same calculation holds for every tile.
 concepts: [function, closure, collect, sum, elvis]
 map:
   threshold: 10

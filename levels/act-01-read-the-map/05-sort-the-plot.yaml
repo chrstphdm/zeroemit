@@ -23,6 +23,15 @@ story:
 goal:
   fr: "Le code liste les six tuiles. Ne garde que celles dont la pollution totale dépasse le seuil, puis compte-les par zone."
   en: "The code lists all six tiles. Keep only those whose total pollution is above the threshold, then count them per zone."
+debrief:
+  fr: >
+    Quatre tuiles au-dessus du seuil, deux par zone : les barrières peuvent partir. A03 et
+    B02 restent hors de la liste, leur mousse blanche est bien sous le seuil. L'équipe de
+    terrain l'a notée quand même.
+  en: >
+    Four tiles above the threshold, two per zone: the barriers can go out. A03 and B02 stay
+    off the list, their white foam is well below the threshold. The field team wrote it down
+    anyway.
 concepts: [findAll, groupBy, collect, join, map-each]
 map:
   threshold: 10

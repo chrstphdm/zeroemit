@@ -7,3 +7,49 @@ title:
 description:
   fr: Les dix actes du jeu.
   en: The ten acts of the game.
+acts:
+  - act: 1
+    opening:
+      fr: >
+        Bienvenue sur la parcelle A. Rachel, la coordinatrice de mission, te confie ses
+        premiers relevés : quelques tuiles, deux zones, des polluants à nommer. Avant de
+        dépolluer, il faut savoir lire. Pas de station ni de pipeline pour l'instant : du
+        code, une console, et la carte.
+      en: >
+        Welcome to plot A. Rachel, the mission coordinator, hands you her first readings: a
+        few tiles, two zones, pollutants to name. Before cleaning up, you need to be able to
+        read. No station and no pipeline yet: code, a console, and the map.
+    closing:
+      fr: >
+        La parcelle A se lit maintenant de bout en bout : chaque tuile, son total, sa zone,
+        et ce qui dépasse le seuil. Rachel range une ligne à part dans son dossier : de la
+        mousse blanche en zone A comme en zone B, toujours sous le seuil, déjà vue par
+        l'équipe précédente. Rien d'alarmant. Pour l'instant.
+      en: >
+        Plot A can now be read from end to end: each tile, its total, its zone, and what is
+        above the threshold. Rachel files one line apart: white foam in zone A as in zone B,
+        always below the threshold, already seen by the previous team. Nothing alarming. For
+        now.
+  - act: 2
+    opening:
+      fr: >
+        Les relevés ne tiennent plus dans une liste écrite à la main : l'équipe de terrain
+        les dépose par fichiers, une tuile à la fois, et bientôt deux équipes à la fois.
+        Rachel veut les voir passer, les compter, les nommer. Un channel les fait circuler
+        un par un, et la bande Flux montre chaque jeton.
+      en: >
+        The readings no longer fit in a hand-written list: the field team drops them as
+        files, one tile at a time, and soon two teams at once. Rachel wants to see them go
+        by, count them, name them. A channel moves them along one by one; the Flow band
+        shows each token.
+    closing:
+      fr: >
+        Les relevés circulent seuls, de fichier en jeton, et chaque jeton dit d'où il vient.
+        Le premier nettoyage de l'équipe de terrain a fait baisser presque tout, sauf les
+        polluants éternels : mêmes valeurs avant et après. Rachel veut maintenant un bilan
+        de toute la parcelle, zone par zone. Il va falloir trier et assembler.
+      en: >
+        The readings move on their own, from file to token, and each token says where it
+        comes from. The field team's first clean-up brought almost everything down, except
+        the forever pollutants: same values before and after. Rachel now wants a summary of
+        the whole plot, zone by zone. Time to sort and assemble.

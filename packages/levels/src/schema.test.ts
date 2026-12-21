@@ -55,6 +55,14 @@ describe("levels/", () => {
     expect(loaded.pack?.id).toBe("zeroemit");
     expect(loaded.levels).toHaveLength(levelFiles.length);
   });
+
+  it("tells the story of the written acts: act screens and a debrief for every level (ADR 0031)", async () => {
+    const written = [1, 2];
+    const loaded = await loadPack(join(root, "levels"));
+    expect(loaded.pack?.acts?.map((a) => a.act)).toEqual(written);
+    const missing = loaded.levels.filter(({ level }) => written.includes(level.act) && level.debrief === undefined).map(({ file }) => file);
+    expect(missing).toEqual([]);
+  });
 });
 
 describe("browser safety", () => {

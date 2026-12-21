@@ -28,6 +28,7 @@ levels/
 | `title` | oui | tous | `{ fr, en }`, textes non vides |
 | `story` | oui | tous | `{ fr, en }`, le problème visible sur la carte (`02-univers.md`) |
 | `goal` | oui | tous | `{ fr, en }`, l'objectif épinglé en tête de l'écran : le problème que montre le code de départ, puis ce qu'il faut obtenir, en une ou deux phrases courtes ; il nomme l'opérateur qu'une vérification `uses_operator` exige, sauf si le trouver est le but du niveau ; les lignes attendues ne s'y recopient pas, l'écran les montre |
+| `debrief` | non | tous | `{ fr, en }`, textes non vides (ADR 0031) : affiché une fois le niveau certifié. Une à trois phrases : ce qui a changé sur la carte et, s'il y en a un, l'indice du fil rouge que la sortie vient de montrer ; jamais la solution du niveau suivant |
 | `concepts` | oui | tous | Liste non vide de concepts enseignés (`join`, `splitCsv`, `tuple-key`…) ; sert à l'index et aux statistiques |
 | `nextflow` | non | tous | Version minimale requise (`26.04.0`) si le niveau utilise une fonctionnalité récente |
 | `map` | oui | tous | La carte : `threshold` (seuil de propreté, > 0) et `tiles` (voir ci-dessous) |
@@ -116,9 +117,13 @@ format: 1            # version du format de pack
 id: team-template    # minuscules, chiffres et tirets ; unique parmi les packs chargés
 title: { fr: Notre gabarit, en: Our template }
 description: { fr: …, en: … }   # facultatif
+acts:                           # facultatif (ADR 0031) : les écrans d'acte
+  - act: 1
+    opening: { fr: …, en: … }   # avant le premier niveau de l'acte
+    closing: { fr: …, en: … }   # quand son dernier niveau est certifié
 ```
 
-Règles : identifiants de niveaux uniques dans le pack ; un seul niveau par couple (`act`, `order`) ; actes numérotés à l'intérieur du pack. `loadPack` (`@zeroemit/levels/node`) vérifie le tout, et le test `levels/` l'applique au pack du jeu.
+Règles : identifiants de niveaux uniques dans le pack ; un seul niveau par couple (`act`, `order`) ; actes numérotés à l'intérieur du pack ; au plus une entrée `acts` par acte, et seulement pour un acte qui a des niveaux dans le pack. `loadPack` (`@zeroemit/levels/node`) vérifie le tout, et le test `levels/` l'applique au pack du jeu.
 
 ## Exemple
 

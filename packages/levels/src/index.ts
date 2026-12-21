@@ -17,7 +17,7 @@ export {
   type Tile,
 } from "./schema.js";
 export { parseLevel, parseYaml, type Issuer, type LevelIssue, type ParseResult, type Segment } from "./parse.js";
-export { PACK_MANIFEST, PackManifest, packIssues, parsePack, type PackLevel, type PackParseResult } from "./pack.js";
+export { ActScreens, PACK_MANIFEST, PackManifest, packIssues, parsePack, type PackLevel, type PackParseResult } from "./pack.js";
 export { TILES_DIR, isSafeRelativePath, levelFiles, tileJson } from "./files.js";
 export {
   HINT_PENALTIES,

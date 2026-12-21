@@ -45,6 +45,31 @@ describe("parsePack", () => {
   });
 });
 
+describe("act screens (ADR 0031)", () => {
+  const screens = (act: number) => `  - act: ${act}\n    opening: {fr: Ouverture ${act}, en: Opening ${act}}\n    closing: {fr: Clôture ${act}, en: Closing ${act}}\n`;
+
+  it("are optional, and read in both languages", () => {
+    const result = parsePack(`${manifest}acts:\n${screens(1)}`);
+    expect(result.ok ? result.pack.acts : result).toEqual([
+      { act: 1, opening: { fr: "Ouverture 1", en: "Opening 1" }, closing: { fr: "Clôture 1", en: "Closing 1" } },
+    ]);
+  });
+
+  it("are given once per act, each with both screens", () => {
+    const twice = parsePack(`${manifest}acts:\n${screens(1)}${screens(1)}`);
+    expect(twice.ok ? [] : twice.issues.map((i) => [i.path, i.message])).toEqual([["/acts/1/act", "act 1 already has its screens"]]);
+    const half = parsePack(`${manifest}acts:\n  - act: 2\n    opening: {fr: a, en: b}\n`);
+    expect(half.ok ? [] : half.issues.map((i) => i.path)).toEqual(["/acts/0"]);
+    const extra = parsePack(`${manifest}acts:\n  - act: 2\n    opening: {fr: a, en: b}\n    closing: {fr: a, en: b}\n    music: x\n`);
+    expect(extra.ok ? [] : extra.issues.map((i) => i.path)).toEqual(["/acts/0/music"]);
+  });
+
+  it("must belong to an act that has levels", async () => {
+    const loaded = await loadPack(await pack({ "pack.yaml": `${manifest}acts:\n${screens(1)}${screens(3)}`, "act-1/a.yaml": level("a", 1, 1) }));
+    expect(loaded.issues).toEqual([{ file: "pack.yaml", issue: { path: "/acts/1/act", message: "act 3 has screens but no level" } }]);
+  });
+});
+
 describe("loadPack", () => {
   it("loads the levels below the manifest, sorted by act and order", async () => {
     const dir = await pack({

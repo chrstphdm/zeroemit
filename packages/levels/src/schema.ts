@@ -153,6 +153,8 @@ export const Level = Type.Object(
     title: I18nText,
     story: I18nText,
     goal: I18nText,
+    // Shown once the level is certified (ADR 0031): what changed on the map, and what the output hints next.
+    debrief: Type.Optional(I18nText),
     concepts: Type.Array(Type.String({ pattern: "^[A-Za-z][A-Za-z0-9-]*$" }), { minItems: 1 }),
     nextflow: Type.Optional(Type.String({ pattern: "^[0-9]{2}\\.[0-9]{2}\\.[0-9]+$" })),
     map: LevelMap,

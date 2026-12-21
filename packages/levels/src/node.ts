@@ -73,7 +73,7 @@ export async function loadPack(dir: string): Promise<LoadedPack> {
     if (parsed.ok) levels.push({ file, level: parsed.level });
     else issues.push(...parsed.issues.map((issue) => ({ file, issue })));
   }
-  issues.push(...packIssues(levels));
+  issues.push(...packIssues(levels, pack));
   levels.sort((a, b) => a.level.act - b.level.act || a.level.order - b.level.order);
   return { dir, pack, levels, issues };
 }

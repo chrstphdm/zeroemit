@@ -126,6 +126,16 @@ describe("parseLevel", () => {
     expect(browser.map((i) => i.message)).toEqual(["'catches_fault' is for local levels only: it reruns the nf-test tests with a faulty station"]);
   });
 
+  it("reads an optional debrief in both languages (ADR 0031)", () => {
+    const without = parseLevel(exampleText);
+    expect(without.ok && without.level.debrief).toBe(undefined);
+    const debrief = { fr: "La zone B est propre. Sauf une trace blanche.", en: "Zone B is clean. Except for a white trace." };
+    const result = parseLevel(variant((l) => { l.debrief = debrief; }));
+    expect(result.ok ? result.level.debrief : result.issues).toEqual(debrief);
+    expect(issues(variant((l) => { l.debrief = { fr: "Seulement en français." }; })).map((i) => i.path)).toEqual(["/debrief"]);
+    expect(issues(variant((l) => { l.debrief = { fr: "", en: "Empty French." }; })).map((i) => i.path)).toEqual(["/debrief/fr"]);
+  });
+
   it("requires exactly three hints", () => {
     const found = issues(variant((l) => l["hints"].pop()));
     expect(found).toEqual([expect.objectContaining({ path: "/hints", message: "must not have fewer than 3 items" })]);

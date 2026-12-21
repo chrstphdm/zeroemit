@@ -10,12 +10,27 @@ import { I18nText, type Level } from "./schema.js";
 
 export const PACK_MANIFEST = "pack.yaml";
 
+/**
+ * The screens around one act (ADR 0031): `opening` before its first level,
+ * `closing` after its last one is certified.
+ */
+export const ActScreens = Type.Object(
+  {
+    act: Type.Integer({ minimum: 1, maximum: 10 }),
+    opening: I18nText,
+    closing: I18nText,
+  },
+  { additionalProperties: false },
+);
+export type ActScreens = Type.Static<typeof ActScreens>;
+
 export const PackManifest = Type.Object(
   {
     format: Type.Literal(1),
     id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
     title: I18nText,
     description: Type.Optional(I18nText),
+    acts: Type.Optional(Type.Array(ActScreens, { minItems: 1 })),
   },
   { additionalProperties: false },
 );
@@ -24,7 +39,16 @@ export type PackManifest = Type.Static<typeof PackManifest>;
 export type PackParseResult = { ok: true; pack: PackManifest } | { ok: false; issues: LevelIssue[] };
 
 export function parsePack(text: string): PackParseResult {
-  const result = parseYaml(text, PackManifest);
+  const result = parseYaml(text, PackManifest, {
+    after: (pack, issue) => {
+      const seen = new Set<number>();
+      return (pack.acts ?? []).flatMap((screens, i) => {
+        if (seen.has(screens.act)) return [issue(["acts", i, "act"], `act ${screens.act} already has its screens`)];
+        seen.add(screens.act);
+        return [];
+      });
+    },
+  });
   return result.ok ? { ok: true, pack: result.value } : result;
 }
 
@@ -34,9 +58,16 @@ export interface PackLevel {
   level: Level;
 }
 
-/** Rules across the levels of a pack: unique ids, unique (act, order). */
-export function packIssues(levels: readonly PackLevel[]): { file: string; issue: LevelIssue }[] {
+/**
+ * Rules across the levels of a pack: unique ids, unique (act, order) and,
+ * when the manifest is given, no act screens for an act without levels.
+ */
+export function packIssues(levels: readonly PackLevel[], pack?: PackManifest | null): { file: string; issue: LevelIssue }[] {
   const out: { file: string; issue: LevelIssue }[] = [];
+  const acts = new Set(levels.map(({ level }) => level.act));
+  (pack?.acts ?? []).forEach((screens, i) => {
+    if (!acts.has(screens.act)) out.push({ file: PACK_MANIFEST, issue: { path: `/acts/${i}/act`, message: `act ${screens.act} has screens but no level` } });
+  });
   const ids = new Map<string, string>();
   const places = new Map<string, string>();
   for (const { file, level } of levels) {

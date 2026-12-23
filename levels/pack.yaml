@@ -91,10 +91,10 @@ prologue:
           with plastic. By the time you’ve hauled it up the steps, more scraps have caught
           in the roots. “You do all this by hand?”
       - fr: Rachel te montre une photo des essais. « Là, le tamis retient le plastique.
-          À côté, l’écrémeur récupère l’huile en surface. » Tu lèves les yeux.
+          À côté, l’écrémeur du séparateur récupère l’huile en surface. » Tu lèves les yeux.
           En face, la station est à l’arrêt. « On n’arrive plus à la démarrer. »
         en: Rachel shows you a photo from the trials. “Here the sieve catches plastic.
-          Beside it the skimmer picks up oil from the surface.” You look up.
+          The skimmer on the separator collects oil from the surface.” You look up.
           The station stands silent across the water. “We can’t get it to start anymore.”
   - id: workshop
     title:
@@ -104,15 +104,15 @@ prologue:
       - fr: Au local, Rachel te montre le PC de l’association. « D’ici, on devrait
           pouvoir lancer le tamis ou envoyer le drone de nettoyage sous le pont. »
           Elle branche sa tablette au PC. Un fichier apparaît, A01.json. « Voilà ce
-          que j’ai mesuré ce matin au dépôt. Maintenant, il faudrait pouvoir dire au drone où aller. »
+          que j’ai mesuré ce matin dans le sol du dépôt. Maintenant, il faudrait pouvoir dire au drone où aller. »
         en: Back at the office Rachel shows you the group’s computer. “From here
           we should be able to start the sieve or send the cleanup drone under the bridge.”
-          She plugs her tablet into the PC. A file appears, A01.json. “That’s my reading
-          from the depot this morning. Now we need a way to tell the drone where to go.”
+          She plugs her tablet into the PC. A file appears, A01.json. “That’s the soil sample
+          I took at the depot this morning. Now we need a way to tell the drone where to go.”
       - fr: Tu développes des logiciels depuis des années, mais tu n’as jamais utilisé
           Nextflow, l’outil qui fait tourner les scripts de l’association. Celui des relevés
           lit toujours la même fiche. Celui qui prépare les missions du drone est inachevé.
-          À la place de la destination, tu lis « inconnue ».
+          À la place de la destination, tu lis « unknown ».
         en: You’ve been a software developer for years, but you’ve never used Nextflow.
           It runs the group’s scripts. The one for incoming reports keeps reading the same file.
           The script that prepares the drone’s missions is unfinished. The destination
@@ -167,13 +167,13 @@ acts:
     closing:
       fr: >
         Sur la photo de B01, la mousse s’accroche aux marches qui descendent à l’eau. Rachel
-        pose à côté la fiche des essais. Les solvants étaient passés de 20 à 6. La ligne
-        `forever` indique toujours 5. « Il nous reste une journée avant le chantier. Où est-ce
+        pose à côté les deux analyses du sol. Les solvants sont passés de 20 à 6. Sur les
+        deux fiches, la ligne `forever` indique 5. « Il nous reste une journée avant le chantier. Où est-ce
         qu’on retourne ? »
       en: >
-        In the photo from B01, foam clings to the steps down to the water. Rachel lays the
-        record from the trials alongside it. Solvents fell from 20 to 6. The `forever` reading is
-        still 5. “One day left before work starts. Where should we go back?”
+        In the photo from B01, foam clings to the steps down to the water. Rachel lays the two
+        soil reports beside it. Solvents fell from 20 to 6. Both reports show 5 on the
+        `forever` line. “One day left before work starts. Where should we go back?”
   - act: 3
     opening:
       fr: >
@@ -196,16 +196,15 @@ acts:
   - act: 4
     opening:
       fr: >
-        Au quai, Rachel ouvre un carnet neuf. « On repart à A01 pour chaque série
-        d’essais. Pense à noter le nom du lot. » Sous le pont, l’équipe a branché
-        le tamis. Rachel t’appelle. « Je suis
-        devant le tapis. Dis-moi quand tu lances. » Sur le PC, tu retrouves le dessin des
-        essais. Cette fois, le trait bleu va droit à la console. Où est passé le tamis ?
+        Rachel confie les photos au labo. « Ils vont prélever de l’eau. Nous, on a
+        rendez-vous au quai pour les essais du tamis. » Elle écrit « Quai » sur un
+        carnet neuf. « Chaque lot recommence à A01. » Un peu plus tard, ton téléphone
+        sonne. « Je suis devant le tapis. Dis-moi quand tu lances. »
       en: >
-        At the jetty Rachel opens a fresh notebook. “Each trial batch starts at A01.
-        Write down the batch name too.” The crew plug in the sieve under the bridge. Rachel calls.
-        “I’m right by the belt. Tell me when you start it.” You pull up the diagram from the
-        trial. The sieve is missing from the blue line.
+        Rachel hands the photos to the lab crew. “They’ll take water samples.
+        We’re due at the jetty for the sieve trials.” She writes “Jetty” on a fresh
+        notebook. “Each batch starts at A01.” A little later your phone rings.
+        “I’m by the belt. Tell me when you start it.”
     closing:
       fr: >
         Au dépôt, Rachel essaie de garer le camion pour la nuit. Tu la guides depuis la
@@ -218,13 +217,13 @@ acts:
   - act: 5
     opening:
       fr: >
-        À deux, vous poussez les fûts au fond du dépôt. Le séparateur a bien reçu tes
-        ordres. Le digesteur aussi. Alors pourquoi personne n’est venu chercher les boues ?
-        Rachel ouvre le registre des livraisons à côté du clavier.
+        À deux, vous poussez les fûts au fond du dépôt. Le téléphone du dépôt sonne.
+        « Ici le digesteur. On a reçu deux fiches sans poids. Vous avez des boues à nous
+        envoyer ou on rend le camion ? » Rachel ouvre le registre des livraisons.
       en: >
-        Together you push the drums to the back of the depot. The separator got your
-        instructions. So did the digester. So why hasn’t anyone come to collect the sludge?
-        Rachel opens the delivery log beside your keyboard.
+        Together you push the drums to the back of the depot. The phone rings.
+        “Digester crew here. We got two reports with no weights. Have you got any sludge
+        for us or can we return the truck?” Rachel opens the delivery log.
     closing:
       fr: >
         Tu retournes les photos du moulin. Rachel a griffonné trois numéros de
@@ -242,17 +241,15 @@ acts:
   - act: 8
     opening:
       fr: >
-        Rachel ressort les deux photos du moulin. Le soir, on
-        distingue encore la dernière marche. Au matin, elle est sous la mousse.
-        Au centre régional, le mur a disparu sous
-        les cartes. D’autres équipes ont vu la mousse revenir. Combien de temps
-        faudrait-il pour vérifier leurs relevés, un village après l’autre ?
+        Au centre régional, une technicienne reconnaît les marches du moulin.
+        « Chez nous aussi, ça revient pendant la nuit. » Elle ouvre les archives.
+        « Vous avez déjà les analyses du sol des berges. Pour savoir ce qui arrive
+        par la rivière, il nous faudra aussi des prélèvements d’eau. »
       en: >
-        You look again at the two photos of the mill steps. In the evening
-        you can still see the bottom step. By morning it’s buried in foam.
-        At the regional centre the wall is covered in maps. Other crews
-        have seen the foam return. How long would it take to check their readings,
-        one village at a time?
+        At the regional centre a technician recognises the mill steps.
+        “It comes back overnight in our village too.” She opens the archive.
+        “You’ve already got the soil readings from the banks. To find out what’s
+        coming down the river, we’ll need water samples too.”
     closing:
       fr: >
         Charles étale dix ans de relevés sur la table. Rachel rapproche les dates

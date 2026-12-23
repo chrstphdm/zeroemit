@@ -18,8 +18,8 @@ story:
     and two booms. Follow both inputs to `ABSORB` in the Flow view. What’s missing for the
     last task?
 goal:
-  fr: "Fais tresser trois boudins et livre-les un à un avec `flatten`."
-  en: "Make three booms and deliver them one by one with `flatten`."
+  fr: "Fais livrer à chaque équipe un boudin par tuile, sans surplus."
+  en: "Send one boom per tile to the crews, with none left over."
 debrief:
   fr: >
     Il reste 40, 32 et 20 unités d’huile sur les trois tuiles. Tu aides Rachel à charger

@@ -31,12 +31,14 @@ debrief:
     Au second essai, le tamis retient 81 des 90 unités de plastique.
     Sous le saule, tu lis 31 unités de polluants éternels, contre 24 à L03.
     Rachel photographie la berge depuis la barque pour que vous puissiez
-    retrouver le même arbre.
+    retrouver le même arbre. Sous les branches, la barque ne passe pas.
+    Elle appelle le quai. « Apportez-nous le drone. »
   en: >
     On the second attempt the sieve catches 81 of the 90 units of plastic.
     The reading under the willow shows 31 units of forever pollutants,
     up from 24 at L03. Rachel photographs the bank from the boat so you
-    can find the same tree again.
+    can find the same tree again. The boat won’t fit under the branches.
+    She calls the jetty. “Bring us the drone.”
 concepts: [memory, errorStrategy, maxRetries, task-attempt]
 launch: {profile: [cluster]}
 infrastructure: {model: slurm, cpus: 4, memory: '8 GB', minimumTaskMemory: '6 GB'}

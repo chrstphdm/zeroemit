@@ -18,8 +18,8 @@ story:
     it and the other two wait. The target of 15 units of oil is already shared with
     `channel.value(15)`.
 goal:
-  fr: "Partage la référence avec `first()`, comme la cible de 15."
-  en: "Use `first()` to share the ID across tasks like the target of 15."
+  fr: "Fais utiliser la même référence de culture aux trois tâches."
+  en: "Have all three tasks use the same culture ID."
 debrief:
   fr: >
     Tu inscris 30, 24 et 15 en face des résultats des boudins. Il reste moins d’huile sur

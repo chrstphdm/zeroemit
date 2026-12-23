@@ -22,9 +22,9 @@ story:
     The `SIEVE` module takes a [label, reading] pair and returns [label, treated.json].
 goal:
   fr: >
-    Dans `prepare`, utilise `f.baseName` pour associer à chaque relevé son étiquette avant le passage dans `SIEVE`.
+    Dans `prepare`, donne à chaque relevé le nom de son fichier sans extension avant le passage dans `SIEVE`.
   en: >
-    In `prepare`, use `f.baseName` to label each reading before sending it to `SIEVE`.
+    In `prepare`, label each reading with its filename without the extension before sending it to `SIEVE`.
 debrief:
   fr: >
     Charles envoie une photo des deux caisses à la descente du bac. B01 et B02.

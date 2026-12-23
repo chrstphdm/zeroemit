@@ -9,7 +9,7 @@ title:
   en: At the land registry
 story:
   fr: >
-    Sur le sable et sur l’argile, le séparateur ne retire pas autant d’huile. Or, sur
+    Le séparateur retire moins d’huile sur l’argile que sur le sable. Or, sur
     chaque fiche de mission, la console affiche `null` pour le terrain. Au cadastre, tu
     retrouves les numéros de tuiles dans `cadastre.csv`. Il y en a même un de plus, C07.
   en: >

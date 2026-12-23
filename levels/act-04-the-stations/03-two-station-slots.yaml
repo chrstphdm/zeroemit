@@ -18,8 +18,8 @@ story:
     four batches of soil are waiting at the sieve. It has two slots.
     Follow the tasks in the Flow view.
 goal:
-  fr: "Avec `maxForks`, limite `SIEVE` à deux tâches à la fois."
-  en: "Use `maxForks` to run at most two `SIEVE` tasks at once."
+  fr: "Règle `maxForks` pour occuper toutes les places du tamis sans en dépasser la capacité."
+  en: "Set `maxForks` to fill every slot on the sieve without exceeding its capacity."
 debrief:
   fr: >
     Les quatre résultats sont là. Avec 5 unités de plastique sur A03 et 14 sur A04, Rachel

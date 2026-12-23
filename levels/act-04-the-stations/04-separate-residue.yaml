@@ -8,12 +8,12 @@ title:
   en: Two drums to weigh
 story:
   fr: >
-    Le séparateur récupère l’huile qui flotte en surface. Dans le jeu, il retire aussi une
-    partie des solvants. Chaque tâche produit deux fichiers. Sur le bordereau des boues,
+    Le séparateur récupère l’huile qui flotte en surface. Sur la fiche d’essai, la quantité
+    de solvants a baissé aussi. Chaque tâche produit deux fichiers. Sur le bordereau des boues,
     tu lis `null` pour chacun des deux fûts. Dans la vue Flux, quel chemin suivent les
     boues ?
   en: >
-    The separator skims oil off the surface. In the game it also removes some solvents.
+    The separator skims oil off the surface. The trial sheet shows a drop in solvents too.
     Each task returns two files. The delivery slip for the sludge shows `null` for both
     drums. In the Flow view, which route does the sludge take?
 goal:

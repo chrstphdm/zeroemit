@@ -9,15 +9,17 @@ title:
   en: The two streams
 story:
   fr: >
-    Charles a retrouvé une parcelle de l’usine sur une vieille feuille du cadastre.
+    Trois jours sans pluie. Charles te montre les limites du terrain de l’usine.
     Tu la connais bien. Enfants, vous passiez sous la clôture pour aller cueillir
-    des mûres. Le ruisseau du Pré (P) longe un côté de la friche, celui des Roches (R)
-    longe l’autre. Rachel a fait deux prélèvements sur chacun, juste avant le terrain
+    des mûres. Dans ce carnet, P désigne le ruisseau du Pré, qui rejoint la rivière
+    sous le pont. Les Roches (R) longent l’autre côté du terrain et se jettent dans
+    la rivière en amont du pont. Rachel a fait deux prélèvements sur chacun, juste avant le terrain
     (01) et juste après (02). « De quel côté on cherche ? »
   en: >
-    Charles has found a plot of factory land on an old survey map. You know the spot.
-    As kids you used to slip under the fence to pick blackberries. Pasture Brook (P)
-    skirts one side of the abandoned site and Rock Brook (R) the other. Rachel took
+    Three dry days later, Charles shows you the boundary of the factory grounds. You know the spot.
+    As kids you used to slip under the fence to pick blackberries. In this notebook P stands for Pasture Brook,
+    which joins the river under the bridge. Rock Brook (R) skirts the other side
+    of the site and joins the river upstream of the bridge. Rachel took
     two samples from each, just above the site (01) and just below it (02).
     “Which side do we search?”
 goal:
@@ -41,13 +43,13 @@ debrief:
   fr: >
     Le ruisseau du Pré reste à 3 unités, celui des Roches passe de 2 à 38.
     Entre les deux prélèvements des Roches, le plan de l’usine indique un
-    ancien bassin de décantation. C’est là que vous irez vérifier.
-    Rachel retrouve le devis de vidange barré par la direction, agrafé à la facture
+    ancien bassin de décantation. « Et quand il pleut ? » demande Rachel.
+    Elle retrouve le devis de vidange barré par la direction, agrafé à la facture
     de la dalle qui cache le bassin depuis des années.
   en: >
     Pasture Brook stays at 3 units while Rock Brook jumps from 2 to 38.
     The factory plan shows an old settling pond between the two Rock Brook
-    sampling sites. That’s where you’ll look next. Rachel finds the
+    sampling sites. “What happens when it rains?” Rachel asks. She finds the
     quote for draining it, crossed out by management and stapled to the bill for
     the slab that has hidden the pond for years.
 concepts: [module, workflow, join, container, nf-test]

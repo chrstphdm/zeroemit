@@ -5,8 +5,8 @@ title:
   fr: Zero Emit
   en: Zero Emit
 description:
-  fr: Les dix actes du jeu.
-  en: The ten acts of the game.
+  fr: Les tournées de l’association.
+  en: The river crew’s field trips.
 prologue:
   - id: valley
     title:
@@ -21,10 +21,12 @@ prologue:
           You’d forgotten how it doubles back on itself through the meadows.
       - fr: L’été, Rachel apportait les bouchons de liège et toi, ton canif. Vous passiez des heures
           à tailler des petits bateaux au bord de l’eau. Tu les lâchais dans le courant et Rachel
-          filait au pont à vélo pour voir lequel arriverait le premier.
+          filait au pont à vélo pour voir lequel arriverait le premier. Une fois, tu as fait le
+          retour avec une seule botte.
         en: Every summer Rachel brought the corks and you brought your pocketknife. The two of you
           spent hours carving little boats by the water. You’d set them afloat and Rachel would
-          race ahead on her bike to see which one made it to the bridge first.
+          race ahead on her bike to see which one made it to the bridge first. One afternoon
+          you came home wearing just one boot.
   - id: bank
     title:
       fr: Sous le pont
@@ -192,11 +194,14 @@ acts:
   - act: 4
     opening:
       fr: >
-        Sous le pont, l’équipe a branché le tamis. Rachel t’appelle du quai. « Je suis
+        Au quai, Rachel ouvre un carnet neuf. « On repart à A01 pour chaque série
+        d’essais. Pense à noter le nom du lot. » Sous le pont, l’équipe a branché
+        le tamis. Rachel t’appelle. « Je suis
         devant le tapis. Dis-moi quand tu lances. » Sur le PC, tu retrouves le dessin des
         essais. Cette fois, le trait bleu va droit à la console. Où est passé le tamis ?
       en: >
-        Under the bridge the crew have plugged in the sieve. Rachel calls from the jetty.
+        At the jetty Rachel opens a fresh notebook. “Each trial batch starts at A01.
+        Write down the batch name too.” The crew plug in the sieve under the bridge. Rachel calls.
         “I’m right by the belt. Tell me when you start it.” You pull up the diagram from the
         trial. The sieve is missing from the blue line.
     closing:
@@ -250,13 +255,18 @@ acts:
         one village at a time?
     closing:
       fr: >
-        Au centre, Charles déroule la carte sur la table. Le trait bleu s’arrête
-        à la frontière. Il téléphone à la mairie du village d’en face.
-        Une heure plus tard, Rachel reçoit une carte qui prolonge la vôtre et
-        dix ans de relevés. Elle ouvre le premier dossier. « Et ça, c’est
-        juste le mois de janvier. »
+        Charles étale dix ans de relevés sur la table. Rachel rapproche les dates
+        des photos du moulin et celles des averses. « La nuit où les marches ont
+        disparu, il a plu. Et le jour des six flacons aussi. » Sur le vieux plan
+        de l’usine, deux ruisseaux longent le même terrain. Tu reconnais le pré
+        où vous alliez cueillir des mûres.
+
+        Retrouve Rachel en 10.1, « Les deux ruisseaux », dans les exercices locaux.
       en: >
-        Back at the centre, Charles unrolls the map on the table. The blue line
-        stops at the border. He calls the town hall across the river.
-        An hour later Rachel gets the next sheet of the map and ten years of
-        readings. She opens the first folder. “And that’s just January.”
+        Charles spreads ten years of records on the table. Rachel checks the mill
+        photos against the rainfall log. “It rained the night the steps disappeared.
+        And the day we filled those six bottles.” On the old factory plan two
+        streams skirt the same plot. You recognise the meadow where you used to
+        pick blackberries.
+
+        Join Rachel in local exercise 10.1, “The two streams”.

@@ -8,21 +8,21 @@ title:
   en: Both sides of the bridge
 story:
   fr: >
-    À sept heures, Rachel lève la main depuis le pont. D’un côté, Charles remplit
+    À sept heures, sous la pluie, Rachel lève la main depuis le pont. D’un côté, Charles remplit
     trois flacons en aval (P01 à P03). De l’autre, tu fais de même en amont
     (P04 à P06). Les flacons du village voisin attendent déjà au centre.
     « Il faut leur laisser assez de temps de calcul. » Une tâche dure une seconde
     simulée et demande au moins 2 GB. Chaque cœur réservé pendant une seconde
     coûte une seconde-cœur, même en cas d’échec. Après un essai, compare les
-    trois profils sous les vérifications.
+    trois profils de référence sous les vérifications.
   en: >
-    At seven Rachel raises her hand on the bridge. Charles fills three bottles
+    At seven, in the rain, Rachel raises her hand on the bridge. Charles fills three bottles
     downstream (P01 to P03) while you fill three upstream (P04 to P06).
     Samples from the next village are already in the tray at the centre.
     “We need to leave them enough computing time.” Each task takes one
     simulated second and needs at least 2 GB. Each core reserved for a second
     costs one core-second, even if the task fails. Run once and compare the
-    three profiles under Checks.
+    three reference profiles under Checks.
 goal:
   fr: >
     Règle `cluster` pour tenir dans 3 places, 2 s simulées et 6 secondes-cœur.
@@ -31,11 +31,13 @@ goal:
 debrief:
   fr: >
     Les trois flacons prélevés en amont contiennent déjà au moins 47 unités
-    de polluants éternels. Charles remet le bouchon du dernier flacon.
+    de polluants éternels. Le ruisseau du Pré rejoint la rivière sous le pont.
+    Juste après, la mesure tombe à 32 ou moins. Charles rebouche le dernier flacon.
     « On aurait pu passer l’hiver à chercher sous ce pont. »
   en: >
     All three upstream samples already contain at least 47 units of forever
-    pollutants. Charles screws the cap back onto the last bottle.
+    pollutants. Pasture Brook joins the river beneath the bridge. Just downstream
+    the readings drop to 32 or less. Charles caps the last bottle.
     “We could’ve spent the whole winter looking under this bridge.”
 concepts: [profiles, cpus, memory, queueSize]
 launch: {profile: [cluster]}

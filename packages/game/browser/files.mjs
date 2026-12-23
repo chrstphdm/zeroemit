@@ -38,7 +38,7 @@ try {
     const before = await page.locator(".code").boundingBox();
     const reader = page.locator(".supplied");
     const initial = await editor.innerText();
-    const draft = initial + "\n// Reading the beach survey";
+    const draft = initial.trimEnd() + "\n// Reading the beach survey";
     await replace(draft);
     await files.selectOption("map/beaches.csv");
     await reader.locator("table").waitFor();

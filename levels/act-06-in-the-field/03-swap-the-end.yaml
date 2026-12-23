@@ -5,24 +5,30 @@ order: 3
 kind: learn
 mode: local
 title:
-  fr: Pas de fumée en fin de chaîne
-  en: No smoke at the end of the line
+  fr: Le bon de livraison
+  en: The delivery slip
 story:
   fr: >
-    Ta chaîne tourne : le séparateur traite les tuiles, puis l'incinérateur finit les boues.
-    Efficace, mais l'incinérateur rejette des émissions dans l'air, et la région n'en veut
-    plus. Elle te prête un digesteur : plus lent, mais il ne rejette rien. Une fois la
-    station changée, inutile de tout refaire : avec `-resume`, Nextflow reprend les tâches
-    du séparateur dans son cache et ne relance que la fin de la chaîne.
+    Sur les trois bons de livraison, Rachel a barré « incinérateur ». La région vous prête
+    un digesteur pour éviter les rejets dans l’air. Lance d’abord `nextflow run main.nf`.
+    Après la modification, relance avec `-resume` et repère les tâches que Nextflow
+    reprend dans son cache. Faut-il vraiment refaire le travail du séparateur ?
   en: >
-    Your chain is running: the separator treats the tiles, then the incinerator finishes the
-    sludge. Effective, but the incinerator releases emissions into the air, and the region
-    wants none of it. It lends you a digester: slower, but it releases nothing. Once the
-    station is swapped, there is no need to redo everything: with `-resume`, Nextflow takes
-    the separator tasks from its cache and only reruns the end of the chain.
+    Rachel has crossed out “incinerator” on all three delivery slips. The region has lent
+    you a digester to avoid releasing emissions into the air. First run `nextflow run
+    main.nf`. After the change, run it again with `-resume` and look for the tasks
+    Nextflow retrieves from its cache. Does the separator really need to do its work
+    again?
 goal:
-  fr: Remplace l'incinérateur par le digesteur en fin de chaîne, sans aucune émission.
-  en: Replace the incinerator with the digester at the end of the chain, with no emissions at all.
+  fr: "Remplace l’incinérateur par le digesteur dans `FINISH` pour traiter les boues sans émission."
+  en: "Replace the incinerator with the digester in `FINISH` to treat the sludge without emissions."
+debrief:
+  fr: >
+    Après digestion, il reste 7 unités de boues pour C01, 2 pour C02 et 1 pour C03. Sur le
+    bon du marais, tu ajoutes « 1 unité à reprendre » avant de le rendre à Rachel.
+  en: >
+    After digestion there are 7 units of sludge left for C01, 2 for C02 and 1 for C03. You
+    write “1 unit to collect” on the marsh slip and hand it back to Rachel.
 concepts: [resume, cache, process-output]
 map:
   threshold: 5

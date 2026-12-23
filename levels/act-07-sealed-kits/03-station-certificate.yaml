@@ -5,26 +5,31 @@ order: 3
 kind: learn
 mode: local
 title:
-  fr: Le certificat du séparateur
-  en: The separator's certificate
+  fr: Le fût vide
+  en: The empty drum
 story:
   fr: >
-    Avant de confier la zone H au séparateur, la région exige un certificat : un test
-    nf-test qui prouve que la station fait bien son travail. Un collègue en a commencé
-    un, dans `tests/separate.nf.test`. Il lance le process SEPARATE sur la tuile H01 et
-    vérifie… qu'il a réussi. Or une station en panne réussit aussi : elle recopie le
-    relevé sans rien retirer, sans un mot. `zeroemit watch` va mettre ton certificat à
-    l'épreuve avec un séparateur en panne.
+    « Si le séparateur nous rend les 42 unités d’huile de H01 et un fût vide, ton test le
+    voit ? » Dans `tests/separate.nf.test`, Charles a commencé un certificat pour la
+    région. Pour l’instant, nf-test vérifie que la tâche a réussi. Or, en panne, la
+    station recopie le relevé sans rien retirer et annonce un succès. `zeroemit watch`
+    essaiera les deux versions.
   en: >
-    Before trusting zone H to the separator, the region demands a certificate: an nf-test
-    test that proves the station does its job. A colleague started one, in
-    `tests/separate.nf.test`. It runs the SEPARATE process on tile H01 and checks… that it
-    succeeded. But a station out of order succeeds too: it copies the reading without
-    removing anything, without a word. `zeroemit watch` will put your certificate to the
-    test with a faulty separator.
+    “If the separator gives us back all 42 units of oil from H01 and an empty drum, will
+    your test catch it?” Charles has started a certificate for the region in
+    `tests/separate.nf.test`. So far nf-test checks that the task succeeded. A faulty
+    station copies the reading unchanged and still reports success. `zeroemit watch` will
+    try both versions.
 goal:
-  fr: Complète le test du process SEPARATE pour qu'il détecte un séparateur en panne.
-  en: Complete the test of the SEPARATE process so that it catches a faulty separator.
+  fr: "Complète le test du process `SEPARATE` pour qu’il détecte la panne. Vérifie l’huile restante et les boues récupérées."
+  en: "Complete the `SEPARATE` process test so it catches the fault. Check the oil left behind and the sludge collected."
+debrief:
+  fr: >
+    Sur les 42 unités de départ, 9 restent sur la tuile et 33 se retrouvent dans le fût.
+    Cette fois, quand le séparateur tombe en panne, ton test échoue.
+  en: >
+    Of the original 42 units, 9 stay on the tile and 33 end up in the drum. When the
+    separator breaks down, your test now fails.
 concepts: [nf-test, process-test, assertions]
 map:
   threshold: 5

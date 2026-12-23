@@ -5,24 +5,30 @@ order: 2
 kind: learn
 mode: local
 title:
-  fr: Quelle tuile, quelle tâche ?
-  en: Which tile, which task?
+  fr: La tâche du marais
+  en: The marsh task
 story:
   fr: >
-    Le séparateur a traité la zone C, mais la console ne parle que de « SEPARATE (1) »,
-    « SEPARATE (2) », « SEPARATE (3) ». Laquelle de ces tâches s'occupait de la tuile du
-    marais ? Pour le savoir, il faut fouiller le dossier work/, où chaque tâche a son
-    propre sous-dossier, ou interroger `nextflow log`. Mieux vaut que chaque tâche porte
-    le nom de sa tuile dès le départ.
+    Tu poses le téléphone sur le bureau, le temps de chercher. La console indique
+    `SEPARATE (1)`, `SEPARATE (2)` et `SEPARATE (3)`. Pour retrouver C03, tu peux
+    consulter `nextflow log` et fouiller les dossiers sous `work/`. Au prochain appel, tu
+    aimerais pouvoir répondre tout de suite.
   en: >
-    The separator treated zone C, but the console only mentions "SEPARATE (1)",
-    "SEPARATE (2)", "SEPARATE (3)". Which of these tasks handled the marsh tile? To find
-    out, you have to dig through the work/ folder, where each task has its own
-    subfolder, or ask `nextflow log`. Better to have each task carry the name of its tile
-    from the start.
+    You put the phone down on the desk while you look. The console lists `SEPARATE (1)`,
+    `SEPARATE (2)` and `SEPARATE (3)`. You can track down C03 using `nextflow log` and the
+    directories under `work/`. Next time the crew calls, you’d like to have the answer
+    ready.
 goal:
-  fr: Fais porter à chaque tâche du séparateur le nom de sa tuile (C01, C02, C03).
-  en: Make each separator task carry the name of its tile (C01, C02, C03).
+  fr: "Donne à chaque tâche du séparateur le numéro de sa tuile, C01, C02 ou C03."
+  en: "Label each separator task with its tile ID, C01, C02 or C03."
+debrief:
+  fr: >
+    Tu retrouves `SEPARATE (C03)` dans le journal. Dans le dossier de la tâche, à côté du
+    relevé traité, il y a un second fichier pour les boues. L’équipe attend de savoir où
+    les livrer.
+  en: >
+    You find `SEPARATE (C03)` in the log. Next to the treated reading in the task
+    directory there’s a second file for sludge. The crew wants to know where to take it.
 concepts: [tag, work-dir, nextflow-log]
 map:
   threshold: 5

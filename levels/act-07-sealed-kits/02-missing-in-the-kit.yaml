@@ -5,24 +5,29 @@ order: 2
 kind: fix
 mode: local
 title:
-  fr: Un maillon hors du kit
-  en: One link outside the kit
+  fr: Les fûts de la zone G
+  en: The drums from zone G
 story:
   fr: >
-    La chaîne de la zone G passe par le séparateur, puis le digesteur finit les boues.
-    Le séparateur tourne bien dans le kit scellé ; le digesteur, lui, échoue à chaque
-    tuile. Le message de Nextflow donne le code de sortie, et le dossier de la tâche dans
-    `work/` garde le reste : la commande lancée (`.command.sh`) et ce qu'elle a écrit sur
-    la sortie d'erreur (`.command.err`).
+    Au dépôt, les fûts marqués G commencent à s’aligner contre le mur. Le séparateur
+    fonctionne dans le kit. Dès que les boues arrivent au digesteur, la tâche `FINISH`
+    échoue. Retrouve son dossier sous `work/` et compare la commande dans `.command.sh` au
+    message de `.command.err`. Tu as déjà mené cette enquête pour le tamis de la rive est.
   en: >
-    The chain of zone G goes through the separator, then the digester finishes the
-    sludge. The separator runs fine in the sealed kit; the digester, however, fails on
-    every tile. Nextflow's message gives the exit code, and the task's folder in `work/`
-    keeps the rest: the command that ran (`.command.sh`) and what it wrote to the error
-    output (`.command.err`).
+    Back at the depot, drums marked G are starting to line the wall. The separator runs in
+    the kit. As soon as sludge reaches the digester, the `FINISH` task fails. Find its
+    directory under `work/` and compare the command in `.command.sh` with the message in
+    `.command.err`. You did this once before for the sieve on the east bank.
 goal:
-  fr: Trouve pourquoi le digesteur échoue et répare la configuration, pour que toute la chaîne tourne dans le kit.
-  en: Find out why the digester fails and fix the configuration, so that the whole chain runs in the kit.
+  fr: "Trouve la cause de la panne et corrige la configuration pour que les deux stations tournent dans le kit."
+  en: "Find out why the digester fails and fix the configuration so both stations run in the kit."
+debrief:
+  fr: >
+    Le digesteur était bien dans le kit. Seul le séparateur y avait accès. Tu renvoies au
+    dépôt le détail des boues restantes, 1 unité pour G01, 3 pour G02 et 7 pour G03.
+  en: >
+    The digester was in the kit all along. Only the separator had access to it. You send
+    the depot the amounts of sludge left over, 1 unit for G01, 3 for G02 and 7 for G03.
 concepts: [container, work-dir, process-selectors]
 environment:
   station: container

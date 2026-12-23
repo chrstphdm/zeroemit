@@ -5,31 +5,33 @@ order: 4
 kind: learn
 mode: local
 title:
-  fr: Un profil pour les solvants
-  en: A profile for solvents
+  fr: Deux passages sur D01
+  en: Two runs on D01
 story:
   fr: >
-    La zone D est gorgée de solvants. Le séparateur en retire un peu plus de la moitié ;
-    le filtre à charbon fait bien mieux. Mais les autres zones gardent le séparateur, et la
-    région ne veut pas d'une copie du pipeline par zone. Bonne nouvelle : `main.nf` ne
-    choisit pas sa station, il la lit dans `task.ext.station`, et c'est `nextflow.config`
-    qui la fixe. Il suffit d'y ajouter un profil, qu'on active au lancement avec
-    `-profile`. Sur D01, la mousse blanche est encore là : compare ce que chaque station
-    en laisse.
+    Sur la photo envoyée par la zone D, tu retrouves la mousse blanche au pied d’un mur.
+    D01 contient 40 unités de solvants et 8 de polluants éternels. Rachel veut comparer le
+    séparateur et le filtre à charbon sur ces mêmes relevés. Dans `main.nf`, le process
+    `TREAT` lit le nom de la station dans `task.ext.station`. Un profil permet d’en
+    changer au lancement.
   en: >
-    Zone D is soaked in solvents. The separator removes a little more than half of them;
-    the carbon filter does much better. But the other zones keep the separator, and the
-    region does not want one copy of the pipeline per zone. Good news: `main.nf` does not
-    pick its station, it reads it from `task.ext.station`, and `nextflow.config` sets it.
-    All you need is to add a profile there, which you turn on at launch with `-profile`.
-    On D01, the white foam is still there: compare what each station leaves of it.
+    In the photo from zone D you spot the white foam again at the foot of a wall. D01 has
+    40 units of solvents and 8 of forever pollutants. Rachel wants to compare the
+    separator and the carbon filter on the same readings. In `main.nf`, the `TREAT`
+    process reads the station name from `task.ext.station`. A profile lets you switch
+    stations at launch.
 goal:
+  fr: "Dans `nextflow.config`, choisis `filter` pour `TREAT` avec `-profile solvents`. Garde le séparateur par défaut."
+  en: "In `nextflow.config`, make `TREAT` use `filter` with `-profile solvents`. Keep the separator as the default."
+debrief:
   fr: >
-    Dans nextflow.config, ajoute un profil `solvents` qui fait passer TREAT au filtre à
-    charbon (`filter`). Sans profil, la chaîne garde le séparateur.
+    Pour D01, le séparateur laisse 16 unités de solvants et les 8 de polluants éternels.
+    Le filtre en laisse 10 et 6. Tu envoies les deux lignes à Charles avec la photo du
+    mur.
   en: >
-    In nextflow.config, add a `solvents` profile that switches TREAT to the carbon filter
-    (`filter`). Without a profile, the chain keeps the separator.
+    For D01 the separator leaves 16 units of solvents and all 8 units of forever
+    pollutants. The filter leaves 10 and 6. You send both lines to Charles with the photo
+    of the wall.
 concepts: [config, process-selectors, profiles]
 map:
   threshold: 5

@@ -5,24 +5,33 @@ order: 5
 kind: fix
 mode: local
 title:
-  fr: Un certificat périmé
-  en: An outdated certificate
+  fr: La ligne qui a changé
+  en: The line that changed
 story:
   fr: >
-    Depuis le certificat de la zone J, l'équipe a ajouté le filtre à charbon (POLISH) après le
-    séparateur, pour les solvants qui restaient. Le certificat ne correspond plus : nf-test
-    montre l'ancien snapshot à gauche et la sortie d'aujourd'hui à droite. Le réécrire ne prend
-    qu'une commande, `nf-test test --update-snapshot`. Encore faut-il que chaque différence soit
-    voulue : un certificat réécrit à l'aveugle certifie aussi les erreurs.
+    En zone J, l’équipe a ajouté un filtre à charbon (`POLISH`) pour les solvants qui
+    échappent au séparateur. Le certificat date d’avant les travaux. Dans la comparaison
+    de nf-test, tu lis à gauche l’ancien snapshot et à droite les résultats du jour.
+    Charles t’arrête avant de valider la nouvelle version. « Le filtre, d’accord. Et cette
+    ligne-là, tu l’expliques comment ? »
   en: >
-    Since zone J was certified, the team added the carbon filter (POLISH) after the separator,
-    for the solvents that remained. The certificate no longer matches: nf-test shows the old
-    snapshot on the left and today's output on the right. Rewriting it takes a single command,
-    `nf-test test --update-snapshot`. Still, every difference must be intended: a certificate
-    rewritten blindly certifies the mistakes too.
+    In zone J the crew added a carbon filter (`POLISH`) for solvents that get past the
+    separator. The certificate predates the change. In the nf-test comparison the old
+    snapshot is on the left and today’s results are on the right. Charles stops you just
+    before you accept the new version. “The filter makes sense. But how do you explain
+    this line?”
 goal:
-  fr: Explique chaque différence du snapshot, répare celle qui n'est pas voulue, puis mets le certificat à jour.
-  en: Explain every difference in the snapshot, repair the one that is not intended, then update the certificate.
+  fr: "Vérifie chaque différence, répare le branchement incorrect, puis actualise le certificat avec `nf-test test --update-snapshot`."
+  en: "Check each difference, fix the incorrect connection, then update the certificate with `nf-test test --update-snapshot`."
+debrief:
+  fr: >
+    Le digesteur reçoit de nouveau les boues et le certificat tient compte des filtres
+    usagés. Le lendemain, Rachel t’envoie deux photos de J02 prises à un jour
+    d’intervalle. Sur la seconde, la mousse blanche est revenue.
+  en: >
+    The digester gets the sludge again and the certificate now covers the spent filters.
+    The next day Rachel sends you two photos of J02 taken a day apart. In the second one
+    the white foam is back.
 concepts: [nf-test, snapshot, update-snapshot]
 map:
   threshold: 5

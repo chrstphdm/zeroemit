@@ -5,32 +5,30 @@ order: 1
 kind: learn
 mode: local
 title:
-  fr: Le kit scellé
-  en: The sealed kit
+  fr: Même fichier, deux résultats
+  en: One file, two results
 story:
   fr: >
-    La zone F dépend d'une nouvelle machine régionale, toute neuve… et vide : aucune
-    station n'y est installée, et le séparateur échoue avant même de commencer. Ce n'est
-    pas le seul souci de machines : ton collègue de l'autre région a lancé le même pipeline
-    que toi, et ses résultats ne correspondent pas aux tiens, parce que ses stations n'ont
-    pas les mêmes versions. Plutôt
-    que d'installer les stations à la main sur chaque machine, la région fournit un kit
-    scellé : une image de conteneur qui contient la commande `station`, construite par
-    `zeroemit` sous le nom `localhost/zeroemit-stations:1`. Il reste à dire à Nextflow de
-    lancer les tâches dans ce kit.
+    Charles te lit ses chiffres au téléphone. Tu lui fais répéter le deuxième. Vous avez
+    le même code et les mêmes relevés, mais deux versions différentes du séparateur. Sur
+    la nouvelle machine de la zone F, la commande `station` manque carrément. La région
+    vous fournit à tous les deux un kit scellé, une image Docker qui contient la même
+    version des stations.
   en: >
-    Zone F depends on a new regional machine, brand new… and empty: no station is
-    installed on it, and the separator fails before it even starts. That is not the only
-    machine trouble: your colleague from the other region ran the same pipeline as you, and
-    their results do not match yours, because their stations are not the same versions.
-    Rather than install
-    the stations by hand on every machine, the region provides a sealed kit: a container
-    image that holds the `station` command, built by `zeroemit` under the name
-    `localhost/zeroemit-stations:1`. All that is left is to tell Nextflow to run the tasks
-    inside this kit.
+    Charles reads his figures over the phone. You ask him to repeat the second one. Same
+    code, same readings, two different versions of the separator. On the new machine in
+    zone F, the `station` command is missing altogether. The region sends you both a
+    sealed kit, a Docker image containing the same version of the stations.
 goal:
-  fr: Fais tourner le séparateur dans l'image `localhost/zeroemit-stations:1`, avec Docker.
-  en: Run the separator in the `localhost/zeroemit-stations:1` image, with Docker.
+  fr: "Active Docker et fais tourner le séparateur dans l’image `localhost/zeroemit-stations:1` préparée par `zeroemit`."
+  en: "Enable Docker and run the separator in the `localhost/zeroemit-stations:1` image prepared by `zeroemit`."
+debrief:
+  fr: >
+    F01, F02, F03. Cette fois, quand Charles te lit ses chiffres, tu peux finir la ligne à
+    sa place. Il te demande si le digesteur fait aussi partie du kit.
+  en: >
+    F01, F02, F03. This time you can finish reading each line for Charles. He asks whether
+    the digester comes in the kit too.
 concepts: [container, docker]
 environment:
   station: container

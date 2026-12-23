@@ -5,20 +5,30 @@ order: 1
 kind: learn
 mode: local
 title:
-  fr: Premier passage sur le terrain
-  en: First run in the field
+  fr: Le courrier de la région
+  en: The first files from the region
 story:
   fr: >
-    La région confie trois tuiles de la zone C à ton séparateur. Cette fois, plus de
-    maquette : le pipeline tourne avec le vrai Nextflow, sur une vraie machine, et la
-    console te dit tout ce qu'il fait. Le process est prêt ; il ne manque que le branchement.
+    Au dos du relevé de ce matin, Rachel a noté les numéros des équipes qui travaillent en
+    aval. Tu appelles celle du marais. « On a fini la zone C. Tu peux nous dire si tu as
+    bien les trois fichiers ? » Cette fois, `zeroemit watch` lance Nextflow sur ta
+    machine. Dans `main.nf`, le séparateur est prêt, les relevés attendent encore dans le
+    canal `tiles`.
   en: >
-    The region hands three tiles of zone C to your separator. No more mock-up this time:
-    the pipeline runs with the real Nextflow, on a real machine, and the console tells you
-    everything it does. The process is ready; only the plumbing is missing.
+    On the back of this morning’s report Rachel has written the phone numbers of the crews
+    downstream. You call the marsh crew. “We’ve finished zone C. Can you check you got all
+    three files?” This time `zeroemit watch` runs Nextflow on your computer. In `main.nf`
+    the separator is ready and the readings are waiting in the `tiles` channel.
 goal:
-  fr: Envoie chaque relevé de la zone C au séparateur et affiche le nom des relevés traités.
-  en: Send each reading of zone C to the separator and print the names of the treated readings.
+  fr: "Envoie chaque relevé de la zone C à `SEPARATE`. Affiche le nom de chaque fichier traité dans la console."
+  en: "Send each zone C reading to `SEPARATE`. Print the name of each treated file in the console."
+debrief:
+  fr: >
+    Tu lis les trois noms au téléphone. « C03, c’est le nôtre, celui avec l’huile et les
+    solvants. Tu as gardé la trace du passage au séparateur ? »
+  en: >
+    You read out all three names over the phone. “C03 is ours, the one with both oil and
+    solvents. Do you still have a record of the separator run?”
 concepts: [process, view, nf-test]
 map:
   threshold: 5

@@ -5,25 +5,31 @@ order: 4
 kind: learn
 mode: local
 title:
-  fr: Le certificat de la zone
-  en: The zone's certificate
+  fr: La fiche du dépôt
+  en: The depot slip
 story:
   fr: >
-    La zone I passe par toute une chaîne : le séparateur, puis le digesteur pour les boues.
-    `main.nf` la range dans un workflow nommé, CLEAN_ZONE, qui émet les relevés traités
-    (`treated`) et les résidus finaux (`residues`). Le certificat de la zone doit couvrir
-    toutes ces sorties. Les écrire une à une à la main serait long ; un snapshot les
-    enregistre au premier passage, puis vérifie à chaque passage suivant que rien n'a
-    changé.
+    Rachel relit le certificat. « Et si le séparateur marche mais qu’on nous renvoie les
+    fûts pleins après le digesteur ? » Pour la zone I, le workflow `CLEAN_ZONE` rend les
+    relevés traités (`treated`) et les résidus après digestion (`residues`). Un snapshot
+    de nf-test enregistre les sorties au premier passage. À chaque essai suivant, nf-test
+    les compare à cette référence.
   en: >
-    Zone I goes through a whole chain: the separator, then the digester for the sludge.
-    `main.nf` keeps it in a named workflow, CLEAN_ZONE, which emits the treated readings
-    (`treated`) and the final residues (`residues`). The zone's certificate must cover all
-    of these outputs. Writing them one by one by hand would take long; a snapshot records
-    them on the first run, then checks on every following run that nothing has changed.
+    Rachel reads the certificate. “What if the separator works but the drums come back
+    full from the digester?” In zone I the `CLEAN_ZONE` workflow returns the treated
+    readings (`treated`) and the residues after digestion (`residues`). An nf-test
+    snapshot records the outputs on the first run. On later runs nf-test compares them
+    with that record.
 goal:
-  fr: Complète le test du workflow CLEAN_ZONE avec un snapshot de toutes ses sorties, pour qu'il détecte une panne du séparateur comme du digesteur.
-  en: Complete the test of the CLEAN_ZONE workflow with a snapshot of all its outputs, so that it catches a fault of the separator as well as of the digester.
+  fr: "Ajoute au test de `CLEAN_ZONE` un snapshot de toutes les sorties. Le test doit détecter une panne de chaque station."
+  en: "Add a snapshot of all outputs to the `CLEAN_ZONE` test. It must catch a fault in either station."
+debrief:
+  fr: >
+    Tu essaies les deux pannes, chacune à son tour. Dans les deux cas, le test donne
+    l’alerte. Rachel joint la fiche du dépôt aux relevés des trois sites.
+  en: >
+    You try the two faults one at a time. The test catches both. Rachel attaches the depot
+    slip to the readings from all three sites.
 concepts: [nf-test, workflow-test, snapshot]
 map:
   threshold: 5

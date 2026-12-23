@@ -2,7 +2,7 @@
 // Release artifacts of the browser game (docs/RELEASING.md, ADR 0030).
 //
 // Expects `pnpm build` to have run. Writes into release-out/:
-//   zeroemit-<version>.zip              the static game (packages/game/dist), reproducible
+//   zeroemit-<version>.zip              the static game and license notices, reproducible
 //   zeroemit-<version>.cdx.json         CycloneDX SBOM of the game and its dependencies
 //   zeroemit-<version>.licenses.json    licenses of the production dependencies (pnpm licenses)
 //   zeroemit-<version>.manifest.json    build manifest: version, commits, components, toolchain, checksums
@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
+import { gameLicenses, stageLicenses } from "./licenses.mjs";
 
 const root = new URL("../..", import.meta.url).pathname;
 const out = join(root, "release-out");
@@ -53,6 +54,8 @@ const base = `zeroemit-${version}`;
 // 1. Reproducible ZIP: copy, normalise times and modes, add sorted entries without extra fields.
 const stage = join(out, ".stage", base);
 cpSync(dist, stage, { recursive: true });
+const licenses = gameLicenses(run);
+stageLicenses(root, stage, licenses);
 const files = walk(stage).map((p) => relative(join(out, ".stage"), p)).sort();
 for (const f of files) {
   chmodSync(join(out, ".stage", f), 0o644);
@@ -65,7 +68,6 @@ rmSync(join(out, ".stage"), { recursive: true, force: true });
 // 2. SBOM (CycloneDX) and licenses of the game's production dependencies, from the lockfile.
 writeFileSync(join(out, `${base}.cdx.json`), run("pnpm", ["--filter", "@zeroemit/game", "sbom", "--sbom-format", "cyclonedx", "--sbom-type", "application", "--lockfile-only"]) + "\n");
 // pnpm lists the store paths of each package: machine-specific, so they are dropped.
-const licenses = JSON.parse(run("pnpm", ["--filter", "@zeroemit/game", "licenses", "list", "--prod", "--json"]));
 for (const entries of Object.values(licenses)) for (const entry of entries) delete entry.paths;
 writeFileSync(join(out, `${base}.licenses.json`), JSON.stringify(licenses, null, 2) + "\n");
 

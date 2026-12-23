@@ -89,14 +89,15 @@ Aucun contrôle n'est dupliqué : la release appelle la CI.
 
 | Fichier | Contenu |
 |---|---|
-| `zeroemit-<v>.zip` | le jeu statique (`packages/game/dist`) |
+| `zeroemit-<v>.zip` | le jeu statique (`packages/game/dist`), `LICENSE`, `LICENSE-CONTENT`, `NOTICE`, `CREDITS.md` et les licences des dépendances dans `licenses/` |
 | `zeroemit-<v>.manifest.json` | version, commit du jeu, composants (BiomeRenderer, FlowRenderer, pack graphique, lus dans `release/components.json`), Node, pnpm, empreinte du lockfile, run CI et contrôles passés, empreinte de chaque artefact |
 | `zeroemit-<v>.cdx.json` | SBOM CycloneDX du jeu et de ses dépendances (`pnpm sbom`) |
-| `zeroemit-<v>.licenses.json` | licences des dépendances de production (`pnpm licenses`) |
+| `zeroemit-<v>.licenses.json` | licences des dépendances de production du jeu et de ses paquets internes, complétées par celles du code client de Svelte (`pnpm licenses`) |
 | `SHA256SUMS` | sommes SHA-256 de tous les fichiers ci-dessus |
 
 Garanties :
 
+- **Licences** — Le script reprend les fichiers des paquets installés, dont les licences OFL des polices, ainsi que les deux grammaires Nextflow avec leurs en-têtes. Il interrompt la construction si le texte de licence d’un paquet inventorié manque. Lors d’une mise à jour de Svelte, vérifier la liste des dépendances de son code client dans `scripts/release/licenses.mjs`.
 - **Reproductible** : aucune heure de construction n'est enregistrée. Les dates du ZIP sont celles du commit (`SOURCE_DATE_EPOCH`), les entrées sont triées, les droits normalisés. Le même commit, avec le même lockfile et la même toolchain, donne le même ZIP, octet pour octet.
 - **Cohérent** : le script refuse un arbre de travail modifié, et refuse un `dist/` construit depuis un autre commit ou une autre version (`build-info.json`).
 - **Composants** : `release/components.json` est rempli par l'intégration graphique avec les SHA retenus. Une valeur `null` signifie que le composant n'est pas dans la construction. La vérification des licences du bundle complet, moteurs et pack graphique compris, relève de ChatGPT.

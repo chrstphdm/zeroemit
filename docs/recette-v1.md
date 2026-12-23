@@ -39,7 +39,7 @@ Signaler chaque ligne `skip`. La comparaison avec le vrai Nextflow se fait sur u
 Pour les vérifications navigateur, servir le build sur une origine locale dédiée. Définir `GAME_URL` avec son URL, `RC_PLAYWRIGHT` avec le chemin absolu de l’installation de `@playwright/test` et, pour Chrome déjà installé, `RC_BROWSER_CHANNEL=chrome`. Les scripts ouvrent des profils temporaires. Les captures des écrans de comparaison et de sélection de fichier sont facultatives via `RC_SCREENSHOTS`, un dossier de sortie distinct.
 
 ```sh
-for check in update welcome campaign solution files field comparison panels story offline-course
+for check in update welcome music campaign solution files field comparison panels story offline-course
 do
   node "packages/game/browser/$check.mjs" || exit 1
 done

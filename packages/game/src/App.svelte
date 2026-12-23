@@ -1,11 +1,13 @@
 <script lang="ts">
   import { HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
-  import { tick, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import LessonFile from "./components/LessonFile.svelte";
   import { lessonFiles } from "./lib/lesson-files.js";
   import { projectFieldRun } from "./lib/field-run.js";
   import Jetty from "./components/Jetty.svelte";
   import dispatched from "./art/dispatched.png";
+  import Music from "./components/Music.svelte";
+  import { music } from "./lib/music.svelte.js";
   import Departure from "./components/Departure.svelte";
   import Welcome from "./components/Welcome.svelte";
   import { briefingArt } from "./lib/prologue.js";
@@ -125,6 +127,11 @@
     } else if (!location.hash) showWelcome();
   }
   const level = $derived(current.level);
+  onMount(() => music.listen());
+  $effect(() => {
+    const act = welcome ? 1 : level.act;
+    untrack(() => music.select(act));
+  });
   const fieldArt = $derived(briefingArt(level.act, level.id));
   const mine = $derived(progress.level(current.key));
   const tileIds = $derived(new Set(level.map.tiles.map((tile) => tile.tile)));
@@ -569,6 +576,7 @@
 
 <Patterns />
 {#if departing}
+  <div class="departure-sound"><Music {lang} /></div>
   <Departure {lang} {level} onenter={enterGame} />
 {:else if welcome}
   <Welcome {sim} {lang} {returning} {level} count={campaignCount(progress.value)} persistent={progress.persistent}
@@ -938,6 +946,8 @@
       display: none;
     }
   }
+
+  .departure-sound { position:fixed; z-index:4; top:4vh; right:5vw; }
 
   .screen {
     display: grid;

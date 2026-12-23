@@ -27,6 +27,10 @@ Les scènes du quai et du drone sont dessinées par le script `packages/game/art
 
 Dans la version HD, les scripts de Zero Emit dessinent les terrains et assemblent les tuiles. Les matières et objets proviennent de deux planches générées pour Zero Emit, puis découpées et nettoyées. Les notes sur les [seize motifs de base](https://github.com/chrstphdm/zeroemit/blob/dde83f0b68873242ec753cd41af91ae57e7fd950/docs/disgusting-v2.md) et les [huit objets supplémentaires](https://github.com/chrstphdm/zeroemit/blob/dde83f0b68873242ec753cd41af91ae57e7fd950/docs/disgusting-extra.md) identifient les deux PNG sources et leurs empreintes. Le fichier `THIRD-PARTY-NOTICES.txt` de la version compilée indique les révisions des sources graphiques, les empreintes des six planches et les notices de BiomeRenderer et FlowRenderer. Le manifeste de construction reprend les quatre révisions.
 
+## Musique
+
+Les six thèmes originaux de Zero Emit sont écrits dans [la partition du jeu](packages/game/src/lib/score-music.ts). Le navigateur synthétise mélodie, basse, arpèges et percussion avec Web Audio, sans échantillons externes. La partition musicale relève de la licence du contenu du jeu.
+
 ## Inspirations
 
 Les missions courtes doivent beaucoup à [Gitvana](https://gitvana.pixari.dev/), les indices dans les relevés à [SQL Murder Mystery](https://mystery.knightlab.com/) du Knight Lab et les exercices de dépannage à [SadServers](https://sadservers.com/). La vérification à chaque sauvegarde s’inspire de Rustlings. Les jeux de Zachtronics ont inspiré les critères d’optimisation et les chaînes de production de Factorio, la lecture des flux. Le document `docs/01-inspirations.md` détaille ces emprunts de mécaniques.

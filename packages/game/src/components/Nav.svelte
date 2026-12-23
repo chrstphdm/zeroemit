@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ACT_COUNT, levelsOfAct, type GameLevel } from "../lib/levels.js";
   import { ACT_SCALES, ACT_TITLES, t, type Lang } from "../lib/i18n.js";
+  import Music from "./Music.svelte";
   import Language from "./Language.svelte";
   import Icon from "./Icon.svelte";
 
@@ -71,6 +72,7 @@
       </li>
     {/each}
   </ol>
+  <Music {lang} rail />
 </nav>
 
 <nav class="list" id="levels" hidden={!expanded} aria-labelledby="act-title">

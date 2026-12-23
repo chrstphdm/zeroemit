@@ -5,6 +5,7 @@
   import { levelsOfAct, PROLOGUE as scenes } from "../lib/levels.js";
   import type { SimClient } from "../lib/sim-client.js";
   import { illustrations } from "../lib/prologue.js";
+  import Music from "./Music.svelte";
   import Language from "./Language.svelte";
   import Icon from "./Icon.svelte";
   import FirstTile from "./FirstTile.svelte";
@@ -100,7 +101,7 @@
   }
 
   function keys(e: KeyboardEvent) {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || e.target instanceof HTMLInputElement) return;
     const space = e.key === " " && !(e.target instanceof HTMLButtonElement);
     const down = e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || (space && !e.shiftKey);
     const up = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || (space && e.shiftKey);
@@ -141,6 +142,7 @@
         <button type="button" class="pill" onclick={onupdate}>{t(lang, "updateApply")}</button>
       </div>
     {/if}
+    <Music {lang} />
     <Language {lang} {onlang} />
     <button class="direct" class:go={!last} class:concealed={last} type="button" onclick={onenter}>
       {t(lang, returning ? "welcomeResume" : "welcomeStart")}{returning ? " " + level.act + "." + level.order : ""}

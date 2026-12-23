@@ -312,6 +312,10 @@ La rivière se découvre au défilement, du dernier lacet de la route jusqu’au
 
 La molette, le pavé tactile, les flèches et les touches de page permettent de parcourir le récit dans les deux sens. La dernière scène présente la fiche A01 et le départ du camion. Un nouveau geste vers le bas ou le bouton « Commencer » ouvre le jeu. « Reprendre » permet de revenir directement au dernier niveau. Les liens de mission restent directs.
 
+Au premier départ, le pont occupe tout l’écran. Le bateau en liège du premier souvenir glisse sous l’arche et s’immobilise. Le message de Rachel reste lisible jusqu’au clic sur « À toi de jouer » ou à la touche Entrée. Les accès directs et la reprise sautent cette étape. En mouvement réduit, le voilier est à l’arrêt.
+
+Le haut-parleur apparaît près du choix de langue dans le prologue, en haut à droite du départ et au pied du rail des actes en jeu. Cliquer coupe ou rétablit la musique. Le survol ou le focus clavier révèle le titre et le réglage de volume. Chaque acte jouable a sa propre boucle musicale. Le premier geste lance la lecture si le navigateur le permet. La coupure et le volume restent propres à ce navigateur. Aucune information de jeu ne dépend du son.
+
 À la station mobile, le schéma reprend la simulation du niveau 4.1. Les trois étapes décrivent le prélèvement, le tamis et la mesure. Le joueur compare le sable et l’argile au clic ou au clavier. Les noms des opérateurs attendent les niveaux qui les enseignent. Le briefing de 1.1 reprend le poste de travail. Le briefing de 4.2 montre le drone orange à quai, sous le pont des ateliers. À la certification, le PC réapparaît dans le débrief avec A02 à l’écran. Le trait continu remplace la croix, ce qui rend le changement visible sans dépendre de la couleur.
 
 À l’ouverture du briefing de 4.3, le drone quitte le quai et recueille une bouteille entre ses deux coques. Le mouvement dure 3,2 secondes, puis le dessin reste fixe. Le joueur peut le revoir en rouvrant le briefing. En mouvement réduit, la bouteille est déjà dans le panier. La scène occupe la place du panorama existant. La vue Flux reste réservée au code du joueur.

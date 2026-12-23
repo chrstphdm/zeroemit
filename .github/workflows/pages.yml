@@ -1,35 +1,98 @@
 name: Pages
 
-# The browser game, a static site (ADR 0001), published on GitHub Pages from main.
+# The Pages workflow on main publishes the reviewed campaign revision only.
+# Keep the development branch, private release line and weekly rehearsal separate.
 on:
   push:
     branches: [main]
+    paths: ['.github/workflows/pages.yml']
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    env:
+      CAMPAIGN: 4989af4170fd5e93c694f6ab2c5745a4ce3b2d56
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.CAMPAIGN }}
+          persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: Read immutable component revisions
+        id: pins
+        run: |
+          node -e '
+            const pins = require("./release/components.json");
+            for (const name of ["biomerenderer", "flowrenderer", "graphicsPack", "terrainPack"]) {
+              if (!/^[a-f0-9]{40}$/.test(pins[name])) throw Error(name);
+              console.log(name + "=" + pins[name]);
+            }' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: chrstphdm/biomerenderer
+          ref: ${{ steps.pins.outputs.biomerenderer }}
+          path: .zeroemit/biomerenderer
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: chrstphdm/flowrenderer
+          ref: ${{ steps.pins.outputs.flowrenderer }}
+          path: .zeroemit/flowrenderer
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.pins.outputs.graphicsPack }}
+          path: .zeroemit/rc-art-source
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.pins.outputs.terrainPack }}
+          path: .zeroemit/rc-terrain-source
+          persist-credentials: false
+      - name: Prepare and verify the HD campaign
+        run: |
+          (cd .zeroemit/biomerenderer && npm ci && npm run test:consumer)
+          (cd .zeroemit/flowrenderer && npm ci && npm run check:visual)
+          pnpm typecheck
+          bash scripts/release/prepare-renderers.sh
+      - name: Build the public browser game
+        env:
+          ZEROEMIT_COMMIT: ${{ env.CAMPAIGN }}
+          ZEROEMIT_RC_RENDERERS: ${{ github.workspace }}/.zeroemit
+          VITE_RC_FLOW: '1'
+          VITE_RC_BIOME: '1'
+          VITE_RC_HD: '1'
+          VITE_PUBLIC_BETA: '1'
+        run: |
+          pnpm --filter @zeroemit/game check
+          pnpm build
+          node packages/game/browser/check-notices.mjs --rc
+          node -e '
+            const info = require("./packages/game/dist/build-info.json");
+            if (!info.beta || info.commit !== process.env.CAMPAIGN) throw Error("Unexpected Pages build");'
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        if: github.event_name != 'pull_request'
         with:
           path: packages/game/dist
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

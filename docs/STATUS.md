@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 23 décembre 2026 · Bêta publique de la campagne (#188)
+
+Le propriétaire retient l’adresse unique https://chrstphdm.github.io/zeroemit/ pour les 37 missions navigateur. Le workflow Pages construit la révision `4989af4` avec les quatre composants HD épinglés, le prologue au défilement, l’encouragement de Rachel et les six thèmes musicaux. La [procédure](RELEASING.md#bêta-publique-de-la-campagne-navigateur) distingue cette publication du circuit de `release/0.1`. Le test humain et le traitement des retours restent requis avant une version candidate.
+
 ### 2026-12-15 — `filter(Type)` (#137)
 
 `filter(Integer)`, `filter(List)`, `filter(Number)`… garde les éléments de ce type, avec les mêmes types que `instanceof` ; `String` reste refusé (un GString n'en est pas un). Cas `filter-type`.

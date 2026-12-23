@@ -11,6 +11,7 @@ Noter la version et le commit affichés près du choix de langue, la langue, le 
 | Début | « Raconte-moi pourquoi tu es ici, puis aide Rachel à préparer la première tournée. » | Compréhension du lien avec Rachel, de la pollution, du rôle du seuil et de la première consigne. |
 | Actes 2 et 3 | « Retrouve la provenance d’une fiche, puis termine le bilan de la parcelle. » | Un débutant sans connaissances en biologie termine l’acte 3 sans aide extérieure. Noter à quel moment le flux ou la carte ont aidé. |
 | Actes 4 et 5 | « Explique ce qui arrive aux déchets à la fin de ta tournée. Essaie une autre façon de la terminer. » | Lecture des entrées et sorties, des résidus et du coût. Distinguer une tournée certifiée avec la solution à zéro point d’une résolution autonome. |
+| Moulin, 5.6 | « Pourquoi y a-t-il trois reçus pour deux trajets ? Montre-moi où se prend cette décision. » | Le joueur retrouve la colonne ajoutée au laboratoire, explique le cas limite et distingue les trois fichiers des trois lignes du tableau. |
 | Passage 5 → 6 | « Continue la mission sur le terrain. » | Le joueur trouve le guide, ouvre le bon dossier et repère ce qui change entre la simulation et le vrai Nextflow. Relever les erreurs d’installation séparément. |
 | Acte 6 | « Termine la tournée dans Codespaces. » | Le joueur finit les exercices sans intervention extérieure. Relever le niveau, la première erreur et le moyen de la résoudre. |
 | Centre régional | « Montre-moi où le programme s’exécute et combien de temps ça prend. » | La personne distingue configuration, demande de ressources, durée simulée et temps mesuré. |
@@ -38,7 +39,7 @@ Signaler chaque ligne `skip`. La comparaison avec le vrai Nextflow se fait sur u
 Pour les vérifications navigateur, servir le build sur une origine locale dédiée. Définir `GAME_URL` avec son URL, `RC_PLAYWRIGHT` avec le chemin absolu de l’installation de `@playwright/test` et, pour Chrome déjà installé, `RC_BROWSER_CHANNEL=chrome`. Les scripts ouvrent des profils temporaires. Les captures des écrans de comparaison et de sélection de fichier sont facultatives via `RC_SCREENSHOTS`, un dossier de sortie distinct.
 
 ```sh
-for check in update welcome campaign solution files comparison panels story offline-course
+for check in update welcome campaign solution files field comparison panels story offline-course
 do
   node "packages/game/browser/$check.mjs" || exit 1
 done

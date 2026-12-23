@@ -16,6 +16,8 @@ Le joueur développe des logiciels et découvre Nextflow. Il reste pour aider so
 
 Au premier démarrage du tamis en 4.1, le joueur entend le tapis par le téléphone de Rachel. En 4.2, le joueur rétablit les identifiants dans les résultats du tamis. Rachel peut enfin lire la destination A02 et lancer le drone de surface, qui collecte les déchets flottants. Son trajet relève du récit. Seuls les résultats du tamis modifient les mesures du sol dans ces missions. La liaison avec les appareils est propre à l’univers du jeu.
 
+Au moulin, les deux drones rapportent les mesures des berges. Sur la station mobile, Rachel retrouve le fichier d’une sonde à la place de l’ordre du laboratoire. Le joueur répare le trajet des fichiers. Les reçus permettent de distinguer les deux passages du tamis de l’arrêt évité. Ils ne donnent aucune mesure de la mousse. Au dos des photos du moulin, Rachel a noté les numéros des équipes qui prélèvent l’eau.
+
 Les prélèvements du pont des ateliers en 8.5 sont faits sous la pluie. Les Roches rejoignent la rivière en amont du pont et le Pré la rejoint sous le pont. Dans le carnet du pont, P désigne les six flacons. Dans celui des ruisseaux, les lettres P et R désignent les deux cours d’eau. Les identifiants sont propres au lot. À la parcelle, le joueur suivait les fiches du sol. Les flacons du pont mesurent l’eau.
 
 En 10.1, par temps sec, le ruisseau des Roches passe de 2 à 38 sur la traversée de la friche. En 10.3, sous la pluie, le trop-plein du bassin rejoint le ruisseau et le relevé aval atteint 56. La nuit des photos était pluvieuse. Le gardien consignait les vidanges clandestines du temps de l’usine. Les techniciens isolent le trop-plein. Les prélèvements du drone attestent le retour à 2, le reçu atteste la collecte de 24 unités dans les filtres et il en reste 36 confinées sur place. La surveillance continue.
@@ -102,6 +104,16 @@ Au deuxième acte, les équipes identifient les lieux sur leurs photos. Le joueu
 - **Ton** : plein d'espoir, un peu d'humour, jamais moralisateur. La pollution est un problème à résoudre, pas un sermon.
 
 ## Glossaire (à compléter, jamais à contredire)
+
+### Équipe du moulin
+
+| Lieu ou matériel | Emploi dans le récit |
+| --- | --- |
+| Passerelle des roseaux | Six sites de l’essai sous budget, en amont des marches du moulin. |
+| Marches du moulin | Repère fixe sur les deux photos prises à une nuit d’intervalle. |
+| Drone de surface | Ramasse les débris dans son panier ou enregistre un relevé avec sa sonde. |
+| Laboratoire | Prépare un ordre par site à partir des mesures et des priorités de Rachel. |
+| Station mobile | Se rend seule au site désigné pour y passer le tamis. Renvoie aussi un reçu si elle reste au quai. |
 
 ### Polluants
 

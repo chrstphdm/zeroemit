@@ -304,6 +304,8 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Éditeur.** CodeMirror sur papier, 14px, numéros de ligne en gouttière, ligne active #f3f6f9. Coloration : mots-clés #6c3f94 600, chaînes #0d6654, nombres #9a4a00, commentaires #5f6b78 italique, noms en encre, ponctuation en encre 2.
 
+**Relevés de mission.** Le sélecteur au-dessus du code propose uniquement les pièces utiles à l’exercice. La lecture prend la place du code en conservant le brouillon, le Flux, la console et les dimensions de l’éditeur. Les CSV et TSV simples utilisent une table à en-têtes, chiffres tabulaires et traits horizontaux. Le bouton « Texte brut » montre le chemin et le contenu de chaque fichier. Les résultats suivent le lancement et disparaissent à la modification du script.
+
 ### Prologue du jeu de développement
 
 Sept étapes reliées reprennent les disques et les lignes du Flux. Elles servent à feuilleter le récit. Le panorama suit le regard du joueur, de la vallée aux débris sous le pont. Les retrouvailles au local de l’association précèdent le récit des rejets de l’usine. Entre les essais du tamis et la tuile A01, le PC de l’association montre une liaison interrompue. Sur le bureau, la fiche du dépôt et le bateau en liège rappellent le lieu et l’amitié du joueur avec Rachel. Le joueur peut entrer directement dans le jeu ou reprendre sa partie à chaque page.

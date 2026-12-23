@@ -1,6 +1,6 @@
 # Revue Socrate par mission
 
-La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce tableau présente les décisions après vérification, avec la finale 10.3 examinée en plus. Les liens ouvrent le scénario, les relevés, les contrôles et les indices de chaque mission. « Corrigé » désigne le point traité dans la ligne. Les tests de compréhension avec un débutant restent à faire.
+La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce tableau présente les décisions après vérification, avec la finale 10.3 et la tournée du moulin 5.6 examinées en plus. Les liens ouvrent le scénario, les relevés, les contrôles et les indices de chaque mission. « Corrigé » désigne le point traité dans la ligne. Les tests de compréhension avec un débutant restent à faire.
 
 [Enquête et actes](README.md) · [Interface](interface.md)
 
@@ -37,6 +37,7 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [5.3](../../../levels/act-05-the-treatment-chain/03-sieve-on-demand.yaml) | Garder | Plusieurs lancements avec des paramètres différents empêchent de figer les réponses de la tournée. |
 | [5.4](../../../levels/act-05-the-treatment-chain/04-share-the-sieve.yaml) | Corrigé | L’objectif décrit une étiquette sans extension. Le dernier indice conserve la propriété exacte. L’import du module est fourni. |
 | [5.5](../../../levels/act-05-the-treatment-chain/05-zero-emit-valley.yaml) | Corrigé | Le compost est une option. Le bilan conserve les trois routes et montre le coût de chacune sous le plafond de 14. |
+| [5.6](../../../levels/act-05-the-treatment-chain/06-mill-dispatch.yaml) | Ajouter | Trois sites et deux trajets. Le laboratoire ajoute la décision, la station confirme aussi son maintien au quai. Le reçu distingue un arrêt volontaire d’un fichier perdu. |
 | [6.1](../../../levels/act-06-in-the-field/01-first-real-run.yaml) | Garder | Le joueur voit les trois noms de fichiers du premier lancement réel. Le contenu vient des stations locales. |
 | [6.2](../../../levels/act-06-in-the-field/02-name-the-tasks.yaml) | Garder | Le test nf-test confronte les trois noms de tâches à la trace. La critique fondée sur la seule sortie de view est écartée. |
 | [6.3](../../../levels/act-06-in-the-field/03-swap-the-end.yaml) | À reprendre | Le test contrôle les tâches finales et les quantités 7, 2 et 1. L’utilisation du cache reste à observer séparément. |

@@ -13,6 +13,7 @@ Tu développes des logiciels, mais tu n’as jamais utilisé Nextflow. Pour aide
 Cette branche de développement propose les actes 1 à 5 et les missions 8.1 à 8.5 dans le navigateur. Les profils SLURM utilisent une file simulée, sans accès à un centre de calcul. Le simulateur exécute le [sous-ensemble de Nextflow pris en charge](docs/04-simulateur.md). Les actes 6 et 7 et les missions 10.1 et 10.3 se jouent en local avec Nextflow. La [feuille de route](docs/09-roadmap.md) décrit les étapes restantes, dont le classement public.
 
 - Ouvre **Carte** pour retrouver ton itinéraire et ferme-la avec **Échap**. Sur les tuiles, la molette fait défiler la colonne et **Alt + molette** zoome.
+- Quand une mission propose un relevé, ouvre le menu **main.nf** au-dessus du code. Choisis un fichier pour le lire, puis **main.nf** pour reprendre ton brouillon. En 5.6, compare les ordres du laboratoire aux reçus de la station. **Texte brut** montre les fichiers de chaque tâche.
 - Si tu bloques, ouvre un indice. **Solution · 0 pt** remplit l’éditeur et lance le code en un clic. Le niveau aidé reste à zéro point sans effacer un meilleur score antérieur.
 - Le navigateur garde ta progression sur ce site. Utilise **Exporter** puis **Importer** pour changer de navigateur ou passer de la version en ligne à une version locale.
 

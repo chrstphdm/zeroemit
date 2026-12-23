@@ -37,6 +37,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0030](0030-versions-et-livraison.md) | Versions, branches de release et livraison | Accepté |
 | [0031](0031-debrief-et-ecrans-d-acte.md) | Débrief de niveau et écrans d'acte | Accepté |
 | [0032](0032-listes-de-fichiers-et-stage-as.md) | Listes de fichiers et renommage à l’entrée d’une tâche | Accepté |
+| [0033](0033-fichiers-de-terrain.md) | Les fichiers de la tournée | Proposé |
 
 ## Gabarit
 

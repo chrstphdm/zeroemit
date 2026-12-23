@@ -4,7 +4,7 @@
 
 ## État actuel
 
-**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 36 missions navigateur et 13 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 13 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
@@ -30,6 +30,15 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Relevés, ordres et reçus de la tournée (#68)
+
+Les révisions locales `9772d0e`, `12eaedb` et `1285965` reprennent 38 missions en français et anglais. Le premier script reprend trois valeurs à la main. Le joueur rencontre ensuite les chemins, la lecture des relevés et les feuilles de mission avant de pouvoir programmer les stations. La [proposition 0033](adr/0033-fichiers-de-terrain.md) documente la séparation entre le workflow, les appareils simulés et les fichiers observables.
+
+- `ea8f253`, `641f01b` et `fc32a1e` ajoutent la mission 5.6. Nextflow 26.10.7 confirme les six liens entre tâches et les plafonds de deux exports et d’un traitement simultané. Le départ échoue sur la colonne manquante, avec un avertissement de lint pour la variable inutilisée. La solution livre neuf fichiers et trois reçus, dont un maintien au quai. Les empreintes antérieures sont inchangées.
+- `7ea018e` ajoute au sélecteur les exemples du niveau, sans exposer la solution. Les tableaux simples et leurs sources brutes s’ouvrent dans la place du code. Les entrées restent consultables après modification du brouillon, les résultats périmés disparaissent.
+- Contrôles locaux réussis sur le code intégré. Architecture, types, Svelte, build, 1 155 tests Vitest, 15 tests Node, comparaison native 5.1 et 5.6, relance 8.3, 11 exercices locaux et dix parcours Chrome dont 37 missions hors ligne en français et anglais. Vite signale encore des fichiers de plus de 500 ko. Les huit avis Impeccable portent sur des tailles et rayons déjà présents dans App.
+- Restent les exercices Docker 7.1 et 7.2, la [partie observée](recette-v1.md), le bonus 8.6 et le cloud reporté. Le matériel reste simulé. La campagne et son archive restent locales.
 
 ### 2026-12-23 — Revue de campagne, panneaux et dénouement local (#68, #136)
 

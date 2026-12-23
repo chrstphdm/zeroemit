@@ -10,6 +10,21 @@ Trois types de niveaux :
 - **R — répare** : un pipeline ou une exécution cassés à diagnostiquer (inspiration SadServers) ;
 - **O — optimise** : réussir, puis améliorer un score (dépollution, durée, coût, résidus) ; histogramme façon Zachtronics, et niveau éligible au classement.
 
+## Des valeurs aux ordres de mission
+
+| Moment | Question posée au joueur | Ce que le code permet d’établir |
+| --- | --- | --- |
+| 1.1–1.6 | Que dit la fiche du dépôt ? | Manipuler des valeurs recopiées et distinguer clé absente et zéro. |
+| 2.1–2.5 | Tous les fichiers sont-ils arrivés ? | Émettre les chemins puis les apparier par nom. Deux chemins appariés ne prouvent aucune baisse de pollution. |
+| 3.1–3.7 | Qui envoyer sur quel site ? | Ouvrir les relevés, lire la feuille CSV avec son en-tête et joindre les données par identifiant. |
+| 4.1–4.8 | Qu’est-ce que la station a réellement produit ? | Suivre une tâche par relevé, distinguer sol et résidu et inspecter les fichiers de travail. |
+| 5.1–5.6 | L’étape suivante reçoit-elle la bonne pièce ? | Relier des sorties aux entrées, regrouper les lots et identifier une erreur de branchement entre drone, laboratoire et station. |
+| 6–7 | Peut-on rejouer et tester la tournée ? | Inspecter les dossiers de travail natifs, reproduire l’environnement et tester une sortie défectueuse. |
+| 8 | Que coûte la relecture des mesures ? | Distinguer ressources demandées, relances et temps simulé. Le calcul sur archives ne déclenche aucun nouveau prélèvement. |
+| 10.1 et 10.3 | Que prouvent les relevés et le reçu des filtres ? | Rapprocher les sites par identifiant malgré l’ordre du CSV du drone et vérifier la collecte. |
+
+Le [contrat des fichiers de terrain](adr/0033-fichiers-de-terrain.md) décrit les trois commandes simulées. L’acte 9 et le profil cloud de 10.2 sont reportés.
+
 ## Acte 1 — Lire la carte (la parcelle · Groovy utile · navigateur · ~6 niveaux)
 
 Indice : des traces de polluants éternels sous le seuil, dans plusieurs zones (1.5).
@@ -58,15 +73,16 @@ Indice : aucune station ni aucun agent ne les efface (4.8). Le premier niveau an
 7. **R** Une station échoue sur certaines tuiles : lire `.command.sh` et `.command.err` dans `work/`.
 8. **O** Choisir la bonne station ou le bon agent par polluant, pour maximiser la dépollution au moindre coût.
 
-## Acte 5 — La chaîne de traitement (la vallée · pipelines · navigateur · ~5 niveaux)
+## Acte 5 — La chaîne de traitement (la vallée · pipelines · navigateur · 6 niveaux)
 
-Indice : zéro émission sur la vallée, puis ils reviennent en aval (5.5). Le collègue de l'autre région entre en 5.4.
+En 5.5, Rachel rappelle depuis la passerelle. En 5.6, les reçus du tamis écartent une confusion entre les mesures de plastique et les photos de la mousse.
 
-1. **A** Enchaîner tamis, séparateur et digesteur : les résidus de l'un nourrissent l'autre.
-2. **A** Capturer, puis éliminer : les boudins absorbent pendant que les pleurotes poussent, en parallèle ; `collect`, puis un process à deux entrées.
-3. **A** Paramètres : seuil et budget en `params`, modifiables en ligne de commande.
-4. **A** La recette : le collègue de l'autre région la demande. Ranger chaque station dans `modules/` et l'inclure ; la préparation devient un workflow nommé (`take` / `main` / `emit`). Le catalogue de modules commence.
-5. **O** Zéro émission sur toute la vallée : machines, agents ou un mélange ; le passage à l'échelle décide (*zero emit*).
+1. **A** Enchaîner tamis, séparateur et digesteur. Distinguer le relevé du sol du bordereau des boues.
+2. **R** Regrouper les trois bordereaux avec `collect` et les renommer avec `stageAs` pour une seule livraison de 138 unités, soit 69 unités de compost.
+3. **A** Réutiliser la tournée avec les paramètres de seuil et de budget en `params`.
+4. **A** Garder l’identifiant du site dans le workflow nommé `prepare` avant d’appeler le module fourni `SIEVE`.
+5. **O** Garder chaque polluant à 40 unités au plus par site sans résidu abandonné, avec un budget de 14 crédits.
+6. **R** La tournée du moulin. Une station reçoit les mesures brutes. Acheminer les ordres du laboratoire et lire les trois reçus avec `splitCsv`.
 
 ## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~6 niveaux)
 

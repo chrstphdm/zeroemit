@@ -1,3 +1,4 @@
+import { references } from "./reference-scores.js";
 import { parseLevel, levelFiles } from "@zeroemit/levels";
 import { executeStationTask } from "@zeroemit/stations";
 import { runLevel } from "./run-level.js";
@@ -441,6 +442,16 @@ describe("open treatment strategy and budget",()=>{
   if(!score||score.kind!=="treatment-budget")throw Error("Missing budget result");
   return {result,checks,score};
  }
+  it("compares the three working routes without adding a clock to the player's trace", () => {
+    const scores = [solution, separator, boom].map(code => {
+      const { result, checks } = runLevel({ code, files, seed: 7, checks: level.checks });
+      expect(result.taskSchedules?.every(s => s.events.every(e => e.time === undefined))).toBe(true);
+      const budget = checks.find(c => c.kind === "treatment-budget");
+      return budget?.kind === "treatment-budget" ? budget.comparison : null;
+    });
+    expect(scores).toEqual(references[level.id]);
+  });
+
  it("accepts three different strategies with actual costs and residues over twenty seeds",()=>{
   for(let seed=0;seed<20;seed++){
    for(const [code,cost,remaining,residues] of [[solution,5,69,79],[separator,7,77,143],[boom,7,81,139]] as const){

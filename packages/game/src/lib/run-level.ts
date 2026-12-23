@@ -1,6 +1,7 @@
 import type { Check, Infrastructure, Launch } from "@zeroemit/levels";
 import { lintScript, resolveExecutor, run } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
+import { challengeHost, treatmentScore } from "./competition.js";
 import { evaluateChecks } from "./checks.js";
 
 /** Only the worker runs player code. Additional launches reuse the inputs and
@@ -21,6 +22,20 @@ export function runLevel(request: {
   });
   const result = execute(request.launch);
   const checks = evaluateChecks(request.checks, lintScript(code).script, result, files, execute);
+  const budget = checks.find(c => c.kind === "treatment-budget");
+  if (budget?.kind === "treatment-budget" && budget.ok && !infrastructure && checks.every(c => c.ok)) {
+    // The comparison has its own clock and fixed seed. Do not change the
+    // level's original execution, trace, proof or console (ADR 0029).
+    const timed = run(code, { files, seed: 0, taskExecutor: executeStationTask, infrastructure: challengeHost,
+      ...(request.launch === undefined ? {} : { launch: request.launch }) });
+    const observed = evaluateChecks(request.checks, lintScript(code).script, timed, files);
+    const measured = observed.find(c => c.kind === "treatment-budget");
+    if (measured?.kind === "treatment-budget" && observed.every(c => c.ok) &&
+        measured.cost === budget.cost && measured.residues === budget.residues && measured.removed === budget.removed) {
+      const score = treatmentScore(timed, measured);
+      if (score) budget.comparison = score;
+    }
+  }
   if (infrastructure?.model === "slurm" && request.launch?.profile?.length) {
     // The profiled execution alone cannot distinguish a global override.
     let localByDefault = false;

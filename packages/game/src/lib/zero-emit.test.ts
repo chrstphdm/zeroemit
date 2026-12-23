@@ -1,3 +1,4 @@
+import { references } from "./reference-scores.js";
 import { readFileSync } from "node:fs";
 import { levelFiles, parseLevel } from "@zeroemit/levels";
 import { lintScript, type RunResult } from "@zeroemit/sim";
@@ -29,6 +30,16 @@ function exercise(code: string, seed = 0) {
 }
 
 describe("zero emit across the valley", () => {
+  it("compares the three working routes without adding a clock to the player's trace", () => {
+    const scores = [machines, mixed, solution].map(code => {
+      const { result, checks } = runLevel({ code, files, seed: 7, checks: level.checks });
+      expect(result.taskSchedules?.every(s => s.events.every(e => e.time === undefined))).toBe(true);
+      const budget = checks.find(c => c.kind === "treatment-budget");
+      return budget?.kind === "treatment-budget" ? budget.comparison : null;
+    });
+    expect(scores).toEqual(references[level.id]);
+  });
+
   it("counts the separator's sludge even below the pollution and spending limits", () => {
     expect(exercise(starter).score).toMatchObject({
       valid: true,

@@ -5,6 +5,7 @@
  */
 import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
+import type { Score } from "./competition.js";
 import { hasPreparedCulture } from "./compost-lineage.js";
 import type { Ast, RunResult } from "@zeroemit/sim";
 
@@ -20,7 +21,7 @@ export type CheckResult =
   | { kind: "task-concurrency"; peak: number; completed: number; limit: number | null; ok: boolean }
   | { kind: "task-resources"; prepared: number; consumed: number; ok: boolean }
   | { kind: "shared-resource"; prepared: number; applied: number; ok: boolean }
-  | ({ kind: "treatment-budget" } & BudgetResult)
+  | ({ kind: "treatment-budget"; comparison?: Score } & BudgetResult)
   | { kind: "task-link"; linked:number; expected:number; ok:boolean }
   | { kind: "unsupported"; name: string; ok: false };
 

@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 15, fiabilité du classement local.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 16, formulaire et classement public.
 
 ## Historique des jalons
 
@@ -34,6 +34,12 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 15, fiabilité du classement local (#125)
+
+La [recette de 4.8](11-classement.md) à `7a2d7df` vérifie les limites, le rejet des réponses figées et la répétabilité de la clôture. Les 14 tests Node passent sous Debian 13.8 ARM64 et macOS. Les deux tests Vitest de comparaison avec le jeu passent sous macOS. Le rejeu refuse de démarrer quand systemd interdit les espaces de noms dans l’unité de test. L’option V8 est contrôlée, sans mesure de mémoire totale. Ni exécution sur GitHub ni test Nextflow natif. Aucun changement de syntaxe ni de niveau. Le classement en ligne reste inactif.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/125#issuecomment-8001466003)
 
 ### 23 décembre 2026 · 14, stratégies de dépollution et enquête du pont (#68)
 

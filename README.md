@@ -53,12 +53,15 @@ Pour travailler directement sur une mission, place-toi dans son sous-dossier et 
 | Mission | Dossier | Matériel |
 | --- | --- | --- |
 | 6.6 · La version de Charles | `zeroemit/06-06-pinned-readings` | Un clone du jeu pour sélectionner la révision Git ou la copie fournie pour travailler hors ligne |
+| 6.7 · Cinq unités d’écart | `zeroemit/06-07-probe-calibration` | Nextflow, nf-test et awk. Une table TSV pour les deux sondes |
 | 7.1 · Même fichier, deux résultats | `zeroemit/07-01-sealed-kit` | Linux et Apptainer. Premier accès réseau pour construire le kit |
 | 7.2 · Les fûts de la zone G | `zeroemit/07-02-missing-in-the-kit` | Même kit, deux stations |
 | 10.1 · Les deux ruisseaux | `zeroemit/10-01-trace-the-source` | Nextflow et nf-test. La station s’exécute en local sans conteneur |
 | 10.3 · À la prochaine pluie | `zeroemit/10-03-zero-emit` | Nextflow et nf-test. Le drone fournit des relevés synthétiques sans conteneur |
 
 En 6.6, `nextflow list` te permet de retrouver les projets Git du [cache de Nextflow](https://docs.seqera.io/nextflow/cli). Le lancement direct du fichier fourni reste disponible hors ligne.
+
+En 6.7, ouvre `assets/calibration.tsv` dans le dossier du niveau, puis compare les colonnes de `map/round/F01.tsv`. Ici, `assets/` est simplement le nom choisi par l’association pour les ressources livrées avec le pipeline. Le cache Git de 6.6 peut rester vide. Lance `node "$ZE" watch` depuis le dossier de la mission pour reproduire la panne.
 
 Pour 7.1 et 7.2, utilise une machine Linux, ou une VM Linux sur Mac. Lance la CLI et Nextflow dans ce même environnement. Le premier `watch` construit le kit dans `~/.cache/zeroemit/zeroemit-stations-1.sif`. Si ton hébergeur bloque les espaces de noms utilisateur, consulte le [guide du mode local](docs/05-mode-local.md#kit-apptainer). Les autres exercices fonctionnent sans Apptainer.
 

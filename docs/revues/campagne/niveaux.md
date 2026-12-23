@@ -1,6 +1,6 @@
 # Revue Socrate par mission
 
-La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce tableau présente les décisions après vérification, avec la finale 10.3 et la tournée du moulin 5.6 examinées en plus. Les liens ouvrent le scénario, les relevés, les contrôles et les indices de chaque mission. « Corrigé » désigne le point traité dans la ligne. Les tests de compréhension avec un débutant restent à faire.
+La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce tableau présente les décisions après vérification, avec la finale 10.3, la tournée du moulin 5.6 et l’étalonnage 6.7 examinés en plus. Les liens ouvrent le scénario, les relevés, les contrôles et les indices de chaque mission. « Corrigé » désigne le point traité dans la ligne. Les tests de compréhension avec un débutant restent à faire.
 
 [Enquête et actes](README.md) · [Interface](interface.md)
 
@@ -44,6 +44,7 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [6.4](../../../levels/act-06-in-the-field/04-a-profile-for-solvents.yaml) | Garder | Sur D01, le choix du profil change les deux mesures. La comparaison explique l’intérêt du filtre à charbon. |
 | [6.5](../../../levels/act-06-in-the-field/05-strict-inheritance.yaml) | Garder | E02 et E03 dépassent le seuil de cinq. Le diagnostic de syntaxe se rattache à une tournée tangible. |
 | [6.6](../../../levels/act-06-in-the-field/06-pinned-readings.yaml) | À reprendre | La CLI vérifie les sorties. La commande de sélection de révision reste guidée et pourrait quitter le texte du récit. |
+| [6.7](../../../levels/act-06-in-the-field/07-probe-calibration.yaml) | Ajouté | Le lancement depuis l’exercice réussit tandis que nf-test perd la table depuis un autre dossier. Le changement de deux corrections dans une copie modifie bien les deux séries de mesures. |
 | [7.1](../../../levels/act-07-sealed-kits/01-sealed-kit.yaml) | À vérifier | Le désaccord entre Charles et Rachel motive le kit. Le joueur ne voit pas les deux résultats côte à côte. Kit SIF vérifié avec Apptainer. |
 | [7.2](../../../levels/act-07-sealed-kits/02-missing-in-the-kit.yaml) | À vérifier | Le passage d’une seule station en conteneur provoque une panne localisable. Panne de FINISH et six tâches après correction vérifiées sous Apptainer. |
 | [7.3](../../../levels/act-07-sealed-kits/03-station-certificate.yaml) | Garder | Les 9 unités restantes et les 33 retirées permettent de détecter la panne injectée. |

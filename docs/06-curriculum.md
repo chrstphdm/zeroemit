@@ -1,6 +1,6 @@
 # 06 — Curriculum : actes et niveaux
 
-Dix actes, environ 50 niveaux. Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution (voir `02-univers.md`). Les titres sont provisoires ; les nombres de niveaux sont des cibles.
+Dix actes prévus. La branche de développement propose 51 missions sur neuf actes. Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution (voir `02-univers.md`). Les titres sont provisoires ; les nombres de niveaux sont des cibles.
 
 Le fil rouge (les polluants éternels qui reviennent, `02-univers.md`) donne à chaque acte un indice, révélé par son dernier niveau.
 
@@ -19,7 +19,7 @@ Trois types de niveaux :
 | 3.1–3.7 | Qui envoyer sur quel site ? | Ouvrir les relevés, lire la feuille CSV avec son en-tête et joindre les données par identifiant. |
 | 4.1–4.8 | Qu’est-ce que la station a réellement produit ? | Suivre une tâche par relevé, distinguer sol et résidu et inspecter les fichiers de travail. |
 | 5.1–5.6 | L’étape suivante reçoit-elle la bonne pièce ? | Relier des sorties aux entrées, regrouper les lots et identifier une erreur de branchement entre drone, laboratoire et station. |
-| 6–7 | Peut-on rejouer et tester la tournée ? | Inspecter les dossiers de travail natifs, reproduire l’environnement et tester une sortie défectueuse. |
+| 6–7 | Peut-on rejouer et tester la tournée ? | Distinguer le cache Git et les ressources du projet, inspecter les dossiers des tâches, reproduire l’environnement et tester une sortie défectueuse. |
 | 8 | Que coûte la relecture des mesures ? | Distinguer ressources demandées, relances et temps simulé. Le calcul sur archives ne déclenche aucun nouveau prélèvement. |
 | 10.1 et 10.3 | Que prouvent les relevés et le reçu des filtres ? | Rapprocher les sites par identifiant malgré l’ordre du CSV du drone et vérifier la collecte. |
 
@@ -84,7 +84,7 @@ En 5.5, Rachel rappelle depuis la passerelle. En 5.6, les reçus du tamis écart
 5. **O** Garder chaque polluant à 40 unités au plus par site sans résidu abandonné, avec un budget de 14 crédits.
 6. **R** La tournée du moulin. Une station reçoit les mesures brutes. Acheminer les ordres du laboratoire et lire les trois reçus avec `splitCsv`.
 
-## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · ~6 niveaux)
+## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · 7 niveaux)
 
 Indice : en 6.4, les relevés traités montrent la mousse que le séparateur laisse et que le filtre réduit à peine ; en 6.5, le collègue la voit plus épaisse vers l'amont. Le pipeline de 6.5 est le sien.
 
@@ -94,6 +94,7 @@ Indice : en 6.4, les relevés traités montrent la mousse que le séparateur lai
 4. **A** Configuration : `nextflow.config`, sélecteurs `withName` / `withLabel`, profils.
 5. **R** `nextflow lint` signale des erreurs : les corriger.
 6. **A** Retrouver la révision de Charles avec `-r`, puis le dépôt en cache avec `nextflow list`. Comparer le cache des projets, les fichiers de l’exercice et le dossier de travail des tâches.
+7. **R** Cinq unités d’écart. En changeant de dossier de lancement, le drone ne trouve plus `assets/calibration.tsv`. Retrouver la table depuis `projectDir`, puis vérifier les résultats des deux sondes pour F01, F02 et F03. Une même valeur fichier est réutilisée par les tâches des deux processus.
 
 ## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 

@@ -79,11 +79,12 @@ Sous Ubuntu 24.04, le [script d’installation](../.devcontainer/install-apptain
 
 La construction du kit demande les espaces de noms utilisateur et des plages de sous-identifiants pour le compte. Sur une installation standard, vérifier la présence du nom de connexion ou de l’identifiant numérique du compte dans `/etc/subuid` et `/etc/subgid`. Si elles manquent, suivre le [guide d’administration Apptainer](https://apptainer.org/docs/admin/latest/user_namespace.html) avec l’administrateur. Une installation dans un conteneur de développement ne garantit pas que son hôte autorise cette exécution imbriquée. Dans ce cas, utiliser directement Linux ou une VM.
 
-Le premier lancement télécharge la base OCI de Node et installe `procps` dans le kit. Les suivants réutilisent le [fichier SIF local](adr/0034-apptainer.md). Les données se répartissent entre trois emplacements.
+Le premier lancement télécharge la base OCI de Node et installe `procps` dans le kit. Les suivants réutilisent le [fichier SIF local](adr/0034-apptainer.md). Les données se répartissent entre quatre emplacements.
 
 | Emplacement | Que retrouve le joueur ? |
 | --- | --- |
 | `~/.nextflow/assets` ou `NXF_ASSETS` | Les dépôts de pipelines gérés par Nextflow. En 6.6, la copie locale de secours évite ce téléchargement. |
+| `assets/` à la racine du projet | Les fichiers de référence versionnés avec le pipeline. En 6.7, les deux processus reçoivent la même table TSV. |
 | `work/` | Les dossiers des tâches et leurs journaux, dont `.command.err` en 7.2. |
 | `~/.cache/zeroemit/` | Le kit des stations. `zeroemit watch` le construit à partir des commandes de la CLI. |
 

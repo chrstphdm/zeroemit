@@ -14,6 +14,7 @@ Noter la version et le commit affichés près du choix de langue, la langue, le 
 | Moulin, 5.6 | « Pourquoi y a-t-il trois reçus pour deux trajets ? Montre-moi où se prend cette décision. » | Le joueur retrouve la colonne ajoutée au laboratoire, explique le cas limite et distingue les trois fichiers des trois lignes du tableau. |
 | Passage 5 → 6 | « Continue la mission sur le terrain. » | Le joueur trouve le guide, ouvre le bon dossier et repère ce qui change entre la simulation et le vrai Nextflow. Relever les erreurs d’installation séparément. |
 | Acte 6 | « Termine la tournée dans Codespaces. » | Le joueur finit les exercices sans intervention extérieure. Relever le niveau, la première erreur et le moyen de la résoudre. |
+| Sondes, 6.7 | « Le même script marche sur ton poste et échoue chez Charles. Où cherche-t-il sa table ? » | La personne distingue le dossier de lancement, le dossier du projet et le cache Git. Elle sait expliquer les deux valeurs corrigées de F01. |
 | Centre régional | « Montre-moi où le programme s’exécute et combien de temps ça prend. » | La personne distingue configuration, demande de ressources, durée simulée et temps mesuré. |
 | Retour à la vallée | « Montre-moi où Rachel devrait retourner prélever de l’eau et explique ce que le tamis a changé. » | La personne distingue le plastique retenu des mesures des polluants persistants. Elle situe le tronçon à examiner et sait ce qu’il reste à vérifier. |
 
@@ -31,6 +32,7 @@ pnpm build
 pnpm test
 node --test scripts/leaderboard/*.test.mjs scripts/release/licenses.test.mjs
 NXF_AGENT_MODE=false node conformance/check-retry.ts
+NXF_AGENT_MODE=false node conformance/check-calibration.ts
 NXF_AGENT_MODE=false node conformance/check-local-levels.ts
 ```
 

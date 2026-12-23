@@ -4,14 +4,18 @@
 
 ## État actuel
 
-**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 13 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+
+**Prochaine étape.** Reprendre les corrections du simulateur et l’intégration graphique sur leurs bases respectives avant la partie observée. Les [chantiers vers la v1](09-roadmap.md#chantiers-vers-la-v1-au-23-décembre-2026) détaillent l’ordre proposé et les décisions de périmètre.
+
+## Historique des jalons
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020), parcelle en pixel art isométrique (0021, essai), frontières architecturales et indépendance de l'univers (0022), trace v2 et console synchronisée (0023), adaptateur de parcelle vers BiomeRenderer (0024), parcelle illustrée en haute définition (0025).
 - **En attente** : disponibilité GitHub et domaine du nom, passage du formulaire d’issue local à une compétition publique.
 
-## Prochaine étape
+## Plan initial du jalon 2
 
 Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité verte sur tous les niveaux ; retours d'un testeur débutant intégrés ; un non-biologiste termine l'acte 3 sans aide.
 
@@ -30,6 +34,15 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Table d’étalonnage du projet en 6.7 (#68)
+
+`272963e` ajoute « Cinq unités d’écart » en français et anglais. Le premier lancement depuis le dossier de l’exercice affiche les mesures correctes mais nf-test échoue depuis son propre dossier. Le joueur répare le chemin de `assets/calibration.tsv` en utilisant `projectDir`. Les six tâches du drone et du laboratoire partagent une seule table. Le cache de dépôts Git de 6.6 et l’image SIF de 7.1 gardent leurs rôles distincts.
+
+Avec Nextflow 26.10.7 et nf-test 0.9.5, la CLI reproduit la panne puis valide la correction. Le [contrôle de portabilité](../conformance/check-calibration.ts) utilise un répertoire de lancement concurrent et inverse les lignes d’une copie du barème en modifiant les deux corrections. Les six mesures suivent le fichier du projet. Deux appels de `sync` sur la copie locale ajoutent un exercice puis aucun. Le pack contient 51 missions réparties sur neuf actes.
+
+Architecture, types, Svelte, build, 1 156 tests Vitest et 15 tests Node réussis. L’avertissement Vite sur la taille des fichiers persiste. Seul le nouvel exercice a été rejoué en natif lors de cette passe. Les autres exercices, les parcours Chrome et la CI distante n’ont pas été relancés. Le navigateur et la bêta HD restent inchangés.
+
 
 ### 2026-12-23 — Cache des projets en 6.6 et Apptainer en 7.1 et 7.2 (#68)
 

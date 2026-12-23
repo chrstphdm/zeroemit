@@ -3,7 +3,7 @@
   import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
   import { groovy } from "@codemirror/legacy-modes/mode/groovy";
   import { forEachDiagnostic, linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
-  import { EditorSelection, EditorState } from "@codemirror/state";
+  import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
   import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
   import type { Diagnostic } from "@zeroemit/sim";
@@ -14,12 +14,14 @@
     code: string;
     label: string;
     help: string;
+    wrap: boolean;
     onchange: (code: string) => void;
     onrun: () => void;
     lint: (code: string) => Promise<Diagnostic[] | null>;
   }
 
-  let { code, label, help, onchange, onrun, lint }: Props = $props();
+  let { code, label, help, wrap, onchange, onrun, lint }: Props = $props();
+  const wrapping = new Compartment();
   let host: HTMLDivElement;
   let view: EditorView | null = null;
 
@@ -120,7 +122,7 @@
           EditorState.tabSize.of(4),
           // The levels indent by 4; the Groovy mode would otherwise indent new lines by 2.
           indentUnit.of("    "),
-          EditorView.lineWrapping,
+          wrapping.of(wrap ? EditorView.lineWrapping : []),
           StreamLanguage.define(groovy),
           syntaxHighlighting(highlight),
           lintGutter(),
@@ -140,6 +142,13 @@
       }),
     });
     return () => view?.destroy();
+  });
+
+  // Reconfigure the existing document in place, keeping its selection and undo history.
+  $effect(() => {
+    if (view && (wrapping.get(view.state) === EditorView.lineWrapping) !== wrap) {
+      view.dispatch({ effects: wrapping.reconfigure(wrap ? EditorView.lineWrapping : []), scrollIntoView: view.hasFocus });
+    }
   });
 </script>
 

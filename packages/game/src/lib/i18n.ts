@@ -116,9 +116,10 @@ const UI = {
     fr: "Vérifie l’exécuteur du profil et les ressources demandées dans la file simulée.",
     en: "Check the profile’s executor and the resources requested in the simulated queue.",
   },
+  wordWrap: { fr: "Retour visuel à la ligne", en: "Word wrap" },
   editorHelp: {
-    fr: "Ctrl+Entrée (⌘+Entrée sur Mac) lance le code. Échap puis Tab pour sortir de l'éditeur.",
-    en: "Ctrl+Enter (⌘+Enter on Mac) runs the code. Escape then Tab to leave the editor.",
+    fr: "Ctrl+Entrée (⌘+Entrée sur Mac) lance le code. Alt+Z active ou désactive le retour visuel à la ligne. Échap puis Tab pour sortir de l'éditeur.",
+    en: "Ctrl+Enter (⌘+Enter on Mac) runs the code. Alt+Z toggles word wrap. Escape then Tab to leave the editor.",
   },
   plot: { fr: "La parcelle", en: "The plot" },
   plotHelp: { fr: "Les relevés du niveau. Survole une tuile pour le détail.", en: "This level's readings. Hover a tile for the detail." },

@@ -139,6 +139,34 @@
   const next = $derived(LEVELS.slice(LEVELS.findIndex((l) => l.key === current.key) + 1).find((l) => !l.example) ?? null);
 
   let editor = $state<ReturnType<typeof Editor> | null>(null);
+  const WRAP_KEY = "zeroemit:word-wrap";
+  let wrap = $state(readWrap());
+
+  // Option can turn Z into a symbol. On French Mac keyboards its physical code is KeyW.
+  let optionZ = "KeyZ";
+  onMount(() => {
+    if (!MAC) return;
+    const { keyboard } = navigator as Navigator & {
+      keyboard?: { getLayoutMap?(): Promise<ReadonlyMap<string, string>> };
+    };
+    void keyboard?.getLayoutMap?.().then(layout => {
+      for (const [code, key] of layout) {
+        if (key.toLowerCase() === "z") optionZ = code;
+      }
+    }).catch(() => { /* Keep the fallback when the keyboard layout is unavailable. */ });
+  });
+
+  function readWrap(): boolean {
+    try { return localStorage.getItem(WRAP_KEY) === "1"; }
+    catch { return false; }
+  }
+
+  function toggleWrap(): void {
+    wrap = !wrap;
+    try { localStorage.setItem(WRAP_KEY, wrap ? "1" : "0"); }
+    catch { /* The preference still works for this visit. */ }
+  }
+
   /** Replaced whole, never changed in place: kept raw (a trace can be large). */
   let outcome = $state.raw<RunOutcome | null>(null);
   /** The code of the last run, and the code in the editor now. */
@@ -565,6 +593,13 @@
 
   function onKey(event: KeyboardEvent): void {
     if (welcome || importing || mapOpen) return;
+    const optionSymbol = MAC && event.code === optionZ && !/^[a-z]$/i.test(event.key);
+    if (!supplied && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+        !event.isComposing && (event.key.toLowerCase() === "z" || optionSymbol)) {
+      event.preventDefault();
+      if (!event.repeat) toggleWrap();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
       void runCode();
@@ -687,6 +722,18 @@
         {:else}
           <span class="fname">{current.editable}</span>
         {/if}
+        {#if !supplied}
+          <button
+            type="button"
+            class="pill quiet wrap"
+            aria-label={t(lang, "wordWrap")}
+            aria-pressed={wrap}
+            aria-keyshortcuts="Alt+Z"
+            title="{t(lang, 'wordWrap')} ({MAC ? 'Option' : 'Alt'}+Z)"
+            onmousedown={event => event.preventDefault()}
+            onclick={toggleWrap}
+          ><Icon name="wrap" size={18} /></button>
+        {/if}
         <button type="button" class="pill quiet" onclick={resetCode} disabled={running} title={t(lang, "reset")}>
           <Icon name="reset" size={14} />{t(lang, "resetShort")}
         </button>
@@ -720,6 +767,7 @@
           code={code()}
           label={editorLabel}
           help={t(lang, "editorHelp")}
+          {wrap}
           onchange={edited}
           onrun={() => void runCode()}
           lint={lintAndPlan}
@@ -1125,6 +1173,7 @@
   /* The left column: the code alone, or the Flow band above it (paper blocks on the ground). */
   .left {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     min-height: 0;
     border-right: 1px solid var(--hair);
@@ -1165,6 +1214,7 @@
   /* The editor above, the console docked below it like an editor's terminal panel. */
   .work {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     /* Protect the code even before ResizeObserver adjusts a saved console height. */
     grid-template-rows: minmax(var(--code-min), 1fr) auto minmax(96px, var(--console-h));
     min-height: 0;
@@ -1255,7 +1305,25 @@
   }
 
   .file:has(select) { padding-inline: 8px; gap: 5px; }
-  .file:has(select) button { padding-inline: 9px; white-space: nowrap; }
+  .file:has(select) button:not(.wrap) { padding-inline: 9px; white-space: nowrap; }
+
+  .file .wrap {
+    flex: none;
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .file .wrap[aria-pressed="true"] {
+    border-color: var(--act);
+    color: var(--paper);
+    background: var(--act);
+  }
+
+  .file .wrap[aria-pressed="true"]:hover {
+    background: var(--ink2);
+  }
+
   .code:has(.supplied) :global(.editor) { display: none; }
   .supplied { min-height: 0; overflow: auto; padding: 12px 20px; }
   .supplied p { color: var(--ink2); font-weight: 600; margin-bottom: 12px; }

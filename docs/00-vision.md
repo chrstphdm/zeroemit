@@ -32,10 +32,7 @@ La [campagne v1](adr/0036-enquete-du-pont.md) se concentre sur les canaux, les f
 
 ## Périmètre
 
-Dans le périmètre :
-
-- pour la v1, les six actes navigateur du [programme](06-curriculum.md) ;
-- des scores d'optimisation (taux de dépollution, durée, coût, résidus rejetés) et une compétition entre joueurs (`11-classement.md`).
+La v1 comprend les 37 missions des actes 1 à 5 et 8 du [programme](06-curriculum.md). Les défis 4.8 et 5.5 permettent de comparer sa tournée à trois stratégies selon la dépollution, la durée simulée, le coût et les résidus. La [compétition entre joueurs](11-classement.md) reste en développement. La campagne se termine sans compte et sans envoi de code.
 
 Hors périmètre :
 

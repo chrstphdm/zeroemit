@@ -17,6 +17,7 @@ Tu n’as besoin d’aucun terminal ni compte cloud pour jouer. Au centre, tu re
 - Ouvre **Carte** pour retrouver ton itinéraire et ferme-la avec **Échap**. Sur les tuiles, la molette fait défiler la colonne et **Alt + molette** zoome.
 - Quand une mission propose un relevé, ouvre le menu **main.nf** au-dessus du code. Choisis un fichier pour le lire, puis **main.nf** pour reprendre ton brouillon. En 5.6, compare les ordres du laboratoire aux reçus de la station. **Texte brut** montre les fichiers de chaque tâche.
 - Si tu bloques, ouvre un indice. **Solution · 0 pt** remplit l’éditeur et lance le code en un clic. Le niveau aidé reste à zéro point sans effacer un meilleur score antérieur.
+- En 4.8 et 5.5, ouvre **Bilan de la tournée** pour comparer tes résultats à trois stratégies de référence. Ton code reste dans le navigateur. Le [classement de démonstration](docs/11-classement.md) est réservé au développement.
 - Le navigateur garde ta progression sur ce site. Utilise **Exporter** puis **Importer** pour changer de navigateur ou passer de la version en ligne à une version locale.
 
 ## Lancer cette version depuis le dépôt

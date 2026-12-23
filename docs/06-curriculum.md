@@ -1,6 +1,6 @@
 # 06 — Curriculum : actes et niveaux
 
-Dix actes prévus. La branche de développement propose 51 missions sur neuf actes. Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution (voir `02-univers.md`). Les titres sont provisoires ; les nombres de niveaux sont des cibles.
+La [v1](adr/0035-campagne-navigateur.md) propose 37 missions sur les actes 1 à 5 et 8. Les 14 exercices externes des actes 6, 7 et 10 restent dans le dépôt. Le projet à terme prévoit dix actes. Chaque niveau part d'un **problème visible sur la carte** ; le concept Nextflow en est la solution (voir `02-univers.md`). Les titres sont provisoires ; les nombres de niveaux sont des cibles.
 
 Le fil rouge (les polluants éternels qui reviennent, `02-univers.md`) donne à chaque acte un indice, révélé par son dernier niveau.
 
@@ -8,7 +8,7 @@ Trois types de niveaux :
 
 - **A — apprendre** : un problème nouveau, un concept nouveau, un objectif simple ;
 - **R — répare** : un pipeline ou une exécution cassés à diagnostiquer (inspiration SadServers) ;
-- **O — optimise** : réussir, puis améliorer un score (dépollution, durée, coût, résidus) ; histogramme façon Zachtronics, et niveau éligible au classement.
+- **O — optimise** : réussir, puis comparer la dépollution, la durée simulée, le coût et les résidus de sa tournée à ceux de trois stratégies de référence.
 
 ## Des valeurs aux ordres de mission
 
@@ -137,7 +137,7 @@ Les exercices 10.1 et 10.3 restent des prototypes hors v1. Le parcours du joueur
 
 ## Défi permanent — la carte de la semaine
 
-Une nouvelle carte chaque semaine (générée par graine), ouverte au classement (`11-classement.md`).
+Le [classement de la semaine](11-classement.md) est une répétition locale de 4.8 avec des équipes fictives, accessible uniquement en développement. La participation en ligne est reportée.
 
 ## Défi bonus — écrire un niveau
 

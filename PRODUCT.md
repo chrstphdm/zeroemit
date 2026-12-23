@@ -15,26 +15,26 @@ Monorepo pnpm, TypeScript strict (`docs/08-stack-licences.md`). Le jeu navigateu
 - **Joueur type** : connaît bash et un peu de Python ou de R ; ne connaît ni Nextflow, ni Groovy, ni les ordonnanceurs HPC, ni le cloud. Il veut devenir autonome sur Nextflow, en jouant.
 - **Premier utilisateur** : un bio-informaticien qui rejoint une équipe et doit vite être autonome sur Nextflow.
 - **Cible ensuite** : toute personne qui veut apprendre l'orchestration de workflows, quelle que soit sa discipline. Aucune connaissance en biologie n'est demandée.
-- **Joueurs en compétition** : ceux qui optimisent leurs solutions pour le classement.
+- **Joueurs qui optimisent leurs tournées** — Ils comparent le coût, la durée simulée, la dépollution et les résidus de plusieurs stratégies.
 - **Auteurs de packs** : des équipes qui écrivent leurs propres niveaux (par exemple sur leur gabarit de pipeline), chargés avec `--pack`.
 
 ## Product Purpose
 
-Un jeu open source pour apprendre Nextflow en dépolluant une carte découpée en tuiles. Il fait passer le joueur de « je n'ai jamais écrit de Nextflow » à « j'écris un pipeline testé, et je le lance sur mon poste, sur un cluster SLURM et dans le cloud ». Il complète la formation officielle Hello Nextflow sans la remplacer : la formation explique, le jeu entraîne les réflexes et récompense la maîtrise.
+Zero Emit est un jeu open source pour apprendre Nextflow en aidant Rachel à dépolluer la vallée. Le joueur découvre comment les relevés du drone et du laboratoire arrivent aux stations. À la fin de la [campagne v1](docs/adr/0035-campagne-navigateur.md), il sait lire un pipeline, relier des processus et retrouver les mesures qui expliquent un rejet en amont du pont. Le jeu complète la formation officielle Hello Nextflow.
 
-Réussite (jalon 1) : un débutant termine l'acte 6 dans Codespaces sans aide extérieure. Réussite (jalon 2) : un non-biologiste termine l'acte 3 dans le navigateur sans aide.
+Pendant la bêta privée, observer un débutant sans connaissances en biologie terminer l’acte 3 sans aide. Vérifier ensuite qu’il peut expliquer le parcours des reçus du moulin et des analyses du pont.
 
 ## Positioning
 
 - **Chaque concept Nextflow naît d'un problème visible sur la carte** : le joueur rencontre le problème, puis apprend le concept qui le résout.
 - **Du vrai code, vérifié contre le vrai Nextflow** : le simulateur du navigateur couvre un sous-ensemble de la syntaxe stricte, et chaque solution de référence est rejouée dans le vrai Nextflow (test de conformité). Le mode local lance le vrai Nextflow et nf-test.
-- **Le passage à l'échelle comme fil d'Ariane** : une parcelle, une vallée, une région, un pays, un continent ; le même pipeline, de son poste au cloud.
-- **Une compétition sans serveur** : les scores (dépollution, durée, coût, résidus) sont recalculés par une GitHub Action sur des variantes cachées des cartes ; jamais de confiance au score envoyé par le joueur.
+- **Le Flux** montre comment une donnée devient une entrée de tâche, puis un résultat utilisable ailleurs. La carte situe les équipes et les effets des traitements.
+- **Les défis de la v1** proposent un bilan personnel et trois stratégies de référence. Le score de progression dépend de l’aide utilisée.
 
 ## Operating Context
 
-- **Mode navigateur** (actes 1 à 5, 8 et 9 simulés) : éditeur, console, carte en tuiles animée, flux, indices, progression locale, export et import. 100 % statique : aucun backend n'exécute le code des joueurs.
-- **Mode local** (actes 6, 7 et 10) : la CLI `zeroemit` (`init`, `watch`, `hint`, `reset`, `list`, `doctor`) dans un terminal, à côté de l'éditeur du joueur, à la manière de rustlings. Environnement de référence : devcontainer, GitHub Codespaces en un clic.
+- **Campagne sur ordinateur** — Les 37 missions des actes 1 à 5 et 8 se jouent dans le navigateur, avec éditeur, console, carte, Flux, indices, export et import. La progression reste sur l’appareil.
+- **En chantier** — Les actes 6, 7, 9 et 10 restent indiqués dans la navigation. Les exercices externes, Codespaces, les profils de calcul et le cloud sont hors v1. Le moulin mène au centre régional puis à l’épilogue.
 - **Un niveau** : un seul objectif vérifié automatiquement, trois indices progressifs, jamais la solution d'emblée, un lien vers la documentation officielle.
 - Messages d'erreur : la forme de ceux du vrai Nextflow, suivie d'une phrase d'explication pédagogique.
 
@@ -59,7 +59,7 @@ Réussite (jalon 1) : un débutant termine l'acte 6 dans Codespaces sans aide ex
 
 ## Evidence on Hand
 
-- Niveaux réels : `levels/` (actes 6 et 7 complets en mode local), exemple de format dans `levels/examples/`.
+- Le pack dans `levels/` contient 37 missions navigateur et 14 prototypes externes. Le dossier `levels/examples/` illustre le format.
 - Conception : `docs/00-vision.md` à `docs/11-classement.md`, décisions dans `docs/adr/`.
 - Aucun témoignage, aucun chiffre d'usage, aucun joueur réel à ce jour : ne pas en inventer.
 
@@ -69,7 +69,7 @@ Réussite (jalon 1) : un débutant termine l'acte 6 dans Codespaces sans aide ex
 2. Ne jamais mentir sur Nextflow : ce que le jeu montre, le vrai Nextflow le fait aussi.
 3. Un objectif, un retour immédiat : le joueur sait toujours ce qui ne va pas et pourquoi.
 4. Le joueur apprend en lisant du vrai code : tests, configuration et messages sont ceux de l'outil réel.
-5. Aucun serveur, aucune confiance aveugle : tout tourne chez le joueur, et le classement est recalculé.
+5. Le jeu reste autonome. Aucun code de joueur ne quitte le navigateur. Les essais du classement recalculent les résultats à partir de programmes fictifs.
 
 ## Accessibility & Inclusion
 

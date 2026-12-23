@@ -10,7 +10,12 @@ assert.deepEqual(pack.issues, []);
 const levels = pack.levels.filter(({ file, level }) =>
   file.startsWith("act-") && level.mode === "browser"
 ).map(({ level }) => level).sort((a, b) => a.act - b.act || a.order - b.order);
-assert(levels.length > 0);
+// Fail even when a missing or unexpected act changes both the pack and the UI.
+assert.deepEqual(levels.map(l => [l.act, l.order]), [6, 5, 7, 8, 6, 0, 0, 5].flatMap((count, i) =>
+  Array.from({ length: count }, (_, j) => [i + 1, j + 1])));
+assert.deepEqual(levels.slice(-6).map(l => l.id), [
+  "mill-dispatch", "beach-readings", "fork-survey", "willow-sample", "drone-transect", "bridge-evidence",
+]);
 const acts = Array.from(new Set(levels.map(l => l.act)));
 const answer = l => levelFiles(l, "solution").get(typeof l.solution !== "string" && Object.hasOwn(l.solution, "nextflow.config") ? "nextflow.config" : "main.nf");
 
@@ -40,6 +45,12 @@ try {
       await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
       await context.setOffline(true);
       await page.reload();
+      await page.locator(".rail .act.now").waitFor();
+      const unavailable = lang === "fr" ? "En chantier" : "Under construction";
+      const label = lang === "fr" ? "Acte" : "Act";
+      assert.deepEqual(await page.locator(".rail .act.off").evaluateAll(items => items.map(el => el.title)),
+        [6, 7, 9, 10].map(n => label + " " + n + " · " + unavailable));
+      assert.equal(await page.locator(".rail button.act").count(), acts.length);
       for (const level of levels) {
         const number = level.act + "." + level.order;
         await page.waitForFunction(value => document.querySelector("header.head .num")?.textContent === value, number);

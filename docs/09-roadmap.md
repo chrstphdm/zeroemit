@@ -18,7 +18,7 @@ Sur les 51 missions du pack, la v1 en retient 37 dans le navigateur. Les 14 exer
 | 4 | Pendant la bêta privée, faire jouer des débutants et corriger les blocages | Observer la fin de l’acte 3, la transition 5.6 → 8.1 et la fin de 8.5. Vérifier la lecture du Flux, la provenance des fichiers, les priorités d’intervention et la conclusion. Reprendre textes et interface en français et anglais selon les observations. |
 | 5 | Préparer la livraison | Figer le périmètre, vérifier crédits et licences, produire et essayer une archive de bêta privée. Suivre la [procédure de livraison](RELEASING.md) pour les validations avant publication. |
 
-**Périmètre retenu.** Actes 1 à 5 et 8. Le jeu se termine après 8.5. Les cinq exercices d’infrastructure sont [archivés pour les tests du moteur](adr/0036-enquete-du-pont.md). Le cloud, le bonus SLURM réel, les ateliers avec Nextflow et leur essai Codespaces restent hors v1. La compétition publique reste à décider.
+**Périmètre retenu.** Actes 1 à 5 et 8. Le jeu se termine après 8.5. Les cinq exercices d’infrastructure sont [archivés pour les tests du moteur](adr/0036-enquete-du-pont.md). Le cloud, le bonus SLURM réel, les ateliers avec Nextflow et leur essai Codespaces restent hors v1. Le classement de 4.8 est réservé au développement local. La compétition publique est reportée.
 
 ---
 

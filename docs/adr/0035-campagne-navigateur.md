@@ -10,12 +10,14 @@ Après le moulin, le joueur pouvait rejoindre le centre régional. La dernière 
 
 La v1 comprend 37 missions jouables sur ordinateur. Après 5.6, le bouton de niveau suivant conduit à 8.1. La certification de 8.5 ouvre un épilogue bilingue relisible. Les identifiants des missions et des sauvegardes restent stables. Les actes 6, 7, 9 et 10 figurent en chantier. Les 14 exercices en ligne de commande restent dans le dépôt, hors du développement et de la recette joueur de la v1. Le test Codespaces qui avait été décalé à la bêta privée est reporté avec eux.
 
+L’[ADR 0036](0036-enquete-du-pont.md) a remplacé les profils de calcul de l’acte 8 par une enquête dans `main.nf`. Les exercices de configuration restent des cas de test du moteur.
+
 ## Ce que le joueur apprend
 
 | Dans la campagne | Pratique différée |
 | --- | --- |
 | Suivre un fichier d’une tâche à l’autre, lire une erreur en 4.7 | Retrouver la tâche réelle dans les journaux et vérifier les reprises par le cache en 6.1 à 6.3 |
-| Paramétrer un traitement et modifier un profil simulé | Vérifier une révision Git, la syntaxe stricte et les chemins d’un projet avec une table fournie en 6.4 à 6.7 |
+| Paramétrer un traitement et réutiliser un processus fourni | Vérifier une révision Git, la syntaxe stricte et les chemins d’un projet avec une table fournie en 6.4 à 6.7 |
 | Comprendre l’effet des programmes des stations sur un relevé | Construire un kit Apptainer et diagnostiquer son absence dans une tâche en 7.1 et 7.2 |
 | Lire les contrôles du jeu et corriger un pipeline | Écrire des tests de processus et de workflows puis arbitrer un changement de référence en 7.3 à 7.5 |
 | Rapprocher des relevés, vérifier les reçus du moulin et comparer les flacons du pont | Refaire l’enquête des deux ruisseaux et contrôler le bilan des filtres avec ses propres tests en 10.1 et 10.3 |

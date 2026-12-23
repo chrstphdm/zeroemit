@@ -221,7 +221,10 @@ const UI = {
     en: "Each hint you open reduces your score. Your program stays on this device.",
   },
   next: { fr: "Niveau suivant", en: "Next level" },
-  lastOfAct: { fr: "Dernier niveau disponible pour l'instant. La suite arrive bientôt.", en: "The last level available for now. More is on the way." },
+  lastOfAct: {
+    fr: "Fin du parcours navigateur. Pour la suite, suis le guide du README. Si tes exercices sont déjà installés, lance zeroemit sync dans leur dossier.",
+    en: "End of the browser course. Follow the README to continue locally. If you already have the exercises, run zeroemit sync in their folder.",
+  },
   stay: { fr: "Rester ici", en: "Stay here" },
   docs: { fr: "Documentation Nextflow", en: "Nextflow documentation" },
   briefing: { fr: "Briefing", en: "Briefing" },

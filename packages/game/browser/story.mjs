@@ -145,6 +145,7 @@ try {
         await chart.waitFor({state:"detached"});
       }
       if (campaign[index + 1]) await page.locator(".success-actions button").click();
+      else assert.match(await page.locator(".success-actions").innerText(), /zeroemit sync/);
     }
     // A completed act stays readable when the transient score panel is gone.
     const last = campaign.findLast(level => pack.acts?.some(item => item.act === level.act));

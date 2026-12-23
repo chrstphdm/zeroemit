@@ -48,3 +48,25 @@ done
 ```
 
 Le parcours hors ligne utilise les solutions pour tester toutes les certifications et le fichier de progression. Il ne valide ni la difficulté ni le passage pédagogique entre les actes. Conserver les comptes rendus de ces essais séparément des résultats d’intégration.
+
+## Construction graphique locale
+
+La campagne de développement reprend les quatre révisions de `release/components.json`. Les sources de BiomeRenderer et FlowRenderer vont dans `.zeroemit/biomerenderer` et `.zeroemit/flowrenderer`. Les deux révisions de Zero Emit pour les illustrations et le terrain vont dans `.zeroemit/rc-art-source` et `.zeroemit/rc-terrain-source`. Partir de copies propres de ces quatre révisions. La compilation des moteurs et du consommateur installe leurs dépendances verrouillées. Le test historique de BiomeRenderer 6.2 utilise son propre dossier, distinct de la version 6.7 du rendu HD.
+
+```sh
+(cd .zeroemit/biomerenderer && npm ci && npm run test:consumer)
+(cd .zeroemit/flowrenderer && npm ci && npm run build && npm run check:visual)
+pnpm typecheck
+bash scripts/release/prepare-renderers.sh
+export ZEROEMIT_RC_RENDERERS="$PWD/.zeroemit"
+export VITE_RC_FLOW=1 VITE_RC_BIOME=1 VITE_RC_HD=1
+pnpm --filter @zeroemit/game check
+pnpm build
+pnpm exec vitest run packages/game/src/lib/rc-renderer-contract.test.ts
+node packages/game/browser/check-notices.mjs --rc
+pnpm release:artifacts
+```
+
+Le manifeste identifie le jeu, les sources de la CLI et les niveaux par révision. Le ZIP contient le jeu navigateur. La CLI se construit dans la même copie de travail et reste séparée. Sans les trois variables Vite, la construction ordinaire conserve le graphe SVG et les tuiles accessibles. Son manifeste indique des références graphiques nulles.
+
+Servir le ZIP extrait et vérifier que `build-info.json` correspond au commit attendu. Depuis la racine du dépôt, avec les variables de navigateur définies plus haut, lancer `node packages/game/browser/renderers.mjs`. Vérifier les missions 4.1, 5.1 et 8.1. À 1 100 × 600, les nœuds doivent apparaître dans le cadre dès la sélection de FlowRenderer. Le retour en SVG conserve la hauteur de l’éditeur.

@@ -22,3 +22,6 @@ results/
 # impeccable review captures (regenerated)
 **/.impeccable/review/
 release-out/
+
+# Local renderer adapters and generated texture atlases.
+/packages/game/src/rc-generated/

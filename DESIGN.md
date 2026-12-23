@@ -362,3 +362,7 @@ Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`F
 - **Don't** faire d'un jeton un pictogramme : un jeton est une copie de la donnée, jamais une icône qui la représente.
 - **Don't** descendre sous 12px hors du SVG du Flux ; 11px et 10.5px y restent l'exception des données du plan.
 - **Don't** inventer un signe de station : un opérateur sans signe fixé ici prend le point.
+
+### Aperçu local avec les moteurs graphiques
+
+Le rendu HD partage la colonne de mission avec les données des tuiles. Ces dernières restent consultables au clavier. La molette fait défiler la colonne et Alt + molette zoome sur le terrain. Le Flux conserve le dessin SVG et propose la vue détaillée de FlowRenderer sur le même pas de lecture. Dans une bande basse, le graphe occupe la hauteur disponible et le détail de la transition se lit en faisant défiler la bande. La sélection du moteur ne redimensionne pas l’éditeur.

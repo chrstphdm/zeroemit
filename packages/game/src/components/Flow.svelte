@@ -3,6 +3,7 @@
   import type { Trace, TraceEvent } from "@zeroemit/sim";
   import { globToRegex } from "@zeroemit/sim/glob";
   import { untrack } from "svelte";
+  import RcFlowView from "./RcFlowView.svelte";
   import { cubicOut } from "svelte/easing";
   import { fade } from "svelte/transition";
   import { COLUMN_TOP, gathers, layout, placeTokens, Replay, ROW_H, ROWS, STATION_R, tileOf, visibleSteps, waits, type FlowLayout, type PlacedNode, type Token } from "../lib/flow.js";
@@ -24,6 +25,8 @@
     trace: Trace;
     /** The code the trace comes from, to read each call's arguments. */
     code: string;
+    stdout?: readonly string[] | undefined;
+    viewLines?: readonly string[] | undefined;
     seed: number;
     tiles: readonly Tile[];
     lang: Lang;
@@ -42,7 +45,7 @@
     ongoto: (line: number, column: number) => void;
   }
 
-  let { trace, code, seed, tiles, lang, big, ontoggle, onreseed, busy = false, onview, onposition, onlight, ongoto }: Props = $props();
+  let { trace, code, stdout, viewLines, seed, tiles, lang, big, ontoggle, onreseed, busy = false, onview, onposition, onlight, ongoto }: Props = $props();
 
   const REDUCED = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   /** Time on screen of each kind of event, at speed 1 (ms). */
@@ -71,6 +74,9 @@
 
   let replay = new Replay(untrack(() => trace));
   let frame = $state(0);
+  let rcEnabled = $state(false);
+  const rcAvailable = import.meta.env.VITE_RC_FLOW === "1";
+  let observedIndex = $state(-1);
   let tokens = $state.raw<Token[]>([]);
   let viewed = $state.raw<ReadonlyMap<number, number>>(new Map());
   let playing = $state(false);
@@ -91,6 +97,7 @@
       viewed = new Map();
       hover = null;
       onview(null);
+      observedIndex = -1;
       onposition(next, -1);
       playing = next.events.length > 0 && !REDUCED;
     });
@@ -115,7 +122,8 @@
     viewed = new Map(replay.views());
     const event = trace.events[steps[frame - 1]!]!;
     onview(event.type === "view" ? event.stdout : null);
-    onposition(trace, steps[frame - 1]!);
+    observedIndex = steps[frame - 1]!;
+    onposition(trace, observedIndex);
   }
 
   function toggle(): void {
@@ -135,7 +143,8 @@
     tokens = replay.tokens();
     viewed = new Map(replay.views());
     onview(null);
-    onposition(trace, trace.events.length - 1);
+    observedIndex = trace.events.length - 1;
+    onposition(trace, observedIndex);
   }
 
   function restart(play: boolean): void {
@@ -144,6 +153,7 @@
     tokens = [];
     viewed = new Map();
     onview(null);
+    observedIndex = -1;
     onposition(trace, -1);
     playing = play && !REDUCED;
   }
@@ -310,6 +320,11 @@
       {/if}
     </p>
     <div class="tools">
+      {#if rcAvailable}
+        <button type="button" class="pill quiet" aria-pressed={rcEnabled} onclick={() => { rcEnabled = !rcEnabled; onlight(EMPTY); }}>
+          {rcEnabled ? "SVG" : "FlowRenderer (beta)"}
+        </button>
+      {/if}
       {#if onreseed !== undefined && !planned}
         <button type="button" class="pill quiet reseed" aria-label={t(lang, "flowReseed")} onclick={onreseed} disabled={busy} title={t(lang, "flowReseedTip")}>
           <Icon name="shuffle" size={14} />
@@ -324,9 +339,14 @@
     </div>
   </div>
 
+  {#if rcAvailable && rcEnabled}
+    <div class="stage rc-stage">
+      <RcFlowView {trace} {stdout} {viewLines} cursor={observedIndex + 1} {lang} ongoto={ongoto} onfallback={() => { rcEnabled = false; }} />
+    </div>
+  {:else}
   <div class="stage" style:--w={viewWidth} style:--h={plan.height}>
     <svg viewBox="0 0 {viewWidth} {plan.height}" role="group" aria-label={t(lang, "flowLabel")}>
-      <!-- Links: the same ink as the prologue. -->
+      <!-- Links: light act tint, under everything. -->
       {#each plan.edges as edge (edge.id)}
         <path class="line" d={path(edge.points)} />
       {/each}
@@ -455,7 +475,9 @@
 
   </div>
 
-  {#if hover !== null}
+  {/if}
+
+  {#if !rcEnabled && hover !== null}
     <div class="pop" class:above={hover.above} style:left="{hover.x}px" style:top="{hover.y}px" aria-hidden="true">
       <p class="pop-value">{hover.token.value.text}</p>
       <p class="pop-place"><Rich text={placeText(hover.token)} /></p>
@@ -608,6 +630,32 @@
     max-width: 100%;
     margin-left: auto;
     align-self: center;
+  }
+
+  /* Fit the graph to the visible band. Keep the renderer’s detail rows below it
+     in the same scroll area, including at the minimum desktop height. */
+  .stage.rc-stage {
+    display: block;
+    container-type: size;
+    padding: 0;
+  }
+
+  .rc-stage :global(.flow-panel) {
+    min-height: 0;
+    height: auto;
+  }
+
+  .rc-stage :global(.flow-view) {
+    order: -1;
+    flex: none;
+    min-height: 0;
+    height: max(72px, 100cqh - 126px);
+  }
+
+  @container (max-height: 220px) {
+    .rc-stage :global(.flow-view) { height: max(72px, 100cqh); }
+    .rc-stage :global(.svelte-flow__controls) { margin: 0; }
+    .rc-stage :global(.svelte-flow__controls-button) { width: 24px; height: 24px; }
   }
 
   .tools .pill {

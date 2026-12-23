@@ -44,8 +44,18 @@ if (built.commit !== commit || built.version !== version) {
   throw new Error(`packages/game/dist was built from ${built.version} ${built.commit}, not ${version} ${commit}: run \`pnpm build\` again.`);
 }
 const epoch = Number(process.env.SOURCE_DATE_EPOCH ?? run("git", ["log", "-1", "--format=%ct", commit]));
-const components = JSON.parse(readFileSync(join(root, "release/components.json"), "utf8"));
-delete components.$comment;
+// Only advertise graphics actually present in this build. A partial configuration
+// fails the same notice and feature checks as an incomplete HD bundle.
+const integrated = built.features?.hd === true;
+run(process.execPath, ["packages/game/browser/check-notices.mjs", ...(integrated ? ["--rc"] : [])]);
+const pins = JSON.parse(readFileSync(join(root, "release/components.json"), "utf8"));
+const components = Object.fromEntries(Object.entries(pins).map(([key, sha]) => [key, integrated ? sha : null]));
+const { loadPack } = await import("../../packages/levels/dist/node.js");
+const pack = await loadPack(join(root, "levels"));
+if (pack.issues.length) throw new Error("Cannot package a campaign with invalid levels");
+const missions = pack.levels.filter(({ file }) => file.startsWith("act-"));
+const count = mode => missions.filter(({ level }) => level.mode === mode).length;
+const tree = path => run("git", ["rev-parse", commit + ":" + path]);
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
@@ -65,8 +75,24 @@ const zip = join(out, `${base}.zip`);
 run("zip", ["-X", "-D", "-q", zip, "-@"], { cwd: join(out, ".stage"), input: files.join("\n") + "\n", env: { ...process.env, TZ: "UTC" } });
 rmSync(join(out, ".stage"), { recursive: true, force: true });
 
-// 2. SBOM (CycloneDX) and licenses of the game's production dependencies, from the lockfile.
-writeFileSync(join(out, `${base}.cdx.json`), run("pnpm", ["--filter", "@zeroemit/game", "sbom", "--sbom-format", "cyclonedx", "--sbom-type", "application", "--lockfile-only"]) + "\n");
+// 2. Start with the workspace graph. The pinned renderers are built separately
+// with npm, so also inventory modules observed in the final Vite chunks.
+const sbom = JSON.parse(run("pnpm", ["--filter", "@zeroemit/game", "sbom", "--sbom-format", "cyclonedx", "--sbom-type", "application", "--lockfile-only"]));
+const notices = readFileSync(join(dist, "THIRD-PARTY-NOTICES.txt"), "utf8");
+const inventory = new Map(sbom.components.map(c => [[c.group, c.name].filter(Boolean).join("/") + "@" + c.version, c]));
+for (const [, id, version, license] of notices.matchAll(/^=== (.+)@([^@ ]+) \((.+)\) ===$/gm)) {
+  const key = id + "@" + version;
+  if (inventory.has(key)) continue;
+  const engine = id === "biomerenderer" || id === "flowrenderer";
+  const name = id.split("/").at(-1);
+  const group = id.startsWith("@") ? id.split("/")[0] : undefined;
+  const purl = engine ? `pkg:github/chrstphdm/${id}@${components[id]}` : `pkg:npm/${id.replace(/^@/, "%40")}@${version}`;
+  // Do not infer transitive dependency edges from chunk membership.
+  const component = { type: "library", group, name, version, "bom-ref": purl, purl, licenses: [{ expression: license }] };
+  inventory.set(key, component);
+  sbom.components.push(component);
+}
+writeFileSync(join(out, `${base}.cdx.json`), JSON.stringify(sbom, null, 2) + "\n");
 // pnpm lists the store paths of each package: machine-specific, so they are dropped.
 for (const entries of Object.values(licenses)) for (const entry of entries) delete entry.paths;
 writeFileSync(join(out, `${base}.licenses.json`), JSON.stringify(licenses, null, 2) + "\n");
@@ -82,6 +108,8 @@ const manifest = {
   version,
   game: { commit, commitShort: commit.slice(0, 12), sourceDateEpoch: epoch },
   components,
+  cli: { commit, sourceTree: tree("packages/cli"), bundled: false },
+  levels: { commit, sourceTree: tree("levels"), browser: count("browser"), local: count("local") },
   toolchain: { node: process.version, pnpm: run("pnpm", ["--version"]), packageManager: pkg.packageManager, platform: `${process.platform}-${process.arch}` },
   dependencies: { lockfile: "pnpm-lock.yaml", lockfileSha256: sha256(join(root, "pnpm-lock.yaml")), sbom: `${base}.cdx.json`, licenses: `${base}.licenses.json` },
   verification: { ciRun, gates: (process.env.ZEROEMIT_GATES ?? "").split(",").filter(Boolean) },

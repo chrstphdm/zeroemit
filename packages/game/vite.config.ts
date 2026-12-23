@@ -1,6 +1,8 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { bundleNotices } from "./vite-notices.js";
 import { offline } from "./vite-offline.js";
 
 import { execFileSync } from "node:child_process";
@@ -18,16 +20,36 @@ function commitOf(): string {
   }
 }
 const commit = commitOf();
+const features = { flow: false, biome: false, hd: false };
 
 // Static site: relative base so it works on GitHub Pages under any path.
 export default defineConfig({
   base: "./",
   define: { __GAME_VERSION__: JSON.stringify(version), __GAME_COMMIT__: JSON.stringify(commit) },
   plugins: [
-    svelte(),
+    // FlowRenderer lives outside packages/game. Keep scoped CSS independent of the checkout path.
+    svelte({ compilerOptions: { rootDir: fileURLToPath(new URL("../../", import.meta.url)) } }),
+    bundleNotices(),
+    {
+      name: "zeroemit-build-info",
+      apply: "build",
+      configResolved({ env }) {
+        features.flow = env["VITE_RC_FLOW"] === "1";
+        features.biome = env["VITE_RC_BIOME"] === "1";
+        features.hd = env["VITE_RC_HD"] === "1";
+      },
+      // A prepared checkout can still build the standard game. Avoid importing
+      // any generated PNGs before tree shaking eliminates the unused adapter.
+      load(id) {
+        if (!features.biome && id.endsWith("/rc-generated/biome.ts")) return "export {}";
+        if (!features.flow && id.endsWith("/rc-generated/flow.mjs")) return "export {}";
+      },
+      generateBundle() {
+        const source = JSON.stringify({ version, commit, features }) + "\n";
+        this.emitFile({ type: "asset", fileName: "build-info.json", source });
+      },
+    },
     offline(),
-    // build-info.json: the version and commit of this build, checked by scripts/release/build-artifacts.mjs.
-    { name: "zeroemit-build-info", apply: "build", generateBundle() { this.emitFile({ type: "asset", fileName: "build-info.json", source: JSON.stringify({ version, commit }) + "\n" }); } },
   ],
   worker: { format: "es" },
   server: { fs: { allow: ["../.."] } },

@@ -29,6 +29,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Retour dans la vallée et retrouvailles avec Rachel (#68)
+
+Sur la branche locale `feat/dev-homecoming-local`, les six pages en français et anglais partent des bateaux en liège du joueur et de Rachel. Le registre du gardien explique les rejets dissimulés de l’usine. L’association montre le tamis et l’écrémeur avant de confier la tournée au joueur. Les 10 unités restent une priorité de transport. Les notions de programmation arrivent dans les niveaux. Le schéma du tamis utilise toujours la simulation de 4.1. Les textes des actes 1, 2 et 4, le document d’univers et DESIGN.md suivent ce fil (`7fb7019`).
+
+La version de développement locale `3c761fc` propose « Recharger » dès le prologue (`98542be`) et renouvelle les fichiers sans nom versionné lors de l’installation hors ligne. Chrome pouvait réutiliser un ancien index HTML encore valide dans le cache HTTP. Le test `browser/update.mjs` reproduit le défaut avant correction. Le passage réel de `0321dd4` à `3c761fc` conserve le brouillon. Une version antérieure à `98542be` affiche encore la proposition depuis un niveau.
+
+Sous Node 24, les 1 005 tests, l’architecture, les types, Svelte et le build passent. Chrome a validé les six scènes en 1 100 × 600, la carte, les solutions, les écrans d’acte et les 29 niveaux hors ligne en français et anglais, avec export et réimport. Aucune modification du simulateur ou des solutions. La conformité native Nextflow et nf-test n’ont pas été relancés. Bêta HD inchangée. À vérifier auprès d’un débutant, le passage de la fiche du dépôt au premier exercice.
+
 ### 2026-12-23 — Relecture de la carte et des consignes (#68)
 
 Les arrêts 1.1 et 5.2 désignent la cour et l’entrée des dépôts. Les sites gardent leurs propres noms sur la carte. Pour les niveaux 4.6 et 4.8, l’affichage lit directement la cible et le plafond vérifiés par le jeu. Les tests font varier le seuil de la carte pour détecter les confusions. Correctifs de `fc03d3e` repris en `c6c3df2`.

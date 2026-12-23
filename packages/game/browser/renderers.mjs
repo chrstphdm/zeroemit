@@ -103,6 +103,14 @@ try {
           disk !== getComputedStyle(el.querySelector("text")).fill;
       }), "Unreadable receipt counter");
       assert(await fits(), "Clipped end of the chain");
+      await page.locator("button.solution").focus();
+      await page.keyboard.press("Tab");
+      await page.locator(".cm-content:focus").waitFor();
+      await page.keyboard.press("PageDown");
+      await page.waitForFunction(() => document.querySelector(".cm-scroller").scrollTop > 0);
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Tab");
+      assert(!await page.locator(".cm-content").evaluate(el => el === document.activeElement));
     }
     assert.deepEqual(errors, []);
     console.log(level, lang, width, "HD, visible graph, SVG, editor and revision verified");

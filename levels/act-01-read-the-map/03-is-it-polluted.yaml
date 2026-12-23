@@ -9,23 +9,23 @@ title:
   en: Where should the truck go?
 story:
   fr: >
-    Le camion du séparateur attend sa feuille de route. Il se déplace au-dessus de 10 unités
-    d’hydrocarbures. Six relevés sont arrivés, mais celui de A03 est vide. Toute la tournée
-    est bloquée.
+    Le chauffeur attend la liste des arrêts. Le programme parcourt les six fiches avec `each`.
+    Sur A03, toute la rubrique des polluants manque. « Pour la tournée, compte zéro si tu ne
+    trouves pas de mesure d’huile. Je rappellerai l’équipe. »
   en: >
-    The separator truck is waiting for its route. It goes to tiles with more than 10 units of
-    oil. Six readings came in, but A03’s is empty. The whole trip is on hold.
+    The driver is waiting for the list of stops. The program goes through all six sheets using
+    `each`. The entire pollutants section is missing on A03. “For this trip, use zero if
+    there’s no oil reading. I’ll call the crew back.”
 goal:
-  fr: "Le code s'arrête sur A03, dont le relevé est vide. Classe chaque tuile selon ses hydrocarbures : `polluted`, `below threshold` ou `clean`."
-  en: "The code stops at A03, whose reading is empty. Sort each tile by its oil: `polluted`, `below threshold` or `clean`."
+  fr: "Classe les tuiles selon l’huile relevée. Au-dessus de 10, écris `polluted`, de 1 à 10 `below threshold`, sinon `clean`."
+  en: "Classify each tile by its oil reading. Print `polluted` above 10, `below threshold` from 1 to 10 and `clean` otherwise."
 debrief:
   fr: >
-    Seule A01 reçoit le camion. B02 attendra avec ses 6 unités d’huile. Sur A02, B01 et
-    B03, `clean` signifie qu’il n’y a pas d’huile. D’autres polluants y sont encore
-    présents.
+    Le camion part pour A01. B02 attendra avec ses 6 unités d’huile. Sur A03, `clean` vient du
+    zéro provisoire. Rachel appelle l’équipe pour vérifier.
   en: >
-    Only A01 gets a visit. B02 will have to wait with its 6 units of oil. On A02, B01 and
-    B03, `clean` means there’s no oil. Other pollutants are still there.
+    The truck heads for A01. B02 will have to wait with its 6 units of oil. A03 says `clean`
+    because of the temporary zero. Rachel calls the crew to check.
 concepts: [if-else, comparison, safe-navigation, elvis, each]
 map:
   threshold: 10
@@ -62,10 +62,10 @@ checks:
         - "B02: below threshold"
         - "B03: clean"
 hints:
-  - fr: "Lance le code : il s'arrête sur A03, dont les polluants valent `null`."
-    en: "Run the code: it stops on A03, whose pollutants are `null`."
-  - fr: "`?.` lit une propriété sans erreur quand l'objet est `null` (le résultat est alors `null`), et `?:` donne une valeur de secours à ce qui est faux ou `null`."
-    en: "`?.` reads a property without an error when the object is `null` (the result is then `null`), and `?:` gives a fallback to whatever is false or `null`."
+  - fr: "Compare A02 et A03. Sur A02, il manque la clé `oil`. Sur A03, c’est toute la table `pollutants` qui vaut `null`. À quel moment le programme s’arrête-t-il ?"
+    en: "Compare A02 and A03. A02 lacks the `oil` key. On A03 the whole `pollutants` table is `null`. Where does the program stop?"
+  - fr: "Avec `?.`, la lecture de `oil` donne `null` quand la table manque. Utilise ensuite `?:` pour prévoir une valeur de secours avant la comparaison."
+    en: "With `?.`, reading `oil` returns `null` when the table is missing. Then use `?:` to supply a fallback before the comparison."
   - fr: "`def oil = r.pollutants?.oil ?: 0`, puis `if (oil > threshold) { … } else if (oil > 0) { … } else { … }`."
     en: "`def oil = r.pollutants?.oil ?: 0`, then `if (oil > threshold) { … } else if (oil > 0) { … } else { … }`."
 solution: |

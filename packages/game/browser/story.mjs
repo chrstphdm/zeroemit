@@ -32,6 +32,9 @@ try {
     for (const [index, level] of campaign.entries()) {
       const number = `${level.act}.${level.order}`;
       await page.waitForFunction(id => document.querySelector(".head .num")?.textContent === id, number);
+      assert.equal(plain(await page.locator(".level.current .name").innerText()), plain(level.title[lang]), number);
+      assert.equal(plain(await page.locator(".goal p").innerText()), plain(level.goal[lang]), number);
+      assert.equal(plain(await page.locator(".briefing .story > p").first().innerText()), plain(level.story[lang]), number);
       const route = page.locator(".band .route");
       const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3"].includes(number);
       assert.equal(await page.locator(".tile .seam").count(), 0, number);
@@ -50,6 +53,22 @@ try {
         assert.equal(await page.locator(".act-story[open]").count(), 0, number);
       }
       assert.equal(await page.locator(".debrief").count(), 0);
+      // Try the starters that introduce the console and the first channel.
+      // Even at minimum desktop size the result should be visible after Run.
+      if (number === "1.1" || number === "2.1") {
+        await page.setViewportSize({ width: 1100, height: 600 });
+        await page.locator("header.head .go").click();
+        if (number === "2.1") {
+          await page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" }).click();
+        }
+        const output = page.locator(".console .line");
+        await output.first().waitFor();
+        assert.equal(await output.count(), 1);
+        assert.match(await output.innerText(), number === "1.1" ? /\$\{tile\}/ : /^map\/tiles\/A01\.json$/);
+        assert(await output.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), number);
+        assert.equal(await page.locator(".success").count(), 0);
+        await page.setViewportSize({ width, height: 720 });
+      }
       await page.locator("button.solution").click();
       await page.locator(".success").waitFor();
       assert.equal(await page.locator(".act-story:not(.closing)[open]").count(), 0);

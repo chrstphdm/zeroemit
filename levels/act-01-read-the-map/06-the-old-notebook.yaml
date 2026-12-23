@@ -5,27 +5,28 @@ order: 6
 kind: fix
 mode: browser
 title:
-  fr: Le carnet de l'équipe précédente
-  en: The previous team's notebook
+  fr: Une note au crayon
+  en: A note in pencil
 story:
   fr: >
-    Dans le carnet de l’équipe précédente, Rachel retrouve trois relevés et une note au
-    crayon. « Mousse blanche, encore. » Pour comparer les chiffres, elle te confie leur
-    ancien code de calcul. La syntaxe stricte de Nextflow le refuse.
+    Rachel revient des archives de l’association avec le carnet de l’équipe précédente. «
+    Mousse blanche, encore. » La date est effacée. Pour retrouver les endroits visités ce
+    jour-là, elle ouvre le programme joint aux trois relevés. Nextflow, le logiciel de
+    l’association, refuse de le lancer.
   en: >
-    Rachel finds three readings and a pencilled note in the previous team’s notebook. “White
-    foam again.” She hands you their old calculations so you can compare the numbers.
-    Nextflow’s strict syntax rejects the code.
+    Rachel comes back from the group’s archives with the previous crew’s notebook. “White foam
+    again.” The date has faded. To find out where the crew went that day, she opens the
+    program saved with their three readings. The group’s software, Nextflow, won’t run it.
 goal:
-  fr: "La syntaxe stricte refuse le carnet. Remplace une à une les constructions refusées, jusqu'à ce qu'il affiche de nouveau son bilan."
-  en: "The strict syntax refuses the notebook. Replace the refused constructs one by one, until it prints its summary again."
+  fr: "Corrige une à une les erreurs de syntaxe stricte pour retrouver le bilan de l’équipe."
+  en: "Fix the strict syntax errors one by one to recover the crew’s report."
 debrief:
   fr: >
-    Le carnet fonctionne à nouveau. Deux tuiles portent des hydrocarbures, A01 et B01. La
-    mousse blanche, elle, était déjà là quand l’équipe précédente faisait ses relevés.
+    Dans le carnet, deux tuiles portaient de l’huile ce jour-là, A01 et B01. La note sur la
+    mousse est en marge. Aucun numéro de tuile à côté.
   en: >
-    The notebook works again. Two tiles show oil, A01 and B01. The white foam was already
-    there when the previous team took its readings.
+    In the old notebook, two tiles had oil that day, A01 and B01. The note about foam is in
+    the margin. There’s no tile number beside it.
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10
@@ -58,10 +59,10 @@ checks:
         - "2"
   - exit: success
 hints:
-  - fr: "Lis la première erreur, corrige-la, relance : la suivante apparaît. Il y a quatre constructions à remplacer."
-    en: "Read the first error, fix it, run again: the next one shows up. There are four constructions to replace."
-  - fr: "`switch` devient `if`/`else`, `for` devient `each`, `count++` disparaît (la variable `count` ne sert à rien), et `it` devient un paramètre nommé."
-    en: "`switch` becomes `if`/`else`, `for` becomes `each`, `count++` goes away (the `count` variable is useless), and `it` becomes a named parameter."
+  - fr: "Commence par la première erreur de la console. Clique sur son numéro de ligne pour la retrouver dans le code. Relance après chaque correction."
+    en: "Start with the first console error. Click its line number to find it in the code. Run again after each fix."
+  - fr: "Parcours les fiches avec `each` et remplace `switch` par `if` et `else`. La dernière ligne compte déjà les tuiles. Tu peux enlever le compteur `count` et nommer le paramètre de `findAll`."
+    en: "Go through the sheets with `each` and replace `switch` with `if` and `else`. The last line already counts tiles. Remove the `count` counter and name the parameter of `findAll`."
   - fr: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, puis `readings.findAll { r -> r.oil > 0 }.size()`."
     en: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, then `readings.findAll { r -> r.oil > 0 }.size()`."
 solution: |

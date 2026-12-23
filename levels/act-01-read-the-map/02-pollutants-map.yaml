@@ -5,28 +5,27 @@ order: 2
 kind: learn
 mode: browser
 title:
-  fr: Ce que contient une tuile
-  en: What a tile holds
+  fr: Au dos de la fiche
+  en: On the back
 story:
   fr: >
-    Au dos de la fiche du dépôt, tu trouves une mesure pour les métaux. Et les solvants ?
-    Sur l’ordinateur, les mesures sont rangées dans une table appelée `map`.
-    Le nom de chaque polluant sert de clé pour retrouver sa mesure.
+    Le 8 est en face de « métaux ». La case des solvants est vide. « Tu peux vérifier si on a
+    reçu la mesure ? » Sur l’ordinateur, `reading.pollutants` est une table appelée `map`.
+    Chaque nom, comme `oil`, sert de clé pour retrouver une valeur.
   en: >
-    On the back of the depot sheet you find a reading for metals. What about solvents?
-    The computer stores the readings in a table called a `map`. Each pollutant’s name
-    is the key you use to look up its reading.
+    The 8 is next to “metals”. The box for solvents is blank. “Can you check whether we got a
+    reading?” On the computer, `reading.pollutants` is a table called a `map`. Each name, like
+    `oil`, is a key you can use to look up a value.
 goal:
-  fr: "Le code n'affiche que `A01`. Affiche ses hydrocarbures, ses métaux, ses solvants, puis s'il a la clé `solvents`."
-  en: "The code only prints `A01`. Print its oil, its metals, its solvents, then whether it has the `solvents` key."
+  fr: "Affiche `oil`, `metals` et `solvents`, une valeur par ligne, puis indique si la clé `solvents` existe."
+  en: "Print `oil`, `metals` and `solvents` on separate lines, then print whether the `solvents` key exists."
 debrief:
   fr: >
-    A01 contient 42 unités d’hydrocarbures et 8 de métaux. Pour les solvants, tu lis `null`.
-    La réponse `false` de `containsKey` confirme que la fiche ne comporte aucune mesure de
-    solvants.
+    Les 42 unités d’huile et les 8 de métaux sont bien là. Pour les solvants, `null` puis
+    `false` confirment que la clé manque. Rachel écrit « à vérifier » dans la case vide.
   en: >
-    A01 has 42 units of oil and 8 of metals. The solvent reading is `null`. The `false`
-    result from `containsKey` confirms that the card has no entry for solvents.
+    The 42 units of oil and 8 of metals are there. For solvents, `null` followed by `false`
+    confirms the key is missing. Rachel writes “check” in the empty box.
 concepts: [map, map-access, containsKey]
 map:
   threshold: 10
@@ -45,10 +44,10 @@ checks:
         - "null"
         - "false"
 hints:
-  - fr: "`reading.pollutants` est une map ; on lit une de ses valeurs avec un point, ou avec des crochets."
-    en: "`reading.pollutants` is a map; you read one of its values with a dot, or with square brackets."
-  - fr: "Une clé absente ne fait pas d'erreur : sa valeur est `null`. Pour savoir si une clé existe, une map a une méthode dédiée."
-    en: "A missing key is not an error: its value is `null`. To know whether a key exists, a map has a dedicated method."
+  - fr: "Observe `reading.tile`. Le point sert à ouvrir une rubrique de la fiche. Les trois mesures que tu cherches sont dans `reading.pollutants`."
+    en: "Look at `reading.tile`. The dot lets you pick a field on the sheet. All three readings you need belong to `reading.pollutants`."
+  - fr: "Lis chaque mesure avec un second point. Une clé absente donne `null`. Pour vérifier la présence de la clé elle-même, utilise `containsKey`."
+    en: "Use a second dot for each reading. A missing key gives you `null`. To check for the key itself, use `containsKey`."
   - fr: "`reading.pollutants.oil`, puis `.metals`, puis `.solvents`, puis `reading.pollutants.containsKey('solvents')`."
     en: "`reading.pollutants.oil`, then `.metals`, then `.solvents`, then `reading.pollutants.containsKey('solvents')`."
 solution: |

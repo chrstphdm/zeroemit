@@ -27,7 +27,7 @@ const UI = {
   demoSieve: { fr: "Le tamis retient les gros morceaux. Les petits passent entre les mailles.", en: "The sieve catches larger pieces. Smaller ones slip through the mesh." },
   demoView: { fr: "Après un passage, dans quel sol reste-t-il le plus de plastique ?", en: "After one pass, which soil still contains more plastic?" },
   demoError: { fr: "Exemple indisponible. Tu peux continuer à jouer.", en: "Example unavailable. You can still play." },
-  welcomeOil: { fr: "{n} unités d’hydrocarbures", en: "{n} units of oil" },
+  welcomeOil: { fr: "{n} unités d’huile", en: "{n} units of oil" },
   welcomeTile: { fr: "Tuile {id}", en: "Tile {id}" },
   welcomeStart: { fr: "Commencer", en: "Start" },
   welcomeResume: { fr: "Reprendre", en: "Resume" },

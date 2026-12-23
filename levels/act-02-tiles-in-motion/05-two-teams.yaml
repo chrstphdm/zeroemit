@@ -5,27 +5,27 @@ order: 5
 kind: learn
 mode: browser
 title:
-  fr: Deux équipes, un seul flux
-  en: Two teams, one flow
+  fr: Six messages identiques
+  en: Six identical messages
 story:
   fr: >
-    Une équipe suit la berge en zone A, l’autre en zone B. Leurs relevés se rejoignent dans
-    `mix`. Rachel reçoit six fois le même message. Change la graine et observe l’ordre
-    d’arrivée dans la vue Flux. Comment savoir qui a envoyé quoi ?
+    Rachel demande aux deux équipes où elles ont vu la mousse. Leurs fichiers arrivent par
+    deux canaux que `mix` réunit en un seul. La console répète six fois « Reading received ».
+    Dans la vue Flux, essaie « Autre graine » pour voir comment l’ordre peut changer.
   en: >
-    One team follows the bank in zone A, another in zone B. Their readings meet at `mix`.
-    Rachel gets the same message six times. Change the seed and watch the arrival order in
-    the Flow view. How can she tell who sent what?
+    Rachel asks both crews where they saw the foam. Their files arrive on two channels that
+    `mix` brings together. The console repeats “Reading received” six times. Try “Another
+    seed” in the Flow view to see how the order can change.
 goal:
-  fr: "Chaque ligne dit « Reading received » : impossible de savoir de quelle tuile elle vient. Fais-lui dire sa tuile et sa zone."
-  en: "Each line says “Reading received”: no way to tell which tile it comes from. Make it say its tile and its zone."
+  fr: "Dans `view`, affiche le numéro et la zone de chaque tuile."
+  en: "In `view`, print each tile’s ID and zone."
 debrief:
   fr: >
-    Même si l’ordre change, les six lignes permettent de retrouver les tuiles. Rachel peut
-    comparer A03 et B01 sur la carte. Les deux équipes y signalent cette même mousse blanche.
+    Rachel peut enfin rapprocher les messages des points sur la carte. La première équipe a vu
+    la mousse sur la roche de A03. L’autre l’a photographiée en ville, sur B01.
   en: >
-    Even when the order changes, the six lines still identify the tiles. Rachel can compare
-    A03 and B01 on the map. Both teams report the same white foam.
+    Rachel can finally match the messages to places on the map. One crew saw foam on the rocks
+    at A03. The other photographed it in town on B01.
 concepts: [mix, arrival-order, seed]
 map:
   threshold: 10
@@ -55,10 +55,10 @@ checks:
         - B03 (zone B)
   - uses_operator: mix
 hints:
-  - fr: La closure de `view` reçoit chaque fichier dans `f`, mais elle ne s'en sert pas.
-    en: The `view` closure receives each file in `f`, but does not use it.
-  - fr: Le niveau précédent tirait la tuile et la zone du nom du fichier. Ici, n'écris rien qui dépende de l'ordre d'arrivée.
-    en: The previous level drew the tile and zone from the file name. Here, write nothing that depends on the arrival order.
+  - fr: "Dans `view`, chaque fichier porte le nom `f`. Pour l’instant, le message est identique quel que soit le fichier reçu."
+    en: "Inside `view`, each file is called `f`. For now, the message stays the same whichever file arrives."
+  - fr: "Reprends la méthode de la radio en 2.3. Lis le numéro dans le nom du fichier et la zone dans sa première lettre."
+    en: "Use the radio trick from 2.3. Read the tile ID from the filename and the zone from its first letter."
   - fr: "`.view { f -> \"${f.baseName} (zone ${f.baseName[0]})\" }`."
     en: "`.view { f -> \"${f.baseName} (zone ${f.baseName[0]})\" }`."
 solution: |

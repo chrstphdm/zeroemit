@@ -100,10 +100,10 @@ prologue:
     paragraphs:
       - fr: Le lendemain matin, tu retrouves Rachel au local. Sur la carte, chaque case s’appelle
           une tuile. Les bénévoles ont rempli une fiche par tuile.
-          Rachel te passe celle du dépôt.
+          Rachel te tend la première. Elle vient de l’ancien dépôt de l’usine.
         en: The next morning you join Rachel at the map. The volunteers have divided the bank into
           squares they call tiles. For each one they’ve written down what they found.
-          Rachel hands you the sheet for the depot.
+          Rachel hands you the first sheet. It’s from the old factory depot.
       - fr: « On a un seul camion pour toute la vallée. Ce matin, on commence là où il y a plus
           de 10 unités d’huile. On reviendra pour les autres. Tu peux me préparer la liste
           pendant que je vais chercher les clés ? »
@@ -114,37 +114,38 @@ acts:
   - act: 1
     opening:
       fr: >
-        Au local de l’association, tu prends place devant l’ordinateur de Rachel.
-        À côté du clavier, elle a posé ton vieux canif sur une pile de relevés.
+        Une bourrasque soulève les fiches. Rachel pose ton canif sur la pile.
+        « Ça sert encore, tu vois. » Elle te laisse sa place devant l’ordinateur.
       en: >
-        Back at the river group’s office, you sit down at Rachel’s computer.
-        Beside the keyboard, your old pocketknife rests on a stack of survey sheets.
+        A gust of wind lifts the papers. Rachel puts your pocketknife on the stack.
+        “Still comes in handy, see?” She gives you her seat at the computer.
     closing:
       fr: >
-        Rachel a son plan de tournée. Elle glisse aussi dans son dossier la page du vieux carnet
-        qui mentionne la mousse blanche. Demain, deux équipes vont relever la parcelle. À ce
-        rythme, recopier les chiffres à la main ne suffira plus.
+        « Demain, je veux un numéro de tuile sur chaque photo. » Rachel glisse la page du
+        carnet dans une pochette. Deux équipes vont retourner au pont. Cette fois, elles
+        t’enverront directement leurs relevés.
       en: >
-        Rachel has a route for the teams. She slips the page about white foam from the old
-        notebook into her folder. Tomorrow, two teams will survey the plot. You won’t be able to
-        keep up by copying numbers by hand.
+        “Tomorrow I want a tile number on every photo.” Rachel slips the notebook page into a
+        sleeve. Two crews are going back to the bridge. This time they’ll send their readings
+        straight to you.
   - act: 2
     opening:
       fr: >
-        Les deux équipes ont travaillé de part et d’autre du pont. Cette fois, les relevés
-        arrivent sur l’ordinateur, un fichier par tuile. Comment savoir si tu les as tous reçus ?
+        La voix de Rachel grésille dans le poste du bureau. « On a fini des deux côtés du pont.
+        Tu as tout reçu ? » À l’écran, le dossier des relevés contient un fichier par tuile.
       en: >
-        The two crews have been working on either side of the bridge. This time the readings
-        arrive on your computer, one file per tile. How can you tell if you’ve got them all?
+        Rachel’s voice comes over the old office radio. “We’re done on both sides of the
+        bridge. Did you get everything?” On screen, the survey folder holds one file per tile.
     closing:
       fr: >
-        Les deux équipes ont transmis leurs relevés. Rachel compare les mesures prises avant et
-        après le nettoyage. Les hydrocarbures, les plastiques et les solvants ont baissé. Les
-        traces de mousse blanche, elles, n’ont pas bougé. Dans quelles zones faut-il retourner ?
+        Sur la photo de B01, la mousse s’accroche aux marches qui descendent à l’eau. Rachel
+        pose à côté le relevé du nettoyage. Les solvants ont baissé de 20 à 6. La ligne
+        `forever` indique toujours 5. « Il nous reste une journée avant le chantier. Où est-ce
+        qu’on retourne ? »
       en: >
-        Both teams have sent in their readings. Rachel compares the measurements taken before and
-        after the cleanup. Oil, plastics and solvents are down. The traces of white foam haven’t
-        changed. Which zones need another visit?
+        In the photo from B01, foam clings to the steps down to the water. Rachel lays the
+        cleanup report alongside it. Solvents fell from 20 to 6. The `forever` reading is
+        still 5. “One day left before work starts. Where should we go back?”
   - act: 3
     opening:
       fr: >

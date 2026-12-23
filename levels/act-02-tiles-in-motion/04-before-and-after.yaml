@@ -5,28 +5,29 @@ order: 4
 kind: learn
 mode: browser
 title:
-  fr: Avant, après
-  en: Before, after
+  fr: Au retour des équipes
+  en: Back at the post
 story:
   fr: >
-    Les bénévoles rentrent au poste amont. Combien de plastique ont-ils
-    retiré ? Pour le savoir, Rachel compare deux fichiers par tuile dans `map/pairs/`,
-    un avant le nettoyage et un après. Il en manque un pour B02.
+    Au poste amont, les bénévoles déchargent les sacs. Il reste du plastique sous le pont.
+    Pour savoir combien ils en ont retiré, Rachel cherche les relevés pris avant et après le
+    nettoyage. Tu trouves sept fichiers pour quatre tuiles dans `map/pairs/`.
   en: >
-    The volunteers are back at the upstream post. How much plastic
-    did they remove? Rachel compares two files per tile in `map/pairs/`, one from before
-    the cleanup and one from after. B02 is missing a file.
+    The volunteers unload their sacks at the upstream post. There’s still plastic under the
+    bridge. To see how much they removed, Rachel needs the readings taken before and after the
+    cleanup. You find seven files for four tiles in `map/pairs/`.
 goal:
-  fr: "Les relevés d'avant et d'après arrivent un par un. Avec `fromFilePairs`, réunis-les par tuile ; B02, sans relevé d'après, reste de côté."
-  en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."
+  fr: "Avec `fromFilePairs`, affiche les paires avant et après par tuile."
+  en: "Use `fromFilePairs` to list each tile’s before and after files."
 debrief:
   fr: >
-    Trois paires sont complètes. Dans les fichiers, les hydrocarbures passent de 42 à 12, les
-    plastiques de 15 à 9 et les solvants de 20 à 6. Les valeurs de `forever` restent à 3, 2
-    et 5, avant comme après.
+    Il manque le relevé d’après pour B02. Sur A02, le plastique passe de 15 à 9 unités. Rachel
+    relit les trois paires complètes et souligne la ligne `forever` sur chacune. Les valeurs
+    sont restées à 3 pour A01, 2 pour A02 et 5 pour B01.
   en: >
-    Three pairs are complete. In the files, oil drops from 42 to 12, plastics from 15 to 9
-    and solvents from 20 to 6. The `forever` readings stay at 3, 2 and 5, before and after.
+    B02 is missing its second reading. On A02, plastic drops from 15 units to 9. Rachel checks
+    all three pairs and underlines `forever` on each sheet. The readings held at 3 for A01, 2
+    for A02 and 5 for B01.
 concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10
@@ -64,10 +65,10 @@ checks:
         - "B01: before B01_before.json, after B01_after.json"
   - uses_operator: fromFilePairs
 hints:
-  - fr: "Une fabrique réunit les fichiers par paires, d'après la partie commune de leur nom. Le motif dit où sont les deux variantes : `{before,after}`."
-    en: "A factory brings files together in pairs, by the common part of their names. The pattern says where the two variants are: `{before,after}`."
-  - fr: "Chaque élément est `[tuile, [fichier, fichier]]`, et les deux fichiers sont rangés par nom : `after` passe avant `before`. Regarde un jeton de près."
-    en: "Each item is `[tile, [file, file]]`, and the two files are sorted by name: `after` comes before `before`. Look closely at a token."
+  - fr: "Deux noms commencent par `A02_`. Leurs terminaisons permettent de les associer avec le motif `*_{before,after}.json`."
+    en: "Two names begin with `A02_`. Their endings let you match them with the pattern `*_{before,after}.json`."
+  - fr: "Chaque jeton contient un numéro de tuile et une liste de deux fichiers classés par nom. Dans cet ordre, `after` vient avant `before`."
+    en: "Each token holds a tile ID and two files sorted by name. That puts `after` ahead of `before`."
   - fr: "`channel.fromFilePairs('map/pairs/*_{before,after}.json')`, puis `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
     en: "`channel.fromFilePairs('map/pairs/*_{before,after}.json')`, then `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
 solution: |

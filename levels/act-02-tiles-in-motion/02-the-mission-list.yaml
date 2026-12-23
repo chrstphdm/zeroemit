@@ -5,26 +5,27 @@ order: 2
 kind: learn
 mode: browser
 title:
-  fr: La liste de mission
-  en: The mission list
+  fr: Trois arrêts
+  en: Three stops
 story:
   fr: >
-    Rachel prépare trois visites. Sur sa liste, les trois noms sont bien là. Dans la vue
-    Flux, un seul jeton sort de la première étape. L’équipe a besoin d’une consigne distincte
-    par arrêt.
+    Rachel choisit trois tuiles à revoir. Les bénévoles se partageront les arrêts au départ du
+    sentier. Regarde le premier jeton dans la vue Flux. Les trois numéros voyagent ensemble et
+    l’imprimante ne sort qu’un seul bon de mission.
   en: >
-    Rachel is planning three visits. All three names are on her list. In the Flow view, only
-    one token leaves the first step. The team needs a separate instruction for each stop.
+    Rachel picks three tiles for a return visit. The volunteers will divide up the stops at
+    the trailhead. Look at the first token in the Flow view. All three IDs travel together and
+    the printer turns out a single job slip.
 goal:
-  fr: "Toute la liste sort en un seul jeton. Avec `fromList`, fais sortir une tuile par jeton."
-  en: "The whole list comes out as a single token. With `fromList`, make one token per tile."
+  fr: "Avec `fromList`, émets un jeton par tuile dans l’ordre prévu."
+  en: "Use `fromList` to send one token per tile in order."
 debrief:
   fr: >
-    Trois jetons sortent dans l’ordre de la liste de Rachel. L’équipe passera par A01, A03
-    puis B02. Il lui manque encore les zones.
+    Rachel détache les trois bons, A01, A03 et B02. Elle garde celui de B02 pour retourner au
+    marais où les bénévoles ont vu la mousse.
   en: >
-    Three tokens come out in the order Rachel listed them. The team will visit A01, A03 and
-    then B02. They still need the zones.
+    Rachel tears off the three slips, A01, A03 and B02. She keeps B02 so she can go back to
+    the marsh where the volunteers saw the foam.
 concepts: [channel-of, fromList, map]
 map:
   threshold: 10
@@ -49,10 +50,10 @@ checks:
         - "Mission: B02"
   - uses_operator: fromList
 hints:
-  - fr: "`channel.of` émet chacun de ses arguments. Ici, il n'en a qu'un : la liste."
-    en: "`channel.of` emits each of its arguments. Here it has only one: the list."
-  - fr: Une autre fabrique prend une liste et émet chacun de ses éléments.
-    en: Another factory takes a list and emits each of its items.
+  - fr: "Dans la console, les trois numéros sont entre les mêmes crochets. `channel.of` a reçu un seul objet, la liste entière."
+    en: "In the console all three IDs are inside the same brackets. `channel.of` received one object, the whole list."
+  - fr: "Garde la liste `mission` et la ligne qui prépare les bons. Change seulement la façon dont les numéros entrent dans le canal."
+    en: "Keep the `mission` list and the line that prepares the slips. Change only how the IDs enter the channel."
   - fr: Remplace `channel.of(mission)` par `channel.fromList(mission)`.
     en: Replace `channel.of(mission)` with `channel.fromList(mission)`.
 solution: |

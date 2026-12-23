@@ -5,27 +5,29 @@ order: 1
 kind: learn
 mode: browser
 title:
-  fr: Une tuile, puis toutes
-  en: One tile, then all of them
+  fr: Le courrier du matin
+  en: The morning delivery
 story:
   fr: >
-    Ce matin, les équipes de terrain ont laissé leurs relevés dans `map/tiles/`. Seule A01
-    apparaît dans la console. Un canal (`channel`) transporte les chemins des fichiers. Dans la vue
-    Flux, suis un jeton jusqu’à `view` et retrouve son chemin dans la console.
+    La parcelle compte huit tuiles. Lance le programme et regarde le trajet dans la vue
+    Flux. Le trait bleu représente un canal (`channel`). Chaque jeton transporte le chemin
+    d’un fichier jusqu’à `view`, qui l’affiche dans la console. Combien en vois-tu ?
   en: >
-    This morning the field teams left their readings in `map/tiles/`. Only A01 shows up in
-    the console. A channel carries the file paths. In the Flow view, follow a token to `view`
-    and find its path in the console.
+    The plot has eight tiles. Run the program and follow the route in the Flow view.
+    The blue line is a channel. Each token carries a file path to `view`, which prints it in
+    the console. How many make it through?
 goal:
-  fr: "Le code ne lit que le relevé de A01. Avec `fromPath`, fais passer tous ceux de `map/tiles/` dans le canal."
-  en: "The code only reads A01's reading. With `fromPath`, send every reading in `map/tiles/` through the channel."
+  fr: "Avec `fromPath`, liste tous les fichiers JSON de `map/tiles/`."
+  en: "Use `fromPath` to list all JSON files in `map/tiles/`."
 debrief:
   fr: >
-    Huit fichiers, huit jetons, huit lignes. Même si la prochaine tournée rapporte cinquante
-    relevés, tu pourras garder ce code.
+    « Huit fichiers, Rachel. J’ai tout reçu. » Un grésillement, puis sa voix.
+    « Et si demain je t’en envoie cinquante ? » Tant qu’ils arrivent dans le même dossier
+    au format JSON, ton programme les trouvera.
   en: >
-    Eight files, eight tokens, eight lines. Even if the next trip brings in fifty readings,
-    you can keep this code.
+    “Eight files, Rachel. I got them all.” A burst of static, then her voice.
+    “What if I send you fifty tomorrow?” As long as they arrive in the same folder
+    as JSON files, your program will find them.
 concepts: [channel-of, fromPath, view]
 map:
   threshold: 10
@@ -56,10 +58,10 @@ checks:
         - map/tiles/B04.json
   - uses_operator: fromPath
 hints:
-  - fr: "`channel.of` émet exactement les valeurs qu'on lui donne : ici, un seul nom de fichier."
-    en: "`channel.of` emits exactly the values it is given: here, a single file name."
-  - fr: Tu peux aussi créer un canal à partir d’un motif de fichiers, avec `*` pour « n'importe quel nom ».
-    en: Another channel factory starts from a file pattern, with `*` for “any name”.
+  - fr: "Regarde ce qui entre dans `channel.of`. Tu lui donnes un seul chemin, celui de A01. Les autres noms de fichiers suivent le même modèle."
+    en: "Look at what goes into `channel.of`. You give it just one path, the one for A01. The other filenames follow the same pattern."
+  - fr: "Dans le chemin, remplace le numéro de tuile par `*` pour accepter tous les noms. Utilise `fromPath` pour chercher les fichiers qui correspondent."
+    en: "Replace the tile ID in the path with `*` to match any name. Use `fromPath` to look up all matching files."
   - fr: "`channel.fromPath('map/tiles/*.json')`, puis `view()`."
     en: "`channel.fromPath('map/tiles/*.json')`, then `view()`."
 solution: |

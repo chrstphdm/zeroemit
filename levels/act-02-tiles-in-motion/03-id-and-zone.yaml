@@ -5,27 +5,27 @@ order: 3
 kind: learn
 mode: browser
 title:
-  fr: Le nom dit tout
-  en: The name says it all
+  fr: À la radio
+  en: Over the radio
 story:
   fr: >
-    À la radio, les équipes demandent une zone et une tuile. Difficile de leur dicter des
-    chemins de fichiers. Le nom de chaque fichier contient déjà les deux renseignements.
-    Observe ce que devient un jeton quand il passe par `map`.
+    « Tu peux me lire les positions de l’autre équipe ? » Tu commences à épeler `map/tiles/`.
+    Rachel t’interrompt en riant. « Le numéro et la zone, ça ira. » Ici, `map` transforme
+    chaque jeton au passage. La première lettre du nom de fichier donne la zone.
   en: >
-    Over the radio, the teams ask for a zone and a tile. Reading out file paths would take a
-    while. Each file name already holds both pieces of information. Watch what happens to a
-    token as it passes through `map`.
+    “Can you read me the other crew’s locations?” You start spelling out `map/tiles/`. Rachel
+    cuts in with a laugh. “Just the tile and zone will do.” Here, `map` changes each token as
+    it passes. The first letter of the filename gives the zone.
 goal:
-  fr: "La console n'affiche que des chemins de fichier. Avec `map`, transforme chaque jeton pour lire sa tuile et sa zone."
-  en: "The console only shows file paths. With `map`, turn each token into its tile and its zone."
+  fr: "Avec `map`, transforme chaque chemin en numéro de tuile et zone."
+  en: "Use `map` to turn each path into a tile ID and zone."
 debrief:
   fr: >
-    Chaque ligne indique où aller. Les relevés couvrent même une troisième zone, avec C01 en
-    zone C. Les équipes peuvent maintenant signaler où elles sont intervenues.
+    « C01, zone C. Bien reçu. » L’autre équipe est allée plus loin que prévu. Rachel reporte
+    sa dernière position sur la carte.
   en: >
-    Every line gives a location. The readings even cover a third zone, with C01 in zone C.
-    Teams can now report where they worked.
+    “C01, zone C. Got it.” The other crew made it further than planned. Rachel marks their
+    last position on the map.
 concepts: [map, closure, baseName]
 map:
   threshold: 10

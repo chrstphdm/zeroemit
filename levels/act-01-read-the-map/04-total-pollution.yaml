@@ -5,27 +5,27 @@ order: 4
 kind: learn
 mode: browser
 title:
-  fr: La pollution totale
-  en: Total pollution
+  fr: Le plastique sous le pont
+  en: Plastic under the bridge
 story:
   fr: >
-    Sur la berge en aval de l’usine, l’équipe a classé A02 propre pour les
-    hydrocarbures. Elle y ramasse pourtant 15 unités de plastique. Pour préparer la
-    tournée, Rachel veut le total de tous les polluants sur chaque tuile.
+    « Tu te souviens des bouts de plastique rose sous le pont ? » Rachel pose le doigt sur
+    A02. La fiche du camion indique `clean` pour l’huile. Les bénévoles, eux, ont relevé 15
+    unités de plastique. Pour répartir les équipes à pied, il faut compter tous les polluants.
   en: >
-    On the riverbank downstream from the factory, the team marked A02 clear of oil. Yet
-    they found 15 units of plastic there. Rachel needs a total for all pollutants on each
-    tile to plan the route.
+    “Remember the bits of pink plastic under the bridge?” Rachel points to A02. The truck
+    sheet says `clean` for oil. The volunteers recorded 15 units of plastic there. To send out
+    the crews on foot, she needs every pollutant counted.
 goal:
-  fr: "La fonction `total` rend toujours 0. Fais-lui additionner tous les polluants d'une tuile."
-  en: "The `total` function always returns 0. Make it add up all of a tile's pollutants."
+  fr: "La fonction `total` renvoie toujours 0. Additionne les mesures de chaque tuile. Garde 0 pour une fiche vide."
+  en: "The `total` function always returns 0. Add up the readings for each tile. Keep 0 for an empty sheet."
 debrief:
   fr: >
-    La parcelle totalise 108 unités. A01 arrive en tête avec 50. Grâce à ta fonction `total`,
-    Rachel peut comparer les tuiles pour répartir les équipes.
+    Les premières fiches totalisent 108 unités. Au dépôt, les 42 unités d’huile et les 8 de
+    métaux donnent bien 50. Rachel ajoute la berge sous le pont à la liste des équipes à pied.
   en: >
-    The plot adds up to 108 units. A01 tops the list with 50. Rachel can use your `total`
-    function to compare tiles and assign teams.
+    The first sheets add up to 108 units. At the depot, 42 units of oil and 8 of metals make
+    50. Rachel adds the bank under the bridge to the list for the crews on foot.
 concepts: [function, closure, collect, sum, elvis]
 map:
   threshold: 10
@@ -64,10 +64,10 @@ checks:
         - "B03: 12"
         - "108"
 hints:
-  - fr: Les concentrations sont les valeurs de la map `reading.pollutants`.
-    en: The concentrations are the values of the `reading.pollutants` map.
-  - fr: Une liste de nombres a une méthode qui les additionne. Attention, la somme d'une liste vide vaut `null`.
-    en: A list of numbers has a method that adds them up. Careful, the sum of an empty list is `null`.
+  - fr: "Commence par le dépôt. Dans `reading.pollutants`, tu veux additionner les deux nombres 42 et 8. La méthode `values()` te donne les nombres."
+    en: "Start at the depot. In `reading.pollutants`, you want to add the two numbers 42 and 8. Use `values()` to get the numbers."
+  - fr: "Essaie `sum()` sur ces valeurs. Sur A03, la liste est vide et la somme vaut `null`. Tu as déjà utilisé `?:` pour ce cas."
+    en: "Try `sum()` on those values. On A03 the list is empty, so the sum is `null`. You’ve already used `?:` for this case."
   - fr: "`return reading.pollutants.values().sum() ?: 0`"
     en: "`return reading.pollutants.values().sum() ?: 0`"
 solution: |

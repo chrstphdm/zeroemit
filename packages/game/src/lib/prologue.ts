@@ -17,8 +17,8 @@ export const illustrations = new Map([
 // These illustrations are moments in the story, independent of the run trace.
 export function briefingArt(act: number, id: string) {
   if (id === "a-tile-reading") return { src: workshop, pixelated: true };
-  if (id === "bridge-survey") return { src: racks, pixelated: true };
-  if (id === "three-slots") return { src: willow, pixelated: true };
+  if (id === "bridge-evidence") return { src: racks, pixelated: true };
+  if (id === "drone-transect") return { src: willow, pixelated: true };
   if (id === "mill-dispatch" || id === "metadata-travels" || id === "two-station-slots") return { jetty: true, sailing: id === "two-station-slots" };
   const src = act === 1 || act === 3 ? survey : act === 2 || act === 8 ? valley : sieve;
   return { src, pixelated: false };

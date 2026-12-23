@@ -6,7 +6,7 @@ import { runLevel } from "./run-level.js";
 import { bridgeProfiles } from "./reference-scores.js";
 import { projectTreatedTiles } from "./treated-tiles.js";
 
-const raw = readFileSync(new URL("../../../../levels/act-08-regional-centre/01-regional-queue.yaml", import.meta.url), "utf8");
+const raw = readFileSync(new URL("../../../../conformance/archive/levels/act-08-regional-centre/01-regional-queue.yaml", import.meta.url), "utf8");
 const parsed = parseLevel(raw);
 if (!parsed.ok) throw Error("Invalid regional batch");
 const level = parsed.level;
@@ -38,7 +38,7 @@ it("refuses a global SLURM executor, a missing profile and a commented answer", 
 });
 
 it("does not award the retry challenge for bypassing the first failed attempt", () => {
-  const retry = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/03-retry-upstream.yaml", import.meta.url), "utf8"));
+  const retry = parseLevel(readFileSync(new URL("../../../../conformance/archive/levels/act-08-regional-centre/03-retry-upstream.yaml", import.meta.url), "utf8"));
   if (!retry.ok) throw Error("Invalid retry challenge");
   const lesson = retry.level;
   const source = levelSource(lesson);
@@ -60,7 +60,7 @@ it("does not award the retry challenge for bypassing the first failed attempt", 
 });
 
 it("does not allow a resource request to leak into the default execution", () => {
-  const request = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/02-station-resources.yaml", import.meta.url), "utf8"));
+  const request = parseLevel(readFileSync(new URL("../../../../conformance/archive/levels/act-08-regional-centre/02-station-resources.yaml", import.meta.url), "utf8"));
   if (!request.ok) throw Error("Invalid task requests");
   const lesson = request.level;
   const source = levelSource(lesson);
@@ -75,7 +75,7 @@ it("does not allow a resource request to leak into the default execution", () =>
 });
 
 it("meets the deadline without borrowing slots or leaking queueSize out of the cluster profile", () => {
-  const parsed = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/04-three-slots.yaml", import.meta.url), "utf8"));
+  const parsed = parseLevel(readFileSync(new URL("../../../../conformance/archive/levels/act-08-regional-centre/04-three-slots.yaml", import.meta.url), "utf8"));
   if (!parsed.ok) throw Error("Invalid queue window");
   const lesson = parsed.level;
   const source = levelSource(lesson);
@@ -98,7 +98,7 @@ it("meets the deadline without borrowing slots or leaking queueSize out of the c
 });
 
 it("replays each bridge profile on the same six samples and rejects a fast run over budget", () => {
-  const parsed = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/05-bridge-survey.yaml", import.meta.url), "utf8"));
+  const parsed = parseLevel(readFileSync(new URL("../../../../conformance/archive/levels/act-08-regional-centre/05-bridge-survey.yaml", import.meta.url), "utf8"));
   if (!parsed.ok) throw Error("Invalid bridge survey");
   const lesson = parsed.level;
   const source = levelSource(lesson);

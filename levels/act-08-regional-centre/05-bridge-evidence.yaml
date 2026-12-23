@@ -1,0 +1,110 @@
+id: bridge-evidence
+act: 8
+order: 5
+kind: fix
+mode: browser
+title:
+  fr: Les deux côtés du pont
+  en: Both sides of the bridge
+story:
+  fr: >
+    À sept heures, sous la pluie, Rachel vous fait signe du haut du pont.
+    Charles remplit trois flacons en aval (`downstream`), toi trois en amont
+    (`upstream`). Rachel note chaque numéro dans `bottles.csv`. Le laboratoire
+    rend les résultats dans `lab.csv`, dans l’ordre où il a analysé les flacons.
+    En lançant ton script, tu comptes dix-huit mesures de chaque côté.
+    Charles ouvre la glacière vide. « Tu les as trouvés où, les trente autres ? »
+  en: >
+    At seven in the morning, in the rain, Rachel waves from the bridge.
+    Charles fills three bottles downstream and you fill three upstream.
+    Rachel records each number in `bottles.csv`. The lab sends back `lab.csv`
+    in the order it tested the bottles. When you run your script, you count
+    eighteen readings on each side. Charles opens the empty cooler.
+    “Where did you find the other thirty bottles?”
+goal:
+  fr: "Relie les deux fichiers par numéro de flacon pour afficher le nombre de mesures, le minimum et le maximum de chaque côté."
+  en: "Match the two files by bottle ID to show the count, minimum and maximum on each side."
+debrief:
+  fr: >
+    Les trois flacons d’amont contiennent déjà 47 à 48 unités de polluants
+    éternels. Sous le pont, le ruisseau du Pré se jette dans la rivière.
+    Juste en aval, tu ne mesures plus que 31 à 32 unités. Charles replie la carte.
+    « On aurait pu passer l’hiver à chercher sous ce pont. »
+  en: >
+    All three upstream bottles already contain 47 to 48 units of forever pollutants.
+    Pasture Brook flows into the river under the bridge. Just downstream you measure
+    only 31 to 32 units. Charles folds the map. “We could’ve spent the whole winter
+    looking under this bridge.”
+concepts: [splitCsv, join, groupTuple, map]
+map:
+  threshold: 10
+  tiles:
+    - {tile: P01, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: P02, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 31}}
+    - {tile: P03, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: P04, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 47}}
+    - {tile: P05, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 48}}
+    - {tile: P06, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 47}}
+files:
+  map/bottles.csv: |
+    bottle,side
+    P01,downstream
+    P02,downstream
+    P03,downstream
+    P04,upstream
+    P05,upstream
+    P06,upstream
+  map/lab.csv: |
+    bottle,forever
+    P05,48
+    P01,32
+    P06,47
+    P03,32
+    P02,31
+    P04,47
+starter: |
+  workflow {
+      bottles = channel.fromPath('map/bottles.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.bottle, row.side] }
+      lab = channel.fromPath('map/lab.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.bottle, row.forever.toInteger()] }
+
+      bottles.combine(lab)
+          .map { _id, side, _sample, value -> [side, value] }
+          .groupTuple()
+          .view { side, values -> "${side}: ${values.size()} (${values.min()}..${values.max()})" }
+  }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["downstream: 3 (31..32)", "upstream: 3 (47..48)"]
+  - uses_operator: splitCsv
+  - uses_operator: join
+  - uses_operator: groupTuple
+hints:
+  - fr: "Suis P01 dans le Flux. Avec `combine(lab)`, chacun des six résultats du labo se retrouve associé à ce seul flacon."
+    en: "Follow P01 in the Flow. With `combine(lab)`, all six lab results get paired with that one bottle."
+  - fr: "Les deux canaux portent le numéro en première position. `join` garde une seule copie de cette clé. Le jeton devient `[numéro, côté, mesure]`."
+    en: "Both channels put the ID first. `join` keeps one copy of that key. The token becomes `[id, side, value]`."
+  - fr: "Écris `bottles.join(lab)`, puis `.map { _id, side, value -> [side, value] }`. Laisse `groupTuple()` regrouper les mesures par côté."
+    en: "Write `bottles.join(lab)`, then `.map { _id, side, value -> [side, value] }`. Leave `groupTuple()` to group the readings by side."
+solution: |
+  workflow {
+      bottles = channel.fromPath('map/bottles.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.bottle, row.side] }
+      lab = channel.fromPath('map/lab.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.bottle, row.forever.toInteger()] }
+
+      bottles.join(lab)
+          .map { _id, side, value -> [side, value] }
+          .groupTuple()
+          .view { side, values -> "${side}: ${values.size()} (${values.min()}..${values.max()})" }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/reference/operator#join
+  - https://docs.seqera.io/nextflow/reference/operator#grouptuple

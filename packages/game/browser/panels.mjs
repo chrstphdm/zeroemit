@@ -10,7 +10,7 @@ try {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(7500);
-    await page.goto(new URL("#/regional-queue", process.env.GAME_URL).href);
+    await page.goto(new URL("#/beach-readings", process.env.GAME_URL).href);
     await page.locator(".langs button[lang=" + lang + "]").click();
     const flow = page.locator(".flow .station").first();
     const editor = page.locator(".cm-editor");
@@ -51,6 +51,9 @@ try {
       if (!(mask & 4)) assert(now.width > before.width);
     }
     await shot("focus");
+    // A valid but incomplete starter need not raise a console error.
+    await page.locator(".cm-content").press("ControlOrMeta+a");
+    await page.keyboard.insertText("workflow { println(1 / 0) }");
     await page.locator(".actions .go").click();
     await toggle("console").locator(".badge").waitFor();
     await toggle("console").click();

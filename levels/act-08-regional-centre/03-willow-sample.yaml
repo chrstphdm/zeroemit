@@ -1,0 +1,110 @@
+id: willow-sample
+act: 8
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Sous le saule
+  en: Under the willow
+story:
+  fr: >
+    Au premier coude après L03, Rachel rentre les rames. La mousse s’est prise
+    dans les branches basses d’un saule. Tu tends la perche pendant qu’elle
+    retient la barque. La sonde enregistre `M01.json` sur la tablette.
+    Tu simules le passage du tamis. La console indique toujours 90 unités de
+    plastique. Rachel te montre les deux fichiers. « Lequel tu viens de lire ? »
+  en: >
+    At the first bend past L03 Rachel pulls in the oars. Foam clings to the low
+    branches of a willow. You reach out with the sampling pole while she holds
+    the boat steady. The probe saves `M01.json` on your tablet.
+    You simulate a pass through the sieve. The console still shows 90 units
+    of plastic. Rachel points to the two files. “Which one did you just read?”
+goal:
+  fr: "Lis la sortie de `SIEVE` pour afficher le plastique restant et les polluants éternels après tamisage."
+  en: "Read the output of `SIEVE` to print the remaining plastic and forever pollutants after sieving."
+debrief:
+  fr: >
+    Le tamis ferait passer le plastique de 90 à 9 unités. Les polluants éternels
+    resteraient à 31, contre 24 à L03. Rachel photographie la berge pour retrouver
+    le même saule. Sous les branches, la barque ne passe plus. Elle appelle le quai.
+    « Apportez-nous le drone. »
+  en: >
+    The sieve would bring plastics down from 90 to 9 units. Forever pollutants
+    would stay at 31, up from 24 at L03. Rachel photographs the bank so you can
+    find the same willow again. The boat won’t fit under the branches.
+    She calls the jetty. “Bring us the drone.”
+concepts: [process, path, view]
+map:
+  threshold: 10
+  tiles:
+    - {tile: M01, zone: M, terrain: sand, pollutants: {plastics: 90, forever: 31}}
+starter: |
+  process SIEVE {
+      input:
+      path reading
+
+      output:
+      path 'treated.json'
+
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings)
+      readings.view { f ->
+          def t = new groovy.json.JsonSlurper().parseText(f.text)
+          "${t.tile}: plastics=${t.pollutants.plastics}, forever=${t.pollutants.forever}"
+      }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["M01: plastics=9, forever=31"]
+  - task_outputs:
+      name: treated.json
+      contents:
+        - |
+          {
+            "tile": "M01",
+            "zone": "M",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 9,
+              "forever": 31
+            }
+          }
+hints:
+  - fr: "Dans le Flux, repère le chemin qui mène à `view`. Passe-t-il par le tamis ?"
+    en: "Trace the path to `view` in the Flow panel. Does it go through the sieve?"
+  - fr: "Le canal `readings` distribue le relevé d’origine. Le processus écrit le résultat dans `treated.json` et émet ce fichier sur un autre canal."
+    en: "The `readings` channel carries the original reading. The process writes the result to `treated.json` and emits that file on a different channel."
+  - fr: "Remplace les deux lignes qui suivent `readings = …` par `SIEVE(readings).view { f ->` et garde le reste de la closure."
+    en: "Replace the two lines after `readings = …` with `SIEVE(readings).view { f ->` and keep the rest of the closure."
+solution: |
+  process SIEVE {
+      input:
+      path reading
+
+      output:
+      path 'treated.json'
+
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings).view { f ->
+          def t = new groovy.json.JsonSlurper().parseText(f.text)
+          "${t.tile}: plastics=${t.pollutants.plastics}, forever=${t.pollutants.forever}"
+      }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/process
+  - https://docs.seqera.io/nextflow/reference/operator#view

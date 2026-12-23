@@ -1,7 +1,7 @@
 /**
  * Records what the real Nextflow prints when it runs:
  * - every case of conformance/cases/<name>/ (main.nf and its input files);
- * - the solution of every browser level of levels/.
+ * - the solution of every browser level of levels/ and conformance/archive/levels/.
  *
  * Writes conformance/runs.json. The simulator must print the same lines
  * (packages/sim/src/conformance.test.ts). Paths are normalised as in
@@ -20,9 +20,10 @@ import { cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { archivedLevels } from "./archived-levels.ts";
 import { nativeTreatmentBudget } from "./native-treatment-budget.ts";
 import { compareTaskOutputs, launchArgs, type Check, type Launch } from "../packages/levels/dist/index.js";
-import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
+import { formatIssue, loadLevelFile, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -267,7 +268,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
   }
 }
 
-const only = process.argv.slice(2);
+const only = process.argv.slice(2).map(key => key.replace(/^conformance\/archive\/levels\//, "levels/"));
 const output = join(here, "runs.json");
 const runs: Record<string, RecordedRun> =
   only.length === 0 ? {} : (JSON.parse(readFileSync(output, "utf8")) as { runs: Record<string, RecordedRun> }).runs;
@@ -380,9 +381,15 @@ for (const name of readdirSync(taskDir).sort()) {
 
 const pack = await loadPack(join(root, "levels"));
 if (pack.issues.length > 0) throw new Error(`levels/ is not a valid pack:\n${pack.issues.map((i) => formatIssue(i.file, i.issue)).join("\n")}`);
-for (const { file, level } of pack.levels) {
+const levels = pack.levels.map(({ file, level }) => ({ key: `levels/${file}`, level }));
+for (const [key, path] of archivedLevels) {
+  if (levels.some(entry => entry.key === key)) throw new Error(`${key}: recording key already in use`);
+  const parsed = await loadLevelFile(path);
+  if (!parsed.ok) throw new Error(parsed.issues.map(issue => formatIssue(path, issue)).join("\n"));
+  levels.push({ key, level: parsed.level });
+}
+for (const { key, level } of levels) {
   if (level.mode !== "browser") continue;
-  const key = `levels/${file}`;
   if (!wanted(key)) continue;
   const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true) || "treatment_budget" in c);
   const prepare = async (dir: string) => { await writeLevelFiles(level, "solution", dir); };

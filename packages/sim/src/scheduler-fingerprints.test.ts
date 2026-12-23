@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { levelFiles, parseLevel } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
+import { archivedLevels, levelPath } from "../../../conformance/archived-levels.ts";
 import { executeStationTask } from "../../stations/dist/index.js";
 import { run } from "./run.js";
 
@@ -32,11 +33,11 @@ function levelPaths(): string[] {
     if (!dir.isDirectory()) continue;
     for (const file of readdirSync(join(root, "levels", dir.name))) if (file.endsWith(".yaml")) out.push(`levels/${dir.name}/${file}`);
   }
-  return out.sort();
+  return [...out, ...archivedLevels.keys()].sort();
 }
 
 function fingerprint(path: string, code: "starter" | "solution", seed: number): string | null {
-  const parsed = parseLevel(readFileSync(join(root, path), "utf8"));
+  const parsed = parseLevel(readFileSync(levelPath(path), "utf8"));
   if (!parsed.ok || parsed.level.mode !== "browser") return null;
   const files = Object.fromEntries(levelFiles(parsed.level, code));
   const script = files["main.nf"];

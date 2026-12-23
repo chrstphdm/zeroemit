@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
+  import { HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import LessonFile from "./components/LessonFile.svelte";
   import { lessonFiles } from "./lib/lesson-files.js";
@@ -30,7 +30,7 @@
   import { levelsCertified, routeNote, t } from "./lib/i18n.js";
   import { consoleTimeline } from "./lib/console-replay.js";
   import { seedMatters } from "./lib/flow.js";
-  import { ACT_SCREENS, LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
+  import { ACT_SCREENS, LEVELS, PACK_ID, campaignCount, resumeInvestigation, levelsOfAct, type GameLevel } from "./lib/levels.js";
   import { registerOffline } from "./lib/offline.js";
   import { progress } from "./lib/progress.svelte.js";
   import { SimClient, type RunOutcome } from "./lib/sim-client.js";
@@ -66,7 +66,7 @@
     } catch {
       return null;
     }
-    const found = LEVELS.find((l) => l.level.id === id);
+    const found = LEVELS.find((l) => l.level.id === id) ?? resumeInvestigation(id, isDone);
     return found !== undefined && isOpen(found.key) ? found : null;
   }
 
@@ -82,7 +82,9 @@
   function lastLevel(): GameLevel | undefined {
     try {
       const key = localStorage.getItem(LAST_LEVEL);
-      return LEVELS.find(l => l.key === key && !l.example && isOpen(l.key));
+      if (!key?.startsWith(PACK_ID + "/")) return undefined;
+      return LEVELS.find(l => l.key === key && !l.example && isOpen(l.key)) ??
+        resumeInvestigation(key.slice(PACK_ID.length + 1), isDone);
     } catch {
       return undefined;
     }
@@ -534,7 +536,7 @@
     // The dialog closes itself next, which clears `importing` and gives focus back to the Import button.
     progress.import(importing.file, how);
     progressReplaced();
-    say(t(lang, "importDone", { what: levelsCertified(lang, certifiedCount(progress.value)) }));
+    say(t(lang, "importDone", { what: levelsCertified(lang, campaignCount(progress.value)) }));
   }
 
   $effect(() => {
@@ -563,7 +565,7 @@
 
 <Patterns />
 {#if welcome}
-  <Welcome {sim} {lang} {returning} {level} count={certifiedCount(progress.value)} persistent={progress.persistent}
+  <Welcome {sim} {lang} {returning} {level} count={campaignCount(progress.value)} persistent={progress.persistent}
     onlang={(l) => progress.setLang(l)} onenter={enterGame} onupdate={update ? applyUpdate : null} />
 {/if}
 <div hidden={welcome}>
@@ -829,7 +831,7 @@
       {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
         <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
       {/if}
-      <Checks checks={level.checks} results={visibleResults} {lang} compareProfiles={level.id === "bridge-survey" && ranCode === codeNow} />
+      <Checks checks={level.checks} results={visibleResults} {lang} />
     </div>
   </main>
 </div>

@@ -11,6 +11,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkQueueWindow, compareTaskOutputs, checkTaskConcurrency, checkTaskRequest, checkTaskRetry, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
+import { archivedLevels, levelPath } from "../../../conformance/archived-levels.ts";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
 import { resolveConfig, resolveScope } from "./config/resolve.js";
@@ -135,6 +136,10 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
     expect(recorded.nextflow).toBe(readFileSync(join(root, ".nextflow-version"), "utf8").trim());
   });
 
+  it("retains a native recording for every archived lesson", () => {
+    expect([...archivedLevels.keys()].filter(key => !(key in recorded.runs))).toEqual([]);
+  });
+
   it("covers every case directory", () => {
     const cases = readdirSync(join(root, "conformance/cases")).map((name) => `cases/${name}`);
     expect(cases.filter((c) => !(c in recorded.runs))).toEqual([]);
@@ -227,7 +232,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
       }, CASE_TIMEOUT_MS);
     } else {
       it(`${key}: the solution prints what Nextflow prints and passes the level checks, for ${SEEDS.length} seeds`, () => {
-        const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+        const parsed = parseLevel(readFileSync(levelPath(key), "utf8"));
         if (!parsed.ok) throw new Error(`${key}: invalid level`);
         const files = Object.fromEntries(levelFiles(parsed.level, "solution"));
         const script = files["main.nf"]!;
@@ -282,7 +287,7 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
 // The queue is a game model. No duration or scheduling decision comes from a native run.
 it("regional-queue changes only the profile and makes two of six sieve tasks wait in the simulation", () => {
   const key = "levels/act-08-regional-centre/01-regional-queue.yaml";
-  const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+  const parsed = parseLevel(readFileSync(levelPath(key), "utf8"));
   if (!parsed.ok) throw new Error(`${key}: invalid level`);
   const { level } = parsed;
   expect(recorded.runs[key]?.slurmConfig).toBeDefined();
@@ -305,7 +310,7 @@ it("regional-queue changes only the profile and makes two of six sieve tasks wai
 
 it("station-resources must fix the task request even when all six readings already match", () => {
   const key = "levels/act-08-regional-centre/02-station-resources.yaml";
-  const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+  const parsed = parseLevel(readFileSync(levelPath(key), "utf8"));
   if (!parsed.ok) throw new Error(`${key}: invalid level`);
   const { level } = parsed;
   const request = level.checks.find(c => "task_request" in c)!.task_request;
@@ -328,7 +333,7 @@ it("station-resources must fix the task request even when all six readings alrea
 
 it("retry-upstream needs a retry and cannot pass just by asking for 8 GB upfront", () => {
   const key = "levels/act-08-regional-centre/03-retry-upstream.yaml";
-  const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+  const parsed = parseLevel(readFileSync(levelPath(key), "utf8"));
   if (!parsed.ok) throw new Error(`${key}: invalid level`);
   const { level } = parsed;
   const retry = level.checks.find(c => "task_retry" in c)!.task_retry;

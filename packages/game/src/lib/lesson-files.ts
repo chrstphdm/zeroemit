@@ -9,6 +9,11 @@ const inputs: Record<string, string[]> = {
   "the-mission-sheet": ["map/mission.csv"],
   "the-land-register": ["map/mission.csv", "map/cadastre.csv"],
   "the-workshop-catalogue": ["map/agents.csv"],
+  "beach-readings": ["map/beaches.csv"],
+  "fork-survey": ["map/branches.csv", "map/samples.csv"],
+  "willow-sample": ["map/tiles/M01.json"],
+  "drone-transect": ["map/drone.csv"],
+  "bridge-evidence": ["map/bottles.csv", "map/lab.csv"],
   "first-treatment": ["map/tiles/A01.json"],
 };
 
@@ -25,11 +30,12 @@ export function lessonFiles(id: string, files: Record<string, string>, run: RunR
   }
   if (!run?.producedFiles) return docs;
   const outputs = run.producedFiles;
-  if (id === "first-treatment" || id === "separate-residue") {
-    const names = id === "first-treatment" ? ["treated.json"] : ["treated.json", "residue.json"];
+  if (id === "first-treatment" || id === "separate-residue" || id === "willow-sample") {
+    const site = id === "willow-sample" ? "M01" : "A01";
+    const names = id === "separate-residue" ? ["treated.json", "residue.json"] : ["treated.json"];
     for (const name of names) {
-      const parts = outputs.filter(f => f.input === "/launch/map/tiles/A01.json" && f.path.endsWith("/" + name));
-      if (parts.length === 1) docs.push({ name: "A01 · " + name, parts });
+      const parts = outputs.filter(f => f.input === `/launch/map/tiles/${site}.json` && f.path.endsWith("/" + name));
+      if (parts.length === 1) docs.push({ name: site + " · " + name, parts });
     }
   }
   // The same filename in two task directories denotes two different files.

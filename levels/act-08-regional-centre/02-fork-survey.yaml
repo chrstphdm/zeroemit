@@ -1,0 +1,100 @@
+id: fork-survey
+act: 8
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: Au confluent
+  en: Where the rivers meet
+story:
+  fr: >
+    « On a une seule barque pour demain, dit Rachel. Tu remonterais quelle rivière ? »
+    Pour chaque bras, l’équipe a numéroté trois sites en partant du confluent.
+    Le carnet de bord `branches.csv` indique l’ouest (`west`) ou l’est (`east`).
+    Le labo a rendu ses mesures dans `samples.csv` au fur et à mesure des analyses.
+    Charles a recopié les deux premières lignes côte à côte. « L01 avec L05 ?
+    Ça ne colle pas. »
+  en: >
+    “We’ve only got one boat tomorrow,” says Rachel. “Which river would you go up?”
+    The crew numbered three sites on each branch, starting at the confluence.
+    The boat log, `branches.csv`, marks each site as `west` or `east`.
+    The lab sent its readings in `samples.csv` as the results came in.
+    Charles copied the first row from each sheet side by side.
+    “L01 with L05? That can’t be right.”
+goal:
+  fr: "Avec `join`, réunis sur une ligne par site son identifiant, le bras de rivière et la mesure du labo."
+  en: "Use `join` to put each site’s ID, river branch and lab reading on the same line."
+debrief:
+  fr: >
+    À l’est, de L04 à L06, les polluants éternels passent de 13 à 11 unités en
+    remontant la rivière. À l’ouest, de L01 à L03, ils passent de 16 à 24.
+    Rachel plie la carte pour ne garder que la moitié ouest.
+    « On met la barque à l’eau à L03 ? »
+  en: >
+    On the eastern branch, from L04 to L06, forever pollutants drop from 13 to 11
+    units as you head upstream. On the western branch, from L01 to L03, they rise
+    from 16 to 24. Rachel folds the map so only the western half shows.
+    “Shall we put the boat in at L03?”
+concepts: [splitCsv, map, join, tuple-key]
+map:
+  threshold: 10
+  tiles:
+    - {tile: L01, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 16}}
+    - {tile: L02, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 19}}
+    - {tile: L03, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 24}}
+    - {tile: L04, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 13}}
+    - {tile: L05, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 12}}
+    - {tile: L06, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 11}}
+files:
+  map/branches.csv: |
+    tile,branch
+    L01,west
+    L02,west
+    L03,west
+    L04,east
+    L05,east
+    L06,east
+  map/samples.csv: |
+    tile,forever
+    L05,12
+    L03,24
+    L01,16
+    L06,11
+    L04,13
+    L02,19
+starter: |
+  workflow {
+      branches = channel.fromPath('map/branches.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.branch] }
+      samples = channel.fromPath('map/samples.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.forever] }
+      branches.mix(samples).view()
+  }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["[L01, west, 16]", "[L02, west, 19]", "[L03, west, 24]", "[L04, east, 13]", "[L05, east, 12]", "[L06, east, 11]"]
+  - uses_operator: join
+hints:
+  - fr: "Dans la console, cherche les deux lignes qui commencent par L05. Quel champ permet de les reconnaître, même si elles arrivent loin l’une de l’autre ?"
+    en: "Look for the two console lines that start with L05. Which field identifies them even if they arrive far apart?"
+  - fr: "`mix` laisse passer les deux lignes séparément. `join` cherche la même clé au début des deux listes et ne garde qu’une fois cette clé."
+    en: "`mix` lets the two rows through separately. `join` matches the first item of each list and keeps that key just once."
+  - fr: "Écris `branches.join(samples).view()`. Le bras vient de la liste de gauche, la mesure de celle de droite."
+    en: "Write `branches.join(samples).view()`. The left list supplies the branch and the right one supplies the reading."
+solution: |
+  workflow {
+      branches = channel.fromPath('map/branches.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.branch] }
+      samples = channel.fromPath('map/samples.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.forever] }
+      branches.join(samples).view()
+  }
+docs:
+  - https://docs.seqera.io/nextflow/reference/operator#join
+  - https://docs.seqera.io/nextflow/reference/operator#mix

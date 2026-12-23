@@ -135,7 +135,7 @@ try {
       if (screens && campaign[index + 1]?.act !== level.act) {
         await checkScreen(".success .closing", screens.closing[lang]);
         assert.doesNotMatch(await page.locator(".success").innerText(), /README|zeroemit sync|10\.1|exercices locaux|local exercises/i);
-        if (number === "5.6") assert.equal(campaign[index + 1].id, "regional-queue");
+        if (number === "5.6") assert.equal(campaign[index + 1].id, "beach-readings");
       } else {
         assert.equal(await page.locator(".closing").count(), 0);
       }

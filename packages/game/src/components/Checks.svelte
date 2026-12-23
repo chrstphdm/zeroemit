@@ -3,7 +3,6 @@
   import type { CheckResult } from "../lib/checks.js";
   import { t, type Lang } from "../lib/i18n.js";
   import Icon from "./Icon.svelte";
-  import QueueComparison from "./QueueComparison.svelte";
   import Rich from "./Rich.svelte";
 
   interface Props {
@@ -11,10 +10,9 @@
     /** Null before the first run of this level. */
     results: CheckResult[] | null;
     lang: Lang;
-    compareProfiles: boolean;
   }
 
-  let { checks, results, lang, compareProfiles }: Props = $props();
+  let { checks, results, lang }: Props = $props();
 
   function title(check: Check): string {
     if ("launch_view" in check) {
@@ -89,9 +87,6 @@
             {/if}
             {#if item.coreSeconds !== undefined}
               <p class="cost">{t(lang, "queueCost", { n: item.coreSeconds })}</p>
-              {#if compareProfiles && item.tasks === budget?.completed}
-                <QueueComparison {lang} peak={item.peak} seconds={item.seconds} coreSeconds={item.coreSeconds} />
-              {/if}
             {/if}
           </li>
         {/if}

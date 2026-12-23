@@ -6,7 +6,7 @@
 </script>
 
 <script lang="ts">
-  import { certifiedCount } from "@zeroemit/levels";
+  import { campaignCount } from "../lib/levels.js";
   import { levelsCertified, t, type Lang } from "../lib/i18n.js";
 
   interface Props {
@@ -45,11 +45,11 @@
     <dl>
       <dt>{t(lang, "importFromFile")}</dt>
       <dd>
-        <span>{levels(certifiedCount(check.file))}</span>
+        <span>{levels(campaignCount(check.file))}</span>
         {#if check.saved !== null}<span class="when">{t(lang, "importSaved", { date: day(check.saved) })}</span>{/if}
       </dd>
       <dt>{t(lang, "importHere")}</dt>
-      <dd><span>{levels(certifiedCount(here))}</span></dd>
+      <dd><span>{levels(campaignCount(here))}</span></dd>
     </dl>
     <p class="explain">{t(lang, "importExplain")}</p>
     <div class="actions">

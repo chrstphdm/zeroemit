@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 try {
   for (const [level, width, height, lang] of [
-    ["regional-queue", 1100, 600, "fr"],
+    ["beach-readings", 1100, 600, "fr"],
     ["close-the-chain", 1100, 600, "fr"],
     ["close-the-chain", 1280, 720, "en"],
     ["first-treatment", 1440, 900, "fr"],
@@ -25,7 +25,7 @@ try {
     assert.equal(await page.locator(".build-info > span").last().textContent(), "Commit " + build.commit.slice(0, 12));
     const plot = page.locator(".rc-plot[data-renderer-ready=true] canvas");
     await plot.waitFor();
-    if (level === "regional-queue") {
+    if (level === "beach-readings") {
       const top = () => page.locator(".side").evaluate(el => el.scrollTop);
       await plot.evaluate(el => el.scrollIntoView({block: "center"}));
       await plot.hover();

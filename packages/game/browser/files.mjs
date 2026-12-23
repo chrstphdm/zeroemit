@@ -1,4 +1,4 @@
-// Exercise the fixed pipeline and the editable profile without seeding a save.
+// Exercise the investigation and module reader without seeding a save.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -10,7 +10,7 @@ try {
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
-    await page.goto(new URL("#/regional-queue", process.env.GAME_URL).href);
+    await page.goto(new URL("#/beach-readings", process.env.GAME_URL).href);
     await page.locator(".langs button[lang=" + lang + "]").click();
     const files = page.locator(".file select");
     const editor = page.locator(".cm-content");
@@ -26,7 +26,7 @@ try {
     };
     await files.waitFor();
     assert.equal(await files.inputValue(), "");
-    assert.match(await editor.innerText(), /process.executor = 'local'/);
+    assert.match(await editor.innerText(), /splitCsv/);
     const layout = async () => {
       await page.locator(".flow .station").first().waitFor();
       await page.waitForFunction(() => {
@@ -36,136 +36,63 @@ try {
     };
     await layout();
     const before = await page.locator(".code").boundingBox();
-    await shot("config");
-    const sieve = page.locator(".flow .station").filter({ hasText: "SIEVE" }).first();
-    await sieve.press("Enter");
-    assert.equal(await files.inputValue(), "main.nf");
-    const line = page.locator(".supplied mark");
-    await line.waitFor();
-    assert.match(await line.innerText(), /SIEVE\(readings\)/);
-    assert(await line.evaluate(el => {
-      const box = el.closest(".supplied").getBoundingClientRect();
-      const bounds = el.getBoundingClientRect();
-      return bounds.top >= box.top && bounds.bottom <= box.bottom;
-    }));
-    assert.equal((await page.locator(".code").boundingBox()).height, before.height);
-    await shot("source");
-    await files.selectOption("");
-    assert.match(await editor.innerText(), /process.executor = 'local'/);
-    await run.click();
-    await page.locator(".console .err").first().waitFor();
-    assert.equal(await success.count(), 0);
-    const draft = "profiles { cluster { process.executor = 'slurm' } }";
+    const reader = page.locator(".supplied");
+    const initial = await editor.innerText();
+    const draft = initial + "\n// Reading the beach survey";
     await replace(draft);
-    await files.selectOption("main.nf");
-    await page.locator(".supplied").waitFor();
-    await shot("pipeline");
-    assert.match(await page.locator(".supplied").innerText(), /process SIEVE/);
+    await files.selectOption("map/beaches.csv");
+    await reader.locator("table").waitFor();
     assert.equal(await editor.isVisible(), false);
-    assert(await page.locator(".file").evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.deepEqual(await reader.locator("tbody tr").last().locator("td").allTextContents(), ["K06", "20", "14"]);
+    assert.equal((await page.locator(".code").boundingBox()).height, before.height);
     await files.selectOption("");
     assert.equal(await editor.innerText(), draft);
     await editor.press("ControlOrMeta+z");
-    assert.match(await editor.innerText(), /'local'/);
+    assert.equal(await editor.innerText(), initial);
     await replace(draft);
-    await files.selectOption("main.nf");
+    await files.selectOption("map/beaches.csv");
     await page.reload();
     await editor.waitFor();
     assert.equal(await editor.innerText(), draft);
-    await layout();
-    assert.equal((await page.locator(".code").boundingBox()).height, before.height);
-    await replace("process.executor = 'slurm'\n" + draft);
-    await run.click();
-    await page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" }).click();
-    await page.locator(".checks .check.ko").waitFor();
-    assert.equal(await success.count(), 0);
-    await files.selectOption("main.nf");
-    await solve.click();
-    await success.waitFor();
-    assert.equal(await files.inputValue(), "");
-    assert.equal(await success.locator(".score .mono").innerText(), "0");
-    await page.locator(".success-actions button").click();
-    await page.locator(".head .num").filter({hasText:"8.2"}).waitFor();
-    await run.click();
-    await page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" }).click();
-    await page.locator(".checks .check.ko").waitFor();
-    assert.match(await page.locator(".checks .check.ko").innerText(), /0\/6/);
-    await solve.click();
-    await success.waitFor();
-    await page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" }).click();
-    await page.locator(".checks").scrollIntoViewIfNeeded();
-    assert.match(await page.locator(".checks").innerText(), /6\/6/);
-    await shot("queue");
-    await page.locator(".success-actions button").click();
-    await page.locator(".head .num").filter({hasText:"8.3"}).waitFor();
-    await run.click();
-    await page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" }).click();
-    const failure = page.locator(".console .err").first();
-    await failure.waitFor();
-    assert.match(await failure.innerText(), /Error executing process > 'SIEVE'\s+Simulated SLURM task SIEVE requested 4 GB but needs 6 GB/);
-    assert.equal(await success.count(), 0);
-    await solve.click();
-    await success.waitFor();
-    assert.equal(await page.locator(".console .err").count(), 0);
-    await page.locator(".success-actions button").click();
-    await page.locator(".head .num").filter({hasText:"8.4"}).waitFor();
-    await layout();
-    await page.locator(".briefing img").evaluate(img => img.decode());
-    assert.match(await page.locator(".briefing img").getAttribute("src"), /willow/);
-    await shot("willow");
-    assert.match(await editor.innerText(), /executor.queueSize = 1/);
-    const starter = await editor.innerText();
-    const end = page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" });
-    for (const [limit, duration] of [[1, 6], [4, 2], [3, 2]]) {
-      if (limit !== 1) await replace(starter.replace("queueSize = 1", "queueSize = " + limit));
-      await run.click();
-      await end.click();
-      const last = page.locator(".checks .check").last();
-      await last.locator("p.state").waitFor();
-      const summary = await last.innerText();
-      assert.match(summary, new RegExp((lang === "fr" ? limit + " en parallèle" : "up to " + limit) + ".*" + duration + " s"));
-      assert.equal(await success.count(), limit === 3 ? 1 : 0);
-      assert.equal(await page.locator(".checks .check.ko").count(), limit === 3 ? 0 : 1);
-    }
-    await page.locator(".checks").scrollIntoViewIfNeeded();
-    await shot("slots");
-    await page.locator(".success-actions button").click();
-    await page.locator(".head .num").filter({hasText:"8.5"}).waitFor();
-    await layout();
-    await page.locator(".briefing img").evaluate(img => img.decode());
-    await shot("bridge");
-    const startConfig = await editor.innerText();
-    const report = page.locator(".checks details.comparison");
-    const solo = [1, 6, 6], duo = [3, 2, 12], relay = [3, 2, 6];
-    for (const [name, cpus, slots, memory, metrics] of [
-      ["duo", 2, 3, 2, duo], ["solo", 1, 1, 2, solo],
-      ["oversized", 1, 4, 4, relay], ["uncapped", 1, 0, 4, relay], ["relay", 1, 3, 2, relay],
-    ]) {
-      if (name !== "duo") {
-        await replace(startConfig.replace("process.cpus = 2", "process.cpus = " + cpus)
-          .replace("queueSize = 3", "queueSize = " + slots).replace("2 GB", memory + " GB"));
-        await report.waitFor({state: "detached"});
+    const survey = [
+      ["map/beaches.csv"], ["map/branches.csv", "map/samples.csv"], ["map/tiles/M01.json"],
+      ["map/drone.csv"], ["map/bottles.csv", "map/lab.csv"],
+    ];
+    const end = page.locator(".flow .buttons .ic").nth(2);
+    for (const [index, inputs] of survey.entries()) {
+      await page.locator(".head .num").filter({hasText:"8." + (index + 1)}).waitFor();
+      await layout();
+      assert.deepEqual(await files.locator("option").allTextContents(), ["main.nf", ...inputs.map(name => name.split("/").at(-1))]);
+      assert.doesNotMatch(await page.locator("body").innerText(), /slurm|nextflow\.config|queueSize|core-seconds|secondes-cœur/i);
+      for (const name of inputs) {
+        await files.selectOption(name);
+        if (name.endsWith(".csv")) {
+          await reader.locator("table").waitFor();
+          assert.equal(await reader.locator("tbody tr").count(), 6);
+          await reader.locator("button").click();
+          assert.equal((await reader.locator("pre").innerText()).trim().split("\n").length, 7);
+        } else {
+          assert.equal(JSON.parse(await reader.locator("pre").innerText()).tile, "M01");
+        }
+        await files.selectOption("");
       }
       await run.click();
       await end.click();
-      await report.waitFor();
-      assert.equal(await success.count(), name === "relay" ? 1 : 0);
-      if (slots === 0 || slots === 4) {
-        const warning = page.locator(".checks .check.ko p.state");
-        assert.match(await warning.innerText(), slots === 0 ? /executor.queueSize.*1.*3.*0/ : /4.*executor.queueSize.*3/);
-        assert(await warning.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await page.locator(".checks .check.ko,.console .err,.expected .count.ko").first().waitFor();
+      assert.equal(await success.count(), 0);
+      await solve.click();
+      await success.waitFor();
+      await end.click();
+      assert.equal(await success.locator(".score .mono").innerText(), "0");
+      if (index === 2) {
+        await files.selectOption("M01 · treated.json");
+        assert.equal(JSON.parse(await reader.locator("pre").innerText()).pollutants.forever, 31);
+        await files.selectOption("");
       }
-      assert.equal(await report.getAttribute("open"), null);
-      const rect = await editor.boundingBox();
-      await report.locator("summary").press("Enter");
-      await report.scrollIntoViewIfNeeded();
-      assert.deepEqual(await editor.boundingBox(), rect);
-      const scores = await report.locator("tbody tr").evaluateAll(rows => rows.map(row =>
-        [...row.querySelectorAll("td")].map(cell => Number(cell.textContent.trim()))));
-      assert.deepEqual(scores, [metrics, solo, duo, relay]);
-      assert(await report.evaluate(el => el.scrollWidth <= el.clientWidth));
-      await shot("profiles-" + name);
+      await shot("investigation-" + (index + 1));
+      if (index < 4) await page.locator(".success-actions button").click();
     }
+    await page.locator(".closing[open]").waitFor();
     await page.goto(new URL("#/close-the-chain", process.env.GAME_URL).href);
     for (let i=1;i<=3;i++) {
       await page.locator(".head .num").filter({hasText:"5."+i}).waitFor();
@@ -182,7 +109,32 @@ try {
     await success.waitFor();
     assert.match(await editor.innerText(), /include \{ SIEVE \}/);
     assert.deepEqual(errors, []);
-    console.log(lang, "read-only files, undo, draft, queue settings and certification passed");
+    console.log(lang, "read-only files, undo, draft, survey tables and certification passed");
     await page.close();
   }
+  // An old configuration must never be treated as main.nf or certify its replacement.
+  const legacy = await browser.newPage({ locale: "fr", reducedMotion: "reduce" });
+  legacy.setDefaultTimeout(7500);
+  await legacy.goto(process.env.GAME_URL);
+  const old = { done: true, hints: 1, draft: "profiles { cluster {} }", best: { score: 95, seed: 0, code: "profiles { cluster {} }" } };
+  await legacy.evaluate(entry => {
+    localStorage.setItem("zeroemit:progress:v1", JSON.stringify({ format: 1, lang: "fr", packs: [], act: 8,
+      exercises: { "zeroemit/bridge-survey": entry, "zeroemit/a-tile-reading": {done: true, hints: 0} } }));
+    localStorage.setItem("zeroemit:last-level", "zeroemit/bridge-survey");
+  }, old);
+  await legacy.reload();
+  assert.match(await legacy.locator(".welcome .go").innerText(), /8\.1/);
+  assert.match(await legacy.locator(".welcome .progress strong").innerText(), /^1\b/);
+  await legacy.locator(".welcome .go").click();
+  assert.match(await legacy.locator(".cm-content").innerText(), /beaches\.csv/);
+  assert.equal(await legacy.locator(".level.current.done").count(), 0);
+  await legacy.locator("button.solution").click();
+  await legacy.locator(".success").waitFor();
+  await legacy.goto(new URL("#/station-resources", process.env.GAME_URL).href);
+  await legacy.locator(".head .num").filter({hasText:"8.2"}).waitFor();
+  const saved = await legacy.evaluate(() => JSON.parse(localStorage.getItem("zeroemit:progress:v1")));
+  assert.deepEqual(saved.exercises["zeroemit/bridge-survey"], old);
+  assert(saved.exercises["zeroemit/beach-readings"].done);
+  assert(saved.exercises["zeroemit/a-tile-reading"].done);
+  console.log("Archived progress retained separately, resume and old bookmarks verified.");
 } finally { await browser.close(); }

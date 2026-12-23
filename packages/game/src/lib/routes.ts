@@ -43,11 +43,11 @@ export const routes: Readonly<Record<string, Place>> = {
   "share-the-sieve": place(269, 342, "Embarcadère du bac", "Ferry landing"),
   "zero-emit-valley": place(256, 422, "Passerelle des roseaux", "Reed bed footbridge"),
   "mill-dispatch": mill,
-  "regional-queue": mill,
-  "retry-upstream": place(238, 280, "Saule du bras ouest", "West branch willow"),
-  "station-resources": confluence,
-  "three-slots": bridge,
-  "bridge-survey": place(400, 171, "Rive amont du pont", "Upstream of the bridge"),
+  "beach-readings": mill,
+  "willow-sample": place(238, 280, "Saule du bras ouest", "West branch willow"),
+  "fork-survey": confluence,
+  "drone-transect": bridge,
+  "bridge-evidence": place(400, 171, "Rive amont du pont", "Upstream of the bridge"),
 };
 
 export const landmarks = [

@@ -1,0 +1,87 @@
+id: drone-transect
+act: 8
+order: 4
+kind: fix
+mode: browser
+title:
+  fr: Une botte dans le panier
+  en: A boot in the basket
+story:
+  fr: >
+    Le drone revient à la barque avec une petite botte jaune dans son panier.
+    Rachel la retourne pour la vider. « Toi aussi, tu avais perdu la gauche. »
+    Tu te rappelles surtout le chemin du retour, un pied dans les orties.
+    Sur la tablette, `drone.csv` retrace la remontée du saule vers le pont,
+    de N01 à N06. À chaque arrêt, le drone a noté la mesure du jour
+    (`forever`) et la plus forte mesure des tournées précédentes (`previousMax`).
+    Rachel veut retourner là où vous venez de battre un record.
+  en: >
+    The drone comes back to the boat with a little yellow boot in its basket.
+    Rachel tips out the water. “You lost the left one too.” What you remember
+    most is the walk home, one bare foot in the nettles.
+    On the tablet, `drone.csv` traces the trip upstream from the willow
+    towards the bridge, from N01 to N06. At each stop the drone logged today’s
+    reading (`forever`) and the highest one from earlier trips (`previousMax`).
+    Rachel wants to revisit the places where you just set a new record.
+goal:
+  fr: "Filtre les relevés du drone pour ne garder que ceux qui dépassent le précédent maximum du site."
+  en: "Filter the drone readings to keep only those above the previous high for that site."
+debrief:
+  fr: >
+    N04 égale son record de 32. À N05, la sonde passe à 47 et à N06, elle indique 48.
+    Rachel fait glisser son doigt de N04 à N05 sur la carte. « Juste entre les deux,
+    le pont des ateliers. Demain, on prélève des deux côtés. »
+  en: >
+    N04 ties its record of 32. The reading jumps to 47 at N05 and reaches 48 at N06.
+    Rachel runs a finger from N04 to N05 on the map. “The workshop bridge is right
+    between them. Tomorrow we’ll take samples on both sides.”
+concepts: [splitCsv, filter, toInteger]
+map:
+  threshold: 10
+  tiles:
+    - {tile: N01, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 31}}
+    - {tile: N02, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 30}}
+    - {tile: N03, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: N04, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: N05, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 47}}
+    - {tile: N06, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 48}}
+files:
+  map/drone.csv: |
+    tile,forever,previousMax
+    N01,31,32
+    N02,30,31
+    N03,32,33
+    N04,32,32
+    N05,47,33
+    N06,48,32
+starter: |
+  workflow {
+      channel.fromPath('map/drone.csv')
+          .splitCsv(header: true)
+          .filter { row -> row.forever.toInteger() >= row.previousMax.toInteger() }
+          .view { row -> "${row.tile}: ${row.forever}" }
+  }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["N05: 47", "N06: 48"]
+  - uses_operator: splitCsv
+  - uses_operator: filter
+hints:
+  - fr: "Ouvre `drone.csv` et compare les deux nombres de N04. À quel moment un record est-il battu ?"
+    en: "Open `drone.csv` and compare the two numbers for N04. What counts as breaking a record?"
+  - fr: "`splitCsv` lit les deux mesures comme du texte. Garde les conversions `toInteger()` pour comparer des nombres."
+    en: "`splitCsv` reads both measurements as text. Keep the `toInteger()` conversions to compare numbers."
+  - fr: "Dans `filter`, remplace `>=` par `>` pour exclure les égalités."
+    en: "In `filter`, replace `>=` with `>` to exclude ties."
+solution: |
+  workflow {
+      channel.fromPath('map/drone.csv')
+          .splitCsv(header: true)
+          .filter { row -> row.forever.toInteger() > row.previousMax.toInteger() }
+          .view { row -> "${row.tile}: ${row.forever}" }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/reference/operator#filter
+  - https://docs.seqera.io/nextflow/reference/operator#splitcsv

@@ -9,6 +9,8 @@ on:
       - 'levels/act-04-*/**'
       - 'levels/act-05-*/**'
       - 'levels/act-08-*/**'
+      - 'conformance/archive/**'
+      - 'conformance/archived-levels.ts'
       - 'conformance/retry/**'
       - 'conformance/check-retry.ts'
       - 'conformance/check-resource-admission.ts'
@@ -67,7 +69,7 @@ jobs:
           node conformance/check-retry.ts
       - name: Replay acts 4, 5 and 8 locally and verify SLURM profiles without submitting jobs
         run: |
-          node conformance/record-runs.ts levels/act-04-*/*.yaml levels/act-05-*/*.yaml levels/act-08-*/*.yaml
+          node conformance/record-runs.ts levels/act-04-*/*.yaml levels/act-05-*/*.yaml levels/act-08-*/*.yaml conformance/archive/levels/act-08-*/*.yaml
           git diff --exit-code conformance/runs.json
       - name: Verify native resource shortage
         run: node conformance/check-boom-shortage.ts

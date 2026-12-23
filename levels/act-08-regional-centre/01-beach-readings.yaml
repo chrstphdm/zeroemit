@@ -1,0 +1,85 @@
+id: beach-readings
+act: 8
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Six plages sur la carte
+  en: Six beaches on the map
+story:
+  fr: >
+    Au centre régional, Rachel épingle les photos du moulin sur la carte.
+    « En remontant la rivière, j’ai vu cette mousse sur six plages. »
+    Charles retrouve les analyses d’eau de la même semaine. Le labo a mis
+    les six plages dans `beaches.csv`, de K01 en aval à K06 en amont.
+    Sur ton écran, six fois le nombre 20. Rachel se penche sur l’en-tête du fichier.
+    « Tu regardes encore la colonne du plastique. »
+  en: >
+    At the regional centre Rachel pins the mill photos to the map.
+    “I saw that foam on six beaches on my way upstream.”
+    Charles finds the water tests from that week. The lab listed the six beaches
+    in `beaches.csv`, from K01 downstream to K06 upstream.
+    Your screen shows the number 20 six times. Rachel leans in to read the header.
+    “You’re still looking at the plastics column.”
+goal:
+  fr: "Avec `map`, associe chaque plage à sa mesure de polluants éternels, dans la colonne `forever`."
+  en: "Use `map` to pair each beach with its reading for forever pollutants in the `forever` column."
+debrief:
+  fr: >
+    À K01, tu notes 2 unités. À K06, tu en notes 14. Chaque plage en amont
+    en compte un peu plus que la précédente. Rachel suit les points du doigt
+    jusqu’à K06. Là, la rivière se divise en deux sur la carte.
+  en: >
+    You write down 2 units at K01 and 14 at K06. Each beach upstream has
+    a slightly higher reading than the last. Rachel traces the dots with
+    her finger up to K06. The river forks on the map just beyond it.
+concepts: [splitCsv, map, view]
+map:
+  threshold: 10
+  tiles:
+    - {tile: K01, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 2}}
+    - {tile: K02, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 3}}
+    - {tile: K03, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 5}}
+    - {tile: K04, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 8}}
+    - {tile: K05, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 11}}
+    - {tile: K06, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 14}}
+files:
+  map/beaches.csv: |
+    tile,plastics,forever
+    K01,20,2
+    K02,20,3
+    K03,20,5
+    K04,20,8
+    K05,20,11
+    K06,20,14
+starter: |
+  workflow {
+      channel.fromPath('map/beaches.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.plastics] }
+          .view { id, amount -> "${id}: ${amount}" }
+  }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["K01: 2", "K02: 3", "K03: 5", "K04: 8", "K05: 11", "K06: 14"]
+  - uses_operator: splitCsv
+  - uses_operator: map
+hints:
+  - fr: "Compare la ligne de K06 dans `beaches.csv` à ce que tu lis dans la console. D’où vient le 20 ?"
+    en: "Compare the K06 row in `beaches.csv` with the console. Where does the 20 come from?"
+  - fr: "Avec `header: true`, chaque nom de colonne te donne accès à une valeur de la ligne. Le premier élément de la paire, `row.tile`, convient déjà."
+    en: "With `header: true`, column names give you the values in each row. The first item in the pair, `row.tile`, is already right."
+  - fr: "Dans `map`, renvoie `[row.tile, row.forever]`. Le même `view` affichera la nouvelle mesure."
+    en: "Return `[row.tile, row.forever]` in `map`. The same `view` will print the new reading."
+solution: |
+  workflow {
+      channel.fromPath('map/beaches.csv')
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.forever] }
+          .view { id, amount -> "${id}: ${amount}" }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/reference/operator#splitcsv
+  - https://docs.seqera.io/nextflow/reference/operator#map

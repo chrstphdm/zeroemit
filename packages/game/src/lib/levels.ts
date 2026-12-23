@@ -3,7 +3,7 @@
  * at start-up with the same parser as the CLI and the CI.
  */
 import { levelSource } from "./level-source.js";
-import { parseLevel, parsePack, type Level } from "@zeroemit/levels";
+import { parseLevel, parsePack, type Progress, type Level } from "@zeroemit/levels";
 import manifest from "../../../../levels/pack.yaml?raw";
 
 const parsed = parsePack(manifest);
@@ -53,3 +53,16 @@ export function levelsOfAct(act: number): GameLevel[] {
 }
 
 export const ACT_COUNT = 10;
+
+// Keep retired exercises in exports, but never mix their marks with live missions.
+export function campaignCount(progress: Progress): number {
+  return LEVELS.filter(l => !l.example && progress.exercises[l.key]?.done).length;
+}
+
+// Old bookmarks can resume the investigation without loading a profile as main.nf.
+const retired = new Set(["regional-queue", "station-resources", "retry-upstream", "three-slots", "bridge-survey"]);
+export function resumeInvestigation(id: string, done: (key: string) => boolean): GameLevel | undefined {
+  if (!retired.has(id)) return undefined;
+  const act = levelsOfAct(8);
+  return act.find(l => !done(l.key)) ?? act.at(-1);
+}

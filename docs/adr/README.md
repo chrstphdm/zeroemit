@@ -30,7 +30,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0024](0024-biomerenderer-adapter.md) | Adaptateur de parcelle vers BiomeRenderer | Accepté |
 | [0025](0025-parcelle-illustree-hd.md) | La parcelle illustrée en haute définition | Accepté |
 
-| [0026](0026-agent-consumables.md) | Fabrication et consommation des premiers agents | Proposé |
+| [0026](0026-agent-consumables.md) | Fabrication et consommation des premiers agents | Proposé, règle 5.2 acceptée |
 | [0027](0027-couverture-du-simulateur.md) | Le simulateur couvre ce qu'un débutant peut écrire | Accepté |
 | [0028](0028-configuration-et-profil-navigateur.md) | Configuration, profil et infrastructure simulée en mode navigateur | Accepté |
 | [0029](0029-ordonnanceur-simule.md) | Ordonnanceur simulé : temps simulé, ressources et garanties | Accepté |

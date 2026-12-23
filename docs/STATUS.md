@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Stock de compost du niveau 5.2 (#127, ADR 0026)
+
+Les commandes du jeu et la CLI utilisent le même calcul dans `packages/stations`. La station réunit les fichiers de résidus, trie les identifiants de tuiles et arrondit une seule fois après addition. Les six ordres d’arrivée de 60, 48 et 30 donnent le même stock de 69 unités, octet pour octet dans les deux hôtes. Un doublon ou un fichier invalide interrompt la tâche avant toute écriture. Le coût attend 5.5. Le score reste inchangé.
+
+Architecture et types vérifiés, 964 tests réussis dont 56 pour les stations. Contrôle séparé de la CLI compilée contre l’adaptateur virtuel. Restent à combiner la station, la prise en charge des listes de fichiers et le niveau, puis à vérifier le parcours avec le vrai Nextflow.
+
 ### 2026-12-23 — Plusieurs fichiers en entrée de tâche et renommage local (#127, #137)
 
 Le simulateur accepte une liste de chemins sur une entrée simple `path` et les motifs littéraux de `stageAs` de l’ADR 0032. Il préserve l’ordre, vérifie les collisions et garde les chemins sources dans `inputPaths`. Le renommage reste local à la tâche. Les motifs complexes et les directives dynamiques combinées à ce nouveau périmètre restent refusés.

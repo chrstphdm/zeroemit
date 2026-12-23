@@ -13,9 +13,11 @@ export type VirtualStationResponse =
  | {readonly kind:"error";readonly message:string;readonly exitCode?:number;readonly stdout?:string;readonly stderr?:string}
  | {readonly kind:"unsupported";readonly message:string};
 export function executeStationTask({script,files,resource,resourceMode,threshold}:VirtualStationRequest):VirtualStationResponse {
- const culture=/^station (?:cultivate --agent oil_bacteria --out [A-Za-z0-9][A-Za-z0-9_.-]*|oil_bacteria --in [A-Za-z0-9][A-Za-z0-9_.-]* --culture culture-1 --out [A-Za-z0-9][A-Za-z0-9_.-]* --threshold [0-9]+)$/.test(script.trim());
+ const culture=/^station (?:cultivate --agent (?:oil_bacteria|oyster_mushroom) --out [A-Za-z0-9][A-Za-z0-9_.-]*|oil_bacteria --in [A-Za-z0-9][A-Za-z0-9_.-]* --culture culture-1 --out [A-Za-z0-9][A-Za-z0-9_.-]* --threshold [0-9]+)$/.test(script.trim());
  const agent=/^station (?:braid --agent hair_boom --out [A-Za-z0-9][A-Za-z0-9_.-]* --count [0-9]+|hair_boom --in [A-Za-z0-9][A-Za-z0-9_.-]* --boom boom-[0-9]+ --out [A-Za-z0-9][A-Za-z0-9_.-]* --residue [A-Za-z0-9][A-Za-z0-9_.-]*)$/.test(script.trim());
- if(agent||culture){
+ const compost = /^station oyster_mushroom --culture culture-1 --out [A-Za-z0-9][A-Za-z0-9_.-]* --in(?: [A-Za-z0-9][A-Za-z0-9_.-]*)+$/.test(script.trim());
+ if(agent||culture||compost){
+  if (compost && resource !== "culture-1") return {kind:"error",message:"Culture must match the received input"};
   if(script.trim().startsWith("station oil_bacteria ")){
    const argv=script.trim().split(" ");
    if(resource!==argv[5]||threshold===undefined||String(threshold)!==argv[9])return {kind:"error",message:"Culture and threshold must match the received inputs"};

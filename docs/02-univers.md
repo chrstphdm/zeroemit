@@ -146,7 +146,7 @@ Décidé (ADR 0019). À côté des stations, des agents inspirés de techniques 
 | --- | --- | --- | --- | --- | --- |
 | `hair_boom` | Boudins de cheveux | Hydrocarbures | Tresser (rapide) | Capture ; un boudin par tuile, consommé | Boudins imbibés |
 | `oil_bacteria` | Bactéries mangeuses d'hydrocarbures | Hydrocarbures | Cultiver (lent) | Élimine, lentement, mieux en marais | Rien |
-| `oyster_mushroom` | Pleurotes | Boudins imbibés | Cultiver (lent) | Élimine ce que les boudins ont capturé | Compost |
+| `oyster_mushroom` | Pleurotes | Boudins imbibés | Cultiver (lent) | Réunit les boudins du lot et convertit leur total en un stock commun | Compost, moitié du total arrondie vers le bas ([ADR 0026](adr/0026-agent-consumables.md)) |
 | `metal_bacteria` | Bactéries fixatrices | Métaux lourds | Cultiver | Capture ; une culture sert toute une zone | Biomasse chargée, à stocker |
 | `hyperaccumulator` | Plantes accumulatrices | Métaux lourds | Semer (très lent) | Capture, pas cher, très lent | Récolte chargée, à stocker |
 

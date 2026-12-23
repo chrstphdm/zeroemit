@@ -1,6 +1,6 @@
 # 0026 — Fabrication et consommation des premiers agents
 
-- Statut : proposé
+- Statut : proposé pour 4.5, 4.6 et 4.8. Règle de jeu de 5.2 acceptée par le propriétaire le 2026-12-23.
 - Date : 2026-12-15
 
 ## Contexte
@@ -18,7 +18,7 @@ Une tâche consomme un item de chaque file. Les deux files conservent leur ordre
 
 ## Conséquences
 
-La CI compare les fichiers natifs de la solution et vérifie indépendamment la pénurie du starter, sans imposer l'identité des deux tuiles traitées. Les contrôles de provenance détaillée restent côté simulateur. Les cultures partageables, lots multiples, coût, durée et traitement des boudins imbibés sont reportés. Aucun changement de format Trace V2.
+La CI compare les fichiers natifs de la solution et vérifie indépendamment la pénurie du starter, sans imposer l'identité des deux tuiles traitées. Les contrôles de provenance détaillée restent côté simulateur. Les extensions ci-dessous précisent les cultures partageables, certains coûts et le traitement des boudins imbibés. Aucun changement de format Trace V2.
 
 ## Options écartées
 
@@ -33,3 +33,27 @@ La culture et le seuil peuvent être des canaux de valeur : une émission unique
 ## Extension proposée — coût du premier défi (4.8)
 
 Pour le défi à un seul boudin : fabrication du lot de 1 = 1 crédit, application = 2 crédits. Ces coûts provisoires sont des règles de jeu, non des coûts économiques réels ; ils ne changent pas le rendement ni les commandes. Une fabrication inutilisée est facturée. Les lots de plusieurs boudins, cultures et autres coûts d'agents ne sont pas évalués par ce contrôle. Les coûts des stations restent ceux de STATIONS (ADR 0011).
+
+## Extension 5.2 — un seul stock de compost
+
+Le 2026-12-23, le propriétaire a retenu une règle d’équilibrage pour les données fictives du jeu. La tâche additionne les quantités de `soaked_booms` du lot, puis calcule `floor(total / 2)` **une seule fois**. Le compost rejoint le stock commun de l’atelier. Les tuiles d’origine restent identifiables dans le fichier de stock. Le coût est reporté au défi 5.5 et le score reste inchangé.
+
+Les deux hôtes utilisent le même code dans `packages/stations`. La préparation `station cultivate --agent oyster_mushroom --out culture.json` émet une fiche avec `id` égal à `culture-1` et `agent` égal à `oyster_mushroom`. Comme en 4.6, le jeu vérifie que le jeton reçu correspond à la commande. L’identifiant est local à la préparation. Pour vérifier le choix de l’agent, le niveau peut aussi contrôler la fiche produite.
+
+La commande `station oyster_mushroom --culture culture-1 --out compost.json --in F1 [F2 …]` accepte un ou plusieurs relevés au format de l’ADR 0011. Tous les noms de fichiers sont simples et distincts. Chaque relevé contient uniquement `soaked_booms` dans `pollutants`, avec une quantité entière positive ou nulle. L’identifiant de tuile respecte le format du niveau et correspond à sa zone. Un doublon de tuile ou un total dépassant les entiers exacts est refusé. Une erreur de commande donne le code 2 et une erreur de données le code 3, sans écriture partielle.
+
+Le fichier unique garde l’ordre des clés ci-dessous, deux espaces d’indentation et un saut de ligne final. Les tuiles sont triées par identifiant, quel que soit l’ordre d’arrivée des fichiers. Les quantités 60, 48 et 30 donnent ce résultat.
+
+```json
+{
+  "tiles": [
+    "A01",
+    "A02",
+    "A03"
+  ],
+  "soaked_booms": 138,
+  "compost": 69
+}
+```
+
+Le champ `soaked_booms` conserve le total reçu à titre de bilan. Seules les 69 unités de compost sont à compter dans le stock final. Cette commande laisse les relevés des tuiles et la table des stations de l’ADR 0011 inchangés.

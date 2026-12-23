@@ -29,7 +29,9 @@
 | **Flux** (au centre) | Le pipeline du joueur, avec un signe par concept (voir section 4) et des jetons qui circulent. |
 | **Bidons** (à droite) | Les sorties du pipeline. Chaque bidon reçoit les éléments d'une sortie de workflow et n'accepte que ce que sa règle autorise (voir ci-dessous). |
 
-**La grande carte** (la parcelle, la vallée, la région…) quitte l'écran de niveau. Elle devient l'**écran de campagne**, entre deux niveaux : elle montre où l'on est, les zones dépolluées et le fil rouge de l'histoire. Elle sera conçue à part, avec son propre `shape`.
+**La carte de campagne** est une vue temporaire sur ordinateur. Le bouton « Carte » dans l’en-tête de l’acte l’ouvre à la demande. Échap ou « Fermer » ramène au même écran avec le code et ses dimensions. Parcourir les actes dans cette vue laisse la mission en cours intacte. Cliquer sur un point accessible ou sur le titre correspondant ouvre la mission. Les règles d’accès sont celles du rail.
+
+Les actes 1 à 3 suivent la parcelle sur la rive ouest. La tournée passe par le poste de Rachel, le pont ouest et le pont des ateliers. À l’acte 4, elle traverse vers les stations de la rive est. L’acte 5 repart de la station de traitement vers le dépôt des résidus. Chaque tournée commence où finit la précédente. Les positions représentent les lieux des missions. Les identifiants de tuiles peuvent être réutilisés pour des lots de relevés différents. Une coche indique une certification, y compris à zéro point. Seules les mesures issues des traitements disent ce qu’il reste à dépolluer.
 
 ### Les jetons sont des relevés
 
@@ -146,7 +148,6 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - **La trace d'exécution du simulateur** (ADR à écrire, étape 1c) : jetons par arête, tâches avec poste et horaires, attentes de `join`. Le flux ne montre que ce que la trace contient.
 - **La pénalité des indices** : elle ne peut porter que sur le score de progression locale, puisque le classement ne voit pas les indices (ADR à écrire, étape 1c, avec la progression locale).
 - **Les règles des bidons** : décidées par l'ADR 0018 (vérification `drum` sur l'index d'une sortie de workflow).
-- **L'écran de campagne** : son propre `shape`.
 - **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
 - **Les signes non dessinés** dans la maquette : `map` (un rond qui devient carré), le tuple (des segments accrochés) et la fiche (une étiquette percée) sont dessinés depuis l'étape 4b. `groupTuple`, `combine`, `collect` et le channel de valeur viendront avec leurs opérateurs. Tous sont fixés dans `DESIGN.md`.
 - **Les motifs par polluant**, obligatoires pour l'accessibilité : fixés dans `DESIGN.md`.

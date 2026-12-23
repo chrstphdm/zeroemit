@@ -17,6 +17,7 @@
   import Flow from "./components/Flow.svelte";
   import Icon from "./components/Icon.svelte";
   import ImportDialog, { type ImportCheck } from "./components/ImportDialog.svelte";
+  import Campaign from "./components/Campaign.svelte";
   import Nav from "./components/Nav.svelte";
   import Patterns from "./components/Patterns.svelte";
   import Rich from "./components/Rich.svelte";
@@ -102,6 +103,7 @@
   }
 
   function navigate(): void {
+    mapOpen = false;
     const target = fromHash();
     if (target) {
       pick(target);
@@ -160,6 +162,7 @@
   const consoleShown = $derived(Math.min(consoleMax, Math.max(CONSOLE_MIN, consoleHeight ?? consoleDefault)));
   let nextButton = $state<HTMLButtonElement | null>(null);
   /** The progress file being imported, once read and checked. */
+  let mapOpen = $state(false);
   let importing = $state.raw<ImportCheck | null>(null);
   /** Bumped when the progress is replaced from outside, to load the editor again. */
   let loads = $state(0);
@@ -492,7 +495,7 @@
   }
 
   function onKey(event: KeyboardEvent): void {
-    if (welcome || importing) return;
+    if (welcome || importing || mapOpen) return;
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
       void runCode();
@@ -518,7 +521,10 @@
 <a class="skip" class:anyway href="#editor-section">{t(lang, "skip")}</a>
 
 <div class="screen" class:anyway style:--act="var(--act-plot)">
-  <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
+  {#if mapOpen}
+    <Campaign {current} {lang} {isOpen} {isDone} onpick={pick} onclose={() => mapOpen = false} />
+  {/if}
+  <Nav onmap={() => mapOpen = true} act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
 
   <header class="head">
     <p class="num" aria-label="{t(lang, 'act')} {level.act}, {level.order}">{level.act}.{level.order}</p>

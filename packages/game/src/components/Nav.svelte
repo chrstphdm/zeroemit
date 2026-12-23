@@ -14,12 +14,13 @@
     onlang: (lang: Lang) => void;
     /** Opens the act's first level still to play. */
     onact: (act: number) => void;
+    onmap: () => void;
     onhome: () => void;
     onexport: () => void;
     onimport: (file: File) => void;
   }
 
-  let { act, current, lang, isDone, isOpen, onpick, onlang, onact, onhome, onexport, onimport }: Props = $props();
+  let { act, current, lang, isDone, isOpen, onpick, onlang, onact, onmap, onhome, onexport, onimport }: Props = $props();
   let picker = $state<HTMLInputElement | null>(null);
 
   function picked(): void {
@@ -68,6 +69,12 @@
 
 <nav class="list" aria-labelledby="act-title">
   <div class="act-head">
+    <button class="map" type="button" aria-haspopup="dialog" onclick={onmap}>
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5">
+        <path d="M1 4L6 2l6 2 5-2v12l-5 2-6-2-5 2zM6 2v12M12 4v12"/>
+      </svg>
+      {t(lang, "campaign")}
+    </button>
     <h2 id="act-title">{ACT_TITLES[act]?.[lang]}</h2>
     <p class="count">
       <span class="scale">{t(lang, "act")} <span class="mono">{act}</span> · {ACT_SCALES[act]?.[lang]}</span>
@@ -254,6 +261,24 @@
     padding: 20px 20px 16px;
     border-bottom: 1px solid var(--hair2);
   }
+
+  .map {
+    float:right;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    background:none;
+    color:var(--act);
+    font-weight:550;
+    font-size:14px;
+    min-height:32px;
+    margin:-4px 0 0 6px;
+    padding:0;
+    border:0;
+    cursor:pointer;
+  }
+  .map:hover {text-decoration:underline; text-underline-offset:3px;}
+  .count {clear:both;}
 
   .scale {
     color: var(--act);

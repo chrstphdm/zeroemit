@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Carte de campagne à la demande (#68, ADR 0015)
+
+Sur ordinateur, le bouton « Carte » de l’acte ouvre la vallée. Les 29 missions y ont un lieu. Chaque tournée commence au terme de la précédente. Le dépôt, la rivière, le pont et les ateliers restent fixes. La carte et la liste utilisent les mêmes droits d’accès et la même progression. Une coche atteste la certification de la mission, y compris avec aide. Échap rend la main au jeu.
+
+Les 1 000 tests passent, dont la continuité des cinq trajets et la séparation des points. Chrome en français à 1 100 × 600 et en anglais à 1 440 × 900 confirme le clavier, les verrouillages, la reprise hors ligne, l’intégrité du brouillon et les dimensions de l’éditeur. Les types, Svelte, le build et l’architecture passent. La relecture des 29 solutions sous Nextflow 26.10.7 avec le nouveau manifeste a laissé `conformance/runs.json` identique. Reste la vérification avec un débutant.
+
 ### 2026-12-23 — Quatre pages pour entrer dans la vallée (#68)
 
 Le prologue bilingue facultatif de `pack.yaml` raconte les économies des ateliers et leur coût en aval, situe Rachel, explique le tamis et l’écrémage puis introduit les canaux et les process. Le joueur peut explorer les trois étapes de la simulation de 4.1 et comparer les sorties des deux tuiles. Les briefings et le Flux reprennent les mêmes repères graphiques. Cette version vise le bureau. La bêta HD reste inchangée.

@@ -308,6 +308,10 @@ La vallée, le poste de Rachel et le tamis occupent le haut de page. La quatriè
 
 Le schéma de l’acte 4 utilise le même fond, les mêmes signes et les mêmes liens que la bande Flux. Chaque station explique son rôle au clic ou au clavier. Les deux tuiles permettent de comparer les résultats de la simulation. À l’acte 1, le schéma reste dans le briefing tant que le code du joueur ne produit aucun graphe.
 
+### Carte de campagne
+
+Sur ordinateur, le bouton « Carte » dans la liste des niveaux ouvre une fenêtre au-dessus de l’éditeur. Le dessin de la vallée reste fixe. Le tracé de la tournée se lit en pointillés pour les étapes à venir et en trait plein à partir d’une mission certifiée. Les numéros relient chaque étape à son titre dans le carnet de droite. Le point bleu cerclé marque la position actuelle, le cadenas une mission verrouillée et la coche une certification. Les compteurs des actes reflètent les certifications locales. On peut consulter un autre acte sans quitter son niveau.
+
 ### Bande Flux (signature)
 Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`Flow.svelte`, géométrie dans `packages/game/src/lib/flow.ts`, jetons dans `packages/game/src/lib/token.ts`). Panneau de papier au-dessus de l'éditeur ; tête « Flux » en titre de panneau 14px, méta 13px sourdine (« graine n · pas i/n », compte des pas en Mono), pilule `quiet` « Autre graine » (icône de chemins croisés, infobulle qui dit que l'ordre d'arrivée peut changer) quand la graine peut changer le lancement, puis pilule `quiet` Agrandir le flux / Agrandir le code. « Autre graine » est désactivée pendant un lancement. La barre passe à la ligne quand la colonne est étroite : la méta garde 12rem, les pilules descendent ensemble, alignées à droite.
 

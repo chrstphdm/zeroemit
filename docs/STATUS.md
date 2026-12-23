@@ -4,7 +4,7 @@
 
 ## État actuel
 
-**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 sont jouables, 6 et 7 utilisent la CLI et les premières missions de l’acte 8 sont en recette. La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.3 sont jouables dans le navigateur. Les actes 6 et 7 et la mission 10.1 utilisent la CLI. La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
@@ -30,6 +30,20 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Reprises du tamis, deux nouvelles missions locales et tirage de clôture (#137, #68, #125)
+
+Dans la branche de développement, 34 missions navigateur et 12 exercices locaux. Les photos du moulin font le lien entre 5.5 et 8.1 avec ou sans les exercices locaux (`3d81869`). Le clic sur une station du flux amène à la ligne du programme fourni en lecture seule (`8878106`). La hauteur de l’éditeur et le brouillon de configuration sont conservés.
+
+Le profil de 8.2 ne peut plus laisser les directives de ressources actives au lancement par défaut. En 8.3, `6e96a0c`, `3ed555c`, `c36a291` et `6e101bb` distinguent l’échec du premier essai et la sortie unique du second. Nextflow 26.10.7 confirme les demandes de 4 puis 8 Go sur un échec local contrôlé. Le besoin de 6 Go et le temps de file sont simulés. Le contrôle natif local inclut les refus de ressources et la relance (`06fffdf`). Aucun accès à SLURM.
+
+En 6.6, Charles transmet une révision Git précise (`b2be96d`). Lancement vérifié avec `file://`, `-r` et `-main-script` sur le clone existant. Une copie de référence permet de continuer hors ligne. La connexion Java directe à GitHub a expiré. Le lancement distant ne fait pas partie des contrôles automatiques. En 10.1 (`e7a12c6`, `6d22ea6`), le joueur compare deux ruisseaux. Un second jeu de mesures vérifie le sens amont-aval. Une réponse figée et le contournement du tamis échouent. Un certificat incomplet ne détecte toujours pas la panne, comme attendu. Le plan du bassin indique où poursuivre l’enquête.
+
+`zeroemit sync` ajoute les nouveaux exercices sans remplacer ceux déjà installés (`7fe63b8`). Essai depuis le pack de `6bf7725` avec un brouillon et un indice. 179 fichiers conservés à l’octet près, deux ajouts, deuxième passage sans écriture, puis certification de 6.6 et 10.1 par `watch --once`. L’accès direct à la dernière mission signale les autres exercices en attente (`73781ae`).
+
+Le classement local de 4.8 peut tirer trois variantes à la clôture (`75522ca`). Deux rejeux identiques et égalité avec les quatre moyennes du jeu sur trois stratégies. Le fichier privé reste chez l’organisateur. Isolation macOS vérifiée. Le formulaire, la collecte et la publication GitHub restent inactifs.
+
+Les contrôles d’architecture, le typage, Svelte, la compilation et les 1 083 tests passent. La génération du parseur et du schéma ne produit aucun diff. Les neuf sondes natives passent en local. Les 15 tests du classement et des licences passent. Les 34 solutions navigateur rejouées en natif reproduisent les références. Le lint valide leurs 38 fichiers. Les départs conservent l’erreur à réparer en 1.6 et 16 avertissements. Le parcours Chrome en français et anglais vérifie les 34 certifications hors ligne, l’export et l’import. Dix exercices locaux passent sous Nextflow et nf-test 0.9.5. Docker est absent pour 7.1 et 7.2. Les essais humains, l’isolation Linux et l’exécution des workflows sur GitHub restent à faire. Avertissement de taille des bundles inchangé. Aucun push, aucune fusion, aucune publication du jeu. La suite du centre régional et le cloud attendent les décisions par extension.
 
 ### 2026-12-23 — Fin de la vallée et premiers exercices du centre régional (#68, #125, #127, #137, #188)
 

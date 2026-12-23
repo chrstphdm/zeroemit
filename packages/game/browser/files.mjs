@@ -31,7 +31,8 @@ try {
       await page.locator(".flow .station").first().waitFor();
       await page.waitForFunction(() => {
         const work = document.querySelector(".work");
-        return work.querySelector(".console").offsetHeight === Math.min(220, Math.round(work.clientHeight * .29));
+        const max = Number(work.querySelector("[aria-valuemax]").getAttribute("aria-valuemax"));
+        return work.querySelector(".console").offsetHeight === Math.min(max, 220, Math.max(96, Math.round(work.clientHeight * .29)));
       });
     };
     await layout();

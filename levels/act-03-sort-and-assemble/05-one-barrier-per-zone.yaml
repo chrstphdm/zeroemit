@@ -9,13 +9,15 @@ title:
   en: Fence posts at the orchard
 story:
   fr: >
-    Près du verger, les bénévoles ont aligné quatre paquets de piquets. « On a commandé
-    une barrière par zone, non ? » La commande est partie avec une ligne par tuile. Dans
-    la vue Flux, suis les fiches de la zone A jusqu’au point où elles se rejoignent.
+    À l’entrée du verger, les bénévoles ont aligné quatre paquets de piquets. « On
+    ferme un accès par zone. Qui a demandé quatre barrières ? » Le magasin a préparé
+    un paquet par arrêt de `mission.csv`. Dans la vue Flux, suis les fiches de la
+    zone A jusqu’au point où elles se rejoignent.
   en: >
-    By the orchard, the volunteers have laid out four bundles of fence posts. “Didn’t we
-    order one barrier per zone?” The order went out with a line for every tile. In the
-    Flow view, follow the slips for zone A to the point where they meet.
+    At the orchard entrance, the volunteers have laid out four bundles of fence
+    posts. “We’re closing one entrance per zone. Who ordered four barriers?” The
+    store packed a bundle for every stop in `mission.csv`. In the Flow view, follow
+    the slips for zone A to the point where they meet.
 goal:
   fr: "Avec `groupTuple`, réunis les tuiles de chaque zone sur une ligne."
   en: "Use `groupTuple` to list each zone’s tiles on one line."

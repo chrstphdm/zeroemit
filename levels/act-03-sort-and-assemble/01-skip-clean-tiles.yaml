@@ -9,17 +9,17 @@ title:
   en: Before the crews leave
 story:
   fr: >
-    Rachel a promis de repasser au marais. Il y reste six unités d’huile. « Demain, je
-    n’ai de monde que pour les sites qui dépassent dix unités au total. » Cette fois,
-    le script ouvre chaque fichier JSON. Dans `readTile`, `f.text` en lit le texte et
-    `parseText` en extrait les données. Suis les jetons dans la vue Flux. Qui reste
-    sur la liste ?
+    Sur les six nouvelles fiches, Rachel retrouve le marais et ses six unités
+    d’huile. « Demain, je n’ai de monde que pour les sites qui dépassent dix unités
+    au total. » Cette fois, le script ouvre chaque fichier JSON. Dans `readTile`,
+    `f.text` en lit le texte et `parseText` en extrait les données. Suis les jetons
+    dans la vue Flux. Qui reste sur la liste ?
   en: >
-    Rachel promised to go back to the marsh. Six units of oil remain. “Tomorrow I’ve
-    only got enough people for sites with more than ten units in total.” This time the
-    script opens each JSON file. In `readTile`, `f.text` reads the text and
-    `parseText` turns it into data. Follow the tokens in the Flow view. Which stops
-    stay on the list?
+    Rachel finds the marsh among the six fresh reports. Still six units of oil.
+    “Tomorrow I’ve only got enough people for sites with more than ten units in
+    total.” This time the script opens each JSON file. In `readTile`, `f.text` reads
+    the text and `parseText` turns it into data. Follow the tokens in the Flow view.
+    Which stops stay on the list?
 goal:
   fr: "Avec `filter`, garde les tuiles dont le total dépasse 10."
   en: "Use `filter` to keep tiles with a total above 10."

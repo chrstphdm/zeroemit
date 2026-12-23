@@ -19,15 +19,17 @@ story:
     whole pollutants section. “For this run, count a missing oil reading as zero. I’ll
     call the crew back.”
 goal:
-  fr: "Classe les tuiles selon l’huile relevée. Au-dessus de 10, écris `polluted`, de 1 à 10 `below threshold`, sinon `clean`."
-  en: "Classify each tile by its oil reading. Print `polluted` above 10, `below threshold` from 1 to 10 and `clean` otherwise."
+  fr: "Pour l’huile, affiche par tuile `polluted` au-dessus de 10, `below threshold` de 1 à 10 et `clean` à zéro."
+  en: "For each tile, print `polluted` above 10 units of oil, `below threshold` from 1 to 10 and `clean` at zero."
 debrief:
   fr: >
-    Le camion part pour A01. B02 attendra avec ses 6 unités d’huile. Sur A03, `clean` vient du
-    zéro provisoire. Rachel appelle l’équipe pour vérifier.
+    Le camion part pour A01. B02 attendra avec ses 6 unités d’huile. « A03,
+    `clean` ? C’est un zéro provisoire pour le camion, je rappelle l’équipe pour la
+    mesure. »
   en: >
-    The truck heads for A01. B02 will have to wait with its 6 units of oil. A03 says `clean`
-    because of the temporary zero. Rachel calls the crew to check.
+    The truck heads for A01. B02 will have to wait with its 6 units of oil. “A03,
+    `clean`? That’s a temporary zero for the truck run. I’ll call the crew for the
+    reading.”
 concepts: [if-else, comparison, safe-navigation, elvis, each]
 map:
   threshold: 10

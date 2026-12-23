@@ -9,16 +9,16 @@ title:
   en: Back at the post
 story:
   fr: >
-    Sous le pont, les bénévoles déchargent les sacs. Rachel te passe les relevés des
-    essais. « On a bien l’avant et l’après pour chaque site ? » Dans `map/pairs/`, les
+    Au poste amont, Rachel rouvre le dossier des essais de la semaine dernière. « On
+    a bien l’avant et l’après pour chaque site ? » Dans `map/pairs/`, les
     techniciens ont nommé les fichiers selon le moment de la mesure, comme
-    `A02_before.json` et `A02_after.json`. Tu comptes sept fichiers pour quatre sites.
-    Quelle paire manque à l’appel ?
+    `A02_before.json` et `A02_after.json`. Tu comptes sept fichiers pour quatre
+    sites. Quelle paire est incomplète ?
   en: >
-    The volunteers unload the bags under the bridge. Rachel hands you the trial
-    readings. “Have we got a before and an after for every site?” In `map/pairs/` the
-    technicians named the files by when they took each reading, like `A02_before.json`
-    and `A02_after.json`. Seven files for four sites. Which pair is incomplete?
+    At the upstream post Rachel reopens the folder from last week’s trials. “Have we
+    got a before and an after for every site?” In `map/pairs/` the technicians named
+    the files by when they took each reading, like `A02_before.json` and
+    `A02_after.json`. Seven files for four sites. Which pair is incomplete?
 goal:
   fr: "Avec `fromFilePairs`, affiche les paires avant et après par tuile."
   en: "Use `fromFilePairs` to list each tile’s before and after files."

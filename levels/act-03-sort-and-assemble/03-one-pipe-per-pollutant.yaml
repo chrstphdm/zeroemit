@@ -9,26 +9,29 @@ title:
   en: The missing slips
 story:
   fr: >
-    Au fossé des cuves, Rachel suit la tournée sur ton écran. Pour savoir où envoyer
-    une fiche, `readTile` lit les polluants dans le fichier JSON du site. Les deux
-    fiches qui signalent de l’huile vont au séparateur. Les autres disparaissent au
-    passage de `filter`. « Ça fait trois semaines que je les porte à pied à l’atelier.
-    »
+    Au fossé des cuves, Rachel vérifie les quatre arrêts de `mission.csv`.
+    Aujourd’hui, l’équipe du séparateur veut les fiches dont le relevé contient la
+    clé `oil`. Le script ouvre les fichiers JSON avec `readTile`, puis `filter`
+    laisse passer ces deux fiches. « Et les deux de l’atelier ? Ça fait trois
+    semaines que je les apporte à pied. »
   en: >
-    By the tank ditch, Rachel follows the route on your screen. To decide where a slip
-    goes, `readTile` reads the pollutants in the site’s JSON file. The two slips
-    reporting oil go to the separator. The others disappear at `filter`. “I’ve been
-    walking those over to the workshop for three weeks.”
+    By the tank ditch, Rachel checks the four stops in `mission.csv`. Today the
+    separator crew want the slips whose readings have an `oil` key. The script opens
+    the JSON files with `readTile`, then `filter` lets those two slips through.
+    “What about the two for the workshop? I’ve been walking them over for three
+    weeks.”
 goal:
   fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."
   en: "Use `branch` to send each slip to `oil` or `other`."
 debrief:
   fr: >
-    A01 et B03 arrivent au séparateur. L’atelier confirme par radio la réception de A03 et
-    B01. « Tu peux nous préciser sur quel sol on va travailler ? »
+    Rachel lit tes deux listes à la radio. L’équipe du séparateur note A01 et B03,
+    l’atelier confirme A03 et B01. « Tu peux nous préciser sur quel sol on va
+    travailler ? »
   en: >
-    A01 and B03 reach the separator. The workshop radios back to confirm A03 and B01 have
-    arrived. “Can you tell us what kind of ground we’ll be working on?”
+    Rachel reads your two lists over the radio. The separator crew note down A01 and
+    B03, and the workshop confirms A03 and B01. “Can you tell us what kind of ground
+    we’ll be working on?”
 concepts: [branch, meta-map]
 map:
   threshold: 10

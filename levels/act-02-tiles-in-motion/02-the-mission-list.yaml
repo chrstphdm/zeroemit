@@ -9,15 +9,16 @@ title:
   en: Three stops
 story:
   fr: >
-    Rachel choisit trois tuiles à revoir. Au départ du sentier, chaque bénévole doit
-    emporter un bon de mission. Tu as recopié les trois numéros dans la liste
-    `mission`. Regarde le premier jeton dans la vue Flux. Les trois numéros voyagent
-    ensemble et tu n’as qu’une ligne à imprimer.
+    « Qui a écrit 16 pour l’huile à B02 ? Hier, on en avait 6. » Rachel vérifie la
+    date sur la pile de fiches. Ce sont celles des essais de la semaine dernière.
+    Pour la visite d’aujourd’hui, tu as copié trois numéros dans `mission`. Il faut
+    un bon par bénévole. Dans la vue Flux, les trois numéros voyagent dans un seul
+    jeton.
   en: >
-    Rachel picks three tiles for another visit. Each volunteer needs a mission slip to
-    take along from the trailhead. You’ve copied the three IDs into the `mission`
-    list. Look at the first token in the Flow view. All three IDs travel together and
-    you have just one line to print.
+    “Who wrote down 16 for oil at B02? We had 6 yesterday.” Rachel checks the date
+    on the stack of reports. They’re from last week’s trials. For today’s visit
+    you’ve copied three IDs into `mission`. Each volunteer needs a separate slip. In
+    the Flow view all three IDs travel together in a single token.
 goal:
   fr: "Avec `fromList`, émets un jeton par tuile dans l’ordre prévu."
   en: "Use `fromList` to send one token per tile in order."

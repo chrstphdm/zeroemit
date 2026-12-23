@@ -9,18 +9,19 @@ title:
   en: Six identical messages
 story:
   fr: >
-    Chaque équipe a joint une photo de mousse à ses relevés. Rachel cherche les
-    numéros des tuiles. Les chemins des fichiers arrivent par deux canaux que `mix`
-    réunit en un seul. La console répète six fois « Reading received ». Dans la vue
-    Flux, essaie « Autre graine » pour voir comment l’ordre peut changer.
+    Sur la photo de l’équipe A, la mousse borde les rochers. Sur celle de l’équipe
+    B, on reconnaît les marches en ville. À quels endroits de la carte correspondent
+    ces photos ? Chaque équipe a son canal. `mix` les réunit. La console répète six
+    fois « Reading received ». Dans la vue Flux, essaie « Autre graine » pour voir
+    comment l’ordre peut changer.
   en: >
-    Each crew sent a photo of foam with its readings. Rachel needs the tile IDs. The
-    file paths arrive on two channels that `mix` merges into one. The console repeats
-    “Reading received” six times. In the Flow view, try “Another seed” to see how the
-    order can change.
+    In crew A’s photo, foam clings to the rocks. In crew B’s you recognise the steps
+    in town. Where on the map were the photos taken? Each crew has a channel. `mix`
+    merges the two. The console repeats “Reading received” six times. In the Flow
+    view, try “Another seed” to see how the order can change.
 goal:
-  fr: "Dans `view`, affiche le numéro et la zone de chaque tuile."
-  en: "In `view`, print each tile’s ID and zone."
+  fr: "Dans `view`, affiche les six positions sur le modèle `A01 (zone A)`."
+  en: "Use `view` to print all six locations in the format `A01 (zone A)`."
 debrief:
   fr: >
     Rachel peut enfin rapprocher les messages des points sur la carte. La première équipe a vu

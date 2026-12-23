@@ -17,15 +17,15 @@ story:
     cuts in with a laugh. “Just the tile and zone will do.” Here, `map` changes each token as
     it passes. The first letter of the filename gives the zone.
 goal:
-  fr: "Avec `map`, transforme chaque chemin en numéro de tuile et zone."
-  en: "Use `map` to turn each path into a tile ID and zone."
+  fr: "Avec `map`, transforme chaque chemin en message radio sur le modèle `A01 in zone A`."
+  en: "Use `map` to turn each path into a radio message like `A01 in zone A`."
 debrief:
   fr: >
-    « C01, zone C. Bien reçu. » L’autre équipe est allée plus loin que prévu. Rachel reporte
-    sa dernière position sur la carte.
+    « C01, zone C. Bien reçu. » L’autre équipe est allée plus loin que prévu. Rachel
+    marque le point C01 sur la carte.
   en: >
-    “C01, zone C. Got it.” The other crew made it further than planned. Rachel marks their
-    last position on the map.
+    “C01, zone C. Got it.” The other crew made it further than planned. Rachel marks
+    C01 on the map.
 concepts: [map, closure, baseName]
 map:
   threshold: 10

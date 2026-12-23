@@ -19,8 +19,8 @@ story:
     `A03.json`. In the new report, `collect` has flattened the IDs and totals into one
     list. What number goes on the photo?
 goal:
-  fr: "Rassemble les quatre paires sans séparer les tuiles de leurs totaux."
-  en: "Gather all four pairs without separating IDs from totals."
+  fr: "Avec `toList`, rassemble les quatre paires sans séparer les tuiles de leurs totaux."
+  en: "Use `toList` to gather all four pairs without separating IDs from totals."
 debrief:
   fr: >
     Tu écris 15 au dos de la photo de A03, 12 unités de métaux et 3 de polluants éternels.
@@ -65,12 +65,12 @@ checks:
         - "[[A01, 50], [A03, 15], [B01, 25], [B03, 24]]"
   - uses_operator: toList
 hints:
-  - fr: "`collect` déplie d'un niveau chaque élément qui est une liste. C'est utile pour une liste de fichiers, pas pour des paires."
-    en: "`collect` flattens by one level each item that is a list. Useful for a list of files, not for pairs."
-  - fr: L'autre opérateur garde chaque élément tel qu'il arrive. Son nom dit ce qu'il fait du channel.
-    en: The other operator keeps each item as it comes. Its name says what it makes of the channel.
-  - fr: Remplace `collect()` par `toList()`.
-    en: Replace `collect()` with `toList()`.
+  - fr: "Dans la console, vois-tu encore des crochets autour de chaque paire ? Par défaut, `collect` déplie les listes d’un niveau."
+    en: "In the console, are there still brackets around each pair? By default, `collect` flattens lists by one level."
+  - fr: "Les paires sont intactes à la sortie de `map`. C’est à l’étape suivante que `toList` doit les réunir dans un seul jeton."
+    en: "Each pair is still intact as it leaves `map`. Use `toList` at the next step to gather the pairs into a single token."
+  - fr: "Remplace `collect()` par `toList()` juste avant `view()`."
+    en: "Replace `collect()` with `toList()` just before `view()`."
 solution: |
   def readTile(f) {
       new groovy.json.JsonSlurper().parseText(f.text)

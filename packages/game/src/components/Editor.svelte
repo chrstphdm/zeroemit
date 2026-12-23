@@ -61,7 +61,11 @@
     "&": { height: "100%", fontSize: "14px", backgroundColor: "var(--paper)", color: "var(--ink)" },
     "&.cm-focused": { outline: "none" },
     ".cm-scroller": { fontFamily: "var(--font-code)", lineHeight: "22px", padding: "12px 0" },
-    ".cm-content": { caretColor: "var(--ink)", padding: "0 24px 0 4px" },
+    ".cm-content": {
+      // JetBrains Mono also draws arrows through contextual alternates.
+      fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "calt" 0',
+      caretColor: "var(--ink)", padding: "0 24px 0 4px",
+    },
     ".cm-line": { paddingLeft: "4ch", textIndent: "-4ch" },
     ".cm-cursor, .cm-dropCursor": { borderLeft: "2px solid var(--ink)" },
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection": {

@@ -270,6 +270,7 @@ Seul un **sous-ensemble opt-in** existe (acte 4.1, `docs/act4-first-process.md`,
 | Construction | État | Remarque |
 | --- | --- | --- |
 | Process étroit de l'acte 4.1 (`path` ou tuple, une commande `sieve`) | ✅ | niveaux 4.x, contrôle `task_outputs` |
+| Entrée simple `path` avec une liste plate non vide et `stageAs` littéral (nom simple, étoile ou groupe de points d’interrogation) | ✅ | [ADR 0032](adr/0032-listes-de-fichiers-et-stage-as.md), `conformance/check-path-staging.ts` |
 | `input:` : `val`, `path`, `tuple`, `env`, `stdin`, `each` | ⏳ | seuls `path` et tuple `val`/`path` sont pris en charge |
 | `output:` : `val`, `path`, `tuple`, `stdout`, `emit:`, `optional`, glob de sortie | ⏳ | `emit:` (nom) existe dans le sous-ensemble étroit |
 | `script:` interpolé, `shell:`, `exec:`, `stub:` | ⏳ | interprétation de script : mini-shell de `04-simulateur.md` |

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Plusieurs fichiers en entrée de tâche et renommage local (#127, #137)
+
+Le simulateur accepte une liste de chemins sur une entrée simple `path` et les motifs littéraux de `stageAs` de l’ADR 0032. Il préserve l’ordre, vérifie les collisions et garde les chemins sources dans `inputPaths`. Le renommage reste local à la tâche. Les motifs complexes et les directives dynamiques combinées à ce nouveau périmètre restent refusés.
+
+Sur `de5c622`, architecture et types passent, ainsi que 961 tests dont 18 nouveaux. Après compilation, `node conformance/check-path-staging.ts` a comparé neuf cas à Nextflow 26.10.7 avec `NXF_AGENT_MODE=false`, dont deux refus avant exécution. Le test couvre la préparation des fichiers et la commande. Il reste à qualifier l’hôte du jeu et le niveau 5.2 avec ces entrées.
+
 ### 2026-12-23 — Accueil et reprise en développement (#68)
 
 L’adresse principale présente la mission de Rachel et le relevé de la tuile A01 en français et anglais. Le bouton ouvre le premier niveau ou le dernier niveau consulté encore accessible. ZE ramène à l’accueil sans réinitialiser la partie. Les liens directs vers les niveaux ouverts restent prioritaires. Le dernier niveau est une préférence locale indépendante des sauvegardes. La bêta HD reste inchangée.

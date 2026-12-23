@@ -68,3 +68,13 @@ pnpm release:artifacts
 Le manifeste identifie le jeu, les sources de la CLI et les niveaux par révision. Le ZIP contient le jeu navigateur. La CLI se construit dans la même copie de travail et reste séparée. Sans les trois variables Vite, la construction ordinaire conserve le graphe SVG et les tuiles accessibles. Son manifeste indique des références graphiques nulles.
 
 Servir le ZIP extrait et vérifier que `build-info.json` correspond au commit attendu. Depuis la racine du dépôt, avec les variables de navigateur définies plus haut, lancer `node packages/game/browser/renderers.mjs`. Vérifier les missions 4.1, 5.1 et 8.1. À 1 100 × 600, les nœuds doivent apparaître dans le cadre dès la sélection de FlowRenderer. Le retour en SVG conserve la hauteur de l’éditeur.
+
+## Mise à jour et retour arrière
+
+Vérifier les deux archives avec `shasum -a 256 -c SHA256SUMS` dans chaque dossier de livraison. Extraire chaque ZIP dans son propre répertoire. Avec les variables Playwright ci-dessus, passer au test les deux répertoires qui contiennent `build-info.json`, dans cet ordre.
+
+```sh
+node packages/game/browser/archives.mjs ancienne/zeroemit-0.0.0 nouvelle/zeroemit-0.0.0
+```
+
+Le test sert les deux versions successivement à la même adresse locale dans un profil temporaire. Il accepte la mise à jour dans le jeu, revient à la version précédente, puis recommence la mise à jour. Après chaque changement, il recharge hors ligne et contrôle la révision, la langue, le brouillon de 1.2 et la certification à zéro point de 1.1 dans la sauvegarde exportée. Utiliser deux versions du même canal de sauvegarde.

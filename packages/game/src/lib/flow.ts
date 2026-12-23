@@ -147,6 +147,25 @@ export function layout(trace: Trace, code: string): FlowLayout {
   };
 }
 
+/** Project the existing routes onto a tighter grid without rerunning the trace. */
+export function compactLayout(plan: FlowLayout, available: number): FlowLayout {
+  const columns = new Set(plan.nodes.map(n => n.x)).size || 1;
+  const rows = new Set(plan.nodes.map(n => n.y)).size || 1;
+  const pitch = Math.max(68, Math.min(115, available / columns));
+  const lane = plan.nodes.some(n => n.discards || waits(plan, n.id)) ? LANE : LANE_TIGHT;
+  const x = (v: number) => ((v - MARGIN_X) / COLUMN + 0.5) * pitch;
+  const y = (v: number) => ((v - MARGIN_TOP) / lane) * 68 + 38;
+  return {
+    width: columns * pitch,
+    height: rows * 68,
+    nodes: plan.nodes.map(n => ({ ...n, x: x(n.x), y: y(n.y) })),
+    edges: plan.edges.map(edge => {
+      const points: Point[] = edge.points.map(([a, b]) => [x(a), y(b)]);
+      return { ...edge, points, length: polylineLength(points) };
+    }),
+  };
+}
+
 /**
  * Straight when level; otherwise level, one 45° run into the target's lane, level.
  * With `shared` (the target has several inputs), the 45° run goes into the station.
@@ -380,6 +399,28 @@ export interface Placed {
   token: Token;
   x: number;
   y: number;
+}
+
+/** Count copies by location. Keep a sample for the tooltip, never merge two links. */
+export function tokenGroups(plan: FlowLayout, tokens: readonly Token[]) {
+  const groups = new Map<string, Placed & { count: number }>();
+  for (const token of tokens) {
+    const p = token.place;
+    const key = p.kind === "edge" ? `edge:${p.edge}` : `${p.kind}:${p.node}`;
+    const group = groups.get(key);
+    if (group) {
+      group.count++;
+    } else if (p.kind === "edge") {
+      const edge = plan.edges.find(e => e.id === p.edge)!;
+      const [x, y] = pointAt(edge.points, edge.length / 2);
+      groups.set(key, { token, count: 1, x, y });
+    } else {
+      const node = plan.nodes.find(n => n.id === p.node)!;
+      const dx = p.kind === "bin" ? -20 : p.kind === "out" ? 20 : 0;
+      groups.set(key, { token, count: 1, x: node.x + dx, y: node.y + (dx ? 14 : 0) });
+    }
+  }
+  return [...groups.values()];
 }
 
 export interface Overflow {

@@ -196,8 +196,8 @@ const UI = {
   failed: { fr: "échouée", en: "failed" },
   lintErrors: { fr: "Le code ne compile pas : corrige l'erreur soulignée.", en: "The code does not compile: fix the underlined error." },
   unsupported: {
-    fr: "Cette construction n'est pas encore vérifiée contre le vrai Nextflow, alors le jeu préfère la refuser que deviner son résultat. Écris-la autrement, avec ce que le niveau enseigne, ou joue ce niveau en mode local.",
-    en: "This construct is not verified against the real Nextflow yet, so the game refuses it rather than guess its result. Write it another way, with what the level teaches, or play this level in local mode.",
+    fr: "Cette construction n'est pas encore vérifiée contre le vrai Nextflow, alors le jeu préfère la refuser que deviner son résultat. Écris-la autrement, avec ce que le niveau enseigne.",
+    en: "This construct is not verified against the real Nextflow yet, so the game refuses it rather than guess its result. Write it another way, with what the level teaches.",
   },
   unsupportedNull: {
     fr: "Une des valeurs vaut `null`. Souvent, elle vient d'une clé mal orthographiée : `r.title` au lieu de `r.tile` rend `null`, sans erreur. Vérifie les noms à la ligne {line}.",
@@ -251,7 +251,7 @@ const UI = {
   },
   narrowAnyway: { fr: "Continuer quand même", en: "Continue anyway" },
   flow: { fr: "Flux", en: "Flow" },
-  flowPlan: { fr: "le plan de ton pipeline · lance-le pour voir les jetons circuler", en: "your pipeline's plan · run it to see the tokens move" },
+  flowPlan: { fr: "Lance pour suivre les jetons", en: "Run to follow the tokens" },
   flowSeed: { fr: "graine {seed}", en: "seed {seed}" },
   flowStep: { fr: "pas", en: "step" },
   flowPlay: { fr: "Lecture", en: "Play" },
@@ -265,6 +265,8 @@ const UI = {
     fr: "Relance avec une autre graine : l'ordre d'arrivée peut changer, comme d'un lancement à l'autre du vrai Nextflow.",
     en: "Runs again with another seed: the arrival order may change, as from one run of the real Nextflow to the next.",
   },
+  flowDetails: { fr: "Afficher les détails du flux", en: "Show flow details" },
+  flowGroup: { fr: "{n} jetons · exemple", en: "{n} tokens · example" },
   flowBigger: { fr: "Agrandir le flux", en: "Enlarge the flow" },
   flowSmaller: { fr: "Agrandir le code", en: "Enlarge the code" },
   flowLabel: { fr: "Flux du pipeline : stations et jetons", en: "Pipeline flow: stations and tokens" },

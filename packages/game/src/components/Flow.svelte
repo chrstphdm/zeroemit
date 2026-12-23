@@ -6,7 +6,7 @@
   import RcFlowView from "./RcFlowView.svelte";
   import { cubicOut } from "svelte/easing";
   import { fade } from "svelte/transition";
-  import { COLUMN_TOP, gathers, layout, placeTokens, Replay, ROW_H, ROWS, STATION_R, tileOf, visibleSteps, waits, type FlowLayout, type PlacedNode, type Token } from "../lib/flow.js";
+  import { COLUMN_TOP, compactLayout, tokenGroups, gathers, layout, placeTokens, Replay, ROW_H, ROWS, STATION_R, tileOf, visibleSteps, waits, type FlowLayout, type PlacedNode, type Token } from "../lib/flow.js";
   import { tilesNamed } from "../lib/checks.js";
   import { t, type Lang, type UiKey } from "../lib/i18n.js";
   import { shapeOf, TOKEN_H, type TokenShape } from "../lib/token.js";
@@ -81,8 +81,14 @@
   let viewed = $state.raw<ReadonlyMap<number, number>>(new Map());
   let playing = $state(false);
   let speed = $state<(typeof SPEEDS)[number]>(1);
-  let hover = $state<{ token: Token; x: number; y: number; above: boolean } | null>(null);
+  let hover = $state<{ token: Token; sample: string; x: number; y: number; above: boolean } | null>(null);
   let band = $state<HTMLElement | null>(null);
+
+  let bandWidth = $state(0);
+  const compact = $derived(!big && !rcEnabled && bandWidth > 0 && viewWidth * 0.8 > bandWidth - 32);
+  const drawing = $derived(compact ? compactLayout(plan, bandWidth - 8) : plan);
+  const drawWidth = $derived(compact ? drawing.width : viewWidth);
+  const expandLabel = $derived(t(lang, big ? "flowSmaller" : compact ? "flowDetails" : "flowBigger"));
 
   const current = $derived<TraceEvent | null>(frame > 0 ? (trace.events[steps[frame - 1]!] ?? null) : null);
   const finished = $derived(!planned && frame >= steps.length);
@@ -256,14 +262,14 @@
     return t(lang, "placeNode", { kind });
   }
 
-  function show(tk: Token, event: Event): void {
+  function show(tk: Token, event: Event, sample = ""): void {
     const target = event.currentTarget as Element;
     if (band === null) return;
     const r = target.getBoundingClientRect();
     const b = band.getBoundingClientRect();
     // Below the token, or above it when the detail would pass the band's foot.
     const above = r.bottom - b.top + 250 > b.height;
-    hover = { token: tk, x: r.left - b.left + r.width / 2, y: above ? r.top - b.top - 8 : r.bottom - b.top + 8, above };
+    hover = { token: tk, sample, x: r.left - b.left + r.width / 2, y: above ? r.top - b.top - 8 : r.bottom - b.top + 8, above };
     // The same rule as the console: a token lights the tiles its text names.
     onlight(new Set(tilesNamed(tk.value.text, tileIds)));
   }
@@ -309,7 +315,7 @@
   }
 </script>
 
-<section class="flow" class:big aria-labelledby="flow-title" bind:this={band} style:--step="{REDUCED ? 0 : Math.round(PACE.deliver / speed * 0.85)}ms">
+<section class="flow" class:big aria-labelledby="flow-title" bind:this={band} bind:clientWidth={bandWidth} style:--step="{REDUCED ? 0 : Math.round(PACE.deliver / speed * 0.85)}ms">
   <div class="bar">
     <h2 id="flow-title">{t(lang, "flow")}</h2>
     <p class="meta">
@@ -332,9 +338,9 @@
         </button>
       {/if}
       <button type="button" class="pill quiet expand" onclick={ontoggle} aria-pressed={big}
-        aria-label={t(lang, big ? "flowSmaller" : "flowBigger")} title={t(lang, big ? "flowSmaller" : "flowBigger")}>
+        aria-label={expandLabel} title={expandLabel}>
         <Icon name={big ? "shrink" : "expand"} size={14} />
-        <span>{t(lang, big ? "flowSmaller" : "flowBigger")}</span>
+        <span>{expandLabel}</span>
       </button>
     </div>
   </div>
@@ -344,12 +350,13 @@
       <RcFlowView {trace} {stdout} {viewLines} cursor={observedIndex + 1} {lang} ongoto={ongoto} onfallback={() => { rcEnabled = false; }} />
     </div>
   {:else}
-  <div class="stage" style:--w={viewWidth} style:--h={plan.height}>
-    <svg viewBox="0 0 {viewWidth} {plan.height}" role="group" aria-label={t(lang, "flowLabel")}>
+  <div class="stage" class:compact style:--w={drawWidth} style:--h={drawing.height}>
+    <svg viewBox="0 0 {drawWidth} {drawing.height}" role="group" aria-label={t(lang, "flowLabel")}>
       <!-- Links: light act tint, under everything. -->
-      {#each plan.edges as edge (edge.id)}
+      {#each drawing.edges as edge (edge.id)}
         <path class="line" d={path(edge.points)} />
       {/each}
+      {#if !compact}
       {#each plan.edges as edge (edge.id)}
         {#if edge.name !== null}
           {@const [x0, y0] = edge.points[0]!}
@@ -378,8 +385,10 @@
         {/if}
       {/each}
 
+      {/if}
+
       <!-- Stations: a sign per concept, the call above, a link to the code. -->
-      {#each plan.nodes as node (node.id)}
+      {#each drawing.nodes as node (node.id)}
         {@const fault = error !== null && finished && error.type === "error" && error.line === node.line}
         <g
           class="station"
@@ -397,11 +406,12 @@
           onblur={() => node.kind === "fromPath" && onlight(EMPTY)}
         >
           <!-- The trailing space, collapsed on screen, keeps "kind detail" apart in the text that assistive tools read. -->
-          <text class="st-name" y={-STATION_R - 26} text-anchor="middle">{node.kind}{" "}</text>
-          {#if node.detail !== ""}
+          <text class="st-name" y={compact ? -20 : -STATION_R - 26} text-anchor="middle"
+            textLength={compact && node.kind.length > 8 ? 60 : undefined} lengthAdjust="spacingAndGlyphs">{node.kind}{" "}</text>
+          {#if !compact && node.detail !== ""}
             <text class="st-detail" y={-STATION_R - 10} text-anchor="middle">{node.detail}</text>
           {/if}
-          <circle class="ring" r={STATION_R} />
+          <circle class="ring" r={compact ? 13 : STATION_R} />
           {#if node.kind === "of" || node.kind === "fromPath" || node.kind === "fromList" || node.kind === "fromFilePairs"}
             <path class="sign" d="M0 7V-6M-5 -1L0 -6L5 -1" />
           {:else if node.kind === "SIEVE"}
@@ -438,12 +448,25 @@
           {:else}
             <circle class="sign fill" r="3" />
           {/if}
-          {#if node.kind === "view" && (viewed.get(node.id) ?? 0) > 0}
+          {#if !compact && node.kind === "view" && (viewed.get(node.id) ?? 0) > 0}
             <text class="st-count" y={STATION_R + 18} text-anchor="middle">{t(lang, "flowLines", { n: viewed.get(node.id) ?? 0 })}</text>
           {/if}
         </g>
       {/each}
 
+      {#if compact}
+        {#each tokenGroups(drawing, tokens) as { token, count, x, y } (token.key)}
+          {@const sample = count > 1 ? t(lang, "flowGroup", { n: count }) + " " : ""}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <g class="token" class:binned={token.place.kind === "bin"} transform="translate({x} {y})"
+            role="img" tabindex="0" aria-label="{sample}{token.value.text}, {placeText(token).replaceAll('`', '')}"
+            onpointerenter={(e) => show(token, e, sample)} onpointerleave={hide}
+            onfocus={(e) => show(token, e, sample)} onblur={hide}>
+            <circle class="tk" r={count > 99 ? 13 : 10} />
+            <text class="tk-text" y="4" text-anchor="middle">{count}</text>
+          </g>
+        {/each}
+      {:else}
       <!-- Tokens: copies of the values, moving between stations. -->
       {#each positions.placed as { token, x, y } (token.key)}
         {@const shape = shapeFor(token)}
@@ -471,6 +494,7 @@
       {#each positions.overflow as o (`${o.x},${o.y}`)}
         <text class="more" x={o.x} y={o.y + 4}>+{o.count}</text>
       {/each}
+      {/if}
     </svg>
 
   </div>
@@ -479,7 +503,7 @@
 
   {#if !rcEnabled && hover !== null}
     <div class="pop" class:above={hover.above} style:left="{hover.x}px" style:top="{hover.y}px" aria-hidden="true">
-      <p class="pop-value">{hover.token.value.text}</p>
+      <p class="pop-value">{hover.sample}{hover.token.value.text}</p>
       <p class="pop-place"><Rich text={placeText(hover.token)} /></p>
       {#if hoverTile !== null}
         <div class="pop-tile"><TileDetail tile={hoverTile} {lang} /></div>
@@ -707,6 +731,15 @@
     min-width: calc(var(--w) * 0.8px);
     overflow: visible;
   }
+
+  .stage.compact {
+    padding: 2px 4px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compact svg { min-width: 0; }
+  .compact .st-name, .compact .tk-text { font-size: 12px; }
+  .compact .line { stroke-width: 3; }
 
   .line {
     fill: none;

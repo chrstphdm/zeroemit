@@ -3,7 +3,7 @@ import { run } from "@zeroemit/sim";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { callDetail, layout, placeTokens, pointAt, Replay, route, seedMatters, tileOf, visibleSteps, waits } from "./flow.js";
+import { callDetail, compactLayout, tokenGroups, layout, placeTokens, pointAt, Replay, route, seedMatters, tileOf, visibleSteps, waits } from "./flow.js";
 
 const CASES = join(import.meta.dirname, "../../../../conformance/cases");
 const EXAMPLE = join(import.meta.dirname, "../../../../levels/examples/04-join-terrain.yaml");
@@ -26,6 +26,35 @@ function example() {
 }
 
 describe("layout", () => {
+  it("keeps the original branches and every token in the overview at each cursor", () => {
+    const { code, result } = example();
+    const plan = layout(result.trace, code);
+    const small = compactLayout(plan, 411);
+    expect(small.width).toBeLessThanOrEqual(411);
+    expect(small.nodes.map(n => n.id)).toEqual(plan.nodes.map(n => n.id));
+    for (const edge of small.edges) {
+      const from = small.nodes.find(n => n.id === edge.from)!;
+      const to = small.nodes.find(n => n.id === edge.to)!;
+      expect(edge.points[0]).toEqual([from.x, from.y]);
+      expect(edge.points.at(-1)).toEqual([to.x, to.y]);
+    }
+    const replay = new Replay(result.trace);
+    let grouped = false;
+    for (const step of visibleSteps(result.trace)) {
+      replay.advanceTo(step);
+      const tokens = replay.tokens();
+      const groups = tokenGroups(small, tokens);
+      grouped ||= groups.some(g => g.count > 1);
+      expect(groups.reduce((sum, g) => sum + g.count, 0)).toEqual(tokens.length);
+      for (const { x, y } of groups) {
+        expect(x).toBeGreaterThanOrEqual(10);
+        expect(x).toBeLessThanOrEqual(small.width - 10);
+        expect(y).toBeLessThanOrEqual(small.height - 10);
+      }
+    }
+    expect(grouped).toBe(true);
+  });
+
   it("places each station right of its inputs, one per position, with named links", () => {
     const { code, result } = example();
     const plan = layout(result.trace, code);

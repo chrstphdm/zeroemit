@@ -9,6 +9,7 @@ const browser = await chromium.launch({
 try {
   for (const [level, width, height, lang] of [
     ["regional-queue", 1100, 600, "fr"],
+    ["close-the-chain", 1100, 600, "fr"],
     ["close-the-chain", 1280, 720, "en"],
     ["first-treatment", 1440, 900, "fr"],
   ]) {
@@ -62,6 +63,40 @@ try {
     assert((await editor.boundingBox()).height >= before.height - 1);
     await page.getByRole("button", { name: "SVG", exact: true }).click();
     await page.locator(".stage svg").first().waitFor();
+    if (level === "close-the-chain" && width === 1100) {
+      for (let n = 2; n <= 6; n++) {
+        await page.locator(".success-actions button").click();
+        await page.waitForFunction(i => document.querySelector(".head .num")?.textContent === "5." + i, n);
+        await page.locator("button.solution").click();
+        await page.locator(".success").waitFor();
+      }
+      const stage = page.locator(".flow .stage.compact");
+      await stage.waitFor();
+      const labels = await stage.locator(".st-name").allTextContents();
+      assert.deepEqual(labels.map(s => s.trim()), ["fromPath", "DRONE", "LAB", "MOBILE", "splitCsv", "view"]);
+      const fits = () => stage.evaluate(el => {
+        const area = el.getBoundingClientRect();
+        return el.scrollWidth <= el.clientWidth && [...el.querySelectorAll(".ring,.st-name,.token")].every(node => {
+          const r = node.getBoundingClientRect();
+          return r.left >= area.left && r.right <= area.right && r.top >= area.top && r.bottom <= area.bottom;
+        });
+      });
+      await page.getByRole("button", { name: "Pas suivant", exact: true }).click();
+      await stage.locator(".token").first().waitFor();
+      assert(await fits(), "Clipped overview at the first event");
+      const cursor = page.locator(".flow .meta .mono");
+      const step = await cursor.textContent();
+      const heightBefore = (await editor.boundingBox()).height;
+      await page.getByRole("button", { name: "Afficher les détails du flux" }).click();
+      await page.locator(".flow .st-detail").first().waitFor();
+      assert.equal(await cursor.textContent(), step);
+      await page.locator(".flow .expand").click();
+      await stage.waitFor();
+      assert.equal(await cursor.textContent(), step);
+      assert.equal((await editor.boundingBox()).height, heightBefore);
+      await page.getByRole("button", { name: "Aller à la fin", exact: true }).click();
+      assert(await fits(), "Clipped end of the chain");
+    }
     assert.deepEqual(errors, []);
     console.log(level, lang, width, "HD, visible graph, SVG, editor and revision verified");
     await page.close();

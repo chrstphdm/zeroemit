@@ -7,6 +7,7 @@ import { SIMULATED_TASK_MS } from "./scheduler.js";
 import { MemoryUnit } from "./memory.js";
 import type { ConfigScope } from "../config/parse.js";
 import { NfPath, format, isMap, type Value } from "./values.js";
+import { stagePaths, stagePattern } from "./path-staging.js";
 import type { VirtualFs } from "./vfs.js";
 
 /** A pure host capability, not a shell. Only task-local staged files are supplied. */
@@ -25,7 +26,10 @@ export type TaskExecutor = (request: TaskRequest) => TaskResponse;
 export interface ProducedFile {
   readonly path: string;
   readonly content: string;
+  /** A source path, a val label, or a display list for a multi-file input. */
   readonly input: string;
+  /** Original paths in script order for a list input, including repetitions. */
+  readonly inputPaths?: readonly string[];
   readonly process: string;
   readonly output?: string;
   readonly resource?: {readonly value:string;readonly item:number;readonly mode?:"queue"|"value"};
@@ -41,6 +45,7 @@ export interface TaskDiagnostic {
  readonly process:string;
  readonly directory:string;
  readonly input:string;
+ readonly inputPaths?: readonly string[];
  readonly staged:readonly string[];
  readonly command:string;
  readonly exitCode:number|null;
@@ -70,6 +75,7 @@ interface PathProcess {
   name: string;
   input: string;
   inputKind: 'path'|'val';
+  stageAs: string | null;
   resource: string|null;
   threshold: string|null;
   outputs: {name:string;label:string|null}[];
@@ -106,7 +112,15 @@ function compile(p: ProcessNode): PathProcess {
     if(a?.kind!=="variable"||a.type!==null)return unsupported(p);
     meta=a.name;
   }
-  const pathInput=argsOf(inTuple?inTuple[1]:inDecl,"path",1)?.[0];
+  let stageAs: string | null = null;
+  let pathInput = argsOf(inTuple ? inTuple[1] : inDecl, "path", 1)?.[0];
+  if (inDecl?.kind === "call" && inDecl.object === null && inDecl.method.kind === "constant" &&
+      inDecl.method.value === "path" && inDecl.args.positional.length === 1 && inDecl.args.named.length === 1) {
+    const option = inDecl.args.named[0]!;
+    if (option.key.kind !== "constant" || option.key.value !== "stageAs") return unsupported(p);
+    stageAs = stagePattern(option.value);
+    pathInput = inDecl.args.positional[0];
+  }
   const valInput=inTuple?undefined:argsOf(inDecl,"val",1)?.[0];
   const input=pathInput??valInput,inputKind=pathInput?"path" as const:"val" as const;
   const second=p.inputs.length>=2?argsOf(declaration(p.inputs[1]),"val",1)?.[0]:undefined;
@@ -148,7 +162,7 @@ function compile(p: ProcessNode): PathProcess {
   if(outputs.length===1?outputs[0]!.label!==null:outputs.some(o=>o.label===null))return unsupported(p);
   const expr = body.expr;
   if (expr.kind === "constant" && typeof expr.value === "string")
-    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,parsed,script:[expr.value],interpolations:[]};
+    return {name:p.name,input:input.name,inputKind,stageAs,resource,threshold,outputs,meta,maxForks,directives,parsed,script:[expr.value],interpolations:[]};
   const interpolation=(v:Expr):string|null=>{
     if(v.kind==="variable"&&(v.name===input.name||v.name===resource||v.name===threshold))return v.name;
     // `${task.cpus}`: a setting of the task (conformance cases config-process/task-*).
@@ -160,7 +174,7 @@ function compile(p: ProcessNode): PathProcess {
     return null;
   };
   if (expr.kind === "gstring" && expr.values.every(v=>interpolation(v)!==null))
-    return {name:p.name,input:input.name,inputKind,resource,threshold,outputs,meta,maxForks,directives,parsed,script:expr.strings,interpolations:expr.values.map(v=>interpolation(v)!)};
+    return {name:p.name,input:input.name,inputKind,stageAs,resource,threshold,outputs,meta,maxForks,directives,parsed,script:expr.strings,interpolations:expr.values.map(v=>interpolation(v)!)};
   return unsupported(p);
 }
 
@@ -206,10 +220,21 @@ export class PathProcesses {
       }
       const staged:Record<string,string>=Object.create(null),bindings:Record<string,string>=Object.create(null);
       let inputPath:string;
+      let inputPaths: readonly string[] | undefined;
+      let stagedNames: string[] = [];
       if(p.inputKind==="path"){
-        if(!(file instanceof NfPath)||!basename(file.name)||p.outputs.some(o=>o.name===(file as NfPath).name))
-          throw new UnsupportedFeature("Process input without a safe staged file name distinct from output",at);
-        staged[file.name]=this.fs.read(file);bindings[p.input]=file.name;inputPath=file.path;
+        if (p.meta !== null && Array.isArray(file)) throw new UnsupportedFeature("A list of files in a tuple path input", at);
+        const entries = stagePaths(file, p.stageAs, name, at);
+        for (const entry of entries) {
+          if (!basename(entry.name) || p.outputs.some(output => output.name === entry.name)) {
+            throw new UnsupportedFeature("Process input without a safe staged file name distinct from output",at);
+          }
+          staged[entry.name] = this.fs.read(entry.file);
+        }
+        stagedNames = entries.map(entry => entry.name);
+        bindings[p.input] = stagedNames.join(" ");
+        inputPaths = Array.isArray(file) ? entries.map(entry => entry.file.path) : undefined;
+        inputPath = entries.length === 1 ? entries[0]!.file.path : format(file);
       }else{
         if(typeof file!=="string"||!basename(file))throw new UnsupportedFeature("Process val input must be a simple string",at);
         bindings[p.input]=file;inputPath="val:"+file;
@@ -235,7 +260,7 @@ export class PathProcesses {
       let script=p.script[0]??"";
       for(const [i,name] of p.interpolations.entries())script+=bindings[name]!+(p.script[i+1]??"");
       const response=this.execute({script,files:Object.freeze(staged),...(consumed?{resource:consumed.value,resourceMode:consumed.mode}:{}),...(sharedThreshold?{threshold:sharedThreshold.value}:{})});
-      const diagnostic:TaskDiagnostic={task,process:name,directory:"work/sim/"+task,input:inputPath,staged:Object.keys(staged),command:script.trim()+"\n",
+      const diagnostic:TaskDiagnostic={task,process:name,directory:"work/sim/"+task,input:inputPath,...(inputPaths ? { inputPaths } : {}),staged:[...new Set(stagedNames)],command:script.trim()+"\n",
         exitCode:response.kind==="unsupported"?null:response.exitCode??null,
         stdout:response.kind==="unsupported"?null:response.stdout??null,
         stderr:response.kind==="unsupported"?null:response.stderr??null,
@@ -254,7 +279,7 @@ export class PathProcesses {
       for(const [index,f] of files.entries()){
         const value=new NfPath(f.path);
         const emitted=outs[index]!.emit(p.meta===null?value:[new Map(Object.entries(metadata!)),value],[item,...(consumed?[consumed.item]:[]),...(sharedThreshold?[sharedThreshold.item]:[])]);
-        this.produced.push({path:f.path,content:f.content,input:inputPath,process:name,item:emitted,...(consumed?{resource:consumed}:{}),...(sharedThreshold?{threshold:sharedThreshold}:{}),...(f.output.label===null?{}:{output:f.output.label}),...(metadata===undefined?{}:{metadata:{...metadata}})});
+        this.produced.push({path:f.path,content:f.content,input:inputPath,...(inputPaths ? { inputPaths } : {}),process:name,item:emitted,...(consumed?{resource:consumed}:{}),...(sharedThreshold?{threshold:sharedThreshold}:{}),...(f.output.label===null?{}:{output:f.output.label}),...(metadata===undefined?{}:{metadata:{...metadata}})});
       }
       diagnostic.state="success";
       } catch(error) {
@@ -321,6 +346,12 @@ export class PathProcesses {
     const pair=()=>{
       while(!singleFired&&channels.every((c,i)=>c.mode==="value"?values[i]!==undefined:queues[i]!.length>0)){
         const inputs=channels.map((c,i)=>c.mode==="value"?values[i]!:queues[i]!.shift()!);
+        // Directive closures can observe task-local path values. Reject combinations
+        // whose staged names / cardinality the closure evaluator cannot represent.
+        if (p.inputKind === "path" && (p.stageAs !== null || (p.meta === null && Array.isArray(inputs[0]!.value))) &&
+            Object.keys(p.parsed.dynamic).length) {
+          throw new UnsupportedFeature("Dynamic directives with a list or a renamed path input", at);
+        }
         pending.push({index:++arrivals,...inputs[0]!,...(inputs[1]?{resource:inputs[1]}:{}),...(inputs[2]?{threshold:inputs[2]}:{})});
         if(allValues)singleFired=true;
       }

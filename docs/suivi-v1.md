@@ -1,8 +1,10 @@
 # Zero Emit · Suivi des chantiers vers la v1
 
-**Point de reprise du 23 décembre 2026 — 09, récit et progression pédagogique.** Les validations sont locales. Les branches distantes restent inchangées.
+**Point de reprise du 23 décembre 2026 — 10, direction artistique et Flux.** Les validations sont locales. Les branches distantes restent inchangées.
 
 La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
+
+**Périmètre retenu le 23 décembre, étape 09.** La [v1 navigateur](adr/0035-campagne-navigateur.md) couvre 37 missions sur six actes. Le moulin mène au centre régional et 8.5 se termine par un épilogue relisible. Les tests précédents des exercices externes restent consignés. Ces exercices et Codespaces sont désormais hors v1.
 
 ## Comment avancer
 
@@ -30,18 +32,18 @@ Les travaux restent locaux. Distinguer une validation technique d’une autorisa
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 08 | Validé | Linux AMD64 et Codespaces | Rejouer sur AMD64 la construction et le réemploi du [kit Apptainer](adr/0034-apptainer.md) de 7.1 et 7.2, déjà essayés sur ARM64. Vérifier la reprise sur Linux avec la progression, les indices et les fichiers modifiés. **Codespaces reporté en 19** par le propriétaire. |
-| 09 | À démarrer | Récit et progression pédagogique | Relire les [51 missions](revues/campagne/niveaux.md) en français et anglais. Tracer les indices de Rachel, la pollution, les seuils et les sondes jusqu’au reçu final. Revoir les dates en 2.2, le cache en 6.3, la commande Git en 6.6 et l’écart entre les deux séparateurs en 7.1. Pour chaque acte puis chaque mission, noter le dernier passage vérifié dans la revue. Vérifier que le joueur peut identifier quel outil produit chaque CSV ou TSV, qui le lit et pourquoi. Distinguer les données générées du fichier fourni `assets/calibration.tsv` de 6.7. Pour chaque anomalie, consigner le changement et relire le résultat dans le jeu ou la CLI. |
-| 10 | En attente | Direction artistique et Flux | Vérifier la vallée du prologue, la continuité géographique des cartes, la progression, les jetons du flux et les apparitions du drone. Confirmer que le Flux montre les exécutions observables et que le scénario distingue déplacement simulé et traitement de fichiers. Conserver captures et comparaison avec la trace. |
+| 08 | Validé | Linux AMD64 et Codespaces | Rejouer sur AMD64 la construction et le réemploi du [kit Apptainer](adr/0034-apptainer.md) de 7.1 et 7.2, déjà essayés sur ARM64. Vérifier la reprise sur Linux avec la progression, les indices et les fichiers modifiés. Codespaces reporté avec les ateliers en 09 (option D). |
+| 09 | Validé | Récit et progression pédagogique | Contrôler la [revue FR/EN](revues/campagne/niveaux.md) des 51 missions, distinguer les 37 livrées des 14 prototypes gelés. Suivre les indices de Rachel, la pollution, les seuils et les fichiers du drone aux reçus. Corriger la datation de 2.2. Vérifier 5.6 → 8.1 et l’épilogue de 8.5 après rechargement hors ligne. Conserver les constats sur 6.3, 6.6, 6.7 et 7.1 sans ouvrir de travaux externes supplémentaires. |
+| 10 | À démarrer | Direction artistique et Flux | Vérifier la vallée du prologue, la continuité géographique des cartes, la progression, les jetons du flux et les apparitions du drone. Confirmer que le Flux montre les exécutions observables et que le scénario distingue déplacement simulé et traitement de fichiers. Conserver captures et comparaison avec la trace. |
 | 11 | En attente | Confort de l’interface de bureau | Refaire la [revue Socrate et Impeccable](revues/campagne/interface.md). Vérifier les huit dispositions dès 1 100 × 600, la taille du code après lancement, la console, le clavier, les erreurs, les trois icônes de repli, les panneaux rouverts au chargement, le sélecteur de fichiers, les vues tableau et texte brut des relevés utiles, la molette, Alt + molette, Échap et la réduction des animations. Joindre les captures et résultats d’accessibilité. Aucun chantier mobile. |
-| 12 | En attente | Partie observée avec des débutants | Suivre la [grille de recette](recette-v1.md). Observer une personne non biologiste terminant l’acte 3 sans aide, le passage 5 → 6, puis un débutant terminant l’acte 6 en local. L’observation propre à Codespaces est reportée en 19. Observer aussi la transition 8.5 → 10.1. Faire expliquer les trois reçus de 5.6, les dossiers de 6.6–6.7, l’image de 7.1 et le bilan de 10.3. Consigner les aides, abandons et incompréhensions. |
+| 12 | En attente | Partie observée avec des débutants | Suivre la [grille de recette](recette-v1.md). Observer une personne non biologiste terminant l’acte 3 sans aide, le passage 5.6 → 8.1 et la fin après 8.5. Faire expliquer les trois reçus du moulin, les mesures du pont et le retour du drone. Noter la première hésitation sur les actes en chantier, les aides et les abandons. |
 | 13 | En attente | Corrections de la partie observée | Classer chaque retour, traiter les blocages un par un et faire rejouer les passages corrigés. Vérifier que « Solution · 0 pt » reste à zéro après rechargement et préserve le meilleur score. Rattacher chaque retour à une correction vérifiée ou à une décision documentée. |
 
 ## P1 · Scores et compétition
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 14 | En attente | Comparaison des stratégies | Rejouer les références de 4.8, 5.5 et 8.5. Comparer les résultats affichés et recalculés, y compris le plafond de 14 crédits en 5.5, les résidus, le compost et les tentatives échouées. Documenter les différences entre trois stratégies par défi et le traitement de la finale 10.3. |
+| 14 | En attente | Comparaison des stratégies | Rejouer les références de 4.8, 5.5 et 8.5. Comparer les résultats affichés et recalculés, y compris le plafond de 14 crédits en 5.5, les résidus, le compost et les tentatives échouées. Documenter les différences entre trois stratégies par défi et vérifier que l’épilogue ne crée aucun score. |
 | 15 | En attente | Fiabilité du classement local | Reprendre le [rejeu isolé de 4.8](11-classement.md). Vérifier sous Linux les limites et l’isolation, le rejet des réponses figées, l’égalité avec le score du jeu et la reproductibilité du tirage hebdomadaire. Conserver des exemples acceptés et refusés. |
 | 16 | En attente | Formulaire et classement public | Préparer localement le parcours formulaire d’issue → rejeu de confiance → résultats JSON → affichage. Signaler au joueur que son code sera public. Faire valider les défis éligibles et l’inclusion du service dans la v1. Sans accord d’activation, garder le service inactif et consigner son report ou le blocage de sortie. |
 
@@ -49,9 +51,9 @@ Les travaux restent locaux. Distinguer une validation technique d’une autorisa
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 17 | En attente | Périmètre de la v1 | Consigner avec le propriétaire les actes retenus, le sort des options A à C ci-dessous et celui du classement. Si le cloud reste reporté, faire valider explicitement le parcours 8.5 → 10.1 → 10.3 et ses neuf actes. Si dix actes sont exigés, rouvrir B puis C avant la bêta de campagne. |
+| 17 | En attente | Périmètre de la v1 | Confirmer les six actes navigateur, la mention des chantiers reportés et le sort du classement. Le parcours du moulin au centre puis à l’épilogue est décidé. Respecter les reports A à D. |
 | 18 | En attente | Relecture finale et droits | Vérifier FR/EN, aides, consignes, documentation d’installation, crédits, licences et provenance des ressources. Vérifier le poids du chargement initial, les avertissements de compilation et le contenu du ZIP. Lister les exceptions acceptées. |
-| 19 | En attente | Bêta privée de campagne | Identifier le canal privé approuvé et préparer une archive reproductible avec manifeste, inventaire des dépendances, notices et empreintes SHA-256. Tester installation, mise à jour et retour arrière. Après accord pour le quota et la copie privée, ouvrir un Codespace neuf, vérifier les sept missions de l’acte 6 et observer un débutant. Essayer les kits 7.1 et 7.2. Si l’hôte refuse les conteneurs imbriqués, vérifier la [reprise sur Linux](05-mode-local.md#reprendre-sur-linux-si-lhôte-refuse-le-kit) depuis ce Codespace et traiter les retours. Diffuser uniquement après accord, puis traiter les retours bloquants. |
+| 19 | En attente | Bêta privée de campagne | Identifier le canal privé approuvé et préparer une archive du jeu navigateur reproductible avec manifeste, inventaire des dépendances, notices et empreintes SHA-256. Tester installation, mise à jour, reprise de progression, épilogue hors ligne et retour arrière. Diffuser uniquement après accord, puis traiter les retours bloquants. |
 | 20 | En attente | Version candidate | Figer les SHA de la candidate et répéter les contrôles 07 à 16 concernés sur son archive. Vérifier les plateformes prises en charge, les corrections du parcours débutant et les éventuels reports. Produire un bilan de sortie avec anomalies restantes et recommandation. |
 | 21 | En attente | Publication et contrôle de la v1 | Obtenir les accords explicites prévus pour la publication du code, les fusions, le tag, la livraison et le déploiement. Utiliser Release Please sans modifier la version à la main. Vérifier l’archive publiée, le démarrage, la reprise et le mode hors ligne. Annoncer la version seulement après autorisation. |
 
@@ -59,9 +61,10 @@ Les travaux restent locaux. Distinguer une validation technique d’une autorisa
 
 | Repère | État actuel | Condition de reprise | Vérification avant réintégration |
 | --- | --- | --- | --- |
-| A · 8.6 | Bonus en attente | Choisir un environnement SLURM réel et autorisé. | Vérifier la soumission, le partage des fichiers et les mesures de temps et de CPU. Apptainer fournit le kit des stations. Il faut aussi un ordonnanceur. |
+| A · 8.6 | Reporté hors v1 | Choisir un environnement SLURM réel et autorisé. | Vérifier la soumission, le partage des fichiers et les mesures de temps et de CPU. Apptainer fournit le kit des stations. Il faut aussi un ordonnanceur. |
 | B · Acte 9 | Reporté par le propriétaire | Rouvrir le cloud, avec accord pour chaque extension Nextflow. | Traiter dans l’ordre les six objectifs du [programme](06-curriculum.md), du profil batch au coût des transferts et au compromis coût/durée. Vérifier la configuration native et distinguer les coûts simulés. |
 | C · 10.2 | Reporté avec le cloud | Après B et accord sur les trois profils. | Comparer le même pipeline en local, sous SLURM et en profil cloud. Vérifier les transitions 10.1 → 10.2 → 10.3. |
+| D · Exercices externes | Reporté hors v1, y compris Codespaces | Proposer un accès simple depuis le jeu avant de rouvrir les actes 6, 7 et les exercices 10.1 et 10.3. | Vérifier le retour des résultats et la conservation du code. Obtenir un accord avant tout hébergement ou transfert. |
 
 Pour toute option retenue, finir ses contrôles puis rejouer les étapes affectées avant de reprendre au 18. Un changement de périmètre modifie le décompte des missions et la recette correspondante.
 
@@ -87,3 +90,6 @@ Pour toute option retenue, finir ses contrôles puis rejouer les étapes affect�
 | 2026-12-23 | 08 · Début | Codex · `feat/v1-06-campaign-hd-local` · `350d159` | Construire puis réutiliser le kit sur AMD64. Vérifier séparément le démarrage de Codespaces et le parcours des actes 6 et 7. | Vérifier les critères de la ligne 08 avant de poursuivre. |
 | 2026-12-23 | 08 · Report partiel | Propriétaire | Essai technique et observation spécifique à Codespaces reportés à la bêta privée. Aucun accès distant accordé. | Reprendre en 19. Continuer en 09 après validation Linux. |
 | 2026-12-23 | 08 · Validé | Codex · `350d159` | AMD64 émulé, 300 fichiers restaurés. Kit identique, 3 et 6 tâches réussies après relance de nf-test en 7.2. Codespaces reporté en 19. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-7999149841). Suite en 09. |
+| 2026-12-23 | 09 · Début | Codex · `feat/dev-v1-local` · `f6c191d` | Revoir les 51 missions FR et EN en reliant récit, entrées, sorties, indices et objectifs dans chaque acte. | Vérifier les critères de la ligne 09 avant de poursuivre. |
+| 2026-12-23 | 09 · Décision | Propriétaire | 37 missions dans le navigateur. Les ateliers externes restent en chantier. [ADR 0035](adr/0035-campagne-navigateur.md). | Remplace le report de Codespaces en 19. Pas de terminal dans le parcours v1. |
+| 2026-12-23 | 09 · Validé | Codex · `856b3e8` | 51 missions relues, 37 retenues. Parcours FR/EN, transition 5.6 → 8.1 et relecture hors ligne après 8.5. Ateliers et Codespaces retirés de la v1. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-7999574013). Suite en 10. |

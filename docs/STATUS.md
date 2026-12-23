@@ -4,9 +4,9 @@
 
 ## État actuel
 
-**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 09, récit et progression pédagogique.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 10, direction artistique et Flux.
 
 ## Historique des jalons
 
@@ -31,9 +31,23 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 7. **Finitions** : export et import de la progression, hors ligne (PWA), choix de la langue ; `/impeccable audit` (WCAG 2.2 AA) puis `/impeccable polish`.
 8. Essai par un non-biologiste débutant (par l'utilisateur), corrections.
 
-Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
+Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 09 · Finir dans le jeu (#68)
+
+Le propriétaire retient pour la v1 un parcours entièrement jouable dans le navigateur. Les 14 exercices externes existants sont gelés hors v1. Le report de Codespaces à la bêta privée est remplacé par le report des ateliers. Aucun Codespace créé.
+
+Le leader Claude a relu l’enquête. Trois relectures détaillent les 51 missions, acte par acte, en français et anglais. Trente-trois fichiers de niveaux corrigés, programmes, contrôles et données inchangés. Les lots de relevés, les mesures du sol et les prélèvements d’eau sont distingués. Le moulin passe au centre régional en 8.1. Après 8.5, Rachel suit la piste en amont et le drone revient après la pluie. Les réparations sont racontées, sans score supplémentaire. Épilogue relisible.
+
+- Jeu HD local `856b3e8`, documentation `e67c255`. Les relectures en cours avant le report ont aussi documenté le cache 6.3, la révision Git de 6.6, les tables fournies en 6.7 et le désaccord des séparateurs en 7.1.
+- Architecture, types et Svelte réussis. 1 167 tests Vitest et 15 tests Node passent. Le contrat graphique a dépassé 5 secondes lors du premier passage sous charge, puis réussi seul et avec la suite limitée à trois workers. Les 4 143 positions concordent.
+- Dix parcours Chrome réussis. 37 missions dans les deux langues, hors ligne avec scores de 0 et 100, export et import, relecture de l’épilogue après rechargement sans réseau à 1 100 × 600 et 1 440 × 900. ZIP local. Avertissement de taille du bundle Vite. Les tests de compréhension avec débutants restent ouverts.
+
+Pas de push, de fusion, de CI distante ou de publication du jeu. Prochaine vérification en 10 sur la continuité graphique, le drone et les traces du Flux.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-7999574013)
 
 ### 2026-12-23 — V1 · Étape 08 · Reprise sur Linux AMD64 (#68)
 

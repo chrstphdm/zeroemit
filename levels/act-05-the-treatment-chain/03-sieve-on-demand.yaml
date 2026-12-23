@@ -1,0 +1,140 @@
+id: sieve-on-demand
+act: 5
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Deux passages pour trois tuiles
+  en: Two passes for three tiles
+story:
+  fr: >
+    Le camion du tamis suit la route de A01 à A04. Au-delà de 40 unités de
+    plastique, trois tuiles ont besoin de lui. Rachel a deux crédits, juste
+    de quoi traiter les deux premières sur la route. Elle lance le pipeline
+    avec `--threshold 40 --budget 2`. Le camion rentre pourtant après A02.
+    Le trajet utilise encore les chiffres d’hier.
+  en: >
+    The sieve truck follows the road from A01 to A04. Three tiles have more
+    than 40 units of plastic. Rachel has two credits, just enough for the
+    first two of those tiles along the road. She runs the pipeline with
+    `--threshold 40 --budget 2`. Yet the truck heads home after A02.
+    The route still uses yesterday’s numbers.
+goal:
+  fr: >
+    Dans `filter` et `take`, lis le seuil et le budget de lancement dans
+    `params`. Garde les valeurs par défaut pour les jours sans consigne.
+  en: >
+    Read the launch threshold and budget from `params` in `filter` and
+    `take`. Keep the defaults for days without new instructions.
+debrief:
+  fr: >
+    A01 est pile au seuil. Le tamis passe donc sur A02 et A03.
+    A04 attendra le prochain crédit. Rachel peut changer la tournée
+    au lancement sans réécrire le pipeline.
+  en: >
+    A01 sits right at the threshold, so the sieve visits A02 and A03.
+    A04 has to wait for another credit. Rachel can change the route at
+    launch without rewriting the pipeline.
+concepts: [params, filter, take, process]
+launch:
+  params: {threshold: 40, budget: 2}
+map:
+  threshold: 40
+  tiles:
+    - {tile: A01, zone: A, terrain: sand, pollutants: {plastics: 40}}
+    - {tile: A02, zone: A, terrain: sand, pollutants: {plastics: 100}}
+    - {tile: A03, zone: A, terrain: sand, pollutants: {plastics: 50}}
+    - {tile: A04, zone: A, terrain: sand, pollutants: {plastics: 80}}
+starter: |
+  params {
+      threshold: Integer = 60
+      budget: Integer = 1
+  }
+
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+
+  workflow {
+      readings = channel.of('A01', 'A02', 'A03', 'A04')
+          .map { id -> [[id: id], file("map/tiles/${id}.json")] }
+          .filter { _meta, f ->
+              def plastics = new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics
+              plastics > 60
+          }
+          .take(1)
+      SIEVE(readings).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+checks:
+  - exit: success
+  - uses_operator: filter
+  - uses_operator: take
+  - view:
+      lines: ["A02: 10", "A03: 5"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      metadata: [{id: A02}, {id: A03}]
+      contents:
+        - |
+          {
+            "tile": "A02",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 10
+            }
+          }
+        - |
+          {
+            "tile": "A03",
+            "zone": "A",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 5
+            }
+          }
+hints:
+  - fr: "Suis la route dans l’ordre. Quelle tuile dépasse 40 mais reste sous 60 ? Combien de passages autorise `take(1)` ?"
+    en: "Follow the route in order. Which tile exceeds 40 but falls below 60? How many passes does `take(1)` allow?"
+  - fr: "Le bloc `params` fixe les valeurs par défaut. Les options de Rachel les remplacent pour ce lancement. Lis chaque valeur avec `params` suivi d’un point et de son nom."
+    en: "The `params` block sets defaults. Rachel’s options override them for this run. Read each value with `params` followed by a dot and its name."
+  - fr: "Dans le workflow, utilise `plastics > params.threshold` puis `.take(params.budget)`."
+    en: "In the workflow, use `plastics > params.threshold` followed by `.take(params.budget)`."
+solution: |
+  params {
+      threshold: Integer = 60
+      budget: Integer = 1
+  }
+
+  process SIEVE {
+      input:
+      tuple val(meta), path(reading)
+      output:
+      tuple val(meta), path('treated.json')
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+
+  workflow {
+      readings = channel.of('A01', 'A02', 'A03', 'A04')
+          .map { id -> [[id: id], file("map/tiles/${id}.json")] }
+          .filter { _meta, f ->
+              def plastics = new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics
+              plastics > params.threshold
+          }
+          .take(params.budget)
+      SIEVE(readings).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/workflow.html#parameters
+  - https://www.nextflow.io/docs/latest/reference/operator.html#take

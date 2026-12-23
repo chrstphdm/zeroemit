@@ -11,6 +11,8 @@ on:
       - 'conformance/record-runs.ts'
       - 'conformance/process-path/**'
       - 'conformance/check-path-process.ts'
+      - 'conformance/check-path-staging.ts'
+      - 'conformance/check-sieve.ts'
       - 'conformance/check-boom-shortage.ts'
       - 'conformance/check-culture-queue.ts'
       - 'conformance/check-task-diagnostics.ts'
@@ -44,12 +46,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm architecture:check
-      - run: pnpm exec vitest run packages/sim/src/path-process.test.ts packages/game/src/lib/checks.test.ts packages/levels/src/schema.test.ts
+      - run: pnpm exec vitest run packages/sim/src/path-process.test.ts packages/sim/src/path-staging.test.ts packages/stations/src/compost.test.ts packages/game/src/lib/checks.test.ts packages/levels/src/schema.test.ts
       - name: Compare real output files with simulator
         run: node conformance/check-path-process.ts
 
-      - name: Replay the actual new level in native Nextflow
-        run: node conformance/record-runs.ts levels/act-04-the-stations/01-first-treatment.yaml levels/act-04-the-stations/02-metadata-travels.yaml levels/act-04-the-stations/03-two-station-slots.yaml levels/act-04-the-stations/04-separate-residue.yaml levels/act-04-the-stations/05-braid-enough.yaml levels/act-04-the-stations/06-share-the-culture.yaml levels/act-04-the-stations/07-inspect-task-work.yaml levels/act-04-the-stations/08-choose-treatment.yaml levels/act-05-the-treatment-chain/01-close-the-chain.yaml && git diff --exit-code conformance/runs.json
+      - name: Compare staged names and collisions with Nextflow
+        run: node conformance/check-path-staging.ts
+      - name: Compare launch variants with Nextflow
+        run: node conformance/check-sieve.ts
+      - name: Replay acts 4 and 5 in native Nextflow
+        run: |
+          node conformance/record-runs.ts levels/act-04-*/*.yaml levels/act-05-*/*.yaml
+          git diff --exit-code conformance/runs.json
       - name: Verify native resource shortage
         run: node conformance/check-boom-shortage.ts
       - name: Verify native queue culture

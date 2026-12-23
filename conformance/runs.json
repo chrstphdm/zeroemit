@@ -2871,6 +2871,22 @@
         "sludge A02: 16"
       ]
     },
+    "levels/act-05-the-treatment-chain/02-gather-the-booms.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 60",
+        "A02: 48",
+        "A03: 30",
+        "compost: 69"
+      ]
+    },
+    "levels/act-05-the-treatment-chain/03-sieve-on-demand.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A02: 10",
+        "A03: 5"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

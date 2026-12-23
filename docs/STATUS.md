@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Campagne de développement jusqu’à 5.3 (#127, #137)
+
+Intégration de 5.2 et du prototype 5.3 de `b128ad6` avec la station du jeu, le renommage des entrées et les paramètres de lancement. Les deux solutions ont été exécutées dans Nextflow 26.10.7. Les 644 empreintes précédentes sont identiques, 46 sont ajoutées. Les neuf comparaisons de staging et les cinq essais sur les paramètres de 5.3 passent aussi. Le workflow de conformité des tâches reprend les deux sondes et les niveaux des actes 4 et 5.
+
 ### 2026-12-23 — Paramètres de lancement dans la conformité des niveaux (#127, ADR 0028)
 
 L’enregistreur natif transmet les profils et les paramètres des niveaux navigateur avec la même conversion que les cas de lancement et de tâches. La trace de concurrence conserve la configuration du niveau. Le test du jeu applique les mêmes options de lancement et d’infrastructure au départ et à la solution. Les empreintes et le test de conformité du simulateur les utilisaient déjà.

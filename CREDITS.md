@@ -25,7 +25,7 @@ Les deux vues du PC de l’association, `workshop.png` et `dispatched.png`, sont
 
 Les scènes du quai et du drone sont dessinées par le script `packages/game/art/jetty.mjs`. Il produit le pont (`jetty.png`), le drone à l’arrêt et en marche (`moored.png` et `skimming.png`), la botte sous le saule (`willow.png`) et les deux portoirs de flacons (`survey-racks.png`). Ces dessins et ceux de l’atelier utilisent le même code de tracé et d’encodage PNG, `packages/game/art/canvas.mjs`.
 
-Dans la version HD, les dessins des tuiles et des terrains proviennent des scripts de Zero Emit. Le fichier `THIRD-PARTY-NOTICES.txt` de la version compilée indique les révisions des sources graphiques, les empreintes des six planches et les notices de BiomeRenderer et FlowRenderer. Le manifeste de construction reprend les quatre révisions.
+Dans la version HD, les scripts de Zero Emit dessinent les terrains et assemblent les tuiles. Les matières et objets proviennent de deux planches générées pour Zero Emit, puis découpées et nettoyées. Les notes sur les [seize motifs de base](https://github.com/chrstphdm/zeroemit/blob/dde83f0b68873242ec753cd41af91ae57e7fd950/docs/disgusting-v2.md) et les [huit objets supplémentaires](https://github.com/chrstphdm/zeroemit/blob/dde83f0b68873242ec753cd41af91ae57e7fd950/docs/disgusting-extra.md) identifient les deux PNG sources et leurs empreintes. Le fichier `THIRD-PARTY-NOTICES.txt` de la version compilée indique les révisions des sources graphiques, les empreintes des six planches et les notices de BiomeRenderer et FlowRenderer. Le manifeste de construction reprend les quatre révisions.
 
 ## Inspirations
 

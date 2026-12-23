@@ -303,7 +303,7 @@ export function t(lang: Lang, key: UiKey, vars: Record<string, string | number> 
 
 /** Only show a rule when the mission actually uses it. The map alone cannot tell
  * a dispatch priority from a treatment target or a limit on the result. */
-export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch">): string | null {
+export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch" | "checks">): string | null {
   const n = level.map.threshold;
   switch (level.id) {
     case "a-tile-reading":
@@ -314,10 +314,16 @@ export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch"
       return t(lang, "totalRoute", { n });
     case "first-treatment":
       return t(lang, "sieveFollowUp", { n });
-    case "share-the-culture":
-      return t(lang, "oilTarget", { n });
-    case "choose-treatment":
-      return t(lang, "pollutantCap", { n });
+    case "share-the-culture": {
+      // The target the stations receive, checked by `shared_resource`, not the map's.
+      const target = level.checks.flatMap((c) => ("shared_resource" in c ? [c.shared_resource.threshold] : []))[0];
+      return target === undefined ? null : t(lang, "oilTarget", { n: target });
+    }
+    case "choose-treatment": {
+      // The limit on the result, checked by `treatment_budget`, not the map's.
+      const cap = level.checks.flatMap((c) => ("treatment_budget" in c ? [c.treatment_budget.max_remaining] : []))[0];
+      return cap === undefined ? null : t(lang, "pollutantCap", { n: cap });
+    }
     case "sieve-on-demand": {
       const { threshold, budget } = level.launch?.params ?? {};
       return typeof threshold === "number" && typeof budget === "number"

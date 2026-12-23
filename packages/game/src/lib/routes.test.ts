@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { loadPack } from "@zeroemit/levels/node";
 import { expect, it } from "vitest";
-import { routes } from "./routes.js";
+import { landmarks, routes } from "./routes.js";
 
 const pack = await loadPack(join(import.meta.dirname, "../../../../levels"));
 const levels = pack.levels.filter(({ file, level }) => file.startsWith("act-") && level.mode === "browser")
@@ -29,5 +29,16 @@ it("starts the next act where the previous route ended", () => {
     const previous = levels[i - 1];
     if (!previous || previous.act === level.act) continue;
     expect(routes[level.id]).toEqual(routes[previous.id]);
+  }
+});
+
+it("never gives a stop the name of a landmark drawn elsewhere on the map", () => {
+  for (const [id, stop] of Object.entries(routes)) {
+    for (const mark of landmarks) {
+      const elsewhere = stop.x !== mark.x || stop.y !== mark.y;
+      for (const lang of ["fr", "en"] as const) {
+        if (elsewhere) expect(stop[lang], id).not.toBe(mark[lang]);
+      }
+    }
   }
 });

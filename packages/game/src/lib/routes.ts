@@ -9,7 +9,7 @@ const bridge = place(348, 230, "Pont des ateliers", "Workshop bridge");
 const plant = place(528, 272, "Station de traitement", "Treatment plant");
 
 export const routes: Readonly<Record<string, Place>> = {
-  "a-tile-reading": place(191, 131, "Ancien dépôt", "Old depot"),
+  "a-tile-reading": place(191, 131, "Cour de l’ancien dépôt", "Old depot yard"),
   "pollutants-map": place(258, 105, "Canal de rejet", "Outfall"),
   "is-it-polluted": place(332, 149, "Grève de sable", "Sandy shore"),
   "total-pollution": place(257, 216, "Berge basse", "Lower bank"),
@@ -36,7 +36,7 @@ export const routes: Readonly<Record<string, Place>> = {
   "inspect-task-work": place(595, 254, "Local technique", "Service room"),
   "choose-treatment": plant,
   "close-the-chain": plant,
-  "gather-the-booms": place(578, 344, "Dépôt des résidus", "Residue depot"),
+  "gather-the-booms": place(578, 344, "Entrée du dépôt des résidus", "Residue depot gate"),
   "sieve-on-demand": place(380, 398, "Route des berges", "River road"),
 };
 

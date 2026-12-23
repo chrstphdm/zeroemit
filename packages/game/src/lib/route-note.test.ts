@@ -20,6 +20,39 @@ it("shows only the eight mission-specific rules in both languages", () => {
   }
 });
 
+/** The value a mission's own check enforces, when the note states a target or a limit. */
+function checked(id: string): { level: (typeof levels)[number]; value: number } {
+  const level = levels.find((item) => item.id === id)!;
+  for (const check of level.checks) {
+    if ("shared_resource" in check) return { level, value: check.shared_resource.threshold };
+    if ("treatment_budget" in check) return { level, value: check.treatment_budget.max_remaining };
+  }
+  throw new Error(id + " has no check that sets its rule");
+}
+
+it("states the target and the limit that the checks of 4.6 and 4.8 enforce", () => {
+  for (const id of ["share-the-culture", "choose-treatment"]) {
+    const { level, value } = checked(id);
+    expect(level.map.threshold, id).toBe(value);
+    for (const lang of ["fr", "en"] as const) expect(routeNote(lang, level)).toContain(String(value));
+  }
+  // 4.6 hands its target to the stations as a shared value in the code.
+  const culture = checked("share-the-culture");
+  for (const code of [culture.level.starter, culture.level.solution]) {
+    const text = typeof code === "string" ? code : Object.values(code).join("\n");
+    expect(text).toContain(`channel.value(${culture.value})`);
+  }
+});
+
+it("follows the checks, not the map, for 4.6 and 4.8", () => {
+  for (const id of ["share-the-culture", "choose-treatment"]) {
+    const { level, value } = checked(id);
+    const moved = { ...level, map: { ...level.map, threshold: value + 7 } };
+    expect(routeNote("fr", moved)).toContain(String(value));
+    expect(routeNote("fr", moved)).not.toContain(String(value + 7));
+  }
+});
+
 it("uses the launch threshold and budget for the sieve route", () => {
   const level = levels.find((item) => item.id === "sieve-on-demand")!;
   const route = { ...level, launch: { params: { threshold: 60, budget: 3 } } };

@@ -152,6 +152,9 @@
   const lastInAct = $derived(next?.level.act !== level.act);
   let opening = $state(false);
   let briefingOpen = $state(false);
+  // Session layout only. Keep mounted panels so folding preserves scroll, replay and drafts.
+  const panels = ["levels", "console", "mission"] as const;
+  const visible = $state({ levels: true, console: true, mission: true });
   let side = $state<HTMLElement | null>(null);
   let hintsSection = $state<HTMLElement | null>(null);
   /** Which paid hints are unfolded: only the one just paid; all folded on arrival. Folding is free and not saved. */
@@ -420,6 +423,7 @@
 
   async function showHint(): Promise<void> {
     if (mine.hints >= 3) return;
+    visible.mission = true;
     progress.showHint(current.key);
     hintOpen[mine.hints - 1] = true;
     await tick();
@@ -465,6 +469,10 @@
 
   /** The act's first level still to play, else its last one. */
   function openAct(act: number): void {
+    if (level.act === act && !visible.levels) {
+      visible.levels = true;
+      return;
+    }
     const open = levelsOfAct(act).filter((l) => isOpen(l.key));
     const target = open.find((l) => !isDone(l.key)) ?? open.at(-1);
     if (target !== undefined) pick(target);
@@ -558,17 +566,38 @@
 </section>
 <a class="skip" class:anyway href="#editor-section">{t(lang, "skip")}</a>
 
-<div class="screen" class:anyway style:--act="var(--act-plot)">
+<div class="screen" class:anyway class:no-levels={!visible.levels} style:--act="var(--act-plot)">
   {#if mapOpen}
     <Campaign {current} {lang} {isOpen} {isDone} onpick={pick} onclose={() => mapOpen = false} />
   {/if}
-  <Nav onmap={() => mapOpen = true} act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
+  <Nav expanded={visible.levels} onmap={() => mapOpen = true} act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
 
   <header class="head">
     <p class="num" aria-label="{t(lang, 'act')} {level.act}, {level.order}">{level.act}.{level.order}</p>
     <div class="goal">
       <h1 class="visually-hidden" tabindex="-1">{level.act}.{level.order} · {level.title[lang]}</h1>
       <p><Rich text={level.goal[lang]} /></p>
+    </div>
+    <div class="panels" role="group" aria-label={t(lang, "layout")}>
+      {#each panels as panel}
+        {@const label = t(lang, panel === "levels" ? "levelList" : panel === "mission" ? "missionPanel" : "console")}
+        {@const failed = panel === "console" && outcome && (outcome.kind !== "done" || outcome.result.error !== null)}
+        {@const result = panel === "mission" && results?.length}
+        <button type="button" aria-controls={panel} aria-expanded={visible[panel]} aria-label={label}
+          title={t(lang, visible[panel] ? "hidePanel" : "showPanel", { panel: label })}
+          onclick={() => visible[panel] = !visible[panel]}>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="2" y="3" width="18" height="16" rx="2.5" />
+            <path d={panel === "levels" ? "M8 3V19" : panel === "console" ? "M2 13H20" : "M14 3V19"} />
+            {#if visible[panel]}
+              <path fill="currentColor" stroke="none" d={panel === "levels" ? "M3 4H8V18H3Z" : panel === "console" ? "M3 13H19V18H3Z" : "M14 4H19V18H14Z"} />
+            {/if}
+          </svg>
+          {#if !visible[panel] && !running && ranCode === codeNow && (failed || result)}
+            <span class="badge" class:passed={success !== null} aria-hidden="true">{success ? "✓" : "!"}</span>
+          {/if}
+        </button>
+      {/each}
     </div>
     <div class="actions">
       {#if mine.hints < 3}
@@ -594,7 +623,7 @@
     </div>
   </header>
 
-  <main class="body" class:flow-wide={flow !== null && flowBig}>
+  <main class="body" class:no-mission={!visible.mission} class:flow-wide={flow !== null && flowBig}>
     <div class="left" class:with-flow={flow !== null} class:flow-big={flowBig}>
     {#if flow !== null}
       <Flow
@@ -613,7 +642,7 @@
         ongoto={(l, c) => void goToCode(l, c, true)}
       />
     {/if}
-    <div class="work" bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
+    <div class="work" class:no-console={!visible.console} bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
     <section class="code" id="editor-section" aria-label={editorLabel}>
       <div class="file">
         {#if documents.length}
@@ -679,7 +708,7 @@
     </div>
     </div>
 
-    <div class="side" bind:this={side}>
+    <div class="side" id="mission" hidden={!visible.mission} bind:this={side}>
       {#if success !== null}
         <section class="success" aria-labelledby="success-title">
           <div class="stamp" aria-hidden="true">
@@ -887,12 +916,17 @@
     min-height: 600px;
   }
 
+  .screen.no-levels {
+    grid-template-columns: 72px 0 minmax(0, 1fr);
+  }
+
   .head {
+    --header-limit: max(72px, 100vh - 554px);
     grid-area: head;
     display: flex;
     align-items: center;
     gap: 22px;
-    min-height: 84px;
+    min-height: min(84px, var(--header-limit));
     padding: 12px 24px 12px 28px;
     background: var(--paper);
     border-bottom: 1px solid var(--hair);
@@ -910,6 +944,9 @@
   }
 
   .goal p {
+    max-height: calc(var(--header-limit) - 25px);
+    overflow: auto;
+    overflow-wrap: anywhere;
     font-size: 17px;
     font-weight: 500;
     line-height: 1.35;
@@ -928,10 +965,68 @@
     white-space: nowrap;
   }
 
+  .goal :global(code) { white-space: normal; }
+
   .hints :global(code) {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     box-decoration-break: clone;
+  }
+
+  .panels {
+    display: flex;
+    border-right: 1px solid var(--hair);
+    padding-right: 12px;
+  }
+
+  .panels button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--mute);
+    cursor: pointer;
+  }
+
+  .panels button[aria-expanded="true"] { color: var(--ink); }
+  .panels button:hover { color: var(--act); background: var(--act-wash); }
+
+  .badge {
+    position: absolute;
+    top: -2px;
+    right: -1px;
+    border-radius: 50%;
+    width: 16px;
+    font: 600 12px/16px var(--font-ui);
+    color: white;
+    background: var(--fault);
+  }
+
+  .badge.passed { background: var(--treated-deep); }
+
+  @media (max-width: 1399px) {
+    .head { gap: 12px; padding: 10px 14px; }
+    .panels { padding-right: 8px; }
+    .head .actions { gap: 6px; }
+    .actions .pill { padding-inline: 12px; gap: 5px; }
+    .actions kbd { display: none; }
+    .goal p { font-size: 16px; }
+  }
+
+  @media (max-height: 710px) {
+    .head { padding-block: 5px; }
+    .goal p { font-size: 15px; line-height: 20px; max-height: calc(var(--header-limit) - 8px); }
+  }
+
+  @media (max-height: 710px) and (max-width: 1399px) {
+    .head { padding-block: 2px; }
+    .head .actions { flex-direction: column; gap: 2px; align-items: stretch; }
+    .actions .pill { height: 30px; justify-content: center; }
+    .actions .pill:not(.go) { border-color: transparent; }
   }
 
   .actions {
@@ -974,6 +1069,14 @@
     }
   }
 
+  .body.no-mission {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side[hidden], .no-console .resize, .no-console :global(.console) {
+    display: none;
+  }
+
   /* The left column: the code alone, or the Flow band above it (paper blocks on the ground). */
   .left {
     display: grid;
@@ -983,7 +1086,8 @@
   }
 
   .left.with-flow {
-    grid-template-rows: minmax(180px, 32fr) minmax(358px, 68fr);
+    /* Leave 200px for CodeMirror and 96px for the terminal, even at 600px. */
+    grid-template-rows: minmax(clamp(154px, 100% - 366px, 180px), 32fr) minmax(358px, 68fr);
     overflow-y: auto;
     gap: 8px;
     padding: 8px 0 0 8px;
@@ -993,6 +1097,14 @@
 
   .left.with-flow.flow-big {
     grid-template-rows: minmax(240px, 60fr) minmax(258px, 40fr);
+  }
+
+  .left.with-flow:has(.no-console) {
+    grid-template-rows: minmax(180px, 32fr) minmax(255px, 68fr);
+  }
+
+  .left.with-flow.flow-big:has(.no-console) {
+    grid-template-rows: minmax(240px, 60fr) minmax(155px, 40fr);
   }
 
   .left.with-flow > :global(*) {
@@ -1012,6 +1124,10 @@
     grid-template-rows: minmax(var(--code-min), 1fr) auto minmax(96px, var(--console-h));
     min-height: 0;
     background: var(--paper);
+  }
+
+  .work.no-console {
+    grid-template-rows: minmax(var(--code-min), 1fr);
   }
 
   .resize {
@@ -1108,6 +1224,7 @@
 
   /* Paper blocks on the cool grey ground, separated by ground, not hairlines. */
   .side {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;

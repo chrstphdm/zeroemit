@@ -17,13 +17,9 @@ story:
     stay on the loading dock. How many files travelled together?
 goal:
   fr: >
-    Avec `collect`, envoie les trois fichiers ensemble à une seule tâche
-    `COMPOST`. Garde les trois bordereaux à l’écran et affiche le total
-    de compost.
+    Avec `collect`, envoie les trois fichiers à une seule tâche `COMPOST`. Affiche les trois bordereaux et le total.
   en: >
-    Use `collect` to send all three files together to a single
-    `COMPOST` task. Keep the three slips on screen and display the
-    compost total.
+    Use `collect` to send all three files to one `COMPOST` task. Show all three slips and the total.
 debrief:
   fr: >
     Les trois bordereaux totalisent 138 unités. Une seule tâche reçoit les trois fichiers et

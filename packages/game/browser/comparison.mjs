@@ -68,6 +68,11 @@ try {
           const fits = await report.evaluate(el => [el.closest(".side"), el.closest(".success"), el, ...el.querySelectorAll("th, td")]
             .every(node => node.scrollWidth <= node.clientWidth + 1));
           assert(fits, `${level.id} / ${lang} / ${width}px overflow`);
+          assert(await table.evaluate(el => {
+            const panel = el.closest(".side").getBoundingClientRect();
+            const last = el.querySelector("th:last-child").getBoundingClientRect();
+            return last.right <= panel.right && el.getBoundingClientRect().left >= panel.left;
+          }), "Report column outside the visible panel");
           const bars = await table.locator(".track").evaluateAll(tracks => tracks.map(track =>
             track.firstElementChild.getBoundingClientRect().width / track.getBoundingClientRect().width));
           assert.equal(bars.length, 16);

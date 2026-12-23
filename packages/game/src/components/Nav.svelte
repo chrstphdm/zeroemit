@@ -5,6 +5,7 @@
   import Icon from "./Icon.svelte";
 
   interface Props {
+    expanded: boolean;
     act: number;
     current: string;
     lang: Lang;
@@ -20,7 +21,11 @@
     onimport: (file: File) => void;
   }
 
-  let { act, current, lang, isDone, isOpen, onpick, onlang, onact, onmap, onhome, onexport, onimport }: Props = $props();
+  let { expanded, act, current, lang, isDone, isOpen, onpick, onlang, onact, onmap, onhome, onexport, onimport }: Props = $props();
+  let list = $state<HTMLOListElement>();
+  $effect(() => {
+    if (expanded && current) list?.querySelector(".current")?.scrollIntoView({ block: "nearest" });
+  });
   let picker = $state<HTMLInputElement | null>(null);
 
   function picked(): void {
@@ -68,7 +73,7 @@
   </ol>
 </nav>
 
-<nav class="list" aria-labelledby="act-title">
+<nav class="list" id="levels" hidden={!expanded} aria-labelledby="act-title">
   <div class="act-head">
     <button class="map" type="button" aria-haspopup="dialog" onclick={onmap}>
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5">
@@ -82,7 +87,7 @@
       · <span class="mono">{done}/{levels.length}</span> {t(lang, done > 1 ? "certifiedMany" : "certifiedOne")}
     </p>
   </div>
-  <ol>
+  <ol bind:this={list}>
     {#each levels as l (l.key)}
       {@const open = isOpen(l.key)}
       {@const certified = isDone(l.key)}
@@ -248,6 +253,8 @@
     font-weight: 600;
   }
 
+  .list[hidden] { display: none; }
+
   .list {
     grid-area: list;
     display: flex;
@@ -256,6 +263,12 @@
     overflow-y: auto;
     background: var(--paper);
     border-right: 1px solid var(--hair);
+  }
+
+  @media (max-height: 700px) {
+    .list .foot { padding-block: 10px; gap: 8px; }
+    .list .level { min-height: 36px; padding-block: 5px; }
+    .list ol { padding-block: 6px; }
   }
 
   .act-head {
@@ -304,6 +317,9 @@
   }
 
   .list ol {
+    position: relative;
+    overflow-y: auto;
+    min-height: 0;
     padding: 10px 10px 20px;
     display: grid;
     gap: 2px;

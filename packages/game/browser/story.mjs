@@ -33,6 +33,7 @@ try {
       const number = `${level.act}.${level.order}`;
       await page.waitForFunction(id => document.querySelector(".head .num")?.textContent === id, number);
       assert.equal(plain(await page.locator(".level.current .name").innerText()), plain(level.title[lang]), number);
+      assert(await page.locator(".goal p").evaluate(el => el.scrollHeight <= el.clientHeight + 1), number + " clipped goal");
       assert.equal(plain(await page.locator(".goal p").innerText()), plain(level.goal[lang]), number);
       assert.equal(plain(await page.locator(".briefing .story > p").first().innerText()), plain(level.story[lang]), number);
       if (number === "1.1") {

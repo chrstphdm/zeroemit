@@ -19,11 +19,9 @@ story:
     flow still using yesterday’s instructions?
 goal:
   fr: >
-    Dans `filter` et `take`, lis le seuil et le budget de lancement dans
-    `params`. Garde les valeurs par défaut pour les jours sans consigne.
+    Lis le seuil et le budget dans `params` pour `filter` et `take`. Conserve les valeurs par défaut.
   en: >
-    Read the launch threshold and budget from `params` in `filter` and
-    `take`. Keep the defaults for days without new instructions.
+    Read the threshold and budget from `params` for `filter` and `take`. Keep the defaults.
 debrief:
   fr: >
     A01 est pile au seuil. Le tamis passe sur A02 et A03, qui descendent à 10 et 5. A04

@@ -630,13 +630,20 @@
     }
   }
 
+  @media (max-height: 710px) {
+    .bar { padding-top: 2px; }
+    .meta { line-height: 16px; }
+    .flow .buttons { padding: 1px; }
+    .flow .controls { padding-block: 2px; }
+  }
+
   .stage {
     position: relative;
     display: grid;
     place-items: safe center;
     min-height: 0;
     background: var(--flow-grid);
-    padding: 4px 16px;
+    padding: 4px clamp(4px, 100cqi - 440px, 16px);
     overflow: auto;
   }
 

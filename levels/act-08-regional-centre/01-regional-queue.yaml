@@ -14,6 +14,7 @@ story:
     « Sur tes photos, elle est de plus en plus épaisse, cette mousse.
     Et sur les relevés ? » Le centre te réserve quatre cœurs pour les six tâches du tamis.
     Combien devront attendre dans la file SLURM simulée ?
+    Le jeu lance le programme avec `-profile cluster`.
   en: >
     At the regional centre Rachel pins the photos of the mill steps to a map of the country.
     The crews have sent in 2,000 readings. Charles picked six to start with,
@@ -21,13 +22,12 @@ story:
     “That foam gets thicker and thicker in your photos. What do the readings say?”
     The centre has reserved four cores for six sieve tasks. How many will
     have to wait in the simulated SLURM queue?
+    The game runs the program with `-profile cluster`.
 goal:
   fr: >
-    Le jeu active `-profile cluster`. Dans `nextflow.config`, choisis l’exécuteur
-    `slurm` pour ce profil uniquement. Garde `main.nf` tel quel.
+    Dans `nextflow.config`, choisis l’exécuteur `slurm` pour le seul profil `cluster`. Garde `main.nf` tel quel.
   en: >
-    The game sets `-profile cluster`. In `nextflow.config`, use the `slurm` executor
-    for this profile only. Leave `main.nf` unchanged.
+    In `nextflow.config`, choose the `slurm` executor for the `cluster` profile only. Leave `main.nf` unchanged.
 debrief:
   fr: >
     Quatre tâches partent aussitôt, deux attendent un cœur libre.

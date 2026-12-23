@@ -13,18 +13,18 @@ story:
     « Chez nous, les fiches commencent par B. Si j’envoie tes numéros au chauffeur,
     il va revenir ici ! » Rachel lui prête le tamis pour la journée. À toi de lui
     donner de quoi préparer sa tournée.
+    Le module `SIEVE` reçoit une paire [étiquette, relevé] et renvoie [étiquette, treated.json].
   en: >
     At the ferry, a man in rubber boots helps Rachel strap the sieve onto a trailer.
     It’s Charles from the association in the next valley. He’s got your program.
     “Our sheets start with B. If I give the driver your numbers, he’ll end up back
     here!” Rachel lends him the sieve for the day. He needs your help planning his route.
+    The `SIEVE` module takes a [label, reading] pair and returns [label, treated.json].
 goal:
   fr: >
-    Le module `SIEVE` reçoit une paire [étiquette, relevé] et renvoie [étiquette, treated.json].
-    Dans `prepare`, crée chaque étiquette à partir du nom du fichier avec `f.baseName`.
+    Dans `prepare`, utilise `f.baseName` pour associer à chaque relevé son étiquette avant le passage dans `SIEVE`.
   en: >
-    The `SIEVE` module takes a [label, reading] pair and returns [label, treated.json].
-    In `prepare`, use `f.baseName` to make each label from the filename.
+    In `prepare`, use `f.baseName` to label each reading before sending it to `SIEVE`.
 debrief:
   fr: >
     Charles envoie une photo des deux caisses à la descente du bac. B01 et B02.

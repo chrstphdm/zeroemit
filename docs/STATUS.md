@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 07, recette technique intégrale.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 08, Linux AMD64 et Codespaces.
 
 ## Historique des jalons
 
@@ -34,6 +34,18 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 07 · Recette technique des 51 missions (#68, #97, #137)
+
+Révision locale `350d159` du jeu, de la CLI et du pack. La branche de suivi reprend les mêmes sources à `39b8458`. Le test supplémentaire de score est dans `fd35e17`. Les contrôles de 06 portent sur le même programme.
+
+- Dix parcours Chrome réussis. En français et anglais, 37 missions jouées en ligne et hors ligne. Sur le ZIP HD, deux parcours hors ligne distincts vérifient 100 points avec la référence saisie dans l’éditeur et 0 avec « Solution », l’export puis l’import dans un navigateur vierge. La migration depuis `f184753` conserve la réussite de 1.1, le brouillon de 1.2 et la langue après une nouvelle ouverture hors ligne.
+- Nextflow 26.10.7 a régénéré les 153 enregistrements et les 340 exemples dans une copie propre. Aucun écart sur les deux fichiers de référence. Les 170 tests ciblés de conformité, d’exemples et d’empreintes passent. Les sondes de relance et d’étalonnage passent également.
+- Départs et solutions avec nf-test 0.9.5. Douze exercices réussis sur macOS. Les deux lignes ignorées sur cet hôte, 7.1 et 7.2, ont été rejouées avec succès sur une VM temporaire Ubuntu 24.04 ARM64 avec Apptainer 1.6.1. Trois et six tâches conteneurisées. Deux cycles `watch --once` réussis sans changement du SIF. La VM a été supprimée.
+
+La recette automatisée laisse ouverts Linux AMD64 et Codespaces en 08, puis les essais humains. Aucun code publié, aucune fusion ou livraison.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-7998683089)
 
 ### 2026-12-23 — V1 · Étape 06 · Campagne et rendu HD (#97, #68, #137)
 

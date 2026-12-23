@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 02, chaînes de caractères (#199).
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 03, entiers et erreurs (#200).
 
 ## Historique des jalons
 
@@ -34,6 +34,16 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 02 · Chaînes de caractères (#137, #199)
+
+Sur la base `51e0f02`, reprise locale de `4c7bd07` et du correctif `99511fe` sur `fix/v1-02-strings-local`. L’arbre obtenu à `df74216` est identique à celui du correctif. Nextflow 26.10.7 valide et rejoue les deux cas. Les 106 lignes historiques et les 56 lignes supplémentaires sont identiques aux références de la campagne. Les quatre dernières réponses sont `abc`, `B`, `null` et `2:b`, y compris l’entrée vide et la numérotation depuis zéro.
+
+893 tests réussis, dont la conformité sur 20 graines. Architecture, compilation, types et Svelte passent. L’avertissement de taille du bundle subsiste. Aucun changement de référence après enregistrement. Aucun push ni fusion. La couverture combinée sera recalculée en 04 après les entiers de #200.
+
+Retour de revue sur 01 reçu via la liaison Claude. Le leader et member_A ne signalent aucun blocage. La limite mémoire du YAML est déjà traitée par `ab45587`. Reprendre en 04 les réserves sur les valeurs à la limite du poste, la configuration, les refus après réveil et la description de l’ordre simulé.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/pull/199#issuecomment-7997631843)
 
 ### 2026-12-23 — V1 · Étape 01 · Poste simulé (#137, #198)
 

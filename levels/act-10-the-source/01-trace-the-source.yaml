@@ -23,27 +23,31 @@ story:
 goal:
   fr: >
     Importe `SIEVE` depuis `./modules/sieve`, puis passe les quatre relevés
-    au tamis dans `TRACE_SOURCE`. Pour chaque ruisseau, affiche
-    `[lettre, forever en amont, forever en aval]`. Complète le certificat nf-test
-    pour détecter un tamis en panne. Vérifie le plastique restant.
+    au tamis dans `TRACE_SOURCE`. Associe les mesures par ruisseau avec `join` et affiche
+    `[lettre, forever en amont, forever en aval]`. La seconde sortie indique le
+    plastique restant par site. Dans `tests/trace_source.nf.test`, vérifie ces
+    quantités pour détecter un tamis en panne.
     Le module indique l’image du kit pour la suite. Ici, Docker est désactivé
     et Nextflow utilise `bin/station` en local.
   en: >
     Import `SIEVE` from `./modules/sieve` and send all four readings through it
-    in `TRACE_SOURCE`. For each stream print
-    `[letter, upstream forever, downstream forever]`. Complete the nf-test
-    certificate to catch a faulty sieve by checking the remaining plastic.
+    in `TRACE_SOURCE`. Match readings by stream with `join` and print
+    `[letter, upstream forever, downstream forever]`. The second output shows
+    the plastic left at each site. Check those amounts in
+    `tests/trace_source.nf.test` to catch a faulty sieve.
     The module names the kit image for later. Docker is disabled here
     and Nextflow runs `bin/station` locally.
 debrief:
   fr: >
     Le ruisseau du Pré reste à 3 unités, celui des Roches passe de 2 à 38.
-    À cet endroit, le plan de l’usine indique un ancien bassin de décantation.
+    Entre les deux prélèvements des Roches, le plan de l’usine indique un
+    ancien bassin de décantation. C’est là que vous irez vérifier.
     Rachel retrouve le devis de vidange barré par la direction, agrafé à la facture
     de la dalle qui cache le bassin depuis des années.
   en: >
     Pasture Brook stays at 3 units while Rock Brook jumps from 2 to 38.
-    The factory plan shows an old settling pond at that spot. Rachel finds the
+    The factory plan shows an old settling pond between the two Rock Brook
+    sampling sites. That’s where you’ll look next. Rachel finds the
     quote for draining it, crossed out by management and stapled to the bill for
     the slab that has hidden the pond for years.
 concepts: [module, workflow, join, container, nf-test]
@@ -100,6 +104,10 @@ starter:
     workflow {
         TRACE_SOURCE(channel.fromPath("${projectDir}/map/tiles/*.json"))
         TRACE_SOURCE.out.pairs.view()
+        TRACE_SOURCE.out.treated.view { f ->
+            def sample = new groovy.json.JsonSlurper().parseText(f.text)
+            "${sample.tile} plastics ${sample.pollutants.plastics}"
+        }
     }
   tests/trace_source.nf.test: |
     nextflow_workflow {
@@ -125,9 +133,37 @@ starter:
 checks:
   - view:
       unordered: true
-      lines: ["[P, 3, 3]", "[R, 2, 38]"]
+      lines: ["[P, 3, 3]", "[R, 2, 38]", "P01 plastics 2", "P02 plastics 4", "R01 plastics 6", "R02 plastics 8"]
+  - uses_operator: join
   - catches_fault: sieve
 tests:
+  # A separate survey checks the direction of the join. Plastic removal
+  # must remain the player's assertion, even with a faulty sieve.
+  tests/survey/B01.json: |
+    {"tile":"B01","zone":"B","terrain":"sand","pollutants":{"plastics":20,"forever":17}}
+  tests/survey/B02.json: |
+    {"tile":"B02","zone":"B","terrain":"sand","pollutants":{"plastics":40,"forever":9}}
+  tests/direction.nf.test: |
+    nextflow_workflow {
+        name "Check the direction of a second survey"
+        script "main.nf"
+        workflow "TRACE_SOURCE"
+
+        test("upstream comes first even when its reading is higher") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/tests/survey/*.json")
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.pairs == [['B', 17, 9]]
+                assert workflow.out.treated.collect { f -> new File(f.toString()).name }.sort() == ['B01.treated.json', 'B02.treated.json']
+            }
+        }
+    }
   nf-test.config: |
     config {
         testsDir "tests"
@@ -147,12 +183,12 @@ hints:
       and check.
   - fr: >
       `mix` mélange les deux séries de mesures. Les deux canaux émettent déjà
-      `[lettre, mesure]`. Quel opérateur de l’acte 3 réunissait les fiches
-      du cadastre et de la tournée sur une clé commune ?
+      `[lettre, mesure]`. Pour que `join` place l’amont avant l’aval, lequel des deux canaux
+      dois-tu écrire à gauche du point ?
     en: >
       `mix` interleaves the two sets of readings. Both channels already emit
-      `[letter, reading]`. Which operator in act 3 matched land records to
-      crew slips using a shared key?
+      `[letter, reading]`. Which channel goes to the left of `join` to put the upstream
+      reading first?
   - fr: >
       Écris `include { SIEVE } from './modules/sieve'` en tête du fichier,
       puis `SIEVE(readings)` et `treated = SIEVE.out.treated` dans le workflow.
@@ -194,6 +230,10 @@ solution:
     workflow {
         TRACE_SOURCE(channel.fromPath("${projectDir}/map/tiles/*.json"))
         TRACE_SOURCE.out.pairs.view()
+        TRACE_SOURCE.out.treated.view { f ->
+            def sample = new groovy.json.JsonSlurper().parseText(f.text)
+            "${sample.tile} plastics ${sample.pollutants.plastics}"
+        }
     }
   tests/trace_source.nf.test: |
     nextflow_workflow {

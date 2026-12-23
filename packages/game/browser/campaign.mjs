@@ -11,7 +11,7 @@ const campaign = levels.filter(({ file, level }) => file.startsWith("act-") && l
 const acts = [...new Set(campaign.map(l => l.act))];
 const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL });
 try {
-  for (const [locale, width, height] of [["fr", 1100, 600], ["en", 1440, 900]]) {
+  for (const [locale, width, height] of [["fr", 1100, 600], ["en", 1100, 600], ["en", 1440, 900]]) {
     const page = await browser.newPage({ locale, viewport: { width, height }, reducedMotion: "reduce" });
     page.setDefaultTimeout(7500);
     const errors = [];
@@ -45,7 +45,13 @@ try {
       last = points.at(-1);
       assert.equal(new Set(points.map(p => JSON.stringify(p))).size, lessons.length);
       for (const [i, level] of lessons.entries()) {
-        assert((await pins.nth(i).getAttribute("aria-label")).includes(level.title[locale]));
+        const name = dialog.locator("li small").nth(i);
+        const place = await name.innerText();
+        assert(place && await name.evaluate(el => el.scrollWidth <= el.clientWidth));
+        const pin = pins.nth(i);
+        const aria = await pin.getAttribute("aria-label");
+        assert(aria.includes(level.title[locale]) && aria.includes(place));
+        assert((await pin.getAttribute("title")).includes(place));
       }
       assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
       assert(await dialog.locator("section").evaluate(el => el.scrollHeight <= el.clientHeight), "Itinerary clipped " + act);
@@ -77,9 +83,32 @@ try {
     await dialog.locator("nav button").nth(3).click();
     await dialog.locator("li button").first().click();
     await page.locator(".head .num").filter({hasText:"4.1"}).waitFor();
-    await button.click();
-    await dialog.locator(".dismiss").click();
-    await dialog.waitFor({state:"detached"});
+    // Opening the map must preserve both the default and expanded flow layout.
+    await page.locator(".flow .station").first().waitFor();
+    await page.locator("button.solution").click();
+    await page.locator(".success").waitFor();
+    const expand = page.locator(".flow .expand");
+    for (const expanded of [false, true, false]) {
+      if ((await expand.getAttribute("aria-pressed")) !== String(expanded)) await expand.click();
+      // Wait until both grid transitions and the resulting ResizeObserver
+      // callback have landed before measuring the selected layout.
+      await page.locator(".body").evaluate(async body => {
+        const frame = () => new Promise(requestAnimationFrame);
+        await frame();
+        const panels = [body, body.querySelector(".left"), body.querySelector(".work")];
+        await Promise.allSettled(panels.flatMap(el => el.getAnimations().map(anim => anim.finished)));
+        await frame();
+        await frame();
+      });
+      const before = await page.locator(".cm-editor").boundingBox();
+      assert(before.height >= (expanded ? 100 : 200) - 1);
+      await button.click();
+      await dialog.locator(".dismiss").click();
+      await dialog.waitFor({state:"detached"});
+      assert.equal(await expand.getAttribute("aria-pressed"), String(expanded));
+      assert.deepEqual(await page.locator(".cm-editor").boundingBox(), before);
+      assert(await page.locator(".success").isVisible());
+    }
     assert.deepEqual(errors, []);
     console.log(locale, "campaign navigation, progression, layout, draft, keyboard and offline map passed");
     await page.close();

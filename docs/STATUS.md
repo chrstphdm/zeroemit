@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Relecture de la carte et des consignes (#68)
+
+Les arrêts 1.1 et 5.2 désignent la cour et l’entrée des dépôts. Les sites gardent leurs propres noms sur la carte. Pour les niveaux 4.6 et 4.8, l’affichage lit directement la cible et le plafond vérifiés par le jeu. Les tests font varier le seuil de la carte pour détecter les confusions. Correctifs de `fc03d3e` repris en `c6c3df2`.
+
+Avec Node 24, les 1 005 tests, l’architecture, les types, Svelte et le build passent. Chrome a validé les textes des 29 missions en français et anglais. Le contrôle de campagne à 1 100 × 600 dans les deux langues et 1 440 × 900 en anglais vérifie les noms visibles et accessibles des points, la reprise hors ligne et le maintien de la taille de l’éditeur avec le flux normal et agrandi. Aucune modification du simulateur ni des règles des niveaux.
+
 ### 2026-12-23 — Validation des tournées et des consignes (#68)
 
 Les changements de `58bfe68` et `c830cb3` passent ensemble en français et en anglais. Le scénario navigateur vérifie la carte de chaque acte terminé, les huit consignes et les vingt et une missions sans seuil affiché. Les espaces insécables gardent la ponctuation française avec son texte. La comparaison des fichiers confirme que les 40 niveaux conservent leurs données, leurs règles et leur code.

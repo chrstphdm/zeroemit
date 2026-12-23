@@ -2,9 +2,12 @@
   import { untrack } from "svelte";
   import { levelsOfAct, ACT_COUNT, type GameLevel } from "../lib/levels.js";
   import { ACT_TITLES, t, type Lang } from "../lib/i18n.js";
-  import { landmarks, routes } from "../lib/routes.js";
+  import { confluence, landmarks, routes } from "../lib/routes.js";
   import Icon from "./Icon.svelte";
   import river from "../art/river.svg";
+
+  // Keep the second sampling branch anchored to the same stop on every itinerary.
+  const eastBranch = `M260 515 C244 453 322 441 297 392 S269 366 ${confluence.x} ${confluence.y}`;
 
   let { current, lang, isDone, isOpen, onpick, onclose }: {
     current: GameLevel;
@@ -65,6 +68,14 @@
       <div class="chart">
         <svg viewBox="0 0 800 500" aria-hidden="true">
           <image href={river} width="800" height="500" />
+          <g fill="none">
+            <path d={eastBranch} stroke="#96b393" stroke-width="36" />
+            <path d={eastBranch} stroke="#f7edc7" stroke-width="30" />
+            <path d={eastBranch} stroke="#508e96" stroke-width="22" />
+            <path d={eastBranch} stroke="#82c5c6" stroke-width="19" />
+            <path d={eastBranch} stroke="#69adb8" stroke-width="11" />
+            <path d={eastBranch} stroke="#bce3d8" stroke-width="2" stroke-dasharray="6 16 11 28" />
+          </g>
           <g class="places">
             {#each landmarks as mark}
               <text x={mark.x} y={mark.y} text-anchor="middle">{mark[lang]}</text>

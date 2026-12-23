@@ -37,6 +37,12 @@ try {
     let last;
     for (const act of acts) {
       await dialog.locator("nav button").nth(acts.indexOf(act)).click();
+      await dialog.locator(".chart svg image").evaluate(async image => {
+        const river = new Image();
+        river.src = image.href.baseVal;
+        await river.decode();
+        if (river.naturalWidth !== 800 || river.naturalHeight !== 500) throw new Error("Unexpected survey sheet");
+      });
       const lessons = campaign.filter(l => l.act === act);
       assert.equal(await pins.count(), lessons.length);
       assert.equal(await dialog.locator(".pin:enabled").count(), 1);
@@ -55,6 +61,10 @@ try {
       }
       assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
       assert(await dialog.locator("section").evaluate(el => el.scrollHeight <= el.clientHeight), "Itinerary clipped " + act);
+      if (process.env.RC_SCREENSHOTS) {
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.screenshot({path: `${process.env.RC_SCREENSHOTS}/map-${act}-${locale}-${width}.png`});
+      }
       assert.equal(await page.locator(".head .num").innerText(), "1.1");
     }
     await dialog.locator("footer button").click();

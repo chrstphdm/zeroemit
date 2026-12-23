@@ -6,6 +6,7 @@ const place = (x: number, y: number, fr: string, en: string): Place => ({ x, y, 
 const office = place(92, 293, "Poste de Rachel", "Rachel’s office");
 const crossing = place(298, 187, "Pont ouest", "West bridgehead");
 const bridge = place(348, 230, "Pont des ateliers", "Workshop bridge");
+export const confluence = place(230, 355, "Confluent des deux bras", "River fork");
 const mill = place(188, 425, "Marches du moulin", "Mill steps");
 const plant = place(528, 272, "Station de traitement", "Treatment plant");
 
@@ -43,8 +44,8 @@ export const routes: Readonly<Record<string, Place>> = {
   "zero-emit-valley": place(256, 422, "Passerelle des roseaux", "Reed bed footbridge"),
   "mill-dispatch": mill,
   "regional-queue": mill,
-  "retry-upstream": place(212, 285, "Saule du bras ouest", "West branch willow"),
-  "station-resources": place(309, 368, "Confluent des deux bras", "River fork"),
+  "retry-upstream": place(238, 280, "Saule du bras ouest", "West branch willow"),
+  "station-resources": confluence,
   "three-slots": bridge,
   "bridge-survey": place(400, 171, "Rive amont du pont", "Upstream of the bridge"),
 };

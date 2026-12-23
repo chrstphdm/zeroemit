@@ -8,17 +8,15 @@ title:
   en: Two passes for three tiles
 story:
   fr: >
-    Le camion du tamis suit la route de A01 à A04. Au-delà de 40 unités de
-    plastique, trois tuiles ont besoin de lui. Rachel a deux crédits, juste
-    de quoi traiter les deux premières sur la route. Elle lance le pipeline
-    avec `--threshold 40 --budget 2`. Le camion rentre pourtant après A02.
-    Le trajet utilise encore les chiffres d’hier.
+    Ce matin, le camion du tamis longe les berges de A01 à A04. Trois tuiles dépassent 40
+    unités de plastique. Rachel a deux crédits pour les deux premières sur la route. Elle
+    lance le pipeline avec `--threshold 40 --budget 2`. Le camion rentre dès A02. À quelle
+    étape du flux les consignes d’hier s’appliquent-elles encore ?
   en: >
-    The sieve truck follows the road from A01 to A04. Three tiles have more
-    than 40 units of plastic. Rachel has two credits, just enough for the
-    first two of those tiles along the road. She runs the pipeline with
-    `--threshold 40 --budget 2`. Yet the truck heads home after A02.
-    The route still uses yesterday’s numbers.
+    This morning the sieve truck follows the bank from A01 to A04. Three tiles exceed 40
+    units of plastic. Rachel has two credits for the first two along the route. She runs the
+    pipeline with `--threshold 40 --budget 2`. The truck turns back after A02. Where is the
+    flow still using yesterday’s instructions?
 goal:
   fr: >
     Dans `filter` et `take`, lis le seuil et le budget de lancement dans
@@ -28,13 +26,13 @@ goal:
     `take`. Keep the defaults for days without new instructions.
 debrief:
   fr: >
-    A01 est pile au seuil. Le tamis passe donc sur A02 et A03.
-    A04 attendra le prochain crédit. Rachel peut changer la tournée
-    au lancement sans réécrire le pipeline.
+    A01 est pile au seuil. Le tamis passe sur A02 et A03, qui descendent à 10 et 5. A04
+    attendra le prochain crédit. Rachel peut changer la tournée au lancement sans réécrire le
+    pipeline.
   en: >
-    A01 sits right at the threshold, so the sieve visits A02 and A03.
-    A04 has to wait for another credit. Rachel can change the route at
-    launch without rewriting the pipeline.
+    A01 is right at the threshold. The sieve visits A02 and A03, bringing them down to 10 and
+    5. A04 will have to wait for another credit. Rachel can change the route at launch
+    without rewriting the pipeline.
 concepts: [params, filter, take, process]
 launch:
   params: {threshold: 40, budget: 2}

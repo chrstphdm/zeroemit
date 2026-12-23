@@ -7,18 +7,24 @@ title:
   fr: Une seule culture, trois tuiles
   en: One culture, three tiles
 story:
-  fr: "Après les consommables, l'atelier prépare une culture de bactéries. Une fois prête, une culture sert à toute la zone : elle ne s'use pas comme un boudin. Pourtant, une seule tuile est traitée : le pipeline manipule encore la culture comme un boudin consommable."
-  en: "After consumables, the workshop prepares a bacterial culture. Once ready, a culture serves the whole zone: it does not wear out like a boom. Yet only one tile is treated: the pipeline still handles the culture like a consumable boom."
+  fr: >
+    Pour les mêmes trois tuiles, l’atelier propose une culture de bactéries que toute la zone
+    peut partager. Pourtant, le flux s’arrête après une seule tâche. Le pipeline compte
+    encore cette culture comme un boudin à usage unique.
+  en: >
+    For the same three tiles, the workshop offers one bacterial culture the entire zone can
+    share. Yet the flow stops after a single task. The pipeline is still counting the culture
+    as a single-use boom.
 goal:
   fr: "Transforme le canal de la culture en canal de valeur avec first(). Conserve le seuil partagé via channel.value(15). Les trois tâches doivent utiliser la même culture et le même seuil."
   en: "Turn the culture channel into a value channel with first(). Keep the shared target via channel.value(15). All three tasks must use the same culture and target."
 debrief:
   fr: >
-    Une seule culture a traité les trois tuiles, avec le même seuil : A01 à 30, A02 à 24,
-    A03 à 15. Une culture ne s'use pas : elle sert toute la zone.
+    Les trois tâches ont partagé une culture et un seuil. A01 descend à 30, A02 à 24 et A03 à
+    15. Rachel sait maintenant dans quel cas une seule livraison suffit.
   en: >
-    A single culture treated all three tiles, with the same threshold: A01 at 30, A02 at 24,
-    A03 at 15. A culture does not wear out: it serves the whole zone.
+    All three tasks shared one culture and one threshold. A01 drops to 30, A02 to 24 and A03
+    to 15. Rachel now knows when a single delivery is enough.
 concepts: [process, first, value-channel]
 map:
   threshold: 15

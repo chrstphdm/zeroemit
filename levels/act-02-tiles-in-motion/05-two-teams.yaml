@@ -9,29 +9,23 @@ title:
   en: Two teams, one flow
 story:
   fr: >
-    Deux équipes relèvent la parcelle en même temps, l'une en zone A, l'autre en zone B. `mix`
-    réunit leurs relevés dans un seul channel, au fil de leur arrivée. Relance avec une autre
-    graine : l'ordre change, comme d'un lancement à l'autre dans le vrai Nextflow. La console
-    actuelle ne dit même pas de quelle tuile vient chaque ligne. Une chose, au moins, ne
-    dépend pas de l'ordre : les deux équipes signalent la même mousse blanche, en A comme en B.
+    Une équipe suit la berge en zone A, l’autre en zone B. Leurs relevés se rejoignent dans
+    `mix`. Rachel reçoit six fois le même message. Change la graine et observe l’ordre
+    d’arrivée dans la vue Flux. Comment savoir qui a envoyé quoi ?
   en: >
-    Two teams survey the plot at the same time, one in zone A, the other in zone B. `mix` brings
-    their readings into one channel, as they arrive. Run again with another seed: the order
-    changes, as it does from one run to the next in the real Nextflow. The current console does
-    not even say which tile each line comes from. One thing, at least, does not depend on
-    the order: both teams report the same white foam, in A as in B.
+    One team follows the bank in zone A, another in zone B. Their readings meet at `mix`.
+    Rachel gets the same message six times. Change the seed and watch the arrival order in
+    the Flow view. How can she tell who sent what?
 goal:
   fr: "Chaque ligne dit « Reading received » : impossible de savoir de quelle tuile elle vient. Fais-lui dire sa tuile et sa zone."
   en: "Each line says “Reading received”: no way to tell which tile it comes from. Make it say its tile and its zone."
 debrief:
   fr: >
-    Les deux équipes arrivent dans un seul flux, et chaque ligne dit sa tuile et sa zone.
-    L'ordre change d'un lancement à l'autre, les six lignes restent les mêmes. Comme la
-    mousse blanche, que les deux équipes signalent encore, en A comme en B.
+    Même si l’ordre change, les six lignes permettent de retrouver les tuiles. Rachel peut
+    comparer A03 et B01 sur la carte. Les deux équipes y signalent cette même mousse blanche.
   en: >
-    Both teams arrive in a single flow, and each line gives its tile and its zone. The order
-    changes from one run to the next, the six lines stay the same. So does the white foam,
-    which both teams report again, in A as in B.
+    Even when the order changes, the six lines still identify the tiles. Rachel can compare
+    A03 and B01 on the map. Both teams report the same white foam.
 concepts: [mix, arrival-order, seed]
 map:
   threshold: 10

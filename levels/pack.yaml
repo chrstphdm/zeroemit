@@ -11,90 +11,79 @@ acts:
   - act: 1
     opening:
       fr: >
-        Rachel, la coordinatrice de mission, te confie les premiers relevés de la parcelle A
-        : quelques tuiles, deux zones, des polluants à nommer. Avant de dépolluer, il faut
-        savoir lire. Pas de station ni de pipeline pour l'instant : du code, une console, et
-        la carte.
+        Dans la vallée, les petits rejets des ateliers s’accumulent depuis des années. Les
+        anciens dépôts ont laissé des hydrocarbures dans le sol et le plastique s’entasse sur les
+        berges. Rachel coordonne les équipes de terrain. À toi de lire leurs données pour décider
+        où commencer le nettoyage.
       en: >
-        Rachel, the mission coordinator, hands you the first readings of plot A: a few
-        tiles, two zones, pollutants to name. Before cleaning up, you need to be able to
-        read. No station and no pipeline yet: code, a console, and the map.
+        For years, small discharges from workshops have added up across the valley. Old storage
+        sites left oil in the soil, and plastic has piled up along the riverbanks. Rachel
+        coordinates the field teams. Your job is to read their data and decide where to start the
+        cleanup.
     closing:
       fr: >
-        La parcelle A se lit maintenant de bout en bout : chaque tuile, son total, sa zone,
-        et ce qui dépasse le seuil. Rachel range une ligne à part dans son dossier : de la
-        mousse blanche en zone A comme en zone B, toujours sous le seuil, déjà vue par
-        l'équipe précédente. Rien d'alarmant. Pour l'instant.
+        Rachel a son plan de tournée. Elle glisse aussi dans son dossier la page du vieux carnet
+        qui mentionne la mousse blanche. Demain, deux équipes vont relever la parcelle. À ce
+        rythme, recopier les chiffres à la main ne suffira plus.
       en: >
-        Plot A can now be read from end to end: each tile, its total, its zone, and what is
-        above the threshold. Rachel files one line apart: white foam in zone A as in zone B,
-        always below the threshold, already seen by the previous team. Nothing alarming. For
-        now.
+        Rachel has a route for the teams. She slips the page about white foam from the old
+        notebook into her folder. Tomorrow, two teams will survey the plot. You won’t be able to
+        keep up by copying numbers by hand.
   - act: 2
     opening:
       fr: >
-        Les relevés ne tiennent plus dans une liste écrite à la main : l'équipe de terrain
-        les dépose par fichiers, une tuile à la fois, et bientôt deux équipes à la fois.
-        Rachel veut les voir passer, les compter, les nommer. Un channel les fait circuler
-        un par un, et la bande Flux montre chaque jeton.
+        Les équipes de Rachel déposent maintenant un fichier par tuile. À toi de faire circuler
+        ces fichiers dans un pipeline Nextflow. Après le lancement, la vue Flux te permet de
+        suivre le trajet de chaque fichier et de repérer ceux qui manquent à l’appel.
       en: >
-        The readings no longer fit in a hand-written list: the field team drops them as
-        files, one tile at a time, and soon two teams at once. Rachel wants to see them go
-        by, count them, name them. A channel moves them along one by one; the Flow band
-        shows each token.
+        Rachel’s teams now send in one file per tile. Your job is to move those files through a
+        Nextflow pipeline. After a run, use the Flow view to follow each file and spot any that
+        went missing.
     closing:
       fr: >
-        Les relevés circulent seuls, de fichier en jeton, et chaque jeton dit d'où il vient.
-        Le premier nettoyage de l'équipe de terrain a fait baisser presque tout, sauf les
-        polluants éternels : mêmes valeurs avant et après. Rachel veut maintenant un bilan
-        de toute la parcelle, zone par zone. Il va falloir trier et assembler.
+        Les deux équipes ont transmis leurs relevés. Rachel compare les mesures prises avant et
+        après le nettoyage. Les hydrocarbures, les plastiques et les solvants ont baissé. Les
+        traces de mousse blanche, elles, n’ont pas bougé. Dans quelles zones faut-il retourner ?
       en: >
-        The readings move on their own, from file to token, and each token says where it
-        comes from. The field team's first clean-up brought almost everything down, except
-        the forever pollutants: same values before and after. Rachel now wants a summary of
-        the whole plot, zone by zone. Time to sort and assemble.
+        Both teams have sent in their readings. Rachel compares the measurements taken before and
+        after the cleanup. Oil, plastics and solvents are down. The traces of white foam haven’t
+        changed. Which zones need another visit?
   - act: 3
     opening:
       fr: >
-        Rachel a besoin d'un bilan de la parcelle, et les relevés arrivent maintenant en
-        vrac : feuille de mission, cadastre, catalogue de l'atelier. Il faut ouvrir les
-        relevés, laisser de côté les tuiles propres, trier ce qui reste et assembler ce qui
-        va ensemble.
+        Les équipes de Rachel disposent d’une journée pour préparer le chantier. La feuille de
+        mission donne les priorités, le cadastre décrit les terrains et les relevés indiquent les
+        polluants. Suis les fiches dans la vue Flux pour vérifier que chaque équipe reçoit les
+        bonnes informations.
       en: >
-        Rachel needs a summary of the plot, and the readings now arrive in a jumble: mission
-        sheet, land register, workshop catalogue. Time to open the readings, leave the clean
-        tiles aside, sort what remains and assemble what belongs together.
+        Rachel’s teams have one day to prepare the site. The mission sheet lists priorities, the
+        land register describes the terrain and the readings identify pollutants. Follow the
+        cards in the Flow view to check that each team gets the information it needs.
     closing:
       fr: >
-        Le bilan est là, tuile par tuile, et il confirme ce qu'on soupçonnait : la mousse
-        blanche est dans les deux zones de la parcelle, et rien ici ne l'explique. Rachel
-        ferme le dossier de la parcelle et en ouvre un autre. Prochaine mission : la vallée,
-        en aval.
+        Rachel pose deux fiches côte à côte. A03 est sur la roche, B01 en ville. Toutes deux
+        portent la même mousse blanche. Pour comprendre ce qui relie ces deux endroits, elle
+        étend la mission aux berges de la vallée.
       en: >
-        The report is in, tile by tile, and it confirms what we suspected: the white foam is
-        in both zones of the plot, and nothing here explains it. Rachel closes the plot's
-        file and opens another one. Next mission: the valley, downstream.
+        Rachel lays two cards side by side. A03 is on rock and B01 is in town. Both show the same
+        white foam. To find out what connects these places, she extends the survey to the
+        riverbanks across the valley.
   - act: 4
     opening:
       fr: >
-        Lire et trier ne suffit plus. Rachel t'envoie dans la vallée avec les stations de
-        l'atelier : tamis, séparateur, filtre à charbon, et les agents qu'on tresse ou qu'on
-        cultive. Chaque station a ses places, ses forces et ses déchets ; les process
-        Nextflow vont les faire tourner.
+        Dans la vallée, les déchets se sont accumulés pendant des années. Les équipes de Rachel
+        ont repéré les berges où intervenir. À toi de diriger les relevés vers les stations de
+        l’atelier. Pour la première fois, ton code va modifier les quantités sur la carte.
       en: >
-        Reading and sorting are no longer enough. Rachel sends you to the valley with the
-        workshop's stations: sieve, separator, carbon filter, and the agents that get
-        braided or grown. Each station has its slots, its strengths and its waste; Nextflow
-        processes will run them.
+        Waste has built up in the valley over the years. Rachel’s teams have marked the stretches
+        of riverbank that need work. Route the readings to the workshop’s stations. For the first
+        time, your code will change the amounts on the map.
     closing:
       fr: >
-        La vallée a vu ses premières tuiles passer sous le seuil, et chaque déchet est rangé
-        à part. Mais un polluant résiste à tout ce que tu as essayé : aucune station
-        abordable, aucun agent ne fait disparaître la mousse blanche, et le filtre à charbon
-        n'en retire qu'une partie. Rachel veut maintenant une vraie chaîne de traitement, de
-        bout en bout.
+        Les trois tuiles respectent le seuil, même celle où la mousse blanche persiste. Au dépôt,
+        Rachel retrouve les boues et les boudins imbibés retirés du sol. Si le chantier s’arrête
+        là, la vallée garde ces déchets. Où les envoyer ensuite ?
       en: >
-        The valley has seen its first tiles drop below the threshold, and every waste is set
-        apart. But one pollutant resists everything you tried: no affordable station, no
-        agent makes the white foam disappear, and the carbon filter only removes part of it.
-        Rachel now wants a real treatment chain, from end to end.
+        All three tiles meet the target, even the one where white foam persists. At the depot,
+        Rachel finds the sludge and soaked booms left by the cleanup. If the work stops here,
+        that waste stays in the valley. Where should it go next?

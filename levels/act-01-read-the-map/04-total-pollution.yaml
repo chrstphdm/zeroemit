@@ -9,22 +9,23 @@ title:
   en: Total pollution
 story:
   fr: >
-    L'atelier veut un chiffre par tuile : la somme de tous ses polluants. Le même calcul
-    servira partout, alors autant l'écrire une seule fois, dans une fonction.
+    Sur la berge en aval des ateliers, l’équipe a classé A02 propre pour les
+    hydrocarbures. Elle y ramasse pourtant 15 unités de plastique. Pour préparer la
+    tournée, Rachel veut le total de tous les polluants sur chaque tuile.
   en: >
-    The workshop wants one number per tile: the sum of all its pollutants. The same
-    calculation will be used everywhere, so you might as well write it once, in a function.
+    On the riverbank downstream from the workshops, the team marked A02 clear of oil. Yet
+    they found 15 units of plastic there. Rachel needs a total for all pollutants on each
+    tile to plan the route.
 goal:
   fr: "La fonction `total` rend toujours 0. Fais-lui additionner tous les polluants d'une tuile."
   en: "The `total` function always returns 0. Make it add up all of a tile's pollutants."
 debrief:
   fr: >
-    Un chiffre par tuile, et 108 unités en tout sur la parcelle. A01 reste la plus chargée,
-    avec 50. La fonction `total` resservira : le même calcul vaut pour toutes les tuiles.
+    La parcelle totalise 108 unités. A01 arrive en tête avec 50. Grâce à ta fonction `total`,
+    Rachel peut comparer les tuiles pour répartir les équipes.
   en: >
-    One number per tile, and 108 units in all on the plot. A01 is still the heaviest, at 50.
-    The `total` function will come in handy again: the same calculation works for every
-    tile.
+    The plot adds up to 108 units. A01 tops the list with 50. Rachel can use your `total`
+    function to compare tiles and assign teams.
 concepts: [function, closure, collect, sum, elvis]
 map:
   threshold: 10

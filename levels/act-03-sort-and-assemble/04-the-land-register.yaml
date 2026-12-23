@@ -9,26 +9,23 @@ title:
   en: The land register
 story:
   fr: >
-    Le séparateur ne règle pas son débit de la même façon sur le sable et sur l'argile, et la
-    feuille de mission ne note pas le terrain. Le service de cartographie a envoyé le cadastre,
-    `map/cadastre.csv`. `join` réunit deux channels sur leur premier élément : il faut donc
-    mettre l'identifiant de la tuile en tête. Le cadastre couvre aussi une tuile hors mission.
+    Le terrain change l’efficacité des stations. Il manque sur la feuille de mission, mais
+    figure dans le cadastre `map/cadastre.csv`. Chaque tuile garde son identifiant d’un
+    document à l’autre. Que devient la fiche de C07, qui ne figure que dans le cadastre ?
   en: >
-    The separator does not run at the same rate on sand and on clay, and the mission sheet does
-    not record the terrain. The mapping service sent the land register, `map/cadastre.csv`.
-    `join` brings two channels together on their first element, so the tile id must come first.
-    The register also covers a tile outside the mission.
+    Terrain affects how well a station works. The mission sheet leaves it out, but the land
+    register in `map/cadastre.csv` lists it. Tile IDs stay the same across both documents.
+    What happens to C07, which only appears in the land register?
 goal:
   fr: "Le terrain s'affiche `null` : la feuille de mission ne le note pas. Avec `join`, ajoute à chaque fiche le terrain du cadastre."
   en: "The terrain shows as `null`: the mission sheet does not record it. With `join`, add the cadastre's terrain to each card."
 debrief:
   fr: >
-    Chaque fiche connaît maintenant son terrain : sable pour A01 et B03, roche pour A03,
-    urbain pour B01. C07, hors mission, n'apparaît pas : `join` ne garde que les tuiles
-    présentes des deux côtés.
+    Les quatre fiches ont trouvé leur terrain. A01 et B03 sont sur le sable, A03 sur la roche
+    et B01 en ville. C07 reste hors mission faute de correspondance dans `join`.
   en: >
-    Each card now knows its terrain: sand for A01 and B03, rock for A03, urban for B01. C07,
-    outside the mission, does not show up: `join` only keeps the tiles found on both sides.
+    All four cards now have terrain. A01 and B03 are on sand, A03 is on rock and B01 is in
+    town. C07 stays off the mission sheet because it has no match in `join`.
 concepts: [join, meta-map, map-plus]
 map:
   threshold: 10

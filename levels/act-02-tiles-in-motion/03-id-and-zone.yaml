@@ -9,25 +9,23 @@ title:
   en: The name says it all
 story:
   fr: >
-    Les relevés circulent, mais un chemin de fichier ne dit rien à l'équipe qui construit les
-    barrières. Elle veut lire la tuile et sa zone. Bonne nouvelle : le nom du fichier contient les
-    deux, la zone étant la première lettre de la tuile. `map` transforme chaque jeton au passage.
+    À la radio, les équipes demandent une zone et une tuile. Difficile de leur dicter des
+    chemins de fichiers. Le nom de chaque fichier contient déjà les deux renseignements.
+    Observe ce que devient un jeton quand il passe par `map`.
   en: >
-    The readings are moving, but a file path tells the barrier crew nothing. They want to read the
-    tile and its zone. Good news: the file name holds both, the zone being the tile's first letter.
-    `map` transforms each token as it goes by.
+    Over the radio, the teams ask for a zone and a tile. Reading out file paths would take a
+    while. Each file name already holds both pieces of information. Watch what happens to a
+    token as it passes through `map`.
 goal:
   fr: "La console n'affiche que des chemins de fichier. Avec `map`, transforme chaque jeton pour lire sa tuile et sa zone."
   en: "The console only shows file paths. With `map`, turn each token into its tile and its zone."
 debrief:
   fr: >
-    Chaque jeton dit maintenant sa tuile et sa zone : l'équipe des barrières peut lire la
-    console sans ouvrir un seul fichier. Au passage, une troisième zone apparaît dans les
-    relevés : C01, en zone C.
+    Chaque ligne indique où aller. Les relevés couvrent même une troisième zone, avec C01 en
+    zone C. Les équipes peuvent maintenant signaler où elles sont intervenues.
   en: >
-    Each token now gives its tile and its zone: the barrier crew can read the console
-    without opening a single file. Along the way, a third zone shows up in the readings:
-    C01, in zone C.
+    Every line gives a location. The readings even cover a third zone, with C01 in zone C.
+    Teams can now report where they worked.
 concepts: [map, closure, baseName]
 map:
   threshold: 10

@@ -9,25 +9,24 @@ title:
   en: The workshop catalogue
 story:
   fr: >
-    L'atelier de la vallée a envoyé son catalogue, `map/agents.csv` : chaque agent de dépollution
-    a sa cible. Pour chaque tuile à hydrocarbures, on veut essayer chacun des agents qui visent les
-    hydrocarbures. `combine` forme toutes les paires entre deux channels : chaque élément de
-    gauche avec chaque élément de droite.
+    Près des anciens dépôts, deux tuiles portent des hydrocarbures. L’atelier propose
+    plusieurs agents dans `map/agents.csv`. Pour comparer ceux qui ciblent les hydrocarbures,
+    il faut prévoir un essai de chacun sur chaque tuile concernée.
   en: >
-    The valley workshop sent its catalogue, `map/agents.csv`: each clean-up agent has its target.
-    For each oily tile, we want to try every agent that targets oil. `combine` forms every pair
-    between two channels: each item on the left with each item on the right.
+    Two tiles near the old storage sites show oil. The workshop lists several agents in
+    `map/agents.csv`. To compare the ones that target oil, plan a trial of each one on each
+    affected tile.
 goal:
   fr: "Aucune tuile n'a encore d'agent. Avec `combine`, forme chaque essai : une tuile à hydrocarbures avec un agent qui les cible."
   en: "No tile has an agent yet. With `combine`, form each trial: an oily tile with an agent that targets oil."
 debrief:
   fr: >
-    Quatre essais prêts : A01 et B03, chacune avec le boudin de cheveux et avec les
-    bactéries mangeuses d'hydrocarbures. L'atelier sait quoi préparer, et pour quelles
-    tuiles.
+    Quatre essais sont prêts. Sur A01 comme sur B03, l’atelier pourra comparer le boudin de
+    cheveux et les bactéries mangeuses d’hydrocarbures. Rachel attend le bilan de la parcelle
+    avant de donner le départ.
   en: >
-    Four trials ready: A01 and B03, each with the hair boom and with the oil-eating
-    bacteria. The workshop knows what to prepare, and for which tiles.
+    Four trials are ready. The workshop can compare hair booms and oil-eating bacteria on
+    both A01 and B03. Rachel wants the plot report before giving the go-ahead.
 concepts: [combine, filter, splitCsv]
 map:
   threshold: 10

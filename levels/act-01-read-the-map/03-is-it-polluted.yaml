@@ -9,24 +9,24 @@ title:
   en: Polluted or not?
 story:
   fr: >
-    Six relevés de la parcelle sont arrivés. Le séparateur ne vaut la peine qu'au-dessus de
-    10 unités d'hydrocarbures. Petit souci : le relevé de A03 est arrivé vide, sans même
-    de liste de polluants.
+    Le camion du séparateur attend sa feuille de route. Il se déplace au-dessus de 10 unités
+    d’hydrocarbures. Six relevés sont arrivés, mais celui de A03 est vide. Toute la tournée
+    est bloquée.
   en: >
-    Six readings from the plot have arrived. The separator is only worth it above 10 units
-    of oil. A small snag: A03's reading arrived empty, without even a list of pollutants.
+    The separator truck is waiting for its route. It goes to tiles with more than 10 units of
+    oil. Six readings came in, but A03’s is empty. The whole trip is on hold.
 goal:
   fr: "Le code s'arrête sur A03, dont le relevé est vide. Classe chaque tuile selon ses hydrocarbures : `polluted`, `below threshold` ou `clean`."
   en: "The code stops at A03, whose reading is empty. Sort each tile by its oil: `polluted`, `below threshold` or `clean`."
 debrief:
   fr: >
-    Une seule tuile dépasse le seuil d'hydrocarbures : A01. B02 en a un peu, sous le seuil,
-    et le relevé vide de A03 ne bloque plus la lecture. Mais les hydrocarbures ne sont qu'un
-    polluant parmi d'autres : A02, B01 et B03 en portent d'autres.
+    Seule A01 dépasse le seuil d’hydrocarbures. B02 reste en dessous et A03 ne bloque plus la
+    lecture. La console indique `clean` pour A02, B01 et B03, mais ces tuiles portent
+    d’autres polluants.
   en: >
-    Only one tile is above the oil threshold: A01. B02 has a little, below the threshold,
-    and A03's empty reading no longer stops the run. But oil is only one pollutant among
-    others: A02, B01 and B03 carry other ones.
+    Only A01 exceeds the oil threshold. B02 stays below it and A03 no longer interrupts the
+    check. The console says `clean` for A02, B01 and B03, but these tiles still have other
+    pollutants.
 concepts: [if-else, comparison, safe-navigation, elvis, each]
 map:
   threshold: 10

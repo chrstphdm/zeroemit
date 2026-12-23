@@ -9,23 +9,22 @@ title:
   en: The mission list
 story:
   fr: >
-    Rachel a noté dans le code les trois tuiles à visiter aujourd'hui. Le code de départ
-    les met dans un channel, mais la console n'affiche qu'une ligne, avec toute la liste dedans.
-    Compte les jetons qui sortent de la première station : ils devraient être trois.
+    Rachel prépare trois visites. Sur sa liste, les trois noms sont bien là. Dans la vue
+    Flux, un seul jeton sort de la première étape. L’équipe a besoin d’une consigne distincte
+    par arrêt.
   en: >
-    Rachel wrote today's three tiles to visit in the code. The starter code puts them in
-    a channel, but the console shows a single line, with the whole list in it.
-    Count the tokens leaving the first station: there should be three.
+    Rachel is planning three visits. All three names are on her list. In the Flow view, only
+    one token leaves the first step. The team needs a separate instruction for each stop.
 goal:
   fr: "Toute la liste sort en un seul jeton. Avec `fromList`, fais sortir une tuile par jeton."
   en: "The whole list comes out as a single token. With `fromList`, make one token per tile."
 debrief:
   fr: >
-    Trois jetons, trois tuiles : A01, A03 et B02. L'équipe de terrain sait où aller
-    aujourd'hui, et dans quel ordre Rachel les a notées.
+    Trois jetons sortent dans l’ordre de la liste de Rachel. L’équipe passera par A01, A03
+    puis B02. Il lui manque encore les zones.
   en: >
-    Three tokens, three tiles: A01, A03 and B02. The field team knows where to go today, and
-    in which order Rachel wrote them down.
+    Three tokens come out in the order Rachel listed them. The team will visit A01, A03 and
+    then B02. They still need the zones.
 concepts: [channel-of, fromList, map]
 map:
   threshold: 10

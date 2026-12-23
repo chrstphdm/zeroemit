@@ -9,29 +9,25 @@ title:
   en: Sorting the plot
 story:
   fr: >
-    Les barrières se construisent zone par zone. Rachel veut la liste des tuiles
-    dont la pollution totale dépasse le seuil, puis leur nombre dans chaque zone.
-    Ici, pas de boucle `for` : on décrit ce qu'on veut garder et comment regrouper.
-    En passant, l'équipe de terrain a noté une mousse blanche sur A03 et B02 : des traces de
-    polluants éternels, bien sous le seuil. Rien d'alarmant, mais elle les a notées.
+    Rachel doit répartir les barrières entre deux zones. Elle a besoin du nombre de tuiles
+    au-dessus du seuil dans chacune. Sur les nouveaux relevés de A03 et B02, une note attire
+    son attention. Une fine mousse blanche borde les deux tuiles.
   en: >
-    Barriers are built zone by zone. Rachel wants the list of tiles whose total
-    pollution is above the threshold, then how many there are in each zone.
-    No `for` loop here: you describe what to keep and how to group.
-    In passing, the field team noticed a white foam on A03 and B02: traces of forever
-    pollutants, well below the threshold. Nothing alarming, but they wrote it down.
+    Rachel needs to divide the barriers between two zones. How many tiles in each zone exceed
+    the threshold? A note on the new readings for A03 and B02 catches her eye. A thin line of
+    white foam runs along both tiles.
 goal:
   fr: "Le code liste les six tuiles. Ne garde que celles dont la pollution totale dépasse le seuil, puis compte-les par zone."
   en: "The code lists all six tiles. Keep only those whose total pollution is above the threshold, then count them per zone."
 debrief:
   fr: >
-    Quatre tuiles au-dessus du seuil, deux par zone : les barrières peuvent partir. A03 et
-    B02 restent hors de la liste, leur mousse blanche est bien sous le seuil. L'équipe de
-    terrain l'a notée quand même.
+    Quatre tuiles dépassent le seuil, deux par zone. A03 et B02 restent sous le seuil malgré
+    les traces de polluants éternels, notées `forever`. Rachel cherche la mention de cette
+    mousse dans les anciens relevés.
   en: >
-    Four tiles above the threshold, two per zone: the barriers can go out. A03 and B02 stay
-    off the list, their white foam is well below the threshold. The field team wrote it down
-    anyway.
+    Four tiles exceed the threshold, two in each zone. A03 and B02 stay below it despite
+    traces of forever pollutants, recorded as `forever`. Rachel looks for a mention of the
+    foam in the old records.
 concepts: [findAll, groupBy, collect, join, map-each]
 map:
   threshold: 10

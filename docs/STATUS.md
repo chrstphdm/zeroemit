@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Les équipes de Rachel et les flux de la vallée (#68, ADR 0031)
+
+Dans la version de développement, les 29 missions jusqu’à 5.3 ont un briefing et un débrief en français et en anglais, y compris 5.1. Les ouvertures et conclusions des actes 1 à 4 relient les observations des équipes de Rachel au travail du joueur sur les données. Certains propriétaires ont économisé le traitement des rejets en amont et le nettoyage des berges coûte désormais à la mission. La console sert de repère dans l’acte 1, puis la vue Flux montre où passent les fichiers, jusque dans les stations et au dépôt. L’origine de la mousse reste à découvrir. L’acte 5 reste ouvert.
+
+La comparaison des YAML avec `b240fe5` confirme que seuls les textes narratifs ont changé. Les 988 tests, les types, l’architecture et la compilation passent. Chrome a vérifié les écrans d’actes et les débriefs des 29 niveaux dans chaque langue. Nextflow n’a pas été relancé, les scripts restent identiques. Reste à relire le parcours avec un débutant après intégration du nouvel accueil.
+
 ### 2026-12-23 — Affichage des résultats de l’acte 5 (#127)
 
 Chaque niveau présente ses propres résultats à la fin de la relecture. Le 5.1 conserve la chaîne de traitement et les boues restantes. Le 5.2 lit le stock du seul `compost.json` produit et vérifie les fichiers reçus par cette tâche à partir de `inputPaths` ou du chemin unique. Une livraison partielle garde sa quantité réelle. Une provenance ambiguë ou un fichier invalide masque le stock. Le 5.3 met à jour les tuiles traitées sans afficher de stock.

@@ -7,18 +7,24 @@ title:
   fr: Le fichier introuvable
   en: The missing file
 story:
-  fr: "Le tamis fonctionne sur le relevé A01, mais une autre tâche échoue. Chaque tâche reçoit son propre fichier dans un répertoire isolé. Inspecte les informations de la tâche en erreur avant de corriger la commande."
-  en: "The sieve works on reading A01, but another task fails. Every task receives its own file in an isolated directory. Inspect the failed task before correcting the command."
+  fr: >
+    Le tamis fonctionne sur A01. Pour A02, l’équipe attend toujours un résultat. Le fichier
+    est pourtant parti de la berge. Chaque tâche a son propre répertoire de travail. Retrouve
+    la commande qui y a cherché le mauvais fichier.
+  en: >
+    The sieve works on A01. The team is still waiting for a result from A02, even though its
+    file left the riverbank. Each task has its own working directory. Find the command that
+    looked for the wrong file there.
 goal:
   fr: "Lance le pipeline, ouvre le répertoire work simulé de la tâche en échec et lis .command.sh et .command.err. Corrige le nom du fichier d'entrée en utilisant la variable reading, puis relance pour traiter les deux tuiles."
   en: "Run the pipeline, open the failed task's simulated work directory and read .command.sh and .command.err. Correct the input filename using the reading variable, then rerun to treat both tiles."
 debrief:
   fr: >
-    La tâche en échec cherchait un fichier qui n'était pas dans son répertoire. Corrigée,
-    elle rend A02 à 28, comme A01 à 10. Le répertoire `work` de la tâche dit où regarder.
+    Le répertoire `work` a livré l’indice. Chaque tâche cherchait le fichier de A01. Avec le
+    bon nom, les deux résultats reviennent, 10 pour A01 et 28 pour A02.
   en: >
-    The failing task was looking for a file that was not in its directory. Fixed, it returns
-    A02 at 28, like A01 at 10. The task's `work` directory tells you where to look.
+    The `work` directory held the clue. Each task was looking for A01’s file. With the right
+    name, both readings come back, 10 for A01 and 28 for A02.
 concepts: [process, path-input, work-directory, debugging]
 map:
   threshold: 15

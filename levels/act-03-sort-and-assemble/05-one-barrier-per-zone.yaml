@@ -9,24 +9,23 @@ title:
   en: One barrier per zone
 story:
   fr: >
-    Avant de nettoyer, on pose une barrière autour de chaque zone pour que rien ne déborde. Le
-    code de départ annonce une barrière par tuile : c'est deux fois trop de piquets.
-    `groupTuple` réunit les éléments qui ont le même premier élément, et attend la fin du
-    channel pour rendre chaque groupe.
+    Les équipes posent une barrière autour de chaque zone avant le nettoyage. La commande de
+    piquets vient de doubler parce que le pipeline compte une barrière par tuile. Dans la vue
+    Flux, repère quand les fiches d’une même zone se regroupent.
   en: >
-    Before cleaning, a barrier goes around each zone so that nothing spills over. The starter code
-    announces one barrier per tile: twice as many posts as needed. `groupTuple` gathers the items
-    that share their first element, and waits for the end of the channel to return each group.
+    The teams put one barrier around each zone before cleanup. The order for stakes just
+    doubled because the pipeline counts one barrier per tile. In the Flow view, watch for the
+    point where cards from the same zone come together.
 goal:
   fr: "Le code annonce une barrière par tuile. Avec `groupTuple`, annonce-en une par zone, avec ses tuiles."
   en: "The code announces one barrier per tile. With `groupTuple`, announce one per zone, with its tiles."
 debrief:
   fr: >
-    Deux barrières au lieu de quatre : une autour de A01 et A03, une autour de B01 et B03.
-    Un chantier par zone, et chaque tuile reste dans sa zone.
+    Deux barrières suffisent au lieu de quatre. La première entoure A01 et A03, la seconde
+    B01 et B03. L’atelier peut préparer les essais à l’intérieur de chaque zone.
   en: >
-    Two barriers instead of four: one around A01 and A03, one around B01 and B03. One site
-    per zone, and every tile stays in its zone.
+    Two barriers will do instead of four. One surrounds A01 and A03, the other B01 and B03.
+    The workshop can plan trials inside each zone.
 concepts: [groupTuple, meta-map]
 map:
   threshold: 10

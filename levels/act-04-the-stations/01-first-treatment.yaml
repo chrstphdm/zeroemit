@@ -7,20 +7,25 @@ title:
   fr: Une première station
   en: A first treatment station
 story:
-  fr: "Rachel ouvre la vallée, en aval de la parcelle. Pour la première fois, ton code ne va pas seulement lire les tuiles : il va les nettoyer. On commence par le tamis, parce que les microplastiques retiennent d'autres polluants. Les deux tuiles portent la même charge de plastique, mais le tamis ne marche pas aussi bien sur tous les terrains : seul un passage dans la station dira ce qui reste."
-  en: "Rachel opens the valley, downstream of the plot. For the first time, your code will not just read tiles: it will clean them. The sieve goes first, because microplastics hold on to other pollutants. Both tiles carry the same plastic load, but the sieve does not work equally well on every terrain: only a pass through the station will tell what remains."
+  fr: >
+    Sur la berge, le tamis mécanique retient les gros débris de plastique. Dans ton
+    pipeline, le canal `readings` apporte un fichier par tuile au process `SIEVE`. Suis
+    les fichiers dans la vue Flux. Un passage suffit-il sur le sable et sur l’argile ?
+  en: >
+    On the bank, a mechanical sieve catches large pieces of plastic. In your pipeline, the
+    `readings` channel carries one file per tile to the `SIEVE` process. Follow the files
+    in the Flow view. Is one pass enough on both sand and clay?
 goal:
   fr: "Le flux affiche les concentrations initiales. Appelle le process SIEVE avec le canal readings et lis ses fichiers de sortie pour obtenir les concentrations après traitement."
   en: "The flow shows the initial concentrations. Call process SIEVE with channel readings and read its output files to obtain the concentrations after treatment."
 debrief:
   fr: >
-    Ça y est : ton code a nettoyé ses premières tuiles. Le plastique tombe de 100 à 10 sur
-    le sable de A01, mais seulement à 28 sur l'argile de A02, encore au-dessus du seuil de
-    15. Le terrain compte.
+    Tes premières tuiles viennent de changer sur la carte. Le plastique passe de 100 à 10 sur
+    le sable de A01 et de 100 à 28 sur l’argile de A02. Seule A02 reste au-dessus du seuil de
+    15.
   en: >
-    There it is: your code has cleaned its first tiles. Plastics drop from 100 to 10 on
-    A01's sand, but only to 28 on A02's clay, still above the threshold of 15. The terrain
-    matters.
+    Your first tiles have changed on the map. Plastics drop from 100 to 10 on the sand of A01
+    and from 100 to 28 on the clay of A02. Only A02 remains above the threshold of 15.
 concepts: [process, path-input, path-output]
 map:
   threshold: 15

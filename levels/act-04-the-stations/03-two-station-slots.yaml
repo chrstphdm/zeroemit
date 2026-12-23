@@ -7,19 +7,23 @@ title:
   fr: Deux places dans la station
   en: Two slots in the station
 story:
-  fr: "Quatre relevés arrivent maintenant ensemble. La station dispose de deux places de traitement, pas quatre. Il faut traiter tous les fichiers sans dépasser cette capacité, tout en conservant leurs fiches."
-  en: "Four readings now arrive together. The station has two treatment slots, not four. Treat every file without exceeding its capacity, while keeping its metadata."
+  fr: >
+    Le camion revient avec quatre relevés à traiter. Le tamis n’a que deux places. Il faut
+    laisser les tâches en attente prendre les places qui se libèrent, sans perdre les fiches
+    des tuiles.
+  en: >
+    The truck returns with four readings to process. The sieve has only two slots. Waiting
+    tasks need to take the slots as they free up, with each tile’s card still attached.
 goal:
   fr: "Limite à deux le nombre de tâches SIEVE actives grâce à maxForks. Les quatre relevés doivent être traités et identifiés correctement."
   en: "Use maxForks to limit SIEVE to two active tasks. All four readings must be treated and identified correctly."
 debrief:
   fr: >
-    Quatre tuiles traitées, jamais plus de deux à la fois : A01 à 10, A02 à 28, A03 à 5, A04
-    à 14. Sur l'argile, A02 reste au-dessus du seuil ; A04, partie de moins haut, passe
-    dessous.
+    Les quatre tuiles ont été traitées, deux à la fois au maximum. A01 descend à 10, A02 à
+    28, A03 à 5 et A04 à 14. Sur l’argile, seule A02 dépasse encore le seuil.
   en: >
-    Four tiles treated, never more than two at once: A01 at 10, A02 at 28, A03 at 5, A04 at
-    14. On clay, A02 stays above the threshold; A04, which started lower, gets below it.
+    All four tiles were treated, at most two at a time. A01 drops to 10, A02 to 28, A03 to 5
+    and A04 to 14. On clay, only A02 still exceeds the threshold.
 concepts: [process, maxForks, tuple]
 map:
   threshold: 15

@@ -8,14 +8,13 @@ title:
   en: One delivery to the depot
 story:
   fr: >
-    Trois boudins imbibés arrivent de A01, A02 et A03. Rachel pointe
-    les trois bordereaux au dépôt, mais le lit de pleurotes n’en reçoit
-    qu’un. Le flux s’arrête sans erreur. Deux boudins restent à quai.
+    Rachel a les trois bordereaux des boudins de A01, A02 et A03. Le dépôt ne fait qu’une
+    livraison au lit de pleurotes. La tâche `COMPOST` se termine sans erreur, mais deux
+    boudins restent à quai. Combien de fichiers ont voyagé ensemble ?
   en: >
-    Three soaked booms arrive from A01, A02 and A03. Rachel checks off
-    all three slips at the depot, but the oyster mushroom bed gets only
-    one boom. The workflow ends without an error. Two booms are still
-    on the dock.
+    Rachel has all three slips for the booms from A01, A02 and A03. The depot makes one
+    delivery to the mushroom bed. The `COMPOST` task finishes without error, yet two booms
+    stay on the loading dock. How many files travelled together?
 goal:
   fr: >
     Avec `collect`, envoie les trois fichiers ensemble à une seule tâche
@@ -27,13 +26,11 @@ goal:
     compost total.
 debrief:
   fr: >
-    Les trois bordereaux totalisent 138 unités. Une seule livraison, une
-    seule tâche et 69 unités de compost dans le jeu. Rachel peut fermer
-    le dépôt pour la nuit.
+    Les trois bordereaux totalisent 138 unités. Une seule tâche reçoit les trois fichiers et
+    produit 69 unités de compost. Rachel peut fermer le dépôt pour la nuit.
   en: >
-    The three slips add up to 138 units. One delivery, one task and
-    69 units of compost in the game. Rachel can close the depot for
-    the night.
+    The three slips add up to 138 units. A single task receives all three files and produces
+    69 units of compost. Rachel can close the depot for the night.
 concepts: [process, collect, queue-channel]
 map:
   threshold: 15

@@ -9,29 +9,24 @@ title:
   en: Before, after
 story:
   fr: >
-    L'équipe de terrain a essayé un premier nettoyage sur quelques tuiles. Pour chacune, elle a
-    déposé deux relevés dans `map/pairs/` : un avant, un après. Sur B02, le relevé d'après manque
-    encore. Il faut réunir chaque paire, et laisser de côté ce qui n'en est pas une. Une fois
-    les paires réunies, compare-les : une valeur n'a bougé dans aucune.
+    En amont, certains ateliers ont économisé sur le traitement de leurs rejets. En aval,
+    Rachel a dû payer le nettoyage des berges. Pour vérifier le résultat, il faut deux
+    fichiers par tuile dans `map/pairs/`, un avant et un après. Il en manque un pour B02.
   en: >
-    The field team tried a first clean-up on a few tiles. For each one, it dropped two readings in
-    `map/pairs/`: one before, one after. On B02, the after reading is still missing. Each pair must
-    be brought together, and anything that is not a pair left aside. Once the pairs are
-    together, compare them: one value did not move in any of them.
+    Upstream, some workshops saved money on waste treatment. Downstream, Rachel had to
+    pay for the riverbank cleanup. To check the results, she needs two files per tile
+    in `map/pairs/`, one before and one after. B02 is missing a file.
 goal:
   fr: "Les relevés d'avant et d'après arrivent un par un. Avec `fromFilePairs`, réunis-les par tuile ; B02, sans relevé d'après, reste de côté."
   en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."
 debrief:
   fr: >
-    Trois paires réunies ; B02 attend son relevé d'après. Ouvre les fichiers de `map/pairs/`
-    : d'une paire à l'autre, le nettoyage a fait baisser presque tout (hydrocarbures de 42 à
-    12, plastiques de 15 à 9, solvants de 20 à 6). Presque : les polluants éternels valent
-    3, 2 et 5, avant comme après.
+    Trois paires sont complètes. Dans les fichiers, les hydrocarbures passent de 42 à 12, les
+    plastiques de 15 à 9 et les solvants de 20 à 6. Les valeurs de `forever` restent à 3, 2
+    et 5, avant comme après.
   en: >
-    Three pairs brought together; B02 is still waiting for its after reading. Open the files
-    in `map/pairs/`: from one pair to the next, the clean-up brought almost everything down
-    (oil from 42 to 12, plastics from 15 to 9, solvents from 20 to 6). Almost: the forever
-    pollutants read 3, 2 and 5, before and after.
+    Three pairs are complete. In the files, oil drops from 42 to 12, plastics from 15 to 9
+    and solvents from 20 to 6. The `forever` readings stay at 3, 2 and 5, before and after.
 concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10

@@ -9,25 +9,23 @@ title:
   en: The previous team's notebook
 story:
   fr: >
-    L'équipe précédente a laissé un carnet de calcul. Il marchait avec l'ancienne syntaxe
-    de Nextflow ; la syntaxe stricte le refuse. Pas de panique : chaque erreur dit où
-    regarder, et chaque construction refusée a son équivalent. Dans la marge, une note
-    au crayon : « mousse blanche, encore. » Ce n'est donc pas la première fois.
+    Dans le carnet de l’équipe précédente, Rachel retrouve trois relevés et une note au
+    crayon. « Mousse blanche, encore. » Pour comparer les chiffres, elle te confie leur
+    ancien code de calcul. La syntaxe stricte de Nextflow le refuse.
   en: >
-    The previous team left a notebook. It worked with Nextflow's old syntax; the strict
-    syntax refuses it. No panic: each error says where to look, and each refused
-    construction has an equivalent. In the margin, a pencilled note: "white foam,
-    again." So this is not the first time.
+    Rachel finds three readings and a pencilled note in the previous team’s notebook. “White
+    foam again.” She hands you their old calculations so you can compare the numbers.
+    Nextflow’s strict syntax rejects the code.
 goal:
   fr: "La syntaxe stricte refuse le carnet. Remplace une à une les constructions refusées, jusqu'à ce qu'il affiche de nouveau son bilan."
   en: "The strict syntax refuses the notebook. Replace the refused constructs one by one, until it prints its summary again."
 debrief:
   fr: >
-    Le carnet de l'équipe précédente affiche de nouveau son bilan, en syntaxe stricte cette
-    fois. Sa note dans la marge, elle, n'a pas changé : « mousse blanche, encore. »
+    Le carnet fonctionne à nouveau. Deux tuiles portent des hydrocarbures, A01 et B01. La
+    mousse blanche, elle, était déjà là quand l’équipe précédente faisait ses relevés.
   en: >
-    The previous team's notebook prints its summary again, in strict syntax this time. Its
-    note in the margin has not changed: "white foam, again."
+    The notebook works again. Two tiles show oil, A01 and B01. The white foam was already
+    there when the previous team took its readings.
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10

@@ -9,25 +9,23 @@ title:
   en: Leave the clean tiles
 story:
   fr: >
-    Les équipes vont maintenant ouvrir les relevés. La fonction `readTile`, déjà écrite en haut
-    du code, lit le JSON d'un relevé et rend sa map. Le pipeline affiche la pollution totale de
-    chaque tuile, mais il n'y a pas de quoi déplacer une équipe pour une tuile qui ne dépasse pas
-    le seuil de 10. `filter` ne laisse passer que les jetons dont la closure répond vrai.
+    Les équipes de Rachel perdent du temps à visiter des tuiles sous le seuil. La fonction
+    `readTile` ouvre chaque relevé JSON. Dans la vue Flux, compare le nombre de jetons avant
+    et après `filter` pour voir quelles visites tu peux éviter.
   en: >
-    The teams are now going to open the readings. The `readTile` function, already written at
-    the top of the code, reads a reading's JSON and returns its map. The pipeline prints each
-    tile's total pollution, but a tile that stays within the threshold of 10 is not worth sending
-    a team for. `filter` only lets through the tokens for which the closure answers true.
+    Rachel’s teams are losing time visiting tiles below the threshold. The `readTile`
+    function opens each JSON reading. Compare the token counts before and after `filter` in
+    the Flow view to see which visits you can save.
 goal:
   fr: "Le pipeline affiche les six tuiles. Avec `filter`, ne laisse passer que celles dont la pollution totale dépasse 10."
   en: "The pipeline shows all six tiles. With `filter`, let through only those whose total pollution is above 10."
 debrief:
   fr: >
-    Quatre tuiles dépassent le seuil : A01 à 50, A03 à 12, B01 à 25 et B03 à 24. A02 et B02
-    restent en dessous : aucune équipe ne se déplacera pour elles.
+    Quatre tuiles dépassent le seuil de 10. A01 atteint 50, A03 12, B01 25 et B03 24. Rachel
+    peut retirer A02 et B02 de la tournée et fixer les priorités.
   en: >
-    Four tiles are above the threshold: A01 at 50, A03 at 12, B01 at 25 and B03 at 24. A02
-    and B02 stay below: no team will travel for them.
+    Four tiles exceed the threshold of 10. A01 measures 50, A03 12, B01 25 and B03 24. Rachel
+    can take A02 and B02 off the route and set priorities.
 concepts: [filter, closure, json]
 map:
   threshold: 10

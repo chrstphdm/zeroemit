@@ -7,19 +7,25 @@ title:
   fr: Assez de boudins pour chaque tuile
   en: Enough booms for every tile
 story:
-  fr: "L'atelier tresse des boudins de cheveux capables de capturer les hydrocarbures. Chaque tâche utilise un boudin, qui devient un déchet imbibé à stocker. Trois tuiles attendent, mais l'atelier n'en fabrique que deux."
-  en: "The workshop braids hair booms that capture oil. Each task uses one boom, which becomes soaked waste to store. Three tiles are waiting, but the workshop makes only two."
+  fr: >
+    L’atelier tresse des boudins de cheveux pour capter les hydrocarbures. Il en livre deux
+    pour trois tuiles. Dans la vue Flux, suis les deux entrées de `ABSORB`. Quand le dernier
+    boudin est utilisé, que devient le relevé qui attend ?
+  en: >
+    The workshop braids hair booms to capture oil. It sends two for three tiles. Follow both
+    inputs of `ABSORB` in the Flow view. Once the last boom is used, what happens to the
+    waiting reading?
 goal:
   fr: "Fabrique trois boudins et transforme la liste en éléments distincts avec flatten. Le process ABSORB doit recevoir un relevé et un boudin par tâche. Les trois tuiles doivent être traitées."
   en: "Make three booms and flatten the list into separate items. ABSORB must receive one reading and one boom per task. Treat all three tiles."
 debrief:
   fr: >
-    Trois boudins, trois tuiles : les hydrocarbures tombent à 40, 32 et 20. Les boudins
-    imbibés sont à stocker : 60, 48 et 30 unités, 138 en tout. Un boudin ne sert qu'une
-    fois.
+    Trois boudins ont servi une fois chacun. Les hydrocarbures tombent à 40, 32 et 20. Sur
+    les bordereaux des boudins imbibés, Rachel lit 60, 48 et 30 unités, soit 138 à stocker au
+    dépôt.
   en: >
-    Three booms, three tiles: oil drops to 40, 32 and 20. The soaked booms have to be
-    stored: 60, 48 and 30 units, 138 in all. A boom only works once.
+    Three booms were used once each. Oil levels drop to 40, 32 and 20. Rachel reads 60, 48
+    and 30 units on the slips for the soaked booms. That’s 138 units to store at the depot.
 concepts: [process, flatten, queue-channel]
 map:
   threshold: 15

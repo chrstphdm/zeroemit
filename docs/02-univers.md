@@ -8,6 +8,10 @@ La carte est polluée ; le joueur écrit des pipelines qui la dépolluent, et ch
 
 ## Le monde
 
+Dans la vallée, la pollution s’est accumulée au fil des années. Pour économiser les frais de traitement, certains propriétaires d’ateliers vidaient leurs cuves dans la rivière. En aval, les équipes doivent aujourd’hui nettoyer les berges. Les anciens dépôts ont laissé des hydrocarbures dans les sols et les plastiques se sont entassés sur les berges. Ces traces donnent aux équipes des endroits où chercher. Elles n’expliquent pas encore la mousse blanche.
+
+Rachel coordonne les équipes de terrain. Elle organise les tournées et transmet les priorités. Le joueur est responsable des données et des flux. Il reçoit les relevés, vérifie ceux qui manquent et dirige les fichiers vers les stations. Rachel s’appuie sur ses résultats pour envoyer les équipes au bon endroit, puis pour suivre les déchets au dépôt.
+
 - **La carte** est découpée en **tuiles**. Chaque tuile a un relevé : un petit fichier JSON (identifiant, zone, type de terrain, polluants et concentrations).
 - **La couleur d'une tuile** dit son état : polluée, en cours de traitement, traitée avec des résidus, propre, certifiée.
 - **Le pipeline du joueur** lit les tuiles, les envoie vers des **stations de traitement**, et la carte se nettoie sous ses yeux, tuile par tuile, au rythme des tâches qui se terminent.
@@ -23,8 +27,8 @@ Exemple de relevé :
 
 | Le problème que le joueur rencontre | Le concept qui le résout | Ce qu'il voit |
 | --- | --- | --- |
-| Lire le relevé d'une tuile et décider si elle est polluée | Groovy : maps, conditions, closures | Les tuiles polluées clignotent |
-| Il y a 50 tuiles, pas une | `channel.fromPath`, `view` | Les tuiles défilent dans le tuyau |
+| Lire le relevé d'une tuile et décider si elle est polluée | Groovy : maps, conditions, closures | La console indique la tuile et son état pour le polluant choisi |
+| Il y a 50 tuiles, pas une | `channel.fromPath`, `view` | Un jeton par fichier passe dans la vue Flux et son chemin apparaît dans la console |
 | Inutile de traiter les tuiles propres | `filter`, `map` | Les tuiles propres sont ignorées |
 | Une première station de traitement | `process` | La tuile change de couleur |
 | Traiter une tuile après l'autre prend une éternité | Parallélisme implicite | Plusieurs tuiles se nettoient en même temps |
@@ -56,7 +60,11 @@ Une parcelle, une vallée, une région, un continent. Chaque saut d'échelle cas
 
 ## L'histoire
 
-Décidé avec le propriétaire le 2026-12-15 (#68, revue `docs/revues/narration/`).
+Décidé avec le propriétaire le 2026-12-15 (#68, revue `docs/revues/narration/`). Contexte de la vallée précisé le 2026-12-23.
+
+Le joueur peut entrer directement dans un acte. Son premier briefing doit donc donner une raison d’agir, même sans la page d’accueil. Chaque mission part d’une question de terrain. Les résultats permettent de la résoudre et justifient le travail suivant.
+
+Au premier acte, le joueur compare les relevés à la carte et lit la console. À partir du deuxième, la vue Flux aide à trouver où un fichier se perd, quand deux fiches se rejoignent et quelle sortie alimente une autre tâche. Un jeton représente une donnée ou un chemin de fichier. Le joueur peut suivre son trajet, puis vérifier le résultat dans la console ou sur la carte. À l’acte 4, le tamis mécanique retient les gros débris et le séparateur récupère l’huile à la surface de l’eau. Dans le pipeline, les canaux transportent les chemins des relevés et chaque tâche du process écrit de nouveaux fichiers. À l’acte 5, il faut aussi suivre les résidus jusqu’au dépôt.
 
 - **Fil rouge : les polluants éternels (`forever`) reviennent.** Aucun agent n'en vient à bout, le filtre à charbon n'en retire qu'une partie, et ils réapparaissent de site en site, même après traitement. La source, en amont, n'est révélée qu'au dernier acte.
 - **Les indices viennent des sorties du pipeline du joueur** (concentrations qui ne baissent pas, qui reviennent, qui montent vers l'amont), jamais du récit seul. Le récit pose la question ; la console y répond. À l'acte 1, faute de pipeline, l'indice est dans les relevés que le joueur manipule.
@@ -76,7 +84,7 @@ Décidé avec le propriétaire le 2026-12-15 (#68, revue `docs/revues/narration/
 | 9 | La flotte remonte le gradient ; le budget oblige à choisir où chercher. |
 | 10 | La source, traitée ; *zero emit* sur toute la carte. |
 
-- **Personnages** : deux, récurrents, humains, de fiction. **Rachel**, la **coordinatrice de mission**, et **Charles**, le **collègue d'une autre région** : leurs prénoms rendent hommage à Rachel Carson et à Charles Darwin (ADR 0031), sans nom de famille, sans biographie et sans citation attribuée aux personnes réelles. Ils parlent par leurs messages et leurs documents, jamais par un portrait. La coordinatrice confie les sites et ouvre chaque nouvelle échelle. Le collègue demande la recette (5.4), confie son pipeline (6.5) et n'obtient pas les mêmes résultats que le joueur avec le même pipeline (7.1), ce qui justifie le kit scellé. Pas d'animal mascotte.
+- **Personnages** : deux, récurrents, humains, de fiction. **Rachel**, la **coordinatrice de mission**, et **Charles**, le **collègue d'une autre région** : leurs prénoms rendent hommage à Rachel Carson et à Charles Darwin (ADR 0031), sans nom de famille, sans biographie et sans citation attribuée aux personnes réelles. Ils parlent par leurs messages et leurs documents, jamais par un portrait. Rachel coordonne les équipes de terrain, confie les sites au joueur et ouvre chaque nouvelle échelle. Le collègue demande la recette (5.4), confie son pipeline (6.5) et n'obtient pas les mêmes résultats que le joueur avec le même pipeline (7.1), ce qui justifie le kit scellé. Pas d'animal mascotte.
 - **Ton** : plein d'espoir, un peu d'humour, jamais moralisateur. La pollution est un problème à résoudre, pas un sermon.
 
 ## Glossaire (à compléter, jamais à contredire)

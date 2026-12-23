@@ -9,31 +9,23 @@ title:
   en: The plot report
 story:
   fr: >
-    Rachel veut le bilan de la mission sur une seule ligne : chaque tuile avec sa
-    pollution totale. Le code de départ rassemble bien tout en un seul élément, mais `collect`
-    met les paires à plat : impossible de savoir quel nombre va avec quelle tuile. Un autre
-    opérateur rassemble aussi, sans rien déplier. Une fois le bilan lisible, elle relève un
-    détail : la mousse blanche est dans les deux zones, et rien sur la parcelle ne l'explique.
-    Elle vient d'ailleurs. Prochaine mission : la vallée.
+    Rachel relit le bilan avant d’envoyer les équipes. Elle cherche le total de A03, où la
+    mousse blanche est revenue dans les relevés. À la sortie de `collect`, les paires ont
+    perdu leur forme. Peux-tu garder chaque nombre avec sa tuile ?
   en: >
-    Rachel wants the mission report on a single line: each tile with its total
-    pollution. The starter code does gather everything into a single item, but `collect`
-    flattens the pairs: no way to tell which number goes with which tile. Another operator also
-    gathers, without flattening anything. Once the report is readable, she notices a detail:
-    the white foam is in both zones, and nothing on the plot explains it. It comes from
-    somewhere else. Next mission: the valley.
+    Rachel checks the report before sending the teams out. She wants the total for A03, where
+    white foam has turned up in the readings again. The pairs lost their shape at `collect`.
+    Can you keep each number with its tile?
 goal:
   fr: "`collect` met les paires à plat : on ne sait plus quel nombre va avec quelle tuile. Rassemble-les sans rien déplier."
   en: "`collect` flattens the pairs: no way to tell which number goes with which tile. Gather them without flattening anything."
 debrief:
   fr: >
-    Le bilan tient sur une ligne, et chaque nombre reste avec sa tuile : A01 50, A03 15, B01
-    25, B03 24. Rachel le relit deux fois : A03 pèse 3 de plus que ses seuls métaux, et ces
-    3-là sont de la mousse blanche.
+    Le bilan tient sur une ligne. A01 totalise 50, A03 15, B01 25 et B03 24. Sur A03, 12
+    unités viennent des métaux et les 3 autres de la mousse blanche.
   en: >
-    The report fits on one line, and each number stays with its tile: A01 50, A03 15, B01
-    25, B03 24. Rachel reads it twice: A03 weighs 3 more than its metals alone, and those 3
-    are white foam.
+    The report fits on one line. A01 totals 50, A03 15, B01 25 and B03 24. On A03, metals
+    account for 12 units and white foam for the other 3.
 concepts: [collect, toList]
 map:
   threshold: 10

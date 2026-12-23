@@ -9,26 +9,24 @@ title:
   en: One pipe per pollutant
 story:
   fr: >
-    Le séparateur traite les hydrocarbures, les autres tuiles partent ailleurs. Le code de départ
-    trouve les tuiles à hydrocarbures avec un `filter`, mais les autres se perdent en route.
-    `branch` envoie chaque jeton dans la première branche dont la condition est vraie : un
-    tuyau par branche, et rien ne se perd. Sans valeur écrite sous l'étiquette, le jeton part
-    tel quel, fiche comprise.
+    Le séparateur attend les fiches des tuiles qui portent des hydrocarbures. Avec le filtre
+    actuel, l’atelier perd les autres fiches. Suis les deux sorties de `branch` dans la vue
+    Flux pour vérifier que chaque tuile prend une seule direction.
   en: >
-    The separator handles oil, the other tiles go elsewhere. The starter code finds the oily tiles
-    with a `filter`, but the others get lost on the way. `branch` sends each token into the
-    first branch whose condition is true: one pipe per branch, and nothing is lost. With no value
-    written under the label, the token leaves as it is, card included.
+    The separator needs the cards for tiles with oil. The current filter loses the other
+    cards. Follow both outputs of `branch` in the Flow view to check that each tile takes one
+    route.
 goal:
   fr: "Seules les tuiles à hydrocarbures arrivent, les autres se perdent. Avec `branch`, envoie chaque tuile dans le tuyau `oil` ou `other`."
   en: "Only the oily tiles get through; the others are lost. With `branch`, send each tile into the `oil` or the `other` pipe."
 debrief:
   fr: >
-    Quatre fiches entrent, quatre sortent : A01 et B03 dans le tuyau des hydrocarbures, A03
-    et B01 dans l'autre. Plus aucune tuile ne se perd en route.
+    Quatre fiches à l’entrée, quatre à la sortie. A01 et B03 prennent la voie des
+    hydrocarbures, A03 et B01 l’autre voie. L’atelier demande sur quel terrain il va
+    travailler.
   en: >
-    Four cards go in, four come out: A01 and B03 in the oil pipe, A03 and B01 in the other
-    one. No tile gets lost on the way any more.
+    Four cards in, four out. A01 and B03 take the oil route. A03 and B01 take the other
+    route. The workshop wants to know what terrain to expect.
 concepts: [branch, meta-map]
 map:
   threshold: 10

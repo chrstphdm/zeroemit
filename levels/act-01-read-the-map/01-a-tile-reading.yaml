@@ -9,25 +9,23 @@ title:
   en: A first reading
 story:
   fr: >
-    Bienvenue sur la parcelle A. Rachel t'a laissé le premier relevé
-    de l'équipe de terrain : la tuile A01, en zone A, contient 42 unités d'hydrocarbures.
-    Avant de dépolluer quoi que ce soit, il faut savoir le dire clairement.
+    Près d’un ancien dépôt, une équipe a mesuré 42 unités d’hydrocarbures. Rachel coordonne
+    les équipes de terrain. Pour envoyer des renforts au bon endroit, elle te demande une
+    ligne qui indique la tuile, sa zone et la quantité relevée.
   en: >
-    Welcome to plot A. Rachel left you the field team's first reading:
-    tile A01, in zone A, holds 42 units of oil. Before cleaning anything up,
-    you need to be able to say it clearly.
+    A team found 42 units of oil near an old storage site. Rachel coordinates the field
+    teams. To send help to the right spot, she asks you for a single line showing the tile,
+    its zone and the amount recorded.
 goal:
   fr: "Le relevé affiche `${tile}` au lieu de `A01`. Corrige la chaîne pour qu'elle affiche les valeurs des variables."
   en: "The reading prints `${tile}` instead of `A01`. Fix the string so it prints the variables' values."
 debrief:
   fr: >
-    Le relevé se lit enfin : A01, zone A, 42 unités d'hydrocarbures. C'est plus de quatre
-    fois le seuil de 10. Première tuile à surveiller, et première ligne de code qui dit
-    vrai.
+    A01, zone A, 42 unités d’hydrocarbures. C’est plus de quatre fois le seuil de 10.
+    L’équipe a trouvé la tuile et t’envoie le relevé complet.
   en: >
-    The reading finally makes sense: A01, zone A, 42 units of oil. That is more than four
-    times the threshold of 10. First tile to watch, and first line of code that tells the
-    truth.
+    A01, zone A, 42 units of oil. That’s more than four times the threshold of 10. The team
+    has found the tile and sent you the full reading.
 concepts: [def, gstring, println]
 map:
   threshold: 10

@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 04, simulateur réuni (#137).
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 05, bêta HD (#197).
 
 ## Historique des jalons
 
@@ -34,6 +34,20 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étapes 01 à 04 · Simulateur réuni (#137)
+
+Sur la base `51e0f02`, validation séquentielle des branches locales [#198](https://github.com/chrstphdm/zeroemit/pull/198#issuecomment-7997598379) à `ab45587`, [#199](https://github.com/chrstphdm/zeroemit/pull/199#issuecomment-7997631843) à `df74216` et [#200](https://github.com/chrstphdm/zeroemit/pull/200#issuecomment-7997676668) à `40a629a`. Réunion locale dans `test/v1-04-simulator-local` à `c98d10c`. Tests repris dans la campagne à `7f60930`.
+
+Après la revue croisée sans point bloquant, ajout des contrôles de capacité CPU hors limites et correction de la description de l’ordre simulé. La sonde manuelle `node conformance/check-resource-admission.ts` après compilation couvre désormais cinq cas, dont la capacité exacte, une deuxième tâche refusée et une demande de 4,5 Go par profil avec étiquette. Les fichiers produits et les causes des refus correspondent à Nextflow 26.10.7 sur les deux versions. Les capacités du poste sont fixées par le niveau. La sonde ne qualifie ni leur remplacement via le fichier de configuration du joueur ni les directives qui examineraient un nom de fichier renommé par stageAs.
+
+- 938 tests réussis sur la réunion, 1 166 sur la campagne. Architecture, types, Svelte et compilation passent. Avertissement de taille du bundle inchangé.
+- Rejeu natif ciblé des chaînes et entiers, dont l’erreur volontaire isolée, sans modification de référence. Les tests de conformité utilisent 20 graines. Les cinq sondes de l’acte 4 passent. Les 621 empreintes historiques restent intactes.
+- Par rapport à `e75074d`, sorties enregistrées, empreintes et rapports de couverture identiques après recalcul. 31 exemples refusés contre 73 sur la base de départ.
+
+Pas de push, fusion ou CI distante. La recette complète de campagne reste à faire. La suite concerne la bêta graphique #197 sur sa propre base.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/137#issuecomment-7997783340)
 
 ### 2026-12-23 — V1 · Étape 03 · Bornes des entiers (#137, #200)
 

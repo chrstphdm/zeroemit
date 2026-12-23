@@ -4,28 +4,30 @@ order: 1
 kind: learn
 mode: browser
 title:
-  fr: Une première station
-  en: A first treatment station
+  fr: Les éclats roses
+  en: Pink fragments
 story:
   fr: >
-    Sur la berge, le tamis mécanique retient les gros débris de plastique. Dans ton
-    pipeline, le canal `readings` apporte un fichier par tuile au process `SIEVE`. Suis
-    les fichiers dans la vue Flux. Un passage suffit-il sur le sable et sur l’argile ?
+    Tu reconnais dans le sable les éclats roses que tu avais vus entre les racines. Le
+    tamis les retient sur sa grille. À toi de le mettre en marche. Dans la vue Flux, les
+    deux relevés vont droit à la console. Chacun doit déclencher une tâche du process
+    `SIEVE` pour que les quantités changent sur la carte.
   en: >
-    On the bank, a mechanical sieve catches large pieces of plastic. In your pipeline, the
-    `readings` channel carries one file per tile to the `SIEVE` process. Follow the files
-    in the Flow view. Is one pass enough on both sand and clay?
+    In the sand you recognise the pink fragments you saw among the roots. The sieve will
+    catch them in its mesh. You get to start it up. In the Flow view, both readings go
+    straight to the console. Each file needs to trigger a task in the `SIEVE` process for
+    the amounts on the map to change.
 goal:
-  fr: "Le flux affiche les concentrations initiales. Appelle le process SIEVE avec le canal readings et lis ses fichiers de sortie pour obtenir les concentrations après traitement."
-  en: "The flow shows the initial concentrations. Call process SIEVE with channel readings and read its output files to obtain the concentrations after treatment."
+  fr: "Passe `readings` à `SIEVE` et lis sa sortie avec `view`."
+  en: "Pass `readings` to `SIEVE` and use `view` to read its output."
 debrief:
   fr: >
-    Tes premières tuiles viennent de changer sur la carte. Le plastique passe de 100 à 10 sur
-    le sable de A01 et de 100 à 28 sur l’argile de A02. Seule A02 reste au-dessus du seuil de
-    15.
+    Les deux berges partaient de 100 unités de plastique. Il en reste 10 sur le sable et
+    28 sur l’argile. Rachel décroche la radio pour rappeler l’équipe sur la berge qui
+    dépasse encore 15.
   en: >
-    Your first tiles have changed on the map. Plastics drop from 100 to 10 on the sand of A01
-    and from 100 to 28 on the clay of A02. Only A02 remains above the threshold of 15.
+    Both banks started at 100 units of plastic. The sand is down to 10 and the clay to 28.
+    Rachel reaches for the radio to call the crew back to the bank still over 15.
 concepts: [process, path-input, path-output]
 map:
   threshold: 15

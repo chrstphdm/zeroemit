@@ -4,27 +4,29 @@ order: 6
 kind: fix
 mode: browser
 title:
-  fr: Une seule culture, trois tuiles
-  en: One culture, three tiles
+  fr: Le second essai
+  en: The second trial
 story:
   fr: >
-    Pour les mêmes trois tuiles, l’atelier propose une culture de bactéries que toute la zone
-    peut partager. Pourtant, le flux s’arrête après une seule tâche. Le pipeline compte
-    encore cette culture comme un boudin à usage unique.
+    À la serre, tu ressors les trois relevés de départ pour comparer les deux essais. La
+    serre a envoyé une seule référence de culture pour les trois tuiles. Dans le flux, la
+    première tâche la prend et les deux autres attendent. La cible de 15 unités d’huile,
+    elle, est déjà partagée grâce à `channel.value(15)`.
   en: >
-    For the same three tiles, the workshop offers one bacterial culture the entire zone can
-    share. Yet the flow stops after a single task. The pipeline is still counting the culture
-    as a single-use boom.
+    At the greenhouse you pull out the three original readings to compare the trials. The
+    greenhouse sent one culture ID for all three tiles. In the flow, the first task takes
+    it and the other two wait. The target of 15 units of oil is already shared with
+    `channel.value(15)`.
 goal:
-  fr: "Transforme le canal de la culture en canal de valeur avec first(). Conserve le seuil partagé via channel.value(15). Les trois tâches doivent utiliser la même culture et le même seuil."
-  en: "Turn the culture channel into a value channel with first(). Keep the shared target via channel.value(15). All three tasks must use the same culture and target."
+  fr: "Partage la référence avec `first()`, comme la cible de 15."
+  en: "Use `first()` to share the ID across tasks like the target of 15."
 debrief:
   fr: >
-    Les trois tâches ont partagé une culture et la même cible de 15 unités d’huile. A01
-    descend à 30, A02 à 24 et A03 à 15. Seule A03 atteint la cible en un passage.
+    Tu inscris 30, 24 et 15 en face des résultats des boudins. Il reste moins d’huile sur
+    les trois tuiles. Seule A03 atteint la cible en un passage.
   en: >
-    All three tasks shared one culture and a target of 15 units of oil. A01 drops to 30,
-    A02 to 24 and A03 to 15. Only A03 reaches the target in one pass.
+    You write 30, 24 and 15 alongside the boom results. All three tiles have less oil
+    left. Only A03 meets the target in one pass.
 concepts: [process, first, value-channel]
 map:
   threshold: 15

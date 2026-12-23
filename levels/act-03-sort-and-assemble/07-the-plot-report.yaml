@@ -5,27 +5,31 @@ order: 7
 kind: learn
 mode: browser
 title:
-  fr: Le bilan de la parcelle
-  en: The plot report
+  fr: Le chiffre sur la photo
+  en: The number on the photo
 story:
   fr: >
-    Rachel relit le bilan avant d’envoyer les équipes. Elle cherche le total de A03, où la
-    mousse blanche est revenue dans les relevés. À la sortie de `collect`, les paires ont
-    perdu leur forme. Peux-tu garder chaque nombre avec sa tuile ?
+    Au pont des ateliers, Rachel te tend la photo des rochers. Au dos, sous A03, le
+    laboratoire a ajouté une mesure de polluants éternels. Le premier total était de 12.
+    Dans le nouveau bilan, `collect` a mis les numéros et les totaux à la suite. Quelle
+    valeur faut-il inscrire sur la photo ?
   en: >
-    Rachel checks the report before sending the teams out. She wants the total for A03, where
-    white foam has turned up in the readings again. The pairs lost their shape at `collect`.
-    Can you keep each number with its tile?
+    At the workshop bridge, Rachel hands you the photo of the rocks. On the back, below
+    A03, the lab has added a reading for forever pollutants. The first total was 12. In
+    the new report, `collect` has flattened the IDs and totals into one list. What number
+    goes on the photo?
 goal:
-  fr: "`collect` met les paires à plat : on ne sait plus quel nombre va avec quelle tuile. Rassemble-les sans rien déplier."
-  en: "`collect` flattens the pairs: no way to tell which number goes with which tile. Gather them without flattening anything."
+  fr: "Rassemble les quatre paires sans séparer les tuiles de leurs totaux."
+  en: "Gather all four pairs without separating IDs from totals."
 debrief:
   fr: >
-    Le bilan tient sur une ligne. A01 totalise 50, A03 15, B01 25 et B03 24. Sur A03, 12
-    unités viennent des métaux et les 3 autres de la mousse blanche.
+    Tu écris 15 au dos de la photo de A03, 12 unités de métaux et 3 de polluants éternels.
+    Sur B01, ces mêmes polluants comptent pour 5 des 25 unités. Les deux zones sont
+    touchées.
   en: >
-    The report fits on one line. A01 totals 50, A03 15, B01 25 and B03 24. On A03, metals
-    account for 12 units and white foam for the other 3.
+    You write 15 on the back of the A03 photo, 12 units of metals and 3 of forever
+    pollutants. At B01 the same pollutants account for 5 of the 25 units. Both zones are
+    affected.
 concepts: [collect, toList]
 map:
   threshold: 10

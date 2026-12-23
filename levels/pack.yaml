@@ -149,39 +149,40 @@ acts:
   - act: 3
     opening:
       fr: >
-        Les équipes de Rachel disposent d’une journée pour préparer le chantier. La feuille de
-        mission donne les priorités, le cadastre décrit les terrains et les relevés indiquent les
-        polluants. Suis les fiches dans la vue Flux pour vérifier que chaque équipe reçoit les
-        bonnes informations.
+        Au pont ouest, Rachel étale six fiches sur le capot du camion. Tu reconnais les
+        marches de B01 sur la photo. « On a jusqu’à ce soir pour dire aux équipes où aller
+        et quoi emporter. »
       en: >
-        Rachel’s teams have one day to prepare the site. The mission sheet lists priorities, the
-        land register describes the terrain and the readings identify pollutants. Follow the
-        cards in the Flow view to check that each team gets the information it needs.
+        At the west end of the bridge, Rachel spreads six sheets across the bonnet of the
+        truck. You recognise the steps in the photo of B01. “We’ve got until tonight to
+        tell the crews where to go and what to take.”
     closing:
       fr: >
-        Rachel pose deux fiches côte à côte. A03 est sur la roche, B01 en ville. Toutes deux
-        portent la même mousse blanche. Pour comprendre ce qui relie ces deux endroits, elle
-        étend la mission aux berges de la vallée.
+        Sur la photo de A03, un liseré blanc borde les rochers. Tu poses celle de B01 à
+        côté. Même mousse, à l’autre bout de la parcelle. Rachel déplie la carte de la
+        vallée. « Jusqu’où est-ce qu’on en trouve ? »
       en: >
-        Rachel lays two cards side by side. A03 is on rock and B01 is in town. Both show the same
-        white foam. To find out what connects these places, she extends the survey to the
-        riverbanks across the valley.
+        A white fringe lines the rocks in the photo of A03. You lay the picture of B01
+        beside it. The same foam, at the other end of the plot. Rachel unfolds a map of
+        the valley. “How far does it go?”
   - act: 4
     opening:
       fr: >
-        Dans la vallée, les déchets se sont accumulés pendant des années. Les équipes de Rachel
-        ont repéré les berges où intervenir. À toi de diriger les relevés vers les stations de
-        l’atelier. Pour la première fois, ton code va modifier les quantités sur la carte.
+        Sur la carte, tu suis du doigt le trajet de vos petits bateaux. Sur tout ce bout
+        de rivière, qui a pris des photos ? Rachel passe la consigne à la radio. « Une
+        avant les travaux, une après, au même endroit. » En bas du pont, le premier camion
+        décharge le tamis.
       en: >
-        Waste has built up in the valley over the years. Rachel’s teams have marked the stretches
-        of riverbank that need work. Route the readings to the workshop’s stations. For the first
-        time, your code will change the amounts on the map.
+        On the map, you trace the route your little boats took. Who’s taken photos along
+        this stretch of river? Rachel gets on the radio. “One before the work starts, one
+        after. Same spot, please.” Below the bridge, the first truck is unloading the
+        sieve.
     closing:
       fr: >
-        Chaque polluant reste à 40 unités ou moins, même là où la mousse blanche persiste. Au dépôt,
-        Rachel retrouve les boues et les boudins imbibés retirés du sol. Si le chantier s’arrête
-        là, la vallée garde ces déchets. Où les envoyer ensuite ?
+        Au dépôt, Rachel essaie de garer le camion pour la nuit. Tu la guides depuis la
+        porte. Même en serrant les fûts de boues contre le mur, ça ne passe pas. Il reste
+        les boudins imbibés en plein milieu. « Tu sais où on peut emmener tout ça ? »
       en: >
-        Each pollutant is at or below 40 units, even where white foam persists. At the depot,
-        Rachel finds the sludge and soaked booms left by the cleanup. If the work stops here,
-        that waste stays in the valley. Where should it go next?
+        At the depot Rachel tries to park the truck for the night. You guide her in from
+        the doorway. Even with the drums of sludge tight against the wall, the truck won’t
+        fit. The soaked booms are in the way. “Any idea where we can take all this?”

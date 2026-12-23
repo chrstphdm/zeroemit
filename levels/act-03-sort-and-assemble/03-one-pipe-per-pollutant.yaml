@@ -5,28 +5,27 @@ order: 3
 kind: learn
 mode: browser
 title:
-  fr: Un tuyau par polluant
-  en: One pipe per pollutant
+  fr: Les fiches manquantes
+  en: The missing slips
 story:
   fr: >
-    Le séparateur attend les fiches des tuiles qui portent des hydrocarbures. Avec le filtre
-    actuel, l’atelier perd les autres fiches. Suis les deux sorties de `branch` dans la vue
-    Flux pour vérifier que chaque tuile prend une seule direction.
+    Au fossé des cuves, Rachel vérifie ses quatre fiches. Le séparateur a bien reçu les
+    deux qui signalent de l’huile. À l’atelier, on attend toujours les autres. Dans la vue
+    Flux, repère où `filter` les écarte.
   en: >
-    The separator needs the cards for tiles with oil. The current filter loses the other
-    cards. Follow both outputs of `branch` in the Flow view to check that each tile takes one
-    route.
+    At the ditch by the tanks, Rachel checks her four slips. The separator got both
+    reports of oil. The workshop is still waiting for the others. In the Flow view, find
+    where `filter` drops them.
 goal:
-  fr: "Seules les tuiles à hydrocarbures arrivent, les autres se perdent. Avec `branch`, envoie chaque tuile dans le tuyau `oil` ou `other`."
-  en: "Only the oily tiles get through; the others are lost. With `branch`, send each tile into the `oil` or the `other` pipe."
+  fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."
+  en: "Use `branch` to send each slip to `oil` or `other`."
 debrief:
   fr: >
-    Quatre fiches à l’entrée, quatre à la sortie. A01 et B03 prennent la voie des
-    hydrocarbures, A03 et B01 l’autre voie. L’atelier demande sur quel terrain il va
-    travailler.
+    A01 et B03 arrivent au séparateur. L’atelier confirme par radio la réception de A03 et
+    B01. « Tu peux nous préciser sur quel sol on va travailler ? »
   en: >
-    Four cards in, four out. A01 and B03 take the oil route. A03 and B01 take the other
-    route. The workshop wants to know what terrain to expect.
+    A01 and B03 reach the separator. The workshop radios back to confirm A03 and B01 have
+    arrived. “Can you tell us what kind of ground we’ll be working on?”
 concepts: [branch, meta-map]
 map:
   threshold: 10

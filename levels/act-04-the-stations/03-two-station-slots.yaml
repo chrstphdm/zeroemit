@@ -4,26 +4,27 @@ order: 3
 kind: learn
 mode: browser
 title:
-  fr: Deux places dans la station
-  en: Two slots in the station
+  fr: La file sur le quai
+  en: The queue on the dock
 story:
   fr: >
-    Le camion revient avec quatre relevés à traiter. Le tamis n’a que deux places. Il faut
-    laisser les tâches en attente prendre les places qui se libèrent, sans perdre les fiches
-    des tuiles.
+    Au quai de chargement, tu retrouves tes deux fiches de la rive et deux nouvelles. Le
+    tamis n’a que deux places. Quand l’une se libère, l’équipe peut y faire passer le lot
+    suivant. Surveille les quatre tâches dans la vue Flux.
   en: >
-    The truck returns with four readings to process. The sieve has only two slots. Waiting
-    tasks need to take the slots as they free up, with each tile’s card still attached.
+    At the loading dock you find your two slips from the riverbank and two new ones. The
+    sieve has just two slots. As soon as one is free, the crew can put the next batch
+    through. Watch the four tasks in the Flow view.
 goal:
-  fr: "Limite à deux le nombre de tâches SIEVE actives grâce à maxForks. Les quatre relevés doivent être traités et identifiés correctement."
-  en: "Use maxForks to limit SIEVE to two active tasks. All four readings must be treated and identified correctly."
+  fr: "Avec `maxForks`, limite `SIEVE` à deux tâches à la fois."
+  en: "Use `maxForks` to run at most two `SIEVE` tasks at once."
 debrief:
   fr: >
-    Les quatre tuiles ont été traitées, deux à la fois au maximum. A01 descend à 10, A02 à
-    28, A03 à 5 et A04 à 14. C’est sur A02 qu’il reste le plus de plastique.
+    Les quatre résultats sont là. Avec 5 unités de plastique sur A03 et 14 sur A04, Rachel
+    peut laisser l’équipe sur A02. Elle t’emmène voir le séparateur.
   en: >
-    All four tiles were treated, at most two at a time. A01 drops to 10, A02 to 28, A03 to
-    5 and A04 to 14. A02 has the most plastic left.
+    All four results are in. With 5 units of plastic on A03 and 14 on A04, Rachel can
+    leave the crew at A02. She takes you over to the separator.
 concepts: [process, maxForks, tuple]
 map:
   threshold: 15

@@ -5,27 +5,29 @@ order: 1
 kind: learn
 mode: browser
 title:
-  fr: Les visites prioritaires
-  en: Priority visits
+  fr: Avant le départ
+  en: Before the crews leave
 story:
   fr: >
-    Rachel réserve la tournée aux tuiles qui dépassent 10 unités au total. La fonction
-    `readTile` ouvre chaque relevé JSON. Compare les jetons avant et après `filter` dans
-    la vue Flux pour retrouver les visites reportées.
+    Rachel a promis de repasser au marais. Il y reste six unités d’huile. « On ira dès
+    qu’on pourra. Pour demain, je n’ai de monde que pour les tuiles qui dépassent dix
+    unités au total. » Dans le code, la fonction `readTile` ouvre chaque fiche. Suis les
+    jetons dans la vue Flux pour voir qui reste sur la liste.
   en: >
-    Rachel is sending the crews to tiles with more than 10 units in total. The `readTile`
-    function opens each JSON reading. Compare tokens before and after `filter` in the Flow
-    view to find the visits that will have to wait.
+    Rachel promised to go back to the marsh. Six units of oil remain there. “We’ll go as
+    soon as we can. Tomorrow I’ve only got enough people for tiles with more than ten
+    units in total.” In the code, `readTile` opens each file. Follow the tokens in the
+    Flow view to see which stops stay on the list.
 goal:
-  fr: "Le pipeline affiche les six tuiles. Avec `filter`, ne laisse passer que celles dont la pollution totale dépasse 10."
-  en: "The pipeline shows all six tiles. With `filter`, let through only those whose total pollution is above 10."
+  fr: "Avec `filter`, garde les tuiles dont le total dépasse 10."
+  en: "Use `filter` to keep tiles with a total above 10."
 debrief:
   fr: >
-    Quatre tuiles sont prioritaires. A01 atteint 50, A03 12, B01 25 et B03 24. A02 et B02
-    attendront avec leurs 4 unités de plastique et 6 unités d’huile.
+    Quatre arrêts pour demain. Rachel garde deux fiches sous le pare-soleil du camion pour
+    la prochaine tournée, A02 avec 4 unités de plastique et B02 avec 6 d’huile.
   en: >
-    Four tiles take priority. A01 has 50 units, A03 12, B01 25 and B03 24. A02 and B02
-    will have to wait with their 4 units of plastic and 6 units of oil.
+    Four stops for tomorrow. Rachel tucks two sheets behind the sun visor for the next
+    trip, A02 with 4 units of plastic and B02 with 6 of oil.
 concepts: [filter, closure, json]
 map:
   threshold: 10

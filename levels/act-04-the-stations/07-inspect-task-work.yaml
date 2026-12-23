@@ -4,27 +4,29 @@ order: 7
 kind: fix
 mode: browser
 title:
-  fr: Le fichier introuvable
-  en: The missing file
+  fr: La fiche de la rive est
+  en: The east bank slip
 story:
   fr: >
-    Le tamis fonctionne sur A01. Pour A02, l’équipe attend toujours un résultat. Le fichier
-    est pourtant parti de la berge. Chaque tâche a son propre répertoire de travail. Retrouve
-    la commande qui y a cherché le mauvais fichier.
+    Le local technique rappelle. En relançant le tamis sur les deux premiers relevés,
+    l’équipe retrouve bien les 10 unités de A01. Pour A02, plus rien. Lance le flux et
+    ouvre le dossier `work` de la tâche en échec. Compare la commande dans `.command.sh`
+    au message de `.command.err`.
   en: >
-    The sieve works on A01. The team is still waiting for a result from A02, even though its
-    file left the riverbank. Each task has its own working directory. Find the command that
-    looked for the wrong file there.
+    The service room calls back. The crew ran the sieve again on the first two readings.
+    They got the same 10 units for A01, but nothing for A02. Run the flow and open the
+    failed task’s `work` directory. Compare the command in `.command.sh` with the message
+    in `.command.err`.
 goal:
-  fr: "Lance le pipeline, ouvre le répertoire work simulé de la tâche en échec et lis .command.sh et .command.err. Corrige le nom du fichier d'entrée en utilisant la variable reading, puis relance pour traiter les deux tuiles."
-  en: "Run the pipeline, open the failed task's simulated work directory and read .command.sh and .command.err. Correct the input filename using the reading variable, then rerun to treat both tiles."
+  fr: "Corrige le nom du fichier avec `reading`, puis relance."
+  en: "Use `reading` to fix the filename, then run again."
 debrief:
   fr: >
-    Le répertoire `work` a livré l’indice. Chaque tâche cherchait le fichier de A01. Avec le
-    bon nom, les deux résultats reviennent, 10 pour A01 et 28 pour A02.
+    Dans les deux dossiers, la commande cherchait `A01.json`. Chaque tâche ouvre
+    maintenant son propre fichier. Tu confirmes par radio les 28 unités de la rive est.
   en: >
-    The `work` directory held the clue. Each task was looking for A01’s file. With the right
-    name, both readings come back, 10 for A01 and 28 for A02.
+    In both directories the command was looking for `A01.json`. Each task now opens its
+    own file. You radio back to confirm the 28 units on the east bank.
 concepts: [process, path-input, work-directory, debugging]
 map:
   threshold: 15

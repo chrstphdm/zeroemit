@@ -5,27 +5,27 @@ order: 5
 kind: learn
 mode: browser
 title:
-  fr: Une barrière par zone
-  en: One barrier per zone
+  fr: Les piquets du verger
+  en: Fence posts at the orchard
 story:
   fr: >
-    Les équipes posent une barrière autour de chaque zone avant le nettoyage. La commande de
-    piquets vient de doubler parce que le pipeline compte une barrière par tuile. Dans la vue
-    Flux, repère quand les fiches d’une même zone se regroupent.
+    Près du verger, les bénévoles ont aligné quatre paquets de piquets. « On a commandé
+    une barrière par zone, non ? » La commande est partie avec une ligne par tuile. Dans
+    la vue Flux, suis les fiches de la zone A jusqu’au point où elles se rejoignent.
   en: >
-    The teams put one barrier around each zone before cleanup. The order for stakes just
-    doubled because the pipeline counts one barrier per tile. In the Flow view, watch for the
-    point where cards from the same zone come together.
+    By the orchard, the volunteers have laid out four bundles of fence posts. “Didn’t we
+    order one barrier per zone?” The order went out with a line for every tile. In the
+    Flow view, follow the slips for zone A to the point where they meet.
 goal:
-  fr: "Le code annonce une barrière par tuile. Avec `groupTuple`, annonce-en une par zone, avec ses tuiles."
-  en: "The code announces one barrier per tile. With `groupTuple`, announce one per zone, with its tiles."
+  fr: "Avec `groupTuple`, réunis les tuiles de chaque zone sur une ligne."
+  en: "Use `groupTuple` to list each zone’s tiles on one line."
 debrief:
   fr: >
-    Deux barrières suffisent au lieu de quatre. La première entoure A01 et A03, la seconde
-    B01 et B03. L’atelier peut préparer les essais à l’intérieur de chaque zone.
+    Une barrière pour A01 et A03, une pour B01 et B03. Tu rapportes les deux paquets en
+    trop au magasin de matériel.
   en: >
-    Two barriers will do instead of four. One surrounds A01 and A03, the other B01 and B03.
-    The workshop can plan trials inside each zone.
+    One barrier for A01 and A03, another for B01 and B03. You take the two spare bundles
+    back to the equipment store.
 concepts: [groupTuple, meta-map]
 map:
   threshold: 10

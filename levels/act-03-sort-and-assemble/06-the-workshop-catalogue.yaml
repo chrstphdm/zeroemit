@@ -5,28 +5,27 @@ order: 6
 kind: learn
 mode: browser
 title:
-  fr: Le catalogue de l'atelier
-  en: The workshop catalogue
+  fr: Le bon d’essai
+  en: The trial order
 story:
   fr: >
-    Près des anciens dépôts, deux tuiles portent des hydrocarbures. L’atelier propose
-    plusieurs agents dans `map/agents.csv`. Pour comparer ceux qui ciblent les hydrocarbures,
-    il faut prévoir un essai de chacun sur chaque tuile concernée.
+    Au magasin, Rachel feuillette le catalogue de l’atelier. Deux agents ciblent l’huile.
+    « Tu veux en essayer un au dépôt et l’autre sur B03 ? Avec 42 unités d’huile au dépôt
+    et 15 sur B03, comment tu les compares ? » Retrouve leurs noms dans `agents.csv`.
   en: >
-    Two tiles near the old storage sites show oil. The workshop lists several agents in
-    `map/agents.csv`. To compare the ones that target oil, plan a trial of each one on each
-    affected tile.
+    At the store, Rachel leafs through the workshop catalogue. Two agents target oil. “One
+    trial at the depot and the other at B03? With 42 units of oil at the depot and 15 at
+    B03, how do we compare them?” Find their names in `agents.csv`.
 goal:
-  fr: "Aucune tuile n'a encore d'agent. Avec `combine`, forme chaque essai : une tuile à hydrocarbures avec un agent qui les cible."
-  en: "No tile has an agent yet. With `combine`, form each trial: an oily tile with an agent that targets oil."
+  fr: "Avec `combine`, associe les deux agents à chaque arrêt où il y a de l’huile."
+  en: "Use `combine` to pair each oil treatment with each stop with oil."
 debrief:
   fr: >
-    Quatre essais sont prêts. Sur A01 comme sur B03, l’atelier pourra comparer le boudin de
-    cheveux et les bactéries mangeuses d’hydrocarbures. Rachel attend le bilan de la parcelle
-    avant de donner le départ.
+    Quatre essais au programme. À A01 comme à B03, l’atelier comparera le boudin de
+    cheveux et les bactéries mangeuses d’hydrocarbures.
   en: >
-    Four trials are ready. The workshop can compare hair booms and oil-eating bacteria on
-    both A01 and B03. Rachel wants the plot report before giving the go-ahead.
+    Four trials on the schedule. At both A01 and B03, the workshop will compare hair booms
+    with oil-eating bacteria.
 concepts: [combine, filter, splitCsv]
 map:
   threshold: 10

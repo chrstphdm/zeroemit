@@ -5,27 +5,27 @@ order: 4
 kind: learn
 mode: browser
 title:
-  fr: Le cadastre
-  en: The land register
+  fr: Au cadastre
+  en: At the land registry
 story:
   fr: >
-    Le terrain change l’efficacité des stations. Il manque sur la feuille de mission, mais
-    figure dans le cadastre `map/cadastre.csv`. Chaque tuile garde son identifiant d’un
-    document à l’autre. Que devient la fiche de C07, qui ne figure que dans le cadastre ?
+    Sur le sable et sur l’argile, le séparateur ne retire pas autant d’huile. Or, sur
+    chaque fiche de mission, la console affiche `null` pour le terrain. Au cadastre, tu
+    retrouves les numéros de tuiles dans `cadastre.csv`. Il y en a même un de plus, C07.
   en: >
-    Terrain affects how well a station works. The mission sheet leaves it out, but the land
-    register in `map/cadastre.csv` lists it. Tile IDs stay the same across both documents.
-    What happens to C07, which only appears in the land register?
+    The separator removes different amounts of oil from sand and clay. Yet the console
+    shows `null` for the terrain on every mission slip. At the land registry you find the
+    same tile IDs in `cadastre.csv`, plus one extra, C07.
 goal:
-  fr: "Le terrain s'affiche `null` : la feuille de mission ne le note pas. Avec `join`, ajoute à chaque fiche le terrain du cadastre."
-  en: "The terrain shows as `null`: the mission sheet does not record it. With `join`, add the cadastre's terrain to each card."
+  fr: "Avec `join`, retrouve le terrain de chaque tuile de la mission."
+  en: "Use `join` to find the terrain for each tile on the trip."
 debrief:
   fr: >
-    Les quatre fiches ont trouvé leur terrain. A01 et B03 sont sur le sable, A03 sur la roche
-    et B01 en ville. C07 reste hors mission faute de correspondance dans `join`.
+    A01 et B03 sont sur le sable. Rachel reconnaît la roche de A03 et les rues de B01 sur
+    les photos. C07 reste au cadastre, sans fiche de mission à son nom.
   en: >
-    All four cards now have terrain. A01 and B03 are on sand, A03 is on rock and B01 is in
-    town. C07 stays off the mission sheet because it has no match in `join`.
+    A01 and B03 are on sand. Rachel recognises the rocks at A03 and the streets of B01 in
+    the photos. C07 stays in the register because it has no matching mission slip.
 concepts: [join, meta-map, map-plus]
 map:
   threshold: 10

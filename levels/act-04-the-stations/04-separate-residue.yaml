@@ -4,27 +4,29 @@ order: 4
 kind: learn
 mode: browser
 title:
-  fr: Rien ne disparaît
-  en: Nothing disappears
+  fr: Deux fûts à peser
+  en: Two drums to weigh
 story:
   fr: >
-    Près des anciens dépôts, un séparateur récupère l’huile qui flotte sur l’eau. Dans le
-    jeu, il retire aussi des solvants. Pour chaque relevé, le process écrit deux fichiers.
-    Dans la vue Flux, lequel décrit le sol et lequel indique les boues à stocker ?
+    Le séparateur récupère l’huile qui flotte en surface. Dans le jeu, il retire aussi une
+    partie des solvants. Chaque tâche produit deux fichiers. Sur le bordereau des boues,
+    tu lis `null` pour chacun des deux fûts. Dans la vue Flux, quel chemin suivent les
+    boues ?
   en: >
-    Near the old storage sites, a separator skims oil off the water. In the game it also
-    removes solvents. The process writes two files per reading. In the Flow view, which
-    one describes the soil and which one tells the depot how much sludge to store?
+    The separator skims oil off the surface. In the game it also removes some solvents.
+    Each task returns two files. The delivery slip for the sludge shows `null` for both
+    drums. In the Flow view, which route does the sludge take?
 goal:
-  fr: "Utilise les sorties nommées treated et residue pour lire les deux flux. Vérifie les concentrations restantes et les boues collectées."
-  en: "Read both named outputs, treated and residue. Check the remaining concentrations and the collected sludge."
+  fr: "Lis l’huile restante sur `treated` et les boues sur `residue`."
+  en: "Read the remaining oil from `treated` and the sludge from `residue`."
 debrief:
   fr: >
-    Le dépôt reçoit 110 unités de boues de A01 et 77 de A02. Ces 187 unités restent dans la
-    vallée. L’atelier propose d’essayer un autre moyen de capter les hydrocarbures.
+    Tu notes 110 unités de boues pour A01 et 77 pour A02. « 187 à stocker au dépôt, et il
+    reste de l’huile sur les deux berges. Ils en sont où, à l’atelier, avec tes essais ? »
   en: >
-    The depot receives 110 units of sludge from A01 and 77 from A02. All 187 units remain in
-    the valley. The workshop suggests trying another way to capture the oil.
+    You record 110 units of sludge for A01 and 77 for A02. “That’s 187 to store at the
+    depot, and there’s still oil on both banks. How’s the workshop getting on with those
+    trials of yours?”
 concepts: [process, tuple, emit]
 map:
   threshold: 15

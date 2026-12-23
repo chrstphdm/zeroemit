@@ -4,27 +4,28 @@ order: 2
 kind: learn
 mode: browser
 title:
-  fr: La fiche voyage avec le relevé
-  en: Metadata travels with the reading
+  fr: Rive est ou rive ouest ?
+  en: East bank or west bank?
 story:
   fr: >
-    L’équipe doit retourner sur une berge, mais laquelle ? Les deux tâches du tamis rendent
-    chacune un fichier nommé `treated.json`. La console affiche « unknown ». La fiche de la
-    tuile doit accompagner son relevé jusqu’à la sortie.
+    « Quel numéro je leur donne ? » Sur ton écran, les deux résultats portent la mention
+    `unknown`. Chaque tâche du tamis rend un fichier nommé `treated.json`. Le numéro de
+    tuile figure encore dans le nom du fichier d’entrée. Pense à la fiche de suivi de la
+    tournée.
   en: >
-    The team needs to revisit one stretch of riverbank. Which one? Both sieve tasks return a
-    file called `treated.json`. The console says “unknown”. Each tile’s card needs to stay
-    with its reading all the way through.
+    “Which number do I give them?” On your screen both results say `unknown`. Each sieve
+    task returns a file called `treated.json`. The tile ID is still there in the input
+    filename. Remember the slips you made for the crews.
 goal:
-  fr: "Associe à chaque fichier une fiche [id: f.baseName], fais passer le couple dans SIEVE et conserve la fiche en sortie. Affiche l'identifiant avec la concentration réellement obtenue."
-  en: "Associate each file with a record [id: f.baseName], send the pair through SIEVE and preserve the record in its output. Display the identifier together with the actual resulting concentration."
+  fr: "Garde le numéro du fichier dans `meta.id` jusqu’à la sortie."
+  en: "Keep the tile ID from the filename in `meta.id` through to output."
 debrief:
   fr: >
-    A01 à 10, A02 à 28. Les fiches ont traversé le tamis avec les relevés. Rachel peut
-    renvoyer l’équipe sur A02, même si les fichiers portent le même nom.
+    La console affiche enfin A01 à 10 et A02 à 28. « A02, rive est. Vous pouvez y
+    retourner ? »
   en: >
-    A01 is at 10 and A02 at 28. The cards travelled through the sieve with their readings.
-    Rachel can send the team back to A02 even though the files have the same name.
+    The console now shows A01 at 10 and A02 at 28. “A02, east bank. Can you head back
+    there?”
 concepts: [tuple, val, path-input, path-output]
 map:
   threshold: 15

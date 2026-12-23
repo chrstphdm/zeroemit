@@ -4,29 +4,32 @@ order: 8
 kind: optimize
 mode: browser
 title:
-  fr: Une vallée, plusieurs stratégies
-  en: One valley, several strategies
+  fr: Sept crédits pour trois sites
+  en: Seven credits for three sites
 story:
   fr: >
-    Du plastique sur la berge, des hydrocarbures près du dépôt, des solvants près de
-    l’usine. Rachel a sept crédits pour ces trois tuiles. L’incinérateur dépasse à lui seul
-    le budget. Sur A03, regarde ce qui reste de la mousse blanche après le traitement des
-    solvants.
+    Rachel te confie le budget de la tournée. Plusieurs choix sont possibles. Il y a du
+    plastique sur la berge, de l’huile au marais et des solvants près de l’usine. Par
+    tâche, compte 1 crédit pour le tamis ou le digesteur, 3 pour le séparateur ou le
+    filtre à charbon, 15 pour l’incinérateur. Tresser un boudin coûte 1 crédit et le poser
+    2.
   en: >
-    Plastic on the bank, oil by the depot, solvents near the factory. Rachel has seven
-    credits for these three tiles. The incinerator alone would cost more than that. On A03,
-    look for white foam after treating the solvents.
+    Rachel puts you in charge of the budget for the trip. Several plans will work. There’s
+    plastic on the bank, oil in the marsh and solvents by the factory. Per task, allow 1
+    credit for the sieve or digester, 3 for the separator or carbon filter, 15 for the
+    incinerator. A boom costs 1 credit to braid and 2 to deploy.
 goal:
-  fr: "Traite chaque tuile une seule fois, laisse au plus 40 unités par polluant et dépense au plus 7 crédits. Plusieurs stratégies sont valides. Coût par tâche : tamis 1, digesteur 1, séparateur 3, filtre 3, incinérateur 15 ; un boudin coûte 1 à fabriquer et 2 à poser."
-  en: "Treat each tile once, leave at most 40 units per pollutant and spend no more than 7 credits. Several strategies are valid. Cost per task: sieve 1, digester 1, separator 3, filter 3, incinerator 15; a boom costs 1 to make and 2 to apply."
+  fr: "Un traitement par tuile, 40 unités maximum par polluant, 7 crédits en tout."
+  en: "One treatment per tile, at most 40 units per pollutant, 7 credits in all."
 debrief:
   fr: >
-    Les trois tuiles respectent le budget et la limite de 40 unités par polluant. Sur A03, la
-    mousse blanche persiste. Le séparateur en laisse 10 unités et le filtre à charbon en
-    laisse 7.
+    Les trois sites respectent la limite de 40 sans dépasser le budget. Sur A03, le
+    séparateur laisse 10 unités de polluants éternels, le filtre à charbon en laisse 7.
+    Sur les deux photos de la rive, tu retrouves la même mousse blanche.
   en: >
-    All three tiles meet the budget and the limit of 40 units per pollutant. White foam
-    persists on A03. The separator leaves 10 units and the carbon filter leaves 7.
+    All three sites meet the limit of 40 within budget. At A03 the separator leaves 10
+    units of forever pollutants and the carbon filter leaves 7. You compare the two photos
+    of the bank and spot the white foam in both.
 concepts: [process, filter, treatment-budget, optimization]
 map:
   threshold: 40

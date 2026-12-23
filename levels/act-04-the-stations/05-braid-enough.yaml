@@ -4,28 +4,29 @@ order: 5
 kind: learn
 mode: browser
 title:
-  fr: Assez de boudins pour chaque tuile
-  en: Enough booms for every tile
+  fr: La tournée des coiffeurs
+  en: The salon rounds
 story:
   fr: >
-    L’atelier tresse des boudins de cheveux pour capter les hydrocarbures. Il en livre deux
-    pour trois tuiles. Dans la vue Flux, suis les deux entrées de `ABSORB`. Quand le dernier
-    boudin est utilisé, que devient le relevé qui attend ?
+    Les coiffeurs du village ont gardé les cheveux coupés pour l’association. À l’atelier,
+    on en remplit des gaines en filet qui absorbent l’huile. Pour ton premier essai, il y
+    a trois tuiles et deux boudins. Dans la vue Flux, suis les deux entrées de `ABSORB`.
+    Que manque-t-il pour la dernière tâche ?
   en: >
-    The workshop braids hair booms to capture oil. It sends two for three tiles. Follow both
-    inputs of `ABSORB` in the Flow view. Once the last boom is used, what happens to the
-    waiting reading?
+    The village hairdressers saved their clippings for the association. The workshop packs
+    the hair into mesh sleeves to soak up oil. For your first trial you have three tiles
+    and two booms. Follow both inputs to `ABSORB` in the Flow view. What’s missing for the
+    last task?
 goal:
-  fr: "Fabrique trois boudins et transforme la liste en éléments distincts avec flatten. Le process ABSORB doit recevoir un relevé et un boudin par tâche. Les trois tuiles doivent être traitées."
-  en: "Make three booms and flatten the list into separate items. ABSORB must receive one reading and one boom per task. Treat all three tiles."
+  fr: "Fais tresser trois boudins et livre-les un à un avec `flatten`."
+  en: "Make three booms and deliver them one by one with `flatten`."
 debrief:
   fr: >
-    Trois boudins ont servi une fois chacun. Les hydrocarbures tombent à 40, 32 et 20. Sur
-    les bordereaux des boudins imbibés, Rachel lit 60, 48 et 30 unités, soit 138 à stocker au
-    dépôt.
+    Il reste 40, 32 et 20 unités d’huile sur les trois tuiles. Tu aides Rachel à charger
+    les boudins imbibés. À eux trois, ils emportent 138 unités d’huile au dépôt.
   en: >
-    Three booms were used once each. Oil levels drop to 40, 32 and 20. Rachel reads 60, 48
-    and 30 units on the slips for the soaked booms. That’s 138 units to store at the depot.
+    The three tiles are down to 40, 32 and 20 units of oil. You help Rachel load the
+    soaked booms. Between them they carry 138 units of oil back to the depot.
 concepts: [process, flatten, queue-channel]
 map:
   threshold: 15

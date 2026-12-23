@@ -5,27 +5,27 @@ order: 2
 kind: learn
 mode: browser
 title:
-  fr: La feuille de mission
-  en: The mission sheet
+  fr: Un arrêt de trop
+  en: One stop too many
 story:
   fr: >
-    Sur la feuille de mission de Rachel, la première ligne donne les noms des colonnes. Le
-    pipeline lui prépare pourtant une visite ! Chaque vraie tuile doit voyager avec sa fiche
-    de suivi, une map appelée `meta`, et son fichier de relevé.
+    Au relais, on a imprimé cinq lignes pour tes quatre arrêts. « Si tu trouves une tuile
+    qui s’appelle `tile`, tu me la montres ? » Rachel a entouré l’en-tête du fichier
+    `mission.csv`. Pour chaque visite, il faut joindre au relevé une fiche de suivi
+    (`meta`) avec le numéro, la zone et la priorité.
   en: >
-    The first row of Rachel’s mission sheet lists column names. The pipeline has scheduled a
-    visit there! Each real tile needs a tracking card, a map called `meta`, paired with its
-    reading file.
+    At the crew post, the printer has produced five lines for your four stops. “Let me
+    know if you find a tile called `tile`, will you?” Rachel has circled the header of
+    `mission.csv`. Each reading needs a slip (`meta`) with the tile ID, zone and priority.
 goal:
-  fr: "L'en-tête passe pour une tuile, et rien ne relie une ligne à son relevé. Fais de chaque ligne une fiche `[meta, relevé]`."
-  en: "The header passes for a tile, and nothing links a row to its reading. Turn each row into a card, `[meta, reading]`."
+  fr: "Avec `splitCsv`, lis l’en-tête et forme les paires fiche-fichier."
+  en: "Read the header with `splitCsv`. Pair each slip with its file."
 debrief:
   fr: >
-    Quatre fiches sortent du flux avec leur zone, leur priorité et leur relevé. A01 et B01
-    sont prioritaires. Reste à savoir vers quelle station diriger chaque fiche.
+    Quatre visites, quatre fichiers. L’équipe commence par les deux fiches marquées
+    `high`, A01 et B01.
   en: >
-    Four cards come through with a zone, a priority and a reading. A01 and B01 have high
-    priority. Now the workshop needs to know where to send each card.
+    Four stops, four files. The crew starts with the two slips marked `high`, A01 and B01.
 concepts: [splitCsv, meta-map, file, tuple]
 map:
   threshold: 10

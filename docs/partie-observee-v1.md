@@ -18,7 +18,7 @@ Ouvrir l’accueil dans un profil de bureau neuf. Conserver ce même profil entr
 3. « À la fin de la tournée, que deviennent les déchets ? Est-ce qu’on pourrait faire autrement ? »
 4. Au moulin, attendre la première explication spontanée. « Montre-moi comment on passe d’un relevé à une décision. Combien de déplacements et de reçus comptes-tu ? »
 5. « Continue l’enquête. » Attendre que la personne choisisse elle-même la suite.
-6. « Où s’exécute ton programme ? Que mesure le temps affiché ? »
+6. « Comment as-tu choisi le bras à remonter ? Montre-moi le chemin suivi par une mesure dans le Flux. »
 7. « Qu’as-tu appris au pont ? Que se passe-t-il ensuite ? » Fermer et rouvrir le jeu. « Retrouve la fin de l’histoire. »
 
 ## Journal de l’observateur
@@ -33,7 +33,7 @@ Conserver les mots exacts de la première hésitation. Pour chaque aide, disting
 | Actes 4 et 5, résidus et coût | | |
 | 5.6, lecture du Flux et des reçus | | |
 | Suite du moulin, actes en chantier | | |
-| Centre, délais et ressources | | |
+| Centre, relevés et résultats du labo | | |
 | 8.5, mesures au pont | | |
 | Retour du drone et relecture | | |
 
@@ -43,5 +43,5 @@ Conserver les mots exacts de la première hésitation. Pour chaque aide, disting
 - Le joueur a-t-il trouvé seul la carte, le Flux détaillé et la console ? Quel élément l’a aidé ? …
 - Au moulin, le laboratoire ajoute la colonne `action`. La station émet un reçu par site. A03 est à 10 tout juste et reste en attente. Seuls A01 et A02 nécessitent un trajet. Comment le joueur l’explique-t-il ? …
 - A-t-il rejoint 8.1 depuis 5.6 sans chercher une installation ou un déblocage ? …
-- Six flacons sont traités au centre. Les prélèvements en amont orientent Rachel vers le bassin. Le drone revient après la réparation et la pluie suivante, avec une mesure de 2 contre 56 auparavant au pied de l’usine. Le joueur distingue-t-il les deux moments ? …
+- Le joueur retrouve trois flacons de chaque côté, même quand les analyses arrivent dans un autre ordre. Les prélèvements en amont orientent Rachel vers le bassin. Le drone revient après la réparation et la pluie suivante, avec une mesure de 2 contre 56 auparavant au pied de l’usine. Le joueur distingue-t-il les deux moments ? …
 - Passage à rejouer, étapes, résultat attendu, résultat observé et révision …

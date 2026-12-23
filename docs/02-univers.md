@@ -56,19 +56,19 @@ Exemple de relevé :
 | On change une station en fin de chaîne : faut-il tout refaire ? | `-resume` | Les tuiles déjà propres restent vertes |
 | Deux régions appliquent le « même » traitement et n'obtiennent pas la même couleur | Conteneurs | Le kit scellé donne enfin le même résultat partout |
 | Prouver qu'une zone est propre avant de la rendre | nf-test | Un tampon « certifiée » sur la zone |
-| La carte passe à 2 000 tuiles, la machine ne suit plus | Exécuteur SLURM, ressources | Une file d'attente au centre régional |
+| Le carnet de terrain et les analyses sont dans deux ordres différents | `join`, `groupTuple` | Sous le pont, six flacons permettent de comparer les deux côtés |
 | Le centre régional est saturé | Cloud, instances spot, budget | Des unités mobiles arrivent ; certaines sont rappelées en cours de route |
 
 ## Le fil d'Ariane : le passage à l'échelle
 
-Une parcelle, une vallée, une région, un continent. Chaque saut d'échelle casse la solution précédente et oblige à apprendre la suite. C'est l'argument de Nextflow rendu jouable : le même pipeline, de son poste au cloud.
+Le joueur commence par lire une fiche. Pour décider où aller avec Rachel, il doit ensuite recouper les relevés des équipes, du drone et du laboratoire. La v1 suit les actes 1 à 5 puis 8. Les autres étapes du programme initial restent hors campagne.
 
 | Échelle | Actes | Ce qui change |
 | --- | --- | --- |
 | La parcelle | 1 à 3 | Quelques tuiles, on apprend à les lire et à les trier |
 | La vallée | 4 et 5 | Des stations, des chaînes de traitement, des résidus |
 | La région | 6 et 7 | Le vrai terrain : reprise, configuration, kits scellés, certification |
-| Le pays | 8 | Des milliers de tuiles, le centre de calcul régional |
+| La rivière | 8 | Les relevés du drone et les flacons du pont orientent Rachel vers la fuite |
 | Le continent | 9 | La flotte mondiale d'unités mobiles, le budget |
 | La source | 10 | Le dénouement |
 
@@ -98,7 +98,7 @@ Au deuxième acte, les équipes identifient les lieux sur leurs photos. Le joueu
 | 5 | Zéro émission sur la vallée, puis le relevé du lendemain : ils sont revenus en aval. |
 | 6 | Les relevés traités de la zone D (6.4) : le séparateur laisse la mousse intacte, le filtre à charbon n'en retire qu'une partie. Le collègue (6.5) : chez lui aussi, plus épaisse vers l'amont. |
 | 7 | Une zone certifiée s'est de nouveau salie. |
-| 8 | À l'échelle du pays, leur carte dessine un gradient vers l'amont. |
+| 8 | Dans les flacons en amont du pont, les concentrations sont déjà plus élevées qu’en aval. |
 | 9 | La flotte remonte le gradient ; le budget oblige à choisir où chercher. |
 | 10 | La source, traitée ; *zero emit* sur toute la carte. |
 

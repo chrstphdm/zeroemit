@@ -40,6 +40,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0033](0033-fichiers-de-terrain.md) | Les fichiers de la tournée | Proposé |
 | [0034](0034-apptainer.md) | Kit des stations au format SIF avec Apptainer | Accepté |
 | [0035](0035-campagne-navigateur.md) | Terminer la v1 dans le navigateur, ateliers externes reportés | Accepté |
+| [0036](0036-enquete-du-pont.md) | Résoudre l’enquête avec les fichiers du terrain, profils archivés | Accepté |
 
 ## Gabarit
 

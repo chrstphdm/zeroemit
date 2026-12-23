@@ -167,7 +167,9 @@ Pour chaque niveau :
 
 Le contrôle `task_outputs` accepte facultativement `metadata`, une liste de maps chaîne → chaîne, de même longueur que `contents`. Chaque map est associée au contenu de même indice. La comparaison ignore l'ordre des tâches, mais pas la correspondance fichier/fiche. Les niveaux à métadonnées comportent aussi un contrôle view qui observe la paire dans Nextflow natif ; la comparaison de fichiers natifs seule ne peut pas prouver les métadonnées de canal.
 
-Le contrôle `task_retry` de 8.3 attend les événements de deux tentatives successives du même process, la première en erreur, la seconde terminée, avec des demandes mémoire précises en octets. L’infrastructure SLURM peut déclarer `minimumTaskMemory` pour ce scénario. C’est une contrainte du jeu, indépendante de la mesure de la mémoire réelle et du code de sortie choisi pour la sonde native.
+Les contrôles de calcul du centre décrits ci-dessous restent couverts par les [exercices archivés](adr/0036-enquete-du-pont.md).
+
+Le contrôle `task_retry` de l’ancien 8.3 attend les événements de deux tentatives successives du même process, la première en erreur, la seconde terminée, avec des demandes mémoire précises en octets. L’infrastructure SLURM peut déclarer `minimumTaskMemory` pour ce scénario. C’est une contrainte du jeu, indépendante de la mesure de la mémoire réelle et du code de sortie choisi pour la sonde native.
 
 Le contrôle `queue_window` exige un profil sélectionné dans une mission navigateur sur SLURM simulé. Le plafond explicite de l’exécuteur doit être positif et inférieur ou égal à `max_in_flight`. Tous les processus doivent respecter cette limite, terminer exactement `completed` tâches et libérer leurs places au plus tard à `deadline_ms` millisecondes simulées. Les fins à un instant donné précèdent les départs du même instant. La configuration par défaut doit conserver son exécution locale sans plafond ajouté.
 

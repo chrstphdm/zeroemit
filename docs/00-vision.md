@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Faire passer un débutant de « je n'ai jamais écrit de Nextflow » à « j'écris un pipeline DSL2 testé, et je sais le lancer sur mon poste, sur un cluster SLURM et dans le cloud », en jouant.
+Apprendre à écrire un pipeline Nextflow DSL2 en jouant. À la fin de la v1, le joueur sait lire les données du terrain, relier des processus et expliquer comment le résultat de chaque étape arrive à la suivante.
 
 Premier utilisateur : un bio-informaticien qui rejoint une équipe et doit être autonome sur Nextflow. Cible ensuite : **toute personne qui veut apprendre l'orchestration de workflows**, quelle que soit sa discipline (projet open source).
 
@@ -12,7 +12,9 @@ Le joueur type connaît bash et un peu de Python ou de R. Il ne connaît ni Next
 
 Le jeu ne demande **aucune connaissance en biologie**. Nextflow est surtout utilisé en bio-informatique, mais c'est un orchestrateur généraliste. Un univers neutre (la dépollution d'une carte) a deux avantages : il parle aux non-biologistes, et il change les biologistes de leur quotidien. La formation à un template de pipeline bio se fait dans un pack séparé (`06-curriculum.md`, « Packs externes »).
 
-## Compétences visées en fin de jeu
+## Compétences visées
+
+La [campagne v1](adr/0036-enquete-du-pont.md) se concentre sur les canaux, les fichiers et les processus. Le tableau décrit aussi le programme envisagé à plus long terme. Les ateliers externes, les tests de pipelines, les conteneurs et le calcul sur infrastructure distante restent hors v1.
 
 | Domaine | Le joueur sait… |
 | --- | --- |
@@ -32,7 +34,7 @@ Le jeu ne demande **aucune connaissance en biologie**. Nextflow est surtout util
 
 Dans le périmètre :
 
-- tout ce qui est listé ci-dessus ;
+- pour la v1, les six actes navigateur du [programme](06-curriculum.md) ;
 - des scores d'optimisation (taux de dépollution, durée, coût, résidus rejetés) et une compétition entre joueurs (`11-classement.md`).
 
 Hors périmètre :

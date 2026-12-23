@@ -20,7 +20,7 @@ Trois types de niveaux :
 | 4.1–4.8 | Qu’est-ce que la station a réellement produit ? | Suivre une tâche par relevé, distinguer sol et résidu et inspecter les fichiers de travail. |
 | 5.1–5.6 | L’étape suivante reçoit-elle la bonne pièce ? | Relier des sorties aux entrées, regrouper les lots et identifier une erreur de branchement entre drone, laboratoire et station. |
 | 6–7 | Peut-on rejouer et tester la tournée ? | Distinguer le cache Git et les ressources du projet, inspecter les dossiers des tâches, reproduire l’environnement et tester une sortie défectueuse. |
-| 8 | Que coûte la relecture des mesures ? | Distinguer ressources demandées, relances et temps simulé. Le calcul sur archives ne déclenche aucun nouveau prélèvement. |
+| 8 | Où le rejet entre-t-il dans la rivière ? | Associer les relevés aux bons sites et les analyses aux bons flacons, puis comparer les deux côtés du pont. |
 | 10.1 et 10.3 | Que prouvent les relevés et le reçu des filtres ? | Rapprocher les sites par identifiant malgré l’ordre du CSV du drone et vérifier la collecte. |
 
 Le [contrat des fichiers de terrain](adr/0033-fichiers-de-terrain.md) décrit les trois commandes simulées. L’acte 9 et le profil cloud de 10.2 sont reportés.
@@ -106,16 +106,15 @@ Indice : une zone certifiée s'est de nouveau salie. En 7.1, le collègue n'obti
 4. **A** Certifier une zone : test de workflow et snapshot, qui doit lui aussi détecter la panne.
 5. **R** Un certificat ne correspond plus : comprendre pourquoi, puis mettre à jour le snapshot sciemment. Le diff mêle un changement voulu (le filtre à charbon ajouté) et une régression (le digesteur rebranché sur les relevés traités) ; une assertion écrite à la main fait échouer une mise à jour à l'aveugle (`--update-snapshot`).
 
-## Acte 8 — Le centre régional (le pays · HPC · navigateur simulé + bonus local · ~6 niveaux)
+## Acte 8 — Le centre régional (navigateur, cinq missions)
 
-Indice : à l'échelle du pays, un gradient vers l'amont.
+Le joueur [remonte la rivière](adr/0036-enquete-du-pont.md) avec Rachel. Les cinq scripts se modifient dans `main.nf`.
 
-1. **A** 2 000 tuiles : passer à l'exécuteur `slurm` par un profil, sans toucher au pipeline.
-2. **A** Demander les bonnes ressources par station : `cpus`, `memory`, `time`, `queue`.
-3. **R** L'extracteur est tué par manque de mémoire sur les grosses tuiles : `memory { 4.GB * task.attempt }`, `errorStrategy 'retry'`.
-4. **O** Partager la file avec une autre équipe. Régler `executor.queueSize` pour finir à temps sans empiéter sur ses places. Le débit de soumission et le regroupement par lots restent à étudier.
-5. **O** Au pont des ateliers, comparer trois profils et respecter le budget en secondes-cœur sans dépasser le délai ni le nombre de places.
-6. **A** (bonus, local réel) Lancer le pipeline sur un cluster SLURM. Environnement à définir.
+1. **Six plages sur la carte**. Lire l’en-tête du CSV et extraire avec `map` la mesure de polluants éternels pour chaque plage.
+2. **Au confluent**. Associer les résultats du laboratoire au carnet de la barque par identifiant avec `join`. Choisir le bras à remonter.
+3. **Sous le saule**. Suivre la sortie de `SIEVE` pour distinguer le relevé initial du fichier traité. Le plastique baisse, les 31 unités de polluants éternels restent.
+4. **Une botte dans le panier**. Filtrer les relevés du drone qui dépassent le précédent maximum de chaque site. Une égalité ne suffit pas.
+5. **Les deux côtés du pont**. Réparer le produit cartésien de six flacons et six analyses. Utiliser `join` puis `groupTuple` pour comparer les deux groupes de trois. La réussite ouvre l’épilogue.
 
 ## Acte 9 — La flotte mondiale (le continent · cloud · navigateur simulé · ~6 niveaux)
 
@@ -130,7 +129,7 @@ Indice : la flotte remonte le gradient ; le budget oblige à choisir.
 
 ## Acte 10 — La source (le dénouement · pipeline final · local · ~3 niveaux)
 
-Dans la campagne de développement, la clôture de 8.5 mène à 10.1 puis à 10.3. Le cloud et la mission 10.2 sont reportés.
+Les exercices 10.1 et 10.3 restent des prototypes hors v1. Le parcours du joueur se termine avec l’épilogue de 8.5. Le cloud et la mission 10.2 sont reportés.
 
 1. **A** Les résultats de tous les actes pointent vers l'amont : construire le pipeline complet (modules, sous-workflows, conteneurs, tests).
 2. **A** Le lancer avec trois profils : local, slurm (simulé ou cluster en conteneurs), cloud (configuration validée, exécution simulée).

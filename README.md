@@ -12,7 +12,7 @@ Tu développes des logiciels, mais tu n’as jamais utilisé Nextflow. Pour aide
 
 Les **37 missions de la campagne** se jouent et se terminent dans le navigateur. Au moulin, le bouton **Niveau suivant** te conduit de 5.6 au centre régional en 8.1. Après 8.5, tu peux relire l’épilogue en rouvrant la mission. Les actes 6, 7, 9 et 10 sont en chantier. Tu peux conserver ta sauvegarde.
 
-Tu n’as besoin d’aucun terminal ni compte cloud pour jouer. Le [simulateur](docs/04-simulateur.md) prend en charge une partie de Nextflow et simule la file SLURM du centre.
+Tu n’as besoin d’aucun terminal ni compte cloud pour jouer. Au centre, tu relies les fichiers du drone aux résultats du labo. Les cinq missions se font dans `main.nf`, avec le [simulateur](docs/04-simulateur.md) du jeu. Si tu as joué à l’ancienne version, [tes brouillons et tes scores sont conservés](docs/adr/0036-enquete-du-pont.md).
 
 - Ouvre **Carte** pour retrouver ton itinéraire et ferme-la avec **Échap**. Sur les tuiles, la molette fait défiler la colonne et **Alt + molette** zoome.
 - Quand une mission propose un relevé, ouvre le menu **main.nf** au-dessus du code. Choisis un fichier pour le lire, puis **main.nf** pour reprendre ton brouillon. En 5.6, compare les ordres du laboratoire aux reçus de la station. **Texte brut** montre les fichiers de chaque tâche.

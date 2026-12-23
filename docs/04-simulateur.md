@@ -281,7 +281,7 @@ Seul un **sous-ensemble opt-in** existe (acte 4.1, `docs/act4-first-process.md`,
 | `container`, `conda`, `module`, `publishDir`, `disk`, `scratch` | 🚫 | Refusées avec un message. |
 | `task.attempt`, `task.cpus`, `task.index`, ressources dynamiques | ✅ | Une reprise avec `errorStrategy 'retry'` et `maxRetries 1` dans le modèle 8.3. Voir [la sonde](../conformance/check-retry.ts). |
 | Conteneurs (`docker`, `singularity`, `apptainer`), `conda`, `module` | 🚫 | simulés par la station nommée ; une vraie image exige le mode local |
-| Sélection de `slurm` par profil et file simulée (8.1) | ✅ | Résolution native de la configuration par `nextflow config -flat`. Réservations de CPU et de mémoire dans le simulateur uniquement. |
+| Sélection de `slurm` par profil et file simulée (archive 8.1) | ✅ | Résolution native de la configuration par `nextflow config -flat`. Réservations de CPU et de mémoire dans le simulateur uniquement. |
 | Exécution sur un cluster ou dans le cloud | 🚫 | Aucune soumission à SLURM ni à un fournisseur de calcul. |
 | `-resume`, cache, `workDir` navigable | ⏳ | modèle décrit plus haut, pas encore implémenté |
 | Workflow d'entrée (appels de process, `channel.of(...) \| proc`) | ✅ | sous-ensemble étroit seulement |
@@ -360,7 +360,9 @@ Un simulateur à événements discrets, piloté par le temps simulé (pas par l'
 - ressources du « poste » définies par le niveau (ex. 4 CPU, 8 Go) ;
 - les tâches attendent qu'il y ait assez de CPU et de mémoire.
 
-### SLURM simulé en 8.1
+### SLURM simulé dans les exercices archivés
+
+Les quatre sections suivantes décrivent les [anciens exercices du centre](../conformance/archive/levels/act-08-regional-centre/). Leur numérotation désigne les cas de test. L’[enquête jouable](adr/0036-enquete-du-pont.md) utilise des scripts de lecture et de traitement des relevés.
 
 Le niveau fixe un profil de lancement et la capacité totale de la file. Le joueur choisit l’exécuteur dans `nextflow.config`. Une configuration compatible peut s’écrire ainsi.
 

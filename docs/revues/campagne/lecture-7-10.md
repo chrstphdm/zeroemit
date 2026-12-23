@@ -18,11 +18,11 @@ Relecture du 23 décembre 2026 sur `f6c191d`, avec les corrections de cette bran
 
 | Mission | Preuve et décision FR/EN |
 | --- | --- |
-| [8.1](../../../levels/act-08-regional-centre/01-regional-queue.yaml) | Le récit précise ce que lit la console dans chaque `treated.json`. Le tamis laisse 2 unités de plastique sur chaque plage. Les valeurs 2 à 14 affichées pour K01 à K06 concernent les polluants éternels, inchangés par le tamis. |
-| [8.2](../../../levels/act-08-regional-centre/02-station-resources.yaml) | Gardé. De 16 à 24 à l’ouest, de 13 à 11 à l’est. La barque part vers L03. La file `river` demande 2 cœurs, 2 GB et une limite de 10 minutes par tâche. Le choix de la rivière reste narratif. |
-| [8.3](../../../levels/act-08-regional-centre/03-retry-upstream.yaml) | La tablette transmet au centre le relevé de la sonde M01. Sous le minimum simulé de 6 GB, l’essai à 4 GB échoue. Celui à 8 GB conserve les 31 unités de polluants éternels. Les branches arrêtent la barque. |
-| [8.4](../../../levels/act-08-regional-centre/04-three-slots.yaml) | Le drone transmet les relevés numérotés vers l’amont. Le passage de 32 à 47 entre N04 et N05 se lit par identifiant, indépendamment de l’ordre des six tâches réparties en deux séries. |
-| [8.5](../../../levels/act-08-regional-centre/05-bridge-survey.yaml) | Le laboratoire fournit un fichier par flacon. Sous la pluie, P04 à P06 atteignent déjà 47 à 48 en amont du pont, contre 31 à 32 en aval. Le budget porte sur les six tâches et compte les cœurs réservés. |
+| [8.1](../../../levels/act-08-regional-centre/01-beach-readings.yaml) | Les six plages portent la même mesure de plastique. La colonne `forever` révèle la hausse de 2 à 14 en remontant la rivière. |
+| [8.2](../../../levels/act-08-regional-centre/02-fork-survey.yaml) | Le carnet commence par L01 et les analyses par L05. Avec `join`, les identifiants rapprochent les lignes et orientent Rachel vers le bras ouest. |
+| [8.3](../../../levels/act-08-regional-centre/03-willow-sample.yaml) | Au saule, le tamis réduit le plastique de 90 à 9 unités. Le bon fichier montre aussi que les 31 unités de polluants éternels restent. |
+| [8.4](../../../levels/act-08-regional-centre/04-drone-transect.yaml) | La botte jaune rappelle le prologue. N04 égale son ancien maximum. Seuls N05 et N06 dépassent le leur. |
+| [8.5](../../../levels/act-08-regional-centre/05-bridge-evidence.yaml) | Les deux fichiers donnent 36 paires avec `combine`. Avec `join`, chaque flacon retrouve sa mesure. Trois flacons par côté, de 47 à 48 en amont et de 31 à 32 en aval. |
 
 ## Acte 10 · Dernier passage vérifié en 10.3
 

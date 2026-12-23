@@ -4,9 +4,9 @@
 
 ## État actuel
 
-**Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
+**Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 14, comparaison des stratégies. La partie observée et ses corrections sont obligatoires pendant la bêta privée, avant la candidate.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 15, fiabilité du classement local.
 
 ## Historique des jalons
 
@@ -34,6 +34,14 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 14, stratégies de dépollution et enquête du pont (#68)
+
+Les [comparaisons de stratégies](revues/campagne/strategies.md) montrent le compromis entre coût, dépollution et compost. L’[ADR 0036](adr/0036-enquete-du-pont.md) remplace les profils de calcul par cinq missions dans `main.nf`. Les anciens exercices et leurs tests restent dans le dépôt. Les brouillons et records historiques restent dans la sauvegarde, à part des nouvelles certifications.
+
+La version HD `a98b1a2` et les tests jusqu’à `951b492` ont passé les contrôles d’architecture, de types et Svelte, 1 176 tests Vitest dont 4 425 comparaisons du rendu et 15 tests Node. Une expiration sous charge a été suivie d’une exécution complète réussie. Nextflow 26.10.7 a rejoué les dix missions concernées. Les autres traces natives sont réutilisées. Les onze scripts Chrome incluent 148 exécutions hors ligne et la relecture de la fin. Les deux canaux tiennent dans 1 100 × 600. Aucune violation axe sur dix états de l’enquête. Avertissement de taille JavaScript supérieur à 500 ko. Pas de publication publique. La partie observée et ses corrections restent à faire pendant la bêta privée.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8001092113)
 
 ### 23 décembre 2026 · Ordre des essais de la campagne (#68)
 

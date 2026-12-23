@@ -82,7 +82,7 @@ Le terrain (`sand`, `clay`…) reste une donnée, sans paysage dessiné. Il appa
 | Conteneur | Un cadre en pointillés autour du module : le kit scellé. |
 | Tuple | Des jetons accrochés les uns aux autres (le relevé, avec sa fiche de terrain accrochée). La meta map se lit au survol. |
 
-Les actes 8 et 9 (ordonnanceur SLURM, cloud, milliers de tuiles) demanderont une vue agrégée : ce tableau ne s'applique pas tel quel au-delà de quelques dizaines de jetons (voir section 7).
+Au pont, deux branches du Flux représentent le carnet des flacons et les analyses du laboratoire. Elles se rejoignent sur `join` avant le regroupement par côté.
 
 ### Ce que `splitCsv` veut dire dans l'univers
 
@@ -148,7 +148,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 - **La trace d'exécution du simulateur** (ADR à écrire, étape 1c) : jetons par arête, tâches avec poste et horaires, attentes de `join`. Le flux ne montre que ce que la trace contient.
 - **La pénalité des indices** : elle ne peut porter que sur le score de progression locale, puisque le classement ne voit pas les indices (ADR à écrire, étape 1c, avec la progression locale).
 - **Les règles des bidons** : décidées par l'ADR 0018 (vérification `drum` sur l'index d'une sortie de workflow).
-- **Les actes 8 et 9** : la vue agrégée de l'ordonnanceur et du cloud.
+- **Hors v1** — Vue agrégée de l’ordonnanceur et du cloud.
 - **Les signes non dessinés** dans la maquette : `map` (un rond qui devient carré), le tuple (des segments accrochés) et la fiche (une étiquette percée) sont dessinés depuis l'étape 4b. `groupTuple`, `combine`, `collect` et le channel de valeur viendront avec leurs opérateurs. Tous sont fixés dans `DESIGN.md`.
 - **Les motifs par polluant**, obligatoires pour l'accessibilité : fixés dans `DESIGN.md`.
 

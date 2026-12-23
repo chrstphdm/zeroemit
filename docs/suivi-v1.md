@@ -1,6 +1,6 @@
 # Zero Emit · Suivi des chantiers vers la v1
 
-**Point de reprise du 23 décembre 2026 — 14, comparaison des stratégies.** Les étapes 12 et 13 sont intégrées à la bêta privée et restent obligatoires avant la candidate.
+**Point de reprise du 23 décembre 2026 — 15, fiabilité du classement local.** La branche de développement est synchronisée sur GitHub. Les étapes 12 et 13 restent obligatoires pendant la bêta privée.
 
 La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
 
@@ -41,8 +41,8 @@ Synchroniser la campagne avec `origin/feat/dev-v1-local` après chaque lot véri
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 14 | En cours | Comparaison des stratégies | Rejouer les références de 4.8, 5.5 et 8.5. Comparer les résultats affichés et recalculés, y compris le plafond de 14 crédits en 5.5, les résidus, le compost et les tentatives échouées. Documenter les différences entre trois stratégies par défi et vérifier que l’épilogue ne crée aucun score. |
-| 15 | En attente | Fiabilité du classement local | Reprendre le [rejeu isolé de 4.8](11-classement.md). Vérifier sous Linux les limites et l’isolation, le rejet des réponses figées, l’égalité avec le score du jeu et la reproductibilité du tirage hebdomadaire. Conserver des exemples acceptés et refusés. |
+| 14 | Validé | Comparaison des stratégies | Vérifier les trois références de chaque défi de dépollution, les plafonds, résidus et compost. Conserver les tests de l’ancien défi de calcul hors du jeu. Rejouer l’[enquête de l’acte 8](adr/0036-enquete-du-pont.md) et contrôler la sauvegarde après relecture de l’épilogue. |
+| 15 | À démarrer | Fiabilité du classement local | Reprendre le [rejeu isolé de 4.8](11-classement.md). Vérifier sous Linux les limites et l’isolation, le rejet des réponses figées, l’égalité avec le score du jeu et la reproductibilité du tirage hebdomadaire. Conserver des exemples acceptés et refusés. |
 | 16 | En attente | Formulaire et classement public | Préparer localement le parcours formulaire d’issue → rejeu de confiance → résultats JSON → affichage. Signaler au joueur que son code sera public. Faire valider les défis éligibles et l’inclusion du service dans la v1. Sans accord d’activation, garder le service inactif et consigner son report ou le blocage de sortie. |
 
 ## P2 · Arrêter le périmètre et livrer
@@ -101,3 +101,5 @@ Pour toute option retenue, finir ses contrôles puis rejouer les étapes affect�
 | 2026-12-23 | 12 · Bloqué | Codex · `fa94986` | [Fiche prête](partie-observee-v1.md). Aucune observation humaine de cette révision disponible. Les essais Chrome ne mesurent pas la compréhension. | Reprendre en 12 avec une personne débutante non biologiste. Consigner le parcours, les aides et les interruptions avant de classer les retours en 13. |
 | 2026-12-23 | 12 et 13 · À la bêta | Propriétaire | La partie observée et les corrections restent obligatoires pendant la bêta privée. | Reprendre en 19 avec la [fiche de séance](partie-observee-v1.md). |
 | 2026-12-23 | 14 · Début | Codex · `feat/dev-v1-local` · `472bd51` | Rejouer les neuf références et comparer les bilans à la simulation. | Vérifier aussi les échecs et la sauvegarde après l’épilogue. |
+| 2026-12-23 | 14 · Décision | Propriétaire | Retrait des cinq exercices de calcul, archivés pour les tests. Les cinq nouvelles missions de l’acte 8 portent sur les relevés et les scripts. | [ADR 0036](adr/0036-enquete-du-pont.md). Rejouer les contrôles concernés des étapes 07, 09, 10 et 11. |
+| 2026-12-23 | 14 · Validé | Codex · `a98b1a2` | Trois stratégies par défi en 4.8 et 5.5, cinq missions d’enquête et cinq exercices archivés vérifiés en natif. Archive HD, 148 exécutions hors ligne, reprise et épilogue vérifiés. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8001092113). Suite en 15. |

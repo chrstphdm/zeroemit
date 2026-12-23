@@ -6,7 +6,13 @@ Le jeu fournit les illustrations. Les auteurs écrivent les pages dans `levels/p
 
 ## Le PC de l’association
 
-Les deux vues de 512 × 192 pixels sont dessinées par le [script du décor](../../art/workshop.mjs). Depuis la racine, `node packages/game/art/workshop.mjs` produit les deux PNG avec Node 24 sans outil graphique externe. La page 6 et la mission 1.1 utilisent `workshop.png`. En 4.3, `dispatched.png` reprend le même bureau avec la destination A02, le trait rétabli et le drone allumé. Le débrief de 4.2 donne la même information dans les deux langues.
+Les deux vues de 512 × 192 pixels sont dessinées par le [script du décor](../../art/workshop.mjs). Depuis la racine, `node packages/game/art/workshop.mjs` produit les deux PNG avec Node 24 sans outil graphique externe. La page 6 et la mission 1.1 utilisent `workshop.png`. À la certification de 4.2, `dispatched.png` reprend le même bureau avec la destination A02, le trait rétabli et le drone allumé. Le débrief de 4.2 donne la même information dans les deux langues.
+
+## Le quai et le drone
+
+Depuis la racine, `node packages/game/art/jetty.mjs` dessine le pont et les berges (`jetty.png`), puis le drone à quai (`moored.png`) et en marche (`skimming.png`). Le [dessin du quai](../../art/jetty.mjs) et celui du bureau partagent les mêmes outils de dessin et d’écriture PNG dans `canvas.mjs`. Les couleurs et les positions sont reproductibles sans accès réseau.
+
+Dans les briefings 4.2 et 4.3, [Jetty.svelte](../components/Jetty.svelte) cadre la même arche. Le drone et la bouteille suivent chacun leur trajectoire jusqu’au ramassage. Les textes voisins portent le récit dans les deux langues. Le trajet est indépendant du rejeu du programme.
 
 ## Carte de campagne
 

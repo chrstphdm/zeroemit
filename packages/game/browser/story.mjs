@@ -35,10 +35,41 @@ try {
       assert.equal(plain(await page.locator(".level.current .name").innerText()), plain(level.title[lang]), number);
       assert.equal(plain(await page.locator(".goal p").innerText()), plain(level.goal[lang]), number);
       assert.equal(plain(await page.locator(".briefing .story > p").first().innerText()), plain(level.story[lang]), number);
-      if (number === "1.1" || number === "4.3") {
+      if (number === "1.1") {
         const image = page.locator(".briefing .workshop");
         await image.evaluate(img => img.decode());
-        assert((await image.getAttribute("src")).includes(number === "1.1" ? "workshop" : "dispatched"));
+        assert((await image.getAttribute("src")).includes("workshop"));
+      }
+      if (number === "4.2" || number === "4.3") {
+        const river = page.locator(".briefing .jetty svg");
+        await river.waitFor();
+        assert.equal(await river.evaluate(svg => svg.classList.contains("sailing")), number === "4.3");
+        assert.equal(await river.evaluate(svg => svg.getAnimations({ subtree: true }).length), 0);
+        assert.equal(await page.locator(".success .workshop").count(), 0);
+        if (number === "4.3" && lang === "fr") {
+          // A player returning to a folded briefing can watch the launch too.
+          const summary = page.locator(".briefing summary");
+          await summary.press("Space");
+          await river.waitFor({ state: "detached" });
+          await page.emulateMedia({ reducedMotion: "no-preference" });
+          await summary.press("Enter");
+          const trip = await river.evaluate(async svg => {
+            const drone = svg.querySelector(".drone");
+            const bottle = svg.querySelector(".bottle");
+            const start = drone.getBoundingClientRect().x;
+            const animations = svg.getAnimations({ subtree: true });
+            await Promise.all(animations.map(a => a.finished));
+            const hull = drone.getBoundingClientRect();
+            const waste = bottle.getBoundingClientRect();
+            return {
+              moved: hull.x > start,
+              caught: waste.x > hull.x && waste.right < hull.right,
+              stopped: svg.getAnimations({ subtree: true }).length === 0,
+            };
+          });
+          assert.deepEqual(trip, { moved: true, caught: true, stopped: true });
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        }
       }
       const route = page.locator(".band .route");
       const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5"].includes(number);
@@ -86,6 +117,12 @@ try {
       await page.locator("button.solution").click();
       await page.locator(".success").waitFor();
       assert.equal(await page.locator(".act-story:not(.closing)[open]").count(), 0);
+      if (number === "4.2") {
+        const image = page.locator(".success .workshop");
+        await image.evaluate(img => img.decode());
+        assert((await image.getAttribute("src")).includes("dispatched"));
+        assert(await page.locator(".success-actions button").evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+      }
       if (level.debrief) {
         assert.equal(plain(await page.locator(".debrief").innerText()), plain(level.debrief[lang]), number);
       } else {

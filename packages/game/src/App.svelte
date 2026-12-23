@@ -1,6 +1,8 @@
 <script lang="ts">
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
+  import Jetty from "./components/Jetty.svelte";
+  import dispatched from "./art/dispatched.png";
   import Welcome from "./components/Welcome.svelte";
   import { briefingArt } from "./lib/prologue.js";
   import ActStory from "./components/ActStory.svelte";
@@ -692,6 +694,9 @@
           {#if budgetResult?.kind === "treatment-budget" && budgetResult.comparison && ranCode === codeNow}
             <Comparison {lang} levelId={level.id} score={budgetResult.comparison} compost={outcome?.kind === "done" && level.id === "zero-emit-valley" ? projectCompostStock(level.map.tiles, outcome.result) : null} />
           {/if}
+          {#if level.id === "metadata-travels"}
+            <img class="field workshop" src={dispatched} alt="" />
+          {/if}
           {#if level.debrief}
             <p class="debrief"><Rich text={level.debrief[lang]} /></p>
           {/if}
@@ -723,7 +728,13 @@
       {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
         <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
-        <img class="field" class:workshop={fieldArt.pixelated} src={fieldArt.src} alt="" />
+        {#if fieldArt.jetty}
+          {#if briefingOpen}
+            <div class="field jetty"><Jetty sailing={fieldArt.sailing} /></div>
+          {/if}
+        {:else}
+          <img class="field" class:workshop={fieldArt.pixelated} src={fieldArt.src} alt="" />
+        {/if}
         <div class="story">
           <p><Rich text={level.story[lang]} /></p>
           <p class="links">
@@ -1159,7 +1170,14 @@
     margin-bottom:14px;
   }
 
+  .field.jetty { max-height: 125px; }
   .field.workshop { image-rendering: pixelated; object-position: 50% 44%; }
+
+  .success .field {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+  }
 
   .story {
     display: grid;

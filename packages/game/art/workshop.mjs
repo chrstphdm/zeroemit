@@ -1,7 +1,6 @@
 // Original 512 x 192 pixel background for the association's desk.
 // Regenerate with Node 24, from any directory. The middle 84 rows also fit the briefing.
-import { writeFileSync } from 'node:fs';
-import { crc32, deflateSync } from 'node:zlib';
+import { canvas } from './canvas.mjs';
 
 const w = 512, h = 192;
 const palette = [
@@ -12,15 +11,7 @@ const palette = [
   '733730','ad4231','df542e','ff853d','ffa947','ffda62','6d7950','a29c53',
   '355955','427365','6a8b61','9ca75b','d7b85c','ffd379','ffe7ae','fff9dc',
 ];
-const pixels = new Uint8Array(w*h);
-const dot = (x,y,c) => { if (x>=0 && x<w && y>=0 && y<h) pixels[y*w+x]=c; };
-function box(x,y,width,height,c) {
-  for (let j=y;j<y+height;j++) for(let i=x;i<x+width;i++) dot(i,j,c);
-}
-function line(x,y,endX,endY,c) {
-  const n=Math.max(Math.abs(endX-x),Math.abs(endY-y),1);
-  for(let i=0;i<=n;i++) dot(Math.round(x+(endX-x)*i/n),Math.round(y+(endY-y)*i/n),c);
-}
+const { pixels, dot, box, line, pick, save } = canvas(w, h, palette);
 function panel(x,y,width,height,c,cut=2) {
   for(let j=0;j<height;j++) {
     const inset=Math.max(0,cut-Math.min(j,height-j-1));
@@ -32,10 +23,6 @@ function sprite(x,y,rows,colors,scale=1) {
     if (key!=='.') box(x+i*scale,y+j*scale,scale,scale,colors[key]);
   }));
 }
-// A fixed stipple for foliage and the grain of the desk.
-let state=252;
-function pick(n) { state=(Math.imul(1664525,state)+1013904223)>>>0;return Math.floor(state*n/4294967296); }
-
 // Across the water, the first light catches the orchard and the brick works.
 box(0,0,w,h,46);
 for(const [y,c,offset] of [[3,21,0],[12,20,7],[20,19,4],[32,40,9]]) {
@@ -200,21 +187,6 @@ panel(57,169,63,12,1,5);panel(57,168,61,10,32,4);panel(59,168,57,7,34,3);
 box(64,169,42,1,35);box(63,171,3,3,9);box(109,171,3,3,9);
 for(let i=0;i<3;i++)line(57,171+i,49,170+i,18);
 
-function uint(n) {const b=Buffer.alloc(4);b.writeUInt32BE(n);return b;}
-function chunk(type,data) {
-  const bytes=Buffer.concat([Buffer.from(type),data]);
-  return Buffer.concat([uint(data.length),bytes,uint(crc32(bytes))]);
-}
-function save(name) {
-  const rows=Buffer.alloc((w+1)*h);
-  for(let i=0;i<h;i++)rows.set(pixels.subarray(i*w,(i+1)*w),i*(w+1)+1);
-  writeFileSync(new URL('../src/art/'+name+'.png', import.meta.url),Buffer.concat([
-    Buffer.from('89504e470d0a1a0a','hex'),
-    chunk('IHDR',Buffer.concat([uint(w),uint(h),Buffer.from([8,3,0,0,0])])),
-    chunk('PLTE',Buffer.from(palette.join(''),'hex')),chunk('IDAT',deflateSync(rows,{level:9})),
-    chunk('IEND',Buffer.alloc(0)),
-  ]));
-}
 save('workshop');
 
 // In the later briefing, the technician has a destination for the pilot.

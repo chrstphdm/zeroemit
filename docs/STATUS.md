@@ -4,7 +4,7 @@
 
 ## État actuel
 
-**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.3 sont jouables dans le navigateur. Les actes 6 et 7 et la mission 10.1 utilisent la CLI. La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et la mission 10.1 utilisent la CLI. La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
@@ -30,6 +30,16 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Six relevés sous le saule et le budget du pont (#137, #68)
+
+La campagne de développement compte 36 missions navigateur et 12 exercices locaux. La mission 8.4 (`0ad20b8`, `c376342`) limite la file partagée du profil SLURM avec `executor.queueSize`. Le drone revient sous le saule avec une botte jaune. Au pont des ateliers, deux portoirs de trois flacons ouvrent 8.5 (`9612e29`, `61ded78`). Le bilan repliable compare les profils solo, duo et relay. Une réservation coûte le nombre de cœurs multiplié par la durée simulée, même pour les tentatives qui échouent. La clôture prépare le passage aux archives de l’autre côté de la frontière.
+
+Le leader a relevé deux pièges. Une réservation de CPU peut reproduire le bon pic sans borne explicite. La validation contrôle donc aussi la limite résolue dans le profil et l’absence de réglage global. Le relevé du saule ne clôt plus l’acte. Le niveau suivant confronte les deux côtés du pont à la même heure.
+
+Les 1 110 tests Vitest, les 15 contrôles du classement et des licences, les types, Svelte, le build et l’architecture passent. Nextflow 26.10.7 valide les deux programmes et configurations de départ et de référence ainsi que les trois profils. Nouvel enregistrement ciblé de 8.2 à 8.5 et de quatre configurations. Sonde de reprise native réussie. Seules les références et les empreintes des nouveaux cas sont ajoutées. Les programmes tournent localement et les profils SLURM sont inspectés sans soumission. Les durées et les coûts restent simulés.
+
+Huit parcours Chrome passent en français et anglais selon le scénario, dont les 36 missions hors ligne avec export et réimport. Les comparaisons de 4.8, 5.5 et 8.5 restent accessibles au clavier, sans déplacement de l’éditeur. Les dessins sont reproductibles. Avertissement de taille du bundle inchangé. Pas de nouvelle recette humaine ni de rejeu exhaustif de tous les exercices locaux. Prochaine étape de la feuille de route, le bonus local 8.6 et le choix de l’exécuteur de 9.1. Le cloud et la limitation du débit de soumission attendent des décisions séparées. Pas de push, bêta HD inchangée.
 
 ### 2026-12-23 — Le drone sous le pont (#68)
 

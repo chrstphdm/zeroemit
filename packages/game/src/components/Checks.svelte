@@ -3,6 +3,7 @@
   import type { CheckResult } from "../lib/checks.js";
   import { t, type Lang } from "../lib/i18n.js";
   import Icon from "./Icon.svelte";
+  import QueueComparison from "./QueueComparison.svelte";
   import Rich from "./Rich.svelte";
 
   interface Props {
@@ -10,9 +11,10 @@
     /** Null before the first run of this level. */
     results: CheckResult[] | null;
     lang: Lang;
+    compareProfiles: boolean;
   }
 
-  let { checks, results, lang }: Props = $props();
+  let { checks, results, lang, compareProfiles }: Props = $props();
 
   function title(check: Check): string {
     if ("launch_view" in check) {
@@ -22,7 +24,9 @@
     }
     if ("queue_window" in check) {
       const rule = check.queue_window;
-      return t(lang, "queueWindow", { count: rule.completed, limit: rule.max_in_flight, seconds: rule.deadline_ms / 1000 });
+      const args = { count: rule.completed, limit: rule.max_in_flight, seconds: rule.deadline_ms / 1000 };
+      return rule.max_cpu_ms === undefined ? t(lang, "queueWindow", args)
+        : t(lang, "queueBudget", { ...args, budget: rule.max_cpu_ms / 1000 });
     }
     if ("task_retry" in check) return t(lang, "taskRetry", { name: check.task_retry.process });
     if ("task_request" in check) return t(lang, "taskRequest", { name: check.task_request.process });
@@ -39,6 +43,8 @@
   }
 
   /** The rules only: the expected lines have their own block (Expected.svelte). */
+  const budget = $derived(checks.find(c => "queue_window" in c)?.queue_window);
+  const usesResources = $derived(budget?.max_cpu_ms !== undefined || checks.some(c => "task_request" in c));
   const rules = $derived(checks.flatMap((check, i) => ("stdout" in check || "view" in check ? [] : [{ check, r: results?.[i] ?? null }])));
 </script>
 
@@ -65,11 +71,17 @@
           <li class="check" class:ok={item.ok} class:ko={!item.ok}>
             <p class="title">
               <span class="mark"><Icon name={item.ok ? "check" : "cross"} /></span>
-              <span>{t(lang, checks.some(c => "task_request" in c) ? "profileResources" : "profileRule")}</span>
+              <span>{t(lang, usesResources ? "profileResources" : "profileRule")}</span>
               <span class="state">{t(lang, item.ok ? "passed" : "failed")}</span>
             </p>
             {#if item.tasks}
               <p class="state">{t(lang, "queueResult", { tasks: item.tasks, peak: item.peak, seconds: item.seconds })}</p>
+            {/if}
+            {#if item.coreSeconds !== undefined}
+              <p class="cost">{t(lang, "queueCost", { n: item.coreSeconds })}</p>
+              {#if compareProfiles && item.tasks === budget?.completed}
+                <QueueComparison {lang} peak={item.peak} seconds={item.seconds} coreSeconds={item.coreSeconds} />
+              {/if}
             {/if}
           </li>
         {/if}
@@ -134,6 +146,12 @@
     margin-left: auto;
     font-size: 13px;
     color: var(--mute);
+  }
+
+  .cost {
+    font-size: 13px;
+    color: var(--ink);
+    margin-bottom: 8px;
   }
 
   .ok .state {

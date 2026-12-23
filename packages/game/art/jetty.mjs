@@ -140,6 +140,45 @@ for(let i=0;i<240;i++) {
 }
 save('jetty');
 
+// Two racks on the bridge parapet, one from each side of the crossing.
+function survey() {
+  const { pixels: scene, box, line, save }=canvas(384,144,palette);
+  for(let y=0;y<144;y++) {
+    const source=y*width+128;
+    scene.set(pixels.subarray(source,source+384),y*384);
+  }
+  box(0,86,384,58,9);
+  for(let y=86;y<144;y+=14) {
+    box(0,y,384,12,11);
+    box(0,y,384,2,13);
+    for(let i=0;i<16;i++)box((17*i+y*11)%384,y+3+i%8,8+i,1,10);
+  }
+  for(const [x,cap] of [[85,34],[202,42]]) {
+    box(x-3,90,110,7,8);
+    box(x,65,99,28,1);
+    box(x+2,67,95,24,3);
+    for(let i=0;i<3;i++) {
+      const left=x+8+30*i;
+      box(left,53,22,34,1);box(left+2,54,18,31,43);
+      box(left+3,56,16,6,44);box(left+3,63,16,20,19);
+      box(left+4,55,2,26,45);
+      box(left+3,48,16,8,1);box(left+4,50,14,4,43);
+      box(left+1,43,20,9,1);box(left+2,44,18,6,cap);
+      box(left+2,44,18,1,38);
+      for(let j=0;j<4;j++)box(left+3+j*4,45,1,4,cap+1);
+      box(left+2,66,18,11,38);
+      box(left+5,69,11,1,9);box(left+5,72,6+i*2,1,9);
+    }
+    box(x,80,99,10,1);box(x+1,81,97,8,12);box(x+1,81,97,2,15);
+    for(const post of [x+1,x+92]) {
+      box(post,67,6,22,9);box(post,67,4,22,13);
+      line(post,68,post+4,68,15);box(post+1,84,2,2,3);
+    }
+  }
+  save('survey-racks');
+}
+survey();
+
 // A three-quarter view. The open mesh conveyor runs between the floats.
 // Origin (64, 56) is at the waterline directly below the mast.
 function skimmer(running) {

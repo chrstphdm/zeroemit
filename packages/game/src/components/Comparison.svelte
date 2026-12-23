@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ComparisonTable from "./ComparisonTable.svelte";
   import type { Lang } from "../lib/i18n.js";
   import type { Score } from "../lib/competition.js";
   import { references } from "../lib/reference-scores.js";
@@ -10,7 +11,6 @@
     compost: number | null;
   } = $props();
 
-  let open = $state(false);
   const axes = [
     { key: "depollution", fr: "Dépollution", en: "Cleanup", unit: { fr: "%", en: "%" } },
     { key: "wallTime", fr: "Durée simulée", en: "Simulated time", unit: { fr: "secondes", en: "seconds" } },
@@ -25,43 +25,19 @@
   const rows = $derived([score, ...(references[levelId] ?? [])]);
   const numbers = $derived(new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }));
 
-  function scale(axis: keyof Score, value: number) {
-    const maximum = axis === "depollution" ? 100 : Math.max(...rows.map(row => row[axis]));
-    return maximum === 0 ? 0 : 100 * value / maximum;
-  }
+  const columns = $derived(axes.map(axis => ({
+    label: axis[lang],
+    unit: axis.unit[lang],
+    values: rows.map(row => row[axis.key]),
+    ...(axis.key === "depollution" ? { maximum: 100 } : {}),
+  })));
 </script>
 
 {#if references[levelId]}
-  <details class="comparison" bind:open>
-    <summary>
-      <span>{lang === "fr" ? "Bilan de la tournée" : "Route report"}</span>
-      <span class="action">{lang === "fr" ? (open ? "Replier" : "Comparer") : (open ? "Collapse" : "Compare")}</span>
-    </summary>
-    <table aria-label={lang === "fr" ? "Ton essai et trois stratégies de référence" : "Your run and three reference strategies"}>
-      <thead>
-        <tr>
-          <th scope="col">{lang === "fr" ? "Stratégie" : "Strategy"}</th>
-          {#each axes as axis}
-            <th scope="col">{axis[lang]} <span>{axis.unit[lang]}</span></th>
-          {/each}
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as row, index}
-          <tr class:player={index === 0}>
-            <th scope="row">{routes[index]}</th>
-            {#each axes as axis}
-              <td>
-                {numbers.format(row[axis.key])}
-                <span class="track" aria-hidden="true">
-                  <span class="bar" style:width={scale(axis.key, row[axis.key]) + "%"}></span>
-                </span>
-              </td>
-            {/each}
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+  <ComparisonTable {lang} {columns} labels={routes}
+    title={lang === "fr" ? "Bilan de la tournée" : "Route report"}
+    caption={lang === "fr" ? "Ton essai et trois stratégies de référence" : "Your run and three reference strategies"}
+    heading={lang === "fr" ? "Stratégie" : "Strategy"}>
     {#if valley}
       <p class="compost">
         {lang === "fr" ? "Compost produit" : "Compost produced"}
@@ -71,113 +47,10 @@
     <p>{lang === "fr"
       ? "La simulation utilise 4 CPU. Chaque tâche dure une seconde."
       : "The simulation uses 4 CPU cores. Each task takes one second."}</p>
-  </details>
+  </ComparisonTable>
 {/if}
 
 <style>
-  .comparison {
-    grid-column: 1 / -1;
-    min-width: 0;
-    color: var(--treated-deep);
-    border-top: 1px solid currentColor;
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 40px;
-    list-style: none;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .action {
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  summary:hover .action {
-    text-decoration-thickness: 2px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    color: var(--ink);
-    font-size: 13px;
-    line-height: 1.25;
-  }
-
-  th {
-    text-align: left;
-    font-weight: 500;
-  }
-
-  thead th {
-    vertical-align: bottom;
-    padding-bottom: 6px;
-    color: var(--ink2);
-    font-size: 12px;
-  }
-
-  thead th:not(:first-child) {
-    width: 19%;
-    text-align: right;
-  }
-
-  thead span {
-    display: block;
-    font-weight: 400;
-  }
-
-  td {
-    padding: 6px 0 6px 8px;
-    text-align: right;
-    font-family: var(--font-code);
-  }
-
-  .player {
-    border-block: 1px solid var(--hair);
-    color: var(--treated-deep);
-  }
-
-  .player > * {
-    font-weight: 600;
-  }
-
-  .track, .bar {
-    display: block;
-    height: 4px;
-  }
-
-  .track {
-    margin-top: 3px;
-    background: var(--hair);
-  }
-
-  .bar {
-    background: var(--ink2);
-  }
-
-  .player .bar {
-    background: var(--treated-deep);
-  }
-
-  p {
-    margin-top: 8px;
-    color: var(--ink2);
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
   .compost {
     color: var(--ink);
     font-size: 14px;

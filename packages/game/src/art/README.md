@@ -14,7 +14,7 @@ Depuis la racine, `node packages/game/art/jetty.mjs` dessine le pont et les berg
 
 Dans les briefings 4.2 et 4.3, [Jetty.svelte](../components/Jetty.svelte) cadre la même arche. Le drone et la bouteille suivent chacun leur trajectoire jusqu’au ramassage. Les textes voisins portent le récit dans les deux langues. Le trajet est indépendant du rejeu du programme.
 
-Le même script produit `willow.png` pour la mission 8.4. Un cadrage plus serré montre le drone revenu sous le saule avec la petite botte jaune. La scène est fixe.
+Le même script produit `willow.png` pour la mission 8.4. Un cadrage plus serré montre le drone revenu sous le saule avec la petite botte jaune. La scène est fixe. En 8.5, `survey-racks.png` reprend le pont du premier départ. Deux portoirs de trois flacons correspondent aux prélèvements en aval et en amont.
 
 ## Carte de campagne
 

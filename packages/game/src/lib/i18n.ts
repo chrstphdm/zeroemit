@@ -79,6 +79,11 @@ const UI = {
   openFile: { fr: "Fichier affiché", en: "Displayed file" },
   profileEditor: { fr: "Éditeur, nextflow.config", en: "Editor, nextflow.config" },
   readOnly: { fr: "Lecture seule", en: "Read only" },
+  queueBudget: {
+    fr: "{count} tâches en {seconds} s simulées, {limit} places et {budget} secondes-cœur au plus",
+    en: "{count} tasks in {seconds} simulated seconds, at most {limit} slots and {budget} core-seconds",
+  },
+  queueCost: { fr: "Coût simulé · {n} secondes-cœur", en: "Simulated cost · {n} core-seconds" },
   queueWindow: {
     fr: "{count} tâches en {seconds} s simulées avec {limit} places au plus",
     en: "{count} tasks in {seconds} simulated seconds with at most {limit} slots",

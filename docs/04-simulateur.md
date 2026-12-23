@@ -405,6 +405,18 @@ Le réglage [`executor.queueSize`](https://docs.seqera.io/nextflow/reference/con
 
 En 8.4, le centre autorise trois places. Six tâches d’une seconde sur six cœurs prennent deux secondes simulées avec trois places. Quatre places donnent le même temps mais dépassent le quota. Une demande de deux cœurs pourrait produire le même pic avec une file non bornée. Le contrôle vérifie donc à la fois le plafond explicite du profil et les événements de la simulation.
 
+### Temps de calcul réservé en 8.5
+
+Le centre attribue six secondes-cœur à l’équipe pour six prélèvements au pont des ateliers. Chaque tâche dure une seconde simulée et demande au moins 2 Go de mémoire. La mesure du temps écoulé va du départ à la dernière fin. Le coût additionne les réservations de toutes les tentatives, y compris celles qui échouent. Une seconde avec deux cœurs réservés coûte deux secondes-cœur. Les coûts simulés de cette mission sont indépendants des crédits de traitement de l’acte 5.
+
+| Profil | Cœurs par tâche | Places | Durée simulée | Secondes-cœur |
+| --- | ---: | ---: | ---: | ---: |
+| `solo` | 1 | 1 | 6 s | 6 |
+| `duo` | 2 | 3 | 2 s | 12 |
+| `relay` | 1 | 3 | 2 s | 6 |
+
+Les trois configurations de référence vivent dans `conformance/config/bridge-*`. Leurs valeurs résolues sont enregistrées par Nextflow. Le test du jeu rejoue chaque profil sur les six relevés avec vingt graines et compare les données au bilan. Les coûts et les durées relèvent uniquement du jeu.
+
 ### Cloud batch simulé (prévu)
 
 - catalogue d'instances fictives (CPU, mémoire, prix horaire à la demande, prix spot) ;

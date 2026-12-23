@@ -310,6 +310,8 @@ Sept étapes reliées reprennent les disques et les lignes du Flux. Elles serven
 
 À l’ouverture du briefing de 4.3, le drone quitte le quai et recueille une bouteille entre ses deux coques. Le mouvement dure 3,2 secondes, puis le dessin reste fixe. Le joueur peut le revoir en rouvrant le briefing. En mouvement réduit, la bouteille est déjà dans le panier. La scène occupe la place du panorama existant. La vue Flux reste réservée au code du joueur.
 
+Sous le saule en 8.4, la même coque orange porte une botte jaune. En 8.5, les deux portoirs sur le parapet rappellent les deux groupes de trois prélèvements. Ces deux images sont fixes. Après une tournée complète en 8.5, le bilan repliable sous les vérifications compare l’essai à trois profils, y compris si le budget est dépassé. La durée et le coût simulés sont chiffrés et utilisent des échelles séparées. Toute modification du brouillon masque la comparaison précédente.
+
 ### Carte de campagne
 
 Sur ordinateur, le bouton « Carte » dans la liste des niveaux ouvre une fenêtre au-dessus de l’éditeur. Le dessin de la vallée reste fixe. Le tracé de la tournée se lit en pointillés pour les étapes à venir et en trait plein à partir d’une mission certifiée. Les numéros relient chaque étape à son titre dans le carnet de droite. Le point bleu cerclé marque la position actuelle, le cadenas une mission verrouillée et la coche une certification. Les compteurs des actes reflètent les certifications locales. On peut consulter un autre acte sans quitter son niveau.

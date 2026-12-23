@@ -1,4 +1,4 @@
-import { queueMetrics, type Check, type Infrastructure, type Launch } from "@zeroemit/levels";
+import { queueCpuMilliseconds, queueMetrics, type Check, type Infrastructure, type Launch } from "@zeroemit/levels";
 import { lintScript, resolveConfig, resolveExecutor, run } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
 import { challengeHost, treatmentScore } from "./competition.js";
@@ -38,19 +38,24 @@ export function runLevel(request: {
   }
   if (infrastructure?.model === "slurm" && request.launch?.profile?.length) {
     // The profiled execution alone cannot distinguish a global override.
+    const window = request.checks.find(c => "queue_window" in c)?.queue_window;
     let localByDefault = false;
     try {
       const config = files["nextflow.config"] ?? "";
       const defaults = resolveConfig(config);
-      const outsideProfile = (request.checks.some(c => "task_request" in c) &&
+      const needsResources = window?.max_cpu_ms !== undefined || request.checks.some(c => "task_request" in c);
+      const outsideProfile = (needsResources &&
         defaults.some(line => /^process\..*\b(cpus|memory|time|queue) = /.test(line))) ||
-        (request.checks.some(c => "queue_window" in c) && defaults.some(line => line.startsWith("executor.queueSize = ")));
+        (window !== undefined && defaults.some(line => line.startsWith("executor.queueSize = ")));
       localByDefault = resolveExecutor(config) === "local" && !outsideProfile;
     } catch {
       // An unsupported or invalid default profile cannot earn certification.
     }
     const { tasks, peak, milliseconds } = queueMetrics(result.taskSchedules ?? []);
+    const cost = window?.max_cpu_ms !== undefined
+      ? queueCpuMilliseconds(result.taskSchedules ?? []) : null;
     checks.push({ kind: "profile", tasks, peak, seconds: milliseconds / 1000,
+      ...(cost === null ? {} : { coreSeconds: cost / 1000 }),
       ok: localByDefault && result.status === "success" && result.simulatedExecutor === "slurm" && tasks > 0 });
   }
   return { result, checks };

@@ -2522,6 +2522,39 @@
         "D cpus=4 queue=big-y station=null note=null"
       ]
     },
+    "config/bridge-duo": {
+      "exit": 0,
+      "stdout": [
+        "executor.queueSize = 3",
+        "process.cpus = 2",
+        "process.executor = 'slurm'",
+        "process.memory = '2 GB'",
+        "process.queue = 'river'",
+        "process.time = '10 min'"
+      ]
+    },
+    "config/bridge-relay": {
+      "exit": 0,
+      "stdout": [
+        "executor.queueSize = 3",
+        "process.cpus = 1",
+        "process.executor = 'slurm'",
+        "process.memory = '2 GB'",
+        "process.queue = 'river'",
+        "process.time = '10 min'"
+      ]
+    },
+    "config/bridge-solo": {
+      "exit": 0,
+      "stdout": [
+        "executor.queueSize = 1",
+        "process.cpus = 1",
+        "process.executor = 'slurm'",
+        "process.memory = '2 GB'",
+        "process.queue = 'river'",
+        "process.time = '10 min'"
+      ]
+    },
     "config/merge": {
       "exit": 0,
       "stdout": [
@@ -3013,6 +3046,34 @@
           "executor.queueSize = 3",
           "process.executor = 'slurm'"
         ]
+      }
+    },
+    "levels/act-08-regional-centre/05-bridge-survey.yaml": {
+      "exit": 0,
+      "stdout": [
+        "P01: 32",
+        "P02: 31",
+        "P03: 32",
+        "P04: 47",
+        "P05: 48",
+        "P06: 47"
+      ],
+      "slurmConfig": {
+        "withoutProfile": [],
+        "withProfile": [
+          "executor.queueSize = 3",
+          "process.cpus = 1",
+          "process.executor = 'slurm'",
+          "process.memory = '2 GB'",
+          "process.queue = 'river'",
+          "process.time = '10 min'"
+        ],
+        "taskSettings": {
+          "cpus": 1,
+          "memory": 2147483648,
+          "time": 600000,
+          "queue": "river"
+        }
       }
     },
     "levels/examples/04-join-terrain.yaml": {

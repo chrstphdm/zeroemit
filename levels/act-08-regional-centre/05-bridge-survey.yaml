@@ -1,0 +1,176 @@
+id: bridge-survey
+act: 8
+order: 5
+kind: optimize
+mode: browser
+title:
+  fr: Les deux côtés du pont
+  en: Both sides of the bridge
+story:
+  fr: >
+    À sept heures, Rachel lève la main depuis le pont. D’un côté, Charles remplit
+    trois flacons en aval (P01 à P03). De l’autre, tu fais de même en amont
+    (P04 à P06). Les flacons du village voisin attendent déjà au centre.
+    « Il faut leur laisser assez de temps de calcul. » Une tâche dure une seconde
+    simulée et demande au moins 2 GB. Chaque cœur réservé pendant une seconde
+    coûte une seconde-cœur, même en cas d’échec. Après un essai, compare les
+    trois profils sous les vérifications.
+  en: >
+    At seven Rachel raises her hand on the bridge. Charles fills three bottles
+    downstream (P01 to P03) while you fill three upstream (P04 to P06).
+    Samples from the next village are already in the tray at the centre.
+    “We need to leave them enough computing time.” Each task takes one
+    simulated second and needs at least 2 GB. Each core reserved for a second
+    costs one core-second, even if the task fails. Run once and compare the
+    three profiles under Checks.
+goal:
+  fr: >
+    Règle `cluster` pour tenir dans 3 places, 2 s simulées et 6 secondes-cœur.
+  en: >
+    In `cluster`, finish six readings within 3 slots, 2 simulated seconds and 6 core-seconds.
+debrief:
+  fr: >
+    Les trois flacons prélevés en amont contiennent déjà au moins 47 unités
+    de polluants éternels. Charles remet le bouchon du dernier flacon.
+    « On aurait pu passer l’hiver à chercher sous ce pont. »
+  en: >
+    All three upstream samples already contain at least 47 units of forever
+    pollutants. Charles screws the cap back onto the last bottle.
+    “We could’ve spent the whole winter looking under this bridge.”
+concepts: [profiles, cpus, memory, queueSize]
+launch: {profile: [cluster]}
+infrastructure: {model: slurm, cpus: 6, memory: '12 GB', minimumTaskMemory: '2 GB'}
+map:
+  threshold: 10
+  tiles:
+    - {tile: P01, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: P02, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 31}}
+    - {tile: P03, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: P04, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 47}}
+    - {tile: P05, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 48}}
+    - {tile: P06, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 47}}
+starter:
+  main.nf: &main |
+    process SIEVE {
+        input:
+        path reading
+
+        output:
+        path 'treated.json'
+
+        script:
+        """
+        station sieve --in ${reading} --out treated.json
+        """
+    }
+
+    workflow {
+        readings = channel.fromPath('map/tiles/*.json')
+        SIEVE(readings).view { f ->
+            def t = new groovy.json.JsonSlurper().parseText(f.text)
+            "${t.tile}: ${t.pollutants.forever}"
+        }
+    }
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+            process.cpus = 2
+            process.memory = '2 GB'
+            process.time = '10 min'
+            process.queue = 'river'
+            executor.queueSize = 3
+        }
+    }
+checks:
+  - exit: success
+  - queue_window: {max_in_flight: 3, completed: 6, deadline_ms: 2000, max_cpu_ms: 6000}
+  - view:
+      unordered: true
+      lines: ["P01: 32", "P02: 31", "P03: 32", "P04: 47", "P05: 48", "P06: 47"]
+  - task_outputs:
+      name: treated.json
+      contents:
+        - |
+          {
+            "tile": "P01",
+            "zone": "P",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 32
+            }
+          }
+        - |
+          {
+            "tile": "P02",
+            "zone": "P",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 31
+            }
+          }
+        - |
+          {
+            "tile": "P03",
+            "zone": "P",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 32
+            }
+          }
+        - |
+          {
+            "tile": "P04",
+            "zone": "P",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 47
+            }
+          }
+        - |
+          {
+            "tile": "P05",
+            "zone": "P",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 48
+            }
+          }
+        - |
+          {
+            "tile": "P06",
+            "zone": "P",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 47
+            }
+          }
+hints:
+  - fr: "Le profil de départ tient le délai. Regarde le coût des six tâches dans le bilan. Combien de cœurs réserves-tu pour chacune ?"
+    en: "The starter profile meets the deadline. Look at the cost of the six tasks in the report. How many cores do you reserve for each one?"
+  - fr: "Dans cette simulation, réserver un second cœur ne raccourcit pas le travail du tamis. Réduire le nombre de places risque de faire attendre les prélèvements."
+    en: "In this simulation a second core does not make the sieve faster. Reducing the number of slots can make samples wait longer."
+  - fr: "Dans `cluster`, utilise `process.cpus = 1` et garde `executor.queueSize = 3` avec 2 GB par tâche."
+    en: "In `cluster`, use `process.cpus = 1` and keep `executor.queueSize = 3` with 2 GB per task."
+solution:
+  main.nf: *main
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+            process.cpus = 1
+            process.memory = '2 GB'
+            process.time = '10 min'
+            process.queue = 'river'
+            executor.queueSize = 3
+        }
+    }
+docs:
+  - https://docs.seqera.io/nextflow/reference/process/directives
+  - https://docs.seqera.io/nextflow/reference/config/executor

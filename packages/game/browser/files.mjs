@@ -129,6 +129,33 @@ try {
     }
     await page.locator(".checks").scrollIntoViewIfNeeded();
     await shot("slots");
+    await page.locator(".success-actions button").click();
+    await page.locator(".head .num").filter({hasText:"8.5"}).waitFor();
+    await layout();
+    await page.locator(".briefing img").evaluate(img => img.decode());
+    await shot("bridge");
+    const startConfig = await editor.innerText();
+    const report = page.locator(".checks details.comparison");
+    for (const cpus of [2, 1]) {
+      if (cpus === 1) {
+        await replace(startConfig.replace("process.cpus = 2", "process.cpus = 1"));
+        await report.waitFor({state: "detached"});
+      }
+      await run.click();
+      await end.click();
+      await report.waitFor();
+      assert.equal(await success.count(), cpus === 1 ? 1 : 0);
+      assert.equal(await report.getAttribute("open"), null);
+      const rect = await editor.boundingBox();
+      await report.locator("summary").press("Enter");
+      await report.scrollIntoViewIfNeeded();
+      assert.deepEqual(await editor.boundingBox(), rect);
+      const scores = await report.locator("tbody tr").evaluateAll(rows => rows.map(row =>
+        [...row.querySelectorAll("td")].map(cell => Number(cell.textContent.trim()))));
+      assert.deepEqual(scores, [[3, 2, cpus * 6], [1, 6, 6], [3, 2, 12], [3, 2, 6]]);
+      assert(await report.evaluate(el => el.scrollWidth <= el.clientWidth));
+      await shot("profiles-" + cpus);
+    }
     await page.goto(new URL("#/close-the-chain", process.env.GAME_URL).href);
     for (let i=1;i<=3;i++) {
       await page.locator(".head .num").filter({hasText:"5."+i}).waitFor();

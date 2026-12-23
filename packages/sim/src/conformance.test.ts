@@ -247,6 +247,13 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
               // Native Nextflow resolves the limit. Only the simulator owns the clock.
               expect(want.slurmConfig?.withProfile).toContain(`executor.queueSize = ${result.simulatedQueueSize}`);
               expect(want.slurmConfig?.withoutProfile).toEqual([]);
+              if (check.queue_window.max_cpu_ms !== undefined) {
+                const native = want.slurmConfig?.taskSettings;
+                expect(native).toBeDefined();
+                for (const schedule of result.taskSchedules!) {
+                  for (const settings of Object.values(schedule.taskSettings)) expect(settings).toMatchObject(native!);
+                }
+              }
             }
             if ("task_retry" in check) {
               const retry = check.task_retry;

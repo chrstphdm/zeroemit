@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { parseLevel } from "@zeroemit/levels";
 import { levelSource, program } from "./level-source.js";
 import { runLevel } from "./run-level.js";
+import { bridgeProfiles } from "./reference-scores.js";
 import { projectTreatedTiles } from "./treated-tiles.js";
 
 const raw = readFileSync(new URL("../../../../levels/act-08-regional-centre/01-regional-queue.yaml", import.meta.url), "utf8");
@@ -94,4 +95,31 @@ it("meets the deadline without borrowing slots or leaking queueSize out of the c
     expect(checks.find(c => c.kind === "queue-window")?.ok).toBe(false);
   }
   expect(exercise("executor.queueSize = 3\n" + source.solution).checks.every(c => c.ok)).toBe(false);
+});
+
+it("replays each bridge profile on the same six samples and rejects a fast run over budget", () => {
+  const parsed = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/05-bridge-survey.yaml", import.meta.url), "utf8"));
+  if (!parsed.ok) throw Error("Invalid bridge survey");
+  const lesson = parsed.level;
+  const source = levelSource(lesson);
+  const exercise = (config: string, name = "cluster", seed = 0) => runLevel({
+    ...program(source, config), infrastructure: lesson.infrastructure!, launch: { profile: [name] }, checks: lesson.checks, seed,
+  });
+  const expected = exercise(source.solution);
+  expect(expected.checks.every(c => c.ok)).toBe(true);
+  for (const { name, ...metrics } of bridgeProfiles) {
+    const dir = new URL("../../../../conformance/config/bridge-" + name + "/", import.meta.url);
+    const config = readFileSync(new URL("nextflow.config", dir), "utf8");
+    expect(readFileSync(new URL("profile", dir), "utf8").trim()).toBe(name);
+    for (let seed = 0; seed < 20; seed++) {
+      const { result, checks } = exercise(config, name, seed);
+      expect([...result.stdout].sort()).toEqual([...expected.result.stdout].sort());
+      expect(checks.at(-1)).toMatchObject({ kind: "profile", tasks: 6, ok: true, ...metrics });
+      expect(checks.every(c => c.ok)).toBe(name === "relay");
+    }
+  }
+  expect(exercise(source.starter).checks.at(-1)).toMatchObject({ seconds: 2, coreSeconds: 12 });
+  expect(exercise(source.starter).checks.every(c => c.ok)).toBe(false);
+  expect(exercise(source.solution.replace("2 GB", "1 GB")).checks.every(c => c.ok)).toBe(false);
+  expect(exercise("process.cpus = 1\n" + source.solution).checks.every(c => c.ok)).toBe(false);
 });

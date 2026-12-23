@@ -97,7 +97,7 @@ Indice : à l'échelle du pays, un gradient vers l'amont.
 2. **A** Demander les bonnes ressources par station : `cpus`, `memory`, `time`, `queue`.
 3. **R** L'extracteur est tué par manque de mémoire sur les grosses tuiles : `memory { 4.GB * task.attempt }`, `errorStrategy 'retry'`.
 4. **O** Partager la file avec une autre équipe. Régler `executor.queueSize` pour finir à temps sans empiéter sur ses places. Le débit de soumission et le regroupement par lots restent à étudier.
-5. **O** Réserver juste ce qu'il faut : minimiser le coût sans faire échouer de tâches.
+5. **O** Au pont des ateliers, comparer trois profils et respecter le budget en secondes-cœur sans dépasser le délai ni le nombre de places.
 6. **A** (bonus, local réel) Lancer le pipeline sur le cluster SLURM en conteneurs.
 
 ## Acte 9 — La flotte mondiale (le continent · cloud · navigateur simulé · ~6 niveaux)

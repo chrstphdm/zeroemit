@@ -775,7 +775,7 @@
       {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
         <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
       {/if}
-      <Checks checks={level.checks} results={visibleResults} {lang} />
+      <Checks checks={level.checks} results={visibleResults} {lang} compareProfiles={level.id === "bridge-survey" && ranCode === codeNow} />
     </div>
   </main>
 </div>

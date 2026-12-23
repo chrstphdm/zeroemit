@@ -43,6 +43,7 @@ const UI = {
   rereadStory: { fr: "Relire", en: "Read again" },
   act: { fr: "Acte", en: "Act" },
   levels: { fr: "Niveaux", en: "Levels" },
+  localAct: { fr: "exercices locaux avec Nextflow · voir le README", en: "local Nextflow exercises · see README" },
   actLocked: { fr: "pas encore dans le navigateur", en: "not in the browser yet" },
   stateDone: { fr: "certifié", en: "certified" },
   certifiedOne: { fr: "certifié", en: "certified" },
@@ -200,8 +201,8 @@ const UI = {
   certifiedLead: { fr: "Niveau certifié", en: "Level certified" },
   score: { fr: "Score local", en: "Local score" },
   scoreNote: {
-    fr: "Le score local compte les indices ouverts. Le classement ne voit que ta solution.",
-    en: "The local score counts the hints you opened. The leaderboard only sees your solution.",
+    fr: "Chaque indice ouvert réduit le score. Ton programme reste sur cet appareil.",
+    en: "Each hint you open reduces your score. Your program stays on this device.",
   },
   next: { fr: "Niveau suivant", en: "Next level" },
   lastOfAct: { fr: "Dernier niveau disponible pour l'instant. La suite arrive bientôt.", en: "The last level available for now. More is on the way." },

@@ -28,10 +28,13 @@ debrief:
     Le digesteur reçoit de nouveau les boues et le certificat tient compte des filtres
     usagés. Le lendemain, Rachel t’envoie deux photos de J02 prises à un jour
     d’intervalle. Sur la seconde, la mousse blanche est revenue.
+    Pour les comparer aux autres relevés, retrouve Rachel au centre régional
+    dans le navigateur, au début de l’acte 8.
   en: >
     The digester gets the sludge again and the certificate now covers the spent filters.
     The next day Rachel sends you two photos of J02 taken a day apart. In the second one
-    the white foam is back.
+    the white foam is back. To compare the pictures with the other readings,
+    meet Rachel at the regional centre in your browser at the start of Act 8.
 concepts: [nf-test, snapshot, update-snapshot]
 map:
   threshold: 5

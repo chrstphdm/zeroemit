@@ -31,6 +31,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Le drone sous le pont (#68)
+
+Dans la version de développement, `b527a31` montre le drone de surface à quai en 4.2. Le PC affiche la liaison rétablie vers A02 lors de la certification. Dans le briefing de 4.3, le drone remonte le courant et recueille une bouteille. Le départ dure 3,2 secondes et se rejoue en rouvrant le briefing. Le réglage de mouvement réduit affiche directement la scène finale. Les trois nouveaux dessins sont reproductibles avec Node 24, les deux vues du bureau restent identiques. La scène appartient au récit. Les tuiles, la trace du tamis, les scores et les programmes sont inchangés.
+
+Les 1 083 tests Vitest, les 15 tests du classement et des licences, les types, Svelte, le build du jeu et les frontières passent. Huit parcours Chrome passent, dont les 34 missions en français et en anglais hors ligne, l’export et la reprise. Contrôle du départ et du retour au briefing au clavier, du mode réduit et du cadrage de 1 100 × 600 à 1 920 × 600, avec 1 280 × 720 et 1 440 × 900. Le contrôle visuel signale six écarts existants de taille de police et de rayon ailleurs dans App.svelte. Avertissement de taille du bundle inchangé. Pas de nouveau rejeu Nextflow ni d’essai humain. À observer en séance, la distinction entre le ramassage en surface et le tamis qui traite la terre. Aucun push ni changement de la bêta HD.
+
 ### 2026-12-23 — Le PC de l’association (#68)
 
 Dans le prologue bilingue de sept pages, le joueur développe des logiciels et découvre Nextflow pour aider Rachel. L’équipe ramasse les déchets à la main. Les essais photographiés du tamis expliquent les relevés d’avant et d’après, même pendant l’arrêt de la station. Le script de réception bloqué sur la fiche du dépôt revient en 2.1. Le premier démarrage du tamis et la destination manquante du drone se résolvent en 4.1 et 4.2. Le trajet du drone fait partie du récit. La simulation traite les lots de terre au tamis.

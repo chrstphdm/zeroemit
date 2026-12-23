@@ -98,6 +98,19 @@ try {
   await page.goto(root.href);
   assert.match(await enter.innerText(), /Resume\s+4\.1/);
 
+  // A distinct service worker URL installs a waiting version in this isolated context.
+  await page.evaluate(() => navigator.serviceWorker.register("./sw.js?update-test").then(() => true));
+  const reload = page.locator(".welcome .update button");
+  await reload.waitFor();
+  assert.match(await reload.innerText(), /Reload/);
+  await Promise.all([page.waitForEvent("load"), reload.click()]);
+  await enter.waitFor();
+  assert.equal(await reload.count(), 0);
+  assert.match(await enter.innerText(), /Resume\s+4\.1/);
+  await page.goto(new URL("#/pollutants-map", root).href);
+  await page.locator(".head .num").filter({ hasText: "1.2" }).waitFor();
+  assert.match(await code.innerText(), /a draft/);
+
   const narrow = await browser.newPage({ viewport: { width: 390, height: 844 } });
   narrow.on("pageerror", error => errors.push(error.message));
   narrow.setDefaultTimeout(7500);
@@ -113,7 +126,7 @@ try {
   await narrow.locator(".narrow .pill:focus").press("Space");
   await narrow.locator(".cm-content").waitFor();
   assert.deepEqual(errors, []);
-  console.log("Welcome, keyboard, locale, resume, draft, offline, direct links and narrow screen without storage passed");
+  console.log("Welcome, keyboard, locale, resume, draft, offline, update, direct links and narrow screen without storage passed");
 } finally {
   await browser.close();
 }

@@ -507,7 +507,7 @@
 <Patterns />
 {#if welcome}
   <Welcome {sim} {lang} {returning} {level} count={certifiedCount(progress.value)} persistent={progress.persistent}
-    onlang={(l) => progress.setLang(l)} onenter={enterGame} />
+    onlang={(l) => progress.setLang(l)} onenter={enterGame} onupdate={update ? applyUpdate : null} />
 {/if}
 <div hidden={welcome}>
 <section class="narrow" class:anyway aria-labelledby="narrow-title">

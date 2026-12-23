@@ -10,7 +10,7 @@
   import FirstTile from "./FirstTile.svelte";
   import ExampleFlow from "./ExampleFlow.svelte";
 
-  let { lang, level, count, returning, persistent, sim, onlang, onenter }: {
+  let { lang, level, count, returning, persistent, sim, onlang, onenter, onupdate }: {
     lang: Lang;
     level: Level;
     count: number;
@@ -19,6 +19,7 @@
     sim: SimClient;
     onlang: (lang: Lang) => void;
     onenter: () => void;
+    onupdate: (() => void) | null;
   } = $props();
 
   const first = levelsOfAct(1)[0]?.level;
@@ -51,6 +52,12 @@
 <main class="welcome" aria-labelledby="welcome-title">
   <header>
     <div class="brand">Zero Emit</div>
+    {#if onupdate}
+      <div class="update" role="status">
+        {t(lang, "updateReady")}
+        <button type="button" class="pill" onclick={onupdate}>{t(lang, "updateApply")}</button>
+      </div>
+    {/if}
     <Language {lang} {onlang} />
     {#if !last}
       <button class="go direct" type="button" onclick={onenter}>
@@ -132,6 +139,8 @@
   }
   button { cursor:pointer; }
   .brand { margin-right:auto; font-size:26px; font-weight:700; letter-spacing:-.04em; }
+  .update { display:flex; align-items:center; gap:12px; font-size:14px; }
+  header:has(.update) { flex-wrap:wrap; padding-block:8px; }
   .direct, .back {
     display:flex;
     align-items:center;

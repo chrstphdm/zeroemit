@@ -74,6 +74,9 @@ starter: |
   }
 checks:
   - exit: success
+  - launch_view: {lines: ["A02: 10"]}
+  - launch_view: {launch: {params: {threshold: 60, budget: 2}}, lines: ["A02: 10", "A04: 8"], unordered: true}
+  - launch_view: {launch: {params: {threshold: 40, budget: 3}}, lines: ["A02: 10", "A03: 5", "A04: 8"], unordered: true}
   - uses_operator: filter
   - uses_operator: take
   - view:

@@ -4,9 +4,8 @@ import { resolveScope } from "./resolve.js";
 
 export type SimulatedExecutor = "local" | "slurm";
 
-/** Read a single global executor. Per-process dispatch and scheduler options
- * would require a different resource model and must not silently take effect. */
-export function configuredExecutor(scope: ConfigScope): SimulatedExecutor {
+/** Read a single global executor and its shared admission limit. */
+export function configuredExecutor(scope: ConfigScope): { name: SimulatedExecutor; queueSize?: number } {
   const process = scope.children.get("process");
   const executor = scope.children.get("executor");
   if (executor !== undefined && !(executor instanceof ConfigScope)) {
@@ -25,20 +24,26 @@ export function configuredExecutor(scope: ConfigScope): SimulatedExecutor {
   if (byProcess !== undefined && byName !== undefined && byProcess !== byName) {
     throw new UnsupportedFeature("Conflicting `executor.name` and `process.executor` settings");
   }
-  const name = byProcess !== undefined ? byProcess : byName;
-  if (name === undefined) return "local";
+  const selected = byProcess !== undefined ? byProcess : byName;
+  const name = selected === undefined ? "local" : selected;
   if (name !== "local" && name !== "slurm") {
     throw new UnsupportedFeature("An executor other than the literal 'local' or 'slurm'");
   }
   if (name === "slurm") {
     for (const key of executor?.children.keys() ?? []) {
-      if (key !== "name") throw new UnsupportedFeature(`\`executor.${key}\` on a simulated queue`);
+      if (key !== "name" && key !== "queueSize") throw new UnsupportedFeature(`\`executor.${key}\` on a simulated queue`);
     }
   }
-  return name;
+  const queueSize = executor?.children.get("queueSize");
+  if (queueSize === undefined) return { name };
+  if (name !== "slurm") throw new UnsupportedFeature("`executor.queueSize` outside a simulated SLURM queue");
+  if (typeof queueSize !== "number" || !Number.isSafeInteger(queueSize) || queueSize < 0 || queueSize > 2147483647) {
+    throw new UnsupportedFeature("An `executor.queueSize` outside the integer range 0 to 2147483647");
+  }
+  return { name, queueSize };
 }
 
 /** Resolve configuration only. No queue is created and no task is submitted. */
 export function resolveExecutor(source: string, profiles: readonly string[] = []): SimulatedExecutor {
-  return configuredExecutor(resolveScope(source, { profiles }));
+  return configuredExecutor(resolveScope(source, { profiles })).name;
 }

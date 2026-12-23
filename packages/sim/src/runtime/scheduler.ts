@@ -101,6 +101,7 @@ export const SIMULATED_TASK_MS = 1000;
  * that wait for resources register a wake-up, called in registration order when a task ends.
  */
 export class ResourcePool {
+  private inFlight = 0;
   private usedCpus = 0;
   private usedMemory = 0;
   private readonly waiters: (() => void)[] = [];
@@ -111,18 +112,23 @@ export class ResourcePool {
     readonly model: "local" | "slurm" = "local",
     /** Simulated working set in bytes. Zero preserves the reservation-only model. */
     readonly minimumTaskMemory = 0,
+    /** Nextflow's grid default is 100 tasks across all processes. Zero removes only this limit. */
+    readonly queueSize = model === "slurm" ? 100 : 0,
   ) {}
 
   fits(cpus: number, memory: number): boolean {
-    return this.usedCpus + cpus <= this.cpus && this.usedMemory + memory <= this.memory;
+    return (this.queueSize === 0 || this.inFlight < this.queueSize) &&
+      this.usedCpus + cpus <= this.cpus && this.usedMemory + memory <= this.memory;
   }
 
   acquire(cpus: number, memory: number): void {
+    this.inFlight++;
     this.usedCpus += cpus;
     this.usedMemory += memory;
   }
 
   release(cpus: number, memory: number): void {
+    this.inFlight--;
     this.usedCpus -= cpus;
     this.usedMemory -= memory;
   }

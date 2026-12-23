@@ -44,6 +44,16 @@ describe("one static retry in a simulated SLURM queue", () => {
     ]);
   });
 
+  it("returns a shared queue slot on failure before attempting the retry", () => {
+    const result = run(program.replace("of('a')", "of('a', 'b')"), {
+      ...options, taskExecutor: record,
+      files: { "nextflow.config": profile.replace("cluster {", "cluster { executor.queueSize = 1\n") },
+    });
+    expect(result.stdout.sort()).toEqual(["record a:1:2:8 GB", "record b:2:2:8 GB"]);
+    const starts = result.taskSchedules![0]!.events.filter((e) => e.phase === "start");
+    expect(starts.map((e) => [e.time, e.active])).toEqual([[0, 1], [1000, 1], [2000, 1], [3000, 1]]);
+  });
+
   it("keeps inputs and indices paired, reserving all memory for each retry", () => {
     const result = play(program.replace("of('a')", "of('a', 'b')"));
     expect(result.stdout.sort()).toEqual(["record a:1:2:8 GB", "record b:2:2:8 GB"]);

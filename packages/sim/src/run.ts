@@ -51,6 +51,8 @@ export interface RunError {
 export interface RunResult {
   /** Present only when the configuration matches the declared infrastructure. */
   simulatedExecutor?: SimulatedExecutor;
+  /** Explicit executor.queueSize only. Zero means no queue cap. */
+  simulatedQueueSize?: number;
   status: "success" | "error";
   /** Standard output (`println` and `view`), launch directory prefix removed, as in docs/07-format-niveau.md. */
   stdout: string[];
@@ -126,7 +128,7 @@ export function run(script: string, options: RunOptions = {}): RunResult {
     const scope = config !== undefined || options.launch !== undefined
       ? resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] })
       : undefined;
-    const executor = scope ? configuredExecutor(scope) : "local";
+    const { name: executor, queueSize } = scope ? configuredExecutor(scope) : { name: "local" as const };
     if (executor !== (world?.model ?? "local")) {
       throw new SimulationError(world?.model === "slurm"
         ? "The simulated SLURM queue requires process.executor = 'slurm' in the selected profile. The configuration selects 'local'."
@@ -145,8 +147,10 @@ export function run(script: string, options: RunOptions = {}): RunResult {
           throw new SimulationError("minimumTaskMemory requires a simulated SLURM queue and a positive size within its memory capacity.");
         }
       }
-      scheduler = new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, memory.bytes, world.model, minimum));
+      const pool = new ResourcePool(world.cpus, memory.bytes, world.model, minimum, queueSize);
+      scheduler = new Scheduler(new SimulatedCompletion(random), pool);
       result.simulatedExecutor = executor;
+      if (queueSize !== undefined) result.simulatedQueueSize = queueSize;
     }
     const network = new Network(random, tracer, scheduler);
     const host: InterpreterHost = {

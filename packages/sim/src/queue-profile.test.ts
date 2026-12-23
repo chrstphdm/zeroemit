@@ -11,7 +11,7 @@ profiles {
   }
 }
 `;
-const pipeline = `
+const readProcess = `
 process READ {
     input:
     path sample
@@ -20,7 +20,8 @@ process READ {
     script:
     "read \${sample}"
 }
-
+`;
+const pipeline = `${readProcess}
 workflow {
     READ(channel.fromPath('batch/*.txt')).view { f -> f.text.trim() }
 }
@@ -55,7 +56,10 @@ describe("executor selected by profile (ADR 0028)", () => {
     "process { withName: READ { executor = 'local' } }",
     "process { withLabel: foo { executor = 'local' } }",
     "process.executor = 'local'\nexecutor.name = 'slurm'",
-    "process.executor = 'slurm'\nexecutor.queueSize = 1",
+    "executor.queueSize = 1",
+    "process.executor = 'local'\nexecutor.queueSize = 0",
+    ...["-1", "1.5", "2147483648", "'3'", "true", "null", "[2]"].map(value =>
+      `process.executor = 'slurm'\nexecutor.queueSize = ${value}`),
     "process.executor = 'slurm'\nexecutor.submitRateLimit = '2 sec'",
   ])("rejects unsupported dispatch before execution: %s", (source) => {
     const submit = vi.fn(taskExecutor);
@@ -87,6 +91,46 @@ describe("executor selected by profile (ADR 0028)", () => {
 });
 
 describe("one aggregate simulated SLURM queue (ADR 0029)", () => {
+  const withCap = (size: number) => ({
+    ...options.files,
+    "nextflow.config": configuration.replace("cluster {", `cluster {\n    executor.queueSize = ${size}`),
+  });
+
+  it("shares the selected limit between processes and releases a slot after each finish", () => {
+    const source = `${readProcess}
+${readProcess.replace("READ", "COPY")}
+workflow {
+    COPY(channel.fromPath('batch/*.txt')).view()
+    READ(channel.fromPath('batch/*.txt')).view()
+}
+`;
+    const files = withCap(2);
+    files["nextflow.config"] += "profiles { serial { executor { queueSize = 1 } } }";
+    const result = run(source, { ...options, files, launch: { profile: ["cluster", "serial"] } });
+    expect(result.error).toBeNull();
+    expect(result.simulatedQueueSize).toBe(1);
+    expect(result.taskSchedules).toHaveLength(2);
+    const starts = result.taskSchedules!.flatMap(s => s.events.filter(e => e.phase === "start").map(e => e.time));
+    expect(starts.sort((a, b) => a! - b!)).toEqual([0, 1000, 2000, 3000, 4000, 5000]);
+    expect(result.viewLines).toHaveLength(6);
+  });
+
+  it("distinguishes the default grid limit from explicit zero and preserves resource limits", () => {
+    const batch = Object.fromEntries(Array.from({ length: 102 }, (_, i) => [`batch/${i}.txt`, ""]));
+    for (const [size, cpus, peak] of [[undefined, 204, 100], [0, 204, 102], [0, 4, 2], [3, 204, 3]] as const) {
+      const config = size === undefined ? configuration : withCap(size)["nextflow.config"];
+      const result = run(pipeline, {
+        ...options,
+        files: { ...batch, "nextflow.config": config },
+        infrastructure: { model: "slurm", cpus, memory: "256 GB" },
+      });
+      expect(result.error).toBeNull();
+      expect(result.simulatedQueueSize).toBe(size);
+      expect(Math.max(...result.taskSchedules![0]!.events.map(e => e.active))).toBe(peak);
+      expect(result.viewLines).toHaveLength(102);
+    }
+  });
+
   it("reserves CPUs and memory from the same pool and honours maxForks", () => {
     const result = run(pipeline, options);
     expect(result.error).toBeNull();

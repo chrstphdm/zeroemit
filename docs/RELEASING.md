@@ -99,6 +99,7 @@ Garanties :
 
 - **Licences** — Le script reprend les fichiers des paquets installés, dont les licences OFL des polices, ainsi que les deux grammaires Nextflow avec leurs en-têtes. Il interrompt la construction si le texte de licence d’un paquet inventorié manque. Lors d’une mise à jour de Svelte, vérifier la liste des dépendances de son code client dans `scripts/release/licenses.mjs`.
 - **Reproductible** : aucune heure de construction n'est enregistrée. Les dates du ZIP sont celles du commit (`SOURCE_DATE_EPOCH`), les entrées sont triées, les droits normalisés. Le même commit, avec le même lockfile et la même toolchain, donne le même ZIP, octet pour octet.
+- **Périmètre** — Le mode `rehearsal` sert uniquement à essayer le classement sur la machine de développement. La vérification des notices refuse son marqueur et le module du podium avant de créer le ZIP.
 - **Cohérent** : le script refuse un arbre de travail modifié, et refuse un `dist/` construit depuis un autre commit ou une autre version (`build-info.json`).
 - **Composants** : `release/components.json` est rempli par l'intégration graphique avec les SHA retenus. Une valeur `null` signifie que le composant n'est pas dans la construction. La vérification des licences du bundle complet, moteurs et pack graphique compris, relève de ChatGPT.
 

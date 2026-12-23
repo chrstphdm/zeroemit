@@ -38,7 +38,7 @@ function packageNotice(dir: string): [string, string] {
 }
 
 function notices(ids: Set<string>): string {
-  const sections = [read(join(root, "NOTICE")), read(join(root, "LICENSE")), read(join(root, "LICENSE-CONTENT"))];
+  const sections = [read(join(root, "NOTICE")), read(join(root, "LICENSE")), read(join(root, "LICENSE-CONTENT")), read(join(root, "CREDITS.md"))];
   const dirs = new Set<string>();
   const pages = new Set<string>();
   const engines = new Set<string>();

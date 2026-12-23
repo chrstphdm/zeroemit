@@ -7,7 +7,7 @@ const dist = new URL("../dist/", import.meta.url);
 const notices = readFileSync(new URL("THIRD-PARTY-NOTICES.txt", dist), "utf8");
 const sw = readFileSync(new URL("sw.js", dist), "utf8");
 assert.ok(sw.includes("THIRD-PARTY-NOTICES.txt"), "Notices missing from offline cache");
-for (const file of ["NOTICE", "LICENSE", "LICENSE-CONTENT"]) {
+for (const file of ["NOTICE", "LICENSE", "LICENSE-CONTENT", "CREDITS.md"]) {
   assert.ok(notices.includes(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8").trim()), file);
 }
 const packages = [...notices.matchAll(/^=== (.+)@[^@]+? \(.+\) ===$/gm)].map((match) => match[1]);
@@ -17,6 +17,7 @@ for (const name of ["antlr4ng", "svelte", "@fontsource-variable/jost", "@fontsou
 
 const rc = process.argv.includes("--rc");
 const build = JSON.parse(readFileSync(new URL("build-info.json", dist), "utf8"));
+assert.ok(!build.rehearsal && !sw.includes("WeeklyPodium-"), "Local leaderboard rehearsal cannot be distributed");
 assert.deepEqual(build.features, { flow: rc, biome: rc, hd: rc }, "Unexpected renderer configuration");
 const assets = new URL("assets/", dist);
 const pages = readdirSync(assets).filter((file) => /^rc-(art|terrain)-2x-.*\.png$/.test(file));

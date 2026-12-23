@@ -21,7 +21,11 @@ Le projet n’est affilié ni à Seqera ni à l’équipe de Nextflow.
 
 Rachel et Charles sont des personnages de fiction. Leurs prénoms rendent hommage à Rachel Carson et à Charles Darwin. Les relevés, les priorités d’intervention et les rendements des stations sont des données de jeu.
 
-Les deux vues du PC de l’association, `workshop.png` et `dispatched.png`, sont des décors originaux en pixels réalisés avec [le script du jeu](packages/game/art/workshop.mjs). L’illustration de la rivière (`river.svg`), la première tuile (`FirstTile.svelte`) et les pictogrammes de l’interface (`Icon.svelte`) sont dessinés en SVG dans le dépôt. Les panoramas de la vallée, du poste de relevés et du tamis (`valley.webp`, `survey.webp`, `sieve.webp`) ont été générés avec OpenAI ImageGen le 23 décembre 2026, puis convertis en WebP. La note `packages/game/src/art/README.md` documente leur provenance et les références techniques de l’EPA et de la NOAA qui ont servi au récit.
+Les deux vues du PC de l’association, `workshop.png` et `dispatched.png`, sont des décors originaux en pixels réalisés avec le script du jeu `packages/game/art/workshop.mjs`. L’illustration de la rivière (`river.svg`), la première tuile (`FirstTile.svelte`) et les pictogrammes de l’interface (`Icon.svelte`) sont dessinés en SVG dans le dépôt. Les panoramas de la vallée, du poste de relevés et du tamis (`valley.webp`, `survey.webp`, `sieve.webp`) ont été générés avec OpenAI ImageGen le 23 décembre 2026, puis convertis en WebP. La note `packages/game/src/art/README.md` documente leur provenance et les références techniques de l’EPA et de la NOAA qui ont servi au récit.
+
+Les scènes du quai et du drone sont dessinées par le script `packages/game/art/jetty.mjs`. Il produit le pont (`jetty.png`), le drone à l’arrêt et en marche (`moored.png` et `skimming.png`), la botte sous le saule (`willow.png`) et les deux portoirs de flacons (`survey-racks.png`). Ces dessins et ceux de l’atelier utilisent le même code de tracé et d’encodage PNG, `packages/game/art/canvas.mjs`.
+
+Dans la version HD, les dessins des tuiles et des terrains proviennent des scripts de Zero Emit. Le fichier `THIRD-PARTY-NOTICES.txt` de la version compilée indique les révisions des sources graphiques, les empreintes des six planches et les notices de BiomeRenderer et FlowRenderer. Le manifeste de construction reprend les quatre révisions.
 
 ## Inspirations
 
@@ -39,4 +43,4 @@ Les trois familles sont fournies par [Fontsource](https://fontsource.org/) sous 
 
 ## Bibliothèques
 
-Le jeu utilise notamment Svelte pour l’interface, CodeMirror et Lezer pour l’éditeur (MIT), et antlr4ng pour exécuter l’analyseur (BSD-3-Clause). Chaque bibliothèque conserve sa propre licence. Les versions sont fixées dans `pnpm-lock.yaml`. L’archive de distribution regroupe les textes des licences des bibliothèques et des polices dans `licenses/`.
+Le jeu utilise notamment Svelte pour l’interface, CodeMirror et Lezer pour l’éditeur (MIT), et antlr4ng pour exécuter l’analyseur (BSD-3-Clause). Chaque bibliothèque conserve sa propre licence. Le fichier `pnpm-lock.yaml` fixe les versions du jeu. Les moteurs graphiques ont leurs propres dépendances, inventoriées à partir des fichiers compilés dans les notices et le SBOM. L’archive de distribution regroupe les textes des licences des bibliothèques et des polices dans `licenses/`.

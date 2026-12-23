@@ -28,7 +28,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @zeroemit/levels build
+      - run: pnpm --filter @zeroemit/levels --filter @zeroemit/stations build
       - name: Checkout the exact public alpha under test
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

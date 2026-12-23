@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · prérequis CI de la campagne (#206)
+
+La [PR #205](https://github.com/chrstphdm/zeroemit/pull/205) a révélé deux échecs avant la recette distante. Le paquet Apptainer de l’ADR 0034 exige `libsubid4` et `libfuse3-3`, absents de l’image Ubuntu 26.04 utilisée par `ubuntu-latest`. Le contrôle natif utilise désormais Ubuntu 24.04. Le contrat BiomeRenderer construit également les déclarations de `@zeroemit/stations` importées par le jeu. Aucun contrôle supprimé.
+
 ### 23 décembre 2026 · 19, première tournée de la bêta (#68)
 
 Le retour du propriétaire modifie la fiche du dépôt, les deux arrêts de la pompe et la fermeture du sentier sur les berges C et D. Le seuil du camion porte sur l’huile (> 10), celui des déviations sur le total (> 20). Le carnet de 1.6 apporte la première mention de la mousse. Le tuple est expliqué en 2.4 puis repris en 3.2 et 4.2. En 2.5, le joueur branche la seconde équipe avec `mix`.

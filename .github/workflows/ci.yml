@@ -43,7 +43,8 @@ jobs:
   # The real tools: local levels (lint, run, checks, nf-test) and the
   # recorded conformance runs that the simulator is compared with.
   real-nextflow:
-    runs-on: ubuntu-latest
+    # The pinned Apptainer package requires libsubid4 and libfuse3-3 (ADR 0034).
+    runs-on: ubuntu-24.04
     env:
       NXF_AGENT_MODE: "false"
       NXF_ANSI_LOG: "false"

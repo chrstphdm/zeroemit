@@ -43,6 +43,10 @@
 
   const EMPTY: ReadonlySet<string> = new Set();
   const result = $derived<RunResult | null>(outcome?.kind === "done" ? outcome.result : null);
+  // The attempt ID is not a Nextflow task index. Name only the failed process.
+  const failedProcess = $derived(result?.error?.kind === "simulation"
+    ? result.taskSchedules?.flatMap(s => s.events).filter(e => e.phase === "error").at(-1)?.process
+    : undefined);
   const errors = $derived<Diagnostic[]>(result?.diagnostics.filter((d) => d.severity === "error") ?? []);
   const lines = $derived(describeOutput((result?.stdout ?? []).slice(0, projection?.count ?? result?.stdout.length ?? 0), resolveReferences));
 </script>
@@ -95,7 +99,12 @@
         {#if errors.length > 0}<p class="explain">{t(lang, "lintErrors")}</p>{/if}
         {#if result?.error && (projection === null || projection.errorVisible)}
           <p class="err">
-            ERROR ~ {result.error.message}
+            {#if failedProcess}
+              ERROR ~ Error executing process &gt; '{failedProcess}'<br />
+              {result.error.message}
+            {:else}
+              ERROR ~ {result.error.message}
+            {/if}
             {#if result.error.line > 0}
               <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>{filename}:{result.error.line}:{result.error.column}</button>
             {/if}

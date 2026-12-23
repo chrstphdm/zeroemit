@@ -61,7 +61,7 @@
           <li class="check" class:ok={item.ok} class:ko={!item.ok}>
             <p class="title">
               <span class="mark"><Icon name={item.ok ? "check" : "cross"} /></span>
-              <span>{t(lang, "profileRule")}</span>
+              <span>{t(lang, checks.some(c => "task_request" in c) ? "profileResources" : "profileRule")}</span>
               <span class="state">{t(lang, item.ok ? "passed" : "failed")}</span>
             </p>
             {#if item.tasks}

@@ -1,5 +1,5 @@
 import type { Check, Infrastructure, Launch } from "@zeroemit/levels";
-import { lintScript, resolveExecutor, run } from "@zeroemit/sim";
+import { lintScript, resolveConfig, resolveExecutor, run } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
 import { challengeHost, treatmentScore } from "./competition.js";
 import { evaluateChecks } from "./checks.js";
@@ -40,7 +40,10 @@ export function runLevel(request: {
     // The profiled execution alone cannot distinguish a global override.
     let localByDefault = false;
     try {
-      localByDefault = resolveExecutor(files["nextflow.config"] ?? "") === "local";
+      const config = files["nextflow.config"] ?? "";
+      const outsideProfile = request.checks.some(c => "task_request" in c) &&
+        resolveConfig(config).some(line => /^process\..*\b(cpus|memory|time|queue) = /.test(line));
+      localByDefault = resolveExecutor(config) === "local" && !outsideProfile;
     } catch {
       // An unsupported or invalid default profile cannot earn certification.
     }

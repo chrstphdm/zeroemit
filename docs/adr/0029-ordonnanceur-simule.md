@@ -43,3 +43,9 @@ Les PR 1 à 3 du plan (directives, `task.*`, configuration, profil) donnent déj
 - **Un temps réel (horloges, `setTimeout`, workers)** : non reproductible, dépend de la machine du joueur, contraire à la règle des graines (`CLAUDE.md`).
 - **Ajouter des événements de temps à la trace v2** : changerait un format dont dépend l'écran de jeu (ADR 0023, ADR 0016) ; à décider à part si le besoin se confirme.
 - **Un ordonnanceur par niveau** : chaque niveau redéfinirait les règles ; on garde un seul moteur et des paramètres (`infrastructure`).
+
+## Application au centre régional, le 23 décembre 2026 (#137)
+
+Le propriétaire a validé séparément le profil SLURM de 8.1, les demandes de ressources de 8.2 et la relance de 8.3. Les profils sont résolus par Nextflow avec et sans sélection. Aucun travail n'est envoyé à un cluster. En 8.2, la certification refuse les demandes de ressources qui débordent sur le profil par défaut.
+
+En 8.3, `conformance/check-retry.ts` provoque un échec local contrôlé et compare les deux tentatives, les réservations de 4 puis 8 Go et la sortie unique à celles du simulateur. Le seuil de 6 Go est une règle de l'exercice. Le jeu n'invente ni diagnostic système ni code de sortie pour une tentative qui manque de mémoire. La console distingue ce motif simulé du nom du processus qui échoue. Le numéro de tentative interne ne sert jamais de numéro d'entrée Nextflow.

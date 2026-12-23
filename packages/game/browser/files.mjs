@@ -81,6 +81,16 @@ try {
     await page.locator(".checks").scrollIntoViewIfNeeded();
     assert.match(await page.locator(".checks").innerText(), /6\/6/);
     await shot("queue");
+    await page.locator(".success-actions button").click();
+    await page.locator(".head .num").filter({hasText:"8.3"}).waitFor();
+    await run.click();
+    const failure = page.locator(".console .err").first();
+    await failure.waitFor();
+    assert.match(await failure.innerText(), /Error executing process > 'SIEVE'\s+Simulated SLURM task SIEVE requested 4 GB but needs 6 GB/);
+    assert.equal(await success.count(), 0);
+    await solve.click();
+    await success.waitFor();
+    assert.equal(await page.locator(".console .err").count(), 0);
     await page.goto(new URL("#/close-the-chain", process.env.GAME_URL).href);
     for (let i=1;i<=3;i++) {
       await page.locator(".head .num").filter({hasText:"5."+i}).waitFor();

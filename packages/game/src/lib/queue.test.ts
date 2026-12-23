@@ -57,3 +57,18 @@ it("does not award the retry challenge for bypassing the first failed attempt", 
     return JSON.stringify({ ...lesson, infrastructure: { ...lesson.infrastructure, minimumTaskMemory: minimum } });
   }
 });
+
+it("does not allow a resource request to leak into the default execution", () => {
+  const request = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/02-station-resources.yaml", import.meta.url), "utf8"));
+  if (!request.ok) throw Error("Invalid task requests");
+  const lesson = request.level;
+  const source = levelSource(lesson);
+  for (const setting of ["cpus", "memory", "time", "queue"]) {
+    const line = source.solution.split("\n").find(s => s.includes("process." + setting + " ="))!;
+    const moved = line.trim() + "\n" + source.solution.replace(line, "");
+    const { checks } = runLevel({ ...program(source, moved), infrastructure: lesson.infrastructure!,
+      launch: lesson.launch!, checks: lesson.checks, seed: 0 });
+    expect(checks.find(c => c.kind === "task-request")?.ok).toBe(true);
+    expect(checks.at(-1)).toMatchObject({ kind: "profile", ok: false });
+  }
+});

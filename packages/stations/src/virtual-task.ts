@@ -1,4 +1,5 @@
 /** The game's first virtual tool capability. No shell, system access or simulator dependency. */
+import { parseFieldCommand, runField } from "./field.js";
 import { runAgent } from "./agents.js";
 import { runStation, type StationIo } from "./command.js";
 export interface VirtualStationRequest {
@@ -16,7 +17,8 @@ export function executeStationTask({script,files,resource,resourceMode,threshold
  const culture=/^station (?:cultivate --agent (?:oil_bacteria|oyster_mushroom) --out [A-Za-z0-9][A-Za-z0-9_.-]*|oil_bacteria --in [A-Za-z0-9][A-Za-z0-9_.-]* --culture culture-1 --out [A-Za-z0-9][A-Za-z0-9_.-]* --threshold [0-9]+)$/.test(script.trim());
  const agent=/^station (?:braid --agent hair_boom --out [A-Za-z0-9][A-Za-z0-9_.-]* --count [0-9]+|hair_boom --in [A-Za-z0-9][A-Za-z0-9_.-]* --boom boom-[0-9]+ --out [A-Za-z0-9][A-Za-z0-9_.-]* --residue [A-Za-z0-9][A-Za-z0-9_.-]*)$/.test(script.trim());
  const compost = /^station oyster_mushroom --culture culture-1 --out [A-Za-z0-9][A-Za-z0-9_.-]* --in(?: [A-Za-z0-9][A-Za-z0-9_.-]*)+$/.test(script.trim());
- if(agent||culture||compost){
+ const field = script.trim().startsWith("field ") ? parseFieldCommand(script.trim().split(/[ \t]+/).slice(1)) : null;
+ if(agent||culture||compost||field){
   if (compost && resource !== "culture-1") return {kind:"error",message:"Culture must match the received input"};
   if(script.trim().startsWith("station oil_bacteria ")){
    const argv=script.trim().split(" ");
@@ -26,7 +28,7 @@ export function executeStationTask({script,files,resource,resourceMode,threshold
   if(script.trim().startsWith('station hair_boom ')&&(resource===undefined||!script.trim().split(' ').includes(resource)||script.trim().split(' ')[5]!==resource))return {kind:'error',message:'Applied boom must match the consumed resource'};
   const output:Record<string,string>=Object.create(null),errors:string[]=[];
   const io:StationIo={readFile:p=>Object.hasOwn(files,p)?files[p]!:null,writeFile:(p,c)=>{output[p]=c;},stderr:l=>errors.push(l)};
-  const status=runAgent(script.trim().split(" ").slice(1),io);
+  const status = field ? runField(field, io) : runAgent(script.trim().split(" ").slice(1),io);
   if(status===null)return {kind:"unsupported",message:"Unknown agent command"};
   const logs={exitCode:status,stdout:"",stderr:errors.length?errors.join("\n")+"\n":""};
  return status===0?{kind:"success",files:output,...logs}:{kind:"error",message:errors.join("\n"),...logs};

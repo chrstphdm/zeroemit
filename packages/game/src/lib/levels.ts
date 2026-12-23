@@ -2,7 +2,8 @@
  * The levels embedded in the game: the YAML files of the base pack, parsed
  * at start-up with the same parser as the CLI and the CI.
  */
-import { levelFiles, parseLevel, parsePack, type Level } from "@zeroemit/levels";
+import { levelSource } from "./level-source.js";
+import { parseLevel, parsePack, type Level } from "@zeroemit/levels";
 import manifest from "../../../../levels/pack.yaml?raw";
 
 const parsed = parsePack(manifest);
@@ -21,7 +22,8 @@ export interface GameLevel {
   /** `<pack>/<level id>`, the progress key (ADR 0017). */
   key: string;
   level: Level;
-  /** Starter code of main.nf. */
+  editable: string;
+  /** Starter content of the one file the player changes. */
   starter: string;
   /** Reference answer for the same launch directory. */
   solution: string;
@@ -38,12 +40,7 @@ function load(): GameLevel[] {
     if (!parsed.ok) throw new Error(`${path}: ${parsed.issues.map((i) => i.message).join("; ")}`);
     const { level } = parsed;
     if (level.mode !== "browser") continue;
-    const files = Object.fromEntries(levelFiles(level, "starter"));
-    const starter = files["main.nf"];
-    const solution = levelFiles(level, "solution").get("main.nf");
-    if (starter === undefined || solution === undefined) throw new Error(`${path}: browser levels need main.nf for starter and solution`);
-    delete files["main.nf"];
-    out.push({ key: `${PACK_ID}/${level.id}`, level, starter, solution, files, example: path in examples });
+    out.push({ key: `${PACK_ID}/${level.id}`, level, ...levelSource(level), example: path in examples });
   }
   return out.sort((a, b) => a.level.act - b.level.act || a.level.order - b.level.order);
 }

@@ -10,11 +10,11 @@ const levels = globSync("act-0[1-5]*/*.yaml", { cwd: new URL("../../../../levels
     return result.level;
   });
 
-it("shows only the eight mission-specific rules in both languages", () => {
+it("shows only the nine mission-specific rules in both languages", () => {
   for (const lang of ["fr", "en"] as const) {
     const visible = levels.filter((level) => routeNote(lang, level) !== null);
     expect(visible.map((level) => `${level.act}.${level.order}`).sort()).toEqual([
-      "1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3",
+      "1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5",
     ]);
     for (const level of visible) expect(routeNote(lang, level)).toContain(String(level.map.threshold));
   }
@@ -30,8 +30,8 @@ function checked(id: string): { level: (typeof levels)[number]; value: number } 
   throw new Error(id + " has no check that sets its rule");
 }
 
-it("states the target and the limit that the checks of 4.6 and 4.8 enforce", () => {
-  for (const id of ["share-the-culture", "choose-treatment"]) {
+it("states the target and the limit that the checks of 4.6, 4.8 and 5.5 enforce", () => {
+  for (const id of ["share-the-culture", "choose-treatment", "zero-emit-valley"]) {
     const { level, value } = checked(id);
     expect(level.map.threshold, id).toBe(value);
     for (const lang of ["fr", "en"] as const) expect(routeNote(lang, level)).toContain(String(value));
@@ -44,8 +44,8 @@ it("states the target and the limit that the checks of 4.6 and 4.8 enforce", () 
   }
 });
 
-it("follows the checks, not the map, for 4.6 and 4.8", () => {
-  for (const id of ["share-the-culture", "choose-treatment"]) {
+it("follows the checks, not the map, for 4.6, 4.8 and 5.5", () => {
+  for (const id of ["share-the-culture", "choose-treatment", "zero-emit-valley"]) {
     const { level, value } = checked(id);
     const moved = { ...level, map: { ...level.map, threshold: value + 7 } };
     expect(routeNote("fr", moved)).toContain(String(value));

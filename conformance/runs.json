@@ -2887,6 +2887,18 @@
         "A03: 5"
       ]
     },
+    "levels/act-05-the-treatment-chain/05-zero-emit-valley.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01: 60",
+        "A02: 48",
+        "A03: 30",
+        "B01",
+        "B02",
+        "B03",
+        "compost: 69"
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

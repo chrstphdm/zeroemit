@@ -57,3 +57,11 @@ Le fichier unique garde l’ordre des clés ci-dessous, deux espaces d’indenta
 ```
 
 Le champ `soaked_booms` conserve le total reçu à titre de bilan. Seules les 69 unités de compost sont à compter dans le stock final. Cette commande laisse les relevés des tuiles et la table des stations de l’ADR 0011 inchangés.
+
+## Extension 5.5 — zéro émission
+
+Le propriétaire a retenu un budget de 14 crédits pour six sites. Chaque site reçoit un seul traitement et garde au plus 40 unités de chaque polluant. « Zéro émission » signifie que la tournée ne laisse aucun résidu à évacuer. Le bilan distingue la pollution encore présente sur les sites des déchets du traitement.
+
+La fabrication coûte 1 crédit par boudin, la pose 2 par boudin. La préparation de la culture de pleurotes et la livraison groupée des boudins imbibés coûtent chacune 1 crédit. Les machines gardent les coûts de l’ADR 0011. Les coûts sont imputés aux tâches réalisées, même quand les ressources préparées restent inutilisées.
+
+La référence traite les plastiques au tamis et rassemble les trois boudins imbibés. Elle dépense 14 crédits et produit 69 unités de compost. Avec le digesteur à la place des boudins, la tournée coûte 6 crédits. Un partage des sites entre ces deux filières est également admis. Le jeu recalcule les résidus à partir des fichiers réellement livrés et vérifie la provenance des jetons. Aucun changement de score ni de syntaxe Nextflow.

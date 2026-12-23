@@ -642,6 +642,10 @@
                   "max_remaining": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "zero_emit": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "additionalProperties": false

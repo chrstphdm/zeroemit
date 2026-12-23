@@ -112,7 +112,7 @@ export const SharedResourceCheck = Type.Object({
   shared_resource: Type.Object({producer:Type.String({minLength:1}),process:Type.String({minLength:1}),count:Type.Integer({minimum:1}),threshold:Type.Integer({minimum:0})},closed),
 },closed);
 export const TreatmentBudgetCheck = Type.Object({
-  treatment_budget: Type.Object({max_cost:Type.Integer({minimum:1}),max_remaining:Type.Integer({minimum:0})},closed),
+  treatment_budget: Type.Object({max_cost:Type.Integer({minimum:1}),max_remaining:Type.Integer({minimum:0}),zero_emit:Type.Optional(Type.Literal(true))},closed),
 },closed);
 
 export const TaskLinkCheck = Type.Object(

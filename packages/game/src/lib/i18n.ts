@@ -142,6 +142,8 @@ const UI = {
   checkTaskLink: { fr: "{n} fichiers de `{from}` reçus par `{to}`", en: "{n} files from `{from}` received by `{to}`" },
   compostStock: { fr: "Compost produit", en: "Compost produced" },
   residualSludge: { fr: "Boues restantes", en: "Remaining sludge" },
+  checkZeroEmit: { fr: "Aucun résidu à évacuer · {n} unités maximum par polluant et par site · {cost} crédits maximum", en: "No waste to haul away · At most {n} units per pollutant per site · At most {cost} credits" },
+  unverifiableBudget: { fr: "Bilan incomplet. Vérifie les fichiers produits et l’origine des ressources.", en: "Incomplete report. Check the output files and where each resource came from." },
   checkTreatmentBudget: { fr: "Toutes les tuiles à ≤ {n} par polluant, coût ≤ {cost}", en: "Every tile at ≤ {n} per pollutant, cost ≤ {cost}" },
   budgetObserved: { fr: "Coût : {cost} · Traitées : {covered}/{total} · Pollution restante : {remaining} · Résidus : {residues}", en: "Cost: {cost} · Treated: {covered}/{total} · Remaining pollution: {remaining} · Residues: {residues}" },
   checkSharedResource: { fr: "Une culture et un seuil partagés par {n} tâches", en: "One culture and threshold shared by {n} tasks" },
@@ -319,6 +321,7 @@ export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch"
       const target = level.checks.flatMap((c) => ("shared_resource" in c ? [c.shared_resource.threshold] : []))[0];
       return target === undefined ? null : t(lang, "oilTarget", { n: target });
     }
+    case "zero-emit-valley":
     case "choose-treatment": {
       // The limit on the result, checked by `treatment_budget`, not the map's.
       const cap = level.checks.flatMap((c) => ("treatment_budget" in c ? [c.treatment_budget.max_remaining] : []))[0];

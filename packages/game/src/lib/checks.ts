@@ -5,6 +5,7 @@
  */
 import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
+import { hasPreparedCulture } from "./compost-lineage.js";
 import type { Ast, RunResult } from "@zeroemit/sim";
 
 export type LineMark = { want: string; ok: boolean; got: string | null };
@@ -81,7 +82,8 @@ export function evaluateChecks(
     if ("treatment_budget" in check) {
       const score=assessTreatmentBudget(check.treatment_budget,initialFiles,run.taskDiagnostics??[],run.producedFiles??[]);
       const provenance=score.boom===undefined||checkTaskResources(score.boom,run.producedFiles??[],run.trace).ok;
-      return {kind:"treatment-budget",...score,ok:run.status==="success"&&score.ok&&provenance};
+      const culture=!check.treatment_budget.zero_emit||hasPreparedCulture(run);
+      return {kind:"treatment-budget",...score,valid:score.valid&&provenance&&culture,ok:run.status==="success"&&score.ok&&provenance&&culture};
     }
     if ("shared_resource" in check) {
       const match=checkSharedResource(check.shared_resource,run.producedFiles??[],run.trace);

@@ -1,6 +1,9 @@
 <script lang="ts">
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
+  import LessonFile from "./components/LessonFile.svelte";
+  import { lessonFiles } from "./lib/lesson-files.js";
+  import { projectFieldRun } from "./lib/field-run.js";
   import Jetty from "./components/Jetty.svelte";
   import dispatched from "./art/dispatched.png";
   import Welcome from "./components/Welcome.svelte";
@@ -325,9 +328,15 @@
   const chainProjection = $derived(
     level.id === "close-the-chain" && completedRun ? projectTreatmentChain(level.map.tiles, completedRun) : null,
   );
+  const examples = $derived(lessonFiles(level.id, current.files, completedRun));
+  const selectedExample = $derived(examples.find(file => file.name === supplied));
+  $effect(() => {
+    if (supplied && !selectedExample && !documents.includes(supplied)) supplied = "";
+  });
   const displayedTiles = $derived.by(() => {
     if (chainProjection) return chainProjection.tiles;
     if (!completedRun || (level.act !== 4 && level.act !== 5 && level.act !== 8)) return level.map.tiles;
+    if (level.id === "mill-dispatch") return projectFieldRun(level.map.tiles, completedRun);
     return projectTreatedTiles(level.map.tiles, completedRun);
   });
 
@@ -645,11 +654,14 @@
     <div class="work" class:no-console={!visible.console} bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
     <section class="code" id="editor-section" aria-label={editorLabel}>
       <div class="file">
-        {#if documents.length}
+        {#if documents.length || examples.length}
           <select class="fname" aria-label={t(lang, "openFile")} bind:value={supplied} onchange={() => (suppliedLine = 0)}>
             <option value="">{current.editable}</option>
             {#each documents as file}
               <option value={file}>{file}</option>
+            {/each}
+            {#each examples as file}
+              <option value={file.name}>{file.name.split("/").at(-1)}</option>
             {/each}
           </select>
         {:else}
@@ -668,7 +680,14 @@
         >{t(lang, "solution")}</button>
         <span id="solution-help" class="visually-hidden">{t(lang, "solutionHelp")}</span>
       </div>
-      {#if supplied && current.files[supplied]}
+      {#if selectedExample}
+        {#key selectedExample.name}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling of a read-only document) -->
+          <div class="supplied" role="region" aria-label={supplied} tabindex="0">
+            <LessonFile file={selectedExample} {lang} />
+          </div>
+        {/key}
+      {:else if supplied && current.files[supplied]}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling of a read-only document) -->
         <div class="supplied" role="region" aria-label={supplied} tabindex="0">
           <p>{t(lang, "readOnly")} · {supplied}</p>

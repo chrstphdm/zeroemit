@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · 19, lecture des opérateurs (#210)
+
+Dans l’éditeur, les caractères de `->`, `!=` et `<=` restent distincts. Aucun changement de police ou de contenu. Svelte, compilation et test Chrome du retour à la ligne à 1 100 × 600 réussis en français et anglais.
+
 ### 23 décembre 2026 · 19, contrôle natif de l’éditeur (#137, #208, #209)
 
 Le propriétaire accepte les deux résultats natifs de la sonde `second`. Le refus de `P (2)` doit toujours porter sur 10 CPU demandés pour 8 disponibles. Sur six essais avec Nextflow 26.10.7, trois ont écrit `P a` et trois ont interrompu la session avant soumission de `P (1)`. Auparavant, le test exigeait le fichier dans tous les cas. Il le vérifie désormais octet par octet quand il est présent. Le simulateur doit toujours le produire. Les autres cas restent stricts. Les 17 tests d’admission et la sonde native passent. [Amendement de l’ADR 0029](https://github.com/chrstphdm/zeroemit/pull/209).

@@ -32,12 +32,16 @@ try {
     assert(await page.locator(".file").evaluate(el =>
       el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= document.querySelector(".side").getBoundingClientRect().left));
 
-    const line = "// " + "beach ".repeat(24) + "Z";
+    const line = "// -> != <= " + "beach ".repeat(24) + "Z";
     await editor.press("ControlOrMeta+a");
     await page.keyboard.insertText(line + "\n" + initial.trimEnd());
     await editor.press("ControlOrMeta+Home");
     await editor.press("Shift+ArrowRight");
     const draft = await editor.innerText();
+    assert(draft.startsWith("// -> != <= "));
+    const operators = editor.locator(".cm-line").first().locator("span").first();
+    assert.equal(await operators.evaluate(el => getComputedStyle(el).fontVariantLigatures), "none");
+    assert.match(await operators.evaluate(el => getComputedStyle(el).fontFeatureSettings), /"calt" (0|off)/);
     const check = async enabled => {
       assert.equal(await button.getAttribute("aria-pressed"), String(enabled));
       // CodeMirror measures the reflow on the next animation frame.

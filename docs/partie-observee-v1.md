@@ -27,7 +27,8 @@ Conserver les mots exacts de la première hésitation. Pour chaque aide, disting
 
 | Passage | Ce que la personne a dit et fait | Aide, arrêt ou résolution autonome |
 | --- | --- | --- |
-| Accueil, Rachel et première tournée | | |
+| Défilement, départ avec Rachel et premier niveau | | |
+| Musique, coupure et volume | | |
 | Acte 2, provenance des fichiers | | |
 | 3.1 à 3.7, premier blocage et bilan | | |
 | Actes 4 et 5, résidus et coût | | |

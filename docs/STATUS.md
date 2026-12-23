@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 19, bêta publique de campagne. Contrôler le site après la fusion de la PR #201, puis passer à l’observation des débutants.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 19, bêta publique de campagne. La [bêta publique](https://chrstphdm.github.io/zeroemit/) sert la campagne `4989af4`. Observer la [partie d’un débutant](partie-observee-v1.md) à l’étape 12, puis traiter les retours un à un à l’étape 13 avant de clore la 19.
 
 ## Historique des jalons
 
@@ -34,6 +34,18 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 19, bêta en ligne (#188)
+
+Fusion autorisée de la seule [PR #201](https://github.com/chrstphdm/zeroemit/pull/201) à `bb7c4b3` après validation des contrôles sur `2b8f243`. [GitHub Pages](https://github.com/chrstphdm/zeroemit/actions/runs/51408810074) construit la révision fixe `4989af4170fd`. Le site ne suit pas les prochains commits de développement. Le propriétaire transmet le lien. Aucun tag.
+
+[Contrôle du site](https://github.com/chrstphdm/zeroemit/pull/201#issuecomment-8004393915) dans Chrome. Au premier chargement, une coupure réseau avant installation échoue. Attendre la mise en cache des 45 ressources (8 273 508 octets). Brouillon repris, notices accessibles, prologue et son vérifiés, 37 missions terminées hors ligne en français et anglais par saisie des références, export et réimport des validations. GitHub signale des actions prévues pour Node 20 exécutées sous Node 24. Les autres navigateurs et la partie observée restent à vérifier.
+
+### 23 décembre 2026 · 19, prologue et musique (#68, #202, #188)
+
+Les sept scènes plein écran suivent le défilement, au clavier comme à la molette (`7ba5209`, `f2e79aa`). Le dernier geste mène au [départ avec Rachel](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8003424154) et au voilier de l’enfance (`9fd0e62`). Les liens directs et la reprise conservent leur raccourci. [Six thèmes originaux](https://github.com/chrstphdm/zeroemit/issues/202#issuecomment-8003424677) pour les actes 1 à 5 et 8 (`49fbcbe`). Web Audio joue les partitions hors ligne dès la première interaction autorisée par le navigateur. Le haut-parleur permet de couper le son et de régler le volume. Ces réglages restent locaux.
+
+[Recette de la campagne](https://github.com/chrstphdm/zeroemit/pull/201#issuecomment-8003457533) à `4989af4`. Le contrôle du son fait partie du contenu principal au départ. Le test de « Recharger » à l’accueil utilise deux archives distinctes après des délais intermittents avec un second enregistrement du même service worker. Migration de `51e0f02` et aller-retour avec `64ffe54`, brouillon préservé. ZIP HD de 4 549 783 octets reproduit deux fois, SHA-256 `fffc8a1e14a2fc7b7b93b5a436f5f6d723e477137393aaa0f4a539b093456f2e`. Architecture, typage, Svelte, 1 177 tests Vitest, 18 tests Node et 148 exécutions hors ligne dans Chrome. Avertissement de taille Vite maintenu. La CI native de la PR porte sur le code de sa branche, sans réenregistrement natif intégral de la campagne.
 
 ### 23 décembre 2026 · 19, préparation de la bêta publique de campagne (#188)
 

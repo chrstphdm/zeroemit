@@ -1,6 +1,6 @@
 # Zero Emit · Suivi des chantiers vers la v1
 
-**Point de reprise du 23 décembre 2026 — 19, bêta publique de campagne.** [PR de publication](https://github.com/chrstphdm/zeroemit/pull/201) pour la révision `b94c989`. Les étapes 12 et 13 restent requises.
+**Point de reprise du 23 décembre 2026 — 19, bêta publique de campagne.** [Bêta en ligne](https://chrstphdm.github.io/zeroemit/) à `4989af4`. Continuer par la [partie observée](partie-observee-v1.md) de l’étape 12, puis traiter les retours à l’étape 13 avant de clore la 19.
 
 La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
 
@@ -116,3 +116,5 @@ Pour toute option retenue, finir ses contrôles puis rejouer les étapes affect�
 | 2026-12-23 | 19 · Début | Codex · `feat/dev-v1-local` · `e0bb4f6` | Vérifier installation, mise à jour et retour arrière entre les deux archives HD. Choisir le canal avec le propriétaire. Les étapes 12 et 13 restent requises. | Vérifier les critères de la ligne 19 avant de poursuivre. |
 | 2026-12-23 | 19 · Canal retenu | Propriétaire | Publication publique de la campagne sur l’unique adresse existante, mention « Bêta » dans le jeu. Accord limité à la fusion de la [PR Pages](https://github.com/chrstphdm/zeroemit/pull/201) après les contrôles. | Le propriétaire transmet lui-même le lien. Les notes de séance restent locales. |
 | 2026-12-23 | 19 · Recette technique | Codex · `965da14`, `b94c989` | ZIP HD reproduit deux fois. 148 exécutions hors ligne, reprise du brouillon de la version publique `51e0f02`, retour à `64ffe54` et nouvelle mise à jour. | [Rapport](https://github.com/chrstphdm/zeroemit/pull/201#issuecomment-8002436476). Vérifier les contrôles, puis le déploiement et la partie observée. |
+| 2026-12-23 | 19 · Recette du prologue et du son | Codex · `4989af4` | Sept scènes, départ avec Rachel et musique des six actes. ZIP HD reproduit deux fois, 148 exécutions hors ligne, mise à jour et retour arrière. | [Rapport](https://github.com/chrstphdm/zeroemit/pull/201#issuecomment-8003457533). Vérifier Pages sur la révision retenue. |
+| 2026-12-23 | 19 · Publication | Codex · `bb7c4b3` → `4989af4` | [PR #201](https://github.com/chrstphdm/zeroemit/pull/201) fusionnée après contrôles. Sur Pages, reprise de brouillon, son, prologue, 37 missions hors ligne dans chaque langue et transfert de progression vérifiés. | [Rapport](https://github.com/chrstphdm/zeroemit/pull/201#issuecomment-8004393915). La bêta reste ouverte. Observer la première partie puis traiter les retours. |

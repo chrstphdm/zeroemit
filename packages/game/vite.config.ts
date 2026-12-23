@@ -21,6 +21,7 @@ function commitOf(): string {
 }
 const commit = commitOf();
 let rehearsal = false;
+let beta = false;
 const features = { flow: false, biome: false, hd: false };
 
 // Static site: relative base so it works on GitHub Pages under any path.
@@ -36,6 +37,7 @@ export default defineConfig({
       apply: "build",
       configResolved({ env, mode }) {
         rehearsal = mode === "rehearsal";
+        beta = env["VITE_PUBLIC_BETA"] === "1";
         features.flow = env["VITE_RC_FLOW"] === "1";
         features.biome = env["VITE_RC_BIOME"] === "1";
         features.hd = env["VITE_RC_HD"] === "1";
@@ -47,7 +49,7 @@ export default defineConfig({
         if (!features.flow && id.endsWith("/rc-generated/flow.mjs")) return "export {}";
       },
       generateBundle() {
-        const source = JSON.stringify({ version, commit, features, ...(rehearsal ? { rehearsal } : {}) }) + "\n";
+        const source = JSON.stringify({ version, commit, features, ...(beta ? { beta } : {}), ...(rehearsal ? { rehearsal } : {}) }) + "\n";
         this.emitFile({ type: "asset", fileName: "build-info.json", source });
       },
     },

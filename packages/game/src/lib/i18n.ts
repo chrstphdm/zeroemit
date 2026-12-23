@@ -11,6 +11,7 @@ export type { Lang };
 type Dict = Record<string, { fr: string; en: string }>;
 
 const UI = {
+  beta: { fr: "Bêta", en: "Beta" },
   home: { fr: "ZE · Accueil de Zero Emit", en: "ZE · Zero Emit home" },
   prologue: { fr: "Prologue", en: "Prologue" },
   nextPage: { fr: "Suite", en: "Next" },

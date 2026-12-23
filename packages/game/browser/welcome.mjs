@@ -13,6 +13,9 @@ try {
   const enter = page.locator(".welcome .go");
   await page.goto(root.href);
   await enter.waitFor();
+  const build = await (await page.request.get(new URL("build-info.json", root).href)).json();
+  const brand = page.locator(".welcome .brand");
+  assert.equal(await brand.innerText(), build.beta ? "Zero Emit · Bêta" : "Zero Emit");
   await page.evaluate(() => document.fonts.ready);
   assert.match(await enter.innerText(), /Commencer\s+1\.1/);
   const selected = page.locator(".welcome nav [aria-current=step]");
@@ -62,6 +65,7 @@ try {
   await page.keyboard.press("Control+Enter");
   await page.locator(".welcome [lang=en]").press("Space");
   assert.match(await enter.innerText(), /Start/);
+  assert.equal(await brand.innerText(), build.beta ? "Zero Emit · Beta" : "Zero Emit");
   await checkScene(6, /software developer/);
   for (const [i, expected] of [/grew up/, /abandoned factory/, /childhood friend/, /profits/, /skimmer/, /cleanup drone/, /one truck/].entries()) {
     await page.locator(".welcome nav button").nth(i).click();

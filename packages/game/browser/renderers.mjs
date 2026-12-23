@@ -21,7 +21,8 @@ try {
     await page.locator(".langs button[lang=" + lang + "]").click();
     const build = await (await page.request.get(new URL("build-info.json", process.env.GAME_URL).href)).json();
     assert.deepEqual(build.features, { flow: true, biome: true, hd: true });
-    assert.equal(await page.locator(".build-info span").first().textContent(), "Version v" + build.version);
+    const label = build.beta ? (lang === "fr" ? "Bêta " : "Beta ") : "";
+    assert.equal(await page.locator(".build-info span").first().textContent(), label + "Version v" + build.version);
     assert.equal(await page.locator(".build-info > span").last().textContent(), "Commit " + build.commit.slice(0, 12));
     const plot = page.locator(".rc-plot[data-renderer-ready=true] canvas");
     await plot.waitFor();
@@ -74,7 +75,10 @@ try {
       await stage.waitFor();
       const labels = await stage.locator(".st-name").allTextContents();
       assert.deepEqual(labels.map(s => s.trim()), ["fromPath", "DRONE", "LAB", "MOBILE", "splitCsv", "view"]);
-      const fits = () => stage.evaluate(el => {
+      const fits = () => stage.evaluate(async el => {
+        // The caption can wrap on a new step. Measure after Svelte has applied
+        // the resulting ResizeObserver update to the compact SVG.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const area = el.getBoundingClientRect();
         return el.scrollWidth <= el.clientWidth && [...el.querySelectorAll(".ring,.st-name,.token")].every(node => {
           const r = node.getBoundingClientRect();

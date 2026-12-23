@@ -51,7 +51,7 @@
 <svelte:window onkeydown={keys} />
 <main class="welcome" aria-labelledby="welcome-title">
   <header>
-    <div class="brand">Zero Emit</div>
+    <div class="brand">Zero Emit{import.meta.env.VITE_PUBLIC_BETA === "1" ? " · " + t(lang, "beta") : ""}</div>
     {#if onupdate}
       <div class="update" role="status">
         {t(lang, "updateReady")}

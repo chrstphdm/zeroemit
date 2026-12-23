@@ -106,6 +106,8 @@ try {
     // A completed act stays readable when the transient score panel is gone.
     const last = campaign.findLast(level => pack.acts?.some(item => item.act === level.act));
     if (last) {
+      await page.goto(new URL("#/" + campaign[0].id, page.url()).href);
+      await page.locator(".success").waitFor({ state: "detached" });
       await page.goto(new URL("#/" + last.id, page.url()).href);
       await page.locator(".closing:not([open])").waitFor();
       await page.reload();

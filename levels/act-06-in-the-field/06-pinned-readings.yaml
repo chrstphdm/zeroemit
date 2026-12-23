@@ -1,0 +1,177 @@
+# Acte 6 « Sur le terrain », niveau 6. La copie de référence correspond au SHA indiqué dans le récit.
+id: pinned-readings
+act: 6
+order: 6
+kind: learn
+mode: local
+title:
+  fr: La version de Charles
+  en: Charles’s revision
+story:
+  fr: |
+    « Sur ton exemplaire, A02 est aussi à 18 ? » Charles a retrouvé deux relevés de la première tournée. Avant de comparer vos séparateurs, il veut s’assurer que vous partez des mêmes chiffres. Il t’envoie la référence exacte du petit programme qui les affiche.
+
+    Si tu as déjà un clone de Zero Emit contenant cette révision, lance la commande suivante depuis ce clone. `file://` désigne le dépôt Git local, `-r` choisit le commit et `-main-script` le fichier dans ce commit.
+
+    ```sh
+    repo=$(git rev-parse --path-format=absolute --git-common-dir)
+    NXF_DISABLE_CHECK_LATEST=true nextflow run "file://$repo" \
+        -r 51e0f027ec36b93ddc70cc31abc24257d7e1bbe1 \
+        -main-script conformance/cases/map-destructure/main.nf
+    ```
+
+    Sans ce dépôt, lance `nextflow run reference/main.nf` dans le dossier de l’exercice. Cette copie donne les mêmes lignes. La CLI vérifie les résultats de ton code. Tu peux faire cette lecture hors ligne.
+  en: |
+    “Does your copy say 18 for A02 as well?” Charles has found two readings from the first trip. Before comparing separators he wants to check you both start with the same figures. He sends you the exact revision of the little program that prints them.
+
+    If you already have a Zero Emit clone containing this revision, run the following command from that clone. `file://` points to the local Git repository, `-r` selects the commit and `-main-script` selects the file in that commit.
+
+    ```sh
+    repo=$(git rev-parse --path-format=absolute --git-common-dir)
+    NXF_DISABLE_CHECK_LATEST=true nextflow run "file://$repo" \
+        -r 51e0f027ec36b93ddc70cc31abc24257d7e1bbe1 \
+        -main-script conformance/cases/map-destructure/main.nf
+    ```
+
+    Without that repository, run `nextflow run reference/main.nf` in the exercise directory. This copy prints the same lines. The CLI checks your code’s output. You can read the reference offline.
+goal:
+  fr: >
+    Dans le dossier de l’exercice, reproduis les deux lignes `tuile:huile` à partir
+    des relevés JSON. Rachel a une seule place au séparateur. Envoie seulement
+    les tuiles qui dépassent 20 unités d’huile et garde la ligne `after` pour Charles.
+  en: >
+    Back in the exercise directory, reproduce the two `tile:oil` lines from the JSON
+    readings. Rachel has one slot at the separator. Send only tiles above 20 units
+    of oil and keep the `after` line for Charles.
+debrief:
+  fr: >
+    Vous lisez bien tous les deux 42 pour A01 et 18 pour A02. Sur ton écran,
+    le séparateur laisse 9 unités d’huile sur A01. « Attends, dit Charles, je vais te lire ce que
+    j’ai chez moi. »
+  en: >
+    You both see 42 for A01 and 18 for A02. On your screen the separator leaves
+    9 units of oil on A01. “Hang on,” says Charles, “let me
+    read you what I got.”
+concepts: [revision, main-script, filter, process]
+map:
+  threshold: 20
+  tiles:
+    - {tile: A01, zone: A, terrain: sand, pollutants: {oil: 42}}
+    - {tile: A02, zone: A, terrain: clay, pollutants: {oil: 18}}
+files:
+  reference/main.nf: |
+    workflow {
+        channel.of(['A01', 42], ['A02', 18])
+            .map { tile, oil -> "${tile}:${oil}" }
+            .view()
+    }
+starter: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path 'treated.json', emit: treated
+      path 'sludge.json', emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out treated.json --residue sludge.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath("${projectDir}/map/tiles/*.json")
+      readings.view { f -> f.baseName }
+      SEPARATE(readings)
+      SEPARATE.out.treated.view { f ->
+          def t = readTile(f)
+          "after ${t.tile}:${t.pollutants.oil}"
+      }
+  }
+checks:
+  - view:
+      unordered: true
+      lines: ["A01:42", "A02:18", "after A01:9"]
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    process.executor = 'local'
+  tests/main.nf.test: |
+    nextflow_pipeline {
+        name "Reference readings and the separator run"
+        script "main.nf"
+
+        test("print both readings and treat only the one over 20") {
+            then {
+                assert workflow.success
+                assert workflow.stdout.sort() == ["A01:42", "A02:18", "after A01:9"]
+                assert workflow.trace.tasks()*.name == ["SEPARATE (A01)"]
+            }
+        }
+    }
+hints:
+  - fr: >
+      La référence donne le numéro et l’huile avant traitement. Dans `main.nf`,
+      la fonction `readTile(f)` lit ces deux valeurs dans chaque fichier.
+    en: >
+      The reference shows the tile ID and oil before treatment. In `main.nf`,
+      `readTile(f)` reads both values from each file.
+  - fr: >
+      Garde `readings` pour afficher les deux relevés. Crée un deuxième canal
+      avec `filter` pour le séparateur. Il a besoin du fichier original.
+    en: >
+      Keep `readings` to print both readings. Use `filter` to make a second channel
+      for the separator. It needs the original file.
+  - fr: >
+      Dans `view`, lis `def t = readTile(f)` puis renvoie `"${t.tile}:${t.pollutants.oil}"`.
+      Appelle `SEPARATE(readings.filter { f -> readTile(f).pollutants.oil > 20 })`.
+    en: >
+      In `view`, read `def t = readTile(f)` and return `"${t.tile}:${t.pollutants.oil}"`.
+      Call `SEPARATE(readings.filter { f -> readTile(f).pollutants.oil > 20 })`.
+solution: |
+  def readTile(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  process SEPARATE {
+      tag "${reading.baseName}"
+
+      input:
+      path reading
+
+      output:
+      path 'treated.json', emit: treated
+      path 'sludge.json', emit: sludge
+
+      script:
+      """
+      station separator --in ${reading} --out treated.json --residue sludge.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath("${projectDir}/map/tiles/*.json")
+      readings.view { f ->
+          def t = readTile(f)
+          "${t.tile}:${t.pollutants.oil}"
+      }
+      SEPARATE(readings.filter { f -> readTile(f).pollutants.oil > 20 })
+      SEPARATE.out.treated.view { f ->
+          def t = readTile(f)
+          "after ${t.tile}:${t.pollutants.oil}"
+      }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/reference/cli/run
+  - https://docs.seqera.io/nextflow/reference/operator#filter

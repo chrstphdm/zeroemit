@@ -19,7 +19,11 @@ const scoped = (path: string): string => new URL(path, self.registration.scope).
 const precache = new Set(__PRECACHE__.map(scoped));
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...precache])));
+  // Only assets have versioned URLs. A cached index can still point to the
+  // previous build even when the new worker has downloaded its own bundle.
+  const assets = scoped("assets/");
+  const files = [...precache].map(url => url.startsWith(assets) ? url : new Request(url, { cache: "reload" }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files)));
 });
 
 self.addEventListener("activate", (event) => {

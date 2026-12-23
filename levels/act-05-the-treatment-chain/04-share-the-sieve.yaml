@@ -95,6 +95,10 @@ checks:
               "plastics": 6
             }
           }
+  - practice:
+      id: share-the-sieve
+      fr: "Envoie les paires produites dans `prepare` au module `SIEVE` fourni et lis ses sorties."
+      en: "Send the pairs built in `prepare` to the supplied `SIEVE` module and read its outputs."
 hints:
   - fr: "Dans l’exemple sur `take` et `emit`, repère où le workflow transforme ses entrées. Chez toi, à quelle ligne de `prepare` les fichiers reçoivent-ils tous la même étiquette ?"
     en: "In the `take` and `emit` example, find where the workflow processes its inputs. Which line in `prepare` gives every file the same label?"

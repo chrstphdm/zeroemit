@@ -133,6 +133,10 @@ checks:
         - |
           tile,action,before,after
           A03,hold,10,10
+  - practice:
+      id: mill-dispatch
+      fr: "Affiche les trois reçus produits en fin de chaîne."
+      en: "Display the three receipts produced at the end of the chain."
 hints:
   - fr: "Dans la page sur les appels, cherche `return value`. Suis ensuite les fichiers du drone dans le Flux. Quel appel produit le fichier attendu par `MOBILE` ?"
     en: "Look for `return value` on the page about process calls. Then follow the drone’s files in the Flow. Which call produces the file that `MOBILE` expects?"

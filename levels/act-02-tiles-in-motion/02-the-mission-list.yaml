@@ -52,6 +52,10 @@ checks:
         - "Mission: A03"
         - "Mission: B02"
   - uses_operator: fromList
+  - practice:
+      id: the-mission-list
+      fr: "Fais passer chaque numéro de la liste par `fromList`, même si un quatrième arrêt s’ajoute."
+      en: "Send each ID through `fromList`, even when a fourth stop is added."
 hints:
   - fr: "Les trois numéros de `mission` arrivent entre les mêmes crochets. Dans l’exemple de `fromList`, compare le nombre de lettres dans la liste au nombre de lignes affichées."
     en: "The three IDs in `mission` arrive inside one pair of brackets. In the `fromList` example, compare the number of letters in the list with the number of lines printed."

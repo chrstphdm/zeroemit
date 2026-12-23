@@ -13,15 +13,20 @@ story:
     on a imprimé les cinq lignes de la console. « Si tu trouves une tuile qui
     s’appelle `tile`, tu me la montres ? » Ouvre le fichier. Les virgules séparent
     les colonnes. Sous l’en-tête, chaque ligne donne le numéro, la zone et la
-    priorité à inscrire sur une fiche de suivi (`meta`).
+    priorité à inscrire sur la fiche `meta` sous les clés `id`, `zone` et `priority`. Au poste suivant, il faut
+    ouvrir le relevé. Comme pour les paires avant et après, envoie un tuple.
+    Cette fois, son premier élément est la fiche et le second est le fichier JSON.
   en: >
     Rachel exported the four stops from her spreadsheet to `mission.csv`. The crew
     printed all five lines from the console. “Let me know if you find a tile called
     `tile`, will you?” Open the file. Commas separate the columns. Each row below
-    the header gives you the tile ID, zone and priority for one slip (`meta`).
+    the header gives you the tile ID, zone and priority for one `meta` slip. Use `id`, `zone` and `priority` as keys.
+    The next station needs to open the reading.
+    Send a tuple like the before and after pairs. This time the first item is
+    the slip and the second is the JSON file.
 goal:
-  fr: "Avec `splitCsv`, lis l’en-tête et associe chaque fiche au chemin de son relevé JSON."
-  en: "Read the header with `splitCsv`. Pair each slip with the path to its JSON report."
+  fr: "Lis l’en-tête avec `splitCsv`. Avant `view`, forme un tuple par arrêt avec la fiche `meta` et le fichier JSON."
+  en: "Read the header with `splitCsv`. Before `view`, pair each `meta` slip and its JSON file in a tuple."
 debrief:
   fr: >
     Quatre arrêts, quatre tuples. Pour la ligne `A01,A,high`, le premier élément
@@ -62,10 +67,14 @@ checks:
         - "B01 (zone B, high): B01.json"
         - "B03 (zone B, medium): B03.json"
   - uses_operator: splitCsv
+  - practice:
+      id: the-mission-sheet
+      fr: "Avant `view`, associe `meta` au fichier obtenu avec `file`, dans un tuple."
+      en: "Before `view`, pair `meta` and the file returned by `file` in a tuple."
 hints:
   - fr: "La console traite les noms des colonnes comme une première mission. Compare les deux premiers exemples de `splitCsv`. Quelle option permet de lire une colonne par son nom ?"
     en: "The console treats the column names as the first assignment. Compare the first two `splitCsv` examples. Which option lets you read a column by name?"
-  - fr: "`file('map/tiles/A01.json')` donne le fichier d'un relevé. Un `map` peut rendre `[meta, fichier]`, avec la meta écrite comme une map : `[id: row.tile, zone: row.zone, priority: row.priority]`."
+  - fr: "`file('map/tiles/A01.json')` donne le fichier d'un relevé. Dans `map`, renvoie `[meta, fichier]`. La fiche `[id: row.tile, zone: row.zone, priority: row.priority]` contient les trois clés."
     en: "`file('map/tiles/A01.json')` gives a reading's file. A `map` can return `[meta, file]`, with the meta written as a map: `[id: row.tile, zone: row.zone, priority: row.priority]`."
   - fr: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, puis `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
     en: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, then `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."

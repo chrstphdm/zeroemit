@@ -77,6 +77,10 @@ checks:
               "forever": 31
             }
           }
+  - practice:
+      id: willow-sample
+      fr: "Lis les deux mesures sur le fichier traité par `SIEVE`. Elles varient selon le prélèvement."
+      en: "Read both measurements from the file treated by `SIEVE`. They change with the sample."
 hints:
   - fr: "Le tamis tourne, mais d’où viennent les chiffres affichés ? Repère dans la documentation comment récupérer la sortie d’un appel. Dans le Flux, remonte de `view` au fichier qu’il lit."
     en: "The sieve is running, but where do the printed numbers come from? Look up how to capture the output of a process call. In the Flow, trace `view` back to the file it reads."

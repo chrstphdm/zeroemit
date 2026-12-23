@@ -116,6 +116,10 @@ checks:
       metadata:
         - {id: A01}
         - {id: A02}
+  - practice:
+      id: separate-residue
+      fr: "Lis chaque fichier sur sa propre sortie, `treated` pour le sol et `residue` pour les boues."
+      en: "Read each file from its own output, `treated` for soil and `residue` for sludge."
 hints:
   - fr: "Dans l’exemple des sorties nommées, suis le nom donné après `emit` jusqu’à `view`. Fais le même trajet depuis `residue.json`. Sur quelle sortie lis-tu les boues ?"
     en: "In the named outputs example, follow the name after `emit` all the way to `view`. Trace the same route from `residue.json`. Which output are you reading for sludge?"

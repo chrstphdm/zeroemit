@@ -59,6 +59,10 @@ checks:
         - "B01: 25"
         - "B03: 24"
   - uses_operator: filter
+  - practice:
+      id: skip-clean-tiles
+      fr: "Fais le tri dans `filter`. Sur une autre tournée, 10 unités restent en attente et 11 passent."
+      en: "Use `filter` to make the cut. On a different round, 10 units must stay behind and 11 must pass."
 hints:
   - fr: "Dans la page de `filter`, trouve l’exemple qui garde les nombres impairs. Repère le test entre accolades. Ici, à quelle condition une tuile mérite-t-elle un arrêt ?"
     en: "Find the `filter` example that keeps odd numbers. Look at the test between braces. What test would tell you whether a tile needs a stop?"

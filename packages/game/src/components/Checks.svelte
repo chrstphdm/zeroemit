@@ -15,6 +15,7 @@
   let { checks, results, lang }: Props = $props();
 
   function title(check: Check): string {
+    if ("practice" in check) return check.practice[lang];
     if ("launch_view" in check) {
       const { launch, extra_tile } = check.launch_view;
       const title = launch

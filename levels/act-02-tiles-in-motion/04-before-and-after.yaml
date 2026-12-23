@@ -71,6 +71,10 @@ checks:
         - "A02: before A02_before.json, after A02_after.json"
         - "B01: before B01_before.json, after B01_after.json"
   - uses_operator: fromFilePairs
+  - practice:
+      id: before-and-after
+      fr: "Utilise les paires émises par `fromFilePairs`. Si le fichier manquant arrive, affiche aussi la nouvelle paire."
+      en: "Use the pairs from `fromFilePairs`. Include the new pair if the missing file arrives."
 hints:
   - fr: "Cherche `fromFilePairs` dans la documentation. Quelle partie de `A02_before.json` et `A02_after.json` doit remplacer l’astérisque pour que les deux fichiers voyagent ensemble ?"
     en: "Look up `fromFilePairs`. Which part of `A02_before.json` and `A02_after.json` should the wildcard match to pair these files?"

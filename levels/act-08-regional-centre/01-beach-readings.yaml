@@ -66,6 +66,10 @@ checks:
       lines: ["K01: 2", "K02: 3", "K03: 5", "K04: 8", "K05: 11", "K06: 14"]
   - uses_operator: splitCsv
   - uses_operator: map
+  - practice:
+      id: beach-readings
+      fr: "Dans `map`, associe chaque numéro à la mesure `forever` de sa ligne, même si le labo réordonne les plages."
+      en: "Use `map` to pair each ID with its row’s `forever` reading, even if the lab reorders the beaches."
 hints:
   - fr: "Retrouve l’exemple `header: true` dans `splitCsv`. Lis la ligne K06 de `beaches.csv` avec les noms des colonnes. À quelle mesure correspond le 20 affiché par la console ?"
     en: "Find the `header: true` example under `splitCsv`. Read the K06 row in `beaches.csv` using the column names. Which measurement does the 20 in the console represent?"

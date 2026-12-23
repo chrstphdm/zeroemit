@@ -367,6 +367,12 @@
   const completedRun = $derived(
     !running && outcome?.kind === "done" && ranCode === codeNow && !consoleProjection?.pending ? outcome.result : null,
   );
+  const practiceNote = $derived.by(() => {
+    if (completedRun?.status !== "success" || !visibleResults ||
+        !visibleResults.some(r => r.kind === "practice" && !r.ok) ||
+        !visibleResults.every(r => r.kind !== "lines" || r.ok)) return null;
+    return level.checks.find(c => "practice" in c)?.practice[lang] ?? null;
+  });
   const chainProjection = $derived(
     level.id === "close-the-chain" && completedRun ? projectTreatmentChain(level.map.tiles, completedRun) : null,
   );
@@ -791,7 +797,7 @@
       onkeydown={keyConsole}
       ondblclick={() => setConsoleHeight(null)}
     ></div>
-    <Console filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
+    <Console {practiceNote} filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
     </div>
     </div>
 

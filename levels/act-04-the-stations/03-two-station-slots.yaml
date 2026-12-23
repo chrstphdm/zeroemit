@@ -121,6 +121,10 @@ checks:
       process: SIEVE
       max_forks: 2
       completed: 4
+  - practice:
+      id: two-station-slots
+      fr: "Affiche un résultat issu du tamis pour chaque site."
+      en: "Display a result from the sieve for each site."
 hints:
   - fr: "L’exemple de `maxForks` fixe la limite à 1. Que fait la deuxième tâche pendant que la première tourne ? Compare le réglage de `SIEVE` au nombre de places du tamis."
     en: "The `maxForks` example sets the limit to 1. What happens to the second task while the first is running? Compare the `SIEVE` setting with the number of slots in the sieve."

@@ -50,6 +50,10 @@ checks:
         - D02 in zone D
         - E01 in zone E
   - uses_operator: map
+  - practice:
+      id: id-and-zone
+      fr: "Prépare le message complet dans `map` avant `view`, y compris pour un nouveau fichier."
+      en: "Build the full message in `map` before `view`, including for a new file."
 hints:
   - fr: "Le message radio commence par `C01`. Regarde l’exemple de `baseName`. Que reste-t-il du chemin `map/tiles/C01.json` si tu lis cette propriété dans `map` ?"
     en: "The radio message starts with `C01`. Look at the `baseName` example. What remains of `map/tiles/C01.json` when you read this property inside `map`?"

@@ -84,6 +84,10 @@ checks:
   - uses_operator: splitCsv
   - uses_operator: join
   - uses_operator: groupTuple
+  - practice:
+      id: bridge-evidence
+      fr: "Regroupe les résultats de `join` avec `groupTuple`. Chaque rive peut avoir un nombre différent de flacons."
+      en: "Group the output of `join` with `groupTuple`. Each bank may have a different number of bottles."
 hints:
   - fr: "Suis P01 dans le Flux. Combien de mesures ce flacon reçoit-il ? Dans les schémas de `join` et de `groupTuple`, repère la clé `K`. Doit-elle désigner la même chose aux deux étapes ?"
     en: "Follow P01 in the Flow. How many readings does that bottle get? Find the key `K` in the `join` and `groupTuple` patterns. Should it stand for the same thing at both steps?"

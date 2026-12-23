@@ -15,14 +15,18 @@ export function runLevel(request: {
   infrastructure?: Infrastructure;
 }) {
   const { code, files, seed, infrastructure } = request;
-  const execute = (launch?: Launch, extra?: Tile) => run(code, {
-    files: extra ? { ...files, [`${TILES_DIR}/${extra.tile}.json`]: tileJson(extra) } : files,
+  const simulate = (source: string, inputs: Record<string, string>, launch?: Launch) => run(source, {
+    files: inputs,
     seed, taskExecutor: executeStationTask,
     ...(infrastructure === undefined ? {} : { infrastructure }),
     ...(launch === undefined ? {} : { launch }),
   });
+  const execute = (launch?: Launch, extra?: Tile) => simulate(code,
+    extra ? { ...files, [`${TILES_DIR}/${extra.tile}.json`]: tileJson(extra) } : files, launch);
   const result = execute(request.launch);
-  const checks = evaluateChecks(request.checks, lintScript(code).script, result, files, execute);
+  const checks = evaluateChecks(request.checks, lintScript(code).script, result, files, execute, {
+    code, execute: (source, inputs) => simulate(source, inputs, request.launch),
+  });
   const budget = checks.find(c => c.kind === "treatment-budget");
   if (budget?.kind === "treatment-budget" && budget.ok && !infrastructure && checks.every(c => c.ok)) {
     // The comparison has its own clock and fixed seed. Do not change the

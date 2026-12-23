@@ -23,6 +23,22 @@ function issues(text: string): LevelIssue[] {
   return result.issues;
 }
 
+describe("practice", () => {
+  const withPractice = (options: Record<string, unknown> = {}) => variant(l => {
+    const rule = { practice: { id: l["id"], fr: "Objectif", en: "Goal" } };
+    l["checks"] = [{ view: { lines: ["a"] } }, rule];
+    Object.assign(l, options);
+  });
+  it("binds a single criterion to its own browser lesson and an observable result", () => {
+    expect(parseLevel(withPractice()).ok).toBe(true);
+    expect(issues(withPractice({ mode: "local" })).map(i => i.path)).toContain("/checks/1/practice");
+    expect(issues(withPractice({ id: "another" }))[0]?.path).toBe("/checks/1/practice/id");
+    const rule = parse(withPractice()).checks[1];
+    expect(issues(withPractice({ checks: [rule] }))[0]?.path).toBe("/checks/0/practice");
+    expect(issues(withPractice({ checks: [{ stdout: { lines: ["a"] } }, rule, rule] }))[0]?.path).toBe("/checks/2/practice");
+  });
+});
+
 describe("launch_view", () => {
   it("only accepts new tile IDs with a matching zone in a replay", () => {
     const replay = (tile: string, zone: string) => variant(l => {

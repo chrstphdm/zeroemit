@@ -79,6 +79,13 @@ export const StdoutCheck = Type.Object(
 
 const Identifier = Type.String({ pattern: "^[A-Za-z_][A-Za-z0-9_]*$" });
 
+const LevelId = Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" });
+
+/** A browser lesson's additional evidence, with the criterion shown to the learner. */
+export const PracticeCheck = Type.Object({
+  practice: Type.Object({ id: LevelId, fr: Text, en: Text }, closed),
+}, closed);
+
 export const UsesOperatorCheck = Type.Object({ uses_operator: Identifier }, closed);
 export const NotUsesCheck = Type.Object({ not_uses: Identifier }, closed);
 export const ExitCheck = Type.Object(
@@ -175,7 +182,7 @@ export const LaunchViewCheck = Type.Object({
   }, closed),
 }, closed);
 
-export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, QueueWindowCheck, TaskRetryCheck, TaskRequestCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
+export const Check = Type.Union([ViewCheck, PracticeCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, QueueWindowCheck, TaskRetryCheck, TaskRequestCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
 
 /** Aggregate resources of the workstation or simulated queue (ADR 0028/0029). */
 export const Infrastructure = Type.Object(
@@ -190,7 +197,7 @@ export const Infrastructure = Type.Object(
 
 export const Level = Type.Object(
   {
-    id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+    id: LevelId,
     act: Type.Integer({ minimum: 1, maximum: 10 }),
     order: Type.Integer({ minimum: 1 }),
     kind: Type.Enum(["learn", "fix", "optimize"]),

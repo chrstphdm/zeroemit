@@ -68,6 +68,10 @@ checks:
       lines: ["N05: 47", "N06: 48"]
   - uses_operator: splitCsv
   - uses_operator: filter
+  - practice:
+      id: drone-transect
+      fr: "Dans `filter`, compare les deux nombres de chaque ligne. 10 dépasse 9, et une égalité ne compte pas."
+      en: "Use `filter` to compare the two numbers in each row. 10 beats 9 and ties do not count."
 hints:
   - fr: "Pour N04, les deux colonnes de `drone.csv` indiquent 32. Compare `>` et `>=` dans la liste des opérateurs. Lequel laisserait passer un record égalé ?"
     en: "Both columns in `drone.csv` read 32 for N04. Compare `>` and `>=` in the operator list. Which one would let a tie through?"

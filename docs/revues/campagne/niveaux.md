@@ -6,7 +6,7 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 
 **Relecture du 23 décembre à partir de `f6c191d`.** [Actes 1 à 3](lecture-1-3.md) · [Actes 4 à 6](lecture-4-6.md) · [Actes 7 à 10](lecture-7-10.md). Les lignes de 6, 7 et 10 documentent le prototype conservé. Pour la [v1](../../adr/0035-campagne-navigateur.md), la certification de 8.5 ouvre l’épilogue. Les informations données par les équipes après le calcul se lisent dans le récit.
 
-[Enquête et actes](README.md) · [Interface](interface.md)
+[Enquête et actes](README.md) · [Interface](interface.md) · [Critères de certification](certification.md)
 
 | Mission | Décision | Preuve et portée |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [2.4](../../../levels/act-02-tiles-in-motion/04-before-and-after.yaml) | Corrigé | Le tuple contient le numéro puis les deux fichiers triés par nom. B02 reste sans paire. |
 | [2.5](../../../levels/act-02-tiles-in-motion/05-merge-crew-reports.yaml) | Corrigé | Seules les trois fiches de A arrivent. Le joueur ajoute `mix` pour recevoir les six messages dans un ordre indifférent. |
 | [3.1](../../../levels/act-03-sort-and-assemble/01-skip-clean-tiles.yaml) | Garder | Les quatre fiches au-dessus de dix laissent A02 et B02 sur place. L’effet du filtre est vérifiable. |
-| [3.2](../../../levels/act-03-sort-and-assemble/02-the-mission-sheet.yaml) | Garder | Le débrief retrouve les deux priorités hautes dans les quatre lignes de la feuille de mission. |
+| [3.2](../../../levels/act-03-sort-and-assemble/02-the-mission-sheet.yaml) | Corrigé | La fiche et le fichier de chaque ligne doivent circuler ensemble avant `view`. Une seconde tournée change les arrêts et les priorités. |
 | [3.3](../../../levels/act-03-sort-and-assemble/03-one-pipe-per-pollutant.yaml) | Surveiller | A01 et B03 suivent la branche huile. La consigne locale de l’atelier ne décrit pas toutes les capacités du séparateur. |
 | [3.4](../../../levels/act-03-sort-and-assemble/04-the-land-register.yaml) | Corrigé | Préciser le rendement moindre sur argile et faire reconnaître C07. Son absence de la tournée justifie la jointure. |
 | [3.5](../../../levels/act-03-sort-and-assemble/05-one-barrier-per-zone.yaml) | Garder | Deux paires de fiches produisent deux barrages de zone. Une pose par tuile gaspillerait du matériel. |
@@ -32,7 +32,7 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [4.2](../../../levels/act-04-the-stations/02-metadata-travels.yaml) | Garder | Les deux quantités ne suffisent plus. Les identifiants sont vérifiés et le drone reçoit enfin sa destination. |
 | [4.3](../../../levels/act-04-the-stations/03-two-station-slots.yaml) | Corrigé | Les deux places se déduisent du terrain. Le Flux montre l’occupation et le drone part du quai. |
 | [4.4](../../../levels/act-04-the-stations/04-separate-residue.yaml) | Corrigé | Les boues représentent 110 et 77 unités. La fiche d’essai donne le contexte des deux fichiers de sortie. |
-| [4.5](../../../levels/act-04-the-stations/05-braid-enough.yaml) | Surveiller | Le but demande un boudin par tuile. Les trois absorbent 138 unités mais le code fourni contient déjà flatten. |
+| [4.5](../../../levels/act-04-the-stations/05-braid-enough.yaml) | Corrigé | Le joueur règle `BRAID`. Le `flatten` fourni livre un jeton par boudin et les relevés des traitements alimentent la console. |
 | [4.6](../../../levels/act-04-the-stations/06-share-the-culture.yaml) | Corrigé | La consigne demande de partager une unique culture. L’expression à utiliser reste dans les indices. |
 | [4.7](../../../levels/act-04-the-stations/07-inspect-task-work.yaml) | Garder | Même sortie que 4.1. Le fichier mal nommé oblige à examiner le dossier de tâche. |
 | [4.8](../../../levels/act-04-the-stations/08-choose-treatment.yaml) | Garder | Trois stratégies rendent le coût discutable. Le niveau accepte plusieurs routes dans les sept crédits. |

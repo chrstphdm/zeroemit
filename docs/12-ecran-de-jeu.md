@@ -93,6 +93,10 @@ Les CSV du jeu sont des **documents de mission**, distincts des relevés JSON de
 
 Dans le flux, le document est une source qui entre dans la station `splitCsv`. Chaque ligne en sort comme une **fiche** : un petit jeton aux bords d'étiquette, dont le survol montre les colonnes de l'en-tête (la meta map).
 
+En 3.2, la ligne de CSV fournit `tile`, `zone` et `priority`. Pour chaque arrêt, le flux doit transporter une paire composée d’une fiche avec `id`, `zone` et `priority` et du chemin de fichier correspondant. Le nom du fichier imprimé à l’écran ne dit pas si ce chemin est bien présent dans le canal.
+
+Le critère pédagogique reste visible dans les vérifications. Si toutes les lignes correspondent mais que le critère manque, la console explique la prochaine étape à la fin du rejeu. Ce message est distinct des sorties de Nextflow. Une correction du texte dans l’éditeur efface le conseil précédent.
+
 ## 5. États et volumes
 
 **Les états de l'écran :**

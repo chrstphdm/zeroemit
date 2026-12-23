@@ -93,6 +93,10 @@ checks:
       metadata:
         - {id: A01}
         - {id: A02}
+  - practice:
+      id: metadata-travels
+      fr: "Transmets ensemble `meta.id` et le fichier correspondant au tamis, puis lis sa sortie."
+      en: "Send `meta.id` and the matching file to the sieve together, then read its output."
 hints:
   - fr: "L’exemple des entrées `tuple` fait voyager un identifiant avec un fichier. Chez toi, où le mot `unknown` entre-t-il dans cette paire ? Remonte jusqu’au chemin d’origine."
     en: "In the `tuple` input example, an ID travels with a file. Where does `unknown` enter that pair in your code? Trace it back to the original path."

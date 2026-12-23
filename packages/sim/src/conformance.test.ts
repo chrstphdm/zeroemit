@@ -121,6 +121,11 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       expect(checkTaskConcurrency(check.task_concurrency,result.taskSchedules??[]).ok).toBe(true);
     } else if ("task_outputs" in check) {
       expect(compareTaskOutputs(check.task_outputs,result.producedFiles??[]).ok).toBe(true);
+    } else if ("practice" in check) {
+      // The game tests the lesson-specific evidence and independent replays.
+      // Conformance still checks the real output and requires a complete trace.
+      expect(result.status).toBe("success");
+      expect(result.trace.truncated).toBe(false);
     } else if ("uses_operator" in check) {
       expect(callsMethod(lintScript(code).script, check.uses_operator), `uses_operator ${check.uses_operator}`).toBe(true);
     } else if ("exit" in check) {

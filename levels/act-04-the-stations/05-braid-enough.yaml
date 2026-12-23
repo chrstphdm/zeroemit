@@ -22,8 +22,8 @@ story:
     waiting. For each deployment, `ABSORB` needs a site reading and the ID of an
     unused boom.
 goal:
-  fr: "Fais livrer à chaque équipe un boudin par tuile, sans surplus."
-  en: "Send one boom per tile to the crews, with none left over."
+  fr: "Règle `BRAID` pour que `flatten` livre un boudin par tuile, sans surplus."
+  en: "Adjust `BRAID` so `flatten` delivers one boom per tile with none left over."
 debrief:
   fr: >
     Il reste 40, 32 et 20 unités d’huile sur les trois tuiles. Tu aides Rachel à charger
@@ -172,6 +172,10 @@ checks:
       producer: BRAID
       process: ABSORB
       count: 3
+  - practice:
+      id: braid-enough
+      fr: "Lis le relevé traité de chaque équipe après la pose des boudins."
+      en: "Read each crew’s treated file after the booms are in place."
 hints:
   - fr: "Compte les éléments émis dans l’exemple de `flatten`. Fais le même calcul avec la liste de `booms.json`. Y aura-t-il un boudin pour chaque relevé ?"
     en: "Count the items emitted in the `flatten` example. Do the same for the list in `booms.json`. Will there be one boom for each reading?"

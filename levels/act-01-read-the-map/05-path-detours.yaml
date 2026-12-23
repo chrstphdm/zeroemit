@@ -58,6 +58,10 @@ checks:
         - "C01, D02, D03"
         - "Zone C: 1"
         - "Zone D: 2"
+  - practice:
+      id: sort-the-plot
+      fr: "Recalcule les déviations et leur nombre par rive quand les relevés changent. À 20, le sentier reste ouvert."
+      en: "Recalculate detours and counts per bank when readings change. At 20 the path stays open."
 hints:
   - fr: "Compare `findAll` et `groupBy` dans la documentation. Lequel garde seulement les sites à baliser ? Lequel les classe par rive ?"
     en: "Compare `findAll` and `groupBy` in the reference. Which one keeps only the sites to mark off? Which groups them by bank?"

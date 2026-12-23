@@ -93,10 +93,47 @@ describe("resource admission with a simulated workstation (ADR 0029)", () => {
     expect(memory.error?.message).toContain("Task requirement exceeds available memory -- req: 6 GB; avail: 4 GB");
   });
 
-  it("reads the requirements of a dynamic directive and of the configuration", () => {
+  it("reads the requirements of a dynamic directive", () => {
     const source = `${proc("P", "cpus { 2 * task.index }")}workflow { P(channel.of('a', 'b')).view { f -> f.text.trim() } }\n`;
     expect(play(source, world(4)).error).toBeNull();
     expect(play(source, world(3)).error?.message).toContain("req: 4; avail: 3");
+  });
+
+  it.each([0, NaN, 1.5, 1025])("rejects an invalid CPU capacity (%s) before scheduling", (cpus) => {
+    const result = play(three, world(cpus));
+    expect(result.status).toBe("error");
+    expect(result.taskSchedules).toEqual([]);
+  });
+
+  it("admits a task that uses the entire workstation via process defaults", () => {
+    const source = `${proc("P", "")}workflow { P(channel.of('a')) }\n`;
+    const result = run(source, {
+      infrastructure: world(8, "4 GB")!,
+      files: { "nextflow.config": "process.cpus = 8\nprocess.memory = '4 GB'\n" },
+      taskExecutor: executor,
+    });
+    expect(result.status).toBe("success");
+    expect(result.taskSchedules![0]!.taskSettings[1]).toMatchObject({ cpus: 8, memory: 4 * 1024 ** 3 });
+  });
+
+  it("checks a tagged task against the selected profile before running it", () => {
+    const source = `${proc("P", "tag 'batch'\n memory '1 GB'")}workflow { P(channel.of('a')) }\n`;
+    const result = run(source, {
+      infrastructure: world(8, "4 GB")!,
+      files: { "nextflow.config": "profiles { small { process { withName: P { memory = '4.5 GB' } } } }" },
+      launch: { profile: ["small"] },
+      taskExecutor: () => { throw new Error("Task should not run"); },
+    });
+    expect(result.error?.message).toContain("Error executing process > 'P (batch)'");
+    expect(result.error?.message).toContain("memory -- req: 4.5 GB; avail: 4 GB");
+  });
+
+  it("refuses the second task only after the first releases its slot", () => {
+    const source = `${proc("P", "maxForks 1\n cpus { 5 * task.index }")}workflow { P(channel.of('a', 'b')) }\n`;
+    const result = play(source, world(8));
+    expect(result.error?.message).toContain("Error executing process > 'P (2)'");
+    expect(result.error?.message).toContain("CPUs -- req: 10; avail: 8");
+    expect(result.taskSchedules![0]!.events.map(e => e.phase)).toEqual(["start", "finish"]);
   });
 
   it("changes nothing without infrastructure: no limit, no clock", () => {

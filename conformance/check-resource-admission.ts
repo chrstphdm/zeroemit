@@ -1,4 +1,4 @@
-/** Compare local executor refusals with the simulator before either task runs. */
+/** Compare local executor admission with the simulator, including the tasks that ran before a refusal. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -22,11 +22,27 @@ const root = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-admission-")));
 try {
   const version = invoke(root, ["-v"]);
   assert.equal(/version (\d+\.\d+\.\d+)\b/.exec(version)?.[1], pinned, version);
-  for (const { directive, memory, resource } of [
-    { directive: "cpus 12", memory: "8 GB", resource: "CPUs" },
-    { directive: "memory '6 GB'", memory: "4 GB", resource: "memory" },
-  ]) {
-    const cwd = mkdtempSync(join(root, resource));
+  const cases = [
+    { name: "cpus", directive: "cpus 12", resource: "CPUs" },
+    { name: "memory", directive: "memory '6 GB'", resource: "memory" },
+    { name: "exact", directive: "cpus 8\n    memory '4 GB'", completed: 1 },
+    { name: "second", directive: "maxForks 1\n    cpus { 5 * task.index }", resource: "CPUs", completed: 1, two: true },
+    {
+      name: "profile", directive: "tag 'batch'\n    memory '1 GB'", resource: "memory",
+      config: `profiles {
+    small {
+        process {
+            withName: P {
+                memory = '4.5 GB'
+            }
+        }
+    }
+}
+`,
+    },
+  ];
+  for (const { name, directive, config, resource, two, completed = 0 } of cases) {
+    const cwd = mkdtempSync(join(root, name));
     const script = `process P {
     ${directive}
     input:
@@ -37,28 +53,45 @@ try {
     "echo 'P \${x}' > r.txt"
 }
 
-workflow { P(channel.of('a')) }
+workflow { P(channel.of(${two ? "'a', 'b'" : "'a'"})) }
 `;
     writeFileSync(join(cwd, "main.nf"), script);
     writeFileSync(join(cwd, "nextflow.config"), `process.executor = 'local'
 executor.cpus = 8
-executor.memory = '${memory}'
+executor.memory = '4 GB'
+${config ?? ""}
 `);
     invoke(cwd, ["lint", "main.nf"]);
-    const output = invoke(cwd, ["-q", "run", "main.nf"], 1);
-    const refusal = /Error executing process > 'P \(1\)'\n\nCaused by:\n  Task requirement exceeds available [^\n]+/.exec(output);
-    assert(refusal && refusal[0].includes(`available ${resource} --`), output);
+    const profile = config ? ["-profile", "small"] : [];
+    const output = invoke(cwd, ["-q", "run", "main.nf", ...profile], resource ? 1 : 0);
     const files = readdirSync(join(cwd, "work"), { recursive: true, encoding: "utf8" });
-    assert(!files.some((file) => basename(file) === "r.txt"), "Nextflow ran the task");
+    const native = files.filter((file) => basename(file) === "r.txt")
+      .map((file) => readFileSync(join(cwd, "work", file), "utf8").trim());
+    assert.deepEqual(native, completed ? ["P a"] : [], output);
 
+    // The level supplies the simulated host. Only task configuration belongs to the player.
+    const simulated: string[] = [];
     const result = run(script, {
-      infrastructure: { model: "local", cpus: 8, memory },
-      taskExecutor: () => assert.fail("The simulator ran the task"),
+      infrastructure: { model: "local", cpus: 8, memory: "4 GB" },
+      ...(config ? { files: { "nextflow.config": config }, launch: { profile: ["small"] } } : {}),
+      taskExecutor: ({ script }) => {
+        const match = /^echo '(P [ab])' > r\.txt$/.exec(script);
+        assert(match, script);
+        simulated.push(match[1]!);
+        return { kind: "success", files: { "r.txt": match[1]! + "\n" } };
+      },
     });
-    assert.equal(result.error?.kind, "script");
-    // Only the simulator appends a teaching hint after the cause.
-    assert.equal(result.error.message.split("\n", 4).join("\n"), refusal[0]);
-    console.log(`Nextflow ${pinned} and simulator both refused ${directive}.`);
+    assert.deepEqual(simulated, native, result.error?.message);
+    if (resource) {
+      const refusal = /Error executing process > 'P \([^)]+\)'\n\nCaused by:\n  Task requirement exceeds available [^\n]+/.exec(output);
+      assert(refusal && refusal[0].includes(`available ${resource} --`), output);
+      assert.equal(result.error?.kind, "script", result.error?.message);
+      // Only the simulator appends a teaching hint after the cause.
+      assert.equal(result.error.message.split("\n", 4).join("\n"), refusal[0]);
+    } else {
+      assert.equal(result.status, "success", result.error?.message);
+    }
+    console.log(`Nextflow ${pinned} and simulator agree on ${name}: ${completed} completed, ${resource ?? "no"} refusal.`);
   }
 } finally {
   rmSync(root, { recursive: true, force: true });

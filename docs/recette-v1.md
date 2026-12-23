@@ -4,6 +4,8 @@ Ce protocole complète la [feuille de route](09-roadmap.md). Il distingue ce que
 
 ## Partie observée
 
+[Dupliquer la fiche de séance](partie-observee-v1.md) et conserver les notes hors du dépôt. Poser les questions ouvertes avant de relancer sur un nombre précis ou de montrer les contrôles du Flux.
+
 Noter la version et le commit affichés près du choix de langue, la langue, le navigateur, la taille de la fenêtre et l’expérience préalable en programmation. Employer un profil de navigateur neuf pour préserver les sauvegardes. Demander à la personne de décrire ce qu’elle cherche. Garder ses mots et le numéro du niveau au premier blocage, sans suggérer de commande ni de solution.
 
 | Passage | Consigne donnée à la personne | Ce que l’observateur consigne |

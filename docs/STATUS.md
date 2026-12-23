@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · Étape 12 · Partie observée en attente (#68)
+
+La [fiche de séance](partie-observee-v1.md) accompagne le protocole. L’aperçu local reste à `fa94986`. Une copie anonyme vierge est préparée hors du dépôt. La validation nécessite une personne débutante sans formation en biologie. Aucune séance humaine n’est consignée sur cette révision. La ligne 13 attend les observations.
+
 ### 23 décembre 2026 · Étape 11 · Interface de bureau (#68)
 
 La [revue Socrate et Impeccable](revues/campagne/interface.md) documente la correction du Flux de 5.6, le clavier et la consigne de 4.3. La révision locale `fa94986` passe les contrôles d’architecture et de types, 1 168 tests Vitest et 15 tests Node. Dans Chrome, huit dispositions à quatre tailles, 37 missions en français et anglais à zéro et à 100 points, sauvegardes, fichiers, carte, molette et épilogue vérifiés. Aucune violation axe détectée sur douze états. La hiérarchie des titres reste à observer. Vite signale des bundles volumineux. Pas de nouvel enregistrement Nextflow pour ces modifications d’interface, ni d’audit exhaustif au lecteur d’écran.

@@ -1,0 +1,47 @@
+# Zero Emit · Fiche d’observation d’une partie
+
+Faire une copie locale de cette fiche par séance. Laisser les notes personnelles hors du dépôt. Demander l’accord de la personne avant de prendre des notes anonymes. Ne pas enregistrer son écran. Les deux dernières sections sont réservées à l’observateur.
+
+## Mise en place
+
+- Date et identifiant anonyme de la séance …
+- Version et commit près de FR/EN …
+- Langue, navigateur, taille de fenêtre …
+- Expérience en programmation, Nextflow et biologie …
+
+Ouvrir l’accueil dans un profil de bureau neuf. Conserver ce même profil entre les séances si la partie se prolonge. Si un passage est repris avec une sauvegarde fournie, le noter. Laisser la personne chercher avant de la relancer. Elle peut faire une pause ou arrêter quand elle le souhaite.
+
+## Consignes à lire au fil du jeu
+
+1. « On essaie le jeu. Dis-moi ce que tu cherches quand tu hésites. Qu’est-ce qui te ramène dans la vallée ? Aide Rachel à préparer sa tournée. »
+2. « Retrouve la provenance d’une fiche. Va jusqu’au bilan de la parcelle. »
+3. « À la fin de la tournée, que deviennent les déchets ? Est-ce qu’on pourrait faire autrement ? »
+4. Au moulin, attendre la première explication spontanée. « Montre-moi comment on passe d’un relevé à une décision. Combien de déplacements et de reçus comptes-tu ? »
+5. « Continue l’enquête. » Attendre que la personne choisisse elle-même la suite.
+6. « Où s’exécute ton programme ? Que mesure le temps affiché ? »
+7. « Qu’as-tu appris au pont ? Que se passe-t-il ensuite ? » Fermer et rouvrir le jeu. « Retrouve la fin de l’histoire. »
+
+## Journal de l’observateur
+
+Conserver les mots exacts de la première hésitation. Pour chaque aide, distinguer indice du jeu, solution à zéro point et intervention humaine. Indiquer « non vu » pour les passages sautés.
+
+| Passage | Ce que la personne a dit et fait | Aide, arrêt ou résolution autonome |
+| --- | --- | --- |
+| Accueil, Rachel et première tournée | | |
+| Acte 2, provenance des fichiers | | |
+| 3.1 à 3.7, premier blocage et bilan | | |
+| Actes 4 et 5, résidus et coût | | |
+| 5.6, lecture du Flux et des reçus | | |
+| Suite du moulin, actes en chantier | | |
+| Centre, délais et ressources | | |
+| 8.5, mesures au pont | | |
+| Retour du drone et relecture | | |
+
+## Repères après la partie
+
+- Acte 3 terminé sans aide ? Détail des niveaux avec indice, solution ou intervention …
+- Le joueur a-t-il trouvé seul la carte, le Flux détaillé et la console ? Quel élément l’a aidé ? …
+- Au moulin, le laboratoire ajoute la colonne `action`. La station émet un reçu par site. A03 est à 10 tout juste et reste en attente. Seuls A01 et A02 nécessitent un trajet. Comment le joueur l’explique-t-il ? …
+- A-t-il rejoint 8.1 depuis 5.6 sans chercher une installation ou un déblocage ? …
+- Six flacons sont traités au centre. Les prélèvements en amont orientent Rachel vers le bassin. Le drone revient après la réparation et la pluie suivante, avec une mesure de 2 contre 56 auparavant au pied de l’usine. Le joueur distingue-t-il les deux moments ? …
+- Passage à rejouer, étapes, résultat attendu, résultat observé et révision …

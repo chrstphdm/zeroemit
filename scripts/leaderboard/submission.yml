@@ -1,0 +1,17 @@
+name: "Zero Emit 4.8"
+description: "Proposer un pipeline pour le défi 4.8 / Submit a pipeline for challenge 4.8"
+title: "[4.8] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ce formulaire est un modèle local. Ne publie ni données privées ni secrets.
+        This form is a local template. Keep private data and secrets out of the code.
+  - type: textarea
+    id: pipeline
+    attributes:
+      label: Pipeline Nextflow
+      description: "Colle uniquement le code de l’éditeur / Paste the editor code only"
+      render: nextflow
+    validations:
+      required: true

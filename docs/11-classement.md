@@ -1,36 +1,62 @@
 # 11 — Compétition et classement
 
-> Décidé : ADR 0008.
+L’[ADR 0008](adr/0008-classement-sans-serveur.md) prévoit un classement sans serveur. Le simulateur recalcule chaque score à partir du programme soumis et des données de la tournée.
 
-Les joueurs se mesurent sur les niveaux ouverts au classement (`leaderboard: true`) et sur la carte de la semaine. Aucun serveur : tout passe par GitHub.
+**État du développement** — Le défi [4.8, Sept crédits pour trois sites](../levels/act-04-the-stations/08-choose-treatment.yaml) dispose d’un rejeu local. Le [modèle de formulaire](../scripts/leaderboard/submission.yml) est inactif. Aucune Action de classement ne lit les issues ni ne publie de résultats. Les graines d’essai sont publiques et reproductibles.
 
-## Principe
+## Essayer le classement local
 
-Le simulateur est déterministe (graine) : un score se **recalcule** à partir de la solution. On ne fait donc jamais confiance à un score envoyé par un joueur ; on rejoue sa solution.
+Prépare [le dépôt avec Node 24 et pnpm](../README.md) et lance `pnpm build`. Enregistre le contenu de l’éditeur du niveau 4.8 dans `solution.nf`. Depuis la racine du dépôt, forme une soumission fictive puis transmets-la au classeur par l’entrée standard.
 
-1. **Soumission** : depuis le jeu, le joueur exporte sa solution (script et configuration) et l'envoie par un formulaire d'issue GitHub prérempli, ou par une pull request dans un dossier `submissions/` (choix à faire au jalon concerné).
-2. **Rejeu** : une GitHub Action rejoue la solution dans le simulateur (paquet `packages/sim`, exécuté dans Node) sur **la carte publique et N variantes cachées** de même structure. Les graines des variantes sont des secrets du dépôt.
-3. **Validation** : la solution doit réussir toutes les vérifications du niveau sur chaque variante. Sinon, elle est rejetée avec un message (sans révéler les variantes).
-4. **Score** : moyenne des scores sur les variantes, pour chacun des quatre axes (dépollution, durée, coût, résidus).
-5. **Publication** : l'Action met à jour un fichier JSON du classement et le publie sur GitHub Pages ; le jeu l'affiche (histogrammes enrichis des scores réels, podium par axe).
+```sh
+node scripts/leaderboard/replay.mjs --example River-Crew < solution.nf |
+  node scripts/leaderboard/replay.mjs
+```
 
-## Pourquoi des variantes cachées
+La première commande écrit sur la sortie standard un tableau JSON contenant une paire `login`, `body`. Le corps reprend le champ « Pipeline Nextflow » du formulaire et son bloc de code. Pour comparer plusieurs essais, rassemble ces objets dans un seul tableau et passe-le au script.
 
-Les données des niveaux sont publiques. Sans variantes, une solution pourrait écrire les résultats en dur. Avec des cartes cachées de même structure, seul un vrai pipeline réussit.
+```sh
+node scripts/leaderboard/replay.mjs < essais.json
+node --test scripts/leaderboard/replay.test.mjs
+```
 
-## Règles
+Le pseudonyme d’essai est libre. En production, seule la valeur `issue.user.login` des métadonnées GitHub pourra identifier le joueur. Le script ne vérifie aucune identité en ligne. Il accepte jusqu’à 32 soumissions par lot de 512 Kio et 32 Kio de code par soumission. Les champs supplémentaires, y compris un score, une graine ou un autre niveau, entraînent le rejet de la soumission.
 
-- Pseudonyme GitHub uniquement ; aucune donnée personnelle collectée par le jeu.
-- Une soumission par joueur et par niveau compte (la meilleure sur chaque axe).
-- Limites d'exécution dans l'Action (durée simulée, nombre de tâches, temps réel) pour éviter les abus.
-- Le code soumis n'est **jamais exécuté hors du simulateur** : le simulateur n'exécute que le sous-ensemble Nextflow et les stations virtuelles, sans accès au système. Toute construction hors sous-ensemble est refusée.
-- La carte de la semaine est générée par graine publique le lundi ; ses variantes cachées sont tirées à la clôture.
+## Vérifier la tournée
 
-## Classements privés
+La [règle du défi](../packages/game/src/lib/competition.ts) exige la réussite sur la carte publique, puis sur trois variantes des relevés. Les variantes modifient les identifiants des tuiles et les quantités présentes. Un pipeline qui filtre directement sur `A02` pour retrouver l’huile échoue dès que le relevé change de nom.
 
-Une équipe peut forker le dépôt (ou utiliser un dépôt de classement dédié) pour un classement interne, par exemple pour l'intégration de nouveaux arrivants. Même mécanique, autre dépôt.
+L’ordonnanceur simule une machine à 4 CPU et 8 Go de mémoire. Chaque tâche dure une seconde simulée. La limite est de quatre tâches et de quatre secondes simulées par carte. Les tâches peuvent avancer en parallèle. Le score de chaque axe est la moyenne des trois variantes, sans la carte publique.
 
-## Hors périmètre de la v1
+## Lire les résultats
 
-- Comptes, authentification propre au jeu, serveur.
-- Rejouer en direct la solution d'un autre joueur (prévu plus tard : le classement publie les solutions des meilleurs après la clôture d'une carte de la semaine).
+La sortie standard contient le classement du lot au format JSON, avec `format: 1`, `level: "choose-treatment"` et un tableau de paires `{ login, value }` pour chaque axe dans `rankings`. Le nombre de soumissions rejetées va sur la sortie d’erreur. Le classement ne contient ni code, ni données de carte, ni graines.
+
+| Axe | Mesure | Ordre |
+| --- | --- | --- |
+| `depollution` | Pourcentage de la masse initiale éliminée | Plus grande valeur en tête |
+| `wallTime` | Durée simulée en secondes | Plus courte en tête |
+| `cost` | Coût en crédits | Moins cher en tête |
+| `residue` | Quantité de résidus en unités | Plus petite quantité en tête |
+
+Chaque pseudonyme, ramené en minuscules, apparaît au plus une fois par axe. Une joueuse peut améliorer sa durée en dépensant plus de crédits et conserver son record de coût du tour précédent. Les égalités sont départagées par ordre alphabétique du pseudonyme. Le script ne conserve aucun historique entre deux appels. Pour reconstruire un classement, rejoue l’ensemble des soumissions concernées.
+
+## Isoler le rejeu
+
+Le [classeur](../scripts/leaderboard/replay.mjs) lance un processus par soumission valide. Il transmet uniquement le code et les graines locales par l’entrée standard. Le [point d’entrée du jeu](../packages/game/browser/entry.ts) confie le code au simulateur et aux stations virtuelles. Le script n’appelle ni shell, ni Nextflow natif, ni Docker pour exécuter une soumission.
+
+- Le [processus enfant](../scripts/leaderboard/isolation.mjs) démarre avec un environnement vide. Les permissions de Node limitent la lecture aux fichiers nécessaires au jeu et à ses dépendances et interdisent les écritures, sous-processus, modules natifs et threads de travail.
+- L’isolation réseau repose sur `sandbox-exec` sous macOS ou sur un espace de noms réseau séparé avec `unshare` sous Linux. Si l’isolation est indisponible ou interdite par l’hôte, le rejeu échoue. Il n’existe pas de repli sans isolation.
+- La limite de temps réel est de huit secondes par soumission. La mémoire de l’ancienne génération de V8 est plafonnée à 128 Mio et la réponse à 1 Kio. Un dépassement de temps ou de sortie écarte la soumission. Une erreur de démarrage de l’enfant interrompt le lot.
+- Une réponse valide contient exactement quatre mesures numériques finies et positives ou nulles. Le programme doit passer les contrôles du niveau sur la carte publique et toutes les variantes. Un affichage de résultats écrits en dur ne suffit pas.
+
+## Étapes prévues avant un classement public
+
+Les niveaux ouverts au classement et la carte de la semaine ont besoin de variantes cachées. Les données d’origine figurent dans le dépôt. Rejouer les solutions avec d’autres relevés permet de vérifier qu’elles s’adaptent. Le protocole visé prévoit de calculer les moyennes par axe sur les variantes et de vérifier aussi la carte publique.
+
+1. Un formulaire d’issue GitHub recueillera le programme. Une issue publique expose le code transmis. Il faudra le signaler au joueur avant l’envoi.
+2. Une Action de rejeu utilisera une version de confiance du simulateur et les graines de la compétition. Elle limitera les tâches et la durée simulée, en complément des limites réelles, et n’affichera aucun détail des variantes cachées.
+3. Une étape de publication séparée mettra à jour le JSON sur GitHub Pages. Le jeu pourra alors afficher un podium par axe et enrichir les histogrammes.
+4. La carte de la semaine sera générée à partir d’une graine publique le lundi. Les variantes cachées seront tirées à la clôture.
+
+Une équipe pourra utiliser un dépôt de classement dédié pour une compétition privée. La v1 ne prévoit ni comptes propres au jeu, ni serveur d’authentification, ni consultation en direct de la solution d’un autre joueur.

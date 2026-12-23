@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Affichage des résultats de l’acte 5 (#127)
+
+Chaque niveau présente ses propres résultats à la fin de la relecture. Le 5.1 conserve la chaîne de traitement et les boues restantes. Le 5.2 lit le stock du seul `compost.json` produit et vérifie les fichiers reçus par cette tâche à partir de `inputPaths` ou du chemin unique. Une livraison partielle garde sa quantité réelle. Une provenance ambiguë ou un fichier invalide masque le stock. Le 5.3 met à jour les tuiles traitées sans afficher de stock.
+
+Chrome en français et anglais à 1 100 × 720 a affiché 38 unités de boues en 5.1, puis 30 et 69 unités de compost en 5.2 avec le code initial et la solution, aucune ligne de stock en 5.3. Les 991 tests, les contrôles d’architecture, de types et Svelte passent. Le calcul des stations et le simulateur restent inchangés. Les tests de conformité enregistrés passent, sans nouvel enregistrement natif pour cet affichage.
+
 ### 2026-12-23 — Vérifier les paramètres sur plusieurs lancements (#127, ADR 0028)
 
 Le contrôle facultatif `launch_view` rejoue le code du joueur dans le worker avec des options indépendantes. Les verdicts en français et en anglais laissent la sortie et la trace principales intactes. Le schéma, la conformité du simulateur et l’enregistreur natif prennent en charge ces contrôles. Aucun changement de syntaxe Nextflow, de classement ou de campagne.

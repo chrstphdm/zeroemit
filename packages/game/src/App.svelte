@@ -7,6 +7,7 @@
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
   import Console from "./components/Console.svelte";
   import Expected from "./components/Expected.svelte";
+  import { projectCompostStock } from "./lib/compost-stock.js";
   import { projectTreatmentChain } from "./lib/treatment-chain.js";
   import { projectTreatedTiles, projectResidueStock } from "./lib/treated-tiles.js";
   import DepartureBand from "./components/DepartureBand.svelte";
@@ -299,20 +300,25 @@
     return timeline(replayPosition?.trace === flow.trace ? replayPosition.step : -1);
   });
   const visibleResults = $derived(consoleProjection?.pending ? null : results);
-  const chainProjection = $derived.by(() => {
-    if (level.act !== 5 || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return null;
-    return projectTreatmentChain(level.map.tiles, outcome.result);
-  });
+  const completedRun = $derived(
+    !running && outcome?.kind === "done" && ranCode === codeNow && !consoleProjection?.pending ? outcome.result : null,
+  );
+  const chainProjection = $derived(
+    level.id === "close-the-chain" && completedRun ? projectTreatmentChain(level.map.tiles, completedRun) : null,
+  );
   const displayedTiles = $derived.by(() => {
     if (chainProjection) return chainProjection.tiles;
-    if (level.act !== 4 || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return level.map.tiles;
-    return projectTreatedTiles(level.map.tiles, outcome.result);
+    if (!completedRun || (level.act !== 4 && level.id !== "gather-the-booms" && level.id !== "sieve-on-demand")) return level.map.tiles;
+    return projectTreatedTiles(level.map.tiles, completedRun);
   });
 
+  const stockLabel = $derived(level.id === "gather-the-booms" ? "compostStock" : chainProjection ? "residualSludge" : "residueStock");
   const residueStock = $derived.by(() => {
+    if (!completedRun) return null;
     if (chainProjection) return chainProjection.residueStock;
-    if (level.id !== "separate-residue" || running || outcome?.kind !== "done" || ranCode !== codeNow || consoleProjection?.pending) return null;
-    return projectResidueStock(level.map.tiles, outcome.result);
+    if (level.id === "gather-the-booms") return projectCompostStock(level.map.tiles, completedRun);
+    if (level.id === "separate-residue") return projectResidueStock(level.map.tiles, completedRun);
+    return null;
   });
 
   async function lintAndPlan(text: string): Promise<Diagnostic[] | null> {
@@ -667,7 +673,7 @@
 
       <DepartureBand tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
       {#if residueStock !== null}
-        <p class="mono" style="padding: 0 20px 12px">{t(lang, chainProjection ? "residualSludge" : "residueStock")} : {residueStock} {t(lang, "residueUnits")}</p>
+        <p class="mono" data-stock={stockLabel} style="padding: 0 20px 12px">{t(lang, stockLabel)} : {residueStock} {t(lang, "residueUnits")}</p>
       {/if}
 
       {#if mine.hints > 0}

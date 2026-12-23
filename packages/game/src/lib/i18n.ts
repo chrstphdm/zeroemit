@@ -120,6 +120,7 @@ const UI = {
   workUnavailable: { fr: "Information non disponible", en: "Information unavailable" },
   workEmpty: { fr: "Fichier vide", en: "Empty file" },
   checkTaskLink: { fr: "{n} fichiers de `{from}` reçus par `{to}`", en: "{n} files from `{from}` received by `{to}`" },
+  compostStock: { fr: "Compost produit", en: "Compost produced" },
   residualSludge: { fr: "Boues restantes", en: "Remaining sludge" },
   checkTreatmentBudget: { fr: "Toutes les tuiles à ≤ {n} par polluant, coût ≤ {cost}", en: "Every tile at ≤ {n} per pollutant, cost ≤ {cost}" },
   budgetObserved: { fr: "Coût : {cost} · Traitées : {covered}/{total} · Pollution restante : {remaining} · Résidus : {residues}", en: "Cost: {cost} · Treated: {covered}/{total} · Remaining pollution: {remaining} · Residues: {residues}" },

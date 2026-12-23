@@ -141,9 +141,11 @@ describe("run", () => {
     expect(result.stdout).toEqual(["-2147483648", "2147483647"]);
   });
 
-  it.each(["x", "-2147483649", "2147483648"])("reports an invalid Integer input '%s'", (input) => {
-    const result = run(workflow(`    println(Integer.parseInt('${input}'))`));
-    expect(result.error).toMatchObject({ kind: "script", message: `For input string: "${input}"` });
+  describe.each(["parseInt", "valueOf"])("Integer.%s", (method) => {
+    it.each(["x", "-2147483649", "2147483648"])("reports an invalid input '%s'", (input) => {
+      const result = run(workflow(`    println(Integer.${method}('${input}'))`));
+      expect(result.error).toMatchObject({ kind: "script", message: `For input string: "${input}"` });
+    });
   });
 
   it.each([

@@ -4,7 +4,7 @@
 
 ## État actuel
 
-**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et la mission 10.1 utilisent la CLI. La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 36 missions navigateur et 13 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
@@ -30,6 +30,18 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Revue de campagne, panneaux et dénouement local (#68, #136)
+
+Les sessions du leader ont relu le récit, les 48 missions de `c9f9536` et l’interface de bureau. La [synthèse](revues/campagne/README.md) et les [49 décisions par niveau](revues/campagne/niveaux.md) incorporent les contre-vérifications et la nouvelle finale (`8a9c76e`). En 6.2, nf-test contrôle déjà les noms de tâches. En 8.1 le simulateur rejette déjà l’exécuteur local. La dernière colonne du bilan est dans le cadre. Le débordement à 1 100 × 600 était reproductible.
+
+- `79ccf0d` ajoute les commandes de liste, de console et de mission dans l’en-tête. Les panneaux se rouvrent à chaque chargement. La disposition compacte conserve l’éditeur, le Flux et les commandes de progression. Huit combinaisons essayées sur quatre formats de bureau. Neuf parcours Chrome, dont la campagne hors ligne dans les deux langues. Le détecteur Impeccable a émis neuf avis sur les tailles de police et les rayons.
+- `a7a0cf6` rattache les mesures à la pluie, donne une raison de rappeler le drone et retire plusieurs réponses des consignes. `593a8d1` ajoute `launch_view.extra_tile` en 2.1, compatible avec les lancements existants. Une liste figée de huit fichiers échoue. Nextflow 26.10.7 confirme les deux lancements sans changement de la référence primaire.
+- `8125a7a` ajoute 10.3. Les cinq sites, la collecte et l’absence de rejet sont contrôlés, y compris les pannes du filtre. La fin de 8.5 oriente vers les exercices locaux (`0e8008a`). Pour compléter un dossier existant, utiliser `zeroemit sync`. Cette commande conserve les fichiers installés, y compris les anciens textes.
+
+Architecture, types, Svelte, build, 1 113 tests Vitest et 15 contrôles Node réussis. Deux délais dépassés lors de la première exécution en parallèle, suite complète verte avec trois workers sans modifier les délais. Nextflow et nf-test ont vérifié 11 exercices locaux. 7.1 et 7.2 ignorés faute de Docker. Pas de nouvel enregistrement natif exhaustif du navigateur. Le build conserve son avertissement de taille. Aucun test humain ajouté.
+
+Le propriétaire reporte le cloud, donc l’acte 9 et les trois profils de 10.2. Le bonus SLURM réel 8.6, les recettes débutant et la mise en service du classement restent ouverts. La branche locale n’est ni publiée ni étiquetée. Le numéro de version reste géré par le circuit de publication.
 
 ### 2026-12-23 — Six relevés sous le saule et le budget du pont (#137, #68)
 

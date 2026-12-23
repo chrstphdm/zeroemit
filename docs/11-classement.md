@@ -81,6 +81,22 @@ Le [classeur](../scripts/leaderboard/replay.mjs) lance un processus par soumissi
 - La limite de temps réel est de huit secondes par soumission. La mémoire de l’ancienne génération de V8 est plafonnée à 128 Mio et la réponse à 1 Kio. Un dépassement de temps ou de sortie écarte la soumission. Une erreur de démarrage de l’enfant interrompt le lot.
 - Une réponse valide contient exactement quatre mesures numériques finies et positives ou nulles. Le programme doit passer les contrôles du niveau sur la carte publique et toutes les variantes. Un affichage de résultats écrits en dur ne suffit pas.
 
+## Recette du rejeu local du 23 décembre 2026
+
+Les tests de [rejeu](../scripts/leaderboard/replay.test.mjs) et de [clôture](../scripts/leaderboard/draw.test.mjs) contiennent les exemples acceptés et refusés. Ils utilisent le niveau livré avec le jeu. Exécuter `node --test scripts/leaderboard/*.test.mjs` après la construction.
+
+| Essai | Résultat attendu |
+| --- | --- |
+| Digesteur, séparateur, boudin | Les douze moyennes correspondent à celles que calcule le jeu pour les trois variantes privées. Deux rejeux avec le même fichier donnent des résultats identiques. |
+| Le programme affiche les identifiants attendus sans traiter les sites | Aucune entrée dans le classement. |
+| Le filtre nomme directement le site pollué par l’huile | Réussite sur le relevé connu, échec sur les relevés renommés. |
+| L’envoi ajoute un score ou impose les graines | Refus avant le rejeu. |
+| 32 Kio de code UTF-8, lot de 512 Kio, réponse de 1 Kio | Chaque taille limite est acceptée. Un octet de plus est refusé. Le lot admet 32 entrées et rejette la 33ᵉ avec tout le lot. |
+
+Avec Node 24.23.0, les 14 tests ont réussi sous macOS et Debian 13.8 ARM64, noyau 6.12.118. Un essai supplémentaire en utilisateur ordinaire sous Linux a produit la carte avec `--map --date 2026-12-23`. En relançant la même commande dans une unité temporaire systemd avec `RestrictNamespaces=yes`, le classeur a renvoyé le code 1, un diagnostic générique et une sortie standard vide. La sonde vérifie le plafond configuré de 128 Mio pour l’ancienne génération de V8. Ce contrôle ne mesure pas la mémoire totale du processus.
+
+Pour la répétition publique du 21 au 27 décembre 2026, la solution au digesteur de `River-Crew` donne 77,3235 % de dépollution, 1 s, 5 crédits et 70,6667 unités de résidus en moyenne. Le classement du lundi sur macOS et celui du dimanche sur Linux sont identiques octet par octet. Une réponse littérale et une soumission contenant un score ont été écartées dans les deux cas.
+
 ## Étapes prévues avant un classement public
 
 Les étapes ci-dessous restent à organiser en ligne. Le tirage local suppose un organisateur de confiance et une horloge correcte.

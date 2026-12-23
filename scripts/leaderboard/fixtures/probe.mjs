@@ -6,11 +6,13 @@ import { networkInterfaces } from "node:os";
 const mode = readFileSync(0, "utf8");
 if (mode === "slow") {
   setTimeout(() => process.stdout.write("late"), 5_000);
-} else if (mode === "verbose") {
-  process.stdout.write("x".repeat(8192));
+} else if (mode === "limit" || mode === "verbose") {
+  process.stdout.write("x".repeat(mode === "limit" ? 1024 : 1025));
 } else if (mode === "permissions") {
   const has = (scope, resource) => process.permission.has(scope, resource);
   const permissions = {
+    heapLimit: process.execArgv.includes("--max-old-space-size=128"),
+    inspector: has("inspector"),
     secret: Object.hasOwn(process.env, "ZEROEMIT_TEST_SECRET"),
     repository: has("fs.read", process.cwd() + "/.git/config"),
     challenge: has("fs.read", process.cwd() + "/levels/act-04-the-stations/08-choose-treatment.yaml"),

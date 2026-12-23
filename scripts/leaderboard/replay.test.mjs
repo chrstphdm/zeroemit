@@ -51,6 +51,23 @@ test("reject ambiguous identity, extra fields, oversized code, malformed section
   assert.throws(() => replay(Array(maxEntries + 1).fill(issue)));
 });
 
+test("admit exactly 32 KiB of code, 32 entries and 512 KiB per batch", () => {
+  const code = "é".repeat(16_384);
+  assert.equal(parseIssue({ ...issue, body: issueBody(code) }).code, code);
+  assert.equal(parseIssue({ ...issue, body: issueBody(code + "x") }), null);
+  // Invalid entries count towards the batch limits without starting any workers.
+  const batch = JSON.stringify(Array(maxEntries).fill(null)).padEnd(maxBatchBytes);
+  const result = run(batch);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr.trim(), "Rejected submissions: 32");
+  assert.deepEqual(JSON.parse(result.stdout), leaderboard([]));
+  for (const invalid of [batch + " ", JSON.stringify(Array(maxEntries + 1).fill(null))]) {
+    const rejected = run(invalid);
+    assert.equal(rejected.status, 1);
+    assert.equal(rejected.stdout, "");
+  }
+});
+
 test("only finite non-negative four-axis scores are accepted", () => {
   assert.ok(validScore(score));
   for (const bad of [null, [], {}, { ...score, seeds: [2] }, { ...score, cost: -1 },
@@ -79,7 +96,7 @@ test("child sees the challenge but no parent secret, repository metadata, writes
   process.env.ZEROEMIT_TEST_SECRET = "test-marker";
   try {
     assert.deepEqual(JSON.parse(restrictedNode(probe, "permissions")), {
-      secret: false, repository: false, challenge: true, otherLevels: false, write: false, child: false, worker: false, addons: false, network: false,
+      heapLimit: true, inspector: false, secret: false, repository: false, challenge: true, otherLevels: false, write: false, child: false, worker: false, addons: false, network: false,
     });
   } finally {
     delete process.env.ZEROEMIT_TEST_SECRET;
@@ -88,6 +105,7 @@ test("child sees the challenge but no parent secret, repository metadata, writes
 
 test("terminate late or excessively verbose children", () => {
   assert.equal(restrictedNode(probe, "slow", 250), null);
+  assert.equal(restrictedNode(probe, "limit"), "x".repeat(1024));
   assert.equal(restrictedNode(probe, "verbose"), null);
 });
 

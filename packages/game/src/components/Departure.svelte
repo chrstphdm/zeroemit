@@ -4,6 +4,7 @@
   import type { Level } from "@zeroemit/levels";
   import type { Lang } from "../lib/i18n.js";
   import jetty from "../art/jetty.png";
+  import Music from "./Music.svelte";
   import Icon from "./Icon.svelte";
 
   let { lang, level, onenter }: {
@@ -44,6 +45,7 @@
     </g>
   </svg>
 
+  <div class="departure-sound"><Music {lang} /></div>
   <div class="sendoff">
     <h1 id="mission"><span>{level.act}.{level.order}</span> {level.title[lang]}</h1>
     <blockquote id="encouragement">
@@ -82,6 +84,7 @@
     content: "";
     background: linear-gradient(90deg, #08131dec, #08131dd1 40%, transparent 72%);
   }
+  .departure-sound { position:absolute; z-index:1; top:4vh; right:5vw; }
   .sendoff {
     margin: 12vh 0 12vh 7vw;
     width: min(49vw, 900px);

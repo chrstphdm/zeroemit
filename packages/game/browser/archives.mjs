@@ -65,7 +65,20 @@ try {
     const button = page.locator(".notice.update button");
     await button.waitFor();
     await visible(before);
-    await button.click();
+    if (target === previous) {
+      // Return to the prologue while the update is waiting. Check Reload
+      // against a different bundle, then resume the same unfinished level.
+      await page.locator(".rail .mark").click();
+      const reload = page.locator(".welcome .update button");
+      assert.match(await reload.innerText(), /Reload/);
+      await Promise.all([page.waitForEvent("load"), reload.click()]);
+      const resume = page.locator(".welcome .go").first();
+      assert.match(await resume.innerText(), /Resume\s+1\.2/);
+      assert.equal(await reload.count(), 0);
+      await resume.click();
+    } else {
+      await button.click();
+    }
     await visible(target);
     await page.context().setOffline(true);
     await page.reload();

@@ -70,8 +70,10 @@ try {
   assert.match(await story.innerText(), /Je reste pour t’aider/);
   assert.match(await story.locator("figcaption").innerText(), /42 unités.*10 unités/s);
   await page.keyboard.press("PageUp");
+  await checkScene(6, /drone de nettoyage/);
   await page.keyboard.press("Control+Enter");
   await page.locator(".welcome [lang=en]").press("Space");
+  await page.locator(".direct.go").filter({ hasText: "Start" }).waitFor({ state: "visible" });
   assert.match(await enter.innerText(), /Start/);
   assert.equal(await brand.innerText(), build.beta ? "Zero Emit · Beta" : "Zero Emit");
   await checkScene(6, /software developer/);

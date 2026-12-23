@@ -139,7 +139,7 @@ try {
   }, old);
   await legacy.reload();
   assert.match(await legacy.locator(".welcome .go").innerText(), /8\.1/);
-  assert.match(await legacy.locator(".welcome .progress strong").innerText(), /^1\b/);
+  assert.match(await legacy.locator(".welcome footer strong").innerText(), /^1\b/);
   await legacy.locator(".welcome .go").click();
   assert.match(await legacy.locator(".cm-content").innerText(), /beaches\.csv/);
   assert.equal(await legacy.locator(".level.current.done").count(), 0);

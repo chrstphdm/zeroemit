@@ -8,7 +8,7 @@ Tu retrouves la vallée de ton enfance et Rachel, qui coordonne les bénévoles 
 
 [Jouer sur GitHub Pages](https://chrstphdm.github.io/zeroemit/) sur ordinateur, dans une fenêtre d’au moins 1 100 pixels de large. Cette adresse suit la branche `main`. Les travaux en cours peuvent différer de la version en ligne. Pour comparer deux versions, regarde le numéro et le début du commit près de **FR / EN**.
 
-Cette branche de développement propose les actes 1 à 5 et les premières missions de l’acte 8 dans le navigateur. Les profils SLURM utilisent une file simulée, sans accès à un centre de calcul. Le simulateur exécute le [sous-ensemble de Nextflow pris en charge](docs/04-simulateur.md). Les actes 6 et 7 se jouent en local avec Nextflow. La [feuille de route](docs/09-roadmap.md) décrit les étapes restantes, dont le classement public.
+Cette branche de développement propose les actes 1 à 5 et les premières missions de l’acte 8 dans le navigateur. Les profils SLURM utilisent une file simulée, sans accès à un centre de calcul. Le simulateur exécute le [sous-ensemble de Nextflow pris en charge](docs/04-simulateur.md). Les actes 6 et 7 et la première enquête de l’acte 10 se jouent en local avec Nextflow. La [feuille de route](docs/09-roadmap.md) décrit les étapes restantes, dont le classement public.
 
 - Ouvre **Carte** pour retrouver ton itinéraire et ferme-la avec **Échap**. Sur les tuiles, la molette fait défiler la colonne et **Alt + molette** zoome.
 - Si tu bloques, ouvre un indice. **Solution · 0 pt** remplit l’éditeur et lance le code en un clic. Le niveau aidé reste à zéro point sans effacer un meilleur score antérieur.
@@ -40,6 +40,19 @@ node "$ZE" watch
 ```
 
 Choisis un dossier d’exercices vide ou à créer. Lis le README du premier exercice indiqué par `init`. Modifie le fichier de l’exercice et enregistre-le pour lancer les vérifications. **Ctrl+C** arrête la surveillance. Dans le même terminal, `node "$ZE" watch --once` vérifie une seule fois et `node "$ZE" hint` donne un indice. La progression locale reste dans `.zeroemit/state.json` dans le dossier d’exercices, indépendamment de celle du navigateur.
+
+### Reprendre un dossier existant
+
+Après avoir recompilé le jeu, retourne dans ton dossier d’exercices et lance `node "$ZE" sync` avec le chemin de la CLI défini plus haut. La commande ajoute les missions manquantes sans réécrire celles que tu as déjà commencées. Elle conserve tes indices et tes résultats. Arrête la surveillance avant de synchroniser.
+
+Pour travailler directement sur une mission, place-toi dans son sous-dossier et lance `node "$ZE" watch`. Voici deux exemples depuis la racine des exercices.
+
+| Mission | Dossier | Matériel |
+| --- | --- | --- |
+| 6.6 · La version de Charles | `zeroemit/06-06-pinned-readings` | Un clone du jeu pour sélectionner la révision Git ou la copie fournie pour travailler hors ligne |
+| 10.1 · Les deux ruisseaux | `zeroemit/10-01-trace-the-source` | Nextflow et nf-test. La station s’exécute en local sans Docker |
+
+Les missions 7.1 et 7.2 demandent Docker. Après 7.5, retourne au centre régional dans le navigateur. Tu peux aussi rejoindre l’acte 8 directement depuis la fin de l’acte 5.
 
 ## Explorer et contribuer
 

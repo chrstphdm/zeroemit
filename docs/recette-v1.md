@@ -14,6 +14,7 @@ Noter la version et le commit affichés près du choix de langue, la langue, le 
 | Passage 5 → 6 | « Continue la mission sur le terrain. » | Le joueur trouve le guide, ouvre le bon dossier et repère ce qui change entre la simulation et le vrai Nextflow. Relever les erreurs d’installation séparément. |
 | Acte 6 | « Termine la tournée dans Codespaces. » | Le joueur finit les exercices sans intervention extérieure. Relever le niveau, la première erreur et le moyen de la résoudre. |
 | Centre régional | « Montre-moi où le programme s’exécute et combien de temps ça prend. » | La personne distingue configuration, demande de ressources, durée simulée et temps mesuré. |
+| Retour à la vallée | « Montre-moi où Rachel devrait retourner prélever de l’eau et explique ce que le tamis a changé. » | La personne distingue le plastique retenu des mesures des polluants persistants. Elle situe le tronçon à examiner et sait ce qu’il reste à vérifier. |
 
 Ne pas présenter un essai assisté comme une réussite autonome. Noter les indices ouverts, les recours à la solution, l’aide extérieure et les interruptions séparément. Pour chaque blocage reproductible, conserver les étapes, l’attendu, l’observé et la révision où la correction est retestée. Collecter uniquement les informations utiles à la reproduction.
 
@@ -27,7 +28,7 @@ pnpm typecheck
 pnpm --filter @zeroemit/game check
 pnpm build
 pnpm test
-node --test scripts/leaderboard/replay.test.mjs scripts/release/licenses.test.mjs
+node --test scripts/leaderboard/*.test.mjs scripts/release/licenses.test.mjs
 NXF_AGENT_MODE=false node conformance/check-retry.ts
 NXF_AGENT_MODE=false node conformance/check-local-levels.ts
 ```

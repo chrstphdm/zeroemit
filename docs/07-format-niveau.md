@@ -31,7 +31,7 @@ levels/
 | `debrief` | non | tous | `{ fr, en }`, textes non vides (ADR 0031) : affiché une fois le niveau certifié. Une à trois phrases : ce qui a changé sur la carte et, s'il y en a un, l'indice du fil rouge que la sortie vient de montrer ; jamais la solution du niveau suivant |
 | `concepts` | oui | tous | Liste non vide de concepts enseignés (`join`, `splitCsv`, `tuple-key`…) ; sert à l'index et aux statistiques |
 | `nextflow` | non | tous | Version minimale requise (`26.04.0`) si le niveau utilise une fonctionnalité récente |
-| `map` | oui | tous | La carte : `threshold` (seuil de propreté, > 0) et `tiles` (voir ci-dessous) |
+| `map` | oui | tous | La carte : `threshold` (seuil de tournée positif, selon les moyens disponibles et la mesure précisée par la mission) et `tiles` (voir ci-dessous) |
 | `map.generator` | réservé | tous | Générateur de carte (`generator` + `seed` + paramètres) |
 | `files` | non | tous | Fichiers initiaux autres que la carte : chemin relatif → contenu (la forme « chemin vers le dossier du niveau », pour les gros fichiers, est réservée) |
 | `starter` | oui | tous | Code de départ : un texte (écrit dans `main.nf`) ou une map chemin relatif → contenu |

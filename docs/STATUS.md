@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 12, partie observée avec des débutants.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 14, comparaison des stratégies. La partie observée et ses corrections sont obligatoires pendant la bêta privée, avant la candidate.
 
 ## Historique des jalons
 
@@ -34,6 +34,10 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · Ordre des essais de la campagne (#68)
+
+Le propriétaire a rattaché les étapes 12 et 13 à la bêta privée. Ces étapes restent à effectuer avant la version candidate. La comparaison de 4.8, 5.5 et 8.5 commence sur `472bd51`.
 
 ### 23 décembre 2026 · Synchronisation continue de la campagne (#68)
 

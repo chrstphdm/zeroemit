@@ -61,7 +61,14 @@ describe("browser acts in the game", () => {
       for (const code of ["solution", "starter"] as const) {
         const files = Object.fromEntries(levelFiles(parsed.level, code));
         const script = files["main.nf"]!;
-        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, run(script, { files, seed: 0, taskExecutor: executeStationTask }),files);
+        const result = run(script, {
+          files,
+          seed: 0,
+          taskExecutor: executeStationTask,
+          ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }),
+          ...(parsed.level.infrastructure === undefined ? {} : { infrastructure: parsed.level.infrastructure }),
+        });
+        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, result, files);
         expect(results.every((r) => r.ok), code).toBe(code === "solution");
       }
     });

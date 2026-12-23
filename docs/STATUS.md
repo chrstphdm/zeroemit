@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Paramètres de lancement dans la conformité des niveaux (#127, ADR 0028)
+
+L’enregistreur natif transmet les profils et les paramètres des niveaux navigateur avec la même conversion que les cas de lancement et de tâches. La trace de concurrence conserve la configuration du niveau. Le test du jeu applique les mêmes options de lancement et d’infrastructure au départ et à la solution. Les empreintes et le test de conformité du simulateur les utilisaient déjà.
+
+Sous Nextflow 26.10.7, une copie temporaire de la campagne a validé le prototype 5.3, un profil avec concurrence, 4.3 et trois cas de référence. Les 136 enregistrements existants sont identiques. Le test du jeu distingue correctement départ et solution de 5.3. Les 943 tests de la campagne initiale, les types, Svelte et l’architecture passent. Aucun enregistrement ni aucune empreinte modifiés dans le dépôt. Reste à enregistrer les nouveaux niveaux lors de l’intégration et à vérifier que seules leurs entrées s’ajoutent.
+
 ### 2026-12-23 — Acte 5.2, une seule livraison au dépôt (#127, #137)
 
 Le niveau bilingue `gather-the-booms` reprend les trois tuiles de 4.5. Le joueur réunit les fichiers des boudins imbibés avec `collect`. La règle de renommage `stageAs` figure déjà dans le départ. Les contrôles acceptent les bordereaux dans tout ordre et exigent un seul fichier de compost pour les trois tuiles. Dans le jeu, les 138 unités donnent 69 unités de compost. Le score reste inchangé et le coût attend 5.5.

@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nativeTreatmentBudget } from "./native-treatment-budget.ts";
-import { compareTaskOutputs, type Check } from "../packages/levels/dist/index.js";
+import { compareTaskOutputs, type Check, type Launch } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -50,15 +50,24 @@ function sortedIf(unordered: boolean, run: RecordedRun): RecordedRun {
   return unordered ? { ...run, stdout: [...run.stdout].sort() } : run;
 }
 
+/** Shared by campaign levels, launch cases and task cases (ADR 0028). */
+function launchArgs(launch?: Launch): string[] {
+  return [
+    ...(launch?.profile === undefined ? [] : ["-profile", launch.profile.join(",")]),
+    ...Object.entries(launch?.params ?? {}).flatMap(([name, value]) => [`--${name}`, String(value)]),
+  ];
+}
+
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
-async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = []): Promise<RecordedRun> {
+async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = [], launch?: Launch): Promise<RecordedRun> {
   // Real path: on macOS /tmp is a link to /private/tmp, and Nextflow prints real paths.
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-run-")));
   try {
     await prepare(dir);
     const concurrency = checks.flatMap(c => "task_concurrency" in c ? [c.task_concurrency] : []);
-    if(concurrency.length){
-      writeFileSync(join(dir,"nextflow.config"),"trace {\n  enabled = true\n  file = 'concurrency.tsv'\n  raw = true\n  fields = 'task_id,process,status,start,complete'\n}\n",{flag:"wx"});
+    if (concurrency.length) {
+      // Preserve the level's configuration, including profiles selected at launch.
+      writeFileSync(join(dir, "nextflow.config"), "\ntrace {\n  enabled = true\n  file = 'concurrency.tsv'\n  raw = true\n  fields = 'task_id,process,status,start,complete'\n}\n", { flag: "a" });
     }
     const links = checks.flatMap((c) => ("task_link" in c ? [c.task_link] : []));
     const budgets=checks.flatMap(c=>"treatment_budget" in c?[c.treatment_budget]:[]);
@@ -68,7 +77,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
       const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
       writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
     }
-    const result = spawnSync(nextflow, ["-q", "run", "main.nf"], { cwd: dir, env, encoding: "utf8" });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...launchArgs(launch)], { cwd: dir, env, encoding: "utf8" });
     const stdout = result.stdout.split(`${dir}/`).join("").replace(/\n$/, "");
     if (result.status !== 0) process.stderr.write(`${dir}: exit ${result.status}\n${result.stderr}${result.stdout}\n`);
     if (outputs.length) {
@@ -224,12 +233,11 @@ const launchDir = join(here, "launch");
 for (const name of readdirSync(launchDir).sort()) {
   const caseDir = join(launchDir, name);
   if (!statSync(caseDir).isDirectory() || !wanted(`launch/${name}`)) continue;
-  const launch = JSON.parse(readFileSync(join(caseDir, "launch.json"), "utf8")) as { profile?: string[]; params?: Record<string, string | number | boolean> };
-  const args = [...(launch.profile === undefined ? [] : ["-profile", launch.profile.join(",")]), ...Object.entries(launch.params ?? {}).flatMap(([k, v]) => [`--${k}`, String(v)])];
+  const launch = JSON.parse(readFileSync(join(caseDir, "launch.json"), "utf8")) as Launch;
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-launch-")));
   try {
     cpSync(caseDir, dir, { recursive: true });
-    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...args], { cwd: dir, env, encoding: "utf8" });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...launchArgs(launch)], { cwd: dir, env, encoding: "utf8" });
     if (result.status !== 0) throw new Error(`launch/${name}: exit ${result.status}\n${result.stderr}${result.stdout}`);
     const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
     runs[`launch/${name}`] = { exit: 0, stdout: lines };
@@ -245,17 +253,16 @@ const taskDir = join(here, "task");
 for (const name of readdirSync(taskDir).sort()) {
   const caseDir = join(taskDir, name);
   if (!statSync(caseDir).isDirectory() || !wanted(`task/${name}`)) continue;
-  let launch: { profile?: string[]; params?: Record<string, string | number | boolean> } = {};
+  let launch: Launch | undefined;
   try {
     launch = JSON.parse(readFileSync(join(caseDir, "launch.json"), "utf8"));
   } catch {
     // No launch line.
   }
-  const args = [...(launch.profile === undefined ? [] : ["-profile", launch.profile.join(",")]), ...Object.entries(launch.params ?? {}).flatMap(([k, v]) => [`--${k}`, String(v)])];
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-task-")));
   try {
     cpSync(caseDir, dir, { recursive: true });
-    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...args], { cwd: dir, env, encoding: "utf8" });
+    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...launchArgs(launch)], { cwd: dir, env, encoding: "utf8" });
     if (result.status !== 0) throw new Error(`task/${name}: exit ${result.status}\n${result.stderr}${result.stdout}`);
     const lines = result.stdout.replace(/\n$/, "").split("\n").filter((l) => l !== "");
     runs[`task/${name}`] = { exit: 0, stdout: lines.sort() };
@@ -276,7 +283,7 @@ for (const { file, level } of pack.levels) {
     unordered,
     await run(async (dir) => {
       await writeLevelFiles(level, "solution", dir);
-    }, level.checks),
+    }, level.checks, level.launch),
   );
   console.log(`${key}: ${runs[key]!.stdout.length} lines`);
 }

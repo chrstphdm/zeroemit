@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
 const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL });
 try {
   for (const [lang, width] of [["fr", 1100], ["en", 1440]]) {
-    const page = await browser.newPage({ viewport: { width, height: 720 }, reducedMotion: "reduce" });
+    const page = await browser.newPage({ viewport: { width, height: width === 1100 ? 600 : 720 }, reducedMotion: "reduce" });
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -88,6 +88,20 @@ try {
         await files.selectOption("M01 · treated.json");
         assert.equal(JSON.parse(await reader.locator("pre").innerText()).pollutants.forever, 31);
         await files.selectOption("");
+      }
+      if (width === 1100 && (index === 1 || index === 4)) {
+        const stage = page.locator(".flow .stage.paired");
+        await stage.waitFor();
+        assert.equal(await stage.locator(".station").count(), index === 1 ? 8 : 10);
+        assert(await stage.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight &&
+            [...el.querySelectorAll(".ring,.st-name,.token")].every(node => {
+              const r = node.getBoundingClientRect();
+              return r.top >= box.top && r.bottom <= box.bottom && r.left >= box.left && r.right <= box.right;
+            });
+        }), "Both inputs of join should fit in the compact flow");
+        assert((await page.locator(".cm-editor").boundingBox()).height >= 199);
       }
       await shot("investigation-" + (index + 1));
       if (index < 4) await page.locator(".success-actions button").click();

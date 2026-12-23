@@ -85,8 +85,11 @@
   let band = $state<HTMLElement | null>(null);
 
   let bandWidth = $state(0);
-  const compact = $derived(!big && !rcEnabled && bandWidth > 0 && viewWidth * 0.8 > bandWidth - 32);
-  const drawing = $derived(compact ? compactLayout(plan, bandWidth - 8) : plan);
+  let stageHeight = $state(0);
+  const twoTracks = $derived(new Set(plan.nodes.map(node => node.y)).size === 2);
+  const paired = $derived(!big && !rcEnabled && twoTracks && stageHeight < 140);
+  const compact = $derived(paired || (!big && !rcEnabled && bandWidth > 0 && viewWidth * 0.8 > bandWidth - 32));
+  const drawing = $derived(compact ? compactLayout(plan, bandWidth - 8, paired) : plan);
   const drawWidth = $derived(compact ? drawing.width : viewWidth);
   const expandLabel = $derived(t(lang, big ? "flowSmaller" : compact ? "flowDetails" : "flowBigger"));
 
@@ -350,7 +353,7 @@
       <RcFlowView {trace} {stdout} {viewLines} cursor={observedIndex + 1} {lang} ongoto={ongoto} onfallback={() => { rcEnabled = false; }} />
     </div>
   {:else}
-  <div class="stage" class:compact style:--w={drawWidth} style:--h={drawing.height}>
+  <div class="stage" class:compact class:paired bind:clientHeight={stageHeight} style:--w={drawWidth} style:--h={drawing.height}>
     <svg viewBox="0 0 {drawWidth} {drawing.height}" role="group" aria-label={t(lang, "flowLabel")}>
       <!-- Links: light act tint, under everything. -->
       {#each drawing.edges as edge (edge.id)}
@@ -406,12 +409,12 @@
           onblur={() => node.kind === "fromPath" && onlight(EMPTY)}
         >
           <!-- The trailing space, collapsed on screen, keeps "kind detail" apart in the text that assistive tools read. -->
-          <text class="st-name" y={compact ? -20 : -STATION_R - 26} text-anchor="middle"
+          <text class="st-name" y={paired ? (node.y < drawing.height / 2 ? -14 : 21) : compact ? -20 : -STATION_R - 26} text-anchor="middle"
             textLength={compact && node.kind.length > 8 ? 60 : undefined} lengthAdjust="spacingAndGlyphs">{node.kind}{" "}</text>
           {#if !compact && node.detail !== ""}
             <text class="st-detail" y={-STATION_R - 10} text-anchor="middle">{node.detail}</text>
           {/if}
-          <circle class="ring" r={compact ? 13 : STATION_R} />
+          <circle class="ring" r={paired ? 10 : compact ? 13 : STATION_R} />
           {#if node.kind === "of" || node.kind === "fromPath" || node.kind === "fromList" || node.kind === "fromFilePairs"}
             <path class="sign" d="M0 7V-6M-5 -1L0 -6L5 -1" />
           {:else if node.kind === "SIEVE"}
@@ -738,6 +741,8 @@
   }
 
   .compact svg { min-width: 0; }
+  .paired .sign { transform: scale(0.8); }
+  .paired .ring { stroke-width: 2; }
   .compact .st-name, .compact .tk-text { font-size: 12px; }
   .compact .line { stroke-width: 3; }
   .compact .token.binned { opacity: 1; }

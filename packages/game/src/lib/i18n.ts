@@ -420,7 +420,7 @@ export const ACT_SCALES: Record<number, { fr: string; en: string }> = {
   5: { fr: "la vallée", en: "the valley" },
   6: { fr: "la région", en: "the region" },
   7: { fr: "la région", en: "the region" },
-  8: { fr: "le pays", en: "the country" },
+  8: { fr: "la rivière", en: "the river" },
   9: { fr: "le continent", en: "the continent" },
   10: { fr: "la source", en: "the source" },
 };

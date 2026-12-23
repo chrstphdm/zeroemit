@@ -148,16 +148,17 @@ export function layout(trace: Trace, code: string): FlowLayout {
 }
 
 /** Project the existing routes onto a tighter grid without rerunning the trace. */
-export function compactLayout(plan: FlowLayout, available: number): FlowLayout {
+export function compactLayout(plan: FlowLayout, available: number, paired = false): FlowLayout {
   const columns = new Set(plan.nodes.map(n => n.x)).size || 1;
   const rows = new Set(plan.nodes.map(n => n.y)).size || 1;
   const pitch = Math.max(68, Math.min(115, available / columns));
   const lane = plan.nodes.some(n => n.discards || waits(plan, n.id)) ? LANE : LANE_TIGHT;
   const x = (v: number) => ((v - MARGIN_X) / COLUMN + 0.5) * pitch;
-  const y = (v: number) => ((v - MARGIN_TOP) / lane) * 68 + 38;
+  // On a short desktop put the two labels outside the pair of tracks.
+  const y = (v: number) => ((v - MARGIN_TOP) / lane) * (paired ? 24 : 68) + (paired ? 25 : 38);
   return {
     width: columns * pitch,
-    height: rows * 68,
+    height: paired ? 74 : rows * 68,
     nodes: plan.nodes.map(n => ({ ...n, x: x(n.x), y: y(n.y) })),
     edges: plan.edges.map(edge => {
       const points: Point[] = edge.points.map(([a, b]) => [x(a), y(b)]);
@@ -417,7 +418,7 @@ export function tokenGroups(plan: FlowLayout, tokens: readonly Token[]) {
     } else {
       const node = plan.nodes.find(n => n.id === p.node)!;
       const dx = p.kind === "bin" ? -20 : p.kind === "out" ? 20 : 0;
-      groups.set(key, { token, count: 1, x: node.x + dx, y: node.y + (dx ? 14 : 0) });
+      groups.set(key, { token, count: 1, x: node.x + dx, y: node.y + (dx ? (node.y > plan.height - 24 ? -14 : 14) : 0) });
     }
   }
   return [...groups.values()];

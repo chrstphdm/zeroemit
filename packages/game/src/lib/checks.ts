@@ -11,6 +11,7 @@ import type { Ast, RunResult } from "@zeroemit/sim";
 export type LineMark = { want: string; ok: boolean; got: string | null };
 
 export type CheckResult =
+  | { kind: "profile"; ok: boolean; tasks: number; peak: number; seconds: number }
   | { kind: "lines"; source: "stdout" | "view"; unordered: boolean; ok: boolean; lines: LineMark[]; extra: number }
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
   | { kind: "launch-view"; ok: boolean }

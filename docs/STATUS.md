@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Acte 5.2, une seule livraison au dépôt (#127, #137)
+
+Le niveau bilingue `gather-the-booms` reprend les trois tuiles de 4.5. Le joueur réunit les fichiers des boudins imbibés avec `collect`. La règle de renommage `stageAs` figure déjà dans le départ. Les contrôles acceptent les bordereaux dans tout ordre et exigent un seul fichier de compost pour les trois tuiles. Dans le jeu, les 138 unités donnent 69 unités de compost. Le score reste inchangé et le coût attend 5.5.
+
+Le YAML est valide et les 115 tests du paquet de niveaux passent. Départ et solution passent le lint et tournent avec Nextflow 26.10.7 et la station de la branche parallèle. Le départ traite un seul boudin, variable selon l’ordre d’arrivée. La solution donne les fichiers attendus octet pour octet. Avec les deux paquets en préparation, la solution et la permutation A03, A01, A02 passent sur 20 graines, tandis que le départ et la piste `first()` sur la culture échouent aux contrôles. Reste à réunir le simulateur, les stations et ce niveau, enregistrer la conformité, vérifier les empreintes et rejouer la campagne complète.
+
 ### 2026-12-23 — Stock de compost du niveau 5.2 (#127, ADR 0026)
 
 Les commandes du jeu et la CLI utilisent le même calcul dans `packages/stations`. La station réunit les fichiers de résidus, trie les identifiants de tuiles et arrondit une seule fois après addition. Les six ordres d’arrivée de 60, 48 et 30 donnent le même stock de 69 unités, octet pour octet dans les deux hôtes. Un doublon ou un fichier invalide interrompt la tâche avant toute écriture. Le coût attend 5.5. Le score reste inchangé.

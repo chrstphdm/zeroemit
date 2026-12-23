@@ -96,7 +96,7 @@ export class SimulatedCompletion implements CompletionPolicy {
 export const SIMULATED_TASK_MS = 1000;
 
 /**
- * The resources of the simulated workstation (`infrastructure`, model `local`): CPUs and
+ * Aggregate resources of the simulated workstation or queue: CPUs and
  * memory in bytes, taken by the tasks that run and given back when they end. Processes
  * that wait for resources register a wake-up, called in registration order when a task ends.
  */
@@ -108,6 +108,7 @@ export class ResourcePool {
   constructor(
     readonly cpus: number,
     readonly memory: number,
+    readonly model: "local" | "slurm" = "local",
   ) {}
 
   fits(cpus: number, memory: number): boolean {
@@ -136,7 +137,7 @@ export class ResourcePool {
 export class Scheduler {
   constructor(
     private readonly policy: CompletionPolicy,
-    /** The resources of the simulated workstation; null when the level declares none (tasks are not limited). */
+    /** The resources of the simulation; null when the level declares none (tasks are not limited). */
     readonly resources: ResourcePool | null = null,
   ) {}
 

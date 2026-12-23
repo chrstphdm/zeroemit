@@ -147,7 +147,7 @@ Les références sont celles de `sources.md`. Une construction qui n'apparaît p
 | Scripts typés (`nextflow.enable.types`), `record`, `enum`, `agent` | ⏳ | contenu non vérifié par `lintScript` non plus |
 | `nextflow.config` : `params`, `process {}` (directives, `ext.*`, sélecteurs `withName:` et `withLabel:`), `executor {}`, `env`, `docker`, `workDir`, `profiles {}` — lecture et résolution (`config/`) | ✅ | `config-scopes`, `config-selectors`, `config-profiles`, `config-profiles-order`, `config-merge`, comparés à `nextflow config -flat` ; valeurs littérales seulement |
 | `nextflow.config` : closures, variables, expressions, `includeConfig`, textes multi-lignes ou interpolés | ⏳ | refusés avec un message ; les quantités `4.GB` / `1.h` sont lues (✅ `config/quantities`, affichées `'4 GB'`, `'1h'` comme le fait Nextflow) ; les sélecteurs sont résolus par process (voir la ligne suivante) |
-| `params` de `nextflow.config`, profils (`-profile a,b`) et paramètres de lancement (`--nom valeur`, champ de niveau `launch`) | ✅ `launch/*` | priorité ligne de commande > profils (le dernier gagne) > config > défaut du script ; params typés contrôlés (`Parameter \`x\` with type Integer cannot be assigned to text [String]`), paramètre de lancement non déclaré refusé, paramètre de config non déclaré ignoré ; syntaxe héritée : la ligne de commande donne toujours du texte. Les réglages `process {}` de la config ne sont pas encore appliqués aux tâches |
+| `params` de `nextflow.config`, profils (`-profile a,b`) et paramètres de lancement (`--nom valeur`, champ de niveau `launch`) | ✅ `launch/*` | priorité ligne de commande > profils (le dernier gagne) > config > défaut du script ; params typés contrôlés (`Parameter \`x\` with type Integer cannot be assigned to text [String]`), paramètre de lancement non déclaré refusé, paramètre de config non déclaré ignoré ; syntaxe héritée : la ligne de commande donne toujours du texte. Sans profil explicite, le profil `standard` s’applique s’il est déclaré |
 | `task.*` dans le script d'un process (`${task.cpus}`, `memory`, `time`, `attempt`, `process`, `index`, `queue`, `tag`, `maxRetries`) et directives en closure (`cpus { 2 * task.attempt }`, `memory { task.cpus * 512.MB }`, `tag { "t${x}" }`) ; réglages `process {}` de la config appliqués par tâche | ✅ `task/*` | priorité générique < directive < `withLabel:` < `withName:` (un sélecteur remplace même une closure) ; `task.name` (null dans un bloc `script:`), `task.ext`, `task.hash`, closures sur d'autres directives (`errorStrategy`…), `maxForks`/`errorStrategy` posés par la config : refusés avec un message. `task.attempt` vaut toujours 1 tant que les reprises (`errorStrategy 'retry'`, étape 6 de la famille 10) n'existent pas ; `null` dans une closure veut dire « non réglé » (`cpus` vaut alors 1), comme le nombre 0 pour `memory` et `time`, et `cpus 0` donne 1 (sondé) ; `cpus` négatif dans une closure échoue comme Nextflow ; `tag` accepte toute valeur, écrite en texte (✅ `task/edges`) ; une quantité nulle écrite en texte (`'0 GB'`) est refusée. `n * 512.MB` et `1.5 * 1.h` (nombre à gauche) lus comme `512.MB * n` (✅ `unit-multiply-left`) |
 | Ressources du poste simulé (`infrastructure: local`, ADR 0029) : une tâche part quand ses `cpus` et sa `memory` tiennent, sinon elle attend ; horloge simulée ; erreur `Task requirement exceeds available CPUs/memory` | ✅ (`resource-admission.test.ts`) | **Approximation, pas le comportement exact de Nextflow** : la file est « la première tâche qui tient part » dans l'ordre d'arrivée tiré de la graine (sondé : l'ordre réel varie d'un lancement à l'autre) ; chaque tâche dure 1 s **simulée** (durée de jeu, jamais une mesure) en attendant que les niveaux la déclarent ; les temps sont dans `taskSchedules` (`time`), pas dans la trace. Sans `infrastructure`, rien ne change |
 | Réglages d'un process après configuration (`processSettings`) : réglage générique < directive du process < `withLabel:` < `withName:`, dans l'ordre du fichier à l'intérieur d'une famille ; motifs en expression régulière sur le nom entier, `!` pour nier | ✅ | `config-process/precedence`, `label-order`, `patterns`, `profile-selectors`, comparés au `task.*` d'un vrai process `exec:` ; motifs avec `:` ou échappement refusés |
@@ -280,7 +280,8 @@ Seul un **sous-ensemble opt-in** existe (acte 4.1, `docs/act4-first-process.md`,
 | Directives dynamiques (closure, variable), `container`, `conda`, `module`, `publishDir`, `disk`, `scratch` | ⏳ / 🚫 | refusées avec un message ; `container` : pas de conteneur dans le navigateur |
 | `task.attempt`, `task.cpus`, `task.index`, ressources dynamiques | ⏳ | |
 | Conteneurs (`docker`, `singularity`, `apptainer`), `conda`, `module` | 🚫 | simulés par la station nommée ; une vraie image exige le mode local |
-| Exécuteurs `slurm`, `awsbatch`, `google-batch`, `k8s`… | 🚫 | simulés par l'ordonnanceur (actes 8 et 9), jamais exécutés pour de vrai |
+| Sélection de `slurm` par profil et file simulée (8.1) | ✅ | Résolution native de la configuration par `nextflow config -flat`. Réservations de CPU et de mémoire dans le simulateur uniquement. |
+| Exécution sur un cluster ou dans le cloud | 🚫 | Aucune soumission à SLURM ni à un fournisseur de calcul. |
 | `-resume`, cache, `workDir` navigable | ⏳ | modèle décrit plus haut, pas encore implémenté |
 | Workflow d'entrée (appels de process, `channel.of(...) \| proc`) | ✅ | sous-ensemble étroit seulement |
 | Workflows nommés, `take:`/`main:`/`emit:`, sous-workflows, `include` | ⏳ | |
@@ -358,16 +359,26 @@ Un simulateur à événements discrets, piloté par le temps simulé (pas par l'
 - ressources du « poste » définies par le niveau (ex. 4 CPU, 8 Go) ;
 - les tâches attendent qu'il y ait assez de CPU et de mémoire.
 
-### SLURM simulé
+### SLURM simulé en 8.1
 
-- **cluster** décrit par le niveau : partitions (nom, nœuds, CPU et mémoire par nœud, durée maximale), file d'attente partagée avec d'autres utilisateurs fictifs (charge de fond paramétrable) ;
-- soumission : la tâche demande `cpus`, `memory`, `time`, `queue` ; refus immédiat si la demande dépasse la partition ;
-- attente en file selon la charge et la taille de la demande (modèle simple et documenté : les petites demandes passent plus vite) ;
-- **échecs pédagogiques** : une tâche qui consomme plus de mémoire que demandée est tuée (code de sortie et message réalistes, à valider contre la doc SLURM et Nextflow) ; une tâche qui dépasse `time` est tuée ;
-- directives et options prises en compte : `queue`, `clusterOptions` (sous-ensemble), `executor.queueSize`, `executor.submitRateLimit`, `maxForks`, `errorStrategy 'retry'`, `maxRetries`, ressources dynamiques avec `task.attempt`, `array` si la version épinglée le supporte ;
-- système de fichiers partagé simulé, option `scratch` (copie locale au nœud, plus rapide).
+Le niveau fixe un profil de lancement et la capacité totale de la file. Le joueur choisit l’exécuteur dans `nextflow.config`. Une configuration compatible peut s’écrire ainsi.
 
-### Cloud batch simulé
+```groovy
+profiles {
+    standard { process.executor = 'local' }
+    cluster { process.executor = 'slurm' }
+}
+```
+
+Sans `-profile`, Nextflow applique `standard` si ce profil existe. Avec `-profile cluster`, il applique uniquement le profil demandé à la configuration de base. Les cas `config/queue-base`, `config/queue-profile` et `config/queue-name` comparent les réglages résolus à la sortie de `nextflow config -flat` sur la version épinglée. Ils ne soumettent aucune tâche. La fonction `resolveExecutor` lit le choix global dans `process.executor` ou `executor.name`. Le simulateur refuse les réglages contradictoires, les exécuteurs par sélecteur et les options de file telles que `executor.queueSize` pour SLURM.
+
+Le simulateur vérifie que le choix correspond à `infrastructure.model` avant d’appeler le workflow. Une incompatibilité produit une erreur de simulation. Une fois la file sélectionnée, `RunResult.simulatedExecutor` vaut `slurm`. Les capacités `cpus` et `memory` forment une réserve commune à tous les processus, gérée par le même ordonnanceur que le poste local. Chaque processus admet la première tâche en attente qui tient dans cette réserve, dans la limite de `maxForks`. La fin d’une tâche libère ses ressources et réveille les processus qui attendent. Une demande supérieure à la capacité totale provoque une erreur de simulation.
+
+Une tâche dure une seconde de jeu. Les instants simulés figurent dans `taskSchedules`, la trace v2 reste inchangée. Le test `queue-profile.test.ts` vérifie notamment 2 000 tâches de 2 CPU et 2 Go sur une réserve de 32 CPU et 32 Go. Les seize places disponibles permettent de terminer en 125 secondes simulées.
+
+Ce modèle agrégé ignore les nœuds, les partitions, la charge des autres utilisateurs et les délais de soumission. Les valeurs de `task.queue` et de `task.time` restent consultables sans effet sur l’admission ou la durée. Les interruptions, les reprises et les services cloud restent hors du périmètre de 8.1.
+
+### Cloud batch simulé (prévu)
 
 - catalogue d'instances fictives (CPU, mémoire, prix horaire à la demande, prix spot) ;
 - le `workDir` est sur un stockage objet simulé : chaque entrée et chaque sortie coûte un temps de transfert et un coût de stockage et de sortie ;

@@ -7,10 +7,11 @@ import { lintScript } from "./lint.js";
 import type { Diagnostic } from "./parser/parse.js";
 import { linkModules } from "./runtime/modules.js";
 import { Network, seededRandom } from "./runtime/dataflow.js";
-import { ScriptError, UnsupportedFeature } from "./runtime/errors.js";
+import { ScriptError, SimulationError, UnsupportedFeature } from "./runtime/errors.js";
 import { Interpreter, type InterpreterHost } from "./runtime/interpreter.js";
 import type { TaskExecutor, ProducedFile, TaskSchedule, TaskDiagnostic } from "./runtime/path-process.js";
 import { VirtualFs } from "./runtime/vfs.js";
+import { configuredExecutor, type SimulatedExecutor } from "./config/executor.js";
 import { resolveScope } from "./config/resolve.js";
 import { configParams } from "./runtime/launch-params.js";
 import { parseMemory } from "./runtime/memory.js";
@@ -27,21 +28,23 @@ export interface RunOptions {
   seed?: number;
   /** Optional pure capability for the supported process subset; never a shell. */
   taskExecutor?: TaskExecutor;
-  /** The simulated workstation of the level (`infrastructure`, ADR 0029): without it tasks are not limited and there is no clock. */
-  infrastructure?: { model: "local"; cpus: number; memory: string };
+  /** Aggregate resources of the level (`infrastructure`, ADR 0029): without it tasks are not limited and there is no clock. */
+  infrastructure?: { model: SimulatedExecutor; cpus: number; memory: string };
   /** The launch line of the level (`launch` field): profiles of `-profile a,b` and `--name value` parameters. */
   launch?: { profile?: readonly string[]; params?: Readonly<Record<string, string | number | boolean>> };
 }
 
 export interface RunError {
-  /** `unsupported`: outside the simulator's subset; `script`: an error the real Nextflow would also raise. */
-  kind: "unsupported" | "script";
+  /** `unsupported`: outside the simulator's subset; `script`: an error the real Nextflow would also raise. `simulation`: a limit of the declared infrastructure. */
+  kind: "unsupported" | "script" | "simulation";
   message: string;
   line: number;
   column: number;
 }
 
 export interface RunResult {
+  /** Present only when the configuration matches the declared infrastructure. */
+  simulatedExecutor?: SimulatedExecutor;
   status: "success" | "error";
   /** Standard output (`println` and `view`), launch directory prefix removed, as in docs/07-format-niveau.md. */
   stdout: string[];
@@ -113,10 +116,24 @@ export function run(script: string, options: RunOptions = {}): RunResult {
   try {
     const random = seededRandom(seed);
     const world = options.infrastructure;
+    const config = options.files?.["nextflow.config"];
+    const scope = config !== undefined || options.launch !== undefined
+      ? resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] })
+      : undefined;
+    const executor = scope ? configuredExecutor(scope) : "local";
+    if (executor !== (world?.model ?? "local")) {
+      throw new SimulationError(world?.model === "slurm"
+        ? "The simulated SLURM queue requires process.executor = 'slurm' in the selected profile. The configuration selects 'local'."
+        : "The configuration selects 'slurm' but this simulation has no SLURM queue. Select 'local'.");
+    }
     let scheduler: Scheduler | undefined;
     if (world !== undefined) {
       const memory = parseMemory(world.memory, { line: 0, column: 0 });
-      scheduler = new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, memory.bytes));
+      if (!Number.isSafeInteger(world.cpus) || world.cpus < 1 || world.cpus > 1024 || memory.bytes < 1) {
+        throw new SimulationError("Simulated infrastructure requires 1 to 1024 CPUs and a positive memory capacity.");
+      }
+      scheduler = new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, memory.bytes, world.model));
+      result.simulatedExecutor = executor;
     }
     const network = new Network(random, tracer, scheduler);
     const host: InterpreterHost = {
@@ -126,9 +143,7 @@ export function run(script: string, options: RunOptions = {}): RunResult {
       ...output,
     };
     const interpreter = new Interpreter(host);
-    const config = options.files?.["nextflow.config"];
-    if (config !== undefined || options.launch !== undefined) {
-      const scope = resolveScope(config ?? "", { profiles: options.launch?.profile ?? [] });
+    if (scope !== undefined) {
       host.config = scope;
       host.launchParams = {
         config: configParams(scope),
@@ -138,11 +153,11 @@ export function run(script: string, options: RunOptions = {}): RunResult {
     interpreter.runWorkflow(linkModules(linted.script, options.files ?? {}));
     network.run();
   } catch (error) {
-    if (!(error instanceof UnsupportedFeature || error instanceof ScriptError)) throw error;
+    if (!(error instanceof UnsupportedFeature || error instanceof ScriptError || error instanceof SimulationError)) throw error;
     const at: Position = error.pos ?? { line: -1, column: -1 };
     result.status = "error";
     result.error = {
-      kind: error instanceof UnsupportedFeature ? "unsupported" : "script",
+      kind: error instanceof SimulationError ? "simulation" : error instanceof UnsupportedFeature ? "unsupported" : "script",
       message: error.message,
       line: at.line,
       column: at.column,

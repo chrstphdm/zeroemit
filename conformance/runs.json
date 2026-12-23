@@ -2565,6 +2565,24 @@
         "process.time = '1h'"
       ]
     },
+    "config/queue-base": {
+      "exit": 0,
+      "stdout": [
+        "process.executor = 'local'"
+      ]
+    },
+    "config/queue-name": {
+      "exit": 0,
+      "stdout": [
+        "executor.name = 'slurm'"
+      ]
+    },
+    "config/queue-profile": {
+      "exit": 0,
+      "stdout": [
+        "process.executor = 'slurm'"
+      ]
+    },
     "config/scopes": {
       "exit": 0,
       "stdout": [

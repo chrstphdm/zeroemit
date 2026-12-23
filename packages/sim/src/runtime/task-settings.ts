@@ -56,6 +56,8 @@ class TaskMap extends Map<MapKey, Value> {
     for (const name of Object.keys(source.directives.dynamic)) directives[name] = DYNAMIC_MARK;
     this.settings = source.config === null ? new Map(Object.entries(directives)) : processSettings(source.config, { name: source.process, labels: [...labels], directives });
     for (const [key, value] of this.settings) {
+      // Resolved once before the workflow starts. It is not a task.* property.
+      if (key === "executor") continue;
       if (SETTINGS.includes(key) || key === "ext" || key.startsWith("ext.") || value === directives[key]) continue;
       // A setting only the configuration gives: it would change the run, and the simulator does not apply it yet.
       throw new UnsupportedFeature(`The setting \`process.${key}\` in the configuration`);

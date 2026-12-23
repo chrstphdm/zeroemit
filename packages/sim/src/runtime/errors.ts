@@ -23,3 +23,10 @@ export class ScriptError extends Error {
     super(message);
   }
 }
+
+/** A limit of the declared simulation, never a native scheduler diagnostic. */
+export class SimulationError extends Error {
+  constructor(message: string, readonly pos: Position | null = null) {
+    super(message);
+  }
+}

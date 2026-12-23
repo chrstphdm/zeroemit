@@ -1,6 +1,6 @@
 import type { ProcessNode, Expr, Stmt, Position } from "../ast/nodes.js";
 import { Channel, ChannelOut, type Network } from "./dataflow.js";
-import { ScriptError, UnsupportedFeature } from "./errors.js";
+import { ScriptError, SimulationError, UnsupportedFeature } from "./errors.js";
 import { parseDirectives, type DirectiveValue, type Directives } from "./directives.js";
 import { resolveTask, type EvaluateDirective, type ResolvedTask } from "./task-settings.js";
 import { SIMULATED_TASK_MS } from "./scheduler.js";
@@ -302,7 +302,7 @@ export class PathProcesses {
         });
       }
     };
-    // With `infrastructure` (ADR 0029): a task starts when the workstation has the CPUs and the memory it asks for;
+    // With `infrastructure` (ADR 0029): a task starts when the shared pool has the CPUs and the memory it asks for;
     // the first task that fits goes first, the others wait; the end comes after a simulated duration.
     const needOf=(entry:Pending):NonNullable<Pending["need"]>=>{
       if(entry.need)return entry.need;
@@ -315,6 +315,12 @@ export class PathProcesses {
       const cpus=typeof resolved.settings["cpus"]==="number"?resolved.settings["cpus"]:1;
       const memory=typeof resolved.settings["memory"]==="number"?resolved.settings["memory"]:0;
       const task=name+" ("+(typeof resolved.settings["tag"]==="string"?resolved.settings["tag"]:entry.index)+")";
+      if (pool!.model === "slurm" && (cpus > pool!.cpus || memory > pool!.memory)) {
+        const demand = cpus > pool!.cpus
+          ? `${cpus} CPUs, capacity ${pool!.cpus} CPUs`
+          : `${new MemoryUnit(memory).text()} memory, capacity ${new MemoryUnit(pool!.memory).text()}`;
+        throw new SimulationError(`Task ${task} exceeds the simulated SLURM queue capacity (${demand}).`, at);
+      }
       if(cpus>pool!.cpus)throw new ScriptError("Error executing process > '"+task+"'\n\nCaused by:\n  Task requirement exceeds available CPUs -- req: "+cpus+"; avail: "+pool!.cpus+"\nThe workstation of this level has "+pool!.cpus+" CPUs: lower `cpus` in the process or in `nextflow.config`.",at);
       if(memory>pool!.memory)throw new ScriptError("Error executing process > '"+task+"'\n\nCaused by:\n  Task requirement exceeds available memory -- req: "+new MemoryUnit(memory).text()+"; avail: "+new MemoryUnit(pool!.memory).text()+"\nThe workstation of this level has "+new MemoryUnit(pool!.memory).text()+": lower `memory` in the process or in `nextflow.config`.",at);
       return entry.need={cpus,memory,resolved};

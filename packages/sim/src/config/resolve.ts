@@ -50,7 +50,9 @@ export function resolveScope(source: string, options: ResolveOptions = {}): Conf
   const parsed = parseConfig(source);
   const resolved = new ConfigScope();
   merge(resolved, parsed.base);
-  for (const name of options.profiles ?? []) {
+  // With no -profile option Nextflow activates the standard profile if declared.
+  const selected = options.profiles?.length ? options.profiles : parsed.profiles.has("standard") ? ["standard"] : [];
+  for (const name of selected) {
     const profile = parsed.profiles.get(name);
     if (profile === undefined) {
       throw new ScriptError(`Unknown configuration profile: '${name}'`);

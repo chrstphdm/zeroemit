@@ -90,12 +90,14 @@ Plusieurs sessions indépendantes (Claude Code, ChatGPT) travaillent sur ce dép
 Avant chaque chantier :
 
 - consulter les issues et PR ouvertes, avec leurs commentaires ;
-- vérifier les branches et les derniers commits ;
+- actualiser les références avec `git fetch origin`, puis comparer la branche de travail à sa branche distante. Si elle est uniquement en retard, la mettre à jour par avance rapide quand les changements locaux sont préservés ;
 - identifier ou créer l'issue du chantier, et y annoncer le périmètre pris en charge ;
 - créer une branche dédiée, sans intervenir sur les branches actives d'une autre session.
 
 Pendant le développement :
 
+- dès qu’un lot cohérent est vérifié et commité, le pousser sur la branche de travail correspondante d’`origin` et vérifier que les deux SHA coïncident. Le propriétaire autorise cette synchronisation au fil de l’eau, sans attendre la fin de session. Au premier push, établir le suivi avec `git push -u origin HEAD` ;
+- en cas de divergence ou de rejet, récupérer les références, préserver les deux historiques et signaler le blocage. Ne pas forcer le push. Cette autorisation exclut les branches d’autres sessions, les fusions, les tags et les déploiements ;
 - relier chaque PR à son issue ;
 - documenter les décisions architecturales importantes (nouvel ADR dans `docs/adr/`) ;
 - consulter les résultats de CI et corriger les erreurs ;

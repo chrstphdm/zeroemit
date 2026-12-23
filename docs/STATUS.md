@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · Synchronisation continue de la campagne (#68)
+
+Le [protocole de coordination](../CLAUDE.md#protocole-de-coordination-github) prévoit désormais de récupérer les références à la reprise et de pousser chaque lot vérifié dès son commit sur sa branche de travail. Comparer les SHA après le push. La copie locale de `main` a rejoint `origin/main` à `51e0f02` par avance rapide. La campagne reste sur `feat/dev-v1-local`.
+
 ### 23 décembre 2026 · Partage de la branche de développement (#68)
 
 Le propriétaire a autorisé le push de la campagne sur `origin/feat/dev-v1-local`, issue de `51e0f02`. Le jeu vérifié à l’étape 11 reste celui de `fa94986`. Seule la documentation a changé depuis. La fiche de séance est vierge et les notes de test restent hors du dépôt. Le partage de cette branche ne déclenche ni fusion, ni livraison, ni déploiement. L’étape 12 reste ouverte.

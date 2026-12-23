@@ -91,5 +91,5 @@ solution: |
       println(readings.collect { r -> total(r) }.sum())
   }
 docs:
-  - https://www.nextflow.io/docs/latest/script.html
-  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html
+  - https://docs.seqera.io/nextflow/reference/stdlib-types/map#values---bagv
+  - https://docs.seqera.io/nextflow/reference/stdlib-types/iterable#sum---e

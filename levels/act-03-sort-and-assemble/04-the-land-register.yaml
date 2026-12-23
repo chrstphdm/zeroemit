@@ -73,8 +73,8 @@ checks:
         - "B03: zone B, terrain sand (B03.json)"
   - uses_operator: join
 hints:
-  - fr: "`join` apparie les éléments dont le premier élément est égal. Ici, c'est la meta qui est en tête, pas l'identifiant."
-    en: "`join` pairs items whose first element is equal. Here the meta comes first, not the id."
+  - fr: "Dans le schéma de `join`, repère la lettre `K` des deux côtés. Le cadastre commence par le numéro de tuile. Par quoi commence le jeton de `tiles` ?"
+    en: "Find the letter `K` on both sides of the `join` pattern. The land register starts with the tile ID. What comes first in a `tiles` token?"
   - fr: "Un `map` met l'identifiant devant, `[meta.id, meta, reading]`. Après le `join`, chaque élément vaut `[id, meta, reading, terrain]`, et `meta + [terrain: terrain]` donne une nouvelle fiche."
     en: "A `map` puts the id in front, `[meta.id, meta, reading]`. After the `join`, each item is `[id, meta, reading, terrain]`, and `meta + [terrain: terrain]` gives a new card."
   - fr: "`tiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }`, puis le même `view`."
@@ -94,4 +94,5 @@ solution: |
           .view { meta, reading -> "${meta.id}: zone ${meta.zone}, terrain ${meta.terrain} (${reading.name})" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#join
+  - https://docs.seqera.io/nextflow/reference/operator#join
+  - https://docs.seqera.io/nextflow/reference/operator#map

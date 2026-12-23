@@ -78,8 +78,8 @@ checks:
             }
           }
 hints:
-  - fr: "Dans le Flux, repère le chemin qui mène à `view`. Passe-t-il par le tamis ?"
-    en: "Trace the path to `view` in the Flow panel. Does it go through the sieve?"
+  - fr: "Le tamis tourne, mais d’où viennent les chiffres affichés ? Repère dans la documentation comment récupérer la sortie d’un appel. Dans le Flux, remonte de `view` au fichier qu’il lit."
+    en: "The sieve is running, but where do the printed numbers come from? Look up how to capture the output of a process call. In the Flow, trace `view` back to the file it reads."
   - fr: "Le canal `readings` distribue le relevé d’origine. Le processus écrit le résultat dans `treated.json` et émet ce fichier sur un autre canal."
     en: "The `readings` channel carries the original reading. The process writes the result to `treated.json` and emits that file on a different channel."
   - fr: "Remplace les deux lignes qui suivent `readings = …` par `SIEVE(readings).view { f ->` et garde le reste de la closure."
@@ -106,5 +106,5 @@ solution: |
       }
   }
 docs:
-  - https://docs.seqera.io/nextflow/process
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows
   - https://docs.seqera.io/nextflow/reference/operator#view

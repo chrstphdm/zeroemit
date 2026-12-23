@@ -55,8 +55,8 @@ checks:
         - "  metals: 8"
         - "  solvents? false"
 hints:
-  - fr: "Dans la documentation de `Map`, cherche comment lire une valeur par sa clé. Pars de `reading.tile` pour retrouver la zone."
-    en: "Look up how to read a value by key in the `Map` reference. Use `reading.tile` as a model for the zone."
+  - fr: "Dans « Lire une map », cherche comment lire une valeur par sa clé. Pars de `reading.tile` pour retrouver la zone."
+    en: "Look up how to read a value by key in “Reading a map”. Use `reading.tile` as a model for the zone."
   - fr: "Pour l’huile, suis deux clés de suite, `pollutants` puis `oil`. Pour les solvants, `containsKey` vérifie si une clé existe."
     en: "For oil, follow two keys in turn, `pollutants` then `oil`. For solvents, `containsKey` tells you whether a key exists."
   - fr: "Remplace le dernier point d’interrogation de chaque ligne par une expression, par exemple `${reading.pollutants.oil}` ou `${reading.pollutants.containsKey('solvents')}`."
@@ -72,5 +72,5 @@ solution: |
       println("  solvents? ${reading.pollutants.containsKey('solvents')}")
   }
 docs:
-  - https://www.nextflow.io/docs/latest/script.html
-  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html
+  - https://docs.seqera.io/nextflow/script#maps
+  - https://docs.seqera.io/nextflow/reference/stdlib-types/map#containskey-key-k----boolean

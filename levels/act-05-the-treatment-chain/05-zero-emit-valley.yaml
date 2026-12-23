@@ -165,8 +165,8 @@ checks:
       max_remaining: 40
       zero_emit: true
 hints:
-  - fr: "Les boues font partie du bilan, même quand les relevés des six sites passent sous la limite. Regarde quelle branche les produit."
-    en: "Sludge counts even when all six readings meet the limit. Which branch produces it?"
+  - fr: "Relis l’exemple des sorties nommées avec `emit`. Pour chaque lot d’huile, le script affiche une sortie de `SEPARATE`. Que devient le contenu de l’autre sortie à la fin de la tournée ?"
+    en: "Revisit the named outputs example with `emit`. For each batch of oil, the script displays one output of `SEPARATE`. Where does the other output end up when the route is over?"
   - fr: "Garde le tamis pour le plastique. Sur l’huile, le digesteur travaille sans laisser de boues. Les boudins conviennent aussi si le dépôt les reçoit tous."
     en: "Keep the sieve for plastic. The digester treats oil without leaving sludge. Booms also work if the depot receives every one."
   - fr: "Pour la tournée la moins chère, remplace les deux lignes du séparateur par `DIGEST(oil).view { meta, _f -> meta.id }`. Pour le compost, reprends la livraison de 5.2 avec les codes des boudins et des pleurotes lus dans le catalogue `agents.csv` de l’association."
@@ -274,5 +274,5 @@ solution: |
       }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#collect
-  - https://www.nextflow.io/docs/latest/process.html
+  - https://docs.seqera.io/nextflow/process#naming-outputs
+  - https://docs.seqera.io/nextflow/reference/operator#collect

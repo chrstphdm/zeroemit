@@ -117,8 +117,8 @@ checks:
         - {id: A01}
         - {id: A02}
 hints:
-  - fr: "emit donne un nom à chaque canal de sortie du process. Les deux flux contiennent chacun une fiche et un fichier."
-    en: "emit names each process output channel. Both streams contain metadata and a file."
+  - fr: "Dans l’exemple des sorties nommées, suis le nom donné après `emit` jusqu’à `view`. Fais le même trajet depuis `residue.json`. Sur quelle sortie lis-tu les boues ?"
+    en: "In the named outputs example, follow the name after `emit` all the way to `view`. Trace the same route from `residue.json`. Which output are you reading for sludge?"
   - fr: "Le premier view doit lire outputs.treated. Le second doit lire les fichiers contenant les boues, et non les relevés traités."
     en: "The first view must read outputs.treated. The second must read the sludge files, not the treated readings."
   - fr: "Remplace la seconde occurrence de outputs.treated.view par outputs.residue.view."
@@ -143,4 +143,4 @@ solution: |
       outputs.residue.view { meta, f -> "residue ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
+  - https://docs.seqera.io/nextflow/process#naming-outputs

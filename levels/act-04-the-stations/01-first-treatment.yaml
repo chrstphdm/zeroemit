@@ -90,8 +90,8 @@ checks:
             }
           }
 hints:
-  - fr: "La déclaration du process ne lance pas une tâche. C'est l'appel dans le workflow qui relie le canal à la station."
-    en: "Declaring a process does not launch a task. Calling it in the workflow connects the channel to the station."
+  - fr: "Dans le premier exemple d’appel, repère `bye(data)`. Cherche ensuite dans ton `workflow` la ligne qui confie les relevés au tamis. Est-elle déjà écrite ?"
+    en: "Find `bye(data)` in the first example of a process call. Now look in your `workflow` for the line that sends the readings to the sieve. Is it there yet?"
   - fr: "Remplace la source de view : le résultat de SIEVE(readings) est le flux de fichiers traités."
     en: "Replace the source of view: the result of SIEVE(readings) is the channel of treated files."
   - fr: "Garde la closure de lecture du JSON et appelle SIEVE(readings).view à la place de readings.view."
@@ -115,4 +115,5 @@ solution: |
       SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows
+  - https://docs.seqera.io/nextflow/reference/operator#view

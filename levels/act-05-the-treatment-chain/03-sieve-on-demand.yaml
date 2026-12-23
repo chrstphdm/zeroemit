@@ -103,8 +103,8 @@ checks:
             }
           }
 hints:
-  - fr: "Suis la route dans l’ordre. Quelle tuile dépasse 40 mais reste sous 60 ? Combien de passages autorise `take(1)` ?"
-    en: "Follow the route in order. Which tile exceeds 40 but falls below 60? How many passes does `take(1)` allow?"
+  - fr: "Repère `params.input` dans le workflow de la documentation. Si Rachel change le budget, d’où vient le nombre lu par `take` dans ton script ?"
+    en: "Find `params.input` in the workflow in the documentation. If Rachel changes the budget, where does the number passed to `take` in your script come from?"
   - fr: "Le bloc `params` fixe les valeurs par défaut. Les options de Rachel les remplacent pour ce lancement. Lis chaque valeur avec `params` suivi d’un point et de son nom."
     en: "The `params` block sets defaults. Rachel’s options override them for this run. Read each value with `params` followed by a dot and its name."
   - fr: "Dans le workflow, utilise `plastics > params.threshold` puis `.take(params.budget)`."
@@ -137,5 +137,5 @@ solution: |
       SIEVE(readings).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/workflow.html#parameters
-  - https://www.nextflow.io/docs/latest/reference/operator.html#take
+  - https://docs.seqera.io/nextflow/workflow#parameters
+  - https://docs.seqera.io/nextflow/reference/operator#take

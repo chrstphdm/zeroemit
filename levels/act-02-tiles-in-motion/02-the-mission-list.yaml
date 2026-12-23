@@ -53,8 +53,8 @@ checks:
         - "Mission: B02"
   - uses_operator: fromList
 hints:
-  - fr: "Dans la console, les trois numéros sont entre les mêmes crochets. `channel.of` a reçu un seul objet, la liste entière."
-    en: "In the console all three IDs are inside the same brackets. `channel.of` received one object, the whole list."
+  - fr: "Les trois numéros de `mission` arrivent entre les mêmes crochets. Dans l’exemple de `fromList`, compare le nombre de lettres dans la liste au nombre de lignes affichées."
+    en: "The three IDs in `mission` arrive inside one pair of brackets. In the `fromList` example, compare the number of letters in the list with the number of lines printed."
   - fr: "Garde la liste `mission` et la ligne qui prépare les bons. Change seulement la façon dont les numéros entrent dans le canal."
     en: "Keep the `mission` list and the line that prepares the slips. Change only how the IDs enter the channel."
   - fr: Remplace `channel.of(mission)` par `channel.fromList(mission)`.
@@ -67,4 +67,5 @@ solution: |
           .view()
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/channel.html#fromlist
+  - https://docs.seqera.io/nextflow/reference/stdlib-namespaces/channel#fromlist
+  - https://docs.seqera.io/nextflow/reference/stdlib-namespaces/channel#of

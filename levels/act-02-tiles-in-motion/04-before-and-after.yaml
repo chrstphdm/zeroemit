@@ -85,4 +85,5 @@ solution: |
           .view()
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/channel.html#fromfilepairs
+  - https://docs.seqera.io/nextflow/reference/stdlib-namespaces/channel#fromfilepairs
+  - https://docs.seqera.io/nextflow/reference/operator#map

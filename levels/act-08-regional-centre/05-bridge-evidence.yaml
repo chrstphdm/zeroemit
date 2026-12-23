@@ -85,8 +85,8 @@ checks:
   - uses_operator: join
   - uses_operator: groupTuple
 hints:
-  - fr: "Suis P01 dans le Flux. Avec `combine(lab)`, chacun des six résultats du labo se retrouve associé à ce seul flacon."
-    en: "Follow P01 in the Flow. With `combine(lab)`, all six lab results get paired with that one bottle."
+  - fr: "Suis P01 dans le Flux. Combien de mesures ce flacon reçoit-il ? Dans les schémas de `join` et de `groupTuple`, repère la clé `K`. Doit-elle désigner la même chose aux deux étapes ?"
+    en: "Follow P01 in the Flow. How many readings does that bottle get? Find the key `K` in the `join` and `groupTuple` patterns. Should it stand for the same thing at both steps?"
   - fr: "Les deux canaux portent le numéro en première position. `join` garde une seule copie de cette clé. Le jeton devient `[numéro, côté, mesure]`."
     en: "Both channels put the ID first. `join` keeps one copy of that key. The token becomes `[id, side, value]`."
   - fr: "Écris `bottles.join(lab)`, puis `.map { _id, side, value -> [side, value] }`. Laisse `groupTuple()` regrouper les mesures par côté."

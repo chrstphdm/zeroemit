@@ -65,8 +65,8 @@ checks:
         - "[[A01, 50], [A03, 15], [B01, 25], [B03, 24]]"
   - uses_operator: toList
 hints:
-  - fr: "Dans la console, vois-tu encore des crochets autour de chaque paire ? Par défaut, `collect` déplie les listes d’un niveau."
-    en: "In the console, are there still brackets around each pair? By default, `collect` flattens lists by one level."
+  - fr: "Dans la note sous l’exemple de `toList`, cherche le mot `flattens`. Quelle différence entre les deux opérateurs explique la disparition des crochets autour de chaque paire ?"
+    en: "Find `flattens` in the note below the `toList` example. Which difference between the two operators explains why the brackets around each pair disappeared?"
   - fr: "Les paires sont intactes à la sortie de `map`. C’est à l’étape suivante que `toList` doit les réunir dans un seul jeton."
     en: "Each pair is still intact as it leaves `map`. Use `toList` at the next step to gather the pairs into a single token."
   - fr: "Remplace `collect()` par `toList()` juste avant `view()`."
@@ -84,4 +84,5 @@ solution: |
           .view()
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#tolist
+  - https://docs.seqera.io/nextflow/reference/operator#tolist
+  - https://docs.seqera.io/nextflow/reference/operator#collect

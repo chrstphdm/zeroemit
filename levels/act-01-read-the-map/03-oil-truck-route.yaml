@@ -79,4 +79,4 @@ solution: |
       }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/script.html
+  - https://docs.seqera.io/nextflow/script#conditional-execution

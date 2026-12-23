@@ -39,6 +39,17 @@ try {
       assert(await page.locator(".goal p").evaluate(el => el.scrollHeight <= el.clientHeight + 1), number + " clipped goal");
       assert.equal(plain(await page.locator(".goal p").innerText()), plain(level.goal[lang]), number);
       assert.equal(plain(await page.locator(".briefing .story > p").first().innerText()), plain(level.story[lang]), number);
+      const links = await page.locator(".briefing .links a").evaluateAll(items =>
+        items.map(a => ({ href: a.href, text: a.innerText, target: a.target })));
+      assert.deepEqual(links.map(a => a.href), level.docs, number);
+      assert(links.length >= 1 && links.length <= 2, number);
+      for (const { href, text, target } of links) {
+        assert(new URL(href).hash && text && !text.includes("#"), number);
+        assert.equal(target, "_blank");
+      }
+      if (number === "1.2") assert.deepEqual(links.map(a => a.text),
+        [lang === "fr" ? "Lire une map" : "Reading a map", "Map.containsKey"]);
+      if (number === "2.5") assert.deepEqual(links.map(a => a.text), ["mix", "view"]);
       if (number === "1.1") {
         const image = page.locator(".briefing .workshop");
         await image.evaluate(img => img.decode());

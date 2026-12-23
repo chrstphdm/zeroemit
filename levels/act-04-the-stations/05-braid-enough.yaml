@@ -173,8 +173,8 @@ checks:
       process: ABSORB
       count: 3
 hints:
-  - fr: "Le script lit la liste dans `booms.json`. Après `flatten`, combien de numéros partent vers `ABSORB` ?"
-    en: "The script reads the list in `booms.json`. After `flatten`, how many IDs reach `ABSORB`?"
+  - fr: "Compte les éléments émis dans l’exemple de `flatten`. Fais le même calcul avec la liste de `booms.json`. Y aura-t-il un boudin pour chaque relevé ?"
+    en: "Count the items emitted in the `flatten` example. Do the same for the list in `booms.json`. Will there be one boom for each reading?"
   - fr: "ABSORB attend une valeur sur chacune de ses deux entrées. Quand les boudins sont épuisés, les relevés restants ne lancent aucune tâche."
     en: "ABSORB waits for a value on each of its two inputs. When booms run out, remaining readings do not launch tasks."
   - fr: "Remplace --count 2 par --count 3 dans BRAID et conserve flatten."
@@ -213,5 +213,4 @@ solution: |
       outputs.treated.view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
-  - https://www.nextflow.io/docs/latest/reference/operator.html#flatten
+  - https://docs.seqera.io/nextflow/reference/operator#flatten

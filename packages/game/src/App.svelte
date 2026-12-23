@@ -1,6 +1,7 @@
 <script lang="ts">
   import { HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { onMount, tick, untrack } from "svelte";
+  import { lessonTopic } from "./lib/lesson-docs.js";
   import LessonFile from "./components/LessonFile.svelte";
   import { lessonFiles } from "./lib/lesson-files.js";
   import { projectFieldRun } from "./lib/field-run.js";
@@ -804,9 +805,12 @@
         {/if}
         <div class="story">
           <p><Rich text={level.story[lang]} /></p>
-          <p class="links">
-            <a href={level.docs[0]} target="_blank" rel="noopener">{t(lang, "docs")}</a>
-          </p>
+          <div class="links">
+            <span>{t(lang, "docs")}</span>
+            {#each level.docs as url}
+              <a href={url} target="_blank" rel="noopener noreferrer">{lessonTopic(url, lang)}</a>
+            {/each}
+          </div>
           {#if mine.seenStory !== true}
             <button type="button" class="pill" onclick={startLevel}>{t(lang, "start")}</button>
           {/if}
@@ -1348,7 +1352,19 @@
   }
 
   .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    color: var(--ink2);
     font-size: 14px;
+  }
+
+  .links a {
+    min-height: 24px;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Hints */

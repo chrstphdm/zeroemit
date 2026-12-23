@@ -137,8 +137,8 @@ checks:
       count: 3
       threshold: 15
 hints:
-  - fr: "Un canal de file contenant un seul élément n'est pas un canal de valeur. L'élément de file est reçu par une seule tâche."
-    en: "A queue containing one item is not a value channel. Only one task receives that queue item."
+  - fr: "Dans la rubrique sur les canaux et les valeurs, cherche `channel.value`. Le seuil sert aux trois tâches. Qu’est-ce qui distingue sa source de celle de `culture` ?"
+    en: "Look up `channel.value` under channels and values. All three tasks use the threshold. How does its source differ from the source of `culture`?"
   - fr: "first() sélectionne le premier élément et retourne un canal de valeur réutilisable. channel.value(15) fournit déjà un seuil partagé."
     en: "first() selects the first item and returns a reusable value channel. channel.value(15) already supplies a shared target."
   - fr: "Ajoute .first() après le map de CULTIVATE(agents), sans fabriquer d'autres cultures."
@@ -177,6 +177,5 @@ solution: |
       BIOREMEDIATE(readings, culture, threshold).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.oil}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
-  - https://www.nextflow.io/docs/latest/reference/operator.html#first
-  - https://www.nextflow.io/docs/latest/reference/channel.html#value
+  - https://docs.seqera.io/nextflow/workflow#channels-and-values
+  - https://docs.seqera.io/nextflow/reference/operator#first

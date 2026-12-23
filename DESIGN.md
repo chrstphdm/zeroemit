@@ -304,6 +304,8 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Éditeur.** CodeMirror sur papier, 14px, numéros de ligne en gouttière, ligne active #f3f6f9. Coloration : mots-clés #6c3f94 600, chaînes #0d6654, nombres #9a4a00, commentaires #5f6b78 italique, noms en encre, ponctuation en encre 2.
 
+**Documentation.** Dans le briefing, un ou deux liens portent le nom des notions à chercher. Les identifiants gardent la casse du code dans les deux langues. Les liens soulignés ouvrent la section précise dans un autre onglet. Le premier indice propose une piste de lecture. Les deux suivants permettent de continuer hors ligne.
+
 **Relevés de mission.** Le sélecteur au-dessus du code propose uniquement les pièces utiles à l’exercice. La lecture prend la place du code en conservant le brouillon, le Flux, la console et les dimensions de l’éditeur. Les CSV et TSV simples utilisent une table à en-têtes, chiffres tabulaires et traits horizontaux. Le bouton « Texte brut » montre le chemin et le contenu de chaque fichier. Les résultats suivent le lancement et disparaissent à la modification du script.
 
 ### Prologue en plein écran

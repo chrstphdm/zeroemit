@@ -23,12 +23,13 @@ goal:
   en: "Label each separator task with its tile ID, C01, C02 or C03."
 debrief:
   fr: >
-    Tu retrouves `SEPARATE (C03)` dans le journal. Dans le dossier de la tâche, à côté du
-    relevé traité, il y a un second fichier pour les boues. L’équipe attend de savoir où
-    les livrer.
+    Tu retrouves `SEPARATE (C03)` dans le journal. Dans le dossier de la tâche, à côté
+    de `C03.treated.json`, tu ouvres `C03.sludge.json` et tu lis la quantité à prévoir.
+    « D’accord, on a assez de fûts. On les livre où ? »
   en: >
-    You find `SEPARATE (C03)` in the log. Next to the treated reading in the task
-    directory there’s a second file for sludge. The crew wants to know where to take it.
+    You find `SEPARATE (C03)` in the log. In the task directory, next to
+    `C03.treated.json`, you open `C03.sludge.json` and read out the estimate. “Good,
+    we’ve got enough drums. Where do we take them?”
 concepts: [tag, work-dir, nextflow-log]
 map:
   threshold: 5

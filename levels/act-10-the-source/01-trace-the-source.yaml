@@ -9,19 +9,20 @@ title:
   en: The two streams
 story:
   fr: >
-    Trois jours sans pluie. Charles te montre les limites du terrain de l’usine.
-    Tu la connais bien. Enfants, vous passiez sous la clôture pour aller cueillir
-    des mûres. Dans ce carnet, P désigne le ruisseau du Pré, qui rejoint la rivière
-    sous le pont. Les Roches (R) longent l’autre côté du terrain et se jettent dans
-    la rivière en amont du pont. Rachel a fait deux prélèvements sur chacun, juste avant le terrain
-    (01) et juste après (02). « De quel côté on cherche ? »
+    Trois jours sans pluie. Charles te montre la clôture de l’usine. Enfants, vous
+    passiez dessous pour cueillir des mûres. Rachel ouvre un nouveau carnet. Ici, P
+    désigne le ruisseau du Pré, qui rejoint la rivière sous le pont. Les Roches (R)
+    longent l’autre côté du terrain et se jettent dans la rivière en amont du pont. Sur
+    chaque ruisseau, Rachel a prélevé de l’eau juste avant le terrain (01) et juste
+    après (02). Le labo t’envoie les quatre fichiers dans le désordre. « De quel côté on
+    cherche ? »
   en: >
-    Three dry days later, Charles shows you the boundary of the factory grounds. You know the spot.
-    As kids you used to slip under the fence to pick blackberries. In this notebook P stands for Pasture Brook,
-    which joins the river under the bridge. Rock Brook (R) skirts the other side
-    of the site and joins the river upstream of the bridge. Rachel took
-    two samples from each, just above the site (01) and just below it (02).
-    “Which side do we search?”
+    Three dry days later, Charles points to the factory fence. As kids you used to slip
+    under it to pick blackberries. Rachel opens a fresh notebook. Here P stands for
+    Pasture Brook, which joins the river under the bridge. Rock Brook (R) skirts the
+    other side of the site and joins the river upstream of the bridge. On each brook
+    Rachel took samples just above the site (01) and just below it (02). The four files
+    from the lab arrive out of order. “Which side do we search?”
 goal:
   fr: >
     Importe `SIEVE` depuis `./modules/sieve`, puis passe les quatre relevés

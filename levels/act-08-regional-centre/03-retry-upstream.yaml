@@ -8,17 +8,18 @@ title:
   en: Just upstream of L03
 story:
   fr: >
-    Au premier coude, Rachel rentre les rames. La mousse s’est prise dans les
-    branches basses d’un saule. Tu tends la perche pour prélever un échantillon
-    pendant qu’elle retient la barque. Le centre vient de recevoir le relevé M01.
-    Dans la simulation, le tamis a besoin de 6 GB de mémoire pour ce lot et
-    la première tentative n’en demande que 4.
+    Au premier coude, Rachel rentre les rames. La mousse s’est prise dans les branches
+    basses d’un saule. Tu tends la perche pour prélever un échantillon pendant qu’elle
+    retient la barque. Sur la tablette, le centre confirme la réception de `M01.json`.
+    Le premier calcul échoue. La simulation du tamis a besoin de 6 GB de mémoire pour ce
+    lot et la tâche n’en demande que 4. Le centre a gardé le fichier pour un second
+    essai.
   en: >
-    At the first bend Rachel pulls in the oars. Foam clings to the low branches
-    of a willow. You reach out with the sampling pole while she holds the boat
-    steady. The centre has just received the M01 reading. In the simulation
-    the sieve needs 6 GB of memory for this batch and the first attempt
-    requests only 4.
+    At the first bend Rachel pulls in the oars. Foam clings to the low branches of a
+    willow. You reach out with the sampling pole while she holds the boat steady. A
+    message on the tablet confirms the centre has received `M01.json`. The first
+    calculation fails. Simulating the sieve for this batch takes 6 GB of memory and the
+    task requests only 4. The centre has kept the file for another attempt.
 goal:
   fr: >
     Dans `SIEVE`, garde 4 GB au premier essai. Après l’échec, relance une seule
@@ -28,17 +29,15 @@ goal:
     with 8 GB using `task.attempt`.
 debrief:
   fr: >
-    Au second essai, le tamis retient 81 des 90 unités de plastique.
-    Sous le saule, tu lis 31 unités de polluants éternels, contre 24 à L03.
-    Rachel photographie la berge depuis la barque pour que vous puissiez
-    retrouver le même arbre. Sous les branches, la barque ne passe pas.
-    Elle appelle le quai. « Apportez-nous le drone. »
+    Au second essai, le calcul aboutit. Sur 90 unités de plastique, il en resterait 9
+    après tamisage. Sous le saule, tu lis 31 unités de polluants éternels, contre 24 à
+    L03. Rachel photographie la berge pour retrouver le même arbre. Sous les branches,
+    la barque ne passe pas. Elle appelle le quai. « Apportez-nous le drone. »
   en: >
-    On the second attempt the sieve catches 81 of the 90 units of plastic.
-    The reading under the willow shows 31 units of forever pollutants,
-    up from 24 at L03. Rachel photographs the bank from the boat so you
-    can find the same tree again. The boat won’t fit under the branches.
-    She calls the jetty. “Bring us the drone.”
+    The second calculation succeeds. Of the 90 units of plastic, 9 would remain after
+    sieving. The reading under the willow shows 31 units of forever pollutants, up from
+    24 at L03. Rachel photographs the bank so you can find the same tree again. The boat
+    won’t fit under the branches. She calls the jetty. “Bring us the drone.”
 concepts: [memory, errorStrategy, maxRetries, task-attempt]
 launch: {profile: [cluster]}
 infrastructure: {model: slurm, cpus: 4, memory: '8 GB', minimumTaskMemory: '6 GB'}

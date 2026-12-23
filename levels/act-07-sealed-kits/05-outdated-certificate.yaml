@@ -25,18 +25,17 @@ goal:
   en: "Check each difference, fix the incorrect connection, then update the certificate with `nf-test test --update-snapshot`."
 debrief:
   fr: >
-    Le digesteur reçoit de nouveau les boues et le certificat tient compte des filtres
-    usagés. Rachel te rappelle. À J02 aussi, le lendemain du nettoyage, les équipes
-    ont vu la même mousse que sur les marches du moulin. Le certificat ne dit
-    rien de ce qui arrive par le courant pendant la nuit.
-    Pour les comparer aux autres relevés, retrouve Rachel au centre régional
-    dans le navigateur, au début de l’acte 8.
+    `FINISH` lit de nouveau les fichiers de boues et le certificat tient compte des
+    filtres usagés. Rachel te rappelle. À J02 aussi, le lendemain du nettoyage, les
+    équipes ont vu la même mousse que sur les marches du moulin. Le certificat ne dit
+    rien de ce qui arrive par le courant pendant la nuit. Retrouve Rachel au centre
+    régional dans le navigateur, au début de l’acte 8, pour comparer les relevés.
   en: >
-    The digester gets the sludge again and the certificate now covers the spent filters.
-    Rachel calls. At J02, the day after the cleanup, the crews saw the same foam as
-    on the mill steps. The certificate says nothing about what washes in overnight.
-    To compare the photos with the other readings,
-    meet Rachel at the regional centre in your browser at the start of Act 8.
+    `FINISH` reads the sludge files again and the certificate now accounts for the spent
+    filters. Rachel calls back. The morning after the clean-up at J02, the crew saw the
+    same foam as on the mill steps. The certificate tells you nothing about what drifts
+    in overnight. Return to the browser and meet Rachel at the regional centre in Act 8
+    to compare readings.
 concepts: [nf-test, snapshot, update-snapshot]
 map:
   threshold: 5

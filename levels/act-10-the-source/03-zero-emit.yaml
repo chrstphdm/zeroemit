@@ -11,11 +11,11 @@ story:
   fr: |
     Il a plu toute la nuit. Au matin, la mousse touche la dernière marche du moulin. Aux Roches, le laboratoire relève 56 unités de polluants éternels à R02, contre 38 par temps sec. Sous la dalle, les techniciens trouvent le trop-plein du bassin. Quand l’eau monte, il se déverse dans le ruisseau, en amont du pont.
 
-    L’équipe isole le trop-plein. Les 60 unités du bassin S01 restent à traiter sur place. À la pluie suivante, Rachel reprend les commandes du drone pour refaire les quatre prélèvements. Au retour, elle te confie les résultats du laboratoire et le reçu de collecte des filtres usagés. « Si je relance ton programme demain, comment je saurai qu’on n’a rien oublié ? »
+    L’équipe isole le trop-plein. Les 60 unités du bassin S01 restent à traiter sur place. À la pluie suivante, Rachel valide les quatre arrêts. Le drone fait seul la tournée. Au retour, son fichier `map/drone.csv` commence par R02. Dans le carnet, c’est le dernier des quatre arrêts. Rachel te passe aussi le reçu de collecte des filtres, `map/receipt.csv`. « Si je relance ton programme demain, comment je saurai qu’on n’a rien oublié ? »
   en: |
     It rained all night. By morning the foam reaches the last step at the mill. At Rock Brook the lab measures 56 units of forever pollutants at R02, up from 38 in dry weather. Under the slab the technicians find the pond overflow. When the water rises, it drains into the brook upstream of the bridge.
 
-    The crew isolates the overflow. The 60 units in pond S01 still need treatment on site. When it rains again, Rachel takes the controls of the drone and repeats the four sampling runs. She brings you the lab results and the receipt for the spent filters. “If I run your program tomorrow, how will I know we haven’t missed anything?”
+    The crew isolates the overflow. The 60 units in pond S01 still need treatment on site. When it rains again, Rachel approves four stops. The drone makes the rounds on its own. Back at the jetty, the first row in its file `map/drone.csv` is R02, the last point in the notebook. Rachel also sends you the receipt for the spent filters, `map/receipt.csv`. “If I run your program tomorrow, how will I know we haven’t missed anything?”
 goal:
   fr: |
     Dans `CLOSE_ROUND`, réserve le filtre à charbon au bassin S01. Réunis son relevé après traitement et les quatre relevés du drone pour les apparier aux mesures initiales. Donne à `audit` les cinq paires avant/après et la ligne de collecte, ensemble, sans les aplatir.

@@ -9,16 +9,17 @@ title:
   en: One file, two results
 story:
   fr: >
-    Charles te lit ses chiffres au téléphone. Tu lui fais répéter le deuxième. Vous avez
-    le même code et les mêmes relevés, mais deux versions différentes du séparateur. Sur
-    la nouvelle machine de la zone F, la commande `station` manque carrément. La région
-    vous fournit à tous les deux un kit scellé, une image Docker qui contient la même
-    version des stations.
+    Charles te lit ses chiffres au téléphone. Tu lui fais répéter le deuxième. Même
+    script, mêmes relevés de la zone F. En vérifiant vos installations, vous trouvez
+    deux versions du programme qui simule le séparateur. Sur le nouvel ordinateur du
+    dépôt, la commande `station` manque carrément. La région vous envoie un kit scellé,
+    une image Docker contenant les programmes des stations.
   en: >
     Charles reads his figures over the phone. You ask him to repeat the second one. Same
-    code, same readings, two different versions of the separator. On the new machine in
-    zone F, the `station` command is missing altogether. The region sends you both a
-    sealed kit, a Docker image containing the same version of the stations.
+    script, same readings from zone F. You check both computers and find two versions of
+    the program that simulates the separator. The new computer at the depot has no
+    `station` command at all. The region sends you a sealed kit, a Docker image
+    containing the station programs.
 goal:
   fr: "Active Docker et fais tourner le séparateur dans l’image `localhost/zeroemit-stations:1` préparée par `zeroemit`."
   en: "Enable Docker and run the separator in the `localhost/zeroemit-stations:1` image prepared by `zeroemit`."

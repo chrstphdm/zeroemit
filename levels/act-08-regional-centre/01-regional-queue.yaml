@@ -8,20 +8,19 @@ title:
   en: Six beaches on the map
 story:
   fr: >
-    Au centre régional, Rachel épingle les photos du moulin sur la carte du pays.
-    Les équipes ont envoyé 2 000 relevés. Charles en a choisi six pour commencer,
-    une plage de sable par village, de l’aval (K01) vers l’amont (K06).
-    « Sur tes photos, elle est de plus en plus épaisse, cette mousse.
-    Et sur les relevés ? » Le centre te réserve quatre cœurs pour les six tâches du tamis.
-    Combien devront attendre dans la file SLURM simulée ?
-    Le jeu lance le programme avec `-profile cluster`.
+    Au centre régional, Rachel épingle les photos du moulin sur la carte. « Cette
+    mousse, j’en vois de plus en plus en remontant la rivière. Et sur les relevés ? »
+    Les équipes ont envoyé 2 000 fichiers depuis leurs tablettes. Charles en sort six
+    des archives, une plage par village, de l’aval (K01) vers l’amont (K06). Le centre
+    te réserve quatre cœurs pour simuler le tamis sur ces six plages. Combien de tâches
+    devront attendre dans la file SLURM simulée ? Le jeu lance le programme avec
+    `-profile cluster`.
   en: >
-    At the regional centre Rachel pins the photos of the mill steps to a map of the country.
-    The crews have sent in 2,000 readings. Charles picked six to start with,
-    one sandy beach per village, from downstream (K01) to upstream (K06).
-    “That foam gets thicker and thicker in your photos. What do the readings say?”
-    The centre has reserved four cores for six sieve tasks. How many will
-    have to wait in the simulated SLURM queue?
+    At the regional centre Rachel pins the mill photos to the map. “The further upstream
+    I go, the more foam I see. What do the readings say?” Crews have sent 2,000 files
+    from their tablets. Charles pulls six from the archive, one beach per village, from
+    downstream (K01) to upstream (K06). The centre gives you four cores to model sieving
+    on all six beaches. How many tasks will have to wait in the simulated SLURM queue?
     The game runs the program with `-profile cluster`.
 goal:
   fr: >
@@ -30,16 +29,17 @@ goal:
     In `nextflow.config`, choose the `slurm` executor for the `cluster` profile only. Leave `main.nf` unchanged.
 debrief:
   fr: >
-    Quatre tâches partent aussitôt, deux attendent un cœur libre.
-    Sur chaque plage, le tamis a retenu 18 des 20 unités de plastique.
-    Tu ranges les relevés dans l’ordre des villages et les chiffres des polluants
-    éternels montent de 2 unités à K01 jusqu’à 14 à K06. Rachel trace une flèche
+    Quatre tâches partent aussitôt, deux attendent un cœur libre. Chacune écrit son
+    propre `treated.json`. Le calcul donne le même résultat pour le plastique sur chaque
+    plage, 2 unités restantes sur 20. Tu ranges les relevés dans l’ordre des villages.
+    Les polluants éternels passent de 2 unités à K01 à 14 à K06. Rachel trace une flèche
     vers l’amont sur la carte.
   en: >
-    Four tasks start immediately and two wait for a free core.
-    The sieve caught 18 of the 20 units of plastic on each beach. You sort the
-    readings by village and see the forever pollutant levels rise from 2 units at K01
-    to 14 at K06. Rachel draws an arrow pointing upstream on the map.
+    Four tasks start at once and two wait for a free core. Each writes its own
+    `treated.json`. The model predicts the same result for plastics on every beach, 2
+    units left out of 20. You arrange the readings in village order. Forever pollutants
+    rise from 2 units at K01 to 14 at K06. Rachel draws an arrow pointing upstream on
+    the map.
 concepts: [config, profiles, executor, slurm]
 launch: {profile: [cluster]}
 infrastructure: {model: slurm, cpus: 4, memory: '8 GB'}

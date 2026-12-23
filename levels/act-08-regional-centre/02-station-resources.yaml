@@ -9,18 +9,17 @@ title:
 story:
   fr: >
     Juste au-dessus de K06, deux rivières se rejoignent. « On a une seule barque pour
-    demain, dit Rachel. Tu remonterais quelle rivière ? » Charles a numéroté trois plages
-    sur chaque rivière en partant du confluent, L01 à L03 à l’ouest et L04 à L06
-    à l’est. Pour les comparer, le centre te confie sa file SLURM simulée
-    `river`. Chaque tâche du tamis y demande 2 cœurs, 2 GB de mémoire et
-    une limite de temps de 10 minutes.
+    demain, dit Rachel. Tu remonterais laquelle ? » Charles retrouve les relevés de six
+    plages dans les archives. À partir du confluent, L01 à L03 suivent la rivière ouest
+    et L04 à L06 la rivière est. Pour les comparer, le centre te confie sa file SLURM
+    simulée `river`. Chaque tâche du tamis y demande 2 cœurs, 2 GB de mémoire et une
+    limite de temps de 10 minutes.
   en: >
-    Just upstream of K06 two rivers meet. “We’ve got one boat for tomorrow,”
-    says Rachel. “Which way would you go?” Charles numbered three beaches along
-    each river starting at the confluence, L01 to L03 in the west and L04 to L06
-    in the east. To compare them, use the centre’s simulated SLURM queue
-    `river`. Each sieve task needs 2 cores, 2 GB of memory and a 10-minute
-    time limit.
+    Two rivers meet just above K06. “We’ve only got one boat tomorrow,” says Rachel.
+    “Which way would you go?” Charles finds six beach records in the archive. From the
+    confluence, L01 to L03 follow the western river and L04 to L06 the eastern one. To
+    compare them, the centre gives you access to its simulated SLURM queue `river`. Each
+    sieve task needs 2 cores, 2 GB of memory and a 10-minute time limit.
 goal:
   fr: >
     Dans le profil `cluster`, règle `cpus`, `memory`, `time` et `queue` pour

@@ -10,14 +10,14 @@ title:
 story:
   fr: >
     Au dépôt, les fûts marqués G commencent à s’aligner contre le mur. Le séparateur
-    fonctionne dans le kit. Dès que les boues arrivent au digesteur, la tâche `FINISH`
-    échoue. Retrouve son dossier sous `work/` et compare la commande dans `.command.sh` au
-    message de `.command.err`. Tu as déjà mené cette enquête pour le tamis de la rive est.
+    tourne dans le kit et produit bien `G01.sludge.json`. La tâche `FINISH` échoue quand
+    elle essaie de lancer le programme du digesteur. Retrouve son dossier sous `work/`
+    et compare la commande dans `.command.sh` au message de `.command.err`.
   en: >
-    Back at the depot, drums marked G are starting to line the wall. The separator runs in
-    the kit. As soon as sludge reaches the digester, the `FINISH` task fails. Find its
-    directory under `work/` and compare the command in `.command.sh` with the message in
-    `.command.err`. You did this once before for the sieve on the east bank.
+    Drums marked G are starting to line the depot wall. The separator runs in the kit
+    and produces `G01.sludge.json`. The `FINISH` task fails when it tries to run the
+    digester program. Find its directory under `work/` and compare the command in
+    `.command.sh` with the message in `.command.err`.
 goal:
   fr: "Trouve la cause de la panne et corrige la configuration pour que les deux stations tournent dans le kit."
   en: "Find out why the digester fails and fix the configuration so both stations run in the kit."

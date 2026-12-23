@@ -8,23 +8,21 @@ title:
   en: A boot in the basket
 story:
   fr: >
-    Rachel fait revenir le drone de dessous les branches. Dans le panier,
-    une petite botte jaune. Rachel la vide en riant.
-    « Toi aussi, tu avais perdu la gauche. » Tu revois le bateau en liège
-    coincé entre les racines et le retour à cloche-pied. Sous le saule, la mousse
-    est revenue. Six relevés arrivent de l’amont, de N01 à N06. Le centre répartit ses six
-    cœurs entre ton équipe et une autre.
-    Vous avez droit à trois tâches à la fois, y compris celles en attente dans
-    la file SLURM. Dans la simulation, chaque tâche prend un cœur pendant une seconde.
+    Après le dernier arrêt validé par Rachel, le drone sort de sous les branches et
+    revient seul à la barque. Dans le panier, une petite botte jaune. Rachel la vide en
+    riant. « Toi aussi, tu avais perdu la gauche. » Tu revois le bateau en liège coincé
+    entre les racines et le retour à cloche-pied. Les six relevés de l’amont, de N01 à
+    N06, sont déjà au centre. Vous partagez ses six cœurs avec une autre équipe. Vous
+    avez droit à trois tâches à la fois, y compris celles en attente dans la file SLURM.
+    Dans la simulation, chaque tâche prend un cœur pendant une seconde.
   en: >
-    Rachel steers the drone back out from under the branches. There’s
-    a little yellow boot in the basket. Rachel tips out the water,
-    laughing. “You lost the left one too.” You remember the cork boat stuck
-    between the roots and hopping all the way home. The foam is back under the
-    willow. Six readings come in from upstream, N01 to N06.
-    The centre shares six cores between your crew and another team. You can have
-    three tasks in flight at a time, including any waiting in SLURM.
-    In the simulation each task takes one core for one second.
+    After the last stop Rachel approved, the drone slips out from under the branches and
+    returns to the boat on its own. There’s a little yellow boot in the basket. Rachel
+    tips out the water, laughing. “You lost the left one too.” You remember the cork
+    boat stuck between the roots and hopping all the way home. The centre has received
+    the six upstream readings, N01 to N06. You share its six cores with another crew.
+    You can have three tasks in flight at a time, including any waiting in SLURM. In the
+    simulation each task takes one core for one second.
 goal:
   fr: >
     Dans `cluster`, règle `executor.queueSize` pour finir en 2 s simulées avec trois places au plus.

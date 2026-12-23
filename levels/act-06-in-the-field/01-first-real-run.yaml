@@ -9,26 +9,27 @@ title:
   en: The first files from the region
 story:
   fr: >
-    Au dos du relevé de ce matin, Rachel a noté les numéros des équipes qui travaillent en
-    aval. Tu appelles celle du marais. « On a fini la zone C. Tu peux nous dire si tu as
-    bien les trois fichiers ? » Cette fois, `zeroemit watch` lance Nextflow sur ta
-    machine. Dans `main.nf`, le séparateur est prêt, les relevés attendent encore dans le
-    canal `tiles`.
+    Rachel t’a laissé les numéros des équipes en aval. Tu appelles celle du marais. « On
+    vient de t’envoyer les relevés depuis la tablette. Tu vois bien les trois ? » Cette
+    fois, `zeroemit watch` lance Nextflow sur ton ordinateur. Dans `main.nf`, le canal
+    `tiles` fournit les fichiers de la zone C. Le programme qui simule le séparateur
+    attend ses premières données.
   en: >
-    On the back of this morning’s report Rachel has written the phone numbers of the crews
-    downstream. You call the marsh crew. “We’ve finished zone C. Can you check you got all
-    three files?” This time `zeroemit watch` runs Nextflow on your computer. In `main.nf`
-    the separator is ready and the readings are waiting in the `tiles` channel.
+    Rachel left you the numbers of the crews downstream. You call the marsh crew. “We’ve
+    just sent the readings from the tablet. Can you see all three?” This time `zeroemit
+    watch` runs Nextflow on your computer. In `main.nf` the `tiles` channel supplies the
+    files for zone C. The program that simulates the separator is waiting for its first
+    input.
 goal:
   fr: "Envoie chaque relevé de la zone C à `SEPARATE`. Affiche le nom de chaque fichier traité dans la console."
   en: "Send each zone C reading to `SEPARATE`. Print the name of each treated file in the console."
 debrief:
   fr: >
-    Tu lis les trois noms au téléphone. « C03, c’est le nôtre, celui avec l’huile et les
-    solvants. Tu as gardé la trace du passage au séparateur ? »
+    Tu lis les trois noms au téléphone. « `C03.treated.json`, c’est chez nous, avec
+    l’huile et les solvants. Et pour les boues, tu as un chiffre ? »
   en: >
-    You read out all three names over the phone. “C03 is ours, the one with both oil and
-    solvents. Do you still have a record of the separator run?”
+    You read out the three names over the phone. “`C03.treated.json`, that’s ours, the
+    one with the oil and solvents. Have you got a figure for the sludge?”
 concepts: [process, view, nf-test]
 map:
   threshold: 5

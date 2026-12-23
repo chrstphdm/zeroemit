@@ -169,8 +169,8 @@ hints:
     en: "Sludge counts even when all six readings meet the limit. Which branch produces it?"
   - fr: "Garde le tamis pour le plastique. Sur l’huile, le digesteur travaille sans laisser de boues. Les boudins conviennent aussi si le dépôt les reçoit tous."
     en: "Keep the sieve for plastic. The digester treats oil without leaving sludge. Booms also work if the depot receives every one."
-  - fr: "Pour la tournée la moins chère, remplace les deux lignes du séparateur par `DIGEST(oil).view { meta, _f -> meta.id }`. Pour récupérer du compost, reprends la livraison groupée de 5.2."
-    en: "For the cheapest route, replace both separator lines with `DIGEST(oil).view { meta, _f -> meta.id }`. To recover compost, use the batch delivery from 5.2."
+  - fr: "Pour la tournée la moins chère, remplace les deux lignes du séparateur par `DIGEST(oil).view { meta, _f -> meta.id }`. Pour le compost, reprends la livraison de 5.2 avec les codes des boudins et des pleurotes lus dans le catalogue `agents.csv` de l’association."
+    en: "For the cheapest route, replace both separator lines with `DIGEST(oil).view { meta, _f -> meta.id }`. For compost, reuse the batch delivery from 5.2. Read the boom and mushroom codes from the association’s catalogue, `agents.csv`."
 solution: |
   process SIEVE {
       input:

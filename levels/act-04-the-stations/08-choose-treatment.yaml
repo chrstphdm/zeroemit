@@ -24,13 +24,13 @@ goal:
   en: "One treatment per tile, at most 40 units per pollutant, 7 credits in all."
 debrief:
   fr: >
-    Les trois sites respectent la limite de 40 sans dépasser le budget. Sur A03, le
-    séparateur laisse 10 unités de polluants éternels, le filtre à charbon en laisse 7.
-    Sur les deux photos de la rive, tu retrouves la même mousse blanche.
+    Les trois sites respectent la limite de 40 sans dépasser le budget. Rachel ressort
+    les fiches des deux essais sur A03. Sur 10 unités de polluants éternels, le séparateur
+    en laisse 10 et le filtre à charbon 7. La mousse blanche apparaît sur les deux photos.
   en: >
-    All three sites meet the limit of 40 within budget. At A03 the separator leaves 10
-    units of forever pollutants and the carbon filter leaves 7. You compare the two photos
-    of the bank and spot the white foam in both.
+    All three sites meet the limit of 40 within budget. Rachel digs out both trial sheets
+    for A03. Of the 10 units of forever pollutants, the separator leaves all 10 and the
+    carbon filter leaves 7. White foam shows up in both photos.
 concepts: [process, filter, treatment-budget, optimization]
 map:
   threshold: 40

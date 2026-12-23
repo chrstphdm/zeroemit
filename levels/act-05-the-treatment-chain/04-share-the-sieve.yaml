@@ -10,14 +10,15 @@ story:
   fr: >
     Au bac, Charles aide Rachel à sangler le tamis sur une remorque. Son association
     l’emprunte pour la journée, dans la vallée voisine. « Je t’ai envoyé `B01.json` et
-    `B02.json`. Pourquoi le chauffeur a deux caisses pour A01 ? » Le module `SIEVE`
-    garde l’étiquette que `prepare` associe au relevé. Elle ressort avec
-    `treated.json`.
+    `B02.json`. Pourquoi le chauffeur a deux caisses pour A01 ? » Le processus `SIEVE` vient du module
+    `modules/sieve.nf`. Il garde l’étiquette que le workflow `prepare` associe au
+    relevé. Elle ressort avec `treated.json`.
   en: >
     At the ferry, Charles helps Rachel strap the sieve onto a trailer. His association
     is borrowing it for a day in the next valley. “I sent you `B01.json` and
-    `B02.json`. Why does the driver have two crates for A01?” The `SIEVE` module keeps
-    the label that `prepare` pairs with the reading. It returns that label with
+    `B02.json`. Why does the driver have two crates for A01?” The `SIEVE` process comes from
+    the module `modules/sieve.nf`. It keeps the label that the `prepare` workflow
+    pairs with the reading. It returns that label with
     `treated.json`.
 goal:
   fr: >
@@ -97,8 +98,8 @@ checks:
 hints:
   - fr: "Dans le flux, compare les fichiers qui entrent dans `prepare` et les étiquettes qui en sortent. Où vois-tu A01 pour la première fois ?"
     en: "Follow the flow into `prepare` and compare the files going in with the labels coming out. Where does A01 first appear?"
-  - fr: "Le module chargé par `include` attend une paire. Dans `prepare`, `take` reçoit le canal de fichiers, `main` forme les paires et `emit` les rend disponibles sous le nom `readings`."
-    en: "The module loaded by `include` expects a pair. In `prepare`, `take` receives the file channel, `main` builds the pairs and `emit` makes them available as `readings`."
+  - fr: "Le processus chargé par `include` attend une paire. Dans `prepare`, `take` reçoit le canal de fichiers, `main` forme les paires et `emit` les rend disponibles sous le nom `readings`."
+    en: "The process loaded by `include` expects a pair. In `prepare`, `take` receives the file channel, `main` builds the pairs and `emit` makes them available as `readings`."
   - fr: "Pour le fichier B02.json, `f.baseName` vaut B02. Remplace la chaîne fixe de `id` par cette expression, sans guillemets."
     en: "For B02.json, `f.baseName` gives B02. Replace the fixed string in `id` with that expression, without quotes."
 solution: |

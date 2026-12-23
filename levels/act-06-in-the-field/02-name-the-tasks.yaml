@@ -9,26 +9,26 @@ title:
   en: The marsh task
 story:
   fr: >
-    Tu poses le téléphone sur le bureau, le temps de chercher. La console indique
-    `SEPARATE (1)`, `SEPARATE (2)` et `SEPARATE (3)`. Pour retrouver C03, tu peux
-    consulter `nextflow log` et fouiller les dossiers sous `work/`. Au prochain appel, tu
-    aimerais pouvoir répondre tout de suite.
+    Tu poses le téléphone sur le bureau. Dans le dossier de cet exercice, lance
+    `nextflow run main.nf`, puis `nextflow log last -f name,workdir`. Tu as trois
+    tâches `SEPARATE` numérotées de 1 à 3. Laquelle a produit le bordereau des boues
+    de C03 ? L’équipe du marais est toujours en ligne.
   en: >
-    You put the phone down on the desk while you look. The console lists `SEPARATE (1)`,
-    `SEPARATE (2)` and `SEPARATE (3)`. You can track down C03 using `nextflow log` and the
-    directories under `work/`. Next time the crew calls, you’d like to have the answer
-    ready.
+    You put the phone down on the desk. In this exercise directory, run
+    `nextflow run main.nf`, then `nextflow log last -f name,workdir`. You have three
+    `SEPARATE` tasks numbered 1 to 3. Which one wrote the sludge slip for C03?
+    The marsh crew is still on the line.
 goal:
   fr: "Donne à chaque tâche du séparateur le numéro de sa tuile, C01, C02 ou C03."
   en: "Label each separator task with its tile ID, C01, C02 or C03."
 debrief:
   fr: >
     Tu retrouves `SEPARATE (C03)` dans le journal. Dans le dossier de la tâche, à côté
-    de `C03.treated.json`, tu ouvres `C03.sludge.json` et tu lis la quantité à prévoir.
+    de `C03.treated.json`, tu ouvres `C03.sludge.json`. « 21 unités de boues. »
     « D’accord, on a assez de fûts. On les livre où ? »
   en: >
     You find `SEPARATE (C03)` in the log. In the task directory, next to
-    `C03.treated.json`, you open `C03.sludge.json` and read out the estimate. “Good,
+    `C03.treated.json`, you open `C03.sludge.json`. “21 units of sludge.” “Good,
     we’ve got enough drums. Where do we take them?”
 concepts: [tag, work-dir, nextflow-log]
 map:
@@ -87,11 +87,11 @@ tests:
     }
 hints:
   - fr: >
-      Lance `nextflow run main.nf` dans le dossier de l'exercice, puis `nextflow log last -f name,workdir` :
-      chaque tâche y est listée avec son dossier dans work/. Ouvre-en un : la tuile reçue s'y trouve.
+      Ouvre un des dossiers indiqués par le journal sous `work/`. Quel fichier te permet
+      d’identifier la tuile avant même d’ouvrir le bordereau ?
     en: >
-      Run `nextflow run main.nf` in the exercise folder, then `nextflow log last -f name,workdir`:
-      each task is listed with its folder in work/. Open one: the tile it received is there.
+      Open one of the directories listed in the log under `work/`. Which file tells you
+      the tile ID before you even open the slip?
   - fr: La directive `tag`, placée en tête du process, ajoute un libellé au nom de chaque tâche.
     en: The `tag` directive, placed at the top of the process, adds a label to the name of each task.
   - fr: 'Ajoute `tag "${reading.baseName}"` juste après `process SEPARATE {`.'

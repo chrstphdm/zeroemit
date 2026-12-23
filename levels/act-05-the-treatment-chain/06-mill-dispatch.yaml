@@ -8,35 +8,35 @@ title:
   en: The mill run
 story:
   fr: >
-    Au moulin, les deux drones ont fini leur tournée. « J’ai trois relevés de
-    plastique et le tamis n’a pas bougé du quai », dit Rachel. Tu montes dans la
-    station mobile. Sur l’écran du pilote automatique, tu reconnais le fichier du
-    drone, `sample.csv`. Il manque une colonne. C’est le laboratoire qui ajoute
-    l’ordre de départ dans `order.csv`. Pour ménager la batterie, Rachel a réservé
-    les trajets aux sites qui dépassent 10 unités. Même si la station reste au quai,
-    elle doit envoyer un reçu.
+    Les drones rentrent au quai. Rachel ouvre le lot du moulin, numéroté à partir
+    de A01 comme les essais du dépôt. « Trois relevés de plastique et le tamis
+    n’a pas bougé. » Sur l’écran de la station mobile, tu reconnais `sample.csv`.
+    `DRONE` l’exporte pour chaque relevé enregistré à bord. Il manque la consigne
+    que le labo ajoute dans `order.csv`. Pour ménager la batterie, Rachel réserve
+    les trajets aux sites qui dépassent 10 unités. Même à quai, il faut un reçu.
   en: >
-    Both drones have finished their rounds at the mill. “Three plastic readings
-    and the sieve hasn’t moved from the jetty,” says Rachel. You climb into the
-    mobile station. On the autopilot screen you recognise the drone’s file,
-    `sample.csv`. One column is missing. The lab adds the dispatch order in
-    `order.csv`. To save battery power, Rachel only sends the station to sites
-    above 10 units. Even if it stays at the jetty, it must send a receipt.
+    The drones return to the jetty. Rachel opens the mill batch. Its numbering
+    starts at A01 again, just like the depot trials. “Three plastic readings and
+    the sieve hasn’t moved.” On the mobile station’s screen you recognise
+    `sample.csv`. `DRONE` exports one for each reading recorded on board. It lacks
+    the instruction the lab adds in `order.csv`. To save battery power, Rachel
+    reserves trips for sites above 10 units. Even at the jetty, a receipt is due.
 goal:
   fr: "Relie les trois étapes pour que la station reçoive un ordre par site et rende trois reçus."
   en: "Connect the three steps so the station receives one order per site and returns three receipts."
 debrief:
   fr: >
-    Dans `receipt.csv`, tu lis `sieve` pour A01 et A02. Il y reste 2 et 14 unités
-    de plastique. Pour A03, tu lis `hold`. À 10 tout juste, la station a économisé
-    un trajet. Rachel te passe deux photos des marches.
-    « Ça, c’est hier soir. Et ça, c’est ce matin. » Sur la seconde,
-    on distingue à peine la pierre sous la mousse.
+    Chaque tâche `MOBILE` écrit son propre `receipt.csv`. Tu lis les trois reçus
+    à la console. A01 et A02 indiquent `sieve`, avec 2 et 14 unités restantes.
+    Pour A03, `hold`. À 10 tout juste, la station a économisé un trajet.
+    Rachel te passe deux photos des marches. « Hier soir. Et ce matin. »
+    Sur la seconde, on distingue à peine la pierre sous la mousse.
   en: >
-    In `receipt.csv`, A01 and A02 show `sieve`. They have 2 and 14 units of plastic
-    left. A03 shows `hold`. At exactly 10 the station saved a trip. Rachel hands you two pictures of the steps.
-    “This was last night. This one’s from this morning.”
-    In the second photo you can barely see the stone beneath the foam.
+    Each `MOBILE` task writes its own `receipt.csv`. You read all three receipts
+    in the console. A01 and A02 show `sieve`, with 2 and 14 units left. A03 shows
+    `hold`. At exactly 10 the station saved a trip. Rachel hands you two pictures
+    of the steps. “Last night. And this morning.” In the second photo you can
+    barely see the stone beneath the foam.
 concepts: [process, path, splitCsv, maxForks, pipeline]
 map:
   threshold: 10

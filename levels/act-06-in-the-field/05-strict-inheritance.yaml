@@ -10,17 +10,17 @@ title:
 story:
   fr: >
     « On en a aussi. Plus on remonte la rivière, plus la mousse est épaisse. Je t’envoie
-    nos relevés et le code dont je me sers pour préparer les tournées. » Chez Charles, le
-    pipeline tourne. Chez toi, Nextflow s’arrête avant la première tâche. Lance `nextflow
-    lint .` pour repérer les lignes qui enfreignent les règles de la syntaxe stricte.
+    nos relevés et le code dont je me sers pour préparer les tournées. » Son script date
+    d’avant le passage à la syntaxe stricte. Chez toi, Nextflow s’arrête avant la
+    première tâche. Lance `nextflow lint .` pour repérer les lignes à reprendre.
   en: >
     “We’ve got it too. The farther upstream we go, the thicker the foam gets. I’m sending
-    our readings and the code I use to plan the rounds.” The pipeline runs on Charles’s
-    machine. On yours, Nextflow stops before the first task. Run `nextflow lint .` to find
-    the lines that break the strict syntax rules.
+    our readings and the code I use to plan the rounds.” His script predates the switch to
+    strict syntax. On your computer, Nextflow stops before the first task.
+    Run `nextflow lint .` to find the lines that need fixing.
 goal:
-  fr: "Corrige les erreurs de syntaxe. En zone E, le séparateur doit recevoir les tuiles dont le total atteint au moins 5 unités."
-  en: "Fix the syntax errors. In zone E, send the separator only tiles with a total of at least 5 units."
+  fr: "Corrige la syntaxe. Charles a deux places au séparateur pour la zone E. Envoie les relevés dont le total atteint au moins 5 unités."
+  en: "Fix the syntax errors. Charles has two separator slots for zone E. Send readings with a total of at least 5 units."
 debrief:
   fr: >
     E02 et E03 partent au séparateur. Avec 3 unités d’huile, E01 peut attendre la

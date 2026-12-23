@@ -8,31 +8,33 @@ title:
   en: One delivery to the depot
 story:
   fr: >
-    Le camion ne fait qu’un trajet jusqu’au lit de pleurotes. Rachel a trois boudins
-    imbibés à charger, un par site. Chaque tâche `ABSORB` a laissé un bordereau
+    Le camion ne fait qu’un trajet jusqu’au lit de pleurotes. Dans le catalogue
+    `agents.csv` de l’association, le script trouve les codes des boudins et des
+    champignons. Rachel a trois boudins imbibés à charger, un par site. Chaque tâche `ABSORB` a laissé un bordereau
     `residue.json` dans son propre dossier. `COMPOST` se termine sans erreur. Deux
     boudins restent à quai. Combien de bordereaux la tâche a-t-elle reçus ?
   en: >
-    The truck makes just one trip to the oyster mushroom bed. Rachel has three soaked
-    booms to load, one per site. Each `ABSORB` task left a slip called `residue.json`
+    The truck makes just one trip to the oyster mushroom bed. The script reads the
+    codes for booms and mushrooms from the association’s catalogue, `agents.csv`.
+    Rachel has three soaked booms to load, one per site. Each `ABSORB` task left a slip called `residue.json`
     in its own folder. `COMPOST` finishes without error. Two booms stay on the loading
     dock. How many slips did the task receive?
 goal:
   fr: >
-    Avec `collect`, envoie les trois fichiers à une seule tâche `COMPOST`. Affiche les trois bordereaux et le total.
+    Avec `collect`, envoie les trois fichiers à une seule tâche `COMPOST`. Affiche la quantité de chaque bordereau et le compost obtenu.
   en: >
-    Use `collect` to send all three files to one `COMPOST` task. Show all three slips and the total.
+    Use `collect` to send all three files to one `COMPOST` task. Show the amount on each slip and the compost yield.
 debrief:
   fr: >
     Dans le dossier de `COMPOST`, `stageAs` donne à chaque bordereau un nom distinct,
-    de `soaked1.json` à `soaked3.json`. Les trois totalisent 138 unités. Rachel
-    reporte les 69 unités de `compost.json` dans son registre et ferme le dépôt pour
-    la nuit.
+    de `soaked1.json` à `soaked3.json`. Les trois totalisent 138 unités. Dans le jeu,
+    le lit de pleurotes en rend la moitié, arrondie à l’entier inférieur. Rachel
+    recopie les 69 unités de `compost.json` dans son registre.
   en: >
     In the `COMPOST` task folder, `stageAs` gives each slip a distinct name, from
-    `soaked1.json` to `soaked3.json`. The three slips add up to 138 units. Rachel
-    copies the 69 units from `compost.json` into her logbook and locks up for the
-    night.
+    `soaked1.json` to `soaked3.json`. The slips add up to 138 units. In the game the mushroom bed
+    yields half that amount, rounded down to a whole number. Rachel copies the 69
+    units from `compost.json` into her logbook.
 concepts: [process, collect, queue-channel]
 map:
   threshold: 15

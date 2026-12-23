@@ -22,13 +22,13 @@ goal:
   en: "Keep the tile ID from the filename in `meta.id` through to output."
 debrief:
   fr: >
-    A01 à 10, A02 à 28. Seule A02 dépasse encore les 15 unités. Rachel vérifie le
-    numéro sur l’écran du PC et donne le départ. Pour la première fois, le drone
-    quitte le quai.
+    Pour le plastique, A01 est à 10 et A02 à 28. Rachel a une seule batterie chargée.
+    Elle réserve le drone aux sites au-dessus de 15 unités, vérifie le
+    numéro sur le PC et donne le départ pour A02.
   en: >
-    A01 has 10 units left, A02 has 28. Only A02 is still above 15. Rachel checks
-    the tile ID on the computer and gives the go-ahead. For the first time the drone
-    leaves the jetty.
+    For plastic, A01 is down to 10 units and A02 to 28. Rachel has just one charged
+    battery. She saves the drone for sites above 15 units, checks the ID on the PC
+    and clears it to leave for A02.
 concepts: [tuple, val, path-input, path-output]
 map:
   threshold: 15

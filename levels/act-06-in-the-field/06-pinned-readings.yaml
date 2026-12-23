@@ -9,9 +9,13 @@ title:
   en: Charles’s revision
 story:
   fr: |
-    « Sur ton exemplaire, A02 est aussi à 18 ? » Charles a retrouvé deux relevés de la première tournée. Avant de comparer vos séparateurs, il veut s’assurer que vous partez des mêmes chiffres. Il t’envoie la référence exacte du petit programme qui les affiche.
+    « Sur ta copie, tu lis aussi 18 pour A02 ? » Charles a préparé un lot d’essai pour comparer vos séparateurs. Il a inscrit deux mesures d’huile directement dans son script. Rachel t’envoie les mêmes mesures dans deux fichiers de la tablette.
 
-    Si tu as déjà un clone de Zero Emit contenant cette révision, lance la commande suivante depuis ce clone. `file://` désigne le dépôt Git local, `-r` choisit le commit et `-main-script` le fichier dans ce commit.
+    Dans le dossier de l’exercice, lance `nextflow run reference/main.nf`. Cette copie du script de Charles fonctionne hors ligne. Compare ses deux lignes aux relevés dans `map/tiles/`. C’est ton `main.nf` qui lit ces fichiers et appelle `bin/station`.
+
+    **Facultatif · Retrouver la version de Charles avec Git**
+
+    Si ton clone de Zero Emit contient le commit de Charles, ouvre un autre terminal dans ce clone. `file://` désigne le dépôt local, `-r` choisit la révision et `-main-script` le fichier à lancer.
 
     ```sh
     repo=$(git rev-parse --path-format=absolute --git-common-dir)
@@ -20,17 +24,15 @@ story:
         -main-script conformance/cases/map-destructure/main.nf
     ```
 
-    Où est passé le programme de Charles ? Nextflow a copié le dépôt dans son cache de projets Git, les `assets`. Lance `nextflow list` pour y retrouver le projet, par exemple `local/zeroemit`. Ce cache se trouve habituellement dans `~/.nextflow/assets`. La variable `NXF_ASSETS` permet de choisir un autre dossier.
-
-    **Sans le dépôt, ou hors ligne**, lance `nextflow run reference/main.nf` dans le dossier de l’exercice. Cette copie fournie avec les relevés de `map/tiles/` affiche les mêmes lignes sans ajouter de projet au cache.
-
-    **À ton tour.** Reviens dans le dossier de l’exercice. Ton `main.nf` appelle le séparateur fourni dans `bin/station`. Après le passage de la station, cherche `treated.json` et `sludge.json` dans le dossier de la tâche sous `work/`.
-
-    « Et le séparateur, tu as quelle version ? » Le commit de Charles fixe la version de son script. À l’acte suivant, vous partagerez aussi les outils grâce à une image de conteneur. Ces images, comme les fichiers `.sif` d’Apptainer, se stockent à part du cache Git.
+    Lance `nextflow list`. Le projet apparaît dans le cache Git de Nextflow, par exemple sous `local/zeroemit`. Ce cache se trouve habituellement dans `~/.nextflow/assets` ou à l’emplacement choisi avec `NXF_ASSETS`. L’exécution de la copie fournie ne l’alimente pas.
   en: |
-    “Does your copy say 18 for A02 as well?” Charles has found two readings from the first trip. Before comparing separators he wants to check you both start with the same figures. He sends you the exact revision of the little program that prints them.
+    “Does your copy say 18 for A02 too?” Charles has prepared a test batch to compare your separators. He put two oil readings directly in his script. Rachel sends you the same readings in two files from the tablet.
 
-    If you already have a Zero Emit clone containing this revision, run the following command from that clone. `file://` points to the local Git repository, `-r` selects the commit and `-main-script` selects the file in that commit.
+    In the exercise directory, run `nextflow run reference/main.nf`. This copy of Charles’s script works offline. Compare its two lines with the readings in `map/tiles/`. Your own `main.nf` reads those files and calls `bin/station`.
+
+    **Optional · Find Charles’s revision with Git**
+
+    If your Zero Emit clone contains Charles’s commit, open a second terminal in that clone. `file://` points to the local repository, `-r` selects the revision and `-main-script` selects the file to run.
 
     ```sh
     repo=$(git rev-parse --path-format=absolute --git-common-dir)
@@ -39,13 +41,7 @@ story:
         -main-script conformance/cases/map-destructure/main.nf
     ```
 
-    Where did Charles’s program go? Nextflow copied the repository into its Git project cache, known as `assets`. Run `nextflow list` to find the project there, for example `local/zeroemit`. The cache usually lives in `~/.nextflow/assets`. Set `NXF_ASSETS` to choose a different directory.
-
-    **Without the repository, or offline**, run `nextflow run reference/main.nf` in the exercise directory. This copy comes with the readings in `map/tiles/` and prints the same lines without adding a project to the cache.
-
-    **Your turn.** Back in the exercise directory, your `main.nf` calls the separator supplied in `bin/station`. After the run, look for `treated.json` and `sludge.json` in the task directory under `work/`.
-
-    “Which version of the separator have you got?” Charles’s commit pins his script. In the next act you’ll share the tools too, using a container image. These images, including Apptainer’s `.sif` files, are stored separately from the Git cache.
+    Run `nextflow list`. The project appears in Nextflow’s Git cache, for example as `local/zeroemit`. The cache normally lives in `~/.nextflow/assets` or the location set with `NXF_ASSETS`. Running the supplied copy doesn’t add a project to this cache.
 goal:
   fr: >
     Dans le dossier de l’exercice, reproduis les deux lignes `tuile:huile` à partir
@@ -57,13 +53,15 @@ goal:
     of oil and keep the `after` line for Charles.
 debrief:
   fr: >
-    Vous lisez bien tous les deux 42 pour A01 et 18 pour A02. Sur ton écran,
-    le séparateur laisse 9 unités d’huile sur A01. « Attends, dit Charles, je vais te lire ce que
-    j’ai chez moi. »
+    Ton relevé et le script de Charles donnent 42 pour A01 et 18 pour A02. Dans
+    `work/`, tu retrouves `treated.json` avec 9 unités d’huile pour A01 et le
+    bordereau `sludge.json`. « On est d’accord sur ce lot, dit Charles. Et si on
+    essayait sur les relevés des deux sondes du pont ? »
   en: >
-    You both see 42 for A01 and 18 for A02. On your screen the separator leaves
-    9 units of oil on A01. “Hang on,” says Charles, “let me
-    read you what I got.”
+    Your readings and Charles’s script agree on 42 for A01 and 18 for A02. In
+    `work/` you find `treated.json` with 9 units of oil left at A01, alongside
+    the `sludge.json` slip. “We agree on this batch,” says Charles. “Shall we try
+    the readings from the two probes at the bridge?”
 concepts: [revision, main-script, filter, process]
 map:
   threshold: 20

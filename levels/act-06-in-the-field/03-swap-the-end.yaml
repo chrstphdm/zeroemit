@@ -8,17 +8,18 @@ title:
   fr: Le bon de livraison
   en: The delivery slip
 story:
-  fr: >
-    Sur les trois bons de livraison, Rachel a barré « incinérateur ». La région vous
-    prête un digesteur pour éviter les rejets dans l’air. Avant le départ du camion,
-    compare les deux options sur ton ordinateur. Lance `nextflow run main.nf` puis,
-    après la modification, relance avec `-resume`. Quels calculs Nextflow a-t-il gardés
-    en cache ?
-  en: >
-    Rachel has crossed out “incinerator” on all three delivery slips. The region is
-    lending you a digester to avoid air emissions. Compare the two options on your
-    computer before the lorry leaves. Run `nextflow run main.nf`, make the change, then
-    run again with `-resume`. Which calculations did Nextflow keep in its cache?
+  fr: |
+    Rachel a barré « incinérateur » sur les trois bons. La région vous prête un digesteur pour éviter les rejets dans l’air. Le camion attend. Faut-il refaire les calculs du séparateur si seule la destination des boues change ?
+
+    Arrête `watch` avec Ctrl+C s’il tourne. Dans ce dossier, lance `nextflow run main.nf` avant de modifier le script. Garde `.nextflow/` et `work/`. Après la modification, lance `nextflow run main.nf -resume`, puis `nextflow log last -f name,status`. Compare les états des deux étapes.
+
+    Relance ensuite `zeroemit watch` pour valider les quantités. Ce contrôle fait un nouveau calcul et ne vérifie pas le cache.
+  en: |
+    Rachel has crossed out “incinerator” on all three slips. The region is lending you a digester to avoid air emissions. The lorry is waiting. Do you need to repeat the separator calculations if only the sludge destination changes?
+
+    Stop `watch` with Ctrl+C if it’s running. In this directory, run `nextflow run main.nf` before editing the script. Keep `.nextflow/` and `work/`. After the edit, run `nextflow run main.nf -resume`, then `nextflow log last -f name,status`. Compare the states of the two steps.
+
+    Restart `zeroemit watch` to check the amounts. It starts a fresh run and doesn’t check cache reuse.
 goal:
   fr: "Remplace l’incinérateur par le digesteur dans `FINISH` pour traiter les boues sans émission."
   en: "Replace the incinerator with the digester in `FINISH` to treat the sludge without emissions."
@@ -112,13 +113,13 @@ tests:
     }
 hints:
   - fr: >
-      Lance d'abord `nextflow run main.nf` pour remplir le cache. Après ta modification, relance avec
-      `nextflow run main.nf -resume` : la console marque les tâches reprises du cache.
+      Dans le journal de la reprise, `CACHED` indique un résultat réutilisé et `COMPLETED`
+      une tâche exécutée. Quelle étape reçoit les mêmes fichiers et garde la même commande ?
     en: >
-      First run `nextflow run main.nf` to fill the cache. After your change, run again with
-      `nextflow run main.nf -resume`: the console marks the tasks taken from the cache.
-  - fr: "Le digesteur ne produit aucun résidu : la commande `station digester` n'a pas d'option `--residue`, et FINISH n'a plus qu'une sortie."
-    en: "The digester produces no residue: the `station digester` command has no `--residue` option, and FINISH has only one output left."
+      In the resumed run’s log, `CACHED` means a result was reused and `COMPLETED` means
+      the task ran. Which step still gets the same files and runs the same command?
+  - fr: "Les boues restantes figurent dans le relevé final. Le digesteur ne produit aucun fichier d’émissions. Sa commande n’accepte pas `--residue`."
+    en: "The final reading includes any sludge left over. The digester produces no emissions file. Its command doesn’t accept `--residue`."
   - fr: "Dans FINISH, remplace `incinerator` par `digester`, retire `--residue …` de la commande et supprime la sortie `emissions`."
     en: "In FINISH, replace `incinerator` with `digester`, drop `--residue …` from the command and remove the `emissions` output."
 solution: |

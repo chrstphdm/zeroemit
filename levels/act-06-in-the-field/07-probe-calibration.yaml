@@ -11,13 +11,17 @@ story:
   fr: |
     « Sur F01, le drone donne 38 unités d’huile. Au labo, on en trouve 33. » Rachel a gardé le flacon. Tu allais lui demander de retourner au pont quand Charles retrouve la fiche d’étalonnage des deux sondes.
 
-    Ouvre `map/round/F01.tsv`, puis `assets/calibration.tsv`. Chaque tabulation sépare deux colonnes. Les deux programmes fournis ajoutent à la mesure brute la correction de la sonde. Le drone et le labo utilisent la même table pour les trois sites. Elle voyage avec le projet dans le dossier `assets/`. Tu peux l’ouvrir même dans une copie du projet qui n’est jamais passée par le cache Git de Nextflow.
+    Ouvre `map/round/F01.tsv`. Rachel y a réuni les mesures brutes du drone et du laboratoire. Une tabulation sépare chaque colonne de la suivante. Dans `assets/calibration.tsv`, Charles te montre la correction à ajouter pour chaque sonde. Cette table est fournie avec le projet, même si le cache Git de Nextflow est vide.
+
+    `DRONE` lit ces deux fichiers et écrit `F01.corrected.tsv`. Seule la mesure du drone y est corrigée. `LAB` lit ce fichier et la même table pour corriger la mesure du laboratoire. Les deux autres sites suivent le même trajet.
 
     Lance `zeroemit watch`. Sur chaque ligne, tu lis le site, la mesure du drone puis celle du labo. Chez toi, les deux chiffres concordent. Mais nf-test lance le même programme depuis un autre dossier et la table devient introuvable. Charles doit pouvoir lancer ta tournée depuis son poste.
   en: |
     “The drone reads 38 units of oil at F01. We get 33 at the lab.” Rachel kept the vial. You’re about to ask her to ride back to the bridge when Charles finds the calibration sheet for both probes.
 
-    Open `map/round/F01.tsv`, then `assets/calibration.tsv`. Tabs separate the columns. The two programs supplied add each probe’s correction to its raw reading. The drone and the lab use the same table at all three sites. It travels with the project in `assets/`. You can open it even in a copy that has never been in Nextflow’s Git cache.
+    Open `map/round/F01.tsv`. Rachel put the raw drone and lab readings side by side. Tabs separate the columns. In `assets/calibration.tsv`, Charles shows you the correction to add for each probe. This table comes with the project even if Nextflow’s Git cache is empty.
+
+    `DRONE` reads both files and writes `F01.corrected.tsv`. Only the drone reading has been corrected at this point. `LAB` reads that file and the same table to correct the lab reading. The other two sites follow the same route.
 
     Run `zeroemit watch`. Each line shows the site, then the drone and lab readings. They agree on your machine. But nf-test starts the same program in another directory and can’t find the table. Charles needs to run the survey from his own desk.
 goal:

@@ -9,15 +9,15 @@ title:
   en: The number on the photo
 story:
   fr: >
-    Au pont des ateliers, Rachel te tend la photo des rochers. Au dos, sous A03, le
-    laboratoire a ajouté une mesure de polluants éternels. Le premier total était de 12.
-    Dans le nouveau bilan, `collect` a mis les numéros et les totaux à la suite. Quelle
-    valeur faut-il inscrire sur la photo ?
+    Au pont des ateliers, Rachel te tend la photo des rochers. Au dos, tu avais noté
+    12 pour A03. Le laboratoire vient d’ajouter une mesure de polluants éternels à
+    `A03.json`. Dans le nouveau bilan, `collect` a mis les numéros et les totaux à la
+    suite. Quel chiffre faut-il inscrire sur la photo ?
   en: >
-    At the workshop bridge, Rachel hands you the photo of the rocks. On the back, below
-    A03, the lab has added a reading for forever pollutants. The first total was 12. In
-    the new report, `collect` has flattened the IDs and totals into one list. What number
-    goes on the photo?
+    At the workshop bridge, Rachel hands you the photo of the rocks. You wrote 12 for
+    A03 on the back. The lab has just added a reading for forever pollutants to
+    `A03.json`. In the new report, `collect` has flattened the IDs and totals into one
+    list. What number goes on the photo?
 goal:
   fr: "Rassemble les quatre paires sans séparer les tuiles de leurs totaux."
   en: "Gather all four pairs without separating IDs from totals."

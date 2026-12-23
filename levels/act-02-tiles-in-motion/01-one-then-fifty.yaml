@@ -9,13 +9,15 @@ title:
   en: The morning delivery
 story:
   fr: >
-    Le script lit encore la fiche du dépôt, A01. Où sont les sept autres ? Lance le
-    programme et suis le trait bleu dans la vue Flux. C’est un canal (`channel`). Chaque
-    jeton transporte le chemin d’un fichier jusqu’à `view`, qui l’affiche dans la console.
+    La tablette des bénévoles enregistre un fichier JSON par site. Ouvre `A01.json`.
+    Tu reconnais les mesures du dépôt ? Dans le script, tu as encore écrit le chemin
+    `map/tiles/A01.json` à la main. Suis le trait bleu dans la vue Flux. Sur ce canal
+    (`channel`), il faudrait voir huit jetons, un par chemin à afficher avec `view`.
   en: >
-    The script still reads the depot sheet, A01. Where are the other seven? Run it and
-    follow the blue line in the Flow view. It’s a channel. Each token carries a file path to
-    `view`, which prints it in the console.
+    The volunteers’ tablet saves one JSON file per site. Open `A01.json`. Recognise
+    the depot readings? You’re still typing the path `map/tiles/A01.json` into the
+    script by hand. Follow the blue line in the Flow view. You should see eight tokens
+    on this channel, one for each path to print with `view`.
 goal:
   fr: "Avec `fromPath`, liste tous les fichiers JSON de `map/tiles/`."
   en: "Use `fromPath` to list all JSON files in `map/tiles/`."

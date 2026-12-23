@@ -9,23 +9,28 @@ title:
   en: One stop too many
 story:
   fr: >
-    Au relais, on a imprimé cinq lignes pour tes quatre arrêts. « Si tu trouves une tuile
-    qui s’appelle `tile`, tu me la montres ? » Rachel a entouré l’en-tête du fichier
-    `mission.csv`. Pour chaque visite, il faut joindre au relevé une fiche de suivi
-    (`meta`) avec le numéro, la zone et la priorité.
+    Rachel a préparé la tournée dans un tableur. Au relais, on a imprimé cinq lignes
+    pour quatre arrêts. « Si tu trouves une tuile qui s’appelle `tile`, tu me la
+    montres ? » Ouvre `mission.csv`. Les virgules séparent les colonnes. Sous
+    l’en-tête, chaque ligne donne de quoi remplir une fiche de suivi (`meta`) avec le
+    numéro, la zone et la priorité.
   en: >
-    At the crew post, the printer has produced five lines for your four stops. “Let me
-    know if you find a tile called `tile`, will you?” Rachel has circled the header of
-    `mission.csv`. Each reading needs a slip (`meta`) with the tile ID, zone and priority.
+    Rachel planned the route in a spreadsheet. At the crew post, the printer has
+    produced five lines for four stops. “Let me know if you find a tile called `tile`,
+    will you?” Open `mission.csv`. Commas separate the columns. Each row below the
+    header gives you the tile ID, zone and priority for one slip (`meta`).
 goal:
   fr: "Avec `splitCsv`, lis l’en-tête et forme les paires fiche-fichier."
   en: "Read the header with `splitCsv`. Pair each slip with its file."
 debrief:
   fr: >
-    Quatre visites, quatre fichiers. L’équipe commence par les deux fiches marquées
-    `high`, A01 et B01.
+    Quatre arrêts, quatre paires. Pour la ligne `A01,A,high`, la fiche de suivi
+    (`meta`) voyage avec le chemin de `A01.json`. Rachel confie les deux visites
+    prioritaires à la première équipe, A01 et B01.
   en: >
-    Four stops, four files. The crew starts with the two slips marked `high`, A01 and B01.
+    Four stops, four pairs. For the row `A01,A,high`, the visit details (`meta`)
+    travel with the path to `A01.json`. Rachel gives the first crew the two
+    high-priority stops, A01 and B01.
 concepts: [splitCsv, meta-map, file, tuple]
 map:
   threshold: 10

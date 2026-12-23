@@ -9,27 +9,28 @@ title:
   en: Back at the post
 story:
   fr: >
-    Les bénévoles déchargent les sacs. Il reste du plastique sous le pont.
-    « On a bien les deux relevés de chaque essai ? » Rachel te passe le
-    dossier des techniciens. Tu trouves sept fichiers pour quatre tuiles dans
-    `map/pairs/`. Quelle paire est incomplète ?
+    Sous le pont, les bénévoles déchargent les sacs. Rachel te passe les relevés des
+    essais. « On a bien l’avant et l’après pour chaque site ? » Dans `map/pairs/`, les
+    techniciens ont nommé les fichiers selon le moment de la mesure, comme
+    `A02_before.json` et `A02_after.json`. Tu comptes sept fichiers pour quatre sites.
+    Quelle paire manque à l’appel ?
   en: >
-    The volunteers unload the sacks. There’s still plastic under the bridge.
-    “Do we have both readings from each trial?” Rachel hands you the
-    technicians’ records. You find seven files for four tiles in `map/pairs/`.
-    Which pair is incomplete?
+    The volunteers unload the bags under the bridge. Rachel hands you the trial
+    readings. “Have we got a before and an after for every site?” In `map/pairs/` the
+    technicians named the files by when they took each reading, like `A02_before.json`
+    and `A02_after.json`. Seven files for four sites. Which pair is incomplete?
 goal:
   fr: "Avec `fromFilePairs`, affiche les paires avant et après par tuile."
   en: "Use `fromFilePairs` to list each tile’s before and after files."
 debrief:
   fr: >
-    Il manque le relevé d’après pour B02. Sur A02, le plastique passe de 15 à 9 unités. Rachel
-    relit les trois paires complètes et souligne la ligne `forever` sur chacune. Les valeurs
-    sont restées à 3 pour A01, 2 pour A02 et 5 pour B01.
+    Il manque `B02_after.json`. Rachel ouvre les trois paires complètes. Sous le pont,
+    sur A02, le plastique passe de 15 à 9 unités. Elle souligne la ligne `forever` sur
+    les six relevés. Les valeurs sont restées à 3 pour A01, 2 pour A02 et 5 pour B01.
   en: >
-    B02 is missing its second reading. On A02, plastic drops from 15 units to 9. Rachel checks
-    all three pairs and underlines `forever` on each sheet. The readings held at 3 for A01, 2
-    for A02 and 5 for B01.
+    `B02_after.json` is missing. Rachel opens the three complete pairs. At A02 under
+    the bridge, plastic drops from 15 units to 9. She underlines `forever` on all six
+    readings. The values held steady at 3 for A01, 2 for A02 and 5 for B01.
 concepts: [fromFilePairs, map, tuple]
 map:
   threshold: 10

@@ -9,13 +9,15 @@ title:
   en: At the land registry
 story:
   fr: >
-    Le séparateur retire moins d’huile sur l’argile que sur le sable. Or, sur
-    chaque fiche de mission, la console affiche `null` pour le terrain. Au cadastre, tu
-    retrouves les numéros de tuiles dans `cadastre.csv`. Tu reconnais aussi C07, la fiche d’essai de Rachel.
+    Le séparateur retire moins d’huile sur l’argile que sur le sable. Or la console
+    affiche `null` pour le terrain. Rachel ouvre `mission.csv`. « On n’a même pas de
+    colonne pour ça. » Dans `cadastre.csv`, le terrain figure à côté du numéro de
+    tuile. Tu y reconnais aussi C07, la fiche d’essai de Rachel.
   en: >
-    The separator removes different amounts of oil from sand and clay. Yet the console
-    shows `null` for the terrain on every mission slip. At the land registry you find the
-    same tile IDs in `cadastre.csv`, plus C07 from Rachel’s test file.
+    The separator removes less oil from clay than from sand. Yet the console shows
+    `null` for the terrain. Rachel opens `mission.csv`. “We haven’t even got a column
+    for that.” In `cadastre.csv` the terrain sits beside the tile ID. You spot C07 in
+    there too, Rachel’s test tile.
 goal:
   fr: "Avec `join`, retrouve le terrain de chaque tuile de la mission."
   en: "Use `join` to find the terrain for each tile on the trip."

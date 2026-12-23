@@ -9,12 +9,14 @@ title:
   en: On the back
 story:
   fr: >
-    Le 8 est en face de « métaux ». La case des solvants est vide. « Tu peux vérifier si on a
-    reçu la mesure ? » Sur l’ordinateur, `reading.pollutants` est une table appelée `map`.
-    Chaque nom, comme `oil`, sert de clé pour retrouver une valeur.
+    Le 8 est en face de « métaux ». Tu l’ajoutes à côté des 42 unités d’huile dans le
+    script. La case des solvants est vide. « Tu peux vérifier si on a reçu la mesure ?
+    » Dans `reading.pollutants`, les mesures forment une table appelée `map`. Chaque
+    nom, comme `oil`, sert de clé pour retrouver une valeur.
   en: >
-    The 8 is next to “metals”. The box for solvents is blank. “Can you check whether we got a
-    reading?” On the computer, `reading.pollutants` is a table called a `map`. Each name, like
+    The 8 is next to “metals”. You add it beside the 42 units of oil in the script.
+    The solvents box is blank. “Can you check whether we got that reading?” In
+    `reading.pollutants` the measurements form a table called a `map`. Each name, like
     `oil`, is a key you can use to look up a value.
 goal:
   fr: "Affiche `oil`, `metals` et `solvents`, une valeur par ligne, puis indique si la clé `solvents` existe."

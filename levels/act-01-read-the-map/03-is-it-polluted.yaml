@@ -9,13 +9,15 @@ title:
   en: Where should the truck go?
 story:
   fr: >
-    Le chauffeur attend la liste des arrêts. Le programme parcourt les six fiches avec `each`.
-    Sur A03, toute la rubrique des polluants manque. « Pour la tournée, compte zéro si tu ne
-    trouves pas de mesure d’huile. Je rappellerai l’équipe. »
+    Tu as recopié six fiches dans la liste `readings`. Le chauffeur attend ses arrêts,
+    mais le programme se bloque en parcourant la liste avec `each`. Sur A03, toute la
+    rubrique des polluants manque. « Pour la tournée, compte zéro si tu ne trouves pas
+    de mesure d’huile. Je rappellerai l’équipe. »
   en: >
-    The driver is waiting for the list of stops. The program goes through all six sheets using
-    `each`. The entire pollutants section is missing on A03. “For this trip, use zero if
-    there’s no oil reading. I’ll call the crew back.”
+    You’ve copied six readings into the `readings` list. The driver is waiting for his
+    stops, but the program stalls as `each` goes through the list. A03 is missing the
+    whole pollutants section. “For this run, count a missing oil reading as zero. I’ll
+    call the crew back.”
 goal:
   fr: "Classe les tuiles selon l’huile relevée. Au-dessus de 10, écris `polluted`, de 1 à 10 `below threshold`, sinon `clean`."
   en: "Classify each tile by its oil reading. Print `polluted` above 10, `below threshold` from 1 to 10 and `clean` otherwise."

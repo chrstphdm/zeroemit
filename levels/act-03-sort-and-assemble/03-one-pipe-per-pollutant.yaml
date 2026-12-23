@@ -9,13 +9,16 @@ title:
   en: The missing slips
 story:
   fr: >
-    Au fossé des cuves, Rachel suit les quatre fiches sur ton écran. Les deux qui signalent de l’huile arrivent
-    au séparateur. Les autres devraient aller à l’atelier. « Celles-là, je les porte à pied
-    depuis trois semaines. » Dans la vue Flux, repère où `filter` les écarte.
+    Au fossé des cuves, Rachel suit la tournée sur ton écran. Pour savoir où envoyer
+    une fiche, `readTile` lit les polluants dans le fichier JSON du site. Les deux
+    fiches qui signalent de l’huile vont au séparateur. Les autres disparaissent au
+    passage de `filter`. « Ça fait trois semaines que je les porte à pied à l’atelier.
+    »
   en: >
-    At the ditch by the tanks, Rachel follows the four reports on your screen. The two that mention oil reach the
-    separator. The others should go to the workshop. “I’ve been walking those over for three
-    weeks.” In the Flow view, find where `filter` drops them.
+    By the tank ditch, Rachel follows the route on your screen. To decide where a slip
+    goes, `readTile` reads the pollutants in the site’s JSON file. The two slips
+    reporting oil go to the separator. The others disappear at `filter`. “I’ve been
+    walking those over to the workshop for three weeks.”
 goal:
   fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."
   en: "Use `branch` to send each slip to `oil` or `other`."

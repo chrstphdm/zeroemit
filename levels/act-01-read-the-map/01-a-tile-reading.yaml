@@ -9,13 +9,16 @@ title:
   en: The depot sheet
 story:
   fr: >
-    Le chauffeur te lit le message qu’il a reçu. « Tuile… dollar, accolade… Je vais où, moi ? »
-    Sur le PC, les trois lignes qui commencent par `def` contiennent les bonnes valeurs.
-    La dernière, `println`, écrit le message dans la console sous le code.
+    Le chauffeur te lit son message. « Tuile… dollar, accolade… Je vais où, moi ? » La
+    tablette de Rachel a enregistré le relevé du dépôt dans `A01.json`. Pour ce
+    premier essai, tu as recopié trois valeurs à la main dans les lignes qui
+    commencent par `def`. La ligne `println` écrit le message dans la console sous le
+    code.
   en: >
-    The driver reads the message back to you. “Tile… dollar sign, curly bracket… Where am I
-    going?” On the computer the three lines starting with `def` hold the right values. The
-    last line, `println`, prints the message in the console below the code.
+    The driver reads his message back to you. “Tile… dollar sign, curly bracket… Where
+    am I going?” Rachel’s tablet saved the depot reading in `A01.json`. For this first
+    test you’ve copied three values by hand into the lines starting with `def`. The
+    `println` line prints the message in the console below the code.
 goal:
   fr: "Lance le code. Corrige `println` pour lire `A01`, `A` et `42` dans le message."
   en: "Run the code. Fix `println` so the message shows `A01`, `A` and `42`."

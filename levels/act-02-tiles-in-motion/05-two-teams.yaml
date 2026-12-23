@@ -9,13 +9,15 @@ title:
   en: Six identical messages
 story:
   fr: >
-    Les équipes ont joint deux photos de mousse à leurs relevés. Rachel cherche les numéros des tuiles. Leurs fichiers arrivent par
-    deux canaux que `mix` réunit en un seul. La console répète six fois « Reading received ».
-    Dans la vue Flux, essaie « Autre graine » pour voir comment l’ordre peut changer.
+    Chaque équipe a joint une photo de mousse à ses relevés. Rachel cherche les
+    numéros des tuiles. Les chemins des fichiers arrivent par deux canaux que `mix`
+    réunit en un seul. La console répète six fois « Reading received ». Dans la vue
+    Flux, essaie « Autre graine » pour voir comment l’ordre peut changer.
   en: >
-    Two of the reports include photos of foam. Rachel needs the tile IDs. Their files arrive on two channels that
-    `mix` brings together. The console repeats “Reading received” six times. Try “Another
-    seed” in the Flow view to see how the order can change.
+    Each crew sent a photo of foam with its readings. Rachel needs the tile IDs. The
+    file paths arrive on two channels that `mix` merges into one. The console repeats
+    “Reading received” six times. In the Flow view, try “Another seed” to see how the
+    order can change.
 goal:
   fr: "Dans `view`, affiche le numéro et la zone de chaque tuile."
   en: "In `view`, print each tile’s ID and zone."

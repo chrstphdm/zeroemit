@@ -5,8 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ce formulaire est un modèle local. Ne publie ni données privées ni secrets.
-        This form is a local template. Keep private data and secrets out of the code.
+        Essai local, aucun envoi. Sur GitHub, ton code et ton pseudonyme seraient publics.
+        Retire les données privées et les secrets avant de partager un programme.
+        Local rehearsal only. Nothing is sent. On GitHub your code and username would be public.
+        Remove private data and secrets before sharing a program.
   - type: textarea
     id: pipeline
     attributes:

@@ -11,6 +11,10 @@
     compost: number | null;
   } = $props();
 
+  // Only an explicit local rehearsal imports the synthetic weekly results.
+  const rehearsal = import.meta.env.MODE === "rehearsal" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+    ? () => import("./WeeklyPodium.svelte") : null;
+
   const axes = [
     { key: "depollution", fr: "Dépollution", en: "Cleanup", unit: { fr: "%", en: "%" } },
     { key: "wallTime", fr: "Durée simulée", en: "Simulated time", unit: { fr: "secondes", en: "seconds" } },
@@ -48,6 +52,11 @@
     <p>{lang === "fr"
       ? "La simulation utilise 4 CPU. Chaque tâche dure une seconde."
       : "The simulation uses 4 CPU cores. Each task takes one second."}</p>
+    {#if rehearsal && levelId === "choose-treatment"}
+      {#await rehearsal() then podium}
+        <podium.default {lang} />
+      {/await}
+    {/if}
   </ComparisonTable>
 {/if}
 

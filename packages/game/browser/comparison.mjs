@@ -1,7 +1,7 @@
 // Run from the repository root with GAME_URL, RC_PLAYWRIGHT and optionally
 // RC_BROWSER_CHANNEL and RC_SCREENSHOTS (directory for rendered reports).
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { levelFiles } from "@zeroemit/levels";
@@ -16,6 +16,7 @@ const expected = {
   "choose-treatment": [[77.7, 1, 5, 79], [77.7, 1, 5, 79], [75.2, 1, 7, 143], [73.9, 2, 7, 139]],
   "zero-emit-valley": [[70.9, 3, 14, 0], [72.2, 2, 6, 0], [72.2, 3, 12, 0], [70.9, 3, 14, 0]],
 };
+const weekly = JSON.parse(await readFile(new URL("./fixtures/weekly.json", import.meta.url), "utf8"));
 const shots = process.env.RC_SCREENSHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({
@@ -50,6 +51,13 @@ try {
         await page.locator(`html[lang=${lang}]`).waitFor();
         assert.match(await summary.innerText(), lang === "fr" ? /Comparer/ : /Compare\b/);
         const editor = page.locator(".cm-editor");
+        // The graph loads asynchronously. Wait for ResizeObserver to apply
+        // the console height for this level before measuring the editor.
+        await page.waitForFunction(() => {
+          const work = document.querySelector(".work");
+          const max = Number(work.querySelector("[aria-valuemax]").getAttribute("aria-valuemax"));
+          return work.querySelector(".console").offsetHeight === Math.min(max, 220, Math.max(96, Math.round(work.clientHeight * .29)));
+        });
         const rect = await editor.boundingBox();
         await summary.press("Enter");
         await table.waitFor();
@@ -65,6 +73,27 @@ try {
           assert.equal(await report.locator(".compost strong").innerText(), "69");
           assert.match(await report.locator(".compost").innerText(), lang === "fr"
             ? /Digesteur 0 · Mixte 54 · Boudins 69/ : /Digester 0 · Mixed 54 · Booms 69/);
+        }
+        const podium = report.locator(".podium");
+        if (process.env.RC_REHEARSAL === "1" && level.id === weekly.level) {
+          await podium.waitFor();
+          assert.match(await podium.innerText(), lang === "fr" ? /Essai local.*14 décembre 2026/ : /Local rehearsal.*December 14, 2026/);
+          assert.match(await podium.innerText(), lang === "fr" ? /pseudonyme seraient publics/ : /username would be public/);
+          assert.equal(await podium.locator("ol").evaluate(el => getComputedStyle(el).listStyleType), "decimal");
+          const metric = podium.getByRole("combobox");
+          await summary.press("Tab");
+          assert(await metric.evaluate(el => document.activeElement === el && getComputedStyle(el).outlineStyle !== "none"));
+          const numbers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+          for (const [axis, rows] of Object.entries(weekly.rankings)) {
+            await metric.selectOption(axis);
+            assert.deepEqual(await podium.locator("li span").allTextContents(), rows.slice(0, 3).map(row => row.login));
+            assert.deepEqual((await podium.locator("li strong").allTextContents()).map(s => s.split(" ")[0]),
+              rows.slice(0, 3).map(row => numbers.format(row.value)));
+          }
+          await metric.selectOption("depollution");
+          assert.deepEqual(await editor.boundingBox(), rect);
+        } else {
+          assert.equal(await podium.count(), 0);
         }
         for (const width of [1100, 1440]) {
           await page.setViewportSize({ width, height: 900 });

@@ -1,3 +1,4 @@
+import { strategies } from "./fixtures/issues.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, linkSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
@@ -124,12 +125,7 @@ test("isolated closing replay reproduces the four game scores and rejects fixed 
   const path = privateFile(t);
   const { seeds } = draw(path);
   const original = readFileSync(path, "utf8");
-  const line = "DIGEST(oil).view { meta, _f -> meta.id }";
-  const solutions = {
-    digest: level.solution,
-    separator: level.solution.replace(line, "separated = SEPARATE(oil)\n    separated.treated.view { meta, _f -> meta.id }"),
-    boom: level.solution.replace(line, "booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, _f -> meta.id }"),
-  };
+  const solutions = strategies(level);
   assert.equal(new Set(Object.values(solutions)).size, 3);
   const announced = variation(level, round.publicSeed);
   const hidden = seeds.map(seed => variation(announced, seed));
@@ -146,7 +142,12 @@ test("isolated closing replay reproduces the four game scores and rejects fixed 
   const result = run(batch, "--replay", path);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr.trim(), "Rejected submissions: 3");
-  const again = run(batch, "--replay", path);
+  const received = JSON.parse(batch).map(({ login, body, ...extra }, i) => ({
+    number: i + 1, title: "[4.8] River", user: { login }, body, ...extra,
+    created_at: date + "T12:00:00Z", updated_at: date + "T12:00:00Z",
+  }));
+  const again = run(JSON.stringify(received), "--issues", "--replay", path);
+  assert.equal(again.status, 0, again.stderr);
   assert.equal(again.stdout, result.stdout);
   assert.equal(again.stderr, result.stderr);
   assert.equal(readFileSync(path, "utf8"), original);

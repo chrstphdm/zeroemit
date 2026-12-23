@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "level": "choose-treatment",
+  "rankings": {
+    "depollution": [
+      {
+        "login": "saule",
+        "value": 77.37307367728108
+      },
+      {
+        "login": "aulne",
+        "value": 74.66633504342037
+      },
+      {
+        "login": "peuplier",
+        "value": 73.3267256164109
+      }
+    ],
+    "wallTime": [
+      {
+        "login": "aulne",
+        "value": 1
+      },
+      {
+        "login": "saule",
+        "value": 1
+      },
+      {
+        "login": "peuplier",
+        "value": 2
+      }
+    ],
+    "cost": [
+      {
+        "login": "saule",
+        "value": 5
+      },
+      {
+        "login": "aulne",
+        "value": 7
+      },
+      {
+        "login": "peuplier",
+        "value": 7
+      }
+    ],
+    "residue": [
+      {
+        "login": "saule",
+        "value": 66
+      },
+      {
+        "login": "peuplier",
+        "value": 121
+      },
+      {
+        "login": "aulne",
+        "value": 124.66666666666667
+      }
+    ]
+  },
+  "week": "2026-12-14"
+}

@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { issueBody, leaderboard, maxBatchBytes, maxEntries, parseIssue, validScore } from "./board.mjs";
 import { restrictedNode } from "./isolation.mjs";
 import { createDraw, readDraw } from "./draw.mjs";
+import { fromSnapshot } from "./snapshot.mjs";
 import { weeklyRound } from "./week.mjs";
 
 const worker = resolve(import.meta.dirname, "worker.mjs");
@@ -45,7 +46,10 @@ async function readInput() {
 }
 
 async function main(args) {
+  const snapshots = args[0] === "--issues";
+  if (snapshots) args = args.slice(1);
   const [mode, option, date] = args;
+  if (snapshots && mode !== "--weekly" && mode !== "--replay") throw new Error("Expected weekly replay");
   if (mode === "--example" && args.length === 2) {
     const issue = { login: option, body: issueBody(await readInput()) };
     if (!parseIssue(issue)) throw new Error("Invalid example");
@@ -71,7 +75,8 @@ async function main(args) {
       return;
     }
   }
-  const { board, rejected } = replay(JSON.parse(await readInput()), round);
+  const input = JSON.parse(await readInput());
+  const { board, rejected } = replay(snapshots ? fromSnapshot(input, round.week) : input, round);
   console.log(JSON.stringify(board, null, 2));
   if (rejected) console.error(`Rejected submissions: ${rejected}`);
 }

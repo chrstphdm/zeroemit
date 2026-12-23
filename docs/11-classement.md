@@ -97,6 +97,26 @@ Avec Node 24.23.0, les 14 tests ont réussi sous macOS et Debian 13.8 ARM64, noy
 
 Pour la répétition publique du 21 au 27 décembre 2026, la solution au digesteur de `River-Crew` donne 77,3235 % de dépollution, 1 s, 5 crédits et 70,6667 unités de résidus en moyenne. Le classement du lundi sur macOS et celui du dimanche sur Linux sont identiques octet par octet. Une réponse littérale et une soumission contenant un score ont été écartées dans les deux cas.
 
+## Répéter le parcours de soumission de 4.8 en développement
+
+Dans le [modèle de formulaire](../scripts/leaderboard/submission.yml), le joueur est prévenu que son code et son pseudonyme deviendraient publics sur GitHub. Le modèle reste hors de `.github/ISSUE_TEMPLATE`. Aucun lien, envoi ou téléchargement de scores depuis le jeu.
+
+Les [quatre fiches fictives](../scripts/leaderboard/fixtures/issues.mjs) reprennent la forme attendue du formulaire. Le mode `--issues` lit un tableau préparé par l’organisateur. Chaque fiche contient exactement `number`, `title` commençant par `[4.8] `, `user` contenant uniquement `login`, `body`, `created_at` et `updated_at`. Les deux dates UTC à la seconde doivent tomber dans la semaine jouée. Un numéro répété parmi les fiches valides interrompt le lot. Un fichier local ne prouve aucune identité. Pour une future collecte, la projection devra provenir d’une source de confiance, exclure les pull requests et conserver l’état soumis avant clôture.
+
+Depuis la racine après construction des paquets, vérifier les résultats de la semaine du 14 décembre 2026 puis démarrer le jeu en mode de répétition.
+
+```sh
+mkdir -p .zeroemit
+node scripts/leaderboard/fixtures/issues.mjs |
+  node scripts/leaderboard/replay.mjs --issues --weekly --date 2026-12-14 > .zeroemit/weekly.json
+cmp .zeroemit/weekly.json packages/game/browser/fixtures/weekly.json
+pnpm --filter @zeroemit/game exec vite --mode rehearsal --host 127.0.0.1
+```
+
+Le rejet d’une soumission est attendu. Orme a simplement affiché un identifiant. Le [JSON vérifié](../packages/game/browser/fixtures/weekly.json) contient les résultats de Saule, Aulne et Peuplier. Les tests comparent ce fichier au rejeu public et vérifient séparément le chemin `--issues --replay` sur tirage privé. Les programmes, graines privées et fiches d’issues ne figurent pas dans le JSON.
+
+Après réussite de 4.8, ouvrir **Bilan de la tournée** et changer de critère avec **Classer par**. La partie « Essai local » présente les moyennes des équipes fictives sur trois autres cartes. L’essai personnel reste dans le tableau de référence. Le podium ne change ni les certifications ni les points. Il est réservé aux adresses de boucle locale en mode `rehearsal`. La construction ordinaire et le défi 5.5 n’affichent que le bilan personnel et ses références. Pour vérifier l’aperçu avec la [recette Chrome](recette-v1.md), lancer `RC_REHEARSAL=1 node packages/game/browser/comparison.mjs`. Omettre la variable pour vérifier la version ordinaire.
+
 ## Étapes prévues avant un classement public
 
 Les étapes ci-dessous restent à organiser en ligne. Le tirage local suppose un organisateur de confiance et une horloge correcte.

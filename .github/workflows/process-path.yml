@@ -8,6 +8,11 @@ on:
       - 'packages/levels/**'
       - 'levels/act-04-*/**'
       - 'levels/act-05-*/**'
+      - 'levels/act-08-*/**'
+      - 'conformance/retry/**'
+      - 'conformance/check-retry.ts'
+      - 'conformance/check-resource-admission.ts'
+      - 'conformance/scheduler-fingerprints.json'
       - 'conformance/record-runs.ts'
       - 'conformance/process-path/**'
       - 'conformance/check-path-process.ts'
@@ -54,9 +59,15 @@ jobs:
         run: node conformance/check-path-staging.ts
       - name: Compare launch variants with Nextflow
         run: node conformance/check-sieve.ts
-      - name: Replay acts 4 and 5 in native Nextflow
+      - name: Check queue limits, retry policy and unchanged scheduler projections
+        run: pnpm exec vitest run packages/sim/src/scheduler.test.ts packages/sim/src/scheduler-fingerprints.test.ts packages/sim/src/retry.test.ts packages/game/src/lib/queue.test.ts
+      - name: Compare local resource refusals and a controlled retry with Nextflow
         run: |
-          node conformance/record-runs.ts levels/act-04-*/*.yaml levels/act-05-*/*.yaml
+          node conformance/check-resource-admission.ts
+          node conformance/check-retry.ts
+      - name: Replay acts 4, 5 and 8 locally and verify SLURM profiles without submitting jobs
+        run: |
+          node conformance/record-runs.ts levels/act-04-*/*.yaml levels/act-05-*/*.yaml levels/act-08-*/*.yaml
           git diff --exit-code conformance/runs.json
       - name: Verify native resource shortage
         run: node conformance/check-boom-shortage.ts

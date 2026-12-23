@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — La tournée de Rachel, de la première fiche au premier flux (#68)
+
+Sur `feat/dev-first-rounds-local`, les six missions de l’acte 1 et les cinq de l’acte 2 reprennent les lieux et les objets du prologue, en français et anglais (`d486faa`). Le 8 au dos de la fiche du dépôt conduit aux métaux. Le zéro provisoire de A03 dans la liste du camion est distingué d’une mesure. Les compléments de A03 et B02 arrivent après le premier bilan. La note du carnet ne localise pas la mousse. Au pont, les équipes de Rachel transmettent des fichiers puis des positions que le joueur suit dans la vue Flux. Les fiches, consignes et indices ont été revus sans changer les données de jeu, les contrôles ni les solutions. Voir `docs/02-univers.md`.
+
+L’aperçu local `3cb2ad0` permet aussi aux exemples de code des indices de revenir à la ligne. Les tests navigateur vérifient les titres, consignes, briefings, trois indices et débriefs des 29 missions en français et anglais. Les premiers résultats de 1.1 et 2.1 restent visibles à 1 100 × 600. Chrome a validé la reprise du brouillon après mise à jour, les deux premiers actes avec les programmes de départ, puis les 29 certifications hors ligne avec export et réimport. Node 24, 1 005 tests, architecture, types, Svelte et build validés. Pas de nouvelle exécution native Nextflow ni nf-test. La bêta HD reste inchangée. À suivre, faire jouer la première tournée à un débutant et prolonger le fil des photos dans les décisions de l’acte 3.
+
 ### 2026-12-23 — Retour dans la vallée et retrouvailles avec Rachel (#68)
 
 Sur la branche locale `feat/dev-homecoming-local`, les six pages en français et anglais partent des bateaux en liège du joueur et de Rachel. Le registre du gardien explique les rejets dissimulés de l’usine. L’association montre le tamis et l’écrémeur avant de confier la tournée au joueur. Les 10 unités restent une priorité de transport. Les notions de programmation arrivent dans les niveaux. Le schéma du tamis utilise toujours la simulation de 4.1. Les textes des actes 1, 2 et 4, le document d’univers et DESIGN.md suivent ce fil (`7fb7019`).

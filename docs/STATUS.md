@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 11, confort de l’interface de bureau.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 12, partie observée avec des débutants.
 
 ## Historique des jalons
 
@@ -34,6 +34,12 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · Étape 11 · Interface de bureau (#68)
+
+La [revue Socrate et Impeccable](revues/campagne/interface.md) documente la correction du Flux de 5.6, le clavier et la consigne de 4.3. La révision locale `fa94986` passe les contrôles d’architecture et de types, 1 168 tests Vitest et 15 tests Node. Dans Chrome, huit dispositions à quatre tailles, 37 missions en français et anglais à zéro et à 100 points, sauvegardes, fichiers, carte, molette et épilogue vérifiés. Aucune violation axe détectée sur douze états. La hiérarchie des titres reste à observer. Vite signale des bundles volumineux. Pas de nouvel enregistrement Nextflow pour ces modifications d’interface, ni d’audit exhaustif au lecteur d’écran.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8000166531)
 
 ### 2026-12-23 — V1 · Étape 10 · Carte et Flux (#68)
 

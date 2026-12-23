@@ -35,6 +35,8 @@ export async function cycleOnce(target: WatchTarget, tools: CycleTools, lang: La
   if (result.stage !== "passed") return false;
   exercise.done = true;
   await saveState(workspace);
+  const debrief = level.debrief?.[lang].trim();
+  if (debrief) print(["", debrief]);
   const next = target.next;
   print([
     "",

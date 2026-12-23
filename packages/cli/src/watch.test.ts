@@ -97,6 +97,29 @@ describe("a watch cycle", () => {
 });
 
 describe("zeroemit watch --once", () => {
+  it.each(["fr", "en"] as const)("shows the %s debrief only after all checks pass", async (lang) => {
+    const cwd = await mkdtemp(join(tmpdir(), "zeroemit-ws-"));
+    dirs.push(cwd);
+    const yaml = `${localLevel("survey", 1, 1, "Relevé")}debrief:\n  fr: |\n    La mousse est revenue.\n  en: |\n    The foam is back.\n`;
+    const team = await makePack("team", dirs, { "a.yaml": yaml });
+    await init(cwd, "play", [team], lang);
+    const exercise = join(cwd, "play", "team/01-01-survey");
+    const printed: string[] = [];
+    const print = (lines: string[]) => printed.push(...lines);
+
+    expect((await watch(exercise, lang, true, tools({ testExit: 1 }), print)).code).toBe(1);
+    expect(printed.join("\n")).not.toMatch(/mousse|foam/);
+
+    printed.length = 0;
+    expect((await watch(exercise, lang, true, tools(), print)).code).toBe(0);
+    expect(printed.slice(-4)).toEqual([
+      "",
+      lang === "fr" ? "La mousse est revenue." : "The foam is back.",
+      "",
+      lang === "fr" ? "C'était le dernier exercice. Bravo !" : "That was the last exercise. Well done!",
+    ]);
+  });
+
   it("marks a passed exercise done and points to the next one", async () => {
     const cwd = await mkdtemp(join(tmpdir(), "zeroemit-ws-"));
     dirs.push(cwd);
@@ -111,6 +134,7 @@ describe("zeroemit watch --once", () => {
     expect((await watch(exercise, "fr", true, tools(), (l) => printed.push(...l))).code).toBe(0);
     expect((await findWorkspace(exercise))?.state.exercises["team/layout"]?.done).toBe(true);
     expect(printed[0]).toBe("── L'arborescence (team/01-01-layout) ──");
+    expect(printed.slice(-3, -1)).toEqual(["Objectif atteint, tests verts : exercice réussi !", ""]);
     expect(printed.at(-1)).toMatch(/^Exercice suivant : Les modules\. Va dans .*team\/01-02-modules et relance « zeroemit watch »\.$/);
   });
 });

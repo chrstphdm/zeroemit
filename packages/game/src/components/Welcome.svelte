@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Level } from "@zeroemit/levels";
-  import { onMount, tick } from "svelte";
+  import { onMount } from "svelte";
   import { t, levelsCertified, routeNote, type Lang } from "../lib/i18n.js";
   import { levelsOfAct, PROLOGUE as scenes } from "../lib/levels.js";
   import type { SimClient } from "../lib/sim-client.js";
@@ -24,34 +24,116 @@
 
   const first = levelsOfAct(1)[0]?.level;
   const tile = first?.map.tiles[0];
-  let page = $state(0);
-  const scene = $derived(scenes[page]!);
-  const art = $derived(illustrations.get(scene.id));
-  const last = $derived(page === scenes.length - 1);
-  let title: HTMLHeadingElement;
-  onMount(() => title.focus({ preventScroll: true }));
+  const beta = import.meta.env.VITE_PUBLIC_BETA === "1";
+  let track: HTMLDivElement;
+  let heading: HTMLHeadingElement;
+  let position = $state(0);
+  let current = $derived(Math.round(position));
+  let last = $derived(current === scenes.length - 1);
+  let atEnd = false;
+  let lastMotion = 0;
 
-  async function turn(next: number) {
-    if (next < 0 || next >= scenes.length || next === page) return;
-    page = next;
-    await tick();
-    title.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+  // Native scrolling drives both layers. Measure actual heights so a long
+  // translation or larger text can extend a scene beyond the viewport.
+  function readScroll() {
+    if (!track.clientHeight) return;
+    const top = track.scrollTop;
+    const sections = track.children;
+    for (let i = sections.length - 1; i >= 0; i--) {
+      const scene = sections[i] as HTMLElement;
+      if (top < scene.offsetTop && i > 0) continue;
+      const distance = Math.max(0, top + track.clientHeight - scene.offsetTop - scene.offsetHeight);
+      position = Math.min(sections.length - 1, i + distance / track.clientHeight);
+      break;
+    }
+    atEnd = top + track.clientHeight >= track.scrollHeight - 1;
+    lastMotion = performance.now();
+  }
+
+  onMount(() => {
+    heading.focus({ preventScroll: true });
+    const observer = new ResizeObserver(readScroll);
+    observer.observe(track);
+    for (const section of track.children) observer.observe(section);
+    const root = track.parentElement!;
+    root.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("wheel", wheel);
+    };
+  });
+
+  // One deliberate gesture per scene, including on high-resolution trackpads.
+  // Leave native scrolling available inside a scene taller than the viewport.
+  let previousWheel = -Infinity;
+  let accumulated = 0;
+  let moved = false;
+  function wheel(e: WheelEvent) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    if (!e.cancelable) return;
+    const now = performance.now();
+    const down = e.deltaY > 0;
+    const scene = track.children[current] as HTMLElement | undefined;
+    if (!scene) return;
+    const start = scene.offsetTop;
+    const end = start + scene.offsetHeight - track.clientHeight;
+    if (now - previousWheel > 180 || accumulated * e.deltaY < 0) {
+      accumulated = 0;
+      moved = false;
+    }
+    previousWheel = now;
+    if (end > start && (down ? track.scrollTop < end - 1 : track.scrollTop > start + 1)) {
+      moved = true;
+      return;
+    }
+    e.preventDefault();
+    if (moved) return;
+    accumulated += e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : e.deltaY * 40;
+    if (Math.abs(accumulated) < 30) return;
+    moved = true;
+    if (down && atEnd) {
+      if (now - lastMotion > 320) onenter();
+      return;
+    }
+    track.scrollTo({ top: down ? end + track.clientHeight : start - track.clientHeight });
   }
 
   function keys(e: KeyboardEvent) {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      void turn(page + (e.key === "ArrowRight" ? 1 : -1));
-    }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    const space = e.key === " " && !(e.target instanceof HTMLButtonElement);
+    const down = e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || (space && !e.shiftKey);
+    const up = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || (space && e.shiftKey);
+    if (!down && !up && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    if (down && atEnd && !e.repeat) return onenter();
+    const top = e.key === "Home" ? 0 : e.key === "End" ? track.scrollHeight :
+      track.scrollTop + (down ? 1 : -1) * track.clientHeight;
+    track.scrollTo({ top });
   }
 </script>
 
 <svelte:window onkeydown={keys} />
 <main class="welcome" aria-labelledby="welcome-title">
-  <header>
-    <div class="brand">Zero Emit{import.meta.env.VITE_PUBLIC_BETA === "1" ? " · " + t(lang, "beta") : ""}</div>
+  <div class="landscape" aria-hidden="true">
+    {#each scenes as scene, i}
+      {@const distance = i - position}
+      <div class="panorama" data-scene={scene.id}
+        style:--depth={Math.max(-1, Math.min(1, distance))}
+        style:--blend={Math.max(0, 1 - Math.abs(distance))}
+        class:active={current === i}>
+        <img src={illustrations.get(scene.id)} alt="" fetchpriority={i === 0 ? "high" : "auto"} />
+      </div>
+    {/each}
+  </div>
+  <header class="mast">
+    <h1 class="brand" id="welcome-title" tabindex="-1" bind:this={heading}>
+      <svg viewBox="0 0 32 28" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#fff7df" d="M14 1h2v17H3v-2h2v-3h2v-3h3V7h2V4h2zM18 7h2v3h2v3h2v3h2v2h-8z"/>
+        <path fill="#ffb356" d="M1 20h30v2h-3v2H6v-2H3v-1H1z"/>
+        <path fill="#89d6ca" d="M0 26h8v2H0zm11 0h12v2H11zm15 0h6v2h-6z"/>
+      </svg>
+      Zero Emit{beta ? " · " + t(lang, "beta") : ""}
+    </h1>
     {#if onupdate}
       <div class="update" role="status">
         {t(lang, "updateReady")}
@@ -59,197 +141,188 @@
       </div>
     {/if}
     <Language {lang} {onlang} />
-    {#if !last}
-      <button class="go direct" type="button" onclick={onenter}>
-        {t(lang, returning ? "welcomeResume" : "welcomeStart")} {level.act}.{level.order}
-        <Icon name="arrow" size={18} />
-      </button>
-    {/if}
+    <button class="direct" class:go={!last} class:concealed={last} type="button" onclick={onenter}>
+      {t(lang, returning ? "welcomeResume" : "welcomeStart")}{returning ? " " + level.act + "." + level.order : ""}
+      <Icon name="arrow" size={18} />
+    </button>
   </header>
-  {#if art}
-    <div class="panorama" data-scene={scene.id}>
-      <img src={art} alt="" />
-    </div>
-  {:else if first && tile && tile.pollutants.oil !== undefined}
-    {@const route = routeNote(lang, first)}
-    <figure>
-      <div class="sketch"><FirstTile id={tile.tile} /></div>
-      <figcaption>
-        <strong>{t(lang, "welcomeTile", { id: tile.tile })}</strong>
-        <span>{t(lang, "welcomeOil", { n: tile.pollutants.oil })}</span>
-        {#if route}<span>{route}</span>{/if}
-      </figcaption>
-    </figure>
-  {/if}
-  <article class:sieve={scene.id === "sieve"}>
-    <h1 id="welcome-title" tabindex="-1" bind:this={title}>
-      <span class="visually-hidden">{t(lang, "prologue")} {page+1}/{scenes.length} · </span>
-      {scene.title[lang]}
-    </h1>
-    <div class="copy">
-      {#each scene.paragraphs as paragraph}
-        <p>{paragraph[lang]}</p>
-      {/each}
-    </div>
-    {#if scene.id === "sieve"}
-      <ExampleFlow {lang} {sim} />
-    {/if}
-  </article>
+  <div class="journey" role="region" aria-label={t(lang, "prologue")}
+    bind:this={track} onscroll={readScroll}>
+    {#each scenes as scene, i}
+      <article data-story={scene.id} class:active={current === i} aria-labelledby={"story-" + scene.id}>
+        <div class="narration">
+          <h2 id={"story-" + scene.id}>{scene.title[lang]}</h2>
+          {#each scene.paragraphs as paragraph}
+            <p>{paragraph[lang]}</p>
+          {/each}
+          {#if i === scenes.length - 1}
+            <button type="button" class="launch" class:go={last} onclick={onenter}>
+              {t(lang, returning ? "welcomeResume" : "welcomeStart")} {level.act}.{level.order}
+              <Icon name="arrow" size={20} />
+            </button>
+          {/if}
+        </div>
+        {#if scene.id === "sieve"}
+          <div class="sample"><ExampleFlow {lang} {sim} /></div>
+        {:else if scene.id === "tile" && first && tile && tile.pollutants.oil !== undefined}
+          {@const route = routeNote(lang, first)}
+          <figure>
+            <FirstTile id={tile.tile} />
+            <figcaption>
+              <strong>{t(lang, "welcomeTile", { id: tile.tile })}</strong>
+              <span>{t(lang, "welcomeOil", { n: tile.pollutants.oil })}</span>
+              {#if route}<span>{route}</span>{/if}
+            </figcaption>
+          </figure>
+        {/if}
+      </article>
+    {/each}
+  </div>
   <footer>
-    <nav aria-label={t(lang, "prologue")}>
-      {#each scenes as item, i}
-        {@const number = String(i + 1).padStart(2, "0")}
-        <button type="button" aria-current={page === i ? "step" : undefined}
-          aria-label="{number} · {item.title[lang]}" onclick={() => turn(i)}>{number}</button>
-      {/each}
-    </nav>
-    <div class="progress">
+    <div class="save">
       {#if count > 0}<strong>{levelsCertified(lang, count)}</strong>{/if}
-      <span>{t(lang, persistent ? "welcomeSaved" : "storageOff")}</span>
+      {#if !persistent || last}<span>{t(lang, persistent ? "welcomeSaved" : "storageOff")}</span>{/if}
     </div>
-    {#if page > 0}
-      <button class="back" type="button" onclick={() => turn(page-1)}>{t(lang, "previousPage")}</button>
-    {/if}
-    {#if last}
-      <button class="pill go" type="button" onclick={onenter}>
-        {t(lang, returning ? "welcomeResume" : "welcomeStart")} {level.act}.{level.order}
-        <Icon name="arrow" size={18} />
-      </button>
-    {:else}
-      <button class="pill next" type="button" onclick={() => turn(page+1)}>
-        {t(lang, "nextPage")} <Icon name="arrow" size={18} />
-      </button>
-    {/if}
+    <div class="cue">
+      <svg width="20" height="28" viewBox="0 0 20 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="2" y="1" width="16" height="26" rx="8"/>
+        <path d="M10 7v5" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      {t(lang, last ? "scrollPlay" : "scrollStory")}
+    </div>
   </footer>
 </main>
 
 <style>
   .welcome {
-    --gutter: max(5vw, (100vw - 1300px) / 2);
-    min-height: 100svh;
-    display: grid;
-    grid-template-rows: auto minmax(210px, 1fr) auto auto;
-    background: var(--paper);
+    --edge: clamp(32px, 5vw, 112px);
+    --ivory: #fffaf0;
+    height: 100dvh;
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    background: #101c25;
+    color: var(--ivory);
   }
-  header, footer {
+  .landscape, .panorama, .panorama::after, .journey { position: absolute; inset: 0; }
+  .landscape { pointer-events: none; }
+  .panorama { opacity:var(--blend); overflow: hidden; --side: 90deg; }
+  .panorama img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translateY(calc(var(--depth) * 5%)) scale(var(--zoom, 1.11));
+  }
+  .panorama::after {
+    content: "";
+    background: linear-gradient(var(--side), rgb(8 19 29 / .91), rgb(8 19 29 / .77) 42%, transparent 73%);
+  }
+  .panorama:is([data-scene="valley"], [data-scene="survey"], [data-scene="sieve"]) { --side: 270deg; }
+  [data-scene="valley"] img { object-position: 0 42%; transform-origin: left center; }
+  [data-scene="bank"] img { image-rendering: pixelated; object-position: 60% center; }
+  [data-scene="survey"] img { object-position: 12% center; }
+  [data-scene="factory"] img { object-position: right center; --zoom: 1.24; transform-origin: 84% center; }
+  [data-scene="sieve"] img { object-position: left center; }
+  [data-scene="workshop"] img { image-rendering: pixelated; object-position: left center; }
+  [data-scene="tile"] img { object-position: 80% bottom; transform-origin: 53% 85%; --zoom: 1.38; }
+  .mast, footer {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 20px;
-    margin-inline: var(--gutter);
-    min-height: clamp(62px, 8svh, 80px);
+    gap: 22px;
+    pointer-events: none;
+    padding-inline: var(--edge);
   }
+  .mast {
+    top: 0;
+    padding-top: clamp(18px, 3.8vh, 48px);
+    padding-bottom: 8vh;
+    background: linear-gradient(#07131eeb, rgb(7 19 30 / .64) 42%, transparent);
+  }
+  .mast > :global(*) { pointer-events: auto; }
+  .brand { display:flex; align-items:center; gap:12px; margin-right:auto; font-size:clamp(23px,2vw,34px); font-weight:650; letter-spacing:-.03em; outline:none; }
+  .brand svg { width: 1.32em; }
+  .update { display:flex; align-items:center; gap:12px; font-size:15px; }
+  .update button { color:var(--ink); }
   button { cursor:pointer; }
-  .brand { margin-right:auto; font-size:26px; font-weight:700; letter-spacing:-.04em; }
-  .update { display:flex; align-items:center; gap:12px; font-size:14px; }
-  header:has(.update) { flex-wrap:wrap; padding-block:8px; }
-  .direct, .back {
+  .direct, .launch {
     display:flex;
     align-items:center;
-    gap:8px;
-    background:none;
-    border:0;
-    font-size:16px;
-    font-weight:600;
-    min-height:42px;
-    padding:0;
-  }
-  .direct:hover, .back:hover { text-decoration:underline; text-underline-offset:4px; }
-  .panorama, figure { height:0; min-height:100%; width:100%; }
-  .panorama { overflow:hidden; }
-  .panorama img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 56%; }
-  .panorama[data-scene="workshop"] img { image-rendering: pixelated; object-position:50% 46%; }
-  .panorama[data-scene="valley"] img { transform:scale(1.45); transform-origin:0 40%; }
-  .panorama[data-scene="bank"] img { object-position:50% 100%; transform:scale(1.65); transform-origin:right bottom; }
-  .panorama[data-scene="factory"] img { object-position:50% 30%; transform:scale(1.7); transform-origin:right 38%; }
-  figure {
-    margin:0;
-    display:flex;
     justify-content:center;
-    align-items:center;
-    background:var(--flow-grid), var(--wash);
-    gap:3vw;
-    font-size:clamp(16px,1.55vw,24px);
+    gap:12px;
+    border-radius:var(--radius-pill);
+    font-weight:600;
+    font-size:16px;
   }
-  .sketch { width: min(36vw, 48svh, 420px); }
-  figcaption { display:grid; }
-  figcaption strong {font:600 1.4em var(--font-code); margin-bottom:6px;}
-  figcaption span:last-child, .progress { color:var(--ink2); }
+  .direct { background:rgb(8 19 29 / .5); border:1.5px solid var(--ivory); padding:8px 18px; }
+  .concealed { visibility:hidden; }
+  .direct:hover { background:var(--ivory); color:var(--ink); }
+  .launch { background:var(--ivory); color:var(--ink); border:0; margin-top:1.2em; padding:12px 24px; font-size:18px; }
+  .launch:hover { background:var(--t-sand); }
+  .welcome :global(button:focus-visible) { outline:3px solid white; box-shadow:0 0 0 7px var(--ink); }
+  .journey {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+    scrollbar-width:thin;
+    scrollbar-color:rgb(255 255 255 / .45) transparent;
+  }
   article {
-    display: grid;
-    align-items: center;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 6vw;
-    padding: clamp(24px, 4svh, 58px) var(--gutter);
+    min-height:100%;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:center;
+    padding: max(86px, 13vh) var(--edge) max(68px, 10vh);
+    gap:7vw;
   }
-  .sieve {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    row-gap: 12px;
-  }
-  .sieve h1 { align-self: end; }
-  .sieve .copy { align-self: start; }
-  .sieve :global(.example) { grid-column: 2; grid-row: 1 / 3; }
-  h1 {
-    font-size:clamp(30px, 3.05vw, 48px);
-    line-height:1.08;
-    font-weight:650;
-    letter-spacing:-.025em;
-    text-wrap:balance;
-    outline:none;
-  }
-  article p { max-width: 66ch; font-size:clamp(17px,1.34vw,21px); line-height:1.45; }
-  article p + p { margin-top:.7em; }
-  footer { border-top: 1px solid var(--hair); padding-block: 14px; }
-  .progress { margin-right:auto; font-size:14px; }
-  .progress strong { margin-right:12px; }
-  nav { display:flex; gap:14px; background:linear-gradient(var(--channel), var(--channel)) center / calc(100% - 40px) 3px no-repeat; }
-  nav button {
-    background:var(--paper);
-    padding:0;
-    width:36px;
-    height:36px;
-    border:2px solid var(--channel);
-    border-radius:50%;
+  [data-story="valley"] .narration, [data-story="survey"] .narration, [data-story="sieve"] .narration { grid-column:2; grid-row:1; }
+  .narration { max-width: 62ch; font-size:clamp(18px,1.43vw,25px); line-height:1.5; text-shadow:0 1px 5px #07131e; text-wrap:pretty; }
+  h2 { font-size:clamp(42px,4.35vw,84px); font-weight:650; letter-spacing:-.035em; line-height:1.04; text-wrap:balance; margin-bottom:.45em; }
+  [data-story="valley"] h2 { font-size:clamp(52px,5.75vw,108px); }
+  p + p { margin-top:.8em; }
+  .sample, figure {
     color:var(--ink);
-    font:500 14px var(--font-code);
+    background:var(--paper);
+    padding:clamp(18px,2vw,36px);
+    border-radius:var(--radius);
   }
-  nav button:has(~ [aria-current]) { background:var(--ink); border-color:var(--ink); color:white; }
-  nav button:hover, nav button[aria-current] { color:white; background:var(--act); border-color:var(--act); }
-  nav button[aria-current] { outline:2px solid var(--act); outline-offset:2px; }
-  nav button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .next { background:var(--ink); color:white; min-width:125px; justify-content:space-between; }
-  .next:hover:not(:disabled) { background:var(--act); border-color:var(--act); }
-  @media (max-height:720px) and (min-width:861px) {
-    .welcome { grid-template-rows: auto minmax(160px, 1fr) auto auto; }
-    article { padding-block:14px; }
-    article p { font-size:16px; }
-    article p + p { margin-top:8px; }
-    h1 { font-size:30px; }
-    .sketch {width:200px;}
-    footer {padding-block:10px;}
+  .sample { align-self:end; max-width:490px; }
+  figure { width:min(33vw,52vh,520px); margin:0; justify-self:center; background:var(--ivory); }
+  figcaption { display:grid; font-size:clamp(16px,1.2vw,22px); }
+  figcaption strong { font:600 1.25em var(--font-code); }
+  footer { bottom:0; justify-content:center; padding-bottom:4vh; padding-top:5vh; background:linear-gradient(transparent,#07131ef2); }
+  .save { position:absolute; left:var(--edge); display:grid; font-size:14px; }
+  .cue { display:flex; gap:12px; align-items:center; font-size:16px; font-weight:500; text-shadow:0 1px 4px #07131e; }
+  @media (max-height:760px) {
+    .narration { font-size:clamp(16px,1.55vw,19px); line-height:1.38; }
+    h2 { font-size:clamp(34px,3.8vw,48px); }
+    .mast { padding-top:16px; }
+    footer { padding-bottom:18px; }
+    .launch { font-size:16px; margin-top:16px; padding:8px 18px; }
   }
-  @media (max-width:860px) {
-    .welcome { grid-template-rows:auto 28svh auto auto; }
-    article, .sieve {grid-template-columns: minmax(0,1fr); gap:16px;}
-    .sieve :global(.example) {grid-column: auto; grid-row: auto;}
-    .panorama img { object-position:65% 50%; }
-    header, footer { gap:10px; }
-    .brand {font-size:21px;}
-    .direct, .back {font-size:14px;}
-    footer { flex-wrap:wrap; justify-content:flex-end; }
-    nav { margin-right:auto; gap:2px; }
-    .progress {order:1; width:100%; }
-    nav button {width:32px; font-size:14px;}
-    figcaption {max-width:48vw;}
+  @media (max-width:900px), (max-height:520px) {
+    .welcome { --edge: 5vw; }
+    .mast { gap:10px; flex-wrap:wrap; padding-block:12px 44px; }
+    .brand { gap:6px; font-size:18px; }
+    .direct { padding:6px 12px; font-size:14px; }
+    .direct :global(svg), .brand svg { display:none; }
+    .panorama::after { background:rgb(8 19 29 / .74); }
+    article { display:flex; flex-direction:column; justify-content:center; padding-block:132px 110px; gap:24px; }
+    .narration { font-size:17px; }
+    h2, [data-story="valley"] h2 { font-size:38px; }
+    .sample, figure { width:min(100%,440px); align-self:center; }
+    footer { flex-direction:column; gap:4px; padding-bottom:12px; }
+    .save { position:static; text-align:center; }
   }
-  @media (max-width:440px) {
-    header { flex-wrap:wrap; padding-block:8px; }
-    .direct :global(svg) { display:none; }
-    footer { display:grid; grid-template-columns:1fr auto auto; }
-    nav {grid-column:span 3; justify-self:center; margin:0;}
-    .progress {grid-column:span 3; text-align:center; margin:0;}
-    .back {grid-column:1;}
-    .pill { grid-column:3; min-width:0; padding-inline:12px; }
-    article { padding-block:18px; }
-    article p {font-size:16px;}
+  @media (prefers-reduced-motion: reduce) {
+    .journey { scroll-behavior:auto; }
+    .panorama img { transform:scale(var(--zoom,1.11)); }
+    .panorama { opacity:0; }
+    .panorama.active { opacity:1; }
   }
 </style>

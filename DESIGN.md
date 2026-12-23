@@ -306,9 +306,11 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Relevés de mission.** Le sélecteur au-dessus du code propose uniquement les pièces utiles à l’exercice. La lecture prend la place du code en conservant le brouillon, le Flux, la console et les dimensions de l’éditeur. Les CSV et TSV simples utilisent une table à en-têtes, chiffres tabulaires et traits horizontaux. Le bouton « Texte brut » montre le chemin et le contenu de chaque fichier. Les résultats suivent le lancement et disparaissent à la modification du script.
 
-### Prologue du jeu de développement
+### Prologue en plein écran
 
-Sept étapes reliées reprennent les disques et les lignes du Flux. Elles servent à feuilleter le récit. Le panorama suit le regard du joueur, de la vallée aux débris sous le pont. Les retrouvailles au local de l’association précèdent le récit des rejets de l’usine. Entre les essais du tamis et la tuile A01, le PC de l’association montre une liaison interrompue. Sur le bureau, la fiche du dépôt et le bateau en liège rappellent le lieu et l’amitié du joueur avec Rachel. Le joueur peut entrer directement dans le jeu ou reprendre sa partie à chaque page.
+La rivière se découvre au défilement, du dernier lacet de la route jusqu’au bureau de Rachel. Le petit voilier en pixels rappelle les bateaux en liège du premier souvenir. Les sept scènes occupent chacune la fenêtre. La zone sombre suit le côté du texte pour laisser voir le sujet sur l’autre rive. Le décor défile plus lentement que le récit et se fond dans le suivant. Avec la réduction des animations, le décor change directement. Les disques et les lignes du Flux sont réservés aux opérations du jeu.
+
+La molette, le pavé tactile, les flèches et les touches de page permettent de parcourir le récit dans les deux sens. La dernière scène présente la fiche A01 et le départ du camion. Un nouveau geste vers le bas ou le bouton « Commencer » ouvre le jeu. « Reprendre » permet de revenir directement au dernier niveau. Les liens de mission restent directs.
 
 À la station mobile, le schéma reprend la simulation du niveau 4.1. Les trois étapes décrivent le prélèvement, le tamis et la mesure. Le joueur compare le sable et l’argile au clic ou au clavier. Les noms des opérateurs attendent les niveaux qui les enseignent. Le briefing de 1.1 reprend le poste de travail. Le briefing de 4.2 montre le drone orange à quai, sous le pont des ateliers. À la certification, le PC réapparaît dans le débrief avec A02 à l’écran. Le trait continu remplace la croix, ce qui rend le changement visible sans dépendre de la couleur.
 

@@ -1,6 +1,6 @@
 # La vallée de Zero Emit
 
-Les trois panoramas WebP ont été générés avec OpenAI ImageGen le 23 décembre 2026 pour la version de développement de Zero Emit, puis encodés en WebP. La vallée, le poste de relevés et le tamis illustrent le récit. Aucun texte, relevé ou état de progression du joueur ne dépend de ces images. La dernière page présente une tuile dessinée en SVG dans `FirstTile.svelte`.
+Les trois panoramas WebP ont été générés avec OpenAI ImageGen le 23 décembre 2026 pour la version de développement de Zero Emit, puis encodés en WebP. La vallée, le poste de relevés et le tamis illustrent le récit. Aucun texte, relevé ou état de progression du joueur ne dépend de ces images. Le prologue recadre la vallée sur la rivière puis sur l’usine. Le pont vient de `jetty.png`. La dernière scène reprend la table du poste de relevés avec une tuile dessinée en SVG dans `FirstTile.svelte`. Le voilier de l’accueil est dessiné dans `Welcome.svelte`.
 
 Le jeu fournit les illustrations. Les auteurs écrivent les pages dans `levels/pack.yaml`. Les passages sur le tamis et l’écrémeur évoquent des principes réels décrits par [l’EPA sur le dégrillage](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1000S7N.TXT) et [la NOAA sur la récupération des huiles flottantes](https://response.restoration.noaa.gov/oil-and-chemical-spills/oil-spills/spill-containment-methods.html). Les quantités et rendements appartiennent à la simulation.
 

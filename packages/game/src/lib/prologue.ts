@@ -1,17 +1,19 @@
 import valley from "../art/valley.webp";
 import survey from "../art/survey.webp";
 import sieve from "../art/sieve.webp";
+import bridge from "../art/jetty.png";
 import racks from "../art/survey-racks.png";
 import willow from "../art/willow.png";
 import workshop from "../art/workshop.png";
 
 export const illustrations = new Map([
   ["valley", valley],
-  ["bank", valley],
+  ["bank", bridge],
   ["survey", survey],
   ["factory", valley],
   ["sieve", sieve],
   ["workshop", workshop],
+  ["tile", survey],
 ]);
 
 // These illustrations are moments in the story, independent of the run trace.

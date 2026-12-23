@@ -17,32 +17,40 @@ try {
   const brand = page.locator(".welcome .brand");
   assert.equal(await brand.innerText(), build.beta ? "Zero Emit · Bêta" : "Zero Emit");
   await page.evaluate(() => document.fonts.ready);
-  assert.match(await enter.innerText(), /Commencer\s+1\.1/);
-  const selected = page.locator(".welcome nav [aria-current=step]");
+  assert.match(await enter.innerText(), /Commencer/);
+  assert.equal(await page.locator(".welcome nav, .welcome .next, .welcome .back").count(), 0);
   const demo = page.locator(".welcome .example");
-  const story = page.locator(".welcome");
+  const story = page.locator(".welcome article.active");
   const jargon = /\b(fromPath|view|workflow|process|canal|channel|console|pipeline)\b/i;
+  const ids = ["valley", "bank", "survey", "factory", "sieve", "workshop", "tile"];
   const checkScene = async (n, expected) => {
-    await page.locator(".welcome nav button").nth(n - 1).and(selected).waitFor();
-    assert((await selected.getAttribute("aria-label")).startsWith(await selected.innerText()));
-    assert.match(await story.locator("article").innerText(), expected);
+    const id = ids[n - 1];
+    await page.locator('.welcome article.active[data-story="' + id + '"]').waitFor();
+    await page.locator('.panorama.active[data-scene="' + id + '"] img').evaluate(img => img.decode());
     const text = await story.innerText();
+    assert.match(text, expected);
     assert.doesNotMatch(text, jargon);
     if (n < 6) assert.doesNotMatch(text, /Nextflow/i);
     else assert.match(text, /Nextflow/);
-    assert.equal(await demo.count(), n === 5 ? 1 : 0);
-    await page.waitForFunction(() => document.body.scrollHeight <= innerHeight && document.body.scrollWidth <= innerWidth);
+    assert.equal(await story.locator(".example").count(), n === 5 ? 1 : 0);
+    assert(await story.evaluate(el => {
+      const area = el.getBoundingClientRect();
+      return area.height === innerHeight && Math.abs(area.top) < 1 &&
+        el.scrollWidth <= el.clientWidth && document.body.scrollWidth <= innerWidth;
+    }));
   };
   await checkScene(1, /vallée où tu as grandi/);
-  await page.locator(".welcome .next").click();
+  await page.keyboard.press("PageDown");
   await checkScene(2, /usine désaffectée/);
   await page.keyboard.press("ArrowRight");
   await checkScene(3, /Rachel, ton amie d’enfance/);
   await page.keyboard.press("ArrowLeft");
-  assert.equal(await selected.innerText(), "02");
-  await page.locator(".welcome nav button").nth(3).click();
+  await checkScene(2, /usine désaffectée/);
+  await page.keyboard.press("ArrowDown");
+  await checkScene(3, /Rachel/);
+  await page.keyboard.press("PageDown");
   await checkScene(4, /bénéfices/);
-  await page.locator(".welcome .next").press("Space");
+  await page.keyboard.press("Space");
   await demo.locator(".readings").waitFor();
   await checkScene(5, /écrémeur/);
   assert.match(await demo.innerText(), /10 unités sur 100/);
@@ -61,18 +69,18 @@ try {
   await checkScene(7, /un seul camion/);
   assert.match(await story.innerText(), /Je reste pour t’aider/);
   assert.match(await story.locator("figcaption").innerText(), /42 unités.*10 unités/s);
-  await page.locator(".welcome .back").click();
+  await page.keyboard.press("PageUp");
   await page.keyboard.press("Control+Enter");
   await page.locator(".welcome [lang=en]").press("Space");
   assert.match(await enter.innerText(), /Start/);
   assert.equal(await brand.innerText(), build.beta ? "Zero Emit · Beta" : "Zero Emit");
   await checkScene(6, /software developer/);
   for (const [i, expected] of [/grew up/, /abandoned factory/, /childhood friend/, /profits/, /skimmer/, /cleanup drone/, /one truck/].entries()) {
-    await page.locator(".welcome nav button").nth(i).click();
+    await page.keyboard.press(i === 0 ? "Home" : "PageDown");
     if (i === 4) await demo.locator(".readings").waitFor();
     await checkScene(i + 1, expected);
   }
-  await enter.press("Enter");
+  await page.locator(".launch").press("Enter");
   await page.locator(".briefing").waitFor();
   assert.equal(await page.locator(".briefing .example").count(), 0);
   assert.doesNotMatch(await page.locator(".act-story p").innerText(), jargon);
@@ -95,9 +103,10 @@ try {
   await page.reload();
   await enter.waitFor();
   assert.match(await enter.innerText(), /Resume\s+1\.2/);
-  for (const n of [1, 2, 3, 4, 6, 5]) {
-    await page.locator(".welcome nav button").nth(n - 1).click();
-    await page.locator(".welcome img").evaluate(img => img.decode());
+  await page.locator(".panorama img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("PageDown");
+    await page.locator('.welcome article.active[data-story="' + ids[i + 1] + '"]').waitFor();
   }
   await demo.locator(".readings").waitFor();
   assert.match(await demo.innerText(), /10 of 100 units/);
@@ -124,6 +133,39 @@ try {
   await page.goto(new URL("#/pollutants-map", root).href);
   await page.locator(".head .num").filter({ hasText: "1.2" }).waitFor();
   assert.match(await code.innerText(), /a draft/);
+
+  // Check real wheel gestures separately, with full motion and a tall display.
+  const wheel = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  wheel.on("pageerror", error => errors.push(error.message));
+  wheel.setDefaultTimeout(7500);
+  await wheel.goto(root.href);
+  await wheel.locator(".journey").waitFor();
+  await wheel.mouse.move(660, 300);
+  const settled = i => wheel.waitForFunction(n => {
+    const track = document.querySelector(".journey");
+    return Math.abs(track.scrollTop - track.clientHeight * n) < 1;
+  }, i);
+  await wheel.mouse.wheel(0, 100);
+  await wheel.waitForFunction(() => {
+    const images = document.querySelectorAll(".panorama");
+    return [...images].filter(el => Number(getComputedStyle(el).opacity) > 0).length === 2;
+  });
+  await settled(1);
+  await wheel.mouse.wheel(0, -120);
+  await settled(0);
+  for (let i = 1; i < ids.length; i++) {
+    await wheel.mouse.wheel(0, 1800);
+    await wheel.mouse.wheel(0, 140);
+    await settled(i);
+  }
+  await wheel.locator(".launch.go").waitFor();
+  await wheel.mouse.wheel(0, 45);
+  // A fresh gesture after settling, not momentum, starts the game.
+  await wheel.waitForTimeout(420);
+  assert.equal(await wheel.locator(".journey").count(), 1);
+  await wheel.mouse.wheel(0, 100);
+  await wheel.locator(".screen .goal h1:focus").waitFor();
+  assert.equal(await wheel.locator(".head .num").innerText(), "1.1");
 
   const narrow = await browser.newPage({ viewport: { width: 390, height: 844 } });
   narrow.on("pageerror", error => errors.push(error.message));

@@ -4,12 +4,14 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 
 ## Déroulement pour le joueur
 
-1. `npx zeroemit init` crée un dossier de travail avec un sous-dossier par exercice : le script à compléter, ses données, ses tests nf-test, un fichier d'état.
+1. `zeroemit init` crée un dossier de travail avec un sous-dossier par exercice : le script à compléter, ses données, ses tests nf-test, un fichier d'état.
 2. `zeroemit watch` surveille l'exercice en cours. À chaque sauvegarde : `nextflow lint`, puis `nextflow run`, puis les vérifications du niveau, puis `nf-test test` sur l'exercice (détails plus bas). Le résultat s'affiche dans le même style que le jeu navigateur.
 3. Tests verts : l'exercice est validé, la commande affiche le texte d'histoire et passe au suivant.
-4. Autres commandes : `zeroemit hint` (indice suivant), `zeroemit reset` (restaure l'exercice), `zeroemit list` (exercices par pack et par acte ; la progression viendra avec `init`), `zeroemit doctor` (vérifie Java, Nextflow, nf-test, Docker et leurs versions), `zeroemit --pack <chemin>` (charge un pack de niveaux externe, option répétable ; format dans `07-format-niveau.md`, ADR 0012).
+4. Après une mise à jour des niveaux, `zeroemit sync` ajoute les nouveaux exercices au dossier existant.
 
 ## Dossier d'exercices (en place)
+
+L’option `--pack <dossier>` est répétable lors de l’initialisation. Chaque [pack de niveaux](adr/0012-packs.md) est validé selon le [format de niveau](07-format-niveau.md).
 
 - `zeroemit [--pack <dossier>]... init [dossier]` crée `zeroemit-exercises/` (ou le dossier donné, qui doit être absent ou vide). Il contient un sous-dossier par exercice local, `<pack>/<acte>-<ordre>-<id>` (par exemple `zeroemit/06-01-first-real-run/`) :
   - le code de départ ;
@@ -22,6 +24,19 @@ Le mode local fait jouer les actes 6, 7 et 10 (et le bonus réel de l'acte 8) av
 - `zeroemit reset` réécrit le code de départ et les fichiers du niveau, sans toucher aux autres fichiers (`work/`, notes).
 - `zeroemit list`, dans un dossier d'exercices, marque `✓` ce qui est terminé et `→` l'exercice en cours.
 - Pas encore décidé : comment le paquet npm embarque `levels/`. Aujourd'hui la CLI lit le dossier du dépôt, ce qui suffit dans Codespaces.
+
+## Récupérer les nouveaux exercices
+
+Après une mise à jour, `zeroemit list` affiche le contenu des packs disponibles. Si ton dossier date d’avant l’acte 10, il peut afficher « Les deux ruisseaux » alors que l’exercice manque encore sur disque. Depuis le dossier d’exercices ou un de ses sous-dossiers, lance les commandes suivantes. Si tu utilises [la CLI depuis le dépôt](../README.md), remplace `zeroemit` par `node "$ZE"`.
+
+```sh
+zeroemit sync
+zeroemit list
+```
+
+La commande ne prend aucun argument. Elle relit le pack du jeu et les packs choisis à l’initialisation, dans le même ordre. Chaque nouvel exercice prend sa place selon l’acte et le numéro du niveau. Son README reprend la langue du dossier. Les exercices déjà enregistrés conservent leurs fichiers, leur emplacement et leur progression, y compris les indices et les brouillons. Une seconde synchronisation sans changement ne réécrit rien.
+
+Si le chemin prévu est occupé, même par un dossier vide ou un lien symbolique, la synchronisation s’arrête avant d’installer les nouveaux exercices. Vérifie le chemin indiqué et conserve tes fichiers personnels. Pour restaurer le code de départ d’un exercice déjà enregistré, `zeroemit reset` reste une commande distincte qui **écrase les modifications de cet exercice**.
 
 ## `zeroemit watch` (en place)
 

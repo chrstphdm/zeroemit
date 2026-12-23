@@ -1,17 +1,17 @@
 /**
- * The workspace commands: init, hint, reset. Each returns its exit code and
+ * The workspace commands: init, sync, hint, reset. Each returns its exit code and
  * its text instead of printing, so that tests can run them.
  */
-import { mkdir, readdir } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readdir, rename, rm, rmdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
-import type { Level } from "@zeroemit/levels";
+import { isSafeRelativePath, parseProgress, type Level } from "@zeroemit/levels";
 import type { LoadedPack } from "@zeroemit/levels/node";
 import type { CycleTools } from "./cycle.js";
 import { exerciseDir, needsImage, writeExercise } from "./exercise.js";
 import { IMAGE_TEXT } from "./image.js";
 import type { Lang } from "./i18n.js";
 import { loadPacks } from "./packs.js";
-import { findWorkspace, saveState, targetExercise, type State, type Workspace } from "./state.js";
+import { findWorkspace, saveState, STATE_FILE, targetExercise, type State, type Workspace } from "./state.js";
 import { cycleOnce, nextAfter, watchExercise, type WatchTarget } from "./watch.js";
 
 export interface Output {
@@ -72,6 +72,90 @@ export async function init(cwd: string, target: string | undefined, extraPacks: 
       ? [`${exercises.size} exercice(s) créé(s) dans ${where}.`, `Pour commencer : cd ${join(where, first)}, lis README.md, puis lance « zeroemit watch ».`]
       : [`${exercises.size} exercise(s) created in ${where}.`, `To start: cd ${join(where, first)}, read README.md, then run 'zeroemit watch'.`],
   );
+}
+
+/** Unlike stat, lstat also detects a dangling symbolic link at the destination. */
+async function existing(path: string) {
+  try {
+    return await lstat(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+/** Install only new keys. Reconstruct the playing order without touching old exercise files. */
+export async function sync(cwd: string, lang: Lang): Promise<Output> {
+  const fr = lang === "fr";
+  const conflict = (path: string) => fail([fr
+    ? `Synchronisation refusée. Vérifie le chemin existant ou le lien symbolique « ${path} ».`
+    : `Sync refused. Check the existing path or symbolic link '${path}'.`]);
+  try {
+    const workspace = await findWorkspace(cwd, true);
+    if (!workspace) return notInWorkspace(lang);
+    const { root, state } = workspace;
+    if (!parseProgress(state).ok || Object.values(state.exercises).some((entry) => !entry.dir || !isSafeRelativePath(entry.dir))) {
+      return fail([fr ? "Progression locale invalide." : "Invalid local progress."]);
+    }
+    for (const path of state.packs) {
+      if ((await existing(path))?.isSymbolicLink() || (await existing(join(path, "pack.yaml")))?.isSymbolicLink()) return conflict(path);
+    }
+    const { packs, errors } = await loadPacks(state.packs);
+    if (errors.length) return fail(errors);
+    const exercises: State["exercises"] = Object.create(null);
+    const additions: { dir: string; level: Level }[] = [];
+    const folders = new Set<string>();
+    const reserved = new Set(Object.values(state.exercises).map((entry) => entry.dir));
+    for (const [key, { packId, level }] of exercisesOf(packs)) {
+      if (state.exercises[key]) {
+        exercises[key] = state.exercises[key];
+        continue;
+      }
+      const dir = exerciseDir(packId, level);
+      const parent = join(root, packId);
+      const folder = await existing(parent);
+      if (folder && !folder.isDirectory()) return conflict(packId);
+      if (!folder) folders.add(parent);
+      if (reserved.has(dir) || (await existing(join(root, dir)))) return conflict(dir);
+      exercises[key] = { dir, done: false, hints: 0 };
+      additions.push({ dir, level });
+    }
+    if (!additions.length) return ok([fr ? "Exercices à jour." : "Exercises up to date."]);
+    // Keep progress even if an older exercise is no longer offered by its pack.
+    for (const [key, entry] of Object.entries(state.exercises)) exercises[key] ??= entry;
+
+    const temp = await mkdtemp(join(root, ".zeroemit", "sync-"));
+    const created: string[] = [];
+    const parents: string[] = [];
+    try {
+      await saveState({ root: temp, state: { ...state, exercises } });
+      for (const folder of folders) {
+        await mkdir(folder);
+        parents.push(folder);
+      }
+      for (const { dir, level } of additions) {
+        const path = join(root, dir);
+        await mkdir(path); // Exclusive, even if a directory appeared after preflight.
+        created.push(path);
+        await writeExercise(level, path, state.lang);
+      }
+      const current = await findWorkspace(root, true);
+      if (current?.root !== root || JSON.stringify(current.state) !== JSON.stringify(state)) throw new Error(STATE_FILE);
+      await rename(join(temp, STATE_FILE), join(root, STATE_FILE));
+    } catch (error) {
+      for (const path of created) await rm(path, { recursive: true, force: true });
+      for (const path of parents) await rmdir(path).catch(() => undefined);
+      throw error;
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
+    const dirs = additions.map(({ dir }) => dir);
+    const plural = dirs.length === 1 ? "" : "s";
+    const count = fr ? `${dirs.length} exercice${plural} ajouté${plural}.` : `${dirs.length} exercise${plural} added.`;
+    return ok([count, ...dirs]);
+  } catch (error) {
+    return fail([fr ? "Synchronisation impossible." : "Could not sync exercises.", (error as Error).message]);
+  }
 }
 
 /** The workspace, the exercise to act on (from the folder, else the current one) and its level. */

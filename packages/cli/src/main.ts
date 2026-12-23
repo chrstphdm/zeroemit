@@ -6,7 +6,7 @@
 import { parseArgs } from "node:util";
 import { runChecks } from "./doctor.js";
 import { detectLang, type Text } from "./i18n.js";
-import { hint, init, listInput, reset, watch, type Output } from "./commands.js";
+import { hint, init, listInput, reset, sync, watch, type Output } from "./commands.js";
 import { realTools } from "./runners.js";
 import { formatList } from "./list.js";
 import { formatReport } from "./report.js";
@@ -18,6 +18,7 @@ const USAGE: Text = {
 
 Commandes :
   init [dossier]  crée le dossier d'exercices (par défaut zeroemit-exercises)
+  sync            ajoute les nouveaux exercices des packs déjà choisis
   watch [--once]  lint, pipeline et tests de l'exercice à chaque sauvegarde
   list            liste les exercices, par pack et par acte, avec ta progression
   hint            affiche l'indice suivant de l'exercice en cours
@@ -32,6 +33,7 @@ Options :
 
 Commands:
   init [dir]  creates the exercise folder (zeroemit-exercises by default)
+  sync        adds new exercises from the selected packs
   watch [--once]  lint, pipeline and tests of the exercise on every save
   list        lists the exercises, by pack and act, with your progress
   hint        shows the next hint of the current exercise
@@ -75,6 +77,13 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (command === "init") return print(await init(cwd, positionals[1], values.pack ?? [], lang));
+  if (command === "sync") {
+    if (positionals.length !== 1 || values.pack || values.once) {
+      console.error(lang === "fr" ? "Lance « zeroemit sync » sans argument." : "Run 'zeroemit sync' without arguments.");
+      return 2;
+    }
+    return print(await sync(cwd, lang));
+  }
   if (command === "hint") return print(await hint(cwd, lang));
   if (command === "reset") return print(await reset(cwd, lang));
   if (command === "watch") return print(await watch(cwd, lang, values.once === true, realTools, (lines) => console.log(lines.join("\n"))));

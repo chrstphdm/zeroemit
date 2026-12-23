@@ -2,7 +2,7 @@
  * The player's progress, in `.zeroemit/state.json` at the root of the
  * workspace created by `zeroemit init`.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { LevelProgress, Progress } from "@zeroemit/levels";
 
@@ -29,11 +29,18 @@ export interface Workspace {
 }
 
 /** Finds the workspace containing `from` (its folder or a parent), or null. */
-export async function findWorkspace(from: string): Promise<Workspace | null> {
+export async function findWorkspace(from: string, rejectLinks = false): Promise<Workspace | null> {
   let dir = resolve(from);
   for (;;) {
     try {
-      const state = JSON.parse(await readFile(join(dir, STATE_FILE), "utf8")) as State;
+      const file = join(dir, STATE_FILE);
+      if (rejectLinks) {
+        for (const path of [dir, dirname(file), file]) {
+          const node = await lstat(path);
+          if (path === file ? !node.isFile() : !node.isDirectory()) throw new Error(path);
+        }
+      }
+      const state = JSON.parse(await readFile(file, "utf8")) as State;
       if (state.format !== 1) throw new Error(`${join(dir, STATE_FILE)}: unknown format ${String(state.format)}`);
       return { root: dir, state };
     } catch (error) {

@@ -98,6 +98,14 @@ export const TaskOutputsCheck = Type.Object({
     emit: Type.Optional(Type.String({pattern:"^[A-Za-z_][A-Za-z0-9_]*$"})),
   }, closed),
 }, closed);
+export const TaskRetryCheck = Type.Object({
+  task_retry: Type.Object({
+    process: Identifier,
+    attempts: Type.Literal(2),
+    initial_memory_bytes: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    final_memory_bytes: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+  }, closed),
+}, closed);
 export const TaskRequestCheck = Type.Object({
   task_request: Type.Object({
     process: Identifier,
@@ -158,13 +166,14 @@ export const LaunchViewCheck = Type.Object({
   }, closed),
 }, closed);
 
-export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskRequestCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
+export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskRetryCheck, TaskRequestCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
 
 /** Aggregate resources of the workstation or simulated queue (ADR 0028/0029). */
 export const Infrastructure = Type.Object(
   {
     model: Type.Enum(["local", "slurm"] as const),
     cpus: Type.Integer({ minimum: 1, maximum: 1024 }),
+    minimumTaskMemory: Type.Optional(Type.String({ pattern: "^[1-9][0-9]* ?(KB|MB|GB|TB)$" })),
     memory: Type.String({ pattern: "^[1-9][0-9]* ?(KB|MB|GB|TB)$" }),
   },
   closed,

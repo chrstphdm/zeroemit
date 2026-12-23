@@ -21,3 +21,21 @@ export function checkTaskRequest(request: Request, schedules: readonly Scheduled
   }
   return { ok: total > 0 && matched === total, total, matched };
 }
+
+/** One original task must fail, then its retry must complete. A single
+ * oversized reservation or a second independent task is not a retry. */
+export function checkTaskRetry(rule: Extract<Check, { task_retry: unknown }>["task_retry"], schedules: readonly Scheduled[]) {
+  const relevant = schedules.filter(s => s.process === rule.process);
+  const events = relevant.flatMap(s => s.events);
+  const attempts = events.filter(e => e.phase === "start").length;
+  const [first, failed, second, finished] = events;
+  const settings = relevant[0]?.taskSettings;
+  const before = first && settings?.[first.task];
+  const after = second && settings?.[second.task];
+  const ok = relevant.length === 1 && attempts === rule.attempts && events.length === 4 &&
+    first?.phase === "start" && failed?.phase === "error" && first.task === failed.task &&
+    second?.phase === "start" && finished?.phase === "finish" && second.task === finished.task &&
+    first.task !== second.task && before?.["attempt"] === 1 && after?.["attempt"] === 2 &&
+    before["memory"] === rule.initial_memory_bytes && after["memory"] === rule.final_memory_bytes;
+  return { ok, attempts };
+}

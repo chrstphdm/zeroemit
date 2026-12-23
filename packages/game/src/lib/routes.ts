@@ -42,6 +42,7 @@ export const routes: Readonly<Record<string, Place>> = {
   "share-the-sieve": place(269, 342, "Embarcadère du bac", "Ferry landing"),
   "zero-emit-valley": mill,
   "regional-queue": mill,
+  "retry-upstream": place(212, 285, "Saule du bras ouest", "West branch willow"),
   "station-resources": place(309, 368, "Confluent des deux bras", "River fork"),
 };
 

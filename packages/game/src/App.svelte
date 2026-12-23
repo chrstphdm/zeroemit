@@ -125,7 +125,7 @@
   let ranCode = $state<string | null>(null);
   let codeNow = $state("");
   let supplied = $state("");
-  const documents = $derived(Object.keys(current.files).filter(name => name === "main.nf" || /^modules\/[^/]+\.nf$/.test(name)));
+  const documents = $derived(Object.keys(current.files).filter(name => name === "main.nf" || name === "nextflow.config" || /^modules\/[^/]+\.nf$/.test(name)));
   const editorLabel = $derived(t(lang, current.editable === "main.nf" ? "editor" : "profileEditor"));
   /** The plan of the code in the editor, from a silent run after each clean lint. */
   let plan = $state.raw<{ code: string; trace: Trace } | null>(null);

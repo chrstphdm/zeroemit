@@ -286,6 +286,10 @@
           "minimum": 1,
           "maximum": 1024
         },
+        "minimumTaskMemory": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]* ?(KB|MB|GB|TB)$"
+        },
         "memory": {
           "type": "string",
           "pattern": "^[1-9][0-9]* ?(KB|MB|GB|TB)$"
@@ -516,6 +520,45 @@
                   "emit": {
                     "type": "string",
                     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "task_retry"
+            ],
+            "properties": {
+              "task_retry": {
+                "type": "object",
+                "required": [
+                  "process",
+                  "attempts",
+                  "initial_memory_bytes",
+                  "final_memory_bytes"
+                ],
+                "properties": {
+                  "process": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "attempts": {
+                    "type": "number",
+                    "const": 2
+                  },
+                  "initial_memory_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "final_memory_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
                   }
                 },
                 "additionalProperties": false

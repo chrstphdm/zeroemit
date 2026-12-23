@@ -170,6 +170,16 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     if ("treatment_budget" in check && (level.mode !== "browser" || level.kind !== "optimize")) out.push(issue(["checks",i,"treatment_budget"],"treatment_budget requires a browser optimize level"));
     if ("shared_resource" in check && level.mode !== "browser") out.push(issue(["checks",i,"shared_resource"],"shared_resource is for browser levels only"));
     if ("task_resources" in check && level.mode !== "browser") out.push(issue(["checks",i,"task_resources"],"task_resources is for browser levels only"));
+    if ("task_retry" in check) {
+      const rule = check.task_retry;
+      const minimum = level.infrastructure?.minimumTaskMemory;
+      const bytes = minimum ? Number.parseInt(minimum, 10) * BYTES_PER_UNIT[minimum.slice(-2)]! : 0;
+      if (level.infrastructure?.model !== "slurm" || rule.initial_memory_bytes >= bytes ||
+          rule.final_memory_bytes < bytes || rule.final_memory_bytes >
+            Number.parseInt(level.infrastructure.memory, 10) * BYTES_PER_UNIT[level.infrastructure.memory.slice(-2)]!) {
+        out.push(issue(["checks", i, "task_retry"], "the first request must fall short and the second must fit the simulated queue"));
+      }
+    }
     if ("task_request" in check && (level.mode !== "browser" || level.infrastructure?.model !== "slurm")) {
       out.push(issue(["checks", i, "task_request"], "task_request requires a simulated SLURM queue"));
     }
@@ -189,7 +199,12 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
       out.push(issue(["infrastructure"], "'infrastructure' is for browser levels only: a local level runs on the player's own machine"));
     }
     // The schema guarantees a positive integer and unit. The simulator stores bytes as safe integers.
-    const { memory } = level.infrastructure;
+    const { memory, minimumTaskMemory, model } = level.infrastructure;
+    if (minimumTaskMemory !== undefined && (model !== "slurm" ||
+        Number.parseInt(minimumTaskMemory, 10) * BYTES_PER_UNIT[minimumTaskMemory.slice(-2)]! >
+        Number.parseInt(memory, 10) * BYTES_PER_UNIT[memory.slice(-2)]!)) {
+      out.push(issue(["infrastructure", "minimumTaskMemory"], "the minimum must fit the simulated SLURM queue"));
+    }
     const unit = memory.slice(-2);
     const max = Math.floor(Number.MAX_SAFE_INTEGER / BYTES_PER_UNIT[unit]!);
     if (Number.parseInt(memory, 10) > max) {

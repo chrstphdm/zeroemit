@@ -35,3 +35,25 @@ it("refuses a global SLURM executor, a missing profile and a commented answer", 
     expect(play(config).checks.every(c => c.ok)).toBe(false);
   }
 });
+
+it("does not award the retry challenge for bypassing the first failed attempt", () => {
+  const retry = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/03-retry-upstream.yaml", import.meta.url), "utf8"));
+  if (!retry.ok) throw Error("Invalid retry challenge");
+  const lesson = retry.level;
+  const source = levelSource(lesson);
+  const exercise = (code: string) => runLevel({ ...program(source, code), infrastructure: lesson.infrastructure!,
+    launch: lesson.launch!, checks: lesson.checks, seed: 1 });
+  const result = exercise(source.solution);
+  expect(result.checks.every(c => c.ok)).toBe(true);
+  expect(result.result.producedFiles).toHaveLength(1);
+  expect(result.result.stdout).toEqual(["M01: 31"]);
+  const bypass = exercise(source.solution.replace("4.GB * task.attempt", "8.GB"));
+  expect(bypass.result.stdout).toEqual(result.result.stdout);
+  expect(bypass.checks.find(c => c.kind === "task-retry")).toMatchObject({ ok: false, attempts: 1 });
+  expect(exercise(source.starter).result.status).toBe("error");
+  expect(parseLevel(lessonText("9 GB")).ok).toBe(false);
+  expect(parseLevel(lessonText("4 GB")).ok).toBe(false);
+  function lessonText(minimum: string) {
+    return JSON.stringify({ ...lesson, infrastructure: { ...lesson.infrastructure, minimumTaskMemory: minimum } });
+  }
+});

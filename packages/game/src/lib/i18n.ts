@@ -78,6 +78,7 @@ const UI = {
   openFile: { fr: "Fichier affiché", en: "Displayed file" },
   profileEditor: { fr: "Éditeur, nextflow.config", en: "Editor, nextflow.config" },
   readOnly: { fr: "Lecture seule", en: "Read only" },
+  taskRetry: { fr: "Relancer {name} avec la mémoire demandée", en: "Retry {name} with the requested memory" },
   taskRequest: { fr: "Cœurs, mémoire, temps et file demandés par {name}", en: "Cores, memory, time and queue requested by {name}" },
   nextBrowserAct: { fr: "Suite dans le navigateur", en: "Continue in browser" },
   profileRule: { fr: "SLURM avec le profil, exécution locale par défaut", en: "SLURM with the profile, local by default" },

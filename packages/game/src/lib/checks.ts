@@ -3,7 +3,7 @@
  * every check, passed or not, with a line-by-line comparison for the output
  * checks, so the screen can say exactly what is missing.
  */
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch } from "@zeroemit/levels";
+import { checkTaskRequest, compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
 import type { Score } from "./competition.js";
 import { hasPreparedCulture } from "./compost-lineage.js";
@@ -17,6 +17,7 @@ export type CheckResult =
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
   | { kind: "launch-view"; ok: boolean }
   | { kind: "exit"; want: "success" | "error"; ok: boolean }
+  | { kind: "task-request"; matched: number; total: number; ok: boolean }
   | { kind: "task-outputs"; name: string; matched: number; expected: number; actual: number; ok: boolean }
   | { kind: "task-concurrency"; peak: number; completed: number; limit: number | null; ok: boolean }
   | { kind: "task-resources"; prepared: number; consumed: number; ok: boolean }
@@ -76,6 +77,10 @@ export function evaluateChecks(
       const [source, spec, got] = "stdout" in check ? (["stdout", check.stdout, run.stdout] as const) : (["view", check.view, run.viewLines] as const);
       const unordered = spec.unordered === true;
       return { kind: "lines", source, unordered, ...compareLines(spec.lines, got, unordered) };
+    }
+    if ("task_request" in check) {
+      const match = checkTaskRequest(check.task_request, run.taskSchedules ?? []);
+      return { kind: "task-request", ...match, ok: run.status === "success" && match.ok };
     }
     if ("task_link" in check) {
       const match=checkTaskLink(check.task_link,run.producedFiles??[],run.trace);

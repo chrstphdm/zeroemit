@@ -526,6 +526,51 @@
           {
             "type": "object",
             "required": [
+              "task_request"
+            ],
+            "properties": {
+              "task_request": {
+                "type": "object",
+                "required": [
+                  "process",
+                  "cpus",
+                  "memory_bytes",
+                  "time_ms",
+                  "queue"
+                ],
+                "properties": {
+                  "process": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "cpus": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1024
+                  },
+                  "memory_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "time_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "queue": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
               "task_concurrency"
             ],
             "properties": {

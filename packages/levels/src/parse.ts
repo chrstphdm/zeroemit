@@ -170,6 +170,9 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     if ("treatment_budget" in check && (level.mode !== "browser" || level.kind !== "optimize")) out.push(issue(["checks",i,"treatment_budget"],"treatment_budget requires a browser optimize level"));
     if ("shared_resource" in check && level.mode !== "browser") out.push(issue(["checks",i,"shared_resource"],"shared_resource is for browser levels only"));
     if ("task_resources" in check && level.mode !== "browser") out.push(issue(["checks",i,"task_resources"],"task_resources is for browser levels only"));
+    if ("task_request" in check && (level.mode !== "browser" || level.infrastructure?.model !== "slurm")) {
+      out.push(issue(["checks", i, "task_request"], "task_request requires a simulated SLURM queue"));
+    }
     if ("task_concurrency" in check && level.mode !== "browser") out.push(issue(["checks", i, "task_concurrency"], "task_concurrency is for browser levels only"));
     if ("task_outputs" in check && level.mode !== "browser") {
       out.push(issue(["checks", i, "task_outputs"], "'task_outputs' is for browser levels only"));

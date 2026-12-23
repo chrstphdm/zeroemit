@@ -98,8 +98,8 @@ function reservedIssues(value: unknown, issue: Issuer): LevelIssue[] {
     if (key in value) out.push(issue([key], `field '${key}' is reserved: its format is not specified yet (docs/07-format-niveau.md)`));
   }
   const infrastructure = value["infrastructure"];
-  if (isRecord(infrastructure) && typeof infrastructure["model"] === "string" && infrastructure["model"] !== "local") {
-    out.push(issue(["infrastructure", "model"], `infrastructure model '${infrastructure["model"]}' is reserved: only 'local' is specified yet (ADR 0028)`));
+  if (isRecord(infrastructure) && typeof infrastructure["model"] === "string" && !["local", "slurm"].includes(infrastructure["model"])) {
+    out.push(issue(["infrastructure", "model"], `infrastructure model '${infrastructure["model"]}' is reserved: only 'local' and 'slurm' are specified (ADR 0028)`));
   }
   if (isRecord(value["map"]) && "generator" in value["map"]) {
     out.push(issue(["map", "generator"], "field 'map.generator' is reserved: its format is not specified yet (docs/07-format-niveau.md)"));
@@ -130,6 +130,9 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     if (t.zone !== t.tile[0]) out.push(issue(["map", "tiles", i, "zone"], `zone '${t.zone}' does not match tile '${t.tile}' (expected '${t.tile[0]}')`));
   });
 
+  const variants = [level.starter, level.solution];
+  const hasConfig = level.config !== undefined ||
+    variants.every(code => typeof code !== "string" && Object.hasOwn(code, "nextflow.config"));
   const generated = new Set<string>();
   if (level.config !== undefined) generated.add("nextflow.config");
   for (const key of ["starter", "solution"] as const) {
@@ -137,6 +140,9 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     if (typeof code === "string") {
       generated.add("main.nf");
       continue;
+    }
+    if (level.mode === "browser" && level.config !== undefined && Object.hasOwn(code, "nextflow.config")) {
+      out.push(issue([key, "nextflow.config"], "use either a shared 'config' or a nextflow.config file in each code variant"));
     }
     for (const path of Object.keys(code)) {
       if (!isSafeRelativePath(path)) out.push(issue([key, path], `'${path}' must be a relative path inside the level, without '..'`));
@@ -153,8 +159,8 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
   level.checks.forEach((check, i) => {
     if ("launch_view" in check) {
       if (level.mode !== "browser") out.push(issue(["checks", i, "launch_view"], "'launch_view' is for browser levels only"));
-      if (check.launch_view.launch?.profile !== undefined && level.config === undefined) {
-        out.push(issue(["checks", i, "launch_view", "launch", "profile"], "'launch.profile' needs a 'config' that declares the profile"));
+      if (check.launch_view.launch?.profile !== undefined && !hasConfig) {
+        out.push(issue(["checks", i, "launch_view", "launch", "profile"], "'launch.profile' needs a 'config' or a nextflow.config file in both starter and solution"));
       }
     }
     if ("task_outputs" in check && check.task_outputs.metadata !== undefined && check.task_outputs.metadata.length !== check.task_outputs.contents.length) {
@@ -189,8 +195,8 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
   }
   if (level.launch !== undefined) {
     if (level.mode !== "browser") out.push(issue(["launch"], "'launch' is for browser levels only: a local level passes its options to nf-test (ADR 0028)"));
-    if (level.mode === "browser" && level.launch.profile !== undefined && level.config === undefined) {
-      out.push(issue(["launch", "profile"], "'launch.profile' needs a 'config' that declares the profile (Unknown configuration profile otherwise)"));
+    if (level.mode === "browser" && level.launch.profile !== undefined && !hasConfig) {
+      out.push(issue(["launch", "profile"], "'launch.profile' needs a 'config' or a nextflow.config file in both starter and solution"));
     }
   }
   if (level.mode === "browser" && level.environment !== undefined) {

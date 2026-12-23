@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { levelFiles } from "./files.js";
 import { Settings } from "typebox/system";
 import { describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
@@ -184,6 +185,30 @@ describe("parseLevel", () => {
     expect(found).toEqual([expect.objectContaining({ path: "/stations", message: expect.stringMatching(/reserved/) })]);
   });
 
+  it("accepts a simulated queue and editable profile in each code variant", () => {
+    const world = { model: "slurm", cpus: 4, memory: "8 GB" };
+    const source = (executor: string) => ({
+      "main.nf": "workflow {}",
+      "nextflow.config": `profiles { cluster { process.executor = '${executor}' } }`,
+    });
+    const text = (change: (l: Record<string, any>) => void) => variant(l => {
+      Object.assign(l, { infrastructure: world, launch: { profile: ["cluster"] },
+        starter: source("local"), solution: source("slurm") });
+      change(l);
+    });
+    const parsed = parseLevel(text(() => {}));
+    if (!parsed.ok) throw Error(JSON.stringify(parsed.issues));
+    expect(parsed.level.infrastructure).toEqual(world);
+    for (const variant of ["starter", "solution"] as const) {
+      expect(levelFiles(parsed.level, variant).get("nextflow.config"))
+        .toEqual(source(variant === "solution" ? "slurm" : "local")["nextflow.config"]);
+      expect(issues(text(l => delete l[variant]["nextflow.config"]))[0]?.path).toBe("/launch/profile");
+    }
+    expect(issues(text(l => l["config"] = "process.executor = 'local'"))[0]?.path).toBe("/starter/nextflow.config");
+    expect(issues(text(l => l["infrastructure"].memory = "8192 TB"))[0]?.path).toBe("/infrastructure/memory");
+    expect(issues(text(l => l["infrastructure"].cpus = 0))[0]?.path).toBe("/infrastructure/cpus");
+  });
+
   it("reads the local infrastructure of a browser level and checks it", () => {
     const withWorld = (world: unknown) => variant((l) => (l["infrastructure"] = world));
     const ok = parseLevel(withWorld({ model: "local", cpus: 4, memory: "8 GB" }));
@@ -191,7 +216,7 @@ describe("parseLevel", () => {
     expect(issues(withWorld({ model: "local", cpus: 0, memory: "8 GB" }))[0]!.path).toBe("/infrastructure/cpus");
     expect(issues(withWorld({ model: "local", cpus: 4, memory: "lots" }))[0]!.path).toBe("/infrastructure/memory");
     expect(issues(withWorld({ model: "local", cpus: 4 }))[0]!.message).toMatch(/memory/);
-    expect(issues(withWorld({ model: "slurm" }))).toEqual([expect.objectContaining({ path: "/infrastructure/model", message: expect.stringMatching(/reserved.*only 'local'/) })]);
+    expect(issues(withWorld({ model: "cloud" }))).toEqual([expect.objectContaining({ path: "/infrastructure/model", message: expect.stringMatching(/reserved.*only 'local'/) })]);
     expect(issues(variant((l) => (l["executor"] = "slurm")))[0]!.message).toMatch(/Unknown|additional/i);
   });
 

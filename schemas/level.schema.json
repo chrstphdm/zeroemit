@@ -276,8 +276,10 @@
       ],
       "properties": {
         "model": {
-          "type": "string",
-          "const": "local"
+          "enum": [
+            "local",
+            "slurm"
+          ]
         },
         "cpus": {
           "type": "integer",

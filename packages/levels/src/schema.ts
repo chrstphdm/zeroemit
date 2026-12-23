@@ -151,21 +151,15 @@ export const LaunchViewCheck = Type.Object({
 
 export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
 
-/**
- * The simulated world the player's pipeline runs in (ADR 0028, ADR 0029). Only the
- * `local` model is specified: the resources of the workstation. Other models
- * (`slurm`, `cloud`) are reserved until their PR.
- */
-export const LocalInfrastructure = Type.Object(
+/** Aggregate resources of the workstation or simulated queue (ADR 0028/0029). */
+export const Infrastructure = Type.Object(
   {
-    model: Type.Literal("local"),
+    model: Type.Enum(["local", "slurm"] as const),
     cpus: Type.Integer({ minimum: 1, maximum: 1024 }),
-    // A memory size as `'8 GB'`; read like `as MemoryUnit` by the simulator.
     memory: Type.String({ pattern: "^[1-9][0-9]* ?(KB|MB|GB|TB)$" }),
   },
   closed,
 );
-export const Infrastructure = LocalInfrastructure;
 
 export const Level = Type.Object(
   {

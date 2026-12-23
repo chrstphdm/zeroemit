@@ -14,7 +14,7 @@
 
   interface Props {
     tiles: readonly Tile[];
-    threshold: number;
+    route: string | null;
     lang: Lang;
     /** Tiles named by the console line under the pointer or the focus. */
     lit: ReadonlySet<string>;
@@ -22,7 +22,7 @@
     cleaned?: boolean;
   }
 
-  let { tiles, threshold, lang, lit, cleaned = false }: Props = $props();
+  let { tiles, route, lang, lit, cleaned = false }: Props = $props();
 
   let reduced = $state(false);
   let section: HTMLElement;
@@ -78,10 +78,6 @@
 
   const plotTotal = $derived(tiles.reduce((a, tile) => a + total(tile), 0));
   const present = $derived(POLLUTANTS.filter((p) => tiles.some((tile) => (tile.pollutants[p] ?? 0) > 0)));
-
-  /** Threshold seam: after this many cells in reading order (1 cell = 5 units). */
-  const seam = $derived(Math.round(threshold / CELL));
-  const seamAt = $derived(seam >= 1 && seam <= CELLS ? { x: (((seam - 1) % 4) + 1) * STEP - 2, y: Math.floor((seam - 1) / 4) * STEP } : null);
 
   /** Polluted cells cleared so far by the clean-up. */
   let cleared = $state(0);
@@ -148,7 +144,8 @@
   <div class="head">
     <div>
       <h2 id="plot-title">{t(lang, "plot")}</h2>
-      <p class="meta"><span class="mono">{tiles.length}</span> {t(lang, tiles.length > 1 ? "tiles" : "tile")} · {t(lang, "threshold")} <span class="mono">{threshold}</span></p>
+      <p class="meta"><span class="mono">{tiles.length}</span> {t(lang, tiles.length > 1 ? "tiles" : "tile")}</p>
+      {#if route}<p class="route">{route}</p>{/if}
     </div>
     <p class="score" class:zero={shown === 0}>
       <span class="score-num">{shown}</span>
@@ -194,7 +191,6 @@
                       <rect x={x + SIDE - 1} {y} width="1" height={SIDE} fill="rgb(27 35 48 / 0.35)" />
                     {/if}
                   {/each}
-                  {#if seamAt !== null}<rect class="seam" x={seamAt.x} y={seamAt.y - 1} width="2" height={SIDE + 2} />{/if}
                 </svg>
                 <span class="terrain">{TERRAIN_NAMES[slot.tile.terrain][lang]}</span>
               </button>
@@ -211,9 +207,6 @@
     {#each present as p (p)}
       <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="url(#pxs-{p})" /></svg>{POLLUTANT_NAMES[p][lang]}</li>
     {/each}
-    {#if seamAt !== null}
-      <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="4" width="2" height="10" fill="var(--ink)" /></svg>{t(lang, "thresholdMark", { n: threshold })}</li>
-    {/if}
   </ul>
 </section>
 
@@ -243,6 +236,13 @@
     margin-top: 2px;
     font-size: 13px;
     color: var(--mute);
+  }
+
+  .route {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink2);
+    text-wrap: pretty;
   }
 
   .mono {
@@ -366,10 +366,6 @@
     grid-column: 1 / -1;
     display: block;
     shape-rendering: crispEdges;
-  }
-
-  .seam {
-    fill: var(--ink);
   }
 
   .terrain {

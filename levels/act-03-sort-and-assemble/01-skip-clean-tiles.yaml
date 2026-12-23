@@ -5,27 +5,27 @@ order: 1
 kind: learn
 mode: browser
 title:
-  fr: Laisser les tuiles propres
-  en: Leave the clean tiles
+  fr: Les visites prioritaires
+  en: Priority visits
 story:
   fr: >
-    Les équipes de Rachel perdent du temps à visiter des tuiles sous le seuil. La fonction
-    `readTile` ouvre chaque relevé JSON. Dans la vue Flux, compare le nombre de jetons avant
-    et après `filter` pour voir quelles visites tu peux éviter.
+    Rachel réserve la tournée aux tuiles qui dépassent 10 unités au total. La fonction
+    `readTile` ouvre chaque relevé JSON. Compare les jetons avant et après `filter` dans
+    la vue Flux pour retrouver les visites reportées.
   en: >
-    Rachel’s teams are losing time visiting tiles below the threshold. The `readTile`
-    function opens each JSON reading. Compare the token counts before and after `filter` in
-    the Flow view to see which visits you can save.
+    Rachel is sending the crews to tiles with more than 10 units in total. The `readTile`
+    function opens each JSON reading. Compare tokens before and after `filter` in the Flow
+    view to find the visits that will have to wait.
 goal:
   fr: "Le pipeline affiche les six tuiles. Avec `filter`, ne laisse passer que celles dont la pollution totale dépasse 10."
   en: "The pipeline shows all six tiles. With `filter`, let through only those whose total pollution is above 10."
 debrief:
   fr: >
-    Quatre tuiles dépassent le seuil de 10. A01 atteint 50, A03 12, B01 25 et B03 24. Rachel
-    peut retirer A02 et B02 de la tournée et fixer les priorités.
+    Quatre tuiles sont prioritaires. A01 atteint 50, A03 12, B01 25 et B03 24. A02 et B02
+    attendront avec leurs 4 unités de plastique et 6 unités d’huile.
   en: >
-    Four tiles exceed the threshold of 10. A01 measures 50, A03 12, B01 25 and B03 24. Rachel
-    can take A02 and B02 off the route and set priorities.
+    Four tiles take priority. A01 has 50 units, A03 12, B01 25 and B03 24. A02 and B02
+    will have to wait with their 4 units of plastic and 6 units of oil.
 concepts: [filter, closure, json]
 map:
   threshold: 10

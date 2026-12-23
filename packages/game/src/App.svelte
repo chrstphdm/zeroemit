@@ -22,7 +22,7 @@
   import Patterns from "./components/Patterns.svelte";
   import Rich from "./components/Rich.svelte";
   import { tilesNamed, type CheckResult } from "./lib/checks.js";
-  import { levelsCertified, t } from "./lib/i18n.js";
+  import { levelsCertified, routeNote, t } from "./lib/i18n.js";
   import { consoleTimeline } from "./lib/console-replay.js";
   import { seedMatters } from "./lib/flow.js";
   import { ACT_SCREENS, LEVELS, levelsOfAct, type GameLevel } from "./lib/levels.js";
@@ -683,7 +683,7 @@
         </div>
       </details>
 
-      <DepartureBand tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
+      <DepartureBand tiles={displayedTiles} route={routeNote(lang, level)} {lang} {lit} />
       {#if residueStock !== null}
         <p class="mono" data-stock={stockLabel} style="padding: 0 20px 12px">{t(lang, stockLabel)} : {residueStock} {t(lang, "residueUnits")}</p>
       {/if}

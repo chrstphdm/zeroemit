@@ -9,13 +9,13 @@ title:
   en: Sorting the plot
 story:
   fr: >
-    Rachel doit répartir les barrières entre deux zones. Elle a besoin du nombre de tuiles
-    au-dessus du seuil dans chacune. Sur les nouveaux relevés de A03 et B02, une note attire
+    Pour répartir les barrières entre deux zones, Rachel compte les tuiles qui dépassent
+    10 unités, tous polluants confondus. Sur les relevés de A03 et B02, une note attire
     son attention. Une fine mousse blanche borde les deux tuiles.
   en: >
-    Rachel needs to divide the barriers between two zones. How many tiles in each zone exceed
-    the threshold? A note on the new readings for A03 and B02 catches her eye. A thin line of
-    white foam runs along both tiles.
+    To divide the barriers between two zones, Rachel counts tiles with more than 10 units
+    across all pollutants. A note on the readings for A03 and B02 catches her eye. A thin
+    line of white foam runs along both tiles.
 goal:
   fr: "Le code liste les six tuiles. Ne garde que celles dont la pollution totale dépasse le seuil, puis compte-les par zone."
   en: "The code lists all six tiles. Keep only those whose total pollution is above the threshold, then count them per zone."

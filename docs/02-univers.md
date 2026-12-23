@@ -12,6 +12,8 @@ Dans la vallée, la pollution s’est accumulée au fil des années. Pour écono
 
 Rachel coordonne les équipes de terrain. Elle organise les tournées et transmet les priorités. Le joueur est responsable des données et des flux. Il reçoit les relevés, vérifie ceux qui manquent et dirige les fichiers vers les stations. Rachel s’appuie sur ses résultats pour envoyer les équipes au bon endroit, puis pour suivre les déchets au dépôt.
 
+Rachel ne peut pas envoyer le camion partout le même jour. Le seuil de tournée sert à fixer les priorités. Une tuile peut encore contenir de l’huile sans recevoir le camion. Selon la mission, Rachel compare la quantité d’un polluant ou le total par tuile. Après traitement, elle peut aussi fixer une cible ou un plafond par polluant. La parcelle affiche uniquement la consigne utile à la mission. Les cases arrondies ne permettent pas de placer un trait de seuil exact.
+
 - **La carte** est découpée en **tuiles**. Chaque tuile a un relevé : un petit fichier JSON (identifiant, zone, type de terrain, polluants et concentrations).
 - **La couleur d'une tuile** dit son état : polluée, en cours de traitement, traitée avec des résidus, propre, certifiée.
 - **Le pipeline du joueur** lit les tuiles, les envoie vers des **stations de traitement**, et la carte se nettoie sous ses yeux, tuile par tuile, au rythme des tâches qui se terminent.
@@ -73,7 +75,7 @@ Au premier acte, le joueur compare les relevés à la carte et lit la console. �
 
 | Acte | Indice lu dans les sorties du joueur |
 | --- | --- |
-| 1 | Des traces de polluants éternels sous le seuil, dans plusieurs zones : rien d'alarmant. |
+| 1 | Des traces de polluants éternels sur des tuiles sous le seuil de tournée dans plusieurs zones. |
 | 2 | Avant/après le premier nettoyage de l'équipe de terrain : tout baisse, sauf les polluants éternels. |
 | 3 | Le bilan : ils sont dans toutes les zones. La coordinatrice ouvre la vallée. |
 | 4 | Aucune station ni aucun agent ne les efface ; le filtre à charbon les réduit. |

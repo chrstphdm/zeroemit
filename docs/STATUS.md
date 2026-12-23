@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — La consigne de tournée de Rachel (#68, développement)
+
+Le prologue et les premières missions expliquent pourquoi le camion ne passe pas partout. Une tuile sous le seuil peut encore contenir des polluants. La parcelle indique la mesure et le sens de la consigne en 1.1, 1.3, 1.5, 3.1, 4.1, 4.6, 4.8 et 5.3. Ce dernier niveau lit les paramètres de lancement. Le trait arrondi des tuiles et sa légende ont été retirés. Les autres missions n’affichent aucun seuil générique.
+
+Les 1 000 tests passent, dont deux nouveaux tests sur les consignes dans les deux langues. Types, Svelte, architecture et compilation passent aussi. Les règles et les scripts sont inchangés. Nextflow n’a pas été relancé. La vérification visuelle se fait à l’intégration avec la carte.
+
 ### 2026-12-23 — Carte de campagne à la demande (#68, ADR 0015)
 
 Sur ordinateur, le bouton « Carte » de l’acte ouvre la vallée. Les 29 missions y ont un lieu. Chaque tournée commence au terme de la précédente. Le dépôt, la rivière, le pont et les ateliers restent fixes. La carte et la liste utilisent les mêmes droits d’accès et la même progression. Une coche atteste la certification de la mission, y compris avec aide. Échap rend la main au jeu.

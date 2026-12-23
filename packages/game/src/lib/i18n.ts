@@ -3,7 +3,7 @@
  * files (`fr`/`en` fields); names of pollutants and terrains follow the
  * glossary of docs/02-univers.md.
  */
-import type { Lang, Pollutant, Terrain } from "@zeroemit/levels";
+import type { Lang, Level, Pollutant, Terrain } from "@zeroemit/levels";
 
 export type { Lang };
 
@@ -81,7 +81,6 @@ const UI = {
   },
   plot: { fr: "La parcelle", en: "The plot" },
   plotHelp: { fr: "Les relevés du niveau. Survole une tuile pour le détail.", en: "This level's readings. Hover a tile for the detail." },
-  threshold: { fr: "seuil", en: "threshold" },
   tile: { fr: "tuile", en: "tile" },
   tiles: { fr: "tuiles", en: "tiles" },
   legend: { fr: "Légende des polluants", en: "Pollutant key" },
@@ -91,7 +90,12 @@ const UI = {
   plotUnits: { fr: "unités de pollution", en: "pollution units" },
   plotZone: { fr: "Zone {z}", en: "Zone {z}" },
   plotTotal: { fr: "total {n}", en: "total {n}" },
-  thresholdMark: { fr: "seuil : {n} unités", en: "threshold: {n} units" },
+  oilTruck: { fr: "Camion au-delà de {n} unités d’huile", en: "Truck visits above {n} units of oil" },
+  totalRoute: { fr: "Priorité au-delà de {n} unités au total par tuile", en: "Priority above {n} units in total per tile" },
+  sieveFollowUp: { fr: "Revoir les tuiles avec plus de {n} unités de plastique après tamisage", en: "Revisit tiles with more than {n} units of plastic after sieving" },
+  oilTarget: { fr: "Cible du traitement · {n} unités d’huile", en: "Treatment target · {n} units of oil" },
+  pollutantCap: { fr: "Après traitement, {n} unités maximum par polluant", en: "After treatment, at most {n} units per pollutant" },
+  sieveRoute: { fr: "{budget} passages au-delà de {n} unités de plastique", en: "{budget} stops above {n} units of plastic" },
   plotCleaned: { fr: "Parcelle dépolluée.", en: "Plot cleaned up." },
   console: { fr: "Console", en: "Console" },
   consoleResize: { fr: "Hauteur de la console", en: "Console height" },
@@ -295,6 +299,34 @@ export type UiKey = keyof typeof UI;
 
 export function t(lang: Lang, key: UiKey, vars: Record<string, string | number> = {}): string {
   return UI[key][lang].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}
+
+/** Only show a rule when the mission actually uses it. The map alone cannot tell
+ * a dispatch priority from a treatment target or a limit on the result. */
+export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch">): string | null {
+  const n = level.map.threshold;
+  switch (level.id) {
+    case "a-tile-reading":
+    case "is-it-polluted":
+      return t(lang, "oilTruck", { n });
+    case "sort-the-plot":
+    case "skip-clean-tiles":
+      return t(lang, "totalRoute", { n });
+    case "first-treatment":
+      return t(lang, "sieveFollowUp", { n });
+    case "share-the-culture":
+      return t(lang, "oilTarget", { n });
+    case "choose-treatment":
+      return t(lang, "pollutantCap", { n });
+    case "sieve-on-demand": {
+      const { threshold, budget } = level.launch?.params ?? {};
+      return typeof threshold === "number" && typeof budget === "number"
+        ? t(lang, "sieveRoute", { n: threshold, budget })
+        : null;
+    }
+    default:
+      return null;
+  }
 }
 
 /** "{n} levels certified", with French's singular for 0 and 1. */

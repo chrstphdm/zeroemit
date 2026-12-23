@@ -5,8 +5,8 @@ order: 3
 kind: learn
 mode: browser
 title:
-  fr: Polluée ou pas ?
-  en: Polluted or not?
+  fr: Où envoyer le camion ?
+  en: Where should the truck go?
 story:
   fr: >
     Le camion du séparateur attend sa feuille de route. Il se déplace au-dessus de 10 unités
@@ -20,13 +20,12 @@ goal:
   en: "The code stops at A03, whose reading is empty. Sort each tile by its oil: `polluted`, `below threshold` or `clean`."
 debrief:
   fr: >
-    Seule A01 dépasse le seuil d’hydrocarbures. B02 reste en dessous et A03 ne bloque plus la
-    lecture. La console indique `clean` pour A02, B01 et B03, mais ces tuiles portent
-    d’autres polluants.
+    Seule A01 reçoit le camion. B02 attendra avec ses 6 unités d’huile. Sur A02, B01 et
+    B03, `clean` signifie qu’il n’y a pas d’huile. D’autres polluants y sont encore
+    présents.
   en: >
-    Only A01 exceeds the oil threshold. B02 stays below it and A03 no longer interrupts the
-    check. The console says `clean` for A02, B01 and B03, but these tiles still have other
-    pollutants.
+    Only A01 gets a visit. B02 will have to wait with its 6 units of oil. On A02, B01 and
+    B03, `clean` means there’s no oil. Other pollutants are still there.
 concepts: [if-else, comparison, safe-navigation, elvis, each]
 map:
   threshold: 10

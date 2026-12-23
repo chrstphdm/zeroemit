@@ -20,11 +20,11 @@ goal:
   en: "Turn the culture channel into a value channel with first(). Keep the shared target via channel.value(15). All three tasks must use the same culture and target."
 debrief:
   fr: >
-    Les trois tâches ont partagé une culture et un seuil. A01 descend à 30, A02 à 24 et A03 à
-    15. Rachel sait maintenant dans quel cas une seule livraison suffit.
+    Les trois tâches ont partagé une culture et la même cible de 15 unités d’huile. A01
+    descend à 30, A02 à 24 et A03 à 15. Seule A03 atteint la cible en un passage.
   en: >
-    All three tasks shared one culture and one threshold. A01 drops to 30, A02 to 24 and A03
-    to 15. Rachel now knows when a single delivery is enough.
+    All three tasks shared one culture and a target of 15 units of oil. A01 drops to 30,
+    A02 to 24 and A03 to 15. Only A03 reaches the target in one pass.
 concepts: [process, first, value-channel]
 map:
   threshold: 15

@@ -9,23 +9,24 @@ title:
   en: A first reading
 story:
   fr: >
-    Près d’un ancien dépôt, une équipe a mesuré 42 unités d’hydrocarbures. Rachel coordonne
-    les équipes de terrain. Pour envoyer des renforts au bon endroit, elle te demande une
-    ligne qui indique la tuile, sa zone et la quantité relevée.
+    Rachel coordonne les équipes de terrain. Elle n’a qu’un camion pour la vallée. Ce
+    matin, priorité aux tuiles où l’huile dépasse 10 unités. Près du dépôt, l’équipe en
+    mesure 42. Transmets à Rachel la tuile, sa zone et la quantité sur une seule ligne.
   en: >
-    A team found 42 units of oil near an old storage site. Rachel coordinates the field
-    teams. To send help to the right spot, she asks you for a single line showing the tile,
-    its zone and the amount recorded.
+    Rachel coordinates the field crews. She has one truck for the whole valley. This
+    morning, tiles with more than 10 units of oil come first. The crew measured 42 by the
+    depot. Send Rachel the tile, its zone and the amount on one line.
 goal:
   fr: "Le relevé affiche `${tile}` au lieu de `A01`. Corrige la chaîne pour qu'elle affiche les valeurs des variables."
   en: "The reading prints `${tile}` instead of `A01`. Fix the string so it prints the variables' values."
 debrief:
   fr: >
-    A01, zone A, 42 unités d’hydrocarbures. C’est plus de quatre fois le seuil de 10.
-    L’équipe a trouvé la tuile et t’envoie le relevé complet.
+    A01, zone A, 42 unités d’hydrocarbures. Rachel inscrit A01 sur la tournée du camion.
+    Même sous le seuil de 10, il peut rester de l’huile. Et que contient le reste du
+    relevé ?
   en: >
-    A01, zone A, 42 units of oil. That’s more than four times the threshold of 10. The team
-    has found the tile and sent you the full reading.
+    A01, zone A, 42 units of oil. Rachel adds A01 to the truck’s route. Even below the
+    threshold of 10, a tile can still have oil on it. What else does the reading tell us?
 concepts: [def, gstring, println]
 map:
   threshold: 10

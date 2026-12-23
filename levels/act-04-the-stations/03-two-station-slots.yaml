@@ -20,10 +20,10 @@ goal:
 debrief:
   fr: >
     Les quatre tuiles ont été traitées, deux à la fois au maximum. A01 descend à 10, A02 à
-    28, A03 à 5 et A04 à 14. Sur l’argile, seule A02 dépasse encore le seuil.
+    28, A03 à 5 et A04 à 14. C’est sur A02 qu’il reste le plus de plastique.
   en: >
-    All four tiles were treated, at most two at a time. A01 drops to 10, A02 to 28, A03 to 5
-    and A04 to 14. On clay, only A02 still exceeds the threshold.
+    All four tiles were treated, at most two at a time. A01 drops to 10, A02 to 28, A03 to
+    5 and A04 to 14. A02 has the most plastic left.
 concepts: [process, maxForks, tuple]
 map:
   threshold: 15

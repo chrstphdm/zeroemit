@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Level } from "@zeroemit/levels";
   import { onMount, tick } from "svelte";
-  import { t, levelsCertified, type Lang } from "../lib/i18n.js";
+  import { t, levelsCertified, routeNote, type Lang } from "../lib/i18n.js";
   import { levelsOfAct, PROLOGUE as scenes } from "../lib/levels.js";
   import type { SimClient } from "../lib/sim-client.js";
   import { illustrations } from "../lib/prologue.js";
@@ -21,8 +21,8 @@
     onenter: () => void;
   } = $props();
 
-  const first = levelsOfAct(1)[0]?.level.map;
-  const tile = first?.tiles[0];
+  const first = levelsOfAct(1)[0]?.level;
+  const tile = first?.map.tiles[0];
   let page = $state(0);
   const scene = $derived(scenes[page]!);
   const art = $derived(illustrations.get(scene.id));
@@ -62,12 +62,13 @@
   {#if art}
     <img class="panorama" src={art} alt="" />
   {:else if first && tile && tile.pollutants.oil !== undefined}
+    {@const route = routeNote(lang, first)}
     <figure>
       <div class="sketch"><FirstTile id={tile.tile} /></div>
       <figcaption>
         <strong>{t(lang, "welcomeTile", { id: tile.tile })}</strong>
         <span>{t(lang, "welcomeOil", { n: tile.pollutants.oil })}</span>
-        <span>{t(lang, "thresholdMark", { n: first.threshold })}</span>
+        {#if route}<span>{route}</span>{/if}
       </figcaption>
     </figure>
   {/if}

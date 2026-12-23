@@ -63,6 +63,8 @@ jobs:
           java-version: "21"
       - name: Nextflow and nf-test at the pinned versions
         run: bash .devcontainer/install-nextflow.sh
+      - name: Apptainer for the sealed station kit
+        run: bash .devcontainer/install-apptainer.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - name: Local levels pass with the real Nextflow and nf-test

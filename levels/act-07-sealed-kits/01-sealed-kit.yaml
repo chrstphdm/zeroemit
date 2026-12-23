@@ -12,17 +12,19 @@ story:
     Charles te lit ses chiffres au téléphone. Tu lui fais répéter le deuxième. Même
     script, mêmes relevés de la zone F. En vérifiant vos installations, vous trouvez
     deux versions du programme qui simule le séparateur. Sur le nouvel ordinateur du
-    dépôt, la commande `station` manque carrément. La région vous envoie un kit scellé,
-    une image Docker contenant les programmes des stations.
+    dépôt, la commande `station` manque carrément. Quand tu lances `zeroemit watch`,
+    la CLI prépare un kit scellé. Ce fichier SIF contient les programmes des stations.
+    Dans `nextflow.config`, `params.kit` indique son emplacement. Charles a reçu le même kit.
   en: >
     Charles reads his figures over the phone. You ask him to repeat the second one. Same
     script, same readings from zone F. You check both computers and find two versions of
     the program that simulates the separator. The new computer at the depot has no
-    `station` command at all. The region sends you a sealed kit, a Docker image
-    containing the station programs.
+    `station` command at all. When you start `zeroemit watch`, the CLI builds a sealed kit.
+    This SIF file contains the station programs. In `nextflow.config`, `params.kit`
+    points to it. Charles has the same kit.
 goal:
-  fr: "Active Docker et fais tourner le séparateur dans l’image `localhost/zeroemit-stations:1` préparée par `zeroemit`."
-  en: "Enable Docker and run the separator in the `localhost/zeroemit-stations:1` image prepared by `zeroemit`."
+  fr: "Active Apptainer et fais tourner le séparateur dans le kit désigné par `params.kit`."
+  en: "Enable Apptainer and run the separator in the kit specified by `params.kit`."
 debrief:
   fr: >
     F01, F02, F03. Cette fois, quand Charles te lit ses chiffres, tu peux finir la ligne à
@@ -30,7 +32,7 @@ debrief:
   en: >
     F01, F02, F03. This time you can finish reading each line for Charles. He asks whether
     the digester comes in the kit too.
-concepts: [container, docker]
+concepts: [container, apptainer]
 environment:
   station: container
 map:
@@ -63,8 +65,7 @@ starter:
         SEPARATE.out.treated.map { f -> f.name }.view()
     }
   nextflow.config: |
-    // When tasks run in Docker, the files they write belong to you, not to root.
-    docker.runOptions = '-u $(id -u):$(id -g)'
+    params.kit = "file://${env('HOME')}/.cache/zeroemit/zeroemit-stations-1.sif"
 checks:
   - view:
       unordered: true
@@ -102,17 +103,17 @@ hints:
       The command does not exist on the machine; it only exists in the image.
   - fr: >
       Deux réglages : la directive `container` dit dans quelle image tourne un process, et
-      `docker.enabled = true` dans nextflow.config demande à Nextflow d'utiliser Docker.
+      `apptainer.enabled = true` dans nextflow.config demande à Nextflow d'utiliser Apptainer.
     en: >
       Two settings: the `container` directive says which image a process runs in, and
-      `docker.enabled = true` in nextflow.config asks Nextflow to use Docker.
-  - fr: "Ajoute `container 'localhost/zeroemit-stations:1'` sous le `tag` de SEPARATE, et la ligne `docker.enabled = true` dans nextflow.config."
-    en: "Add `container 'localhost/zeroemit-stations:1'` below the `tag` of SEPARATE, and the line `docker.enabled = true` in nextflow.config."
+      `apptainer.enabled = true` in nextflow.config asks Nextflow to use Apptainer.
+  - fr: "Ajoute `container params.kit` sous le `tag` de SEPARATE, et la ligne `apptainer.enabled = true` dans nextflow.config."
+    en: "Add `container params.kit` below the `tag` of SEPARATE, and the line `apptainer.enabled = true` in nextflow.config."
 solution:
   main.nf: |
     process SEPARATE {
         tag "${reading.baseName}"
-        container 'localhost/zeroemit-stations:1'
+        container params.kit
 
         input:
         path reading
@@ -133,9 +134,8 @@ solution:
         SEPARATE.out.treated.map { f -> f.name }.view()
     }
   nextflow.config: |
-    // When tasks run in Docker, the files they write belong to you, not to root.
-    docker.runOptions = '-u $(id -u):$(id -g)'
-    docker.enabled = true
+    params.kit = "file://${env('HOME')}/.cache/zeroemit/zeroemit-stations-1.sif"
+    apptainer.enabled = true
 docs:
-  - https://www.nextflow.io/docs/latest/container.html#docker
+  - https://docs.seqera.io/nextflow/container/apptainer
   - https://www.nextflow.io/docs/latest/reference/process.html#container

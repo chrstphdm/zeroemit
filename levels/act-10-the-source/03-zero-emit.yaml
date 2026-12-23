@@ -49,7 +49,7 @@ map:
     - {tile: S01, zone: S, terrain: rock, pollutants: {forever: 60}}
 config: |
   process.executor = 'local'
-  docker.enabled = false
+  apptainer.enabled = false
 files:
   map/drone.csv: |
     tile,forever
@@ -176,7 +176,7 @@ tests:
     }
   tests/nextflow.config: |
     process.executor = 'local'
-    docker.enabled = false
+    apptainer.enabled = false
   tests/close_round.nf.test: |
     nextflow_workflow {
         name "Pond and stream balance"

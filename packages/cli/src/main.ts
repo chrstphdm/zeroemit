@@ -23,7 +23,7 @@ Commandes :
   list            liste les exercices, par pack et par acte, avec ta progression
   hint            affiche l'indice suivant de l'exercice en cours
   reset           remet le code de départ de l'exercice en cours
-  doctor          vérifie Java, Nextflow, nf-test, Node et Docker
+  doctor          vérifie Java, Nextflow, nf-test, Node et Apptainer
   help            affiche cette aide
 
 Options :
@@ -38,7 +38,7 @@ Commands:
   list        lists the exercises, by pack and act, with your progress
   hint        shows the next hint of the current exercise
   reset       restores the starting code of the current exercise
-  doctor      checks Java, Nextflow, nf-test, Node and Docker
+  doctor      checks Java, Nextflow, nf-test, Node and Apptainer
   help        shows this help
 
 Options:

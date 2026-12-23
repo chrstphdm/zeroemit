@@ -30,7 +30,7 @@ goal:
     `[lettre, forever en amont, forever en aval]`. La seconde sortie indique le
     plastique restant par site. Dans `tests/trace_source.nf.test`, vérifie ces
     quantités pour détecter un tamis en panne.
-    Le module indique l’image du kit pour la suite. Ici, Docker est désactivé
+    Le module indique l’image du kit pour la suite. Ici, Apptainer est désactivé
     et Nextflow utilise `bin/station` en local.
   en: >
     Import `SIEVE` from `./modules/sieve` and send all four readings through it
@@ -38,7 +38,7 @@ goal:
     `[letter, upstream forever, downstream forever]`. The second output shows
     the plastic left at each site. Check those amounts in
     `tests/trace_source.nf.test` to catch a faulty sieve.
-    The module names the kit image for later. Docker is disabled here
+    The module names the kit image for later. Apptainer is disabled here
     and Nextflow runs `bin/station` locally.
 debrief:
   fr: >
@@ -63,12 +63,13 @@ map:
     - {tile: R02, zone: R, terrain: sand, pollutants: {plastics: 80, forever: 38}}
 config: |
   process.executor = 'local'
-  docker.enabled = false
+  apptainer.enabled = false
+  params.kit = "file://${env('HOME')}/.cache/zeroemit/zeroemit-stations-1.sif"
 files:
   modules/sieve.nf: |
     process SIEVE {
         tag "${reading.baseName}"
-        container 'localhost/zeroemit-stations:1'
+        container params.kit
 
         input:
         path reading
@@ -174,7 +175,7 @@ tests:
     }
   tests/nextflow.config: |
     process.executor = 'local'
-    docker.enabled = false
+    apptainer.enabled = false
 hints:
   - fr: >
       Importe `SIEVE` avant le workflow. Dans sa section `main`, appelle le

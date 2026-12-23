@@ -205,7 +205,7 @@ export async function reset(cwd: string, lang: Lang): Promise<Output> {
 /**
  * `zeroemit watch`: one cycle with `once` (exit 0 when the exercise passes,
  * 1 otherwise), else watch the folder until it passes. An exercise whose
- * stations run in a container first gets the stations image (ADR 0013).
+ * stations run in a container first gets the stations image (ADR 0034).
  */
 export async function watch(cwd: string, lang: Lang, once: boolean, tools: CycleTools, print: (lines: string[]) => void): Promise<Output> {
   const found = await resolveExercise(cwd, lang);
@@ -213,7 +213,7 @@ export async function watch(cwd: string, lang: Lang, once: boolean, tools: Cycle
   const { workspace, key, level, levels } = found;
   if (needsImage(level)) {
     const image = await tools.ensureImage(() => print([IMAGE_TEXT.building[lang]]));
-    if (image.status === "no-docker") return fail([IMAGE_TEXT.noDocker[lang]]);
+    if (image.status === "no-apptainer") return fail([IMAGE_TEXT.noApptainer[lang]]);
     if (image.status === "failed") return fail([IMAGE_TEXT.failed[lang], image.output.trimEnd()]);
     if (image.status === "built") print([IMAGE_TEXT.built[lang]]);
   }

@@ -16,7 +16,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0010](0010-analyseur-syntaxique.md) | Analyseur syntaxique : grammaire ANTLR officielle | Accepté |
 | [0011](0011-stations.md) | Stations de traitement : contrat et modèle | Accepté |
 | [0012](0012-packs.md) | Packs de niveaux, version 1 | Accepté |
-| [0013](0013-image-stations.md) | Image de conteneur des stations et champ `environment` | Accepté |
+| [0013](0013-image-stations.md) | Image de conteneur des stations et champ `environment` | Accepté, moteur remplacé par 0034 |
 | [0014](0014-tests-du-joueur.md) | Vérifier les tests écrits par le joueur : stations défaillantes | Accepté |
 | [0015](0015-ecran-de-niveau.md) | Écran de niveau : départ, flux, bidons | Accepté |
 | [0016](0016-trace-execution.md) | Trace d'exécution du simulateur | Accepté |
@@ -38,6 +38,7 @@ Une décision structurante = un fichier `NNNN-titre-court.md`, jamais réécrit 
 | [0031](0031-debrief-et-ecrans-d-acte.md) | Débrief de niveau et écrans d'acte | Accepté |
 | [0032](0032-listes-de-fichiers-et-stage-as.md) | Listes de fichiers et renommage à l’entrée d’une tâche | Accepté |
 | [0033](0033-fichiers-de-terrain.md) | Les fichiers de la tournée | Proposé |
+| [0034](0034-apptainer.md) | Kit des stations au format SIF avec Apptainer | Accepté |
 
 ## Gabarit
 

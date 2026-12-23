@@ -153,7 +153,7 @@ describe("parseLevel", () => {
       parseLevel(variant((l) => Object.assign(l, { mode: "local", tests: { "tests/main.nf.test": "x" }, environment: { station } })));
     expect(local("container").ok).toBe(true);
     expect(local("bin").ok).toBe(true);
-    expect(local("docker").ok).toBe(false);
+    expect(local("apptainer").ok).toBe(false);
     const browser = issues(variant((l) => (l["environment"] = { station: "container" })));
     expect(browser.map((i) => [i.path, i.message])).toEqual([
       ["/environment", "'environment' is for local levels only: the browser simulates the stations"],
@@ -170,7 +170,7 @@ describe("parseLevel", () => {
     expect(parseLevel(local(() => {})).ok).toBe(true);
     expect(issues(local((l) => (l["checks"].at(-1).catches_fault = "mixer"))).map((i) => i.path)).toEqual(["/checks/2/catches_fault"]);
     expect(issues(local((l) => (l["environment"] = { station: "container" }))).map((i) => [i.path, i.message])).toEqual([
-      ["/checks/2/catches_fault", "'catches_fault' needs the stations of bin/: Docker does not pass ZEROEMIT_FAULTY_STATION to the container (ADR 0014)"],
+      ["/checks/2/catches_fault", "'catches_fault' needs the stations of bin/: fault injection is restricted to local commands (ADR 0014)"],
     ]);
     const browser = issues(variant((l) => l["checks"].push({ catches_fault: "separator" })));
     expect(browser.map((i) => i.message)).toEqual(["'catches_fault' is for local levels only: it reruns the nf-test tests with a faulty station"]);

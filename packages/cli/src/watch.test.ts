@@ -38,7 +38,7 @@ function tools(
     ensureImage: async (onBuild) => {
       calls.push("image");
       if (over.image === "built") onBuild();
-      return { status: over.image ?? "present", output: "docker: build failed" };
+      return { status: over.image ?? "present", output: "apptainer: build failed" };
     },
   };
 }
@@ -168,15 +168,15 @@ describe("zeroemit watch on an exercise whose stations run in a container", () =
     const printed: string[] = [];
     expect((await watch(exercise, "fr", true, tools({ image: "built" }, calls), (l) => printed.push(...l))).code).toBe(0);
     expect(calls).toEqual(["image", "lint", "run", "test"]);
-    expect(printed[0]).toMatch(/^Construction de l'image des stations localhost\/zeroemit-stations:\d+/);
-    expect(printed[1]).toMatch(/^Image localhost\/zeroemit-stations:\d+ construite\.$/);
+    expect(printed[0]).toMatch(/^Construction de l'image des stations zeroemit-stations-\d+\.sif/);
+    expect(printed[1]).toMatch(/^Image zeroemit-stations-\d+\.sif construite\.$/);
   });
 
-  it("stops with an explanation without Docker or when the build fails", async () => {
+  it("stops with an explanation without Apptainer or when the build fails", async () => {
     const exercise = await containerExercise();
-    const noDocker = await watch(exercise, "en", true, tools({ image: "no-docker" }), () => {});
-    expect(noDocker).toEqual({ code: 1, out: [], err: [expect.stringMatching(/^This exercise runs the stations in a container: it needs Docker/)] });
+    const noApptainer = await watch(exercise, "en", true, tools({ image: "no-apptainer" }), () => {});
+    expect(noApptainer).toEqual({ code: 1, out: [], err: [expect.stringMatching(/^This exercise needs Apptainer on Linux/)] });
     const failed = await watch(exercise, "fr", true, tools({ image: "failed" }), () => {});
-    expect(failed.err).toEqual([expect.stringMatching(/^La construction de l'image .* a échoué :$/), "docker: build failed"]);
+    expect(failed.err).toEqual([expect.stringMatching(/^La construction de l'image .* a échoué :$/), "apptainer: build failed"]);
   });
 });

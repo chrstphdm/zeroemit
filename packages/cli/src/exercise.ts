@@ -1,7 +1,7 @@
 /**
  * An exercise on disk: the files of a local level (levelFiles), the
  * `station` command in bin/ (Nextflow puts bin/ on the PATH of tasks) unless
- * the level takes it from the stations image (ADR 0013), and a README with
+ * the level takes it from the stations image (ADR 0034), and a README with
  * the story and the goal.
  */
 import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
@@ -11,7 +11,7 @@ import type { Level } from "@zeroemit/levels";
 import { writeLevelFiles } from "@zeroemit/levels/node";
 import type { Lang } from "./i18n.js";
 
-/** True when the tasks of the level take `station` from the stations image (ADR 0013). */
+/** True when the tasks of the level take `station` from the stations image (ADR 0034). */
 export function needsImage(level: Level): boolean {
   return level.environment?.station === "container";
 }

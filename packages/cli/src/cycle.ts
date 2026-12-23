@@ -25,7 +25,7 @@ export interface CycleTools {
   /** `nf-test test`, with ZEROEMIT_FAULTY_STATION set when `faultyStation` is given. */
   test: (dir: string, faultyStation?: Station) => Promise<{ exit: number; output: string }>;
   readScript: (dir: string) => Promise<string>;
-  /** Builds the stations image if missing (ADR 0013); `onBuild` is called before a build. */
+  /** Builds the stations image if missing (ADR 0034); `onBuild` is called before a build. */
   ensureImage: (onBuild: () => void) => Promise<ImageResult>;
 }
 

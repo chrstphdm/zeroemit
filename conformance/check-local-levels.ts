@@ -9,8 +9,8 @@
  *   fails or lets a `catches_fault` station's fault through.
  *
  * Requires the pinned Nextflow, nf-test, Node and a build (pnpm build).
- * Levels whose stations run in a container (ADR 0013) also need Docker: the
- * stations image is built first. Without Docker they are skipped, except on
+ * Levels whose stations run in a container (ADR 0034) also need Apptainer: the
+ * stations image is built first. Without Apptainer they are skipped, except on
  * CI (CI=true), where that is a failure.
  *
  * Usage: node conformance/check-local-levels.ts [level.yaml...]
@@ -93,11 +93,11 @@ for (const { file, level } of pack.levels) {
   if (only.length > 0 && !only.includes(join(root, "levels", file))) continue;
   if (needsImage(level)) {
     image ??= await ensureImage(() => console.log("building the stations image..."));
-    if (image.status === "no-docker" && process.env["CI"] !== "true") {
-      console.log(`skip  levels/${file} (needs Docker)`);
+    if (image.status === "no-apptainer" && process.env["CI"] !== "true") {
+      console.log(`skip  levels/${file} (needs Apptainer)`);
       continue;
     }
-    if (image.status === "no-docker" || image.status === "failed") {
+    if (image.status === "no-apptainer" || image.status === "failed") {
       console.log(`FAIL  levels/${file}\n      stations image: ${image.status}\n      ${image.output.replace(/\n/g, "\n      ")}`);
       failed++;
       continue;

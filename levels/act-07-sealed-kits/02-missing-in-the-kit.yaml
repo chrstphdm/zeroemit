@@ -77,13 +77,12 @@ starter:
         FINISH.out.cleaned.map { f -> f.text.replaceAll('\\s', '') }.view()
     }
   nextflow.config: |
-    docker.enabled = true
-    // When tasks run in Docker, the files they write belong to you, not to root.
-    docker.runOptions = '-u $(id -u):$(id -g)'
+    params.kit = "file://${env('HOME')}/.cache/zeroemit/zeroemit-stations-1.sif"
+    apptainer.enabled = true
 
     process {
         withName: SEPARATE {
-            container = 'localhost/zeroemit-stations:1'
+            container = params.kit
         }
     }
 checks:
@@ -132,19 +131,18 @@ hints:
     en: >
       In nextflow.config, the `withName: SEPARATE` selector gives the image to the separator only.
       FINISH therefore runs on the machine, where `station` does not exist.
-  - fr: "Remplace le bloc `withName: SEPARATE { … }` par `container = 'localhost/zeroemit-stations:1'` directement dans `process { }` : tous les process en profitent."
-    en: "Replace the `withName: SEPARATE { … }` block with `container = 'localhost/zeroemit-stations:1'` directly inside `process { }`: every process gets it."
+  - fr: "Remplace le bloc `withName: SEPARATE { … }` par `container = params.kit` directement dans `process { }` : tous les process en profitent."
+    en: "Replace the `withName: SEPARATE { … }` block with `container = params.kit` directly inside `process { }`: every process gets it."
 solution:
   main.nf: *main
   nextflow.config: |
-    docker.enabled = true
-    // When tasks run in Docker, the files they write belong to you, not to root.
-    docker.runOptions = '-u $(id -u):$(id -g)'
+    params.kit = "file://${env('HOME')}/.cache/zeroemit/zeroemit-stations-1.sif"
+    apptainer.enabled = true
 
     process {
-        container = 'localhost/zeroemit-stations:1'
+        container = params.kit
     }
 docs:
-  - https://www.nextflow.io/docs/latest/container.html#docker
+  - https://docs.seqera.io/nextflow/container/apptainer
   - https://www.nextflow.io/docs/latest/config.html#process-selectors
   - https://www.nextflow.io/docs/latest/cache-and-resume.html#work-directory

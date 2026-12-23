@@ -1,6 +1,6 @@
 /** Runs the version command of each tool, never waiting for input, 30 s at most. */
 import { spawnSync } from "node:child_process";
-import { STATIONS_IMAGE } from "@zeroemit/stations";
+import { imagePath } from "./image.js";
 import type { ToolOutput, ToolOutputs } from "./doctor.js";
 
 function output(command: string, args: string[]): ToolOutput {
@@ -21,7 +21,7 @@ export function readToolOutputs(): ToolOutputs {
     nextflow: output("nextflow", ["-v"]),
     nfTest: output("nf-test", ["version"]),
     node: process.version,
-    docker: output("docker", ["version", "--format", "{{.Server.Version}}"]),
-    stationsImage: output("docker", ["image", "inspect", "--format", "{{.Id}}", STATIONS_IMAGE]),
+    apptainer: output("apptainer", ["version"]),
+    stationsImage: output("apptainer", ["inspect", imagePath()]),
   };
 }

@@ -15,8 +15,8 @@ export interface ToolOutputs {
   nextflow: ToolOutput;
   nfTest: ToolOutput;
   node: ToolOutput;
-  docker: ToolOutput;
-  /** `docker image inspect` of the stations image (ADR 0013). */
+  apptainer: ToolOutput;
+  /** `apptainer inspect` of the stations image (ADR 0034). */
   stationsImage: ToolOutput;
 }
 
@@ -31,8 +31,8 @@ export interface CheckResult {
 }
 
 export const CODESPACES: Text = {
-  fr: "Ou ouvre le dépôt Zero Emit dans GitHub Codespaces : tout y est installé.",
-  en: "Or open the Zero Emit repository in GitHub Codespaces: everything is installed there.",
+  fr: "Ou ouvre le dépôt Zero Emit dans GitHub Codespaces pour les exercices sans conteneur.",
+  en: "Or open the Zero Emit repository in GitHub Codespaces for exercises without containers.",
 };
 
 /** `java -version` prints `openjdk version "21.0.5" ...` (or `"1.8.0_..."` for Java 8). */
@@ -133,21 +133,21 @@ export function runChecks(outputs: ToolOutputs): CheckResult[] {
         },
   );
 
-  const docker = outputs.docker === null ? null : firstVersion(outputs.docker);
+  const apptainer = outputs.apptainer === null ? null : firstVersion(outputs.apptainer);
   results.push(
-    docker !== null
-      ? { tool: "docker", status: "ok", found: docker, fix: null }
+    apptainer !== null
+      ? { tool: "apptainer", status: "ok", found: apptainer, fix: null }
       : {
-          tool: "docker",
+          tool: "apptainer",
           status: "warn",
           found: "-",
           fix: {
-            fr: "Docker (démon lancé) n'est nécessaire qu'à partir de l'acte 7 : https://docs.docker.com/get-started/get-docker/.",
-            en: "Docker (with its daemon running) is only needed from act 7: https://docs.docker.com/get-started/get-docker/.",
+            fr: "Les exercices 7.1 et 7.2 nécessitent Apptainer sous Linux. Voir le guide du mode local.",
+            en: "Exercises 7.1 and 7.2 need Apptainer on Linux. See the local mode guide.",
           },
         },
   );
-  if (docker !== null) {
+  if (apptainer !== null) {
     results.push(
       outputs.stationsImage !== null
         ? { tool: "image", status: "ok", found: STATIONS_IMAGE, fix: null }

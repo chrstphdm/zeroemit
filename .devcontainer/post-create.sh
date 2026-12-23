@@ -14,6 +14,7 @@ export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 PNPM_VERSION="$(node -p 'require("./package.json").packageManager.split("@")[1]')"
 
 bash .devcontainer/install-nextflow.sh
+ZEROEMIT_DEVCONTAINER=true bash .devcontainer/install-apptainer.sh
 
 echo "==> pnpm ${PNPM_VERSION} (Corepack)"
 # Node 24 ships Corepack, and the node feature already puts its pnpm shim on

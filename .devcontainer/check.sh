@@ -66,16 +66,11 @@ else
   fail "pnpm: want ${want_pnpm:-?}, got '${got_pnpm:-not found}'"
 fi
 
-# Docker: the daemon (docker-in-docker) can take a few seconds to start.
-docker_ok=0
-for _ in $(seq 1 "${DOCKER_WAIT_TRIES:-15}"); do
-  if run docker info > /dev/null 2>&1; then docker_ok=1; break; fi
-  sleep 2
-done
-if [ "$docker_ok" -eq 1 ]; then
-  ok "docker $(run docker version --format '{{.Server.Version}}' 2>/dev/null)"
+# Apptainer is daemonless. Nested containers also require host user namespaces.
+if apptainer_version="$(run apptainer version 2>/dev/null)" && [ "$apptainer_version" = "1.6.1" ]; then
+  ok "apptainer $apptainer_version"
 else
-  fail "docker daemon not reachable"
+  fail "apptainer: want 1.6.1, got '${apptainer_version:-not found}'"
 fi
 
 if [ "$failures" -gt 0 ]; then

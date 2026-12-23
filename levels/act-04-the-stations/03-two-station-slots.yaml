@@ -10,13 +10,13 @@ story:
   fr: >
     Du quai, Rachel regarde le drone passer sous le pont. « Il va moins vite que nos
     bateaux, mais lui, il remonte le courant. » Pendant que son panier recueille les
-    débris flottants, quatre relevés arrivent au tamis. Dans la vue Flux, les quatre
-    tâches démarrent ensemble. Le tamis n’a que deux places.
+    débris flottants, quatre relevés arrivent au tamis. Lance le programme et suis
+    les tâches dans la vue Flux. Combien démarrent ensemble ? Le tamis n’a que deux places.
   en: >
     From the dock, Rachel watches the drone slip under the bridge. “It’s slower than
     our boats, but it can go upstream.” As its basket fills with floating debris, four
-    readings reach the sieve. In the Flow view all four tasks start together. The
-    sieve only has two slots.
+    readings reach the sieve. Run the program and follow the tasks in the Flow view.
+    How many start together? The sieve only has two slots.
 goal:
   fr: "Règle `maxForks` pour occuper toutes les places du tamis sans en dépasser la capacité."
   en: "Set `maxForks` to fill every slot on the sieve without exceeding its capacity."

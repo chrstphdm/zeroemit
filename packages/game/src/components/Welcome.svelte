@@ -98,8 +98,9 @@
   <footer>
     <nav aria-label={t(lang, "prologue")}>
       {#each scenes as item, i}
+        {@const number = String(i + 1).padStart(2, "0")}
         <button type="button" aria-current={page === i ? "step" : undefined}
-          aria-label="{i+1} · {item.title[lang]}" onclick={() => turn(i)}>{String(i+1).padStart(2, "0")}</button>
+          aria-label="{number} · {item.title[lang]}" onclick={() => turn(i)}>{number}</button>
       {/each}
     </nav>
     <div class="progress">

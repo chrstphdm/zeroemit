@@ -22,7 +22,27 @@ try {
     assert.deepEqual(build.features, { flow: true, biome: true, hd: true });
     assert.equal(await page.locator(".build-info span").first().textContent(), "Version v" + build.version);
     assert.equal(await page.locator(".build-info > span").last().textContent(), "Commit " + build.commit.slice(0, 12));
-    await page.locator(".rc-plot[data-renderer-ready=true] canvas").waitFor();
+    const plot = page.locator(".rc-plot[data-renderer-ready=true] canvas");
+    await plot.waitFor();
+    if (level === "regional-queue") {
+      const top = () => page.locator(".side").evaluate(el => el.scrollTop);
+      await plot.evaluate(el => el.scrollIntoView({block: "center"}));
+      await plot.hover();
+      const start = await top();
+      const before = await plot.screenshot();
+      await page.mouse.wheel(0, start > 90 ? -70 : 70);
+      await page.waitForFunction(y => document.querySelector(".side").scrollTop !== y, start);
+      assert(before.equals(await plot.screenshot()), "Plain wheel zoomed the plot");
+      const scrolled = await top();
+      await page.keyboard.down("Alt");
+      await page.mouse.wheel(0, -160);
+      await page.keyboard.up("Alt");
+      // Wait for the camera to redraw, without relying on a fixed frame rate.
+      let changed = false;
+      for (let i = 0; i < 10 && !changed; i++) changed = !before.equals(await plot.screenshot());
+      assert(changed, "Alt + wheel did not zoom the plot");
+      assert.equal(await top(), scrolled, "Alt + wheel scrolled the panel");
+    }
     assert(await page.locator(".band .tile").count() > 0);
     const editor = page.locator(".cm-editor");
     await page.locator("button.solution").click();

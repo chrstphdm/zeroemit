@@ -21,6 +21,7 @@ try {
   const jargon = /\b(fromPath|view|workflow|process|canal|channel|console|pipeline)\b/i;
   const checkScene = async (n, expected) => {
     await page.locator(".welcome nav button").nth(n - 1).and(selected).waitFor();
+    assert((await selected.getAttribute("aria-label")).startsWith(await selected.innerText()));
     assert.match(await story.locator("article").innerText(), expected);
     const text = await story.innerText();
     assert.doesNotMatch(text, jargon);

@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 16, formulaire et classement public.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 17, périmètre de la v1.
 
 ## Historique des jalons
 
@@ -34,6 +34,14 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 16, répétition locale du formulaire et du classement (#125)
+
+À `65537ff`, le [bilan de 4.8](11-classement.md) propose les quatre podiums en mode de développement `rehearsal` sur la boucle locale. Il affiche trois équipes fictives et prévient que le code et le pseudonyme deviendraient publics sur GitHub. Le classement en ligne est reporté. Aucune activation, collecte ou publication. Le défi 5.5 conserve son bilan personnel.
+
+Les 16 tests du classement passent sous Linux ARM64 et macOS, dont le rejeu privé des fiches et la reconstruction du JSON public d’exemple. Les 1 176 tests Vitest, les deux tests de notices, l’architecture, le typage, Svelte et le lint natif des quatre exemples passent. Pas de nouvelle exécution native. Chrome vérifie les quatre podiums dans les deux langues, le clavier et la taille de l’éditeur. Aucun signalement axe sur le bilan ouvert hors ligne. Le module et ses données sont absents de la construction ordinaire. Avertissement de taille JavaScript supérieur à 500 ko. Pas de test humain.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/125#issuecomment-8001741447)
 
 ### 23 décembre 2026 · 15, fiabilité du classement local (#125)
 

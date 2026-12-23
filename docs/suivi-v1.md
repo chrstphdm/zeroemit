@@ -1,6 +1,6 @@
 # Zero Emit · Suivi des chantiers vers la v1
 
-**Point de reprise du 23 décembre 2026 — 16, formulaire et classement public.** Les étapes 12 et 13 restent obligatoires pendant la bêta privée.
+**Point de reprise du 23 décembre 2026 — 17, périmètre de la v1.** Les étapes 12 et 13 restent obligatoires pendant la bêta privée.
 
 La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
 
@@ -43,13 +43,15 @@ Synchroniser la campagne avec `origin/feat/dev-v1-local` après chaque lot véri
 | --- | --- | --- | --- |
 | 14 | Validé | Comparaison des stratégies | Vérifier les trois références de chaque défi de dépollution, les plafonds, résidus et compost. Conserver les tests de l’ancien défi de calcul hors du jeu. Rejouer l’[enquête de l’acte 8](adr/0036-enquete-du-pont.md) et contrôler la sauvegarde après relecture de l’épilogue. |
 | 15 | Validé | Fiabilité du classement local | Reprendre le [rejeu isolé de 4.8](11-classement.md). Vérifier sous Linux les limites et l’isolation, le rejet des réponses figées, l’égalité avec le score du jeu et la reproductibilité du tirage hebdomadaire. Conserver des exemples acceptés et refusés. |
-| 16 | À démarrer | Formulaire et classement public | Préparer localement le parcours formulaire d’issue → rejeu de confiance → résultats JSON → affichage. Signaler au joueur que son code sera public. Faire valider les défis éligibles et l’inclusion du service dans la v1. Sans accord d’activation, garder le service inactif et consigner son report ou le blocage de sortie. |
+| 16 | Validé | Formulaire et classement en développement | Préparer localement le parcours formulaire d’issue → rejeu de confiance → résultats JSON → affichage. Signaler au joueur que son code sera public. Faire valider les défis éligibles et l’inclusion du service dans la v1. Sans accord d’activation, garder le service inactif et consigner son report ou le blocage de sortie. |
+
+**Décision en 16.** Le classement de 4.8 reste une répétition en développement uniquement. Le service public est reporté. Le formulaire, la collecte et la publication ne peuvent être activés sans une nouvelle décision. En 5.5, conserver le bilan personnel avec ses références.
 
 ## P2 · Arrêter le périmètre et livrer
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 17 | En attente | Périmètre de la v1 | Confirmer les six actes navigateur, la mention des chantiers reportés et le sort du classement. Le parcours du moulin au centre puis à l’épilogue est décidé. Respecter les reports A à D. |
+| 17 | À démarrer | Périmètre de la v1 | Confirmer les six actes navigateur, la mention des chantiers reportés et le sort du classement. Le parcours du moulin au centre puis à l’épilogue est décidé. Respecter les reports A à D. |
 | 18 | En attente | Relecture finale et droits | Vérifier FR/EN, aides, consignes, documentation d’installation, crédits, licences et provenance des ressources. Vérifier le poids du chargement initial, les avertissements de compilation et le contenu du ZIP. Lister les exceptions acceptées. |
 | 19 | En attente | Bêta privée de campagne | Identifier le canal privé approuvé et préparer une archive du jeu navigateur reproductible avec manifeste, inventaire des dépendances, notices et empreintes SHA-256. Tester installation, mise à jour, reprise de progression, épilogue hors ligne et retour arrière. Diffuser uniquement après accord, puis traiter les retours bloquants. Effectuer ensuite les étapes 12 puis 13 avant de clore la bêta. |
 | 12 | À la bêta | Partie observée avec des débutants | Suivre la [grille de recette](recette-v1.md). Observer une personne non biologiste terminant l’acte 3 sans aide, le passage 5.6 → 8.1 et la fin après 8.5. Faire expliquer les trois reçus du moulin, les mesures du pont et le retour du drone. Noter la première hésitation sur les actes en chantier, les aides et les abandons. |
@@ -105,3 +107,5 @@ Pour toute option retenue, finir ses contrôles puis rejouer les étapes affect�
 | 2026-12-23 | 14 · Validé | Codex · `a98b1a2` | Trois stratégies par défi en 4.8 et 5.5, cinq missions d’enquête et cinq exercices archivés vérifiés en natif. Archive HD, 148 exécutions hors ligne, reprise et épilogue vérifiés. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8001092113). Suite en 15. |
 | 2026-12-23 | 15 · Début | Codex · `feat/dev-v1-local` · `207887b` | Rejouer les trois stratégies de 4.8 sur Linux, tester les limites, le refus des réponses figées et la répétabilité du classement. | Vérifier les critères de la ligne 15 avant de poursuivre. |
 | 2026-12-23 | 15 · Validé | Codex · `7a2d7df` | 14 tests Node réussis sur Debian ARM64 et macOS. Douze moyennes identiques au jeu et classement hebdomadaire identique sur les deux plateformes. Refus sans résultat quand les espaces de noms sont interdits. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/125#issuecomment-8001466003). Suite en 16. |
+| 2026-12-23 | 16 · Début | Codex · `feat/dev-v1-local` · `49060da` | Tester le formulaire inactif, le rejeu et les podiums dans le bilan de 4.8 en développement. Aucun envoi ni activation. | Vérifier les critères de la ligne 16 avant de poursuivre. |
+| 2026-12-23 | 16 · Validé | Codex · `65537ff` | Développement uniquement pour 4.8. Formulaire inactif, quatre fiches fictives, trois résultats, quatre critères. Vérification du bilan en FR/EN et hors ligne. Service public reporté. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/125#issuecomment-8001741447). Suite en 17. |

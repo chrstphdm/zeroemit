@@ -1,0 +1,87 @@
+# Acte 1 « Lire la carte », niveau 5.
+id: sort-the-plot
+act: 1
+order: 5
+kind: learn
+mode: browser
+title:
+  fr: Le sentier des berges
+  en: The riverside path
+story:
+  fr: >
+    Un vélo se faufile entre deux brouettes. « On va finir par renverser quelqu’un. »
+    Quand les équipes déchargent le matériel, Rachel fait fermer le sentier
+    avec des barrières amovibles. Au-delà de 20 unités d’huile et de plastique réunies sur une tuile, il
+    faut prévoir une déviation. Chaque responsable de rive veut savoir combien de sites baliser.
+  en: >
+    A cyclist squeezes between two wheelbarrows. “Someone’s going to get knocked over.”
+    For the bigger jobs Rachel uses temporary barriers to close the path. Any tile with
+    more than 20 units of oil and plastic combined needs a detour. Each bank’s crew
+    needs to know how many sites to mark off.
+goal:
+  fr: "Garde les tuiles dont le total dépasse 20. Affiche leurs numéros sur une ligne, puis le nombre de sites par zone."
+  en: "Keep tiles with a total above 20. Print their IDs on one line, then the number of sites per zone."
+debrief:
+  fr: >
+    Une déviation en C, deux en D. À D01, le sentier reste ouvert avec 20 unités pile.
+    En cherchant le plan des accès, Rachel retrouve le carnet de l’ancienne équipe.
+  en: >
+    One detour on bank C and two on D. At exactly 20 units the path stays open at D01.
+    Looking for the access map, Rachel finds the previous crew’s notebook.
+concepts: [findAll, groupBy, collect, join, map-each]
+map:
+  threshold: 20
+  tiles:
+    - { tile: C01, zone: C, terrain: rock, pollutants: { plastics: 15, oil: 6 } }
+    - { tile: C02, zone: C, terrain: sand, pollutants: { plastics: 0 } }
+    - { tile: C03, zone: C, terrain: clay, pollutants: { oil: 9 } }
+    - { tile: D01, zone: D, terrain: urban, pollutants: { plastics: 20 } }
+    - { tile: D02, zone: D, terrain: marsh, pollutants: { plastics: 19, oil: 7 } }
+    - { tile: D03, zone: D, terrain: sand, pollutants: { plastics: 24 } }
+starter: |
+  workflow {
+      def threshold = 20
+      def readings = [
+          [tile: 'C01', zone: 'C', pollutants: [plastics: 15, oil: 6]],
+          [tile: 'C02', zone: 'C', pollutants: [plastics: 0]],
+          [tile: 'C03', zone: 'C', pollutants: [oil: 9]],
+          [tile: 'D01', zone: 'D', pollutants: [plastics: 20]],
+          [tile: 'D02', zone: 'D', pollutants: [plastics: 19, oil: 7]],
+          [tile: 'D03', zone: 'D', pollutants: [plastics: 24]],
+      ]
+      def sites = readings
+      println(sites.collect { r -> r.tile }.join(', '))
+  }
+checks:
+  - stdout:
+      lines:
+        - "C01, D02, D03"
+        - "Zone C: 1"
+        - "Zone D: 2"
+hints:
+  - fr: "Compare `findAll` et `groupBy` dans la documentation. Lequel garde seulement les sites à baliser ? Lequel les classe par rive ?"
+    en: "Compare `findAll` and `groupBy` in the reference. Which one keeps only the sites to mark off? Which groups them by bank?"
+  - fr: "Dans `findAll`, compare la somme de 1.4 à `threshold`. Groupe les sites retenus par `zone`. Pour chaque groupe, `size()` donne le nombre de sites."
+    en: "In `findAll`, compare the sum from 1.4 with `threshold`. Group the selected sites by `zone`. Use `size()` to count the sites in each group."
+  - fr: "`readings.findAll { r -> r.pollutants.values().sum() > threshold }`, puis `sites.groupBy { r -> r.zone }.each { zone, rs -> … rs.size() … }`."
+    en: "`readings.findAll { r -> r.pollutants.values().sum() > threshold }`, then `sites.groupBy { r -> r.zone }.each { zone, rs -> … rs.size() … }`."
+solution: |
+  workflow {
+      def threshold = 20
+      def readings = [
+          [tile: 'C01', zone: 'C', pollutants: [plastics: 15, oil: 6]],
+          [tile: 'C02', zone: 'C', pollutants: [plastics: 0]],
+          [tile: 'C03', zone: 'C', pollutants: [oil: 9]],
+          [tile: 'D01', zone: 'D', pollutants: [plastics: 20]],
+          [tile: 'D02', zone: 'D', pollutants: [plastics: 19, oil: 7]],
+          [tile: 'D03', zone: 'D', pollutants: [plastics: 24]],
+      ]
+      def sites = readings.findAll { r -> r.pollutants.values().sum() > threshold }
+      println(sites.collect { r -> r.tile }.join(', '))
+      sites.groupBy { r -> r.zone }.each { zone, rs ->
+          println("Zone ${zone}: ${rs.size()}")
+      }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html
+  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html

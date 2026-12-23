@@ -1,0 +1,67 @@
+# Acte 2 « Les tuiles en mouvement », niveau 3.
+id: id-and-zone
+act: 2
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: À la radio
+  en: Over the radio
+story:
+  fr: >
+    « Tu peux me lire les positions de l’autre équipe ? » Tu commences à épeler `map/tiles/`.
+    Rachel t’interrompt en riant. « Le numéro et la zone, ça ira. » Ici, `map` transforme
+    chaque jeton au passage. La première lettre du nom de fichier donne la zone.
+  en: >
+    “Can you read me the other crew’s locations?” You start spelling out `map/tiles/`. Rachel
+    cuts in with a laugh. “Just the tile and zone will do.” Here, `map` changes each token as
+    it passes. The first letter of the filename gives the zone.
+goal:
+  fr: "Avec `map`, transforme chaque chemin en message radio sur le modèle `C01 in zone C`."
+  en: "Use `map` to turn each path into a radio message like `C01 in zone C`."
+debrief:
+  fr: >
+    « E01, zone E. Bien reçu. » L’autre équipe est allée plus loin que prévu. Rachel
+    marque le point E01 sur la carte.
+  en: >
+    “E01, zone E. Got it.” The other crew made it further than planned. Rachel marks
+    E01 on the map.
+concepts: [map, closure, baseName]
+map:
+  threshold: 10
+  tiles:
+    - { tile: C01, zone: C, terrain: rock, pollutants: { plastics: 15, oil: 6 } }
+    - { tile: C02, zone: C, terrain: sand, pollutants: { plastics: 0 } }
+    - { tile: D01, zone: D, terrain: urban, pollutants: { plastics: 20 } }
+    - { tile: D02, zone: D, terrain: marsh, pollutants: { plastics: 19, oil: 7 } }
+    - { tile: E01, zone: E, terrain: rock, pollutants: { metals: 11 } }
+starter: |
+  workflow {
+      channel.fromPath('map/tiles/*.json')
+          .view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - C01 in zone C
+        - C02 in zone C
+        - D01 in zone D
+        - D02 in zone D
+        - E01 in zone E
+  - uses_operator: map
+hints:
+  - fr: Un fichier qui circule a des propriétés, dont `baseName`, son nom sans l'extension.
+    en: A file in a channel has properties, among them `baseName`, its name without the extension.
+  - fr: "Une chaîne s'indexe comme une liste : `'C01'[0]` vaut `'C'`."
+    en: "A string can be indexed like a list: `'C01'[0]` is `'C'`."
+  - fr: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` avant `view()`."
+    en: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` before `view()`."
+solution: |
+  workflow {
+      channel.fromPath('map/tiles/*.json')
+          .map { f -> "${f.baseName} in zone ${f.baseName[0]}" }
+          .view()
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#map

@@ -1,0 +1,76 @@
+# Acte 1 « Lire la carte », niveau 2.
+id: pollutants-map
+act: 1
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: Au dos de la fiche
+  en: On the back of the sheet
+story:
+  fr: >
+    « Le 8, c’est encore de l’huile ? » Le chauffeur retourne la fiche du dépôt.
+    Au dos, le 8 est dans la colonne des métaux. Rachel voudrait imprimer une fiche
+    qui se lise d’un seul côté. Dans `reading`, chaque valeur a une clé. La clé
+    `pollutants` ouvre à son tour une table de mesures. Les solvants ont-ils été mesurés ?
+  en: >
+    “Is that 8 more oil?” The driver turns the depot sheet over. The 8 is in the
+    metals column. Rachel wants a printout that fits on one side. Each value in
+    `reading` has a key. The `pollutants` key holds another map of readings.
+    Did anyone measure solvents?
+goal:
+  fr: "Complète la fiche avec la zone, l’huile et les métaux. Indique si la clé `solvents` existe. Garde les libellés et les espaces."
+  en: "Fill in the zone, oil and metals. Show whether the `solvents` key exists. Keep the labels and spacing."
+debrief:
+  fr: >
+    « Là, je peux la lire sans retourner le papier. » Le chauffeur glisse la fiche sous
+    le pare-soleil. Rachel entoure `false`. La mesure des solvants manque. Elle laisse
+    la case vide plutôt que d’y inscrire zéro.
+  en: >
+    “Now I can read it without flipping it over.” The driver slips the printout under
+    the sun visor. Rachel circles `false`. The solvents reading is missing, so she
+    leaves the box blank instead of writing zero.
+concepts: [map, map-access, containsKey]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+starter: |
+  workflow {
+      def reading = [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]]
+      println("tile: ${reading.tile}")
+      println("zone: ?")
+      println("pollutants:")
+      println("  oil: ?")
+      println("  metals: ?")
+      println("  solvents? ?")
+  }
+checks:
+  - stdout:
+      lines:
+        - "tile: A01"
+        - "zone: A"
+        - "pollutants:"
+        - "  oil: 42"
+        - "  metals: 8"
+        - "  solvents? false"
+hints:
+  - fr: "Dans la documentation de `Map`, cherche comment lire une valeur par sa clé. Pars de `reading.tile` pour retrouver la zone."
+    en: "Look up how to read a value by key in the `Map` reference. Use `reading.tile` as a model for the zone."
+  - fr: "Pour l’huile, suis deux clés de suite, `pollutants` puis `oil`. Pour les solvants, `containsKey` vérifie si une clé existe."
+    en: "For oil, follow two keys in turn, `pollutants` then `oil`. For solvents, `containsKey` tells you whether a key exists."
+  - fr: "Remplace le dernier point d’interrogation de chaque ligne par une expression, par exemple `${reading.pollutants.oil}` ou `${reading.pollutants.containsKey('solvents')}`."
+    en: "Replace the last question mark on each line with an expression such as `${reading.pollutants.oil}` or `${reading.pollutants.containsKey('solvents')}`."
+solution: |
+  workflow {
+      def reading = [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]]
+      println("tile: ${reading.tile}")
+      println("zone: ${reading.zone}")
+      println("pollutants:")
+      println("  oil: ${reading.pollutants.oil}")
+      println("  metals: ${reading.pollutants.metals}")
+      println("  solvents? ${reading.pollutants.containsKey('solvents')}")
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html
+  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html

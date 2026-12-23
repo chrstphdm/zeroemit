@@ -24,12 +24,12 @@ goal:
   en: "Read the header with `splitCsv`. Pair each slip with the path to its JSON report."
 debrief:
   fr: >
-    Quatre arrêts, quatre paires. Pour la ligne `A01,A,high`, la fiche de suivi
-    (`meta`) voyage avec le chemin de `A01.json`. Rachel confie les deux visites
+    Quatre arrêts, quatre tuples. Pour la ligne `A01,A,high`, le premier élément
+    est la fiche `meta`, le second est le chemin de `A01.json`. Rachel confie les deux visites
     prioritaires à la première équipe, A01 et B01.
   en: >
-    Four stops, four pairs. For the row `A01,A,high`, the visit details (`meta`)
-    travel with the path to `A01.json`. Rachel gives the first crew the two
+    Four stops, four tuples. For `A01,A,high`, the first item is the `meta` slip
+    and the second is the path to `A01.json`. Rachel gives the first crew the two
     high-priority stops, A01 and B01.
 concepts: [splitCsv, meta-map, file, tuple]
 map:

@@ -11,12 +11,15 @@ story:
     Le drone attend au quai. « Les 28 unités, c’est de quel côté du pont ? » Sur le PC
     de Rachel, les deux résultats portent l’étiquette `unknown`. Chaque tâche a son
     propre `treated.json`. Pour garder le numéro du site jusqu’à la sortie, tu peux le
-    relever dès l’entrée, dans le nom `A01.json` ou `A02.json`.
+    relever dès l’entrée, dans le nom `A01.json` ou `A02.json`. Comme en 3.2, la
+    fiche et le fichier voyagent ensemble. `tuple val(meta), path(reading)` les
+    reçoit dans cet ordre.
   en: >
     The drone is still at the dock. “Which side of the bridge was the 28 on?” Both
     results on Rachel’s PC are tagged `unknown`. Each task has its own `treated.json`.
     To keep the site ID with the result, pick it up from the input filename,
-    `A01.json` or `A02.json`.
+    `A01.json` or `A02.json`. As in 3.2, the slip and file travel together.
+    `tuple val(meta), path(reading)` receives them in that order.
 goal:
   fr: "Garde le numéro du fichier dans `meta.id` jusqu’à la sortie."
   en: "Keep the tile ID from the filename in `meta.id` through to output."

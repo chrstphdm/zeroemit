@@ -1,5 +1,7 @@
 # Revue Socrate par mission
 
+Mise à jour de la première tournée après les retours de bêta du 23 décembre (#68).
+
 La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce tableau présente les décisions après vérification, avec la finale 10.3, la tournée du moulin 5.6 et l’étalonnage 6.7 examinés en plus. Les liens ouvrent le scénario, les relevés, les contrôles et les indices de chaque mission. « Corrigé » désigne le point traité dans la ligne. Les tests de compréhension avec un débutant restent à faire.
 
 **Relecture du 23 décembre à partir de `f6c191d`.** [Actes 1 à 3](lecture-1-3.md) · [Actes 4 à 6](lecture-4-6.md) · [Actes 7 à 10](lecture-7-10.md). Les lignes de 6, 7 et 10 documentent le prototype conservé. Pour la [v1](../../adr/0035-campagne-navigateur.md), la certification de 8.5 ouvre l’épilogue. Les informations données par les équipes après le calcul se lisent dans le récit.
@@ -9,16 +11,16 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | Mission | Décision | Preuve et portée |
 | --- | --- | --- |
 | [1.1](../../../levels/act-01-read-the-map/01-a-tile-reading.yaml) | Garder | Les apostrophes impriment le nom de la variable. Une seule réparation rend le message du chauffeur lisible. |
-| [1.2](../../../levels/act-01-read-the-map/02-pollutants-map.yaml) | Garder | Comparer 42 et 8 aux deux réponses sur la clé absente. La lecture de la carte explique pourquoi la valeur manque. |
-| [1.3](../../../levels/act-01-read-the-map/03-is-it-polluted.yaml) | Corrigé | A02 a du plastique. `clean` porte sur le départ du camion pour l’huile. Le zéro provisoire d’A03 reste à vérifier sur place. |
-| [1.4](../../../levels/act-01-read-the-map/04-total-pollution.yaml) | Garder | Les six totaux donnent 108. Cette somme est le point de comparaison pour les compléments du lendemain. |
-| [1.5](../../../levels/act-01-read-the-map/05-sort-the-plot.yaml) | Garder | A03 vaut 4 et B02 vaut 9. Les deux disparaissent de la tournée prioritaire tout en restant intéressantes pour Rachel. |
+| [1.2](../../../levels/act-01-read-the-map/02-depot-printout.yaml) | Corrigé | La fiche A01 porte ses libellés, les mesures 42 et 8 et une clé de solvants absente. |
+| [1.3](../../../levels/act-01-read-the-map/03-oil-truck-route.yaml) | Corrigé | La pompe dessert A01 et B03. A03 reste à 10 et les 15 unités de plastique de A02 ne font pas déplacer le camion. |
+| [1.4](../../../levels/act-01-read-the-map/04-riverbank-totals.yaml) | Corrigé | Les bénévoles distinguent le ramassage à la pince, à l’épuisette et le futur passage du tamis. Les sites C et D totalisent 100 unités. |
+| [1.5](../../../levels/act-01-read-the-map/05-path-detours.yaml) | Corrigé | Les barrières ferment le sentier sur les chantiers de plus de 20 unités. C01, D02 et D03 sont retenues. |
 | [1.6](../../../levels/act-01-read-the-map/06-the-old-notebook.yaml) | Garder | Le carnet porte une autre date. Les deux relevés d’huile expliquent pourquoi la liste diffère. |
 | [2.1](../../../levels/act-02-tiles-in-motion/01-one-then-fifty.yaml) | Corrigé | Une liste figée pouvait passer avec huit fichiers. Le second lancement ajoute C07 et exige neuf chemins. Le premier Flux reste lisible. |
 | [2.2](../../../levels/act-02-tiles-in-motion/02-the-mission-list.yaml) | Corrigé | Les fiches de la semaine dernière donnaient 16 pour B02, contre 6 hier. Les trois bons à imprimer aujourd’hui sont A01, A03 et B02. |
-| [2.3](../../../levels/act-02-tiles-in-motion/03-id-and-zone.yaml) | Surveiller | Le message associe bien C01 et la zone C. La mission 6.1 réutilise ce numéro dans un autre lot. |
-| [2.4](../../../levels/act-02-tiles-in-motion/04-before-and-after.yaml) | Corrigé | Rachel cherche désormais les dossiers complets. Sept fichiers et trois paires permettent de repérer le manque de B02. |
-| [2.5](../../../levels/act-02-tiles-in-motion/05-two-teams.yaml) | Corrigé | Les six messages servent à identifier les photos des équipes. Le contenu des photos provient du terrain. |
+| [2.3](../../../levels/act-02-tiles-in-motion/03-radio-positions.yaml) | Corrigé | La radio retrouve les deux berges C et D et le point E01 plus loin. |
+| [2.4](../../../levels/act-02-tiles-in-motion/04-before-and-after.yaml) | Corrigé | Le tuple contient le numéro puis les deux fichiers triés par nom. B02 reste sans paire. |
+| [2.5](../../../levels/act-02-tiles-in-motion/05-merge-crew-reports.yaml) | Corrigé | Seules les trois fiches de A arrivent. Le joueur ajoute `mix` pour recevoir les six messages dans un ordre indifférent. |
 | [3.1](../../../levels/act-03-sort-and-assemble/01-skip-clean-tiles.yaml) | Garder | Les quatre fiches au-dessus de dix laissent A02 et B02 sur place. L’effet du filtre est vérifiable. |
 | [3.2](../../../levels/act-03-sort-and-assemble/02-the-mission-sheet.yaml) | Garder | Le débrief retrouve les deux priorités hautes dans les quatre lignes de la feuille de mission. |
 | [3.3](../../../levels/act-03-sort-and-assemble/03-one-pipe-per-pollutant.yaml) | Surveiller | A01 et B03 suivent la branche huile. La consigne locale de l’atelier ne décrit pas toutes les capacités du séparateur. |

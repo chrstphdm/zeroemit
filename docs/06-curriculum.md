@@ -27,13 +27,13 @@ Le [contrat des fichiers de terrain](adr/0033-fichiers-de-terrain.md) décrit le
 
 ## Acte 1 — Lire la carte (la parcelle · Groovy utile · navigateur · ~6 niveaux)
 
-Indice : des traces de polluants éternels sous le seuil, dans plusieurs zones (1.5).
+La note sur la mousse apparaît dans le carnet de 1.6.
 
 1. **A** Un relevé de tuile : `def`, chaînes interpolées (`"Tuile ${id}"`).
 2. **A** Les polluants d'une tuile sont une map : y accéder, tester une clé.
-3. **A** Décider si une tuile est polluée : if/else, comparaisons, `?:`, `?.`.
+3. **A** Préparer la liste d’arrêts du camion avec `each`, `if`, `>` et `?:`.
 4. **A** Closures : calculer la pollution totale d'une tuile avec `collect` et `sum`.
-5. **A** Classer plusieurs relevés : `findAll`, `groupBy` par zone ; pourquoi il n'y a ni `for` ni `while`.
+5. **A** Classer les sites à baliser avec `findAll` et `groupBy` par zone.
 6. **R** Le carnet de l'équipe précédente ne passe pas en syntaxe stricte (`switch`, `x++`, `it`) : le corriger.
 
 ## Acte 2 — Les tuiles en mouvement (la parcelle · channels · navigateur · ~5 niveaux)
@@ -43,8 +43,8 @@ Indice : avant/après le premier nettoyage, tout baisse sauf les polluants éter
 1. **A** Une tuile, puis cinquante : `channel.of`, puis `channel.fromPath('map/tiles/*.json')`, `view`.
 2. **A** La liste de mission est déjà dans le code : `channel.fromList` contre `channel.of` (un jeton par tuile, ou un seul jeton qui porte toute la liste). `channel.value` attend l'acte 4 (niveau 6), où il change quelque chose : sans process, rien ne le distingue de `channel.of`.
 3. **A** Lire un relevé dans le flux : `map` avec une closure qui extrait l'identifiant et la zone.
-4. **A** Les relevés arrivent par paires (avant et après traitement) : `channel.fromFilePairs`.
-5. **A** L'ordre d'arrivée change d'un lancement à l'autre : les relevés de deux zones réunis par `mix` arrivent mêlés, autrement à chaque graine. Le constater en changeant la graine, puis écrire des lignes qui se lisent sans dépendre de leur ordre (chacune dit sa tuile et sa zone).
+4. **A** Lire le tuple de `channel.fromFilePairs`, avec son identifiant et sa liste de fichiers avant et après traitement.
+5. **A** Réunir les relevés des deux équipes avec `mix`. Les six messages gardent leur identité quel que soit leur ordre d’arrivée.
 
 ## Acte 3 — Trier et assembler (la parcelle · opérateurs · navigateur · ~7 niveaux)
 

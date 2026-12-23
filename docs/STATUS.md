@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 06, campagne et rendu dans une même version de travail.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 07, recette technique intégrale.
 
 ## Historique des jalons
 
@@ -34,6 +34,16 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 06 · Campagne et rendu HD (#97, #68, #137)
+
+La branche locale `feat/v1-06-campaign-hd-local` à `350d159` réunit la campagne de `74674ff` et les adaptateurs graphiques de `0c02164`. Le manifeste donne le commit du jeu, les arbres sources de la CLI et des niveaux, les quatre références graphiques, les 37 missions navigateur et les 14 exercices locaux. La CLI reste distincte du ZIP du navigateur. SHA-256 du ZIP HD `7a0c037f6caba1eac5d4acfab07dee332e0e90c11be9543e7857daf88ba1a8e8`.
+
+Les deux moteurs passent 4 143 comparaisons de position sur les 37 solutions, avec leur profil et leur infrastructure. Les atlas passent 456 comparaisons de densité sur 912 plans. Après correction du graphe initialement hors cadre à 1 100 × 600, Chrome vérifie sur le ZIP extrait la carte, le numéro de version, la révision, le graphe détaillé et le retour en SVG sans réduction de l’éditeur en 4.1, 5.1 et 8.1.
+
+Architecture, types, Svelte, compilations ordinaire et HD, 1 167 tests Vitest, 15 tests Node et notices validés. Avertissement de taille du bundle inchangé. Neuf remarques de typographie et de rayons sur les styles existants restent à examiner en 11. Aucun push, aucune fusion ni livraison externe. La bêta reste séparée. Suite en 07 pour les parcours complets et la CLI.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/97#issuecomment-7998191455)
 
 ### 2026-12-23 — V1 · Étape 05 · Bêta HD (#97, #197)
 

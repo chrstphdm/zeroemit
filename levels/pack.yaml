@@ -186,3 +186,30 @@ acts:
         At the depot Rachel tries to park the truck for the night. You guide her in from
         the doorway. Even with the drums of sludge tight against the wall, the truck won’t
         fit. The soaked booms are in the way. “Any idea where we can take all this?”
+  - act: 5
+    opening:
+      fr: >
+        À deux, vous finissez par pousser les fûts au fond du dépôt. Sur chaque
+        couvercle, un numéro de parcelle et le poids des boues. Sur la fiche du
+        digesteur, la case « reçu » est vide. Tu ressors le plan des stations.
+        Qui a signé les bons de livraison ?
+      en: >
+        Between you, you manage to shove the drums to the back of the depot.
+        Each lid bears a plot number and the weight of the sludge. On the digester’s
+        delivery slip, the “received” box is blank. You pull out the station diagram.
+        Who signed for those drums?
+    closing:
+      fr: >
+        Au moulin, Rachel a coincé deux photos sous l’essuie-glace. Hier soir, on
+        voyait les marches qui descendent à l’eau. Ce matin, la dernière a disparu
+        sous la mousse. Au dos, trois numéros de téléphone. « On va demander leurs
+        relevés aux équipes d’en bas. » Pour l’acte 6, ouvre « Passer aux exercices
+        avec Nextflow » dans le README du jeu. Tu y retrouveras le séparateur, cette fois avec
+        Nextflow sur ta machine.
+      en: >
+        At the mill Rachel has tucked two photos under the windscreen wiper.
+        Last night you could see the steps down to the river. This morning the
+        bottom step is lost under the foam. Three phone numbers on the back.
+        “Let’s ask the crews downstream for their readings.” For Act 6, see “Passer aux exercices
+        avec Nextflow” in the game’s README. You’ll run the separator again,
+        this time with Nextflow on your computer.

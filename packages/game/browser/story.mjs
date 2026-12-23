@@ -36,13 +36,13 @@ try {
       assert.equal(plain(await page.locator(".goal p").innerText()), plain(level.goal[lang]), number);
       assert.equal(plain(await page.locator(".briefing .story > p").first().innerText()), plain(level.story[lang]), number);
       const route = page.locator(".band .route");
-      const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3"].includes(number);
+      const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5"].includes(number);
       assert.equal(await page.locator(".tile .seam").count(), 0, number);
       if (hasRule) {
         const rule = await route.innerText();
         assert(rule.includes(String(level.map.threshold)), number);
         if (number === "5.3") assert.match(rule, /2 .*40/);
-        if (number === "4.8") assert.match(rule, /par polluant|per pollutant/);
+        if (number === "4.8" || number === "5.5") assert.match(rule, /par polluant|per pollutant/);
       } else {
         assert.equal(await route.count(), 0, number);
       }

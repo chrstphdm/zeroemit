@@ -76,4 +76,15 @@ describe("Act 5 stocks and treated tiles", () => {
         .toEqual(kind === "starter" ? [40, 10, 50, 80] : [40, 10, 5, 80]);
     }
   });
+
+  it("uses the supplied module and the six final readings on the map", () => {
+    const ferry = lesson("04-share-the-sieve");
+    expect(projectTreatedTiles(ferry.tiles, ferry.play("solution", 4)).map(t => t.pollutants.plastics)).toEqual([9, 6]);
+    const valley = lesson("05-zero-emit-valley");
+    const result = valley.play("solution", 4);
+    expect(projectCompostStock(valley.tiles, result)).toBe(69);
+    expect(projectTreatedTiles(valley.tiles, result).map(t => t.pollutants)).toEqual([
+      { oil: 40 }, { oil: 32 }, { oil: 20 }, { plastics: 26 }, { plastics: 7 }, { plastics: 6 },
+    ]);
+  });
 });

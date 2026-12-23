@@ -312,15 +312,16 @@
   );
   const displayedTiles = $derived.by(() => {
     if (chainProjection) return chainProjection.tiles;
-    if (!completedRun || (level.act !== 4 && level.id !== "gather-the-booms" && level.id !== "sieve-on-demand")) return level.map.tiles;
+    if (!completedRun || (level.act !== 4 && level.act !== 5)) return level.map.tiles;
     return projectTreatedTiles(level.map.tiles, completedRun);
   });
 
-  const stockLabel = $derived(level.id === "gather-the-booms" ? "compostStock" : chainProjection ? "residualSludge" : "residueStock");
+  const collectsBooms = $derived(level.id === "gather-the-booms" || level.id === "zero-emit-valley");
+  const stockLabel = $derived(collectsBooms ? "compostStock" : chainProjection ? "residualSludge" : "residueStock");
   const residueStock = $derived.by(() => {
     if (!completedRun) return null;
     if (chainProjection) return chainProjection.residueStock;
-    if (level.id === "gather-the-booms") return projectCompostStock(level.map.tiles, completedRun);
+    if (collectsBooms) return projectCompostStock(level.map.tiles, completedRun);
     if (level.id === "separate-residue") return projectResidueStock(level.map.tiles, completedRun);
     return null;
   });

@@ -38,6 +38,8 @@ export const routes: Readonly<Record<string, Place>> = {
   "close-the-chain": plant,
   "gather-the-booms": place(578, 344, "Entrée du dépôt des résidus", "Residue depot gate"),
   "sieve-on-demand": place(380, 398, "Route des berges", "River road"),
+  "share-the-sieve": place(269, 342, "Embarcadère du bac", "Ferry landing"),
+  "zero-emit-valley": place(188, 425, "Passerelle du moulin", "Mill footbridge"),
 };
 
 export const landmarks = [

@@ -88,6 +88,31 @@ Le premier lancement télécharge la base OCI de Node et installe `procps` dans 
 | `work/` | Les dossiers des tâches et leurs journaux, dont `.command.err` en 7.2. |
 | `~/.cache/zeroemit/` | Le kit des stations. `zeroemit watch` le construit à partir des commandes de la CLI. |
 
+### Reprendre sur Linux si l’hôte refuse le kit
+
+Si la construction échoue à cause des permissions de l’hôte, garde ton dossier d’origine. Pour la campagne incluse dans le jeu, arrête `watch` avec **Ctrl+C**. Place-toi à la racine des exercices, là où se trouvent `.zeroemit/` et `zeroemit/`. Crée une sauvegarde dans un dossier neuf.
+
+```sh
+sauvegarde=$(mktemp -d ./reprise-XXXXXX) &&
+COPYFILE_DISABLE=1 tar --format=ustar -czf "$sauvegarde/partie.tar.gz" \
+  --exclude=work --exclude=.nextflow --exclude='.nextflow.log*' \
+  --exclude=.nf-test --exclude='.nf-test.log*' .zeroemit zeroemit &&
+echo "$sauvegarde/partie.tar.gz"
+```
+
+Transfère cette archive en privé vers ta machine Linux. Elle contient tes scripts, tes données et `.zeroemit/state.json` qui garde les réussites et les indices consultés. Les anciens dossiers de calcul restent sur la machine de départ. Si tu as ajouté des packs avec `--pack`, cette procédure ne suffit pas. Leurs chemins sont propres à ta machine.
+
+Sur Linux, prépare la [même version du jeu et des outils](../README.md#passer-aux-exercices-avec-nextflow). Définis `ZE` depuis la racine du dépôt comme dans le guide. Dans le même terminal, rejoins le dossier où tu as placé `partie.tar.gz`.
+
+```sh
+reprise=$(mktemp -d ./exercices-XXXXXX) &&
+tar -xzf partie.tar.gz -C "$reprise" &&
+cd "$reprise" &&
+node "$ZE" list
+```
+
+Vérifie tes réussites et ouvre ton dernier fichier pour retrouver tes modifications. Pour reprendre en 7.1, entre dans `zeroemit/07-01-sealed-kit` et lance `node "$ZE" watch`. Le premier lancement construit un kit adapté à cette machine. Conserve la sauvegarde jusqu’à ce que le niveau fonctionne.
+
 ## Bonus HPC réel (acte 8)
 
 La piste du cluster Docker Compose est mise de côté. Le bonus 8.6 reste ouvert. Apptainer permet de lancer les programmes des stations dans une image. Il faudra encore un ordonnanceur SLURM pour mesurer les temps et les heures CPU du bonus.

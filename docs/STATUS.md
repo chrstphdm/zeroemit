@@ -31,6 +31,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Cache des projets en 6.6 et Apptainer en 7.1 et 7.2 (#68)
+
+- `d1b6fc4` explique en français et anglais le cache Git de Nextflow, le dossier de l’exercice et les sorties des tâches. Avec un cache `NXF_ASSETS` temporaire, la commande de Charles à la révision `51e0f027` apparaît dans `nextflow list`. La référence embarquée, jouée hors ligne, produit les mêmes lignes sans peupler ce cache. Le dossier de ressources `assets/` interne à un pipeline reste un sujet distinct.
+- `f2e531e` remplace le moteur Docker des kits par [Apptainer](adr/0034-apptainer.md). Le premier `watch` construit un SIF dans `~/.cache/zeroemit/`. Le [guide](05-mode-local.md#kit-apptainer) distingue les prérequis Linux et les limites des conteneurs imbriqués. Les anciens dossiers d’exercices sont préservés.
+- Les 13 exercices locaux passent sous Nextflow 26.10.7 et nf-test 0.9.5. Onze sur macOS, deux sous Ubuntu 24.04 ARM64 avec Apptainer 1.6.1 sans Docker. La VM temporaire a aussi validé les deux échecs de départ, trois puis six tâches conteneurisées après correction et deux cycles `watch --once`. Elle a ensuite été supprimée.
+- Architecture, types, Svelte, build, 1 155 tests Vitest, 15 tests Node et syntaxe des scripts vérifiés. Vite conserve son avertissement de taille. Aucun déploiement. L’exécution sur GitHub Actions AMD64 et dans Codespaces reste à vérifier. Le navigateur conserve son aperçu précédent, les changements concernent la CLI. Le bonus SLURM réel reste ouvert, sans scénario Docker Compose retenu.
+
+
 ### 2026-12-23 — Relevés, ordres et reçus de la tournée (#68)
 
 Les révisions locales `9772d0e`, `12eaedb` et `1285965` reprennent 38 missions en français et anglais. Le premier script reprend trois valeurs à la main. Le joueur rencontre ensuite les chemins, la lecture des relevés et les feuilles de mission avant de pouvoir programmer les stations. La [proposition 0033](adr/0033-fichiers-de-terrain.md) documente la séparation entre le workflow, les appareils simulés et les fichiers observables.

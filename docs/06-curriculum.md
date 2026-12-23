@@ -93,13 +93,13 @@ Indice : en 6.4, les relevés traités montrent la mousse que le séparateur lai
 3. **A** Une station change en fin de chaîne : `-resume` ne retraite que ce qui doit l'être.
 4. **A** Configuration : `nextflow.config`, sélecteurs `withName` / `withLabel`, profils.
 5. **R** `nextflow lint` signale des erreurs : les corriger.
-6. **A** La vallée voisine publie son pipeline : le lancer depuis son dépôt, à une révision précise (`nextflow run <dépôt> -r <révision>`).
+6. **A** Retrouver la révision de Charles avec `-r`, puis le dépôt en cache avec `nextflow list`. Comparer le cache des projets, les fichiers de l’exercice et le dossier de travail des tâches.
 
 ## Acte 7 — Kits scellés et certificats (la région · conteneurs et tests · local · ~5 niveaux)
 
 Indice : une zone certifiée s'est de nouveau salie. En 7.1, le collègue n'obtient pas les mêmes résultats avec le même pipeline.
 
-1. **A** La machine de la région n'a pas les stations : directive `container`, `docker.enabled` (ADR 0013). Docker est activé sans profil : `zeroemit watch` lance le pipeline sans `-profile`, et les vérifications doivent voir le pipeline réparé.
+1. **A** Sur le PC du dépôt, activer `apptainer.enabled` et associer le kit SIF au séparateur avec la directive `container` ([ADR 0034](adr/0034-apptainer.md)).
 2. **R** Une chaîne de deux process, un seul dans le conteneur : l'autre échoue (code 127) ; lire `.command.err` dans `work/`, mettre le conteneur sur tous les process.
 3. **A** Certifier une station : premier test nf-test de process, qui doit détecter une station en panne (ADR 0014).
 4. **A** Certifier une zone : test de workflow et snapshot, qui doit lui aussi détecter la panne.
@@ -114,7 +114,7 @@ Indice : à l'échelle du pays, un gradient vers l'amont.
 3. **R** L'extracteur est tué par manque de mémoire sur les grosses tuiles : `memory { 4.GB * task.attempt }`, `errorStrategy 'retry'`.
 4. **O** Partager la file avec une autre équipe. Régler `executor.queueSize` pour finir à temps sans empiéter sur ses places. Le débit de soumission et le regroupement par lots restent à étudier.
 5. **O** Au pont des ateliers, comparer trois profils et respecter le budget en secondes-cœur sans dépasser le délai ni le nombre de places.
-6. **A** (bonus, local réel) Lancer le pipeline sur le cluster SLURM en conteneurs.
+6. **A** (bonus, local réel) Lancer le pipeline sur un cluster SLURM. Environnement à définir.
 
 ## Acte 9 — La flotte mondiale (le continent · cloud · navigateur simulé · ~6 niveaux)
 

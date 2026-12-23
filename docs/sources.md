@@ -13,9 +13,10 @@
 - Environnement de formation (Codespaces, devcontainer) : https://training.nextflow.io/envsetup/
 - Guide de migration nf-core vers la syntaxe stricte : https://nf-co.re/docs/developing/migration-guides/strict-syntax.html
 
-## HPC
-
-- slurm-docker-cluster (MIT) : https://github.com/giovtorres/slurm-docker-cluster
+- [Cache des dépôts Git et commandes de gestion](https://docs.seqera.io/nextflow/cli)
+- [Emplacement du cache avec NXF_ASSETS](https://docs.seqera.io/nextflow/reference/env-vars#nxf_assets)
+- [Configuration des images locales Apptainer](https://docs.seqera.io/nextflow/container/apptainer)
+- [Construction d’une image SIF](https://apptainer.org/docs/user/latest/definition_files.html) et [prérequis du mode sans privilèges](https://apptainer.org/docs/admin/latest/user_namespace.html)
 
 ## Inspirations
 

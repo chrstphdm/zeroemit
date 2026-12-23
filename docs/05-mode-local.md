@@ -47,7 +47,7 @@ Si le chemin prévu est occupé, même par un dossier vide ou un lien symbolique
   3. Les `checks` du niveau, sur la sortie standard.
   4. `nf-test test` : sa sortie en cas d'échec, sans les codes de couleur que nf-test écrit toujours.
   5. Pour chaque vérification `catches_fault` (ADR 0014) : `nf-test test` relancé avec `ZEROEMIT_FAULTY_STATION=<station>`. Les tests doivent alors échouer ; s'ils passent, le message explique qu'ils ne certifient rien.
-- **Image des stations** : pour un exercice `environment.station: container`, `watch` construit d'abord l'image si elle manque (ADR 0013).
+- **Image des stations** : pour un exercice `environment.station: container`, `watch` construit d'abord l'image si elle manque (ADR 0034).
 - **Relance** : un nouveau cycle part à chaque sauvegarde dans le dossier de l'exercice, après 300 ms sans autre modification. Les fichiers écrits par les outils (`work/`, fichiers et dossiers cachés, `bin/`) ne déclenchent rien.
 - **Réussite** : l'exercice est marqué terminé dans `.zeroemit/state.json`, la commande indique l'exercice suivant et s'arrête.
 - `zeroemit watch --once` fait un seul cycle et rend le code 0 si l'exercice passe, 1 sinon.
@@ -62,26 +62,34 @@ Si le chemin prévu est occupé, même par un dossier vide ou un lien symbolique
 ## Environnement
 
 - **Installation de Nextflow et nf-test** : `.devcontainer/install-nextflow.sh` (versions épinglées), partagé par le devcontainer et le job de CI `real-nextflow`.
-- **Devcontainer** (`.devcontainer/`) : Java, Nextflow à la version épinglée, nf-test, Node et pnpm, Docker (docker-in-docker). La commande `station` n'est pas installée sur la machine : chaque exercice l'a dans son `bin/`, ou dans l'image des stations à partir de l'acte 7 (ADR 0013). S'ouvre en un clic dans GitHub Codespaces ou en local dans VS Code (extension Dev Containers), comme [l'environnement de la formation officielle](https://training.nextflow.io/envsetup/).
+- **Devcontainer**. Le script de création installe Java, Nextflow, nf-test, Node, pnpm et Apptainer. Seuls les exercices 7.1 et 7.2 utilisent l’image des stations.
 - **Vérifier l'environnement** : `bash .devcontainer/check.sh` compare les outils installés aux versions épinglées (`.nextflow-version`, `.nvmrc`, `packageManager`) ; il tourne aussi à chaque démarrage du conteneur.
 - **Sans devcontainer** : `zeroemit doctor` liste ce qui manque et comment l'installer. Il vérifie :
   - Java de 17 à 26 ;
   - Nextflow à la version épinglée (sinon il conseille `NXF_VER`) ;
   - nf-test (avertissement si sa version diffère de celle du devcontainer) ;
   - Node 24 ou plus récent, pour les stations ;
-  - Docker (simple avertissement, nécessaire seulement à partir de l'acte 7), puis l'image des stations `localhost/zeroemit-stations:<n>` : `zeroemit watch` la construit (une fois, environ une minute) au premier exercice qui en a besoin.
+  - Apptainer et son image SIF pour 7.1 et 7.2 uniquement. Leur absence produit un avertissement.
 
   Il rend le code 1 s'il manque un outil indispensable. Les versions attendues sont copiées dans `packages/cli/src/versions.ts`, car la CLI tourne hors du dépôt ; un test vérifie qu'elles restent égales aux épinglages du dépôt.
 
+## Kit Apptainer
+
+Sous Ubuntu 24.04, le [script d’installation](../.devcontainer/install-apptainer.sh) utilise le paquet Apptainer 1.6.1 sans setuid pour AMD64 ou ARM64. Il vérifie son empreinte avant installation. Sur macOS, placer le dépôt et les outils dans une même VM Linux. Exécuter `zeroemit doctor` et `zeroemit watch` dans cet environnement.
+
+La construction du kit demande les espaces de noms utilisateur et des plages de sous-identifiants pour le compte. Sur une installation standard, vérifier la présence du nom de connexion ou de l’identifiant numérique du compte dans `/etc/subuid` et `/etc/subgid`. Si elles manquent, suivre le [guide d’administration Apptainer](https://apptainer.org/docs/admin/latest/user_namespace.html) avec l’administrateur. Une installation dans un conteneur de développement ne garantit pas que son hôte autorise cette exécution imbriquée. Dans ce cas, utiliser directement Linux ou une VM.
+
+Le premier lancement télécharge la base OCI de Node et installe `procps` dans le kit. Les suivants réutilisent le [fichier SIF local](adr/0034-apptainer.md). Les données se répartissent entre trois emplacements.
+
+| Emplacement | Que retrouve le joueur ? |
+| --- | --- |
+| `~/.nextflow/assets` ou `NXF_ASSETS` | Les dépôts de pipelines gérés par Nextflow. En 6.6, la copie locale de secours évite ce téléchargement. |
+| `work/` | Les dossiers des tâches et leurs journaux, dont `.command.err` en 7.2. |
+| `~/.cache/zeroemit/` | Le kit des stations. `zeroemit watch` le construit à partir des commandes de la CLI. |
+
 ## Bonus HPC réel (acte 8)
 
-Pour jouer les niveaux HPC sur un vrai SLURM sans accès à un cluster :
-
-- un `docker compose` dans `local-cluster/` démarre un petit cluster SLURM en conteneurs, en s'appuyant sur le projet [slurm-docker-cluster](https://github.com/giovtorres/slurm-docker-cluster) (licence MIT, images multi-architectures publiées) ;
-- l'exercice se lance depuis le nœud de contrôle avec le profil `slurm` ;
-- la durée et les heures CPU sont alors lues dans le rapport d'exécution de Nextflow (`-with-trace`) au lieu d'être simulées ; dépollution et résidus se calculent à partir des relevés publiés.
-
-Points à vérifier au jalon concerné : version de SLURM des images, partage du dossier de travail entre conteneurs, compatibilité avec Codespaces (privilèges nécessaires).
+La piste du cluster Docker Compose est mise de côté. Le bonus 8.6 reste ouvert. Apptainer permet de lancer les programmes des stations dans une image. Il faudra encore un ordonnanceur SLURM pour mesurer les temps et les heures CPU du bonus.
 
 ## Implémentation
 

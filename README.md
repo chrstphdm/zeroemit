@@ -31,7 +31,7 @@ Pour modifier le jeu, utilise ensuite `pnpm --filter @zeroemit/game dev`. Pour h
 
 ## Passer aux exercices avec Nextflow
 
-Ouvre le dépôt dans GitHub Codespaces ou avec Dev Containers dans VS Code. Le [conteneur de développement](.devcontainer/devcontainer.json) prépare Node, pnpm, Java 21, [Nextflow](.nextflow-version), [nf-test 0.9.5](.devcontainer/install-nextflow.sh) et Docker pour les exercices en conteneur. Si tu installes ces outils toi-même, utilise les mêmes versions. Après l’installation des dépendances et `pnpm build`, ouvre un terminal Bash ou Zsh à la racine du dépôt.
+Ouvre le dépôt dans GitHub Codespaces ou avec Dev Containers dans VS Code. Le [conteneur de développement](.devcontainer/devcontainer.json) prépare Node, pnpm, Java 21, [Nextflow](.nextflow-version), [nf-test 0.9.5](.devcontainer/install-nextflow.sh) et [Apptainer 1.6.1](.devcontainer/install-apptainer.sh) pour les deux exercices en conteneur. Si tu installes ces outils toi-même, utilise les mêmes versions. Après l’installation des dépendances et `pnpm build`, ouvre un terminal Bash ou Zsh à la racine du dépôt.
 
 ```sh
 ZE="$PWD/packages/cli/dist/main.js"
@@ -48,15 +48,23 @@ Choisis un dossier d’exercices vide ou à créer. Lis le README du premier exe
 
 Après avoir recompilé le jeu, retourne dans ton dossier d’exercices et lance `node "$ZE" sync` avec le chemin de la CLI défini plus haut. La commande ajoute les missions manquantes sans réécrire celles que tu as déjà commencées. Elle conserve tes indices et tes résultats. Arrête la surveillance avant de synchroniser.
 
-Pour travailler directement sur une mission, place-toi dans son sous-dossier et lance `node "$ZE" watch`. Voici trois exemples depuis la racine des exercices.
+Pour travailler directement sur une mission, place-toi dans son sous-dossier et lance `node "$ZE" watch`. Voici quelques exemples depuis la racine des exercices.
 
 | Mission | Dossier | Matériel |
 | --- | --- | --- |
 | 6.6 · La version de Charles | `zeroemit/06-06-pinned-readings` | Un clone du jeu pour sélectionner la révision Git ou la copie fournie pour travailler hors ligne |
-| 10.1 · Les deux ruisseaux | `zeroemit/10-01-trace-the-source` | Nextflow et nf-test. La station s’exécute en local sans Docker |
-| 10.3 · À la prochaine pluie | `zeroemit/10-03-zero-emit` | Nextflow et nf-test. Le drone fournit des relevés synthétiques sans Docker |
+| 7.1 · Même fichier, deux résultats | `zeroemit/07-01-sealed-kit` | Linux et Apptainer. Premier accès réseau pour construire le kit |
+| 7.2 · Les fûts de la zone G | `zeroemit/07-02-missing-in-the-kit` | Même kit, deux stations |
+| 10.1 · Les deux ruisseaux | `zeroemit/10-01-trace-the-source` | Nextflow et nf-test. La station s’exécute en local sans conteneur |
+| 10.3 · À la prochaine pluie | `zeroemit/10-03-zero-emit` | Nextflow et nf-test. Le drone fournit des relevés synthétiques sans conteneur |
 
-Les missions 7.1 et 7.2 demandent Docker. Après 7.5, retourne au centre régional dans le navigateur. Tu peux aussi rejoindre l’acte 8 directement depuis la fin de l’acte 5.
+En 6.6, `nextflow list` te permet de retrouver les projets Git du [cache de Nextflow](https://docs.seqera.io/nextflow/cli). Le lancement direct du fichier fourni reste disponible hors ligne.
+
+Pour 7.1 et 7.2, utilise une machine Linux, ou une VM Linux sur Mac. Lance la CLI et Nextflow dans ce même environnement. Le premier `watch` construit le kit dans `~/.cache/zeroemit/zeroemit-stations-1.sif`. Si ton hébergeur bloque les espaces de noms utilisateur, consulte le [guide du mode local](docs/05-mode-local.md#kit-apptainer). Les autres exercices fonctionnent sans Apptainer.
+
+Si tu as déjà des exercices de la version Docker, `sync` préserve tes fichiers. Pour comparer les versions sans perdre tes modifications, lance `node "$ZE" init ../zeroemit-apptainer` depuis la racine du dépôt et travaille dans ce nouveau dossier.
+
+Après 7.5, retourne au centre régional dans le navigateur. Tu peux aussi rejoindre l’acte 8 directement depuis la fin de l’acte 5.
 
 Après la mission 8.5, reprends la CLI avec le dossier de 10.1 puis celui de 10.3. La numérotation réserve l’acte 9 et la mission 10.2 aux futurs exercices cloud. Pour lire les consignes en français dès la création, utilise `ZEROEMIT_LANG=fr node "$ZE" init ../zeroemit-exercises`.
 

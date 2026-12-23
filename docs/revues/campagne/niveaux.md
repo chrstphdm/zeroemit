@@ -44,8 +44,8 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [6.4](../../../levels/act-06-in-the-field/04-a-profile-for-solvents.yaml) | Garder | Sur D01, le choix du profil change les deux mesures. La comparaison explique l’intérêt du filtre à charbon. |
 | [6.5](../../../levels/act-06-in-the-field/05-strict-inheritance.yaml) | Garder | E02 et E03 dépassent le seuil de cinq. Le diagnostic de syntaxe se rattache à une tournée tangible. |
 | [6.6](../../../levels/act-06-in-the-field/06-pinned-readings.yaml) | À reprendre | La CLI vérifie les sorties. La commande de sélection de révision reste guidée et pourrait quitter le texte du récit. |
-| [7.1](../../../levels/act-07-sealed-kits/01-sealed-kit.yaml) | À vérifier | Le désaccord entre Charles et Rachel motive le kit. Le joueur ne voit pas les deux résultats côte à côte. Docker requis. |
-| [7.2](../../../levels/act-07-sealed-kits/02-missing-in-the-kit.yaml) | À vérifier | Le passage d’une seule station en conteneur provoque une panne localisable. À rejouer avec Docker. |
+| [7.1](../../../levels/act-07-sealed-kits/01-sealed-kit.yaml) | À vérifier | Le désaccord entre Charles et Rachel motive le kit. Le joueur ne voit pas les deux résultats côte à côte. Kit SIF vérifié avec Apptainer. |
+| [7.2](../../../levels/act-07-sealed-kits/02-missing-in-the-kit.yaml) | À vérifier | Le passage d’une seule station en conteneur provoque une panne localisable. Panne de FINISH et six tâches après correction vérifiées sous Apptainer. |
 | [7.3](../../../levels/act-07-sealed-kits/03-station-certificate.yaml) | Garder | Les 9 unités restantes et les 33 retirées permettent de détecter la panne injectée. |
 | [7.4](../../../levels/act-07-sealed-kits/04-zone-certificate.yaml) | Corrigé | Le nouveau titre distingue les fûts de la fiche du dépôt en 1.1. Deux pannes éprouvent le certificat. |
 | [7.5](../../../levels/act-07-sealed-kits/05-outdated-certificate.yaml) | Garder | La mise à jour aveugle échoue. Le certificat vérifie le traitement du jour, puis le récit pose la question de la nuit. |

@@ -22,7 +22,7 @@ Le jeu ne demande **aucune connaissance en biologie**. Nextflow est surtout util
 | Process | entrées et sorties `val`, `path`, `tuple` ; meta map ; sorties nommées ; bloc `script` ; directives (`tag`, `cpus`, `memory`, `time`, `container`, `errorStrategy`, `maxRetries`) |
 | Composition | workflows nommés, `take`/`main`/`emit`, modules et `include`, `params`, publication des résultats |
 | Exécution | lire la console ; explorer `work/` et les fichiers `.command.*` ; comprendre le cache et `-resume` ; configurer avec `nextflow.config` et des profils ; `nextflow lint` |
-| Conteneurs | directive `container`, profils docker / apptainer, pourquoi c'est la clé de la reproductibilité et de la portabilité |
+| Conteneurs | directive `container`, image SIF et Apptainer, pourquoi c'est la clé de la reproductibilité et de la portabilité |
 | Tests | écrire des tests nf-test de process et de workflow, snapshots |
 | HPC | exécuteur `slurm`, partitions et `queue`, `clusterOptions`, ressources par process, `queueSize` et `submitRateLimit`, diagnostiquer un manque de mémoire ou de temps, relancer avec des ressources croissantes (`task.attempt`), répertoire de travail partagé, `scratch` |
 | Cloud | exécuteurs batch (AWS Batch, Google Batch, Azure Batch), `workDir` sur stockage objet, conteneurs obligatoires, coûts, instances spot et leurs interruptions, stratégie de relance, compromis temps / coût |

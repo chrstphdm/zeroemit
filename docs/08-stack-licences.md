@@ -14,7 +14,7 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 | Classement | GitHub Actions (rejeu dans Node) + GitHub Pages (JSON statique) | Aucun serveur (ADR 0008) |
 | Tests | vitest ; conformité via scripts Node qui lancent le vrai Nextflow | Un seul outil de test |
 | CLI | Node, distribuée par `npx` | Aucune installation globale |
-| Environnement | Devcontainer : Java, Nextflow épinglé, nf-test, Node, pnpm, Docker | Même environnement pour tous, Codespaces en un clic |
+| Environnement | Devcontainer : Java, Nextflow épinglé, nf-test, Node, pnpm, Apptainer | Les exercices SIF demandent un hôte Linux compatible |
 
 ## Arborescence cible
 
@@ -45,7 +45,7 @@ Tout est en TypeScript, dans un monorepo pnpm. Le simulateur, la CLI et le jeu p
 │   └── stations/              # équivalents réels des stations virtuelles
 ├── leaderboard/               # rejeu des soumissions, génération du classement
 ├── .github/workflows/         # CI, conformité, classement
-└── local-cluster/             # docker compose SLURM (acte 8 bonus)
+└── local-cluster/             # bonus SLURM à définir
 ```
 
 ## Licences et propriété intellectuelle
@@ -57,7 +57,7 @@ Décidé (ADR 0004) :
 - **la formation officielle Nextflow** est sous CC BY-NC-SA : incompatible avec CC BY 4.0, donc on y renvoie par lien sans jamais en recopier le texte ;
 - **Gitvana** est sous licence MIT ; on n'en reprend aucune expression (voir `01-inspirations.md`) ;
 - **la grammaire de Nextflow** (Apache-2.0, Seqera Labs, avec une part d'origine BSD) est copiée dans `packages/sim/grammar/` et compilée en TypeScript (ADR 0010) : en-têtes conservés, origine indiquée dans `NOTICE` à la racine ; `antlr4ng` (runtime, BSD-3-Clause) et `antlr-ng` (générateur, MIT) sont compatibles ;
-- **slurm-docker-cluster** est sous licence MIT : on peut s'appuyer sur ses images en le créditant ;
+- [Apptainer](https://github.com/apptainer/apptainer) est installé séparément sur Linux pour les kits SIF. Le jeu ne distribue pas son exécutable.
 - **le nom** « Zero Emit » n'utilise pas la marque Nextflow ; le README indique que le projet n'est pas affilié à Seqera ;
 - graphismes et sons : créés pour le projet ou sous licence libre compatible, crédités dans `CREDITS.md`.
 

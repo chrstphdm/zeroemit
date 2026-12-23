@@ -186,4 +186,6 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/reference/cli/run
+  - https://docs.seqera.io/nextflow/cli
+  - https://docs.seqera.io/nextflow/reference/env-vars#nxf_assets
   - https://docs.seqera.io/nextflow/reference/operator#filter

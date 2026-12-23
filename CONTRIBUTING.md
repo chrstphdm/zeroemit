@@ -41,7 +41,7 @@ pnpm build
 ```
 
 - **Interface** — Vérifie la mission dans les deux langues sur ordinateur, notamment la place laissée à l’éditeur, la lecture du flux et la navigation au clavier.
-- **Mode local** — Avec les outils du [conteneur de développement](.devcontainer/), `pnpm levels:check-local` lance les exercices avec Nextflow et nf-test. Les exercices en conteneur nécessitent un moteur Docker actif.
+- **Mode local** — Avec les outils du [conteneur de développement](.devcontainer/), `pnpm levels:check-local` lance les exercices avec Nextflow et nf-test. Les exercices 7.1 et 7.2 demandent [Apptainer sous Linux](docs/05-mode-local.md#kit-apptainer). Un contrôle sans Apptainer les signale comme ignorés en local et échoue en CI.
 - **Simulateur** — Toute extension du périmètre Nextflow demande une décision explicite. Pour un comportement pris en charge, documente la référence officielle et ajoute un cas de conformité. Les tests ordinaires relisent des résultats enregistrés. Pour les refaire avec la [version épinglée](.nextflow-version), lance `NXF_AGENT_MODE=false pnpm conformance:record`. Cette commande réécrit les résultats de référence. Examine leurs différences et relance les tests.
 
 ## Proposer une PR

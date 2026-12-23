@@ -62,7 +62,7 @@ Le simulateur couvre donc ce qui rend Nextflow difficile au début (Groovy utile
 | 4 | Les stations | Process | Navigateur | Stations virtuelles suffisantes, `work/` simulé |
 | 5 | La chaîne de traitement | Pipelines | Navigateur | Modules et sous-workflows dans un système de fichiers virtuel |
 | 6 | Sur le terrain | Le vrai Nextflow | Local | `work/`, cache, configuration réels |
-| 7 | Kits scellés et certificats | Conteneurs et tests | Local | Docker et nf-test réels |
+| 7 | Kits scellés et certificats | Conteneurs et tests | Local | Apptainer et nf-test réels |
 | 8 | Le centre régional | HPC | Navigateur (+ local en option) | L'ordonnancement se simule bien ; un vrai SLURM en conteneurs est proposé en bonus |
 | 9 | La flotte mondiale | Cloud | Navigateur | Aucun compte cloud requis ; coûts et interruptions simulés |
 | 10 | La source | Pipeline final | Local | Le même pipeline lancé avec trois profils |

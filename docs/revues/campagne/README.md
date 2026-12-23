@@ -29,4 +29,4 @@ Trois ruptures bloquaient le dénouement. Les archives disparaissaient du récit
 2. Observer la transition du navigateur vers la CLI, notamment avec une sauvegarde antérieure. Le guide aide à trouver la mission. Les deux progressions restent séparées.
 3. Demander au joueur de justifier le bilan final et d’identifier la preuve qui manquerait si le reçu des filtres disparaissait. Une certification aidée à zéro point ne mesure pas cet apprentissage.
 
-La [recette](../../recette-v1.md) précise les essais restants. Le bonus 8.6 et les trois profils de 10.2 restent au programme. Aucun résultat cloud ou Docker n’est revendiqué ici.
+La [recette](../../recette-v1.md) précise les essais restants. Le bonus 8.6 et les trois profils de 10.2 restent au programme. Le kit des stations de 7.1 et 7.2 a été vérifié avec Apptainer sur Linux. Le cloud reste reporté.

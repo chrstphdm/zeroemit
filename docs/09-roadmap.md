@@ -7,7 +7,7 @@ Chaque jalon se termine par une mise à jour de `docs/STATUS.md` et, si besoin, 
 ## Jalon 0 — Fondations et preuve de faisabilité
 
 - Monorepo pnpm, TypeScript strict, vitest, intégration continue GitHub Actions.
-- Devcontainer avec Nextflow épinglé (`.nextflow-version`), nf-test, Docker.
+- Devcontainer avec Nextflow épinglé (`.nextflow-version`), nf-test, Apptainer ([ADR 0034](adr/0034-apptainer.md)).
 - `packages/levels` : types, lecture YAML, écriture des tuiles de la carte, **schéma JSON figé** à partir de `levels/examples/`.
 - Évaluation de tree-sitter-nextflow (couverture, erreurs, poids) → ADR « analyseur syntaxique ».
 - `packages/sim` minimal : `channel.of`, `channel.fromPath`, `splitCsv`, `map`, `filter`, `join`, `view`, closures et chaînes interpolées.

@@ -74,7 +74,7 @@ Chaque pseudonyme, ramené en minuscules, apparaît au plus une fois par axe. Un
 
 ## Isoler le rejeu
 
-Le [classeur](../scripts/leaderboard/replay.mjs) lance un processus par soumission valide. Il transmet uniquement le code et les graines locales par l’entrée standard. Le [point d’entrée du jeu](../packages/game/browser/entry.ts) confie le code au simulateur et aux stations virtuelles. Le script n’appelle ni shell, ni Nextflow natif, ni Docker pour exécuter une soumission.
+Le [classeur](../scripts/leaderboard/replay.mjs) lance un processus par soumission valide. Il transmet uniquement le code et les graines locales par l’entrée standard. Le [point d’entrée du jeu](../packages/game/browser/entry.ts) confie le code au simulateur et aux stations virtuelles. Le script n’appelle ni shell, ni Nextflow natif, ni moteur de conteneurs pour exécuter une soumission.
 
 - Le [processus enfant](../scripts/leaderboard/isolation.mjs) démarre avec un environnement vide. Les permissions de Node limitent la lecture aux fichiers nécessaires au jeu et à ses dépendances et interdisent les écritures, sous-processus, modules natifs et threads de travail.
 - L’isolation réseau repose sur `sandbox-exec` sous macOS ou sur un espace de noms réseau séparé avec `unshare` sous Linux. Si l’isolation est indisponible ou interdite par l’hôte, le rejeu échoue. Il n’existe pas de repli sans isolation.

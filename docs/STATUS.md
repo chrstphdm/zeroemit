@@ -31,6 +31,14 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Le PC de l’association (#68)
+
+Dans le prologue bilingue de sept pages, le joueur développe des logiciels et découvre Nextflow pour aider Rachel. L’équipe ramasse les déchets à la main. Les essais photographiés du tamis expliquent les relevés d’avant et d’après, même pendant l’arrêt de la station. Le script de réception bloqué sur la fiche du dépôt revient en 2.1. Le premier démarrage du tamis et la destination manquante du drone se résolvent en 4.1 et 4.2. Le trajet du drone fait partie du récit. La simulation traite les lots de terre au tamis.
+
+La révision locale `1e2f5b3` reprend les ouvertures des actes 1 à 5 et huit missions. Deux vues du PC dessinées en pixels se répondent entre la page 6, le premier briefing et 4.3. Les deux images sont reproductibles avec Node 24. Après relecture du leader, la réparation revient au joueur et la destination correspond à A02. Les données, programmes, contrôles et objectifs des huit missions sont inchangés par rapport à `3812aeb`.
+
+Les 1 083 tests, le typage, Svelte, la compilation, les contrôles d’architecture et les deux tests de licences passent. Vérification des sept pages dans Chrome à 1 100 × 600, 1 280 × 720 et 1 440 × 900. Le parcours des 34 missions navigateur en français et anglais passe hors ligne avec export et réimport. La mise à jour du cache, la reprise, le clavier et les liens directs sont vérifiés. Avertissement de taille de bundle inchangé. Pas de nouveau rejeu Nextflow ni d’essai humain pour cette révision narrative. Aperçu de développement seul, bêta HD inchangée. Aucun push.
+
 ### 2026-12-23 — Reprises du tamis, deux nouvelles missions locales et tirage de clôture (#137, #68, #125)
 
 Dans la branche de développement, 34 missions navigateur et 12 exercices locaux. Les photos du moulin font le lien entre 5.5 et 8.1 avec ou sans les exercices locaux (`3d81869`). Le clic sur une station du flux amène à la ligne du programme fourni en lecture seule (`8878106`). La hauteur de l’éditeur et le brouillon de configuration sont conservés.

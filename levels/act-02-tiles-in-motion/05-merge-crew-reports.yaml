@@ -58,6 +58,10 @@ checks:
         - B02 (zone B)
         - B03 (zone B)
   - uses_operator: mix
+  - practice:
+      id: two-teams
+      fr: "Relie les deux équipes à `mix` et affiche les fichiers qui en sortent, même si une équipe en ajoute un."
+      en: "Connect both crews to `mix` and display its output, even if a crew adds a file."
 hints:
   - fr: "Suis `teamB` dans le Flux. Cherche dans la documentation de `mix` comment faire arriver deux canaux dans un seul."
     en: "Follow `teamB` in the Flow view. Look up `mix` to see how to bring two channels together."

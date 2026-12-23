@@ -54,6 +54,10 @@ checks:
         - "  oil: 42"
         - "  metals: 8"
         - "  solvents? false"
+  - practice:
+      id: pollutants-map
+      fr: "Lis les champs de la fiche fournie. Si la clé `solvents` existe avec une valeur de zéro, le résultat doit être `true`."
+      en: "Read the supplied fields. If the `solvents` key exists with a value of zero, the result must be `true`."
 hints:
   - fr: "Dans « Lire une map », cherche comment lire une valeur par sa clé. Pars de `reading.tile` pour retrouver la zone."
     en: "Look up how to read a value by key in “Reading a map”. Use `reading.tile` as a model for the zone."

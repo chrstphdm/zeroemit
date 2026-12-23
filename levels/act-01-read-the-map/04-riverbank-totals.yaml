@@ -66,6 +66,10 @@ checks:
         - "D02: 26"
         - "D03: 24"
         - "100"
+  - practice:
+      id: total-pollution
+      fr: "Calcule chaque total et la somme à partir des fiches, même si les quantités changent."
+      en: "Compute each total and the overall sum from the supplied readings, even when amounts change."
 hints:
   - fr: "Sur C01, tu as besoin de 15 et de 6. Cherche dans la documentation de `Map` ce que renvoie `values()`."
     en: "For C01 you need 15 and 6. Check the `Map` reference to see what `values()` returns."

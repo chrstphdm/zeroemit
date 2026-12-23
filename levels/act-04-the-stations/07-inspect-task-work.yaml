@@ -84,6 +84,10 @@ checks:
               "plastics": 28
             }
           }
+  - practice:
+      id: inspect-task-work
+      fr: "Fais afficher les fichiers produits par les tâches corrigées."
+      en: "Display the files produced by the corrected tasks."
 hints:
   - fr: "Dans l’exemple de `path`, retrouve `query_file` dans la commande. Ouvre ensuite le dossier de travail de la tâche en échec. La commande du tamis demande-t-elle le fichier reçu ?"
     en: "Find `query_file` in the command in the `path` example. Now open the failed task’s work directory. Does the sieve command ask for the file it received?"

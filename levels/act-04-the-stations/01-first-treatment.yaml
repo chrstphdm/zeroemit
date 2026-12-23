@@ -89,6 +89,10 @@ checks:
               "plastics": 28
             }
           }
+  - practice:
+      id: first-treatment
+      fr: "Relie `view` à la sortie du tamis pour lire chaque fichier traité."
+      en: "Connect `view` to the sieve output to read each treated file."
 hints:
   - fr: "Dans le premier exemple d’appel, repère `bye(data)`. Cherche ensuite dans ton `workflow` la ligne qui confie les relevés au tamis. Est-elle déjà écrite ?"
     en: "Find `bye(data)` in the first example of a process call. Now look in your `workflow` for the line that sends the readings to the sieve. Is it there yet?"

@@ -5,6 +5,7 @@
  */
 import { checkQueueWindow, checkTaskRetry, checkTaskRequest, compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch, type Tile } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
+import { checkPractice, type PracticeReplay } from "./lesson-practice.js";
 import type { Score } from "./competition.js";
 import { hasPreparedCulture } from "./compost-lineage.js";
 import type { Ast, RunResult } from "@zeroemit/sim";
@@ -12,6 +13,7 @@ import type { Ast, RunResult } from "@zeroemit/sim";
 export type LineMark = { want: string; ok: boolean; got: string | null };
 
 export type CheckResult =
+  | { kind: "practice"; ok: boolean }
   | { kind: "profile"; ok: boolean; tasks: number; peak: number; seconds: number; coreSeconds?: number }
   | { kind: "lines"; source: "stdout" | "view"; unordered: boolean; ok: boolean; lines: LineMark[]; extra: number }
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
@@ -67,8 +69,12 @@ export function evaluateChecks(
   run: RunResult,
   initialFiles: Readonly<Record<string, string>> = {},
   replay?: (launch?: Launch, extra?: Tile) => RunResult,
+  practice?: PracticeReplay,
 ): CheckResult[] {
   return checks.map((check): CheckResult => {
+    if ("practice" in check) {
+      return { kind: "practice", ok: checkPractice(check.practice.id, script, run, initialFiles, practice) };
+    }
     if ("launch_view" in check) {
       const { launch, lines, unordered } = check.launch_view;
       const variant = run.status === "success" ? replay?.(launch, check.launch_view.extra_tile) : undefined;

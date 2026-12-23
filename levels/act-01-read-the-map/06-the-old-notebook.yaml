@@ -57,6 +57,10 @@ checks:
         - "B01: 6"
         - "2"
   - exit: success
+  - practice:
+      id: the-old-notebook
+      fr: "Garde les relevés du carnet et refais le bilan avec leurs valeurs. Une autre page peut avoir un seul site à traiter."
+      en: "Use the notebook readings to compute the report. Another page may have just one site to treat."
 hints:
   - fr: "Clique sur le numéro de la première erreur dans la console. Dans la rubrique sur les boucles, quelle méthode parcourt la liste à la place du `for` ? Corrige cette boucle et relance."
     en: "Click the line number of the first error in the console. In the section on loops, which method goes through the list in place of `for`? Fix that loop and run again."

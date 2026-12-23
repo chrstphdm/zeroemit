@@ -63,5 +63,5 @@ it("checks a late arrival without adding it to the player’s visible run", () =
   expect(Object.hasOwn(files, "map/tiles/C07.json")).toBe(false);
   const hardcoded = code.replace("'map/tiles/*.json'", JSON.stringify(Object.keys(files)));
   const attempt = runLevel({ ...request, code: hardcoded });
-  expect(attempt.checks.map(c => c.ok)).toEqual([true, true, false]);
+  expect(attempt.checks.map(c => c.ok)).toEqual([true, true, false, true]);
 });

@@ -80,7 +80,7 @@ Les chemins de `files`, `starter` et `solution` sont relatifs, en `/`, sans `.` 
 
 ## Vérifications (`checks`)
 
-Les vérifications ne portent que sur ce que le vrai Nextflow produit aussi, pour tourner à l'identique dans le simulateur et dans la conformité. Les chemins sont normalisés par rapport au dossier de lancement (le vrai Nextflow affiche des chemins absolus) : le préfixe `<dossier de lancement>/` est retiré, en prenant le chemin réel du dossier, liens symboliques résolus (sur macOS, Nextflow affiche `/private/tmp/…` même lancé depuis `/tmp/…`). Quand l'ordre d'émission n'est pas garanti (par exemple après `join`), la vérification `view` doit porter `unordered: true`.
+Les contrôles de sortie portent sur ce que produit aussi le vrai Nextflow. Dans la campagne navigateur, un critère pédagogique peut en plus examiner les données du flux et rejouer le programme sur un autre exemple. Les chemins sont normalisés par rapport au dossier de lancement (le vrai Nextflow affiche des chemins absolus) : le préfixe `<dossier de lancement>/` est retiré, en prenant le chemin réel du dossier, liens symboliques résolus (sur macOS, Nextflow affiche `/private/tmp/…` même lancé depuis `/tmp/…`). Quand l'ordre d'émission n'est pas garanti (par exemple après `join`), la vérification `view` doit porter `unordered: true`.
 
 Chaque vérification est un objet à une seule clé, son type.
 
@@ -93,6 +93,7 @@ Chaque vérification est un objet à une seule clé, son type.
 | `map` (réservé) | `{ clean_ratio: { gte: 0.9 } }` ou `{ tiles: [B07], state: clean }` | L'état final de la carte |
 | `score` (réservé) | `{ residue: { eq: 0 } }` | Un score à atteindre |
 | `tasks` (réservé) | `{ process: TRIM, count: 2, status: COMPLETED }` | Les tâches exécutées |
+| `practice` | `{ id: the-mission-sheet, fr: "...", en: "..." }` | Navigateur uniquement. Indique le critère pédagogique lié à cette mission, en complément de `view` ou `stdout`. |
 | `uses_operator` | `join` | Le code utilise un opérateur donné (analyse syntaxique ; un identifiant) |
 | `not_uses` | `for` | Le code n'utilise pas une construction |
 | `exit` | `success` ou `error` | Le statut final |
@@ -101,6 +102,10 @@ Chaque vérification est un objet à une seule clé, son type.
 | `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
 
 ### Vérifier plusieurs lancements dans le navigateur
+
+Un seul contrôle `practice` est permis par niveau. Son `id` doit correspondre à celui du niveau et ses deux libellés décrivent la condition vérifiée. Le jeu associe cet identifiant à une vérification écrite et testée dans `packages/game/src/lib/lesson-practice.ts`. Un identifiant sans règle ne peut pas obtenir de certification. Le YAML ne fournit aucun code à exécuter. Cette extension compatible du format v1 concerne les missions incluses dans le navigateur (ADR 0009 et 0022).
+
+La présence d’un appel dans le code (`uses_operator`) ne suffit pas à démontrer que ses résultats sont utilisés. La [revue des 37 missions](revues/campagne/certification.md) décrit les preuves complémentaires. Le worker fait les essais sur des copies en mémoire. Seul le lancement demandé par le joueur alimente les lignes affichées, le flux et le bilan. Les comparaisons de conformité natives gardent leurs sorties de référence. Les tests de campagne vérifient séparément le critère pédagogique.
 
 Chaque contrôle `launch_view` relance le code du joueur dans le worker après un lancement principal réussi. Il reprend les fichiers initiaux, l’infrastructure et la graine. Son champ `launch` remplace toutes les options du lancement principal. Sans ce champ, les valeurs par défaut du script et de la configuration s’appliquent. Un profil exige une configuration dans le niveau.
 

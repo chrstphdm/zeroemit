@@ -64,6 +64,10 @@ checks:
       lines:
         - "[[A01, 50], [A03, 15], [B01, 25], [B03, 24]]"
   - uses_operator: toList
+  - practice:
+      id: the-plot-report
+      fr: "Transmets à `toList` les quatre paires issues des relevés. Elles doivent rester intactes dans le jeton final."
+      en: "Pass the four reading pairs to `toList`. Keep each pair intact in the final token."
 hints:
   - fr: "Dans la note sous l’exemple de `toList`, cherche le mot `flattens`. Quelle différence entre les deux opérateurs explique la disparition des crochets autour de chaque paire ?"
     en: "Find `flattens` in the note below the `toList` example. Which difference between the two operators explains why the brackets around each pair disappeared?"

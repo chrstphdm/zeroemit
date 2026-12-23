@@ -35,6 +35,12 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · 19, certifier le raisonnement derrière les lignes (#211)
+
+[Revue des 37 missions](revues/campagne/certification.md). Le critère bilingue `practice` complète les lignes de 35 exercices. Les défis 4.8 et 5.5 gardent leurs objectifs ouverts. Pour 3.2, imprimer le bon texte ne valide plus la mission sans un tuple reliant la fiche et le fichier de la bonne ligne du CSV. Le jeu explique l’étape manquante après le rejeu dans la console. L’ordre des clés et les noms de variables restent libres. Aucun changement de syntaxe, de moteur, de score ni de trace. Les anciennes certifications restent acquises.
+
+Les 22 jeux de données alternatifs ajoutés passent avec les références sous Nextflow 26.10.7. Les exercices sur les stations vérifient le chemin des jetons jusqu’aux lignes affichées. Les entrées littérales de l’acte 1 et de 2.2 doivent rester identifiables pour le rejeu. Ces essais ne couvrent pas toutes les écritures équivalentes. Architecture, schéma, typage, Svelte, build et 1 256 tests réussis. Chrome FR et EN vérifie le refus de la réponse formatée, l’attribution des 100 points à une variante correcte, les 37 briefings, les panneaux et le retour à la ligne. Reste la partie observée en bêta.
+
 ### 23 décembre 2026 · 19, lecture des opérateurs (#210)
 
 Dans l’éditeur, les caractères de `->`, `!=` et `<=` restent distincts. Aucun changement de police ou de contenu. Svelte, compilation et test Chrome du retour à la ligne à 1 100 × 600 réussis en français et anglais.

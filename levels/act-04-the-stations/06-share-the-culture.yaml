@@ -22,8 +22,8 @@ story:
     `BIOREMEDIATE` task gets that ID. The oil target is already shared through
     `channel.value(15)`.
 goal:
-  fr: "Fais utiliser la même référence de culture aux trois tâches."
-  en: "Have all three tasks use the same culture ID."
+  fr: "Avec `first`, partage la même référence de culture entre les trois tâches."
+  en: "Use `first` to share the same culture ID across all three tasks."
 debrief:
   fr: >
     Tu inscris 30, 24 et 15 en face des résultats des boudins. Il reste moins d’huile sur
@@ -136,6 +136,10 @@ checks:
       process: BIOREMEDIATE
       count: 3
       threshold: 15
+  - practice:
+      id: share-the-culture
+      fr: "Affiche les relevés issus du traitement des trois sites avec la culture commune."
+      en: "Display the readings from the three sites treated with the shared culture."
 hints:
   - fr: "Dans la rubrique sur les canaux et les valeurs, cherche `channel.value`. Le seuil sert aux trois tâches. Qu’est-ce qui distingue sa source de celle de `culture` ?"
     en: "Look up `channel.value` under channels and values. All three tasks use the threshold. How does its source differ from the source of `culture`?"

@@ -157,6 +157,13 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     out.push(issue(["tests"], "'tests' is for local levels only: a browser level is checked by its 'checks'"));
   }
   level.checks.forEach((check, i) => {
+    if ("practice" in check) {
+      const path = ["checks", i, "practice"];
+      if (level.mode !== "browser") out.push(issue(path, "'practice' is for browser levels only"));
+      if (check.practice.id !== level.id) out.push(issue([...path, "id"], "practice must match the lesson"));
+      if (level.checks.findIndex(c => "practice" in c) !== i) out.push(issue(path, "duplicate practice check"));
+      if (!level.checks.some(c => "stdout" in c || "view" in c)) out.push(issue(path, "practice requires observable output"));
+    }
     if ("launch_view" in check) {
       if (level.mode !== "browser") out.push(issue(["checks", i, "launch_view"], "'launch_view' is for browser levels only"));
       const extra = check.launch_view.extra_tile;

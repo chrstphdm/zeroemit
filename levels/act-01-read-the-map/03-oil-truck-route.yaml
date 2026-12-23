@@ -54,6 +54,10 @@ starter: |
 checks:
   - stdout:
       lines: ["A01", "B03"]
+  - practice:
+      id: is-it-polluted
+      fr: "Garde les fiches de départ. Le camion doit changer de tournée quand les quantités d’huile changent."
+      en: "Keep the supplied readings. The route must change when oil readings change."
 hints:
   - fr: "Cherche `if` dans la documentation. Quelle ligne doit s’exécuter uniquement quand le camion doit s’arrêter ?"
     en: "Look up `if` in the documentation. Which line should run only when the truck needs to stop?"

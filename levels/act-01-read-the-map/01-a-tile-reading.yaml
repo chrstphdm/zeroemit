@@ -46,6 +46,10 @@ checks:
   - stdout:
       lines:
         - "Tile A01, zone A: 42 units of oil"
+  - practice:
+      id: a-tile-reading
+      fr: "Garde les données de départ et affiche le message à partir des trois variables. Leurs valeurs peuvent changer."
+      en: "Keep the input data and build the message from the three variables. Their values can change."
 hints:
   - fr: "Dans la rubrique sur les guillemets, cherche le mot `interpolation`. Regarde les signes qui entourent le message de l’exemple. As-tu les mêmes autour de celui de `println` ?"
     en: "Look for `interpolation` in the section on quotes. Which marks surround the example message? Compare them with the ones around your `println` message."

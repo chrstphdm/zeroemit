@@ -209,6 +209,10 @@ checks:
       output: sludge.json
       to: DIGEST
       count: 2
+  - practice:
+      id: close-the-chain
+      fr: "Relie les lignes affichées aux fichiers de sol et aux boues qui sortent du digesteur."
+      en: "Read the soil files and the digester’s sludge outputs to produce the displayed lines."
 hints:
   - fr: "Dans l’exemple de `emit`, un seul appel ouvre deux sorties. Sur le même modèle, dessine les deux chemins qui partent de `SEPARATE`. Lequel empruntent les boues ?"
     en: "In the `emit` example, one call gives you two outputs. Sketch the two paths out of `SEPARATE` the same way. Which path carries the sludge?"

@@ -332,6 +332,38 @@
           {
             "type": "object",
             "required": [
+              "practice"
+            ],
+            "properties": {
+              "practice": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "fr",
+                  "en"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "fr": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
               "launch_view"
             ],
             "properties": {

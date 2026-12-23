@@ -11,6 +11,7 @@
 
   interface Props {
     outcome: RunOutcome | null;
+    practiceNote?: string | null;
     filename: string;
     running: boolean;
     lang: Lang;
@@ -26,7 +27,7 @@
     ontoggleheight?: (() => void) | undefined;
   }
 
-  let { outcome, filename, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
+  let { outcome, practiceNote = null, filename, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
 
   let out = $state<HTMLElement | null>(null);
   /** After a run, bring the first error into view: a short console must not hide it. */
@@ -39,6 +40,10 @@
     if (flash === null) return;
     const index = flash;
     void tick().then(() => out?.querySelectorAll(".lines > li")[index]?.scrollIntoView({ block: "nearest" }));
+  });
+
+  $effect(() => {
+    if (practiceNote) void tick().then(() => out?.querySelector(".practice")?.scrollIntoView({ block: "nearest" }));
   });
 
   const EMPTY: ReadonlySet<string> = new Set();
@@ -90,6 +95,9 @@
             {/if}
           {/each}
         </ol>
+        {#if practiceNote}
+          <p class="explain practice" role="status"><strong>{t(lang, "practiceNote")}</strong> <Rich text={practiceNote} /></p>
+        {/if}
         {#each errors as d (d)}
           <p class="err">
             <button type="button" class="where" onclick={() => ongoto(d.line, d.column)}>{filename}:{d.line}:{d.column}</button>

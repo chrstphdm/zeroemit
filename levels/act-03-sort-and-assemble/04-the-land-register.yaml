@@ -72,6 +72,10 @@ checks:
         - "B01: zone B, terrain urban (B01.json)"
         - "B03: zone B, terrain sand (B03.json)"
   - uses_operator: join
+  - practice:
+      id: the-land-register
+      fr: "Alimente `join` avec le cadastre et la mission. Les deux fichiers peuvent être rangés différemment."
+      en: "Feed the register and the mission into `join`. The files may be in different orders."
 hints:
   - fr: "Dans le schéma de `join`, repère la lettre `K` des deux côtés. Le cadastre commence par le numéro de tuile. Par quoi commence le jeton de `tiles` ?"
     en: "Find the letter `K` on both sides of the `join` pattern. The land register starts with the tile ID. What comes first in a `tiles` token?"

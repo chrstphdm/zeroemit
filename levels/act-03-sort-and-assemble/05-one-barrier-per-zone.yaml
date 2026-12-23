@@ -59,6 +59,10 @@ checks:
         - "Zone A: [A01, A03]"
         - "Zone B: [B01, B03]"
   - uses_operator: groupTuple
+  - practice:
+      id: one-barrier-per-zone
+      fr: "Utilise les groupes de `groupTuple`, même si une rive compte trois sites et l’autre un seul."
+      en: "Use the groups from `groupTuple` even if one bank has three sites and the other only one."
 hints:
   - fr: "Suis les lettres A, B et C dans le premier exemple de `groupTuple`. Elles se retrouvent dans la même liste. Quelle information doivent partager tes tuiles pour être réunies ainsi ?"
     en: "Follow A, B and C in the first `groupTuple` example. They end up in the same list. What do your tiles need to have in common to form one list?"

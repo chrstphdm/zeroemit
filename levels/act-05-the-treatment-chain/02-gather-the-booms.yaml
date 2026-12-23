@@ -187,6 +187,10 @@ checks:
             "soaked_booms": 138,
             "compost": 69
           }
+  - practice:
+      id: gather-the-booms
+      fr: "Alimente `COMPOST` avec le lot produit par `collect` et lis les bordereaux et le résultat."
+      en: "Feed the batch from `collect` to `COMPOST` and read the slips and the result."
 hints:
   - fr: "Trois bordereaux doivent arriver ensemble au dépôt. Dans le premier exemple de `collect`, combien de fois `view` écrit-il une ligne pour trois nombres ? Compare avec le canal `soaked`."
     en: "Three slips must arrive at the depot together. In the first `collect` example, how many lines does `view` print for three numbers? Compare that with the `soaked` channel."

@@ -28,7 +28,8 @@ describe("zeroemit sync", () => {
   it("adds missing exercises in pack order, keeping language, files, hints, drafts and scores", async () => {
     const { root, stateFile } = await fixture();
     const before = (await findWorkspace(root))!;
-    const finale = "zeroemit/trace-the-source";
+    const campaign = Object.keys(before.state.exercises).filter(key => key.startsWith("zeroemit/"));
+    const finale = campaign.at(-1)!;
     const dir = before.state.exercises[finale]!.dir;
     await rm(join(root, dir), { recursive: true });
     delete before.state.exercises[finale];
@@ -44,7 +45,7 @@ describe("zeroemit sync", () => {
     const after = (await findWorkspace(root))!.state;
     for (const [key, progress] of Object.entries(before.state.exercises)) expect(after.exercises[key]).toEqual(progress);
     expect(after.packs).toEqual(before.state.packs);
-    expect(Object.keys(after.exercises).slice(-4)).toEqual([finale, "team/layout", "team/middle", "team/modules"]);
+    expect(Object.keys(after.exercises)).toEqual([...campaign, "team/layout", "team/middle", "team/modules"]);
     expect(currentExercise(after)).toBe(finale);
     expect(after.exercises[finale]).toEqual({ dir, done: false, hints: 0 });
     expect(await readFile(join(root, dir, "main.nf"), "utf8")).toContain("workflow");

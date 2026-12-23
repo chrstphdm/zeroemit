@@ -1,0 +1,339 @@
+# Acte 10 « La source », niveau 3. Valeurs synthétiques, distinctes pour le bassin et les ruisseaux.
+id: zero-emit
+act: 10
+order: 3
+kind: optimize
+mode: local
+title:
+  fr: À la prochaine pluie
+  en: When it rains again
+story:
+  fr: |
+    Il a plu toute la nuit. Au matin, la mousse touche la dernière marche du moulin. Aux Roches, le laboratoire relève 56 unités de polluants éternels à R02, contre 38 par temps sec. Sous la dalle, les techniciens trouvent le trop-plein du bassin. Quand l’eau monte, il se déverse dans le ruisseau, en amont du pont.
+
+    L’équipe isole le trop-plein. Les 60 unités du bassin S01 restent à traiter sur place. À la pluie suivante, Rachel reprend les commandes du drone pour refaire les quatre prélèvements. Au retour, elle te confie les résultats du laboratoire et le reçu de collecte des filtres usagés. « Si je relance ton programme demain, comment je saurai qu’on n’a rien oublié ? »
+  en: |
+    It rained all night. By morning the foam reaches the last step at the mill. At Rock Brook the lab measures 56 units of forever pollutants at R02, up from 38 in dry weather. Under the slab the technicians find the pond overflow. When the water rises, it drains into the brook upstream of the bridge.
+
+    The crew isolates the overflow. The 60 units in pond S01 still need treatment on site. When it rains again, Rachel takes the controls of the drone and repeats the four sampling runs. She brings you the lab results and the receipt for the spent filters. “If I run your program tomorrow, how will I know we haven’t missed anything?”
+goal:
+  fr: |
+    Dans `CLOSE_ROUND`, réserve le filtre à charbon au bassin S01. Réunis son relevé après traitement et les quatre relevés du drone pour les apparier aux mesures initiales. Donne à `audit` les cinq paires avant/après et la ligne de collecte, ensemble, sans les aplatir.
+
+    Le bilan `ZERO EMIT` exige au plus 40 unités confinées dans le bassin et 5 par point de contrôle dans les ruisseaux. Chaque unité retirée du bassin doit figurer sur le reçu des filtres. Le trop-plein doit rester à zéro.
+  en: |
+    In `CLOSE_ROUND`, use the carbon filter only on pond S01. Bring its treated reading together with the four drone readings and match them with the original measurements. Pass all five before-and-after pairs and the collection record to `audit` together, without flattening them.
+
+    `ZERO EMIT` requires at most 40 units confined in the pond and 5 at each stream checkpoint. Every unit removed from the pond must appear on the filter collection receipt. The overflow must stay at zero.
+debrief:
+  fr: >
+    Le trop-plein est à zéro, les filtres ont emporté 24 unités et les 36 qui restent
+    dans le bassin sont sous surveillance. Dimanche, l’association fait sa première
+    tournée sans toi, avec le drone et tes scripts. Tu sors ton canif pour tailler
+    deux bateaux de liège et Rachel, déjà en selle, te crie « Le premier au pont
+    a gagné ! »
+  en: >
+    The overflow reads zero, the filters carried away 24 units and the remaining 36
+    in the pond are under watch. On Sunday the association runs its first survey without you,
+    using the drone and your scripts. You pull out your pocketknife to carve
+    two cork boats and Rachel, already on her bike, calls out “First one to
+    the bridge wins!”
+concepts: [workflow, filter, mix, join, collect, emit, nf-test]
+map:
+  threshold: 5
+  tiles:
+    - {tile: P01, zone: P, terrain: sand, pollutants: {forever: 3}}
+    - {tile: P02, zone: P, terrain: sand, pollutants: {forever: 3}}
+    - {tile: R01, zone: R, terrain: sand, pollutants: {forever: 2}}
+    - {tile: R02, zone: R, terrain: sand, pollutants: {forever: 56}}
+    - {tile: S01, zone: S, terrain: rock, pollutants: {forever: 60}}
+config: |
+  process.executor = 'local'
+  docker.enabled = false
+files:
+  map/drone.csv: |
+    tile,forever
+    R02,2
+    P01,3
+    R01,2
+    P02,3
+  map/receipt.csv: |
+    tile,collected,overflow
+    S01,24,0
+  modules/pond.nf: |
+    process CARBON {
+        tag "${sample.baseName}"
+
+        input:
+        path sample
+
+        output:
+        path 'water.json', emit: water
+        path 'spent.json', emit: filters
+
+        script:
+        """
+        station filter --in ${sample} --out water.json --residue spent.json
+        """
+    }
+
+    // Compare the five site records and the collection receipt. The water readings
+    // describe different places. Only the pond and its filters share one balance.
+    def audit(rows) {
+        if (rows.size() != 6 || rows.collect { row -> row[0] }.sort() != ['P01', 'P02', 'R01', 'R02', 'S01', 'S01.filters']) {
+            return 'INCOMPLETE'
+        }
+        def pond = rows.find { row -> row[0] == 'S01' }
+        def ticket = rows.find { row -> row[0] == 'S01.filters' }
+        if (pond[1] != pond[2] + ticket[1]) {
+            return 'CHECK BALANCE'
+        }
+        if (ticket[1] != ticket[2]) {
+            return 'CHECK COLLECTION'
+        }
+        if (ticket[3] != 0) {
+            return 'CHECK OVERFLOW'
+        }
+        def streams = rows.findAll { row -> !row[0].startsWith('S') }
+        if (pond[2] > 40 || streams.any { row -> row[2] > 5 }) {
+            return 'CHECK WATER'
+        }
+        return 'ZERO EMIT'
+    }
+starter: |
+  include { CARBON; audit } from './modules/pond'
+
+  def reading(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  def measurement(f) {
+      def r = reading(f)
+      [r.tile, r.pollutants.forever]
+  }
+
+  workflow CLOSE_ROUND {
+      take:
+      readings
+      drone
+      receipt
+
+      main:
+      before = readings.map { f -> measurement(f) }
+      CARBON(readings)
+      confined = CARBON.out.water.map { f -> measurement(f) }
+      samples = drone
+      sites = before.join(samples)
+
+      captured = CARBON.out.filters.map { f ->
+          def r = reading(f)
+          [r.tile, r.pollutants.spent_filters]
+      }
+      pickup = captured.join(receipt).map { id, load, taken, overflow ->
+          ["${id}.filters".toString(), load, taken, overflow]
+      }
+      verdict = sites.collect().map { rows -> audit(rows) }
+
+      emit:
+      sites
+      pickup
+      verdict
+  }
+
+  workflow {
+      readings = channel.fromPath("${projectDir}/map/tiles/*.json")
+      drone = channel.fromPath("${projectDir}/map/drone.csv")
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.forever.toInteger()] }
+      receipt = channel.fromPath("${projectDir}/map/receipt.csv")
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.collected.toInteger(), row.overflow.toInteger()] }
+
+      CLOSE_ROUND(readings, drone, receipt)
+      CLOSE_ROUND.out.sites.view { id, old, now -> "${id} ${old} -> ${now}" }
+      CLOSE_ROUND.out.pickup.view { id, load, taken, overflow ->
+          "${id} captured=${load} collected=${taken} overflow=${overflow}"
+      }
+      CLOSE_ROUND.out.verdict.view()
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - "P01 3 -> 3"
+        - "P02 3 -> 3"
+        - "R01 2 -> 2"
+        - "R02 56 -> 2"
+        - "S01 60 -> 36"
+        - "S01.filters captured=24 collected=24 overflow=0"
+        - "ZERO EMIT"
+  - catches_fault: filter
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    process.executor = 'local'
+    docker.enabled = false
+  tests/close_round.nf.test: |
+    nextflow_workflow {
+        name "Pond and stream balance"
+        script "main.nf"
+        workflow "CLOSE_ROUND"
+
+        test("the pond is the only filter input and every sample is accounted for") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    input[1] = channel.of(['R02', 2], ['P01', 3], ['R01', 2], ['P02', 3])
+                    input[2] = channel.of(['S01', 24, 0])
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.trace.tasks()*.name == ["CLOSE_ROUND:CARBON (S01)"]
+                assert workflow.out.sites.sort { row -> row[0] } == [
+                    ['P01', 3, 3], ['P02', 3, 3], ['R01', 2, 2], ['R02', 56, 2], ['S01', 60, 36]
+                ]
+                assert workflow.out.pickup == [['S01.filters', 24, 24, 0]]
+                assert workflow.out.verdict == ['ZERO EMIT']
+            }
+        }
+
+        test("a missing upstream sample keeps the map open") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    input[1] = channel.of(['P01', 3], ['P02', 3], ['R02', 2])
+                    input[2] = channel.of(['S01', 24, 0])
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.verdict == ['INCOMPLETE']
+            }
+        }
+
+        test("a missing unit on the receipt cannot be written off") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    input[1] = channel.of(['P02', 3], ['R02', 2], ['R01', 2], ['P01', 3])
+                    input[2] = channel.of(['S01', 23, 0])
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.pickup == [['S01.filters', 24, 23, 0]]
+                assert workflow.out.verdict == ['CHECK COLLECTION']
+            }
+        }
+
+        test("a leaking overflow prevents clearance even with low stream readings") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    input[1] = channel.of(['P02', 3], ['R02', 2], ['P01', 3], ['R01', 2])
+                    input[2] = channel.of(['S01', 24, 1])
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.verdict == ['CHECK OVERFLOW']
+            }
+        }
+    }
+hints:
+  - fr: >
+      Les fichiers des ruisseaux servent à comparer les mesures. Le seul fichier à
+      envoyer à `CARBON` est `S01.json`. Le nom sans extension est dans `f.baseName`.
+    en: >
+      The stream files are for comparison. Only `S01.json` goes to `CARBON`.
+      The name without its extension is in `f.baseName`.
+  - fr: >
+      `confined` et `drone` émettent tous deux des paires `[site, mesure]`.
+      Utilise `mix` pour réunir ces canaux avant le `join`. Un second `mix`
+      réunit les lignes de `sites` et de `pickup` avant la collecte.
+    en: >
+      Both `confined` and `drone` emit `[site, reading]` pairs.
+      Use `mix` to bring them together before the `join`. A second `mix`
+      brings the `sites` and `pickup` records together before collection.
+  - fr: >
+      Utilise `CARBON(readings.filter { f -> f.baseName == 'S01' })`, puis
+      `samples = drone.mix(confined)`. Pour le bilan, écris
+      `verdict = sites.mix(pickup).collect(flat: false).map { rows -> audit(rows) }`.
+    en: >
+      Use `CARBON(readings.filter { f -> f.baseName == 'S01' })`, then
+      `samples = drone.mix(confined)`. For the final report, write
+      `verdict = sites.mix(pickup).collect(flat: false).map { rows -> audit(rows) }`.
+solution: |
+  include { CARBON; audit } from './modules/pond'
+
+  def reading(f) {
+      new groovy.json.JsonSlurper().parseText(f.text)
+  }
+
+  def measurement(f) {
+      def r = reading(f)
+      [r.tile, r.pollutants.forever]
+  }
+
+  workflow CLOSE_ROUND {
+      take:
+      readings
+      drone
+      receipt
+
+      main:
+      before = readings.map { f -> measurement(f) }
+      CARBON(readings.filter { f -> f.baseName == 'S01' })
+      confined = CARBON.out.water.map { f -> measurement(f) }
+      samples = drone.mix(confined)
+      sites = before.join(samples)
+
+      captured = CARBON.out.filters.map { f ->
+          def r = reading(f)
+          [r.tile, r.pollutants.spent_filters]
+      }
+      pickup = captured.join(receipt).map { id, load, taken, overflow ->
+          ["${id}.filters".toString(), load, taken, overflow]
+      }
+      verdict = sites.mix(pickup).collect(flat: false).map { rows -> audit(rows) }
+
+      emit:
+      sites
+      pickup
+      verdict
+  }
+
+  workflow {
+      readings = channel.fromPath("${projectDir}/map/tiles/*.json")
+      drone = channel.fromPath("${projectDir}/map/drone.csv")
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.forever.toInteger()] }
+      receipt = channel.fromPath("${projectDir}/map/receipt.csv")
+          .splitCsv(header: true)
+          .map { row -> [row.tile, row.collected.toInteger(), row.overflow.toInteger()] }
+
+      CLOSE_ROUND(readings, drone, receipt)
+      CLOSE_ROUND.out.sites.view { id, old, now -> "${id} ${old} -> ${now}" }
+      CLOSE_ROUND.out.pickup.view { id, load, taken, overflow ->
+          "${id} captured=${load} collected=${taken} overflow=${overflow}"
+      }
+      CLOSE_ROUND.out.verdict.view()
+  }
+docs:
+  - https://docs.seqera.io/nextflow/modules
+  - https://docs.seqera.io/nextflow/reference/operator#mix
+  - https://docs.seqera.io/nextflow/reference/operator#collect
+  - https://www.nf-test.com/docs/testcases/nextflow_workflow/

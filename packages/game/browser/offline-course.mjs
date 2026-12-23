@@ -1,0 +1,93 @@
+// Exercise the shipped application through the editor, without seeding saved progress.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { loadPack } from "@zeroemit/levels/node";
+import { levelFiles } from "@zeroemit/levels";
+
+const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
+const pack = await loadPack("levels");
+assert.deepEqual(pack.issues, []);
+const levels = pack.levels.filter(({ file, level }) =>
+  file.startsWith("act-") && level.mode === "browser"
+).map(({ level }) => level).sort((a, b) => a.act - b.act || a.order - b.order);
+assert(levels.length > 0);
+const acts = Array.from(new Set(levels.map(l => l.act)));
+const answer = l => levelFiles(l, "solution").get(typeof l.solution !== "string" && Object.hasOwn(l.solution, "nextflow.config") ? "nextflow.config" : "main.nf");
+
+const browser = await chromium.launch({
+  channel: process.env.RC_BROWSER_CHANNEL,
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+try {
+  for (const [lang, width] of [["fr", 1100], ["en", 1440]]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("requestfailed", request => console.error(request.url(), request.failure()));
+    page.setDefaultTimeout(30000);
+    try {
+      await page.goto(process.env.GAME_URL);
+      await page.locator(".welcome .go").click();
+      await page.locator(".langs button[lang=" + lang + "]").click();
+      await page.locator("html[lang=" + lang + "]").waitFor();
+      assert(await page.locator(".preferences").evaluate(row =>
+        row.scrollWidth <= row.clientWidth && row.getBoundingClientRect().bottom <= innerHeight
+      ), "Version or language selector clipped");
+      await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+      await context.setOffline(true);
+      await page.reload();
+      for (const level of levels) {
+        const number = level.act + "." + level.order;
+        await page.waitForFunction(value => document.querySelector("header.head .num")?.textContent === value, number);
+
+        assert.equal(await page.locator(".band .tile").count(), level.map.tiles.length, level.id);
+        const code = answer(level);
+        assert(code, level.id);
+        await page.locator("button.solution").click();
+        await page.locator(".success .stamp-num").waitFor();
+        assert.equal(await page.locator(".stamp-num").innerText(), number);
+        assert.equal(await page.locator(".success .score .mono").innerText(), "0", level.id);
+        console.log(lang, number, level.id);
+        if (level !== levels.at(-1)) await page.locator(".success-actions button").click();
+      }
+      await page.reload();
+      await page.locator(".level.current.done").waitFor();
+      assert.equal(await page.locator(".level.done").count(), levels.filter(l => l.act === levels.at(-1).act).length);
+      assert.equal(await page.locator("html").getAttribute("lang"), lang);
+      for (const file of ["build-info.json"]) {
+        assert(await page.evaluate(async path => (await fetch(path)).ok, file), file);
+      }
+      const download = page.waitForEvent("download");
+      await page.locator(".keep-actions button").first().click();
+      const saved = await (await download).path();
+      const { readFile } = await import("node:fs/promises");
+      const data = JSON.parse(await readFile(saved,"utf8"));
+      for (const l of levels) {
+        const savedLevel=data.exercises["zeroemit/"+l.id];
+        assert.equal(savedLevel.best.score,0,l.id);
+        assert.equal(savedLevel.best.code,answer(l),l.id);
+        assert.equal(savedLevel.solutionUsed,true,l.id);
+      }
+      const fresh = await browser.newContext({ viewport: {width, height: 900}, reducedMotion:"reduce" });
+      const restored = await fresh.newPage();
+      await restored.goto(process.env.GAME_URL);
+      await restored.locator(".welcome .go").click();
+      await restored.locator(".keep-actions input").setInputFiles(saved);
+      await restored.locator("dialog button.ink").click();
+      for (const act of acts) {
+        const count = levels.filter(l => l.act === act).length;
+        await restored.locator(".rail button.act").nth(acts.indexOf(act)).click({timeout:4000});
+        await restored.waitForFunction(count => document.querySelectorAll(".level.done").length === count, count);
+      }
+      console.log(lang, levels.length, "certifications exported and imported in a new browser context");
+      await fresh.close();
+      assert.deepEqual(errors, []);
+      console.log(lang, levels.length, "levels passed offline, progress and locale preserved");
+    } catch (error) {
+      console.error(page.url(), errors, (await page.locator("body").innerText()).slice(-800));
+      if (process.env.RC_FAILURE_SCREENSHOT) await page.screenshot({ path: process.env.RC_FAILURE_SCREENSHOT }).catch(() => {});
+      throw error;
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); }

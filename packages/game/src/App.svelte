@@ -30,6 +30,9 @@
   import { SimClient, type RunOutcome } from "./lib/sim-client.js";
   import type { Diagnostic, Trace } from "@zeroemit/sim";
 
+  import { program } from "./lib/level-source.js";
+  import Comparison from "./components/Comparison.svelte";
+
   const sim = new SimClient();
 
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -121,6 +124,9 @@
   /** The code of the last run, and the code in the editor now. */
   let ranCode = $state<string | null>(null);
   let codeNow = $state("");
+  let supplied = $state("");
+  const documents = $derived(Object.keys(current.files).filter(name => name === "main.nf" || /^modules\/[^/]+\.nf$/.test(name)));
+  const editorLabel = $derived(t(lang, current.editable === "main.nf" ? "editor" : "profileEditor"));
   /** The plan of the code in the editor, from a silent run after each clean lint. */
   let plan = $state.raw<{ code: string; trace: Trace } | null>(null);
   let planSeq = 0;
@@ -132,6 +138,7 @@
   /** Seed of the scheduler: 0 on arrival, changed by the player where it matters (Flow band). */
   let seed = $state(0);
   let results = $state<CheckResult[] | null>(null);
+  const budgetResult = $derived(results?.find(item => item.kind === "treatment-budget"));
   let running = $state(false);
   let success = $state<{ score: number } | null>(null);
   let lit = $state<ReadonlySet<string>>(new Set());
@@ -247,7 +254,7 @@
   }
 
   // Reset the screen when the level changes.
-  $effect(() => {
+  $effect.pre(() => {
     const level = current;
     // Only a level change resets the screen, not a progress save.
     untrack(() => resetScreen(level));
@@ -256,6 +263,7 @@
   function resetScreen(target: GameLevel): void {
     outcome = null;
     ranCode = null;
+    supplied = "";
     codeNow = progress.level(target.key).draft ?? target.starter;
     plan = null;
     planSeq++;
@@ -293,7 +301,7 @@
 
   /** What the Flow band shows: the replay of the last run while the code is unchanged, else the plan. */
   const flow = $derived.by((): { trace: Trace; code: string } | null => {
-    if (outcome?.kind === "done" && ranCode === codeNow && outcome.result.trace.graph.nodes.length > 0) return { trace: outcome.result.trace, code: ranCode };
+    if (outcome?.kind === "done" && ranCode === codeNow && outcome.result.trace.graph.nodes.length > 0) return { trace: outcome.result.trace, code: current.files["main.nf"] ?? ranCode };
     if (plan !== null && plan.trace.graph.nodes.length > 0) return plan;
     return null;
   });
@@ -312,7 +320,7 @@
   );
   const displayedTiles = $derived.by(() => {
     if (chainProjection) return chainProjection.tiles;
-    if (!completedRun || (level.act !== 4 && level.act !== 5)) return level.map.tiles;
+    if (!completedRun || (level.act !== 4 && level.act !== 5 && level.act !== 8)) return level.map.tiles;
     return projectTreatedTiles(level.map.tiles, completedRun);
   });
 
@@ -327,11 +335,18 @@
   });
 
   async function lintAndPlan(text: string): Promise<Diagnostic[] | null> {
-    const diagnostics = await sim.lint(text);
+    const key = current.key;
+    const input = program(current, text);
+    const diagnostics = current.editable === "main.nf" ? await sim.lint(text) : [];
+    if (key !== current.key || text !== code()) return null;
     if (diagnostics !== null && !diagnostics.some((d) => d.severity === "error")) {
       const seq = ++planSeq;
-      const graph = await sim.plan(text, $state.snapshot(current.files), seed, $state.snapshot(current.level.launch), $state.snapshot(current.level.infrastructure));
-      if (seq === planSeq && graph !== null) plan = { code: text, trace: { graph, events: [], truncated: false } };
+      // Show the fixed pipeline's graph even before a working profile exists.
+      // No task events or clock from this preview enter the player's run.
+      const graph = current.editable === "nextflow.config"
+        ? await sim.plan(input.code, $state.snapshot(current.files), seed)
+        : await sim.plan(input.code, $state.snapshot(input.files), seed, $state.snapshot(current.level.launch), $state.snapshot(current.level.infrastructure));
+      if (seq === planSeq && graph !== null) plan = { code: input.code, trace: { graph, events: [], truncated: false } };
     }
     return diagnostics;
   }
@@ -356,6 +371,7 @@
 
   async function runCode(): Promise<void> {
     if (running) return;
+    supplied = "";
     running = true;
     success = null;
     opening = false;
@@ -369,7 +385,8 @@
     const runKey = current.key;
     const runLoads = loads;
     const source = code();
-    const ran = await sim.run(source, $state.snapshot(current.files), seed, $state.snapshot(level.checks), $state.snapshot(level.launch), $state.snapshot(level.infrastructure));
+    const input = program(current, source);
+    const ran = await sim.run(input.code, $state.snapshot(input.files), seed, $state.snapshot(level.checks), $state.snapshot(level.launch), $state.snapshot(level.infrastructure));
     running = false;
     // A previous level's result must never certify the next level or an imported draft.
     if (current.key !== runKey || loads !== runLoads || source !== code()) return;
@@ -381,7 +398,7 @@
     if (error !== null && error.line > 0) editor?.markRunError({ severity: "error", line: error.line, column: error.column, message: error.message });
     const passed = results?.filter((r) => r.ok).length ?? 0;
     const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
-    announce = t(lang, "summary", { lines, ok: passed, all: level.checks.length });
+    announce = t(lang, "summary", { lines, ok: passed, all: results?.length ?? level.checks.length });
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
       const score = progress.succeed(runKey, source, seed);
       success = { score };
@@ -415,11 +432,20 @@
 
   function resetCode(): void {
     if (!confirm(t(lang, "resetConfirm"))) return;
+    supplied = "";
     editor?.setCode(current.starter);
     progress.clearDraft(current.key);
   }
 
+  async function goToCode(line: number, column: number, pipeline = false): Promise<void> {
+    supplied = pipeline && current.editable !== "main.nf" ? "main.nf" : "";
+    await tick();
+    if (!supplied) editor?.goto(line, column);
+    else document.querySelector<HTMLElement>(".supplied")?.focus();
+  }
+
   function startLevel(): void {
+    supplied = "";
     briefingOpen = false;
     progress.seeStory(current.key);
     editor?.goto(1, 1);
@@ -572,13 +598,22 @@
         onview={(line) => (flash = line)}
         onposition={(trace, step) => (replayPosition = { trace, step })}
         onlight={(tiles) => (lit = tiles)}
-        ongoto={(l, c) => editor?.goto(l, c)}
+        ongoto={(l, c) => void goToCode(l, c, true)}
       />
     {/if}
     <div class="work" bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
-    <section class="code" id="editor-section" aria-label={t(lang, "editor")}>
+    <section class="code" id="editor-section" aria-label={editorLabel}>
       <div class="file">
-        <span class="fname">main.nf</span>
+        {#if documents.length}
+          <select class="fname" aria-label={t(lang, "openFile")} bind:value={supplied}>
+            <option value="">{current.editable}</option>
+            {#each documents as file}
+              <option value={file}>{file}</option>
+            {/each}
+          </select>
+        {:else}
+          <span class="fname">{current.editable}</span>
+        {/if}
         <button type="button" class="pill quiet" onclick={resetCode} disabled={running} title={t(lang, "reset")}>
           <Icon name="reset" size={14} />{t(lang, "resetShort")}
         </button>
@@ -592,11 +627,18 @@
         >{t(lang, "solution")}</button>
         <span id="solution-help" class="visually-hidden">{t(lang, "solutionHelp")}</span>
       </div>
+      {#if supplied && current.files[supplied]}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling of a read-only document) -->
+        <div class="supplied" role="region" aria-label={supplied} tabindex="0">
+          <p>{t(lang, "readOnly")} · {supplied}</p>
+          <pre>{current.files[supplied]}</pre>
+        </div>
+      {/if}
       {#key `${current.key}:${loads}`}
         <Editor
           bind:this={editor}
           code={code()}
-          label={t(lang, "editor")}
+          label={editorLabel}
           help={t(lang, "editorHelp")}
           onchange={edited}
           onrun={() => void runCode()}
@@ -621,7 +663,7 @@
       onkeydown={keyConsole}
       ondblclick={() => setConsoleHeight(null)}
     ></div>
-    <Console {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => editor?.goto(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
+    <Console filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
     </div>
     </div>
 
@@ -637,6 +679,9 @@
             <p class="score">{t(lang, "score")} <span class="mono">{success.score}</span><span class="of">/100</span></p>
             <p class="note">{t(lang, success.score === 0 ? "solutionNote" : "scoreNote")}</p>
           </div>
+          {#if budgetResult?.kind === "treatment-budget" && budgetResult.comparison && ranCode === codeNow}
+            <Comparison {lang} levelId={level.id} score={budgetResult.comparison} compost={outcome?.kind === "done" && level.id === "zero-emit-valley" ? projectCompostStock(level.map.tiles, outcome.result) : null} />
+          {/if}
           {#if level.debrief}
             <p class="debrief"><Rich text={level.debrief[lang]} /></p>
           {/if}
@@ -648,7 +693,7 @@
           <div class="success-actions">
             {#if next !== null}
               <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
-                {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
+                {t(lang, next.level.act > level.act + 1 ? "nextBrowserAct" : "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
                 <Icon name="arrow" />
               </button>
             {:else}
@@ -1016,6 +1061,24 @@
   .code:has(:global(.cm-editor.cm-focused)) .fname {
     color: var(--act);
   }
+
+  select.fname {
+    min-width: 0;
+    height: 34px;
+    background: var(--paper);
+    border: 1px solid var(--hair);
+    border-radius: 6px;
+    padding: 0 4px;
+    cursor: pointer;
+  }
+
+  .file:has(select) { padding-inline: 8px; gap: 5px; }
+  .file:has(select) button { padding-inline: 9px; white-space: nowrap; }
+  .code:has(.supplied) :global(.editor) { display: none; }
+  .supplied { min-height: 0; overflow: auto; padding: 12px 20px; }
+  .supplied p { color: var(--ink2); font-weight: 600; margin-bottom: 12px; }
+  .supplied pre { font: 14px/22px var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .supplied:focus-visible { outline-offset: -3px; }
 
   .code :global(.editor) {
     flex: 1;

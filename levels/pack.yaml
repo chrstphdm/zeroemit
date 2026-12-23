@@ -213,3 +213,24 @@ acts:
         “Let’s ask the crews downstream for their readings.” For Act 6, see “Passer aux exercices
         avec Nextflow” in the game’s README. You’ll run the separator again,
         this time with Nextflow on your computer.
+  - act: 8
+    opening:
+      fr: >
+        Tu remontes les marches du moulin avec les deux photos du même site,
+        prises à un jour d’intervalle. Au centre régional, le mur a disparu sous
+        les cartes. D’autres équipes ont vu la mousse revenir. Combien de temps
+        faudrait-il pour vérifier leurs relevés, un village après l’autre ?
+      en: >
+        You climb the mill steps with two pictures of the same spot, taken a day
+        apart. At the regional centre the wall is buried under maps. Other crews
+        have seen the foam return. How long would it take to check their readings,
+        one village at a time?
+    closing:
+      fr: >
+        Au confluent, Charles pose sa règle sur la carte. À l’ouest, les chiffres
+        montent de village en village. À l’est, ils baissent. Rachel décroche le
+        téléphone. « Qui a fait les prélèvements sur le bras ouest ? »
+      en: >
+        Charles lays his ruler across the fork on the map. To the west the numbers
+        rise from village to village. To the east they fall. Rachel picks up the
+        phone. “Who took the samples on the western branch?”

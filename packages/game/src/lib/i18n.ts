@@ -75,6 +75,20 @@ const UI = {
     en: "Restore the starter code? Your current code will be lost (hints already opened still count).",
   },
   editor: { fr: "Éditeur, main.nf", en: "Editor, main.nf" },
+  openFile: { fr: "Fichier affiché", en: "Displayed file" },
+  profileEditor: { fr: "Éditeur, nextflow.config", en: "Editor, nextflow.config" },
+  readOnly: { fr: "Lecture seule", en: "Read only" },
+  taskRequest: { fr: "Cœurs, mémoire, temps et file demandés par {name}", en: "Cores, memory, time and queue requested by {name}" },
+  nextBrowserAct: { fr: "Suite dans le navigateur", en: "Continue in browser" },
+  profileRule: { fr: "SLURM avec le profil, exécution locale par défaut", en: "SLURM with the profile, local by default" },
+  queueResult: {
+    fr: "File simulée · {tasks} tâches · {peak} en parallèle au maximum · {seconds} s",
+    en: "Simulated queue · {tasks} tasks · up to {peak} at once · {seconds} s",
+  },
+  queueError: {
+    fr: "Vérifie l’exécuteur du profil et les ressources demandées dans la file simulée.",
+    en: "Check the profile’s executor and the resources requested in the simulated queue.",
+  },
   editorHelp: {
     fr: "Ctrl+Entrée (⌘+Entrée sur Mac) lance le code. Échap puis Tab pour sortir de l'éditeur.",
     en: "Ctrl+Enter (⌘+Enter on Mac) runs the code. Escape then Tab to leave the editor.",

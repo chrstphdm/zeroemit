@@ -11,5 +11,5 @@ export const illustrations = new Map([
 ]);
 
 export function actArt(act: number): string {
-  return act === 1 || act === 3 ? survey : act === 2 ? valley : sieve;
+  return act === 1 || act === 3 ? survey : act === 2 || act === 8 ? valley : sieve;
 }

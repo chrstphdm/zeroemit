@@ -36,7 +36,7 @@ try {
     await page.keyboard.press("Control+Enter");
     let last;
     for (const act of acts) {
-      await dialog.locator("nav button").nth(act-1).click();
+      await dialog.locator("nav button").nth(acts.indexOf(act)).click();
       const lessons = campaign.filter(l => l.act === act);
       assert.equal(await pins.count(), lessons.length);
       assert.equal(await dialog.locator(".pin:enabled").count(), 1);

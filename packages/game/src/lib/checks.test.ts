@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compareLines, evaluateChecks, firstDiff, tilesNamed } from "./checks.js";
 
-const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble", "act-04-the-stations", "act-05-the-treatment-chain"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
+const ACTS = ["act-01-read-the-map", "act-02-tiles-in-motion", "act-03-sort-and-assemble", "act-04-the-stations", "act-05-the-treatment-chain", "act-08-regional-centre"].map((dir) => join(import.meta.dirname, "../../../../levels", dir));
 
 describe("compareLines", () => {
   it("marks each expected line, in order, and counts extra lines", () => {

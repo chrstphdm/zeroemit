@@ -57,7 +57,7 @@ describe("levels/", () => {
   });
 
   it("tells the story of the written acts: act screens and a debrief for every level (ADR 0031)", async () => {
-    const written = [1, 2, 3, 4, 5];
+    const written = [1, 2, 3, 4, 5, 8];
     const loaded = await loadPack(join(root, "levels"));
     expect(loaded.pack?.acts?.map((a) => a.act)).toEqual(written);
     // The development example (examples/) is not part of the campaign.

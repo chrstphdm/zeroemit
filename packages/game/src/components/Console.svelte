@@ -11,6 +11,7 @@
 
   interface Props {
     outcome: RunOutcome | null;
+    filename: string;
     running: boolean;
     lang: Lang;
     resolveReferences: ReferenceResolver;
@@ -25,7 +26,7 @@
     ontoggleheight?: (() => void) | undefined;
   }
 
-  let { outcome, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
+  let { outcome, filename, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
 
   let out = $state<HTMLElement | null>(null);
   /** After a run, bring the first error into view: a short console must not hide it. */
@@ -87,7 +88,7 @@
         </ol>
         {#each errors as d (d)}
           <p class="err">
-            <button type="button" class="where" onclick={() => ongoto(d.line, d.column)}>main.nf:{d.line}:{d.column}</button>
+            <button type="button" class="where" onclick={() => ongoto(d.line, d.column)}>{filename}:{d.line}:{d.column}</button>
             {d.message}
           </p>
         {/each}
@@ -96,10 +97,10 @@
           <p class="err">
             ERROR ~ {result.error.message}
             {#if result.error.line > 0}
-              <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>main.nf:{result.error.line}:{result.error.column}</button>
+              <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>{filename}:{result.error.line}:{result.error.column}</button>
             {/if}
           </p>
-          <p class="explain"><Rich text={t(lang, result.error.kind === "unsupported" ? (/ (on|and) a null\b/.test(result.error.message) ? "unsupportedNull" : "unsupported") : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
+          <p class="explain"><Rich text={t(lang, result.error.kind === "simulation" ? "queueError" : result.error.kind === "unsupported" ? (/ (on|and) a null\b/.test(result.error.message) ? "unsupportedNull" : "unsupported") : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
         {/if}
         {#if projection?.pending}
           {#if lines.length === 0}<p class="hint">{t(lang, "consolePending")}</p>{/if}

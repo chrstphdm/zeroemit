@@ -13,7 +13,7 @@ export const PROLOGUE = parsed.pack.prologue ?? [{ id: "tile", title: parsed.pac
 export const ACT_SCREENS = new Map((parsed.pack.acts ?? []).map((screens) => [screens.act, screens]));
 
 /** Acts playable in the browser so far. */
-const played = import.meta.glob<string>(["../../../../levels/act-01-*/*.yaml", "../../../../levels/act-02-*/*.yaml", "../../../../levels/act-03-*/*.yaml", "../../../../levels/act-04-*/*.yaml", "../../../../levels/act-05-*/*.yaml"], { query: "?raw", import: "default", eager: true });
+const played = import.meta.glob<string>(["../../../../levels/act-01-*/*.yaml", "../../../../levels/act-02-*/*.yaml", "../../../../levels/act-03-*/*.yaml", "../../../../levels/act-04-*/*.yaml", "../../../../levels/act-05-*/*.yaml", "../../../../levels/act-08-*/*.yaml"], { query: "?raw", import: "default", eager: true });
 /** In development only: the example level with channels, to try the Flow band before act 2 (#/sort-join-terrain). */
 const examples = import.meta.env.DEV ? import.meta.glob<string>("../../../../levels/examples/*.yaml", { query: "?raw", import: "default", eager: true }) : {};
 const sources = { ...played, ...examples };

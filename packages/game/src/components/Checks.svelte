@@ -20,6 +20,7 @@
       if (!launch) return t(lang, "checkDefaultView");
       return t(lang, "checkLaunchView", { options: launchArgs(launch).join(" ") });
     }
+    if ("task_request" in check) return t(lang, "taskRequest", { name: check.task_request.process });
     if ("task_link" in check) return t(lang,"checkTaskLink",{from:check.task_link.from,to:check.task_link.to,n:check.task_link.count});
     if ("treatment_budget" in check) return t(lang,check.treatment_budget.zero_emit ? "checkZeroEmit" : "checkTreatmentBudget",{cost:check.treatment_budget.max_cost,n:check.treatment_budget.max_remaining});
     if ("shared_resource" in check) return t(lang,"checkSharedResource",{n:check.shared_resource.count});
@@ -47,12 +48,26 @@
               {#if r === null}<Icon name="dot" />{:else if r.ok}<Icon name="check" />{:else}<Icon name="cross" />{/if}
             </span>
             <span><Rich text={title(check)} /></span>
-            <span class="state">{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{r === null ? t(lang, "checksPending") : r.ok ? t(lang, "passed") : t(lang, "failed")}</span>
+            <span class="state">{#if r?.kind === "task-request"}{r.matched}/{r.total} · {/if}{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{r === null ? t(lang, "checksPending") : r.ok ? t(lang, "passed") : t(lang, "failed")}</span>
           </p>
           {#if r?.kind === "treatment-budget"}
             <p class="state">{!r.valid ? t(lang,"unverifiableBudget") : t(lang,"budgetObserved",{cost:r.cost,covered:r.covered,total:r.total,remaining:r.remaining,residues:r.residues})}</p>
           {/if}
         </li>
+      {/each}
+      {#each results ?? [] as item}
+        {#if item.kind === "profile"}
+          <li class="check" class:ok={item.ok} class:ko={!item.ok}>
+            <p class="title">
+              <span class="mark"><Icon name={item.ok ? "check" : "cross"} /></span>
+              <span>{t(lang, "profileRule")}</span>
+              <span class="state">{t(lang, item.ok ? "passed" : "failed")}</span>
+            </p>
+            {#if item.tasks}
+              <p class="state">{t(lang, "queueResult", { tasks: item.tasks, peak: item.peak, seconds: item.seconds })}</p>
+            {/if}
+          </li>
+        {/if}
       {/each}
     </ol>
   </section>

@@ -229,7 +229,7 @@ describe("run", () => {
 
   it("guides the player when a level includes a module", () => {
     const error = run("include { w } from './w.nf'\n\nworkflow {\n    w(channel.of(1))\n}\n").error;
-    expect(error?.message).toContain("a level is a single file");
+    expect(error?.message).toContain("one process from a bundled ./modules/name");
   });
 
   it("calls top-level functions, which do not see the workflow's variables", () => {

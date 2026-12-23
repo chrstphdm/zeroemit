@@ -1,0 +1,123 @@
+id: share-the-sieve
+act: 5
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: Le tamis voyage
+  en: The sieve goes on loan
+story:
+  fr: >
+    Au bac, un homme en bottes aide Rachel à sangler le tamis sur une remorque.
+    C’est Charles, de l’association de la vallée voisine. Il a reçu ton programme.
+    « Chez nous, les fiches commencent par B. Si j’envoie tes numéros au chauffeur,
+    il va revenir ici ! » Rachel lui prête le tamis pour la journée. À toi de lui
+    donner de quoi préparer sa tournée.
+  en: >
+    At the ferry, a man in rubber boots helps Rachel strap the sieve onto a trailer.
+    It’s Charles from the association in the next valley. He’s got your program.
+    “Our sheets start with B. If I give the driver your numbers, he’ll end up back
+    here!” Rachel lends him the sieve for the day. He needs your help planning his route.
+goal:
+  fr: >
+    Le module `SIEVE` est fourni. Dans le workflow `prepare`, lis l’identifiant sur chaque
+    nom de fichier avec `f.baseName`. Envoie les deux relevés au tamis avec leurs propres étiquettes.
+  en: >
+    The `SIEVE` module is provided. In the `prepare` workflow, read the ID from each
+    filename with `f.baseName`. Send both readings to the sieve with their own labels.
+debrief:
+  fr: >
+    Charles envoie une photo des deux caisses à la descente du bac. B01 et B02.
+    Sur la seconde, quelqu’un a barré A01 au feutre. « Le chauffeur te remercie. »
+  en: >
+    Charles sends a picture of two crates coming off the ferry. B01 and B02.
+    Someone has crossed out A01 on the second one in black marker. “The driver says thanks.”
+concepts: [include, workflow, take, emit, tuple]
+map:
+  threshold: 40
+  tiles:
+    - {tile: B01, zone: B, terrain: sand, pollutants: {plastics: 90}}
+    - {tile: B02, zone: B, terrain: sand, pollutants: {plastics: 60}}
+files:
+  modules/sieve.nf: |
+    process SIEVE {
+        input:
+        tuple val(meta), path(reading)
+        output:
+        tuple val(meta), path('treated.json')
+        script:
+        """
+        station sieve --in ${reading} --out treated.json
+        """
+    }
+starter: |
+  include { SIEVE } from './modules/sieve'
+
+  workflow prepare {
+      take:
+      files
+      main:
+      labelled = files.map { f -> [[id: 'A01'], f] }
+      emit:
+      readings = labelled
+  }
+
+  workflow {
+      batch = prepare(channel.fromPath('map/tiles/*.json'))
+      SIEVE(batch.readings).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+checks:
+  - exit: success
+  - uses_operator: prepare
+  - uses_operator: SIEVE
+  - view:
+      lines: ["B01: 9", "B02: 6"]
+      unordered: true
+  - task_outputs:
+      name: treated.json
+      metadata: [{id: B01}, {id: B02}]
+      contents:
+        - |
+          {
+            "tile": "B01",
+            "zone": "B",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 9
+            }
+          }
+        - |
+          {
+            "tile": "B02",
+            "zone": "B",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 6
+            }
+          }
+hints:
+  - fr: "Dans le flux, compare les fichiers qui entrent dans `prepare` et les étiquettes qui en sortent. Où vois-tu A01 pour la première fois ?"
+    en: "Follow the flow into `prepare` and compare the files going in with the labels coming out. Where does A01 first appear?"
+  - fr: "Le module chargé par `include` attend une paire. Dans `prepare`, `take` reçoit le canal de fichiers, `main` forme les paires et `emit` les rend disponibles sous le nom `readings`."
+    en: "The module loaded by `include` expects a pair. In `prepare`, `take` receives the file channel, `main` builds the pairs and `emit` makes them available as `readings`."
+  - fr: "Pour le fichier B02.json, `f.baseName` vaut B02. Remplace la chaîne fixe de `id` par cette expression, sans guillemets."
+    en: "For B02.json, `f.baseName` gives B02. Replace the fixed string in `id` with that expression, without quotes."
+solution: |
+  include { SIEVE } from './modules/sieve'
+
+  workflow prepare {
+      take:
+      files
+      main:
+      labelled = files.map { f -> [[id: f.baseName], f] }
+      emit:
+      readings = labelled
+  }
+
+  workflow {
+      batch = prepare(channel.fromPath('map/tiles/*.json'))
+      SIEVE(batch.readings).view { meta, f -> "${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics}" }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/modules
+  - https://docs.seqera.io/nextflow/workflow

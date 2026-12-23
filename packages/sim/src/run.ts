@@ -5,6 +5,7 @@
 import type { Position } from "./ast/nodes.js";
 import { lintScript } from "./lint.js";
 import type { Diagnostic } from "./parser/parse.js";
+import { linkModules } from "./runtime/modules.js";
 import { Network, seededRandom } from "./runtime/dataflow.js";
 import { ScriptError, UnsupportedFeature } from "./runtime/errors.js";
 import { Interpreter, type InterpreterHost } from "./runtime/interpreter.js";
@@ -134,7 +135,7 @@ export function run(script: string, options: RunOptions = {}): RunResult {
         launch: options.launch?.params ?? {},
       };
     }
-    interpreter.runWorkflow(linted.script);
+    interpreter.runWorkflow(linkModules(linted.script, options.files ?? {}));
     network.run();
   } catch (error) {
     if (!(error instanceof UnsupportedFeature || error instanceof ScriptError)) throw error;

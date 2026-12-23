@@ -957,7 +957,7 @@ function refuseDeclarations(script: N.ScriptNode, allowProcesses: boolean): void
   const first = script.includes[0] ?? (allowProcesses ? undefined : script.processes[0]) ?? script.outputs ?? script.opaque[0];
   if (first === undefined || first === null) return;
   const what: Record<N.Declaration["kind"], string> = {
-    include: "`include` (a level is a single file: write the workflow or the function in it)",
+    include: "`include` (use one process from a bundled ./modules/name)",
     paramV1: "`params`",
     params: "The `params` block",
     process: "Processes",

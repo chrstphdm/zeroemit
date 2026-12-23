@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 05, bêta HD (#197).
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 06, campagne et rendu dans une même version de travail.
 
 ## Historique des jalons
 
@@ -34,6 +34,19 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 05 · Bêta HD (#97, #197)
+
+La base `release/0.1` est toujours à `80123e4`, la tête distante à `7c9669c`. Le conflit porte sur `release/components.json`. La reprise locale `f310111` et les contrôles de `ad09368`, `09f14bd` et `599d4cd` conservent les références de BiomeRenderer `4bedd9b3`, FlowRenderer `78fc260b`, des illustrations `dde83f0b` et du terrain `9d065f27`.
+
+Deux ZIP issus de `599d4cd` dans des répertoires distincts différaient. Les classes CSS des composants Svelte externes dépendaient du chemin de construction. Le correctif local `0c02164` sur `test/v1-05-beta-local` fixe la racine du compilateur au dépôt et permet aux contrôles Chrome de cibler une archive avec `GAME_URL`. Deux constructions sur macOS ARM64 dans deux répertoires distincts, avec les mêmes moteurs compilés, donnent le même ZIP, SHA-256 `7e42cafb026ca4fe5ebf703d645fcb5c10160da687b47a74557258db118bc142`.
+
+- Contrats distincts des versions 6.2 et 6.7 de BiomeRenderer, 761 tests réussis, architecture, types, Svelte et compilation validés. L’avertissement de taille du bundle subsiste. Les 44 composants des notices se retrouvent dans le SBOM.
+- 648 plans HD et 324 comparaisons exactes de densité. Chrome vérifie les 26 missions dans chaque langue dès le premier rechargement hors ligne, avec progression, Flux, repli SVG, défilement, zoom, éditeur et solution à zéro point.
+
+Aucun push, aucune fusion ni livraison. Le conflit reste sur GitHub. La bêta reste séparée de la campagne de 51 missions. Prochaine étape sur une copie locale de cette campagne.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/pull/197#issuecomment-7997942890)
 
 ### 2026-12-23 — V1 · Étapes 01 à 04 · Simulateur réuni (#137)
 

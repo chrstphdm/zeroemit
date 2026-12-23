@@ -95,6 +95,13 @@ try {
       assert.equal(await cursor.textContent(), step);
       assert.equal((await editor.boundingBox()).height, heightBefore);
       await page.getByRole("button", { name: "Aller à la fin", exact: true }).click();
+      const receipts = stage.locator(".token").filter({ hasText: /^3$/ });
+      await receipts.waitFor();
+      assert(await receipts.evaluate(el => {
+        const disk = getComputedStyle(el.querySelector("circle")).fill;
+        return disk === getComputedStyle(el.closest(".flow")).backgroundColor &&
+          disk !== getComputedStyle(el.querySelector("text")).fill;
+      }), "Unreadable receipt counter");
       assert(await fits(), "Clipped end of the chain");
     }
     assert.deepEqual(errors, []);

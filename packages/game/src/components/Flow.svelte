@@ -462,7 +462,7 @@
             role="img" tabindex="0" aria-label="{sample}{token.value.text}, {placeText(token).replaceAll('`', '')}"
             onpointerenter={(e) => show(token, e, sample)} onpointerleave={hide}
             onfocus={(e) => show(token, e, sample)} onblur={hide}>
-            <circle class="tk" r={count > 99 ? 13 : 10} />
+            <circle class="tk" style:--tint="var(--paper)" r={count > 99 ? 13 : 10} />
             <text class="tk-text" y="4" text-anchor="middle">{count}</text>
           </g>
         {/each}
@@ -740,6 +740,7 @@
   .compact svg { min-width: 0; }
   .compact .st-name, .compact .tk-text { font-size: 12px; }
   .compact .line { stroke-width: 3; }
+  .compact .token.binned { opacity: 1; }
 
   .line {
     fill: none;

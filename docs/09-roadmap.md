@@ -6,6 +6,8 @@ Chaque jalon se termine par une mise à jour de `docs/STATUS.md` et, si besoin, 
 
 ## Chantiers vers la v1 au 23 décembre 2026
 
+Le [suivi séquentiel](suivi-v1.md) fixe le point de reprise, les critères de sortie et le journal des preuves. Mettre à jour les états dans ce seul document. Les cinq priorités ci-dessous en donnent la vue d’ensemble.
+
 Le développement local contient 51 missions, dont 37 dans le navigateur et 14 avec Nextflow. L’ordre ci-dessous distingue les travaux de stabilisation des choix de diffusion. Les jalons historiques détaillent les objectifs initiaux.
 
 | Ordre proposé | Chantier | Critère pour le terminer |

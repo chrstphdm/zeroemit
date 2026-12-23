@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** Reprendre les corrections du simulateur et l’intégration graphique sur leurs bases respectives avant la partie observée. Les [chantiers vers la v1](09-roadmap.md#chantiers-vers-la-v1-au-23-décembre-2026) détaillent l’ordre proposé et les décisions de périmètre.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 01. Comparer la PR #198 à sa base actuelle et aux correctifs locaux du simulateur. Le tableau porte les états et les critères de sortie de chaque chantier.
 
 ## Historique des jalons
 
@@ -34,6 +34,10 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Plan de suivi séquentiel de la v1 (#68, #97, #137, #188)
+
+Le [plan de suivi](suivi-v1.md) détaille les cinq priorités de la feuille de route en 21 étapes et garde trois options visibles. Les PR #198 et #197 sont en conflit sur deux bases différentes. Les essais isolés antérieurs restent des références. Aucune étape de la version commune n’est comptée comme validée. La première intervention prévue porte sur #198. Contrôles effectués sur la séquence, les liens locaux et le chargement du pack (37 missions navigateur et 14 locales, aucune anomalie de chargement). Les tests du jeu, de Chrome et de Nextflow n’ont pas été relancés. Planification documentaire uniquement, sans changement du jeu, des branches distantes ni des versions déployées.
 
 ### 2026-12-23 — Table d’étalonnage du projet en 6.7 (#68)
 

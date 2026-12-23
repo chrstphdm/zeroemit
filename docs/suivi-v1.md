@@ -1,0 +1,72 @@
+# Zero Emit · Suivi des chantiers vers la v1
+
+**Point de reprise du 23 décembre 2026 — 01, simulateur et mémoire (#198).** Plan établi, exécution à démarrer. Aucune étape de ce plan n’est encore validée sur une version commune.
+
+La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
+
+## Comment avancer
+
+1. Lire la première ligne ouverte dans l’ordre numérique. Un seul chantier en cours. Au démarrage, inscrire son responsable, la branche, le SHA de départ et le résultat attendu dans le journal ci-dessous. Codex tient le suivi. Le leader Claude et les agents peuvent relire ou tester cette même étape sur des branches distinctes.
+2. Marquer la ligne **En cours**, puis exécuter son contrôle. À chaque reprise, comparer les SHA à ceux du journal avant de réutiliser une preuve.
+3. Marquer **Validé** uniquement avec une preuve datée qui satisfait le critère de sortie. Consigner le SHA ou l’archive, les tests, les résultats, les contrôles omis et le lien vers le rapport. Un contrôle requis ignoré reste ouvert. Mettre à jour le point de reprise et le [journal du dépôt](STATUS.md) avant de passer au numéro suivant.
+4. Si un critère échoue, rester sur la ligne. En cas de blocage, écrire **Bloqué**, la cause et l’action de reprise. Si une régression invalide une preuve précédente, rouvrir la première étape touchée et rejouer les contrôles dépendants. Les autres travaux restent dans la file. Pour une étape longue, noter le dernier contrôle réussi et le premier restant à exécuter.
+5. Les décisions de périmètre se traitent à leur tour. Une exclusion explicite se note **Reporté** avec sa raison et sa condition de reprise. Elle ne compte jamais comme une réussite. Si une option revient au programme, insérer ses étapes à l’endroit indiqué avant de poursuivre.
+
+Les travaux restent locaux. Distinguer une validation technique d’une autorisation de publier. Les extensions Nextflow se décident une à une. Conserver les règles de [séparation des moteurs](adr/0022-architectural-boundaries.md), de [conformité](adr/0027-couverture-du-simulateur.md) et de [livraison](RELEASING.md).
+
+## P0 · Obtenir une version commune vérifiable
+
+| N° | État | Chantier | Critère de sortie et preuve attendue |
+| --- | --- | --- | --- |
+| 01 | À démarrer | [#198 · Ressources et mémoire](https://github.com/chrstphdm/zeroemit/pull/198) | Relever la base actuelle de `main` et la tête de la PR. Comparer les corrections locales `4f068cb` et `f8d0f77` avec la campagne avant de résoudre le conflit en local. Vérifier le refus contrôlé de 8 192 TB et l’exécution successive de deux tâches de 3 GB sur 4 GB. Joindre les résultats natifs applicables et le diff des empreintes. |
+| 02 | En attente | [#199 · Chaînes de caractères](https://github.com/chrstphdm/zeroemit/pull/199) | Comparer `99511fe` à la révision retenue. Conserver les 106 lignes historiques. Vérifier les retours de `each`, les indices et la dernière valeur de `eachLine`, y compris l’entrée vide, face à Nextflow sur 20 graines. |
+| 03 | En attente | [#200 · Entiers et erreurs](https://github.com/chrstphdm/zeroemit/pull/200) | Comparer `58e62d2` à la révision retenue. Tester les deux bornes signées, les dépassements et la conversion invalide. Isoler l’erreur volontaire pour que les sorties valides restent comparées sur 20 graines. |
+| 04 | En attente | Simulateur réuni | Rejouer les trois corrections ensemble sur une base actualisée. Comparer à l’essai `e75074d`. Vérifier architecture, types, tests et conformité native. Expliquer toute divergence avant de modifier une référence. |
+| 05 | En attente | [#197 · Bêta HD](https://github.com/chrstphdm/zeroemit/pull/197) | Résoudre localement le conflit avec `release/0.1`. Reprendre les preuves de `ad09368`, `09f14bd` et `599d4cd`. Relever les SHA de BiomeRenderer, FlowRenderer, des illustrations et du terrain. Refaire le parcours des 26 missions de la bêta dans les deux langues, premier rechargement hors ligne compris. |
+| 06 | En attente | Campagne et rendu dans une même version de travail | Assembler localement les résultats 04 et 05 avec les 51 missions. Produire un manifeste qui identifie le jeu, la CLI, les niveaux et les composants. Vérifier le numéro et le commit affichés, le dessin de la carte, le Flux et le repli SVG. Conserver la ligne de bêta séparée et ne pas déclencher Pages. |
+| 07 | En attente | Recette technique intégrale | Sur la révision 06, exécuter la [recette](recette-v1.md), dont les dix parcours Chrome, les 37 missions navigateur FR/EN en ligne et hors ligne, l’export et la reprise d’une ancienne sauvegarde. Vérifier les 14 exercices locaux, départs et solutions, avec la même révision des outils du jeu. Rapprocher les journaux par système, sans compter les exercices ignorés. |
+
+## P1 · Vérifier l’apprentissage et la jouabilité
+
+| N° | État | Chantier | Critère de sortie et preuve attendue |
+| --- | --- | --- | --- |
+| 08 | En attente | Linux AMD64 et Codespaces | Rejouer sur AMD64 la construction et le réemploi du [kit Apptainer](adr/0034-apptainer.md) de 7.1 et 7.2, déjà essayés sur ARM64. Tester un Codespace neuf, les sept missions de l’acte 6, puis la capacité à lancer les kits. Si l’hôte interdit les conteneurs imbriqués, vérifier et documenter le passage vers Linux avec sauvegarde du travail. |
+| 09 | En attente | Récit et progression pédagogique | Relire les [51 missions](revues/campagne/niveaux.md) en français et anglais. Tracer les indices de Rachel, la pollution, les seuils et les sondes jusqu’au reçu final. Revoir les dates en 2.2, le cache en 6.3, la commande Git en 6.6 et l’écart entre les deux séparateurs en 7.1. Pour chaque acte puis chaque mission, noter le dernier passage vérifié dans la revue. Vérifier que le joueur peut identifier quel outil produit chaque CSV ou TSV, qui le lit et pourquoi. Distinguer les données générées du fichier fourni `assets/calibration.tsv` de 6.7. Pour chaque anomalie, consigner le changement et relire le résultat dans le jeu ou la CLI. |
+| 10 | En attente | Direction artistique et Flux | Vérifier la vallée du prologue, la continuité géographique des cartes, la progression, les jetons du flux et les apparitions du drone. Confirmer que le Flux montre les exécutions observables et que le scénario distingue déplacement simulé et traitement de fichiers. Conserver captures et comparaison avec la trace. |
+| 11 | En attente | Confort de l’interface de bureau | Refaire la [revue Socrate et Impeccable](revues/campagne/interface.md). Vérifier les huit dispositions dès 1 100 × 600, la taille du code après lancement, la console, le clavier, les erreurs, les trois icônes de repli, les panneaux rouverts au chargement, le sélecteur de fichiers, les vues tableau et texte brut des relevés utiles, la molette, Alt + molette, Échap et la réduction des animations. Joindre les captures et résultats d’accessibilité. Aucun chantier mobile. |
+| 12 | En attente | Partie observée avec des débutants | Suivre la [grille de recette](recette-v1.md). Observer une personne non biologiste terminant l’acte 3 sans aide, le passage 5 → 6, puis un débutant terminant l’acte 6 dans Codespaces. Observer aussi la transition 8.5 → 10.1. Faire expliquer les trois reçus de 5.6, les dossiers de 6.6–6.7, l’image de 7.1 et le bilan de 10.3. Consigner les aides, abandons et incompréhensions. |
+| 13 | En attente | Corrections de la partie observée | Classer chaque retour, traiter les blocages un par un et faire rejouer les passages corrigés. Vérifier que « Solution · 0 pt » reste à zéro après rechargement et préserve le meilleur score. Rattacher chaque retour à une correction vérifiée ou à une décision documentée. |
+
+## P1 · Scores et compétition
+
+| N° | État | Chantier | Critère de sortie et preuve attendue |
+| --- | --- | --- | --- |
+| 14 | En attente | Comparaison des stratégies | Rejouer les références de 4.8, 5.5 et 8.5. Comparer les résultats affichés et recalculés, y compris le plafond de 14 crédits en 5.5, les résidus, le compost et les tentatives échouées. Documenter les différences entre trois stratégies par défi et le traitement de la finale 10.3. |
+| 15 | En attente | Fiabilité du classement local | Reprendre le [rejeu isolé de 4.8](11-classement.md). Vérifier sous Linux les limites et l’isolation, le rejet des réponses figées, l’égalité avec le score du jeu et la reproductibilité du tirage hebdomadaire. Conserver des exemples acceptés et refusés. |
+| 16 | En attente | Formulaire et classement public | Préparer localement le parcours formulaire d’issue → rejeu de confiance → résultats JSON → affichage. Signaler au joueur que son code sera public. Faire valider les défis éligibles et l’inclusion du service dans la v1. Sans accord d’activation, garder le service inactif et consigner son report ou le blocage de sortie. |
+
+## P2 · Arrêter le périmètre et livrer
+
+| N° | État | Chantier | Critère de sortie et preuve attendue |
+| --- | --- | --- | --- |
+| 17 | En attente | Périmètre de la v1 | Consigner avec le propriétaire les actes retenus, le sort des options A à C ci-dessous et celui du classement. Si le cloud reste reporté, faire valider explicitement le parcours 8.5 → 10.1 → 10.3 et ses neuf actes. Si dix actes sont exigés, rouvrir B puis C avant la bêta de campagne. |
+| 18 | En attente | Relecture finale et droits | Vérifier FR/EN, aides, consignes, documentation d’installation, crédits, licences et provenance des ressources. Vérifier le poids du chargement initial, les avertissements de compilation et le contenu du ZIP. Lister les exceptions acceptées. |
+| 19 | En attente | Bêta privée de campagne | Identifier le canal privé approuvé et préparer une archive reproductible avec manifeste, inventaire des dépendances, notices et empreintes SHA-256. Tester installation, mise à jour et retour arrière. Diffuser uniquement après accord, puis traiter les retours bloquants. |
+| 20 | En attente | Version candidate | Figer les SHA de la candidate et répéter les contrôles 07 à 16 concernés sur son archive. Vérifier les plateformes prises en charge, les corrections du parcours débutant et les éventuels reports. Produire un bilan de sortie avec anomalies restantes et recommandation. |
+| 21 | En attente | Publication et contrôle de la v1 | Obtenir les accords explicites prévus pour la publication du code, les fusions, le tag, la livraison et le déploiement. Utiliser Release Please sans modifier la version à la main. Vérifier l’archive publiée, le démarrage, la reprise et le mode hors ligne. Annoncer la version seulement après autorisation. |
+
+## Options suivies séparément
+
+| Repère | État actuel | Condition de reprise | Vérification avant réintégration |
+| --- | --- | --- | --- |
+| A · 8.6 | Bonus en attente | Choisir un environnement SLURM réel et autorisé. | Vérifier la soumission, le partage des fichiers et les mesures de temps et de CPU. Apptainer fournit le kit des stations. Il faut aussi un ordonnanceur. |
+| B · Acte 9 | Reporté par le propriétaire | Rouvrir le cloud, avec accord pour chaque extension Nextflow. | Traiter dans l’ordre les six objectifs du [programme](06-curriculum.md), du profil batch au coût des transferts et au compromis coût/durée. Vérifier la configuration native et distinguer les coûts simulés. |
+| C · 10.2 | Reporté avec le cloud | Après B et accord sur les trois profils. | Comparer le même pipeline en local, sous SLURM et en profil cloud. Vérifier les transitions 10.1 → 10.2 → 10.3. |
+
+Pour toute option retenue, finir ses contrôles puis rejouer les étapes affectées avant de reprendre au 18. Un changement de périmètre modifie le décompte des missions et la recette correspondante.
+
+## Journal de reprise
+
+| Date | Étape | Responsable et révision | Résultat et preuve | Limite ou prochaine action |
+| --- | --- | --- | --- | --- |
+| 2026-12-23 | Préparation | Codex · `07ee06c` | [Campagne](revues/campagne/niveaux.md) de 51 missions. GitHub signale des conflits sur #198 et #197. Les PR #199 et #200 sont sans conflit à cette date. | Aucune intégration effectuée pendant la planification. Commencer 01 en comparant la branche de #198, `main` et les correctifs locaux. |

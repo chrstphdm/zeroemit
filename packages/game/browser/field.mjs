@@ -37,13 +37,22 @@ try {
     }
     await open("skip-clean-tiles", 3, 2);
     const draft = await editor.innerText();
-    const before = await page.locator(".code").boundingBox();
+    // ResizeObserver first applies the console default to the new workspace.
+    // Measure both views after that initial layout, as in the profile exercise.
+    const codeHeight = async () => {
+      await page.waitForFunction(() => {
+        const work = document.querySelector(".work");
+        return work.querySelector(".console").offsetHeight === Math.min(220, Math.round(work.clientHeight * .29));
+      });
+      return (await page.locator(".code").boundingBox()).height;
+    };
+    const before = await codeHeight();
     await files.selectOption("map/mission.csv");
     await reader.locator("table").waitFor();
     assert.equal(await reader.locator("tbody tr").count(), 4);
     assert.deepEqual(await reader.locator("th").allTextContents(), ["tile","zone","priority"]);
     assert.equal(await editor.isVisible(), false);
-    assert.equal((await page.locator(".code").boundingBox()).height, before.height);
+    assert.equal(await codeHeight(), before);
     await shot("sheet");
     await reader.locator("button").click();
     assert.match(await reader.locator("pre").innerText(), /^tile,zone,priority\nA01,A,high/);

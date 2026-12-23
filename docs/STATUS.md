@@ -4,10 +4,12 @@
 
 ## État actuel
 
+**Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 sont jouables, 6 et 7 utilisent la CLI et les premières missions de l’acte 8 sont en recette. La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
+
 - **Phase** : jalon 0 terminé (PR #1 à #8 fusionnées le 2026-12-08). Jalon 1 (mode local) : code terminé, essai par un débutant encore à faire (étape 8, par l'utilisateur), en parallèle du jalon 2.
 - **Jalon en cours** : jalon 2 (jeu navigateur, actes 1 à 3). Étape 1 en cours : 1a faite (plan, ADR 0003 accepté), 1b et 1c faites (ADR 0015 à 0019 acceptés). Étape 2 faite (#31, #32). Étape 3 faite (#33). Étape 4 faite (#34, #35). Étape 5 faite (#36, #38). Étape 6 faite (#39, #40). Étape 7 faite (#41, #42, #43). Jeu publié sur https://chrstphdm.github.io/zeroemit/ depuis le 2026-12-11. Reste l'étape 8.
 - **Décidé** : architecture hybride (0001), syntaxe stricte (0002), TypeScript, monorepo et Svelte 5 (0003), licences (0004), inspiration sans copie (0005), univers carte en tuiles (0006), nom Zero Emit (0007), classement sans serveur (0008), format de niveau v1 (0009), analyseur ANTLR officiel (0010), stations de traitement (0011), packs de niveaux (0012), image des stations (0013), stations en panne (0014), écran de niveau (0015), trace d'exécution (0016), progression locale (0017), bidons = sorties de workflow (0018), agents de dépollution (0019), style 16 bits pour les données (0020), parcelle en pixel art isométrique (0021, essai), frontières architecturales et indépendance de l'univers (0022), trace v2 et console synchronisée (0023), adaptateur de parcelle vers BiomeRenderer (0024), parcelle illustrée en haute définition (0025).
-- **En attente** : disponibilité GitHub et domaine du nom, mode de soumission au classement.
+- **En attente** : disponibilité GitHub et domaine du nom, passage du formulaire d’issue local à une compétition publique.
 
 ## Prochaine étape
 
@@ -28,6 +30,16 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — Fin de la vallée et premiers exercices du centre régional (#68, #125, #127, #137, #188)
+
+Le prêt du tamis à Charles passe par un processus livré dans un module local et un workflow de préparation (`dd806c1`). Le défi 5.5 impose un seul traitement par site, six sites, 40 unités par polluant au plus, au maximum 14 crédits et aucun résidu abandonné (`1722e79`). Les trois solutions vérifiées en natif coûtent 6, 12 et 14 crédits pour 0, 54 et 69 unités de compost. Le bilan repliable de 4.8 et 5.5 compare le taux de dépollution, les secondes simulées, les crédits et les résidus. Trois références sont rejouées par les tests avec une horloge séparée. Le score assisté reste nul. La trace d’origine est inchangée.
+
+Les actes 3 à 7 suivent le carnet de Rachel (`5a717f4`, `08580d3`, `d514e08`, `dc704f2`). La CLI affiche le débrief après réussite. Les programmes de départ et les solutions des actes locaux restent identiques. Nextflow 26.10.7 et nf-test 0.9.5 valident huit niveaux. 7.1 et 7.2 attendent Docker. L’essai par un débutant et la transition Codespaces ne sont pas validés.
+
+En 8.1 et 8.2, le joueur édite la configuration du profil et peut lire le programme fourni. Le défaut local et les valeurs demandées par chaque tâche sont vérifiés séparément de la file simulée. Six résultats par niveau vérifiés par Nextflow en local, profils résolus avec et sans sélection, aucune soumission externe. Le contrôle de charge distinct de 2 000 tâches reste en simulation. Sur l’intégration de développement `f0a402b`, le parcours des 33 niveaux navigateur en français et anglais est vérifié hors ligne avec export et réimport. Tests du sélecteur, de l’annulation, des brouillons et des bilans sur Chrome. Les 1 058 tests, le typage, Svelte, le build et l’architecture passent. Les avertissements de taille de bundle subsistent.
+
+Le formulaire d’issue du classement est inactif. Le rejeu isolé, le classement des variantes et la carte du lundi sont essayés localement (`22c032d`, `c3c00b5`). L’isolation réseau est vérifiée sous macOS, pas sous Linux. Il reste à qualifier le tirage indépendant et la publication. Le ZIP embarque les crédits et les licences (`9863b9a`). Aucun push, tag ou déploiement public. La bêta HD reste sur `599d4cd`.
 
 ### 2026-12-23 — La tournée de Rachel, de la première fiche au premier flux (#68)
 

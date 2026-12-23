@@ -6,6 +6,7 @@
   import { projectFieldRun } from "./lib/field-run.js";
   import Jetty from "./components/Jetty.svelte";
   import dispatched from "./art/dispatched.png";
+  import Departure from "./components/Departure.svelte";
   import Welcome from "./components/Welcome.svelte";
   import { briefingArt } from "./lib/prologue.js";
   import ActStory from "./components/ActStory.svelte";
@@ -93,17 +94,20 @@
   const linked = fromHash();
   const previous = lastLevel();
   let welcome = $state(linked === null);
+  let departing = $state(false);
   let returning = $state(previous !== undefined || Object.keys(progress.value.exercises).length > 0);
   let current = $state<GameLevel>(linked ?? previous ?? firstToPlay());
 
   function showWelcome(): void {
     progress.flush();
     returning = true;
+    departing = false;
     welcome = true;
     history.replaceState(null, "", location.pathname + location.search);
   }
 
   function enterGame(): void {
+    departing = false;
     welcome = false;
     void tick().then(() => {
       const target = document.querySelector<HTMLElement>(".narrow .pill");
@@ -564,9 +568,13 @@
 <svelte:window onkeydown={onKey} onbeforeunload={() => progress.flush()} onhashchange={navigate} />
 
 <Patterns />
-{#if welcome}
+{#if departing}
+  <Departure {lang} {level} onenter={enterGame} />
+{:else if welcome}
   <Welcome {sim} {lang} {returning} {level} count={campaignCount(progress.value)} persistent={progress.persistent}
-    onlang={(l) => progress.setLang(l)} onenter={enterGame} onupdate={update ? applyUpdate : null} />
+    onlang={(l) => progress.setLang(l)} onenter={enterGame}
+    onfinish={() => { if (returning) enterGame(); else departing = true; }}
+    onupdate={update ? applyUpdate : null} />
 {/if}
 <div hidden={welcome}>
 <section class="narrow" class:anyway aria-labelledby="narrow-title">

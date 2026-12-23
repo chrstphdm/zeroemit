@@ -83,6 +83,10 @@ try {
     await checkScene(i + 1, expected);
   }
   await page.locator(".launch").press("Enter");
+  await page.locator(".departure .play:focus").waitFor();
+  assert.match(await page.locator(".departure").innerText(), /Rachel/);
+  assert.match(await page.locator(".departure .play").innerText(), /Your turn/);
+  await page.keyboard.press("Enter");
   await page.locator(".briefing").waitFor();
   assert.equal(await page.locator(".briefing .example").count(), 0);
   assert.doesNotMatch(await page.locator(".act-story p").innerText(), jargon);
@@ -137,7 +141,7 @@ try {
   assert.match(await code.innerText(), /a draft/);
 
   // Check real wheel gestures separately, with full motion and a tall display.
-  const wheel = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  const wheel = await browser.newPage({ locale: "fr", viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
   wheel.on("pageerror", error => errors.push(error.message));
   wheel.setDefaultTimeout(7500);
   await wheel.goto(root.href);
@@ -166,6 +170,9 @@ try {
   await wheel.waitForTimeout(420);
   assert.equal(await wheel.locator(".journey").count(), 1);
   await wheel.mouse.wheel(0, 100);
+  await wheel.locator(".departure .play:focus").waitFor();
+  assert.match(await wheel.locator(".departure .play").innerText(), /À toi de jouer/);
+  await wheel.locator(".departure .play").click();
   await wheel.locator(".screen .goal h1:focus").waitFor();
   assert.equal(await wheel.locator(".head .num").innerText(), "1.1");
 

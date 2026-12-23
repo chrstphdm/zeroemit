@@ -10,7 +10,7 @@
   import FirstTile from "./FirstTile.svelte";
   import ExampleFlow from "./ExampleFlow.svelte";
 
-  let { lang, level, count, returning, persistent, sim, onlang, onenter, onupdate }: {
+  let { lang, level, count, returning, persistent, sim, onlang, onenter, onfinish, onupdate }: {
     lang: Lang;
     level: Level;
     count: number;
@@ -19,6 +19,7 @@
     sim: SimClient;
     onlang: (lang: Lang) => void;
     onenter: () => void;
+    onfinish: () => void;
     onupdate: (() => void) | null;
   } = $props();
 
@@ -92,7 +93,7 @@
     if (Math.abs(accumulated) < 30) return;
     moved = true;
     if (down && atEnd) {
-      if (now - lastMotion > 320) onenter();
+      if (now - lastMotion > 320) onfinish();
       return;
     }
     track.scrollTo({ top: down ? end + track.clientHeight : start - track.clientHeight });
@@ -105,7 +106,7 @@
     const up = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || (space && e.shiftKey);
     if (!down && !up && e.key !== "Home" && e.key !== "End") return;
     e.preventDefault();
-    if (down && atEnd && !e.repeat) return onenter();
+    if (down && atEnd && !e.repeat) return onfinish();
     const top = e.key === "Home" ? 0 : e.key === "End" ? track.scrollHeight :
       track.scrollTop + (down ? 1 : -1) * track.clientHeight;
     track.scrollTo({ top });
@@ -156,7 +157,7 @@
             <p>{paragraph[lang]}</p>
           {/each}
           {#if i === scenes.length - 1}
-            <button type="button" class="launch" class:go={last} onclick={onenter}>
+            <button type="button" class="launch" class:go={last} onclick={onfinish}>
               {t(lang, returning ? "welcomeResume" : "welcomeStart")} {level.act}.{level.order}
               <Icon name="arrow" size={20} />
             </button>

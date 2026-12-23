@@ -2,6 +2,8 @@
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import Welcome from "./components/Welcome.svelte";
+  import ExampleFlow from "./components/ExampleFlow.svelte";
+  import { actArt } from "./lib/prologue.js";
   import ActStory from "./components/ActStory.svelte";
   import Checks from "./components/Checks.svelte";
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
@@ -502,7 +504,7 @@
 
 <Patterns />
 {#if welcome}
-  <Welcome {lang} {returning} {level} count={certifiedCount(progress.value)} persistent={progress.persistent}
+  <Welcome {sim} {lang} {returning} {level} count={certifiedCount(progress.value)} persistent={progress.persistent}
     onlang={(l) => progress.setLang(l)} onenter={enterGame} />
 {/if}
 <div hidden={welcome}>
@@ -660,7 +662,11 @@
       {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
         <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
+        <img class="field" src={actArt(level.act)} alt="" />
         <div class="story">
+          {#if level.act === 1 && flow === null && briefingOpen && !welcome}
+            <ExampleFlow {lang} {sim} />
+          {/if}
           <p><Rich text={level.story[lang]} /></p>
           <p class="links">
             <a href={level.docs[0]} target="_blank" rel="noopener">{t(lang, "docs")}</a>
@@ -1059,6 +1065,15 @@
 
   .briefing[open] summary::before {
     transform: rotate(45deg);
+  }
+
+  .field {
+    display:block;
+    width:100%;
+    height:clamp(80px, 13svh, 144px);
+    object-fit:cover;
+    object-position:50% 60%;
+    margin-bottom:14px;
   }
 
   .story {

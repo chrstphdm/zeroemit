@@ -24,12 +24,20 @@ export const ActScreens = Type.Object(
 );
 export type ActScreens = Type.Static<typeof ActScreens>;
 
+/** Optional pages preceding the first act. Illustrations belong to the host. */
+const ProloguePage = Type.Object({
+  id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
+  title: I18nText,
+  paragraphs: Type.Array(I18nText, { minItems: 1 }),
+}, { additionalProperties: false });
+
 export const PackManifest = Type.Object(
   {
     format: Type.Literal(1),
     id: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
     title: I18nText,
     description: Type.Optional(I18nText),
+    prologue: Type.Optional(Type.Array(ProloguePage, { minItems: 1 })),
     acts: Type.Optional(Type.Array(ActScreens, { minItems: 1 })),
   },
   { additionalProperties: false },
@@ -42,11 +50,17 @@ export function parsePack(text: string): PackParseResult {
   const result = parseYaml(text, PackManifest, {
     after: (pack, issue) => {
       const seen = new Set<number>();
-      return (pack.acts ?? []).flatMap((screens, i) => {
+      const pages = new Set<string>();
+      const errors = (pack.prologue ?? []).flatMap((page, i) => {
+        if (pages.has(page.id)) return [issue(["prologue", i, "id"], "duplicate prologue page")];
+        pages.add(page.id);
+        return [];
+      });
+      return errors.concat((pack.acts ?? []).flatMap((screens, i) => {
         if (seen.has(screens.act)) return [issue(["acts", i, "act"], `act ${screens.act} already has its screens`)];
         seen.add(screens.act);
         return [];
-      });
+      }));
     },
   });
   return result.ok ? { ok: true, pack: result.value } : result;

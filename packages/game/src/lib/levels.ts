@@ -8,6 +8,7 @@ import manifest from "../../../../levels/pack.yaml?raw";
 const parsed = parsePack(manifest);
 if (!parsed.ok) throw new Error(`pack.yaml: ${parsed.issues.map((i) => i.message).join("; ")}`);
 export const PACK_ID = parsed.pack.id;
+export const PROLOGUE = parsed.pack.prologue ?? [{ id: "tile", title: parsed.pack.title, paragraphs: [] }];
 export const ACT_SCREENS = new Map((parsed.pack.acts ?? []).map((screens) => [screens.act, screens]));
 
 /** Acts playable in the browser so far. */

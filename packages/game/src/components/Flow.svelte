@@ -326,7 +326,7 @@
 
   <div class="stage" style:--w={viewWidth} style:--h={plan.height}>
     <svg viewBox="0 0 {viewWidth} {plan.height}" role="group" aria-label={t(lang, "flowLabel")}>
-      <!-- Links: light act tint, under everything. -->
+      <!-- Links: the same ink as the prologue. -->
       {#each plan.edges as edge (edge.id)}
         <path class="line" d={path(edge.points)} />
       {/each}
@@ -384,6 +384,8 @@
           <circle class="ring" r={STATION_R} />
           {#if node.kind === "of" || node.kind === "fromPath" || node.kind === "fromList" || node.kind === "fromFilePairs"}
             <path class="sign" d="M0 7V-6M-5 -1L0 -6L5 -1" />
+          {:else if node.kind === "SIEVE"}
+            <path class="sign" d="M-9 -5H9L4 2H-4ZM-4 6h.1M0 6h.1M4 6h.1" />
           {:else if node.kind === "filter"}
             <path class="sign fill" d="M-8 -5.5H8L0 7Z" />
           {:else if node.kind === "map"}
@@ -633,6 +635,7 @@
     display: grid;
     place-items: safe center;
     min-height: 0;
+    background: var(--flow-grid);
     padding: 4px 16px;
     overflow: auto;
   }
@@ -652,8 +655,8 @@
 
   .line {
     fill: none;
-    stroke: color-mix(in srgb, var(--act) 28%, var(--paper));
-    stroke-width: 7;
+    stroke: var(--channel);
+    stroke-width: 5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -700,14 +703,14 @@
   }
 
   .ring {
-    fill: var(--paper);
+    fill: var(--ink);
     stroke: var(--ink);
     stroke-width: 2.75;
     transition: stroke 0.2s;
   }
 
   .station:hover .ring {
-    fill: var(--wash);
+    fill: var(--act);
   }
 
   .station:focus-visible .ring {
@@ -716,6 +719,7 @@
   }
 
   .station.acting .ring {
+    fill: var(--act);
     stroke: var(--act);
     stroke-width: 3.5;
   }
@@ -727,19 +731,19 @@
   .station.fault .ring {
     stroke: var(--fault);
     stroke-width: 3.5;
-    fill: var(--fault-wash);
+    fill: var(--fault);
   }
 
   .sign {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--paper);
     stroke-width: 2.3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .sign.fill {
-    fill: var(--ink);
+    fill: var(--paper);
     stroke: none;
   }
 

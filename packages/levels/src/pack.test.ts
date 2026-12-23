@@ -45,6 +45,25 @@ describe("parsePack", () => {
   });
 });
 
+describe("prologue pages", () => {
+  const page = { id: "survey", title: { fr: "Ici Rachel", en: "Rachel here" }, paragraphs: [{ fr: "Un relevé", en: "A reading" }] };
+  const read = (...prologue: unknown[]) => parsePack(manifest + stringify({ prologue }));
+
+  it("preserves reading order and both languages", () => {
+    const pages = [page, { ...page, id: "field" }];
+    const result = read(...pages);
+    expect(result.ok && result.pack.prologue).toEqual(pages);
+  });
+
+  it("rejects incomplete translations, missing paragraphs and duplicate ids", () => {
+    expect(read().ok).toBe(false);
+    expect(read({ ...page, paragraphs: [] }).ok).toBe(false);
+    expect(read({ ...page, paragraphs: [{ fr: "Seul" }] }).ok).toBe(false);
+    const duplicate = read(page, page);
+    expect(!duplicate.ok && duplicate.issues[0]?.path).toBe("/prologue/1/id");
+  });
+});
+
 describe("act screens (ADR 0031)", () => {
   const screens = (act: number) => `  - act: ${act}\n    opening: {fr: Ouverture ${act}, en: Opening ${act}}\n    closing: {fr: Clôture ${act}, en: Closing ${act}}\n`;
 

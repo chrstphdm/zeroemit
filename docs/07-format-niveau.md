@@ -126,11 +126,18 @@ format: 1            # version du format de pack
 id: team-template    # minuscules, chiffres et tirets ; unique parmi les packs chargés
 title: { fr: Notre gabarit, en: Our template }
 description: { fr: …, en: … }   # facultatif
+prologue:                      # facultatif, ordre de lecture
+  - id: survey
+    title: { fr: "Ici Rachel", en: "Rachel here" }
+    paragraphs:
+      - { fr: "Un relevé est arrivé.", en: "A reading just came in." }
 acts:                           # facultatif (ADR 0031) : les écrans d'acte
   - act: 1
     opening: { fr: …, en: … }   # avant le premier niveau de l'acte
     closing: { fr: …, en: … }   # quand son dernier niveau est certifié
 ```
+
+Le prologue contient au moins une page. Chaque page a un identifiant unique dans le prologue, un titre et au moins un paragraphe. Tous les textes sont bilingues. Le jeu associe les illustrations aux identifiants. Les versions antérieures du lecteur de packs refuseront le champ supplémentaire.
 
 Règles : identifiants de niveaux uniques dans le pack ; un seul niveau par couple (`act`, `order`) ; actes numérotés à l'intérieur du pack ; au plus une entrée `acts` par acte, et seulement pour un acte qui a des niveaux dans le pack. `loadPack` (`@zeroemit/levels/node`) vérifie le tout, et le test `levels/` l'applique au pack du jeu.
 

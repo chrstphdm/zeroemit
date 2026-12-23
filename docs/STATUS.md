@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Quatre pages pour entrer dans la vallée (#68)
+
+Le prologue bilingue facultatif de `pack.yaml` raconte les économies des ateliers et leur coût en aval, situe Rachel, explique le tamis et l’écrémage puis introduit les canaux et les process. Le joueur peut explorer les trois étapes de la simulation de 4.1 et comparer les sorties des deux tuiles. Les briefings et le Flux reprennent les mêmes repères graphiques. Cette version vise le bureau. La bêta HD reste inchangée.
+
+Les 998 tests passent, ainsi que l’architecture, les types, Svelte et le build. Chrome a validé le clavier, les liens directs, la reprise, les deux langues, la lecture hors ligne, l’import et l’export des 29 niveaux. En 5.2, la solution donne 69 unités de compost. En 5.3, figer les valeurs à 40 et 2 échoue aux trois contrôles. Le contrôle natif des actes 4 et 5 sous Nextflow 26.10.7 avait laissé les enregistrements intacts avant les retouches de texte. Restent l’observation par un débutant et la CI distante.
+
 ### 2026-12-23 — Les équipes de Rachel et les flux de la vallée (#68, ADR 0031)
 
 Dans la version de développement, les 29 missions jusqu’à 5.3 ont un briefing et un débrief en français et en anglais, y compris 5.1. Les ouvertures et conclusions des actes 1 à 4 relient les observations des équipes de Rachel au travail du joueur sur les données. Certains propriétaires ont économisé le traitement des rejets en amont et le nettoyage des berges coûte désormais à la mission. La console sert de repère dans l’acte 1, puis la vue Flux montre où passent les fichiers, jusque dans les stations et au dépôt. L’origine de la mousse reste à découvrir. L’acte 5 reste ouvert.

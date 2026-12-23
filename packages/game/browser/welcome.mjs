@@ -15,12 +15,36 @@ try {
   await enter.waitFor();
   await page.evaluate(() => document.fonts.ready);
   assert.match(await enter.innerText(), /Commencer\s+1\.1/);
+  const selected = page.locator(".welcome nav [aria-current=step]");
+  const demo = page.locator(".welcome .example");
+  await demo.locator(".readings").waitFor();
+  assert.equal(await selected.innerText(), "01");
+  assert.match(await demo.innerText(), /10 unités sur 100/);
+  await demo.getByRole("button", { name: "A02" }).click();
+  assert.match(await demo.innerText(), /28 unités sur 100/);
+  await demo.locator(".step").nth(1).press("Enter");
+  assert.match(await demo.locator(".explain").innerText(), /une tâche par fichier/);
+  await demo.locator(".step").nth(2).click();
+  assert.match(await demo.locator(".explain").innerText(), /console/);
+  await page.locator(".welcome .next").click();
+  assert.match(await page.locator(".welcome h1").innerText(), /Rachel/);
+  await page.keyboard.press("ArrowRight");
+  assert.match(await page.locator(".welcome article").innerText(), /écrémeur/);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await selected.innerText(), "02");
+  await page.locator(".welcome nav button").last().click();
   assert.match(await page.locator("figcaption").innerText(), /42 unités/);
+  assert.match(await page.locator(".welcome article").innerText(), /workflow/);
+  await page.locator(".welcome .back").click();
+  await page.locator(".welcome .next").press("Space");
   assert(await page.evaluate(() => document.body.scrollHeight <= innerHeight));
   await page.keyboard.press("Control+Enter");
   await page.locator(".welcome [lang=en]").press("Space");
   assert.match(await enter.innerText(), /Start/);
+  assert.match(await demo.innerText(), /28 of 100 units/);
   await enter.press("Enter");
+  await page.locator(".briefing .example .step").first().waitFor();
+  assert(await page.locator(".briefing .example").evaluate(el => el.clientWidth > 200 && el.scrollWidth <= el.clientWidth));
   await page.locator(".screen .goal h1:focus").waitFor();
   assert.equal(await page.locator(".success").count(), 0);
   await page.locator("button.solution").click();
@@ -40,6 +64,11 @@ try {
   await page.reload();
   await enter.waitFor();
   assert.match(await enter.innerText(), /Resume\s+1\.2/);
+  for (const n of [1, 2, 3]) {
+    await page.locator(".welcome nav button").nth(n - 1).click();
+    await page.locator(".welcome img").evaluate(img => img.decode());
+  }
+  await demo.locator(".readings").waitFor();
   await enter.click();
   assert.match(await code.innerText(), /a draft/);
   await page.goto(new URL("#/first-treatment", root).href);

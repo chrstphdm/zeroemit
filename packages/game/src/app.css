@@ -29,6 +29,8 @@
   /* One hue per story scale, on the act number. */
   --act-plot: #2b59c3;
   --act: var(--act-plot);
+  --channel: #5478bc;
+  --flow-grid: radial-gradient(circle, #dce5ef 0.8px, transparent 1px) 50% 50% / 16px 16px;
   --act-wash: #e6edfa;
 
   /* Pollutants (glossary, docs/02-univers.md): the BiomeRenderer catalogue colours,

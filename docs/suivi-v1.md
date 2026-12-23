@@ -1,6 +1,6 @@
 # Zero Emit · Suivi des chantiers vers la v1
 
-**Point de reprise du 23 décembre 2026 — 01, simulateur et mémoire (#198).** Plan établi, exécution à démarrer. Aucune étape de ce plan n’est encore validée sur une version commune.
+**Point de reprise du 23 décembre 2026 — 02, chaînes de caractères (#199).** Les validations sont locales. Les branches distantes restent inchangées.
 
 La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
 
@@ -18,8 +18,8 @@ Les travaux restent locaux. Distinguer une validation technique d’une autorisa
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 01 | À démarrer | [#198 · Ressources et mémoire](https://github.com/chrstphdm/zeroemit/pull/198) | Relever la base actuelle de `main` et la tête de la PR. Comparer les corrections locales `4f068cb` et `f8d0f77` avec la campagne avant de résoudre le conflit en local. Vérifier le refus contrôlé de 8 192 TB et l’exécution successive de deux tâches de 3 GB sur 4 GB. Joindre les résultats natifs applicables et le diff des empreintes. |
-| 02 | En attente | [#199 · Chaînes de caractères](https://github.com/chrstphdm/zeroemit/pull/199) | Comparer `99511fe` à la révision retenue. Conserver les 106 lignes historiques. Vérifier les retours de `each`, les indices et la dernière valeur de `eachLine`, y compris l’entrée vide, face à Nextflow sur 20 graines. |
+| 01 | Validé | [#198 · Ressources et mémoire](https://github.com/chrstphdm/zeroemit/pull/198) | Relever la base actuelle de `main` et la tête de la PR. Comparer les corrections locales `4f068cb` et `f8d0f77` avec la campagne avant de résoudre le conflit en local. Vérifier le refus contrôlé de 8 192 TB et l’exécution successive de deux tâches de 3 GB sur 4 GB. Joindre les résultats natifs applicables et le diff des empreintes. |
+| 02 | À démarrer | [#199 · Chaînes de caractères](https://github.com/chrstphdm/zeroemit/pull/199) | Comparer `99511fe` à la révision retenue. Conserver les 106 lignes historiques. Vérifier les retours de `each`, les indices et la dernière valeur de `eachLine`, y compris l’entrée vide, face à Nextflow sur 20 graines. |
 | 03 | En attente | [#200 · Entiers et erreurs](https://github.com/chrstphdm/zeroemit/pull/200) | Comparer `58e62d2` à la révision retenue. Tester les deux bornes signées, les dépassements et la conversion invalide. Isoler l’erreur volontaire pour que les sorties valides restent comparées sur 20 graines. |
 | 04 | En attente | Simulateur réuni | Rejouer les trois corrections ensemble sur une base actualisée. Comparer à l’essai `e75074d`. Vérifier architecture, types, tests et conformité native. Expliquer toute divergence avant de modifier une référence. |
 | 05 | En attente | [#197 · Bêta HD](https://github.com/chrstphdm/zeroemit/pull/197) | Résoudre localement le conflit avec `release/0.1`. Reprendre les preuves de `ad09368`, `09f14bd` et `599d4cd`. Relever les SHA de BiomeRenderer, FlowRenderer, des illustrations et du terrain. Refaire le parcours des 26 missions de la bêta dans les deux langues, premier rechargement hors ligne compris. |
@@ -70,3 +70,5 @@ Pour toute option retenue, finir ses contrôles puis rejouer les étapes affect�
 | Date | Étape | Responsable et révision | Résultat et preuve | Limite ou prochaine action |
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | Préparation | Codex · `07ee06c` | [Campagne](revues/campagne/niveaux.md) de 51 missions. GitHub signale des conflits sur #198 et #197. Les PR #199 et #200 sont sans conflit à cette date. | Aucune intégration effectuée pendant la planification. Commencer 01 en comparant la branche de #198, `main` et les correctifs locaux. |
+| 2026-12-23 | 01 · Début | Codex · `fix/v1-01-admission-local` · `51e0f02` | Reprendre `cec14d3`, `4f068cb` et `f8d0f77`. Vérifier les refus, le partage de mémoire et les empreintes. | Vérifier les critères de la ligne 01 avant de poursuivre. |
+| 2026-12-23 | 01 · Validé | Codex · `ab45587` | 913 tests sur base `51e0f02`, 1 156 dans la campagne `86afb79`. 621 empreintes historiques identiques. Nextflow 26.10.7 confirme les refus et les deux régimes de concurrence. | [Rapport](https://github.com/chrstphdm/zeroemit/pull/198#issuecomment-7997598379). Suite en 02. |

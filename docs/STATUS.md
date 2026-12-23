@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 01. Comparer la PR #198 à sa base actuelle et aux correctifs locaux du simulateur. Le tableau porte les états et les critères de sortie de chaque chantier.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 02, chaînes de caractères (#199).
 
 ## Historique des jalons
 
@@ -34,6 +34,19 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 01 · Poste simulé (#137, #198)
+
+Reprise locale de `cec14d3` sur `origin/main` à `51e0f02`. Le conflit concernait uniquement le journal, dont les deux historiques sont conservés. Les correctifs `4f068cb`, `f8d0f77` et le diagnostic YAML `84a28c7` sont repris à l’identique. La branche locale `fix/v1-01-admission-local` aboutit à `ab45587`. La campagne `86afb79` intégrait déjà ces protections.
+
+- 913 tests réussis sur la branche isolée et 1 156 dans la campagne. Architecture, types, Svelte et compilation passent dans les deux cas. Avertissement de taille du bundle inchangé.
+- Les 621 empreintes historiques restent identiques. La campagne ajoute 253 empreintes. Aucune référence réécrite.
+- Le YAML refuse 8 192 TB à la clé mémoire, et un appel direct à `run()` renvoie une erreur contrôlée. La sonde native sur les deux branches retrouve les messages de Nextflow 26.10.7 pour 12 CPU sur 8 et 6 Go sur 4. Aucune tâche exécutée dans ces deux cas.
+- Une trace locale supplémentaire sur deux tâches de 3 Go avec quatre CPU confirme l’absence de chevauchement à 4 Go et un chevauchement à 6 Go. La durée du jeu reste simulée.
+
+Aucun push, aucune fusion, aucune relance de CI distante. La PR distante conserve son conflit. La validation porte sur la copie locale. Suite prévue sur #199.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/pull/198#issuecomment-7997598379)
 
 ### 2026-12-23 — Plan de suivi séquentiel de la v1 (#68, #97, #137, #188)
 

@@ -6,7 +6,7 @@ import { init, watch } from "./commands.js";
 import { formatCycle, runCycle, type CycleTools } from "./cycle.js";
 import type { ImageStatus } from "./image.js";
 import { localLevel, makePack } from "./fixtures.test-support.js";
-import { findWorkspace } from "./state.js";
+import { findWorkspace, saveState } from "./state.js";
 import { ignored } from "./watch.js";
 import { parseLevel } from "@zeroemit/levels";
 import { readFile } from "node:fs/promises";
@@ -116,8 +116,15 @@ describe("zeroemit watch --once", () => {
       "",
       lang === "fr" ? "La mousse est revenue." : "The foam is back.",
       "",
-      lang === "fr" ? "C'était le dernier exercice. Bravo !" : "That was the last exercise. Well done!",
+      lang === "fr" ? "Il reste des exercices locaux. Retrouve-les avec « zeroemit list »." : "Some local exercises remain. Run 'zeroemit list' to find them.",
     ]);
+
+    const workspace = (await findWorkspace(exercise))!;
+    for (const entry of Object.values(workspace.state.exercises)) entry.done = true;
+    workspace.state.exercises["team/survey"]!.done = false;
+    await saveState(workspace);
+    expect((await watch(exercise, lang, true, tools(), print)).code).toBe(0);
+    expect(printed.at(-1)).toBe(lang === "fr" ? "Tous les exercices locaux installés sont terminés. Bravo !" : "All installed local exercises are complete. Well done!");
   });
 
   it("marks a passed exercise done and points to the next one", async () => {

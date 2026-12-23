@@ -8,7 +8,7 @@ import { join, relative } from "node:path";
 import type { Level } from "@zeroemit/levels";
 import { formatCycle, runCycle, type CycleTools } from "./cycle.js";
 import type { Lang } from "./i18n.js";
-import { saveState, type Workspace } from "./state.js";
+import { currentExercise, saveState, type Workspace } from "./state.js";
 
 /** Files that the tools write, or that the player does not edit: never trigger a cycle. */
 export function ignored(path: string): boolean {
@@ -38,11 +38,17 @@ export async function cycleOnce(target: WatchTarget, tools: CycleTools, lang: La
   const debrief = level.debrief?.[lang].trim();
   if (debrief) print(["", debrief]);
   const next = target.next;
+  if (next === null) {
+    const complete = currentExercise(workspace.state) === null;
+    const message = complete
+      ? lang === "fr" ? "Tous les exercices locaux installés sont terminés. Bravo !" : "All installed local exercises are complete. Well done!"
+      : lang === "fr" ? "Il reste des exercices locaux. Retrouve-les avec « zeroemit list »." : "Some local exercises remain. Run 'zeroemit list' to find them.";
+    print(["", message]);
+    return true;
+  }
   print([
     "",
-    next === null
-      ? lang === "fr" ? "C'était le dernier exercice. Bravo !" : "That was the last exercise. Well done!"
-      : lang === "fr"
+    lang === "fr"
         ? `Exercice local suivant : ${next.title}. Va dans ${relative(process.cwd(), join(workspace.root, next.dir)) || "."} et relance « zeroemit watch ».`
         : `Next local exercise: ${next.title}. Go to ${relative(process.cwd(), join(workspace.root, next.dir)) || "."} and run 'zeroemit watch' again.`,
   ]);

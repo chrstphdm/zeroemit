@@ -125,6 +125,7 @@
   let ranCode = $state<string | null>(null);
   let codeNow = $state("");
   let supplied = $state("");
+  let suppliedLine = $state(0);
   const documents = $derived(Object.keys(current.files).filter(name => name === "main.nf" || name === "nextflow.config" || /^modules\/[^/]+\.nf$/.test(name)));
   const editorLabel = $derived(t(lang, current.editable === "main.nf" ? "editor" : "profileEditor"));
   /** The plan of the code in the editor, from a silent run after each clean lint. */
@@ -438,10 +439,18 @@
   }
 
   async function goToCode(line: number, column: number, pipeline = false): Promise<void> {
+    suppliedLine = pipeline ? line : 0;
     supplied = pipeline && current.editable !== "main.nf" ? "main.nf" : "";
     await tick();
     if (!supplied) editor?.goto(line, column);
-    else document.querySelector<HTMLElement>(".supplied")?.focus();
+    else {
+      const file = document.querySelector<HTMLElement>(".supplied");
+      file?.focus({ preventScroll: true });
+      const target = file?.querySelector("mark");
+      if (file && target) {
+        file.scrollTop += target.getBoundingClientRect().top - file.getBoundingClientRect().top - file.clientHeight / 2;
+      }
+    }
   }
 
   function startLevel(): void {
@@ -605,7 +614,7 @@
     <section class="code" id="editor-section" aria-label={editorLabel}>
       <div class="file">
         {#if documents.length}
-          <select class="fname" aria-label={t(lang, "openFile")} bind:value={supplied}>
+          <select class="fname" aria-label={t(lang, "openFile")} bind:value={supplied} onchange={() => (suppliedLine = 0)}>
             <option value="">{current.editable}</option>
             {#each documents as file}
               <option value={file}>{file}</option>
@@ -631,7 +640,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling of a read-only document) -->
         <div class="supplied" role="region" aria-label={supplied} tabindex="0">
           <p>{t(lang, "readOnly")} · {supplied}</p>
-          <pre>{current.files[supplied]}</pre>
+          <pre>{#each (current.files[supplied] ?? "").split(/(?<=\n)/) as row, i}{#if suppliedLine === i + 1}<mark>{row}</mark>{:else}{row}{/if}{/each}</pre>
         </div>
       {/if}
       {#key `${current.key}:${loads}`}
@@ -1078,6 +1087,7 @@
   .supplied { min-height: 0; overflow: auto; padding: 12px 20px; }
   .supplied p { color: var(--ink2); font-weight: 600; margin-bottom: 12px; }
   .supplied pre { font: 14px/22px var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .supplied mark { color: inherit; background: color-mix(in oklab, var(--act) 20%, transparent); box-shadow: -3px 0 var(--act); }
   .supplied:focus-visible { outline-offset: -3px; }
 
   .code :global(.editor) {

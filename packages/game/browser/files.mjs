@@ -37,6 +37,21 @@ try {
     await layout();
     const before = await page.locator(".code").boundingBox();
     await shot("config");
+    const sieve = page.locator(".flow .station").filter({ hasText: "SIEVE" }).first();
+    await sieve.press("Enter");
+    assert.equal(await files.inputValue(), "main.nf");
+    const line = page.locator(".supplied mark");
+    await line.waitFor();
+    assert.match(await line.innerText(), /SIEVE\(readings\)/);
+    assert(await line.evaluate(el => {
+      const box = el.closest(".supplied").getBoundingClientRect();
+      const bounds = el.getBoundingClientRect();
+      return bounds.top >= box.top && bounds.bottom <= box.bottom;
+    }));
+    assert.equal((await page.locator(".code").boundingBox()).height, before.height);
+    await shot("source");
+    await files.selectOption("");
+    assert.match(await editor.innerText(), /process.executor = 'local'/);
     await run.click();
     await page.locator(".console .err").first().waitFor();
     assert.equal(await success.count(), 0);
@@ -84,6 +99,7 @@ try {
     await page.locator(".success-actions button").click();
     await page.locator(".head .num").filter({hasText:"8.3"}).waitFor();
     await run.click();
+    await page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" }).click();
     const failure = page.locator(".console .err").first();
     await failure.waitFor();
     assert.match(await failure.innerText(), /Error executing process > 'SIEVE'\s+Simulated SLURM task SIEVE requested 4 GB but needs 6 GB/);

@@ -1,0 +1,169 @@
+id: regional-queue
+act: 8
+order: 1
+kind: learn
+mode: browser
+title:
+  fr: Six plages sur la carte
+  en: Six beaches on the map
+story:
+  fr: >
+    Au centre régional, Rachel épingle la photo de J02 sur la carte du pays.
+    Les équipes ont envoyé 2 000 relevés. Charles en a choisi six pour commencer,
+    une plage de sable par village, de l’aval (K01) vers l’amont (K06).
+    « Sur tes photos, elle est de plus en plus épaisse, cette mousse.
+    Et sur les relevés ? » Le centre te réserve quatre cœurs pour les six tâches du tamis.
+    Combien devront attendre dans la file SLURM simulée ?
+  en: >
+    At the regional centre Rachel pins the photo of J02 to a map of the country.
+    The crews have sent in 2,000 readings. Charles picked six to start with,
+    one sandy beach per village, from downstream (K01) to upstream (K06).
+    “That foam gets thicker and thicker in your photos. What do the readings say?”
+    The centre has reserved four cores for six sieve tasks. How many will
+    have to wait in the simulated SLURM queue?
+goal:
+  fr: >
+    Le jeu active `-profile cluster`. Dans `nextflow.config`, choisis l’exécuteur
+    `slurm` pour ce profil uniquement. Garde `main.nf` tel quel.
+  en: >
+    The game sets `-profile cluster`. In `nextflow.config`, use the `slurm` executor
+    for this profile only. Leave `main.nf` unchanged.
+debrief:
+  fr: >
+    Sur chaque plage, le tamis a retenu 18 des 20 unités de plastique.
+    Tu ranges les relevés dans l’ordre des villages et les chiffres des polluants
+    éternels montent de 2 unités à K01 jusqu’à 14 à K06. Rachel trace une flèche
+    vers l’amont sur la carte.
+  en: >
+    The sieve caught 18 of the 20 units of plastic on each beach. You sort the
+    readings by village and see the forever pollutant levels rise from 2 units at K01
+    to 14 at K06. Rachel draws an arrow pointing upstream on the map.
+concepts: [config, profiles, executor, slurm]
+launch: {profile: [cluster]}
+infrastructure: {model: slurm, cpus: 4, memory: '8 GB'}
+map:
+  threshold: 10
+  tiles:
+    - {tile: K01, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 2}}
+    - {tile: K02, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 3}}
+    - {tile: K03, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 5}}
+    - {tile: K04, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 8}}
+    - {tile: K05, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 11}}
+    - {tile: K06, zone: K, terrain: sand, pollutants: {plastics: 20, forever: 14}}
+starter:
+  main.nf: &main |
+    process SIEVE {
+        cpus 1
+        memory '1 GB'
+
+        input:
+        path reading
+
+        output:
+        path 'treated.json'
+
+        script:
+        """
+        station sieve --in ${reading} --out treated.json
+        """
+    }
+
+    workflow {
+        readings = channel.fromPath('map/tiles/*.json')
+        SIEVE(readings).view { f ->
+            def t = new groovy.json.JsonSlurper().parseText(f.text)
+            "${t.tile}: ${t.pollutants.forever}"
+        }
+    }
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'local'
+        }
+    }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["K01: 2", "K02: 3", "K03: 5", "K04: 8", "K05: 11", "K06: 14"]
+  - task_outputs:
+      name: treated.json
+      contents:
+        - |
+          {
+            "tile": "K01",
+            "zone": "K",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 2
+            }
+          }
+        - |
+          {
+            "tile": "K02",
+            "zone": "K",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 3
+            }
+          }
+        - |
+          {
+            "tile": "K03",
+            "zone": "K",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 5
+            }
+          }
+        - |
+          {
+            "tile": "K04",
+            "zone": "K",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 8
+            }
+          }
+        - |
+          {
+            "tile": "K05",
+            "zone": "K",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 11
+            }
+          }
+        - |
+          {
+            "tile": "K06",
+            "zone": "K",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 14
+            }
+          }
+hints:
+  - fr: "Dans le profil `cluster`, quel réglage envoie encore les tâches sur ta machine ?"
+    en: "Which setting in the `cluster` profile still sends tasks to your own machine?"
+  - fr: "Le profil `cluster` est déjà actif. Change la valeur de `process.executor` à l’intérieur de ce bloc."
+    en: "The `cluster` profile is already active. Change the value of `process.executor` inside that block."
+  - fr: "Dans `nextflow.config`, remplace `process.executor = 'local'` par `process.executor = 'slurm'`."
+    en: "In `nextflow.config`, replace `process.executor = 'local'` with `process.executor = 'slurm'`."
+solution:
+  main.nf: *main
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+        }
+    }
+docs:
+  - https://docs.seqera.io/nextflow/config#config-profiles
+  - https://docs.seqera.io/nextflow/executor

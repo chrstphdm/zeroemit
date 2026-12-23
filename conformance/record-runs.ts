@@ -42,6 +42,8 @@ export interface RecordedRun {
    * file (the CI checks it).
    */
   stdout: string[];
+  /** A cluster profile is inspected by nextflow config only. Its task output is recorded locally. */
+  slurmConfig?: { withoutProfile: string[]; withProfile: string[] };
 }
 
 const UNORDERED = "// conformance: unordered";
@@ -50,8 +52,24 @@ function sortedIf(unordered: boolean, run: RecordedRun): RecordedRun {
   return unordered ? { ...run, stdout: [...run.stdout].sort() } : run;
 }
 
+// Read only this level's config. Host configuration must never select an executor here.
+const isolatedConfig = ["-C", "nextflow.config"];
+
+function inspectSlurm(dir: string, launch?: Launch): RecordedRun["slurmConfig"] {
+  if (!launch?.profile?.length || launch.params) throw new Error("Expected a SLURM profile without launch parameters");
+  const config = (profiles: string[]) =>
+    execFileSync(nextflow, [...isolatedConfig, "config", "-flat", ...profiles], { cwd: dir, env, encoding: "utf8" })
+      .split(/\r?\n/).filter(Boolean).sort();
+  const withoutProfile = config([]);
+  const withProfile = config(launchArgs(launch));
+  if (withoutProfile.length !== 0 || !withProfile.includes("process.executor = 'slurm'")) {
+    throw new Error("Expected an unconfigured local default and SLURM only in the selected profile");
+  }
+  return { withoutProfile, withProfile };
+}
+
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
-async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = [], launch?: Launch): Promise<RecordedRun> {
+async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = [], launch?: Launch, slurm = false): Promise<RecordedRun> {
   // Real path: on macOS /tmp is a link to /private/tmp, and Nextflow prints real paths.
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "zeroemit-run-")));
   try {
@@ -69,7 +87,11 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
       const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
       writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
     }
-    const result = spawnSync(nextflow, ["-q", "run", "main.nf", ...launchArgs(launch)], { cwd: dir, env, encoding: "utf8" });
+    // Never submit a job. Only config sees the cluster profile. Both reference files
+    // and stdout come from the same main.nf under the verified local default.
+    const slurmConfig = slurm ? inspectSlurm(dir, launch) : undefined;
+    const args = slurm ? [...isolatedConfig, "-q", "run", "main.nf"] : ["-q", "run", "main.nf", ...launchArgs(launch)];
+    const result = spawnSync(nextflow, args, { cwd: dir, env, encoding: "utf8" });
     const stdout = result.stdout.split(`${dir}/`).join("").replace(/\n$/, "");
     if (result.status !== 0) process.stderr.write(`${dir}: exit ${result.status}\n${result.stderr}${result.stdout}\n`);
     if (outputs.length) {
@@ -147,7 +169,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         console.log("Native trace "+spec.process+": "+selected.length+" completed tasks, observed running peak "+peak+" <= "+spec.max_forks);
       }
     }
-    return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n") };
+    return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n"), ...(slurmConfig ? { slurmConfig } : {}) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -272,7 +294,11 @@ for (const { file, level } of pack.levels) {
   if (!wanted(key)) continue;
   const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true) || "treatment_budget" in c);
   const prepare = async (dir: string) => { await writeLevelFiles(level, "solution", dir); };
-  runs[key] = sortedIf(unordered, await run(prepare, level.checks, level.launch));
+  const slurm = level.infrastructure?.model === "slurm";
+  if (slurm && level.checks.some(c => "launch_view" in c || "task_concurrency" in c)) {
+    throw new Error(`${key}: SLURM reference runs cannot certify alternative launches or concurrency`);
+  }
+  runs[key] = sortedIf(unordered, await run(prepare, level.checks, level.launch, slurm));
   // Other launches have their own expectations in YAML. Never replace the
   // primary recording or apply its file checks to a different workload.
   for (const check of level.checks) {

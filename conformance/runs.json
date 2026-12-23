@@ -2924,6 +2924,23 @@
         "compost: 69"
       ]
     },
+    "levels/act-08-regional-centre/01-regional-queue.yaml": {
+      "exit": 0,
+      "stdout": [
+        "K01: 2",
+        "K02: 3",
+        "K03: 5",
+        "K04: 8",
+        "K05: 11",
+        "K06: 14"
+      ],
+      "slurmConfig": {
+        "withoutProfile": [],
+        "withProfile": [
+          "process.executor = 'slurm'"
+        ]
+      }
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

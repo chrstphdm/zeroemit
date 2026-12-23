@@ -21,7 +21,11 @@ import { run, type RunResult } from "./run.js";
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const recorded = JSON.parse(readFileSync(join(root, "conformance/runs.json"), "utf8")) as {
   nextflow: string;
-  runs: Record<string, { exit: number; stdout: string[] }>;
+  runs: Record<string, {
+    exit: number;
+    stdout: string[];
+    slurmConfig?: { withoutProfile: string[]; withProfile: string[] };
+  }>;
 };
 const SEEDS = Array.from({ length: 20 }, (_, i) => i);
 
@@ -214,13 +218,45 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
         if (!parsed.ok) throw new Error(`${key}: invalid level`);
         const files = Object.fromEntries(levelFiles(parsed.level, "solution"));
         const script = files["main.nf"]!;
+        const { infrastructure, launch } = parsed.level;
+        if (infrastructure?.model === "slurm") {
+          // Native config probes, independent of the local run used for file and view checks.
+          const config = files["nextflow.config"]!;
+          expect(resolveConfig(config).sort()).toEqual(want.slurmConfig?.withoutProfile);
+          expect(resolveConfig(config, { profiles: launch?.profile ?? [] }).sort()).toEqual(want.slurmConfig?.withProfile);
+        }
         const unordered = parsed.level.checks.some((c) => ("view" in c && c.view.unordered === true) || "treatment_budget" in c);
         for (const seed of SEEDS) {
           const result = run(script, { files, seed, ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }), ...(parsed.level.infrastructure === undefined ? {} : { infrastructure: parsed.level.infrastructure }), ...(parsed.level.checks.some(c=>"task_outputs" in c||"treatment_budget" in c)?{taskExecutor:executeStationTask}:{}) });
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
+          if (infrastructure?.model === "slurm") expect(result.simulatedExecutor).toBe("slurm");
         }
       }, CASE_TIMEOUT_MS);
     }
   }
+});
+
+// The queue is a game model. No duration or scheduling decision comes from a native run.
+it("regional-queue changes only the profile and makes two of six sieve tasks wait in the simulation", () => {
+  const key = "levels/act-08-regional-centre/01-regional-queue.yaml";
+  const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+  if (!parsed.ok) throw new Error(`${key}: invalid level`);
+  const { level } = parsed;
+  expect(recorded.runs[key]?.slurmConfig).toBeDefined();
+  const starter = Object.fromEntries(levelFiles(level, "starter"));
+  const solution = Object.fromEntries(levelFiles(level, "solution"));
+  expect(starter["main.nf"]).toEqual(solution["main.nf"]);
+  const options = { infrastructure: level.infrastructure!, taskExecutor: executeStationTask };
+  const script = starter["main.nf"]!;
+  const wrongProfile = run(script, { ...options, files: starter, launch: level.launch! });
+  expect(wrongProfile.error?.kind).toBe("simulation");
+  expect(wrongProfile.taskSchedules).toEqual([]);
+  expect(run(script, { ...options, files: solution }).error?.kind).toBe("simulation");
+  const result = run(script, { ...options, files: solution, launch: level.launch! });
+  expect(result.error).toBeNull();
+  const starts = result.taskSchedules![0]!.events.filter((e) => e.phase === "start");
+  expect(starts).toHaveLength(6);
+  expect(starts.filter((e) => e.time === 0)).toHaveLength(4);
+  expect(starts.filter((e) => e.time! > 0)).toHaveLength(2);
 });

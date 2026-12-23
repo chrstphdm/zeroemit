@@ -2,18 +2,20 @@
 
 La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce tableau présente les décisions après vérification, avec la finale 10.3, la tournée du moulin 5.6 et l’étalonnage 6.7 examinés en plus. Les liens ouvrent le scénario, les relevés, les contrôles et les indices de chaque mission. « Corrigé » désigne le point traité dans la ligne. Les tests de compréhension avec un débutant restent à faire.
 
+**Relecture du 23 décembre à partir de `f6c191d`.** [Actes 1 à 3](lecture-1-3.md) · [Actes 4 à 6](lecture-4-6.md) · [Actes 7 à 10](lecture-7-10.md). Les lignes de 6, 7 et 10 documentent le prototype conservé. Pour la [v1](../../adr/0035-campagne-navigateur.md), la certification de 8.5 ouvre l’épilogue. Les informations données par les équipes après le calcul se lisent dans le récit.
+
 [Enquête et actes](README.md) · [Interface](interface.md)
 
 | Mission | Décision | Preuve et portée |
 | --- | --- | --- |
 | [1.1](../../../levels/act-01-read-the-map/01-a-tile-reading.yaml) | Garder | Les apostrophes impriment le nom de la variable. Une seule réparation rend le message du chauffeur lisible. |
 | [1.2](../../../levels/act-01-read-the-map/02-pollutants-map.yaml) | Garder | Comparer 42 et 8 aux deux réponses sur la clé absente. La lecture de la carte explique pourquoi la valeur manque. |
-| [1.3](../../../levels/act-01-read-the-map/03-is-it-polluted.yaml) | Surveiller | A02 affiche « clean » malgré le plastique. Le classement porte sur la tournée d’huile. Vérifier la compréhension de ce mot. |
+| [1.3](../../../levels/act-01-read-the-map/03-is-it-polluted.yaml) | Corrigé | A02 a du plastique. `clean` porte sur le départ du camion pour l’huile. Le zéro provisoire d’A03 reste à vérifier sur place. |
 | [1.4](../../../levels/act-01-read-the-map/04-total-pollution.yaml) | Garder | Les six totaux donnent 108. Cette somme est le point de comparaison pour les compléments du lendemain. |
 | [1.5](../../../levels/act-01-read-the-map/05-sort-the-plot.yaml) | Garder | A03 vaut 4 et B02 vaut 9. Les deux disparaissent de la tournée prioritaire tout en restant intéressantes pour Rachel. |
 | [1.6](../../../levels/act-01-read-the-map/06-the-old-notebook.yaml) | Garder | Le carnet porte une autre date. Les deux relevés d’huile expliquent pourquoi la liste diffère. |
 | [2.1](../../../levels/act-02-tiles-in-motion/01-one-then-fifty.yaml) | Corrigé | Une liste figée pouvait passer avec huit fichiers. Le second lancement ajoute C07 et exige neuf chemins. Le premier Flux reste lisible. |
-| [2.2](../../../levels/act-02-tiles-in-motion/02-the-mission-list.yaml) | À reprendre | Les trois ordres A01, A03 et B02 sont vérifiables. Donner la date des fiches pour expliquer les écarts de chiffres avec la veille. |
+| [2.2](../../../levels/act-02-tiles-in-motion/02-the-mission-list.yaml) | Corrigé | Les fiches de la semaine dernière donnaient 16 pour B02, contre 6 hier. Les trois bons à imprimer aujourd’hui sont A01, A03 et B02. |
 | [2.3](../../../levels/act-02-tiles-in-motion/03-id-and-zone.yaml) | Surveiller | Le message associe bien C01 et la zone C. La mission 6.1 réutilise ce numéro dans un autre lot. |
 | [2.4](../../../levels/act-02-tiles-in-motion/04-before-and-after.yaml) | Corrigé | Rachel cherche désormais les dossiers complets. Sept fichiers et trois paires permettent de repérer le manque de B02. |
 | [2.5](../../../levels/act-02-tiles-in-motion/05-two-teams.yaml) | Corrigé | Les six messages servent à identifier les photos des équipes. Le contenu des photos provient du terrain. |
@@ -23,7 +25,7 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [3.4](../../../levels/act-03-sort-and-assemble/04-the-land-register.yaml) | Corrigé | Préciser le rendement moindre sur argile et faire reconnaître C07. Son absence de la tournée justifie la jointure. |
 | [3.5](../../../levels/act-03-sort-and-assemble/05-one-barrier-per-zone.yaml) | Garder | Deux paires de fiches produisent deux barrages de zone. Une pose par tuile gaspillerait du matériel. |
 | [3.6](../../../levels/act-03-sort-and-assemble/06-the-workshop-catalogue.yaml) | Garder | La question de Rachel invalide le premier essai proposé. Comparer les deux agents sur chacun des deux sites donne quatre essais. |
-| [3.7](../../../levels/act-03-sort-and-assemble/07-the-plot-report.yaml) | Surveiller | Le rapport exige explicitement toList. Distinguer l’opérateur enseigné de l’équivalence d’autres sorties possibles. |
+| [3.7](../../../levels/act-03-sort-and-assemble/07-the-plot-report.yaml) | Corrigé | La consigne nomme `toList`. Le nouveau total de 15 sur A03 inclut les 3 unités ajoutées par le laboratoire. |
 | [4.1](../../../levels/act-04-the-stations/01-first-treatment.yaml) | Corrigé | Le carnet précise la numérotation des lots. Les 10 et 28 unités restantes expliquent pourquoi l’équipe repart à A02. |
 | [4.2](../../../levels/act-04-the-stations/02-metadata-travels.yaml) | Garder | Les deux quantités ne suffisent plus. Les identifiants sont vérifiés et le drone reçoit enfin sa destination. |
 | [4.3](../../../levels/act-04-the-stations/03-two-station-slots.yaml) | Corrigé | Les deux places se déduisent du terrain. Le Flux montre l’occupation et le drone part du quai. |
@@ -37,16 +39,16 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [5.3](../../../levels/act-05-the-treatment-chain/03-sieve-on-demand.yaml) | Garder | Plusieurs lancements avec des paramètres différents empêchent de figer les réponses de la tournée. |
 | [5.4](../../../levels/act-05-the-treatment-chain/04-share-the-sieve.yaml) | Corrigé | L’objectif décrit une étiquette sans extension. Le dernier indice conserve la propriété exacte. L’import du module est fourni. |
 | [5.5](../../../levels/act-05-the-treatment-chain/05-zero-emit-valley.yaml) | Corrigé | Le compost est une option. Le bilan conserve les trois routes et montre le coût de chacune sous le plafond de 14. |
-| [5.6](../../../levels/act-05-the-treatment-chain/06-mill-dispatch.yaml) | Ajouter | Trois sites et deux trajets. Le laboratoire ajoute la décision, la station confirme aussi son maintien au quai. Le reçu distingue un arrêt volontaire d’un fichier perdu. |
+| [5.6](../../../levels/act-05-the-treatment-chain/06-mill-dispatch.yaml) | Corrigé | Le lot du moulin recommence à A01. Le laboratoire prépare trois ordres. La station renvoie trois reçus, dont un maintien au quai. Les deux photos mènent au centre régional. |
 | [6.1](../../../levels/act-06-in-the-field/01-first-real-run.yaml) | Garder | Le joueur voit les trois noms de fichiers du premier lancement réel. Le contenu vient des stations locales. |
 | [6.2](../../../levels/act-06-in-the-field/02-name-the-tasks.yaml) | Garder | Le test nf-test confronte les trois noms de tâches à la trace. La critique fondée sur la seule sortie de view est écartée. |
-| [6.3](../../../levels/act-06-in-the-field/03-swap-the-end.yaml) | À reprendre | Le test contrôle les tâches finales et les quantités 7, 2 et 1. L’utilisation du cache reste à observer séparément. |
+| [6.3](../../../levels/act-06-in-the-field/03-swap-the-end.yaml) | Corrigé | La relance native observée reprend trois tâches de séparation et recalcule les trois traitements finaux. Les sorties seules ne prouvent pas le réemploi du cache. |
 | [6.4](../../../levels/act-06-in-the-field/04-a-profile-for-solvents.yaml) | Garder | Sur D01, le choix du profil change les deux mesures. La comparaison explique l’intérêt du filtre à charbon. |
 | [6.5](../../../levels/act-06-in-the-field/05-strict-inheritance.yaml) | Garder | E02 et E03 dépassent le seuil de cinq. Le diagnostic de syntaxe se rattache à une tournée tangible. |
-| [6.6](../../../levels/act-06-in-the-field/06-pinned-readings.yaml) | À reprendre | La CLI vérifie les sorties. La commande de sélection de révision reste guidée et pourrait quitter le texte du récit. |
+| [6.6](../../../levels/act-06-in-the-field/06-pinned-readings.yaml) | Corrigé | Les deux valeurs du lot d’essai de Charles concordent avec la copie hors ligne et la révision Git. La commande facultative est séparée du récit. |
 | [6.7](../../../levels/act-06-in-the-field/07-probe-calibration.yaml) | Ajouté | Le lancement depuis l’exercice réussit tandis que nf-test perd la table depuis un autre dossier. Le changement de deux corrections dans une copie modifie bien les deux séries de mesures. |
-| [7.1](../../../levels/act-07-sealed-kits/01-sealed-kit.yaml) | À vérifier | Le désaccord entre Charles et Rachel motive le kit. Le joueur ne voit pas les deux résultats côte à côte. Kit SIF vérifié avec Apptainer. |
-| [7.2](../../../levels/act-07-sealed-kits/02-missing-in-the-kit.yaml) | À vérifier | Le passage d’une seule station en conteneur provoque une panne localisable. Panne de FINISH et six tâches après correction vérifiées sous Apptainer. |
+| [7.1](../../../levels/act-07-sealed-kits/01-sealed-kit.yaml) | Corrigé | Sur F02, la mesure corrigée vaut 20. Le récit compare les anciens résultats 5 et 4. Le joueur peut vérifier 4 dans le fichier produit avec le kit, sans devoir exécuter deux versions. |
+| [7.2](../../../levels/act-07-sealed-kits/02-missing-in-the-kit.yaml) | Corrigé | La panne de FINISH et les six tâches après correction ont été observées sous Apptainer. |
 | [7.3](../../../levels/act-07-sealed-kits/03-station-certificate.yaml) | Garder | Les 9 unités restantes et les 33 retirées permettent de détecter la panne injectée. |
 | [7.4](../../../levels/act-07-sealed-kits/04-zone-certificate.yaml) | Corrigé | Le nouveau titre distingue les fûts de la fiche du dépôt en 1.1. Deux pannes éprouvent le certificat. |
 | [7.5](../../../levels/act-07-sealed-kits/05-outdated-certificate.yaml) | Garder | La mise à jour aveugle échoue. Le certificat vérifie le traitement du jour, puis le récit pose la question de la nuit. |
@@ -56,4 +58,4 @@ La session A a lu les textes français et anglais des 48 niveaux initiaux. Ce ta
 | [8.4](../../../levels/act-08-regional-centre/04-three-slots.yaml) | Corrigé | Le souvenir de la botte remonte au prologue. Deux séries de trois tâches mettent en évidence le saut de 32 à 47. |
 | [8.5](../../../levels/act-08-regional-centre/05-bridge-survey.yaml) | Corrigé | Le profil du joueur se compare à trois références. Les prélèvements sous la pluie montrent que les valeurs élevées précèdent le pont. |
 | [10.1](../../../levels/act-10-the-source/01-trace-the-source.yaml) | Corrigé | Après trois jours secs, les Roches passent de 2 à 38. Le test de sens amont-aval et la panne du tamis rendent l’enquête vérifiable. |
-| [10.3](../../../levels/act-10-the-source/03-zero-emit.yaml) | Ajouté | Après la pluie le relevé atteint 56. Il redescend à 2 après isolement. Un site absent, un reçu incomplet ou un rejet non nul font échouer le bilan. |
+| [10.3](../../../levels/act-10-the-source/03-zero-emit.yaml) | Corrigé | Le joint qui suinte à sec et le trop-plein sous la pluie sont traités. Le relevé du drone passe à 2. Le reçu justifie 24 unités dans les filtres et 36 sous surveillance. |

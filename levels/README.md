@@ -6,7 +6,7 @@ Un fichier YAML par niveau, rangé par acte (`act-01-read-the-map/`, `act-02-til
 
 Les actes 1 à 5 et les premières missions de l’acte 8 se jouent dans le navigateur. Les tests de conformité et de jeu vérifient les solutions avec `pnpm test`.
 
-Les actes 6 et 7 et le début de l’acte 10 utilisent la CLI. `pnpm levels:check-local` lance Nextflow et nf-test sur ces exercices. Voir le [guide de démarrage](../README.md#passer-aux-exercices-avec-nextflow) pour ajouter les nouveaux exercices à un dossier existant.
+Les actes 6 et 7 et les missions 10.1 et 10.3 restent en chantier, hors de la v1. `pnpm levels:check-local` lance Nextflow et nf-test sur ces exercices. Voir le [guide de démarrage](../docs/05-mode-local.md#passer-aux-exercices-avec-nextflow) pour ajouter les nouveaux exercices à un dossier existant.
 
 `examples/` contient des niveaux d'exemple qui servent à figer le format au jalon 0 et de référence aux tests. Ils ne sont pas joués ; leur place (acte, ordre) ne doit pas prendre celle d'un niveau de la campagne.
 

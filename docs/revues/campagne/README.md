@@ -8,6 +8,12 @@ Le 23 décembre 2026, le leader Claude a relu l’enquête, la session A a exami
 
 Trois ruptures bloquaient le dénouement. Les archives disparaissaient du récit à la frontière. Les mesures de deux jours différents semblaient se contredire. Enfin, la mousse revenait la nuit alors que l’usine était fermée et personne ne faisait le rapprochement avec la pluie. Les vidanges clandestines du gardien décrivent le passé. Le trop-plein sous la dalle explique les rejets actuels. La mousse déclenche une visite, puis le laboratoire mesure les polluants. À la fin, le programme de l’association doit encore fonctionner le lendemain du départ du joueur.
 
+## Deuxième lecture du 23 décembre
+
+Le leader Claude a relevé une rupture décisive. Le joueur qui restait dans le navigateur perdait la résolution de l’enquête. Le [périmètre de la v1](../../adr/0035-campagne-navigateur.md) donne maintenant une fin à 8.5. Les actes 6, 7 et 10 ci-dessous décrivent les prototypes.
+
+Les étiquettes et les mesures changent de sens selon le prélèvement. Le prologue nomme le sol du dépôt, le lot du moulin reprend sa propre numérotation et le centre demande des prélèvements d’eau. Les flacons du joueur situent le problème en amont. L’enquête des techniciens explique le joint et le trop-plein. Le relevé ultérieur du drone appartient à l’épilogue.
+
 ## Décisions par acte
 
 | Acte | Ce que le joueur doit pouvoir raconter | Décision |
@@ -17,7 +23,7 @@ Trois ruptures bloquaient le dénouement. Les archives disparaissaient du récit
 | 3 | Quelle équipe peut comparer deux agents sur un même terrain ? | Garder la proposition bancale de Rachel en 3.6. Sa question fait comprendre pourquoi il faut quatre essais. Rattacher C07 à l’essai de réception. |
 | 4 | Pourquoi le drone ne bouge-t-il pas quand le tamis vient de marcher ? | Conserver le départ à quai après restitution des identifiants. Expliquer le changement de lot avant de réutiliser A01. |
 | 5 | Le camion est parti. Qui prend les résidus ? | Garder plusieurs stratégies sous 14 crédits. Épargner ou composter sont des préférences que le joueur arbitre. Au moulin, faire distinguer trois ordres de deux trajets. |
-| 6 | Comment s’assurer que Charles travaille sur la même révision ? | En 6.7, réutiliser les deux sondes depuis un autre dossier met en évidence la différence entre le projet et son cache Git. Les longues instructions Git de 6.6 restent à séparer du récit. |
+| 6 | Comment s’assurer que Charles travaille sur la même révision ? | En 6.7, réutiliser les deux sondes depuis un autre dossier met en évidence la différence entre le projet et son cache Git. Les instructions Git de 6.6 forment une section facultative. |
 | 7 | À quoi sert un certificat qui passe avec une station en panne ? | Garder les pannes injectées. Donner un titre distinct à la tournée de contrôle de 7.4. |
 | 8 | Le pont est-il à l’origine du rejet ? | Les flacons en amont écartent cette hypothèse. La barque bloquée sous les branches explique le retour du drone. Les photos datées ouvrent la piste des pluies. |
 | 9 | Que ferait gagner la flotte à l’enquête ? | Aucun niveau livré. Cloud reporté. Ne pas interrompre le trajet jouable entre le pont et les ruisseaux. |
@@ -25,8 +31,8 @@ Trois ruptures bloquaient le dénouement. Les archives disparaissaient du récit
 
 ## À vérifier avant publication
 
-1. Faire dessiner le cours de la rivière par un testeur après 8.5. Le Pré rejoint la rivière au pont, les Roches en amont. Vérifier si le joueur distingue les identifiants propres à un lot des lieux fixes de la carte.
-2. Observer la transition du navigateur vers la CLI, notamment avec une sauvegarde antérieure. Le guide aide à trouver la mission. Les deux progressions restent séparées.
-3. Demander au joueur de justifier le bilan final et d’identifier la preuve qui manquerait si le reçu des filtres disparaissait. Une certification aidée à zéro point ne mesure pas cet apprentissage.
+1. Faire expliquer les trois reçus de la station pour deux trajets et observer le passage direct du moulin au centre.
+2. Demander ce que prouvent les flacons du pont et ce que Rachel apprend ensuite grâce au drone.
+3. Vérifier que la personne retrouve l’épilogue et ses scores après avoir quitté le jeu.
 
-La [recette](../../recette-v1.md) précise les essais restants. Le bonus 8.6 et les trois profils de 10.2 restent au programme. Le kit des stations de 7.1 et 7.2 a été vérifié avec Apptainer sur Linux. Le cloud reste reporté.
+La [recette](../../recette-v1.md) précise les essais restants. Les tests automatisés portent sur les textes affichés et les résultats des programmes. La compréhension du récit reste à observer.

@@ -1,6 +1,6 @@
 # Essais de la campagne avant la version 1.0
 
-Ce protocole complète la [feuille de route](09-roadmap.md). Il distingue ce que la machine vérifie de ce qu’une personne comprend en jouant. Utiliser une même révision pour le jeu, les niveaux et la CLI.
+Ce protocole complète la [feuille de route](09-roadmap.md). Il distingue ce que la machine vérifie de ce qu’une personne comprend en jouant. Les 37 missions et la fin de l’histoire se jouent dans le navigateur. Les exercices externes sont [reportés](adr/0035-campagne-navigateur.md).
 
 ## Partie observée
 
@@ -12,11 +12,9 @@ Noter la version et le commit affichés près du choix de langue, la langue, le 
 | Actes 2 et 3 | « Retrouve la provenance d’une fiche, puis termine le bilan de la parcelle. » | Un débutant sans connaissances en biologie termine l’acte 3 sans aide extérieure. Noter à quel moment le flux ou la carte ont aidé. |
 | Actes 4 et 5 | « Explique ce qui arrive aux déchets à la fin de ta tournée. Essaie une autre façon de la terminer. » | Lecture des entrées et sorties, des résidus et du coût. Distinguer une tournée certifiée avec la solution à zéro point d’une résolution autonome. |
 | Moulin, 5.6 | « Pourquoi y a-t-il trois reçus pour deux trajets ? Montre-moi où se prend cette décision. » | Le joueur retrouve la colonne ajoutée au laboratoire, explique le cas limite et distingue les trois fichiers des trois lignes du tableau. |
-| Passage 5 → 6 | « Continue la mission sur le terrain. » | Le joueur trouve le guide, ouvre le bon dossier et repère ce qui change entre la simulation et le vrai Nextflow. Relever les erreurs d’installation séparément. |
-| Acte 6 | « Termine la tournée. » Utiliser la CLI en local en étape 12, puis Codespaces à la bêta privée en étape 19. | Le joueur finit les exercices sans intervention extérieure. Relever le niveau, la première erreur et le moyen de la résoudre. |
-| Sondes, 6.7 | « Le même script marche sur ton poste et échoue chez Charles. Où cherche-t-il sa table ? » | La personne distingue le dossier de lancement, le dossier du projet et le cache Git. Elle sait expliquer les deux valeurs corrigées de F01. |
+| Passage 5.6 → 8.1 | « Continue l’enquête. » | Vérifier que la personne arrive au centre régional sans chercher à installer un logiciel ni à débloquer les actes en chantier. |
 | Centre régional | « Montre-moi où le programme s’exécute et combien de temps ça prend. » | La personne distingue configuration, demande de ressources, durée simulée et temps mesuré. |
-| Retour à la vallée | « Montre-moi où Rachel devrait retourner prélever de l’eau et explique ce que le tamis a changé. » | La personne distingue le plastique retenu des mesures des polluants persistants. Elle situe le tronçon à examiner et sait ce qu’il reste à vérifier. |
+| Pont et épilogue | « Pourquoi Rachel remonte-t-elle la rivière ? Que se passe-t-il à la pluie suivante ? Retrouve la fin après avoir fermé le jeu. » | Distinguer les six flacons traités en 8.5 du relevé ultérieur du drone. Retrouver la fin après rechargement, sans relancer le programme. |
 
 Ne pas présenter un essai assisté comme une réussite autonome. Noter les indices ouverts, les recours à la solution, l’aide extérieure et les interruptions séparément. Pour chaque blocage reproductible, conserver les étapes, l’attendu, l’observé et la révision où la correction est retestée. Collecter uniquement les informations utiles à la reproduction.
 
@@ -32,8 +30,6 @@ pnpm build
 pnpm test
 node --test scripts/leaderboard/*.test.mjs scripts/release/licenses.test.mjs
 NXF_AGENT_MODE=false node conformance/check-retry.ts
-NXF_AGENT_MODE=false node conformance/check-calibration.ts
-NXF_AGENT_MODE=false node conformance/check-local-levels.ts
 ```
 
 Signaler chaque ligne `skip`. La comparaison avec le vrai Nextflow se fait sur une copie de travail propre, car l’enregistreur écrit le fichier de référence. Inspecter le diff de `conformance/runs.json` et signaler toute divergence avant de la traiter. Garder les empreintes des niveaux existants intactes.

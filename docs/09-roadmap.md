@@ -1,6 +1,6 @@
 # 09 — Feuille de route
 
-Ordre choisi : d'abord valider la pièce risquée (le simulateur), puis livrer ce qui sert tout de suite (le mode local), puis le gros du jeu navigateur, puis la compétition. Aucune date n'est fixée.
+La [campagne v1](adr/0035-campagne-navigateur.md) se termine entièrement dans le jeu. Les jalons historiques sont conservés pour expliquer les choix d’architecture.
 
 Chaque jalon se termine par une mise à jour de `docs/STATUS.md` et, si besoin, un ADR.
 
@@ -8,17 +8,21 @@ Chaque jalon se termine par une mise à jour de `docs/STATUS.md` et, si besoin, 
 
 Le [suivi séquentiel](suivi-v1.md) fixe le point de reprise, les critères de sortie et le journal des preuves. Mettre à jour les états dans ce seul document. Les cinq priorités ci-dessous en donnent la vue d’ensemble.
 
-Le développement local contient 51 missions, dont 37 dans le navigateur et 14 avec Nextflow. L’ordre ci-dessous distingue les travaux de stabilisation des choix de diffusion. Les jalons historiques détaillent les objectifs initiaux.
+Sur les 51 missions du dépôt, la v1 en retient 37 dans le navigateur. Les 14 exercices avec Nextflow externe sont reportés. L’ordre ci-dessous distingue les travaux de stabilisation des choix de diffusion. Les jalons historiques détaillent les objectifs initiaux.
 
 | Ordre proposé | Chantier | Critère pour le terminer |
 | --- | --- | --- |
 | 1 | Réunir le simulateur et les rendus avec la campagne | Reprendre les correctifs locaux des PR [198](https://github.com/chrstphdm/zeroemit/pull/198), [199](https://github.com/chrstphdm/zeroemit/pull/199) et [200](https://github.com/chrstphdm/zeroemit/pull/200). Traiter les conflits de 198 et de la [bêta HD 197](https://github.com/chrstphdm/zeroemit/pull/197) sur leurs bases respectives. Vérifier la même révision du jeu, du Flux et de la carte. |
-| 2 | Valider le parcours sur le poste du joueur | Exécuter la [recette](recette-v1.md) sur la version intégrée. Tester l’acte 6 en local et les kits Apptainer sur Linux AMD64. Vérifier la reprise d’une ancienne progression. |
-| 3 | Faire jouer des débutants et corriger les blocages | Observer la fin de l’acte 3, la transition 5 → 6 et les passages 6.6 → 6.7 → 7.1 puis 8 → 10. Vérifier la lecture du Flux, la distinction des dossiers, les priorités d’intervention et la conclusion. Reprendre textes et interface en français et anglais selon les observations. |
+| 2 | Valider le parcours sur le poste du joueur | Exécuter la [recette](recette-v1.md) sur la version intégrée. Vérifier le passage direct du moulin au centre et la relecture de l’épilogue hors ligne. Vérifier la reprise d’une ancienne progression. |
+| 3 | Faire jouer des débutants et corriger les blocages | Observer la fin de l’acte 3, la transition 5.6 → 8.1 et la fin de 8.5. Vérifier la lecture du Flux, la provenance des fichiers, les priorités d’intervention et la conclusion. Reprendre textes et interface en français et anglais selon les observations. |
 | 4 | Finaliser la compétition si elle accompagne la sortie | Le [rejeu local](11-classement.md) couvre 4.8. Vérifier l’isolation sous Linux, la résistance aux réponses fixes et la concordance des scores. Définir les défis retenus. Le formulaire GitHub, le rejeu automatique et la publication du classement restent inactifs jusqu’à autorisation. |
-| 5 | Préparer la livraison | Figer le périmètre, vérifier crédits et licences, produire et essayer une archive de bêta privée. À cette occasion, tester l’acte 6 dans Codespaces et vérifier si l’hôte accepte les conteneurs imbriqués avant de préparer la version candidate. Suivre la [procédure de livraison](RELEASING.md) pour les validations avant publication. |
+| 5 | Préparer la livraison | Figer le périmètre, vérifier crédits et licences, produire et essayer une archive de bêta privée. Suivre la [procédure de livraison](RELEASING.md) pour les validations avant publication. |
 
-**Périmètre à décider.** Le cloud est reporté. Le parcours actuel passe de 8.5 à 10.1 puis 10.3. Une v1 couvrant les dix actes suppose de rouvrir l’acte 9 et la mission 10.2. L’exercice SLURM réel 8.6 est un bonus indépendant. Le kit SIF ne fournit pas d’ordonnanceur.
+**Périmètre retenu.** Actes 1 à 5 et 8. Le jeu se termine après 8.5. Le cloud, le bonus SLURM réel, les ateliers avec Nextflow et leur essai Codespaces restent hors v1. La compétition publique reste à décider.
+
+---
+
+Les jalons ci-dessous décrivent le programme initial. Pour les critères de sortie de la v1, suivre exclusivement le [tableau de suivi](suivi-v1.md).
 
 ## Jalon 0 — Fondations et preuve de faisabilité
 

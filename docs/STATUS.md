@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 17, périmètre de la v1.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 18, relecture finale et droits.
 
 ## Historique des jalons
 
@@ -34,6 +34,12 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 17, périmètre de la campagne (#68)
+
+Le test de parcours à `66923fe` vérifie les 37 missions des six actes et les quatre mentions en chantier. Sur l’aperçu `65537ff`, les 148 exécutions Chrome hors ligne, l’épilogue et le transfert des progressions passent en français et anglais. Le README, la fiche produit et le programme reprennent les décisions du propriétaire. La v1 garde les bilans personnels. Le classement reste réservé au développement. Les exercices externes, profils de calcul et cloud sont hors campagne. Liens locaux vérifiés. Aucun test humain ou natif supplémentaire. Aucun déploiement.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8001831271)
 
 ### 23 décembre 2026 · 16, répétition locale du formulaire et du classement (#125)
 

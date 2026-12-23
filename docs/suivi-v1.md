@@ -1,6 +1,6 @@
 # Zero Emit · Suivi des chantiers vers la v1
 
-**Point de reprise du 23 décembre 2026 — 17, périmètre de la v1.** Les étapes 12 et 13 restent obligatoires pendant la bêta privée.
+**Point de reprise du 23 décembre 2026 — 18, relecture finale et droits.** Les étapes 12 et 13 restent obligatoires pendant la bêta privée.
 
 La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 missions sur neuf actes, dont 37 dans le navigateur et 14 avec Nextflow. Les essais antérieurs servent de points de comparaison. La bêta graphique des actes 1 à 4 et cette campagne ont des périmètres différents.
 
@@ -51,8 +51,8 @@ Synchroniser la campagne avec `origin/feat/dev-v1-local` après chaque lot véri
 
 | N° | État | Chantier | Critère de sortie et preuve attendue |
 | --- | --- | --- | --- |
-| 17 | À démarrer | Périmètre de la v1 | Confirmer les six actes navigateur, la mention des chantiers reportés et le sort du classement. Le parcours du moulin au centre puis à l’épilogue est décidé. Respecter les reports A à D. |
-| 18 | En attente | Relecture finale et droits | Vérifier FR/EN, aides, consignes, documentation d’installation, crédits, licences et provenance des ressources. Vérifier le poids du chargement initial, les avertissements de compilation et le contenu du ZIP. Lister les exceptions acceptées. |
+| 17 | Validé | Périmètre de la v1 | Confirmer les six actes navigateur, la mention des chantiers reportés et le sort du classement. Le parcours du moulin au centre puis à l’épilogue est décidé. Respecter les reports A à D. |
+| 18 | À démarrer | Relecture finale et droits | Vérifier FR/EN, aides, consignes, documentation d’installation, crédits, licences et provenance des ressources. Vérifier le poids du chargement initial, les avertissements de compilation et le contenu du ZIP. Lister les exceptions acceptées. |
 | 19 | En attente | Bêta privée de campagne | Identifier le canal privé approuvé et préparer une archive du jeu navigateur reproductible avec manifeste, inventaire des dépendances, notices et empreintes SHA-256. Tester installation, mise à jour, reprise de progression, épilogue hors ligne et retour arrière. Diffuser uniquement après accord, puis traiter les retours bloquants. Effectuer ensuite les étapes 12 puis 13 avant de clore la bêta. |
 | 12 | À la bêta | Partie observée avec des débutants | Suivre la [grille de recette](recette-v1.md). Observer une personne non biologiste terminant l’acte 3 sans aide, le passage 5.6 → 8.1 et la fin après 8.5. Faire expliquer les trois reçus du moulin, les mesures du pont et le retour du drone. Noter la première hésitation sur les actes en chantier, les aides et les abandons. |
 | 13 | À la bêta | Corrections de la partie observée | Classer chaque retour, traiter les blocages un par un et faire rejouer les passages corrigés. Vérifier que « Solution · 0 pt » reste à zéro après rechargement et préserve le meilleur score. Rattacher chaque retour à une correction vérifiée ou à une décision documentée. |
@@ -109,3 +109,5 @@ Pour toute option retenue, finir ses contrôles puis rejouer les étapes affect�
 | 2026-12-23 | 15 · Validé | Codex · `7a2d7df` | 14 tests Node réussis sur Debian ARM64 et macOS. Douze moyennes identiques au jeu et classement hebdomadaire identique sur les deux plateformes. Refus sans résultat quand les espaces de noms sont interdits. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/125#issuecomment-8001466003). Suite en 16. |
 | 2026-12-23 | 16 · Début | Codex · `feat/dev-v1-local` · `49060da` | Tester le formulaire inactif, le rejeu et les podiums dans le bilan de 4.8 en développement. Aucun envoi ni activation. | Vérifier les critères de la ligne 16 avant de poursuivre. |
 | 2026-12-23 | 16 · Validé | Codex · `65537ff` | Développement uniquement pour 4.8. Formulaire inactif, quatre fiches fictives, trois résultats, quatre critères. Vérification du bilan en FR/EN et hors ligne. Service public reporté. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/125#issuecomment-8001741447). Suite en 17. |
+| 2026-12-23 | 17 · Début | Codex · `feat/dev-v1-local` · `805135c` | Vérifier le pack et le jeu par rapport aux décisions de périmètre, dont le classement réservé au développement. | Vérifier les critères de la ligne 17 avant de poursuivre. |
+| 2026-12-23 | 17 · Validé | Codex · `66923fe` | Six actes, quatre mentions en chantier et 148 exécutions hors ligne. Fin, export et réimport vérifiés. Classement en développement uniquement. | [Rapport](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-8001831271). Suite en 18. |

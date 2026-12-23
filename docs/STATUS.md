@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 18, relecture finale et droits.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 19, bêta privée de campagne.
 
 ## Historique des jalons
 
@@ -34,6 +34,14 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 18, relecture, crédits et archive (#188)
+
+Les révisions `2934a0c` et `64ffe54` précisent l’origine des scènes et des deux planches HD dans les crédits, incluent ceux-ci dans les notices et refusent la répétition du classement à la livraison. Installation figée, compilation, architecture, typage, Svelte, 1 176 tests Vitest et 18 tests Node. Vérification des 294 paires FR/EN dont 111 indices, des 32 liens de documentation des missions et de leurs ancres. Les sept PNG se régénèrent à l’identique. Contrôle des empreintes des planches et de 912 plans HD.
+
+Deux constructions locales HD à `64ffe54` donnent le même ZIP de 4 542 681 octets. SHA-256 `3548ccf15aa728f2b23e1d8abe6518102d2ae3685320622b00ab80e2014a2085`. Les 44 composants des notices figurent dans le SBOM. L’accueil Chrome en HTTP local sans compression déclare 4 493 664 octets de ressources. Cache hors ligne de 8 256 736 octets, 45 entrées. L’avertissement Vite au-delà de 500 ko reste visible. Aucun seuil relevé, aucune dérogation accordée. Contrôle documentaire des attributions. Pas de nouvelle exécution native, de test humain ou de diffusion.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/188#issuecomment-8002013713)
 
 ### 23 décembre 2026 · 17, périmètre de la campagne (#68)
 

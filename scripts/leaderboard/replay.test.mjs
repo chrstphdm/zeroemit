@@ -6,12 +6,20 @@ import { test } from "node:test";
 import { issueBody, leaderboard, maxBatchBytes, maxEntries, parseIssue, validScore } from "./board.mjs";
 import { restrictedNode } from "./isolation.mjs";
 import { replay } from "./replay.mjs";
+import { weeklyRound } from "./week.mjs";
 
 const probe = resolve(import.meta.dirname, "fixtures/probe.mjs");
 const cli = resolve(import.meta.dirname, "replay.mjs");
 const issue = { login: "River-Crew", body: issueBody("workflow { println 'A01' }") };
 const score = { depollution: 70, wallTime: 9, cost: 5, residue: 45 };
 const run = (input, ...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", input, timeout: 15_000 });
+
+async function loadChallenge() {
+  const { loadLevelFile } = await import("../../packages/levels/dist/node.js");
+  const parsed = await loadLevelFile(resolve(import.meta.dirname, "../../levels/act-04-the-stations/08-choose-treatment.yaml"));
+  assert.equal(parsed.ok, true);
+  return parsed.level;
+}
 
 test("the inactive issue form and exported sample round-trip a pipeline", () => {
   const template = readFileSync(resolve(import.meta.dirname, "submission.yml"), "utf8");
@@ -84,14 +92,12 @@ test("terminate late or excessively verbose children", () => {
 });
 
 test("replay the real 4.8 solution, reject a literal answer, omit scripts, variants and claimed scores", async () => {
-  const { loadLevelFile } = await import("../../packages/levels/dist/node.js");
-  const parsed = await loadLevelFile(resolve(import.meta.dirname, "../../levels/act-04-the-stations/08-choose-treatment.yaml"));
-  assert.equal(parsed.ok, true);
-  const sample = run(parsed.level.solution, "--example", "River-Crew");
+  const level = await loadChallenge();
+  const sample = run(level.solution, "--example", "River-Crew");
   assert.equal(sample.status, 0);
   const entries = JSON.parse(sample.stdout);
-  const fixedId = parsed.level.solution.replace(/oil = readings.filter .*/, "oil = readings.filter { meta, _f -> meta.id == 'A02' }");
-  assert.notEqual(fixedId, parsed.level.solution);
+  const fixedId = level.solution.replace(/oil = readings.filter .*/, "oil = readings.filter { meta, _f -> meta.id == 'A02' }");
+  assert.notEqual(fixedId, level.solution);
   const result = run(JSON.stringify([
     ...entries,
     { ...issue, login: "literal" },
@@ -115,4 +121,69 @@ test("replay the real 4.8 solution, reject a literal answer, omit scripts, varia
   assert.equal(board.rankings.residue[0].value, 66);
   assert.ok(Math.abs(board.rankings.depollution[0].value - 77.40832788957013) < 1e-10);
   assert.doesNotMatch(result.stdout + result.stderr, /workflow|seeds|pipeline|literal|fake|fixed|A01/);
+});
+
+test("weekly rounds start on UTC Monday across years and leap days and reject ambiguous dates", () => {
+  assert.equal(weeklyRound("2027-01-03").week, "2026-12-28");
+  assert.equal(weeklyRound("2027-01-04").week, "2027-01-04");
+  assert.equal(weeklyRound("2028-02-29").week, "2028-02-28");
+  for (const date of ["2026-02-29", "2026-13-01", "2026-1-2", "2026-12-22T00:00:00Z", "0000-01-01"]) {
+    assert.throws(() => weeklyRound(date));
+  }
+  for (const options of [["--map", "--date"], ["--date", "2026-12-23"], ["--map", "--date", "2026-02-30"],
+    ["--map", "--seeds", "42"], ["--weekly", "--date", "today"]]) {
+    const result = run("[]", ...options);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+  }
+});
+
+test("export only the public weekly map, deterministic through Sunday, with four distinct surveys", async () => {
+  const { variation } = await import("../../packages/game/src/lib/competition.ts");
+  const level = await loadChallenge();
+  const monday = run("", "--map", "--date", "2026-12-21");
+  assert.equal(monday.status, 0, monday.stderr);
+  assert.equal(monday.stdout, run("", "--map", "--date", "2026-12-27").stdout);
+  const round = weeklyRound("2026-12-23");
+  const publicMap = JSON.parse(monday.stdout);
+  const surveys = [round.publicSeed, ...round.seeds].map((seed) => variation(level, seed).map);
+  assert.equal(new Set(surveys.map((map) => JSON.stringify(map))).size, 4);
+  assert.deepEqual(publicMap, {
+    format: 1, level: "choose-treatment", week: "2026-12-21", publicSeed: 20261221, map: surveys[0],
+  });
+  assert.notDeepEqual(publicMap.map, JSON.parse(run("", "--map", "--date", "2026-12-28").stdout).map);
+  assert.notDeepEqual(publicMap.map, level.map);
+  assert.doesNotMatch(monday.stdout, /starter|solution|checks|seeds/);
+});
+
+test("weekly replay checks the announced map and every other survey without revealing their seeds", async () => {
+  const { variation } = await import("../../packages/game/src/lib/competition.ts");
+  const level = await loadChallenge();
+  const date = "2026-12-23";
+  const round = weeklyRound(date);
+  const allSeeds = [round.publicSeed, ...round.seeds];
+  // Exclude one oil reading at a time. Skipping A02 passes only on the weekly maps.
+  const omit = (tile) => issueBody(level.solution.replace(/oil = readings.filter .*/,
+    `$&.filter { meta, _f -> meta.id != '${tile}' }`));
+  const attempts = [
+    { login: "weekly", body: omit("A02") },
+    ...allSeeds.map((seed, index) => {
+      const survey = variation(level, seed).map;
+      const oil = survey.tiles.find((tile) => tile.pollutants.oil > 0);
+      return { login: `skip-${index}`, body: omit(oil.tile) };
+    }),
+    { login: "forged", body: issueBody(level.solution), week: round.week },
+    { login: "forged", body: issueBody(level.solution), publicSeed: round.publicSeed },
+  ];
+  const result = run(JSON.stringify(attempts), "--weekly", "--date", date);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr.trim(), "Rejected submissions: 6");
+  const board = JSON.parse(result.stdout);
+  assert.deepEqual(Object.keys(board).sort(), ["format", "level", "rankings", "week"]);
+  assert.equal(board.week, round.week);
+  assert.deepEqual(board.rankings.cost, [{ login: "weekly", value: 5 }]);
+  assert.deepEqual(board.rankings.residue, [{ login: "weekly", value: 212 / 3 }]);
+  assert.equal(replay([attempts[0]]).rejected, 1);
+  assert.doesNotMatch(result.stdout + result.stderr, /seed|tiles|workflow|skip-|A02/i);
+  for (const seed of allSeeds) assert.ok(!(result.stdout + result.stderr).includes(String(seed)));
 });

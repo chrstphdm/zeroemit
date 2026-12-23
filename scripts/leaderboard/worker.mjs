@@ -4,12 +4,12 @@ import { readFileSync } from "node:fs";
 if (!process.permission || ["fs.write", "child", "worker", "addons", "inspector"].some((scope) => process.permission.has(scope))) {
   process.exit(1);
 }
-const { evaluateEntry } = await import("../../packages/game/browser/entry.ts");
-const { code, seeds } = JSON.parse(readFileSync(0, "utf8"));
-let score = null;
+const { evaluateEntry, weeklyMap } = await import("../../packages/game/browser/entry.ts");
+const { code, seeds, publicSeed, mapOnly } = JSON.parse(readFileSync(0, "utf8"));
+let response = null;
 try {
-  score = await evaluateEntry(code, seeds);
+  response = mapOnly === true ? weeklyMap(publicSeed) : await evaluateEntry(code, seeds, publicSeed);
 } catch {
   // Do not leak diagnostics, code, the rejected variant or its seed.
 }
-process.stdout.write(JSON.stringify(score));
+process.stdout.write(JSON.stringify(response));

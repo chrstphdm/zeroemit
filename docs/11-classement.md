@@ -2,7 +2,7 @@
 
 L’[ADR 0008](adr/0008-classement-sans-serveur.md) prévoit un classement sans serveur. Le simulateur recalcule chaque score à partir du programme soumis et des données de la tournée.
 
-**État du développement** — Le défi [4.8, Sept crédits pour trois sites](../levels/act-04-the-stations/08-choose-treatment.yaml) dispose d’un rejeu local. Le [modèle de formulaire](../scripts/leaderboard/submission.yml) est inactif. Aucune Action de classement ne lit les issues ni ne publie de résultats. Les graines d’essai sont publiques et reproductibles.
+**État du développement** — Le défi [4.8, Sept crédits pour trois sites](../levels/act-04-the-stations/08-choose-treatment.yaml) dispose d’un rejeu local sur la carte initiale ou celle de la semaine. Le [modèle de formulaire](../scripts/leaderboard/submission.yml) est inactif. Aucune Action de classement ne lit les issues ni ne publie de résultats. Les graines d’essai sont publiques et reproductibles.
 
 ## Essayer le classement local
 
@@ -21,6 +21,20 @@ node --test scripts/leaderboard/replay.test.mjs
 ```
 
 Le pseudonyme d’essai est libre. En production, seule la valeur `issue.user.login` des métadonnées GitHub pourra identifier le joueur. Le script ne vérifie aucune identité en ligne. Il accepte jusqu’à 32 soumissions par lot de 512 Kio et 32 Kio de code par soumission. Les champs supplémentaires, y compris un score, une graine ou un autre niveau, entraînent le rejet de la soumission.
+
+## Jouer une semaine précise
+
+La [semaine](../scripts/leaderboard/week.mjs) commence le lundi à 00 h 00 UTC. La commande `--map` affiche uniquement les relevés publics, leur seuil, le niveau, la version de format, le lundi de référence (`week`) et la graine publique (`publicSeed`). La carte provient du générateur de variantes de 4.8. Le fichier du niveau et la progression du joueur restent intacts.
+
+```sh
+node scripts/leaderboard/replay.mjs --map
+node scripts/leaderboard/replay.mjs --map --date 2026-12-23
+node scripts/leaderboard/replay.mjs --weekly --date 2026-12-23 < essais.json
+```
+
+Sans `--date`, les deux modes utilisent la semaine en cours au démarrage de la commande. Pour reproduire une tournée à cheval sur deux semaines, indique la même date au format `AAAA-MM-JJ` pour la carte et le rejeu. Du lundi 21 au dimanche 27 décembre 2026, la graine publique est `20261221`. Sur cette carte, le relevé d’huile est `A46`. Le 28 décembre, la carte change.
+
+Le mode `--weekly` vérifie la carte de la semaine puis trois variantes distinctes. Le classement porte la date du lundi dans `week`. Il ne contient aucune graine. Les graines de cet essai local sont calculables à partir de la date, ce qui permet de reproduire les tests. Un concours public nécessitera un tirage indépendant à la clôture. Sans option, le script conserve la carte initiale de 4.8, ses trois variantes de référence et le format du classement initial.
 
 ## Vérifier la tournée
 
@@ -55,8 +69,8 @@ Le [classeur](../scripts/leaderboard/replay.mjs) lance un processus par soumissi
 Les niveaux ouverts au classement et la carte de la semaine ont besoin de variantes cachées. Les données d’origine figurent dans le dépôt. Rejouer les solutions avec d’autres relevés permet de vérifier qu’elles s’adaptent. Le protocole visé prévoit de calculer les moyennes par axe sur les variantes et de vérifier aussi la carte publique.
 
 1. Un formulaire d’issue GitHub recueillera le programme. Une issue publique expose le code transmis. Il faudra le signaler au joueur avant l’envoi.
-2. Une Action de rejeu utilisera une version de confiance du simulateur et les graines de la compétition. Elle limitera les tâches et la durée simulée, en complément des limites réelles, et n’affichera aucun détail des variantes cachées.
+2. Une Action de rejeu utilisera une version de confiance du simulateur et les graines de la compétition. Elle conservera les limites de tâches, de durée simulée et de temps réel et n’affichera aucun détail des variantes cachées.
 3. Une étape de publication séparée mettra à jour le JSON sur GitHub Pages. Le jeu pourra alors afficher un podium par axe et enrichir les histogrammes.
-4. La carte de la semaine sera générée à partir d’une graine publique le lundi. Les variantes cachées seront tirées à la clôture.
+4. La carte de la semaine sera publiée le lundi avec sa graine publique. Les variantes cachées seront tirées à la clôture.
 
 Une équipe pourra utiliser un dépôt de classement dédié pour une compétition privée. La v1 ne prévoit ni comptes propres au jeu, ni serveur d’authentification, ni consultation en direct de la solution d’un autre joueur.

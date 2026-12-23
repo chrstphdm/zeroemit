@@ -1,24 +1,35 @@
 import { resolve } from "node:path";
 import { issueBody, leaderboard, maxBatchBytes, maxEntries, parseIssue, validScore } from "./board.mjs";
 import { restrictedNode } from "./isolation.mjs";
+import { weeklyRound } from "./week.mjs";
 
 const worker = resolve(import.meta.dirname, "worker.mjs");
-// Reproducible local rehearsal. No repository secrets or weekly challenge.
+// Preserve the original four-map rehearsal when no week is requested.
 const localSeeds = [17, 52, 97];
 
-export function replay(issues) {
+function publicMap({ week, publicSeed }) {
+  const output = restrictedNode(worker, JSON.stringify({ mapOnly: true, publicSeed }));
+  const map = output && JSON.parse(output);
+  if (!map?.tiles) throw new Error("Weekly map unavailable");
+  return { format: 1, level: "choose-treatment", week, publicSeed, map };
+}
+
+export function replay(issues, round) {
   if (!Array.isArray(issues) || issues.length < 1 || issues.length > maxEntries) throw new Error("Invalid batch");
+  const { publicSeed, seeds } = round ?? { seeds: localSeeds };
   const results = [];
   for (const issue of issues) {
     const submission = parseIssue(issue);
     if (!submission) continue;
     const { login, code } = submission;
-    const output = restrictedNode(worker, JSON.stringify({ code, seeds: localSeeds }));
+    const output = restrictedNode(worker, JSON.stringify({ code, seeds, publicSeed }));
     if (output === null) continue;
     const score = JSON.parse(output);
     if (validScore(score)) results.push({ login, score });
   }
-  return { board: leaderboard(results), rejected: issues.length - results.length };
+  const board = leaderboard(results);
+  if (round) board.week = round.week;
+  return { board, rejected: issues.length - results.length };
 }
 
 async function readInput() {
@@ -32,21 +43,36 @@ async function readInput() {
   return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
 }
 
+async function main(args) {
+  const [mode, option, date] = args;
+  if (mode === "--example" && args.length === 2) {
+    const issue = { login: option, body: issueBody(await readInput()) };
+    if (!parseIssue(issue)) throw new Error("Invalid example");
+    console.log(JSON.stringify([issue]));
+    return;
+  }
+  let round;
+  if (args.length) {
+    const validDateOption = args.length === 3 && option === "--date";
+    if (!["--map", "--weekly"].includes(mode) || (args.length !== 1 && !validDateOption)) {
+      throw new Error("Unsupported arguments");
+    }
+    round = weeklyRound(date);
+    if (mode === "--map") {
+      console.log(JSON.stringify(publicMap(round), null, 2));
+      return;
+    }
+  }
+  const { board, rejected } = replay(JSON.parse(await readInput()), round);
+  console.log(JSON.stringify(board, null, 2));
+  if (rejected) console.error(`Rejected submissions: ${rejected}`);
+}
+
 if (import.meta.main) {
   try {
-    const args = process.argv.slice(2);
-    if (args.length === 2 && args[0] === "--example") {
-      const issue = { login: args[1], body: issueBody(await readInput()) };
-      if (!parseIssue(issue)) throw new Error("Invalid example");
-      console.log(JSON.stringify([issue]));
-    } else {
-      if (args.length) throw new Error("Unsupported arguments");
-      const { board, rejected } = replay(JSON.parse(await readInput()));
-      console.log(JSON.stringify(board, null, 2));
-      if (rejected) console.error(`Rejected submissions: ${rejected}`);
-    }
+    await main(process.argv.slice(2));
   } catch {
-    console.error("Replay unavailable. Check the batch, build and OS isolation.");
+    console.error("Replay unavailable. Check the options, batch, build and OS isolation.");
     process.exitCode = 1;
   }
 }

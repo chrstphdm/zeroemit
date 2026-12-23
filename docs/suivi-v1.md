@@ -14,7 +14,7 @@ La campagne de départ est `feat/dev-v1-local` à `07ee06c`. Elle contient 51 mi
 4. Si un critère échoue, rester sur la ligne. En cas de blocage, écrire **Bloqué**, la cause et l’action de reprise. Si une régression invalide une preuve précédente, rouvrir la première étape touchée et rejouer les contrôles dépendants. Les autres travaux restent dans la file. Pour une étape longue, noter le dernier contrôle réussi et le premier restant à exécuter.
 5. Les décisions de périmètre se traitent à leur tour. Une exclusion explicite se note **Reporté** avec sa raison et sa condition de reprise. Elle ne compte jamais comme une réussite. Si une option revient au programme, insérer ses étapes à l’endroit indiqué avant de poursuivre.
 
-Les travaux restent locaux. Distinguer une validation technique d’une autorisation de publier. Les extensions Nextflow se décident une à une. Conserver les règles de [séparation des moteurs](adr/0022-architectural-boundaries.md), de [conformité](adr/0027-couverture-du-simulateur.md) et de [livraison](RELEASING.md).
+Le push de la campagne du 23 décembre est autorisé sur `origin/feat/dev-v1-local`. Les archives et les notes de séance restent locales. Distinguer une validation technique d’une autorisation de publier. Les extensions Nextflow se décident une à une. Conserver les règles de [séparation des moteurs](adr/0022-architectural-boundaries.md), de [conformité](adr/0027-couverture-du-simulateur.md) et de [livraison](RELEASING.md).
 
 ## P0 · Obtenir une version commune vérifiable
 

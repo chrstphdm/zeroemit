@@ -42,6 +42,8 @@ export interface RecordedRun {
    * file (the CI checks it).
    */
   stdout: string[];
+  /** A test wrapper exits 42 once. The native trace measures requests, never memory exhaustion. */
+  controlledRetry?: { attempt: number; memory: number }[];
   /** A cluster profile is inspected by nextflow config only. Its task output is recorded locally. */
   slurmConfig?: {
     withoutProfile: string[];
@@ -99,6 +101,32 @@ function inspectSlurm(dir: string, launch?: Launch): RecordedRun["slurmConfig"] 
   return { withoutProfile, withProfile, taskSettings: probeTaskSettings(dir, settings) };
 }
 
+// This capacity is used for admission by the local executor. The task only reads a small JSON file.
+const retryConfig = `executor.memory = '8 GB'
+trace {
+    enabled = true
+    file = 'retry.tsv'
+    raw = true
+    fields = 'process,attempt,memory,status,exit'
+}
+`;
+
+function verifyRetry(dir: string, spec: Extract<Check, { task_retry: unknown }>["task_retry"]) {
+  const trace = readFileSync(join(dir, "retry.tsv"), "utf8").trimEnd().split(/\r?\n/);
+  const expected = [
+    "process\tattempt\tmemory\tstatus\texit",
+    `${spec.process}\t1\t${spec.initial_memory_bytes}\tFAILED\t42`,
+    `${spec.process}\t2\t${spec.final_memory_bytes}\tCOMPLETED\t0`,
+  ];
+  if (spec.attempts !== 2 || trace.join("\n") !== expected.join("\n")) {
+    throw new Error("Unexpected native retry trace: " + trace.join("\n"));
+  }
+  return trace.slice(1).map(row => {
+    const [, attempt, memory] = row.split("\t");
+    return { attempt: Number(attempt), memory: Number(memory) };
+  });
+}
+
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
 async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = [], launch?: Launch, slurm = false): Promise<RecordedRun> {
   // Real path: on macOS /tmp is a link to /private/tmp, and Nextflow prints real paths.
@@ -113,10 +141,16 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
     const links = checks.flatMap((c) => ("task_link" in c ? [c.task_link] : []));
     const budgets=checks.flatMap(c=>"treatment_budget" in c?[c.treatment_budget]:[]);
     const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
+    const retry = checks.find(c => "task_retry" in c)?.task_retry;
+    if (retry && (!slurm || retry.process !== "SIEVE" || !outputs.length)) {
+      throw new Error("The native retry probe requires one SIEVE task and a checked output");
+    }
     if (outputs.length || budgets.length || links.length || checks.some((c) => "launch_view" in c)) {
       mkdirSync(join(dir,"bin"), {recursive:true});
       const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
-      writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
+      // Fail the first invocation only. The retry runs the unmodified station command.
+      const failOnce = retry ? "if mkdir " + quote(join(dir, ".attempted")) + " 2>/dev/null; then exit 42; fi\n" : "";
+      writeFileSync(join(dir,"bin/station"), "#!/bin/sh\n"+failOnce+"exec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
     }
     // Never submit a job. Only config sees the cluster profile. Both reference files
     // and stdout come from the same main.nf under the verified local default.
@@ -130,7 +164,9 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         throw new Error("Native SIEVE task settings differ from task_request: " + JSON.stringify(actual));
       }
     }
-    const args = slurm ? [...isolatedConfig, "-q", "run", "main.nf"] : ["-q", "run", "main.nf", ...launchArgs(launch)];
+    if (retry) writeFileSync(join(dir, "local-retry.config"), retryConfig, { flag: "wx" });
+    const localConfig = retry ? ["-C", "local-retry.config"] : isolatedConfig;
+    const args = slurm ? [...localConfig, "-q", "run", "main.nf"] : ["-q", "run", "main.nf", ...launchArgs(launch)];
     const result = spawnSync(nextflow, args, { cwd: dir, env, encoding: "utf8" });
     const stdout = result.stdout.split(`${dir}/`).join("").replace(/\n$/, "");
     if (result.status !== 0) process.stderr.write(`${dir}: exit ${result.status}\n${result.stderr}${result.stdout}\n`);
@@ -209,7 +245,12 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         console.log("Native trace "+spec.process+": "+selected.length+" completed tasks, observed running peak "+peak+" <= "+spec.max_forks);
       }
     }
-    return { exit: result.status ?? -1, stdout: stdout === "" ? [] : stdout.split("\n"), ...(slurmConfig ? { slurmConfig } : {}) };
+    return {
+      exit: result.status ?? -1,
+      stdout: stdout === "" ? [] : stdout.split("\n"),
+      ...(slurmConfig ? { slurmConfig } : {}),
+      ...(retry ? { controlledRetry: verifyRetry(dir, retry) } : {}),
+    };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

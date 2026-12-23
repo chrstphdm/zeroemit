@@ -1,0 +1,133 @@
+id: retry-upstream
+act: 8
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: Un peu plus haut que L03
+  en: Just upstream of L03
+story:
+  fr: >
+    Au premier coude, Rachel rentre les rames. La mousse s’est prise dans les
+    branches basses d’un saule. Tu tends la perche pour prélever un échantillon
+    pendant qu’elle retient la barque. Le centre vient de recevoir le relevé M01.
+    Dans la simulation, le tamis a besoin de 6 GB de mémoire pour ce lot et
+    la première tentative n’en demande que 4.
+  en: >
+    At the first bend Rachel pulls in the oars. Foam clings to the low branches
+    of a willow. You reach out with the sampling pole while she holds the boat
+    steady. The centre has just received the M01 reading. In the simulation
+    the sieve needs 6 GB of memory for this batch and the first attempt
+    requests only 4.
+goal:
+  fr: >
+    Dans `SIEVE`, garde 4 GB au premier essai. Après l’échec, relance une seule
+    fois avec 8 GB en utilisant `task.attempt`.
+  en: >
+    In `SIEVE`, keep 4 GB for the first attempt. On failure, retry once
+    with 8 GB using `task.attempt`.
+debrief:
+  fr: >
+    Au second essai, le tamis retient 81 des 90 unités de plastique.
+    Sous le saule, tu lis 31 unités de polluants éternels, contre 24 à L03.
+    Rachel photographie la berge depuis la barque pour que vous puissiez
+    retrouver le même arbre.
+  en: >
+    On the second attempt the sieve catches 81 of the 90 units of plastic.
+    The reading under the willow shows 31 units of forever pollutants,
+    up from 24 at L03. Rachel photographs the bank from the boat so you
+    can find the same tree again.
+concepts: [memory, errorStrategy, maxRetries, task-attempt]
+launch: {profile: [cluster]}
+infrastructure: {model: slurm, cpus: 4, memory: '8 GB', minimumTaskMemory: '6 GB'}
+config: |
+  profiles {
+      cluster {
+          process.executor = 'slurm'
+      }
+  }
+map:
+  threshold: 10
+  tiles:
+    - {tile: M01, zone: M, terrain: sand, pollutants: {plastics: 90, forever: 31}}
+starter: |
+  process SIEVE {
+      memory '4 GB'
+      maxRetries 1
+
+      input:
+      path reading
+
+      output:
+      path 'treated.json'
+
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings).view { f ->
+          def t = new groovy.json.JsonSlurper().parseText(f.text)
+          "${t.tile}: ${t.pollutants.forever}"
+      }
+  }
+checks:
+  - exit: success
+  - view:
+      lines: ["M01: 31"]
+  - task_outputs:
+      name: treated.json
+      contents:
+        - |
+          {
+            "tile": "M01",
+            "zone": "M",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 9,
+              "forever": 31
+            }
+          }
+  - task_retry:
+      process: SIEVE
+      attempts: 2
+      initial_memory_bytes: 4294967296
+      final_memory_bytes: 8589934592
+hints:
+  - fr: "La file simulée dispose de 8 GB. Le premier essai échoue parce qu’il en demande moins de 6. `maxRetries 1` fixe le nombre de relances autorisées."
+    en: "The simulated queue has 8 GB. The first attempt fails because it requests less than 6. `maxRetries 1` sets the number of retries allowed."
+  - fr: "Choisis `errorStrategy 'retry'`. Entre accolades, `memory` peut calculer une nouvelle demande à chaque essai. `task.attempt` vaut d’abord 1, puis 2."
+    en: "Choose `errorStrategy 'retry'`. With braces, `memory` can calculate a fresh request on each attempt. `task.attempt` starts at 1 and then becomes 2."
+  - fr: "Dans `SIEVE`, écris `memory { 4.GB * task.attempt }` et `errorStrategy 'retry'` sur deux lignes. Garde `maxRetries 1`."
+    en: "In `SIEVE`, write `memory { 4.GB * task.attempt }` and `errorStrategy 'retry'` on separate lines. Keep `maxRetries 1`."
+solution: |
+  process SIEVE {
+      memory { 4.GB * task.attempt }
+      errorStrategy 'retry'
+      maxRetries 1
+
+      input:
+      path reading
+
+      output:
+      path 'treated.json'
+
+      script:
+      """
+      station sieve --in ${reading} --out treated.json
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath('map/tiles/*.json')
+      SIEVE(readings).view { f ->
+          def t = new groovy.json.JsonSlurper().parseText(f.text)
+          "${t.tile}: ${t.pollutants.forever}"
+      }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/process#dynamic-task-resources
+  - https://docs.seqera.io/nextflow/reference/process/directives

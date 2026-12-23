@@ -2968,6 +2968,28 @@
         }
       }
     },
+    "levels/act-08-regional-centre/03-retry-upstream.yaml": {
+      "exit": 0,
+      "stdout": [
+        "M01: 31"
+      ],
+      "slurmConfig": {
+        "withoutProfile": [],
+        "withProfile": [
+          "process.executor = 'slurm'"
+        ]
+      },
+      "controlledRetry": [
+        {
+          "attempt": 1,
+          "memory": 4294967296
+        },
+        {
+          "attempt": 2,
+          "memory": 8589934592
+        }
+      ]
+    },
     "levels/examples/04-join-terrain.yaml": {
       "exit": 0,
       "stdout": [

@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskRequest, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, checkTaskRequest, checkTaskRetry, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
@@ -24,6 +24,7 @@ const recorded = JSON.parse(readFileSync(join(root, "conformance/runs.json"), "u
   runs: Record<string, {
     exit: number;
     stdout: string[];
+    controlledRetry?: { attempt: number; memory: number }[];
     slurmConfig?: {
       withoutProfile: string[];
       withProfile: string[];
@@ -107,6 +108,8 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       expect(checkSharedResource(check.shared_resource,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("task_resources" in check) {
       expect(checkTaskResources(check.task_resources,result.producedFiles??[],result.trace).ok).toBe(true);
+    } else if ("task_retry" in check) {
+      expect(checkTaskRetry(check.task_retry, result.taskSchedules ?? []).ok).toBe(true);
     } else if ("task_request" in check) {
       expect(checkTaskRequest(check.task_request, result.taskSchedules ?? []).ok).toBe(true);
     } else if ("task_concurrency" in check) {
@@ -238,6 +241,14 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
           checkLevel(parsed.level, script, result);
           if (infrastructure?.model === "slurm") expect(result.simulatedExecutor).toBe("slurm");
           for (const check of parsed.level.checks) {
+            if ("task_retry" in check) {
+              const retry = check.task_retry;
+              const attempts = result.taskSchedules!.filter(s => s.process === retry.process)
+                .flatMap(s => Object.values(s.taskSettings))
+                .map(settings => ({ attempt: settings["attempt"], memory: settings["memory"] }));
+              // Only compare requests. The game threshold and the controlled exit 42 are different failure causes.
+              expect(attempts).toEqual(want.controlledRetry);
+            }
             if (!("task_request" in check)) continue;
             const native = want.slurmConfig?.taskSettings;
             expect(native).toBeDefined();
@@ -297,4 +308,26 @@ it("station-resources must fix the task request even when all six readings alrea
   const starts = after.taskSchedules![0]!.events.filter(e => e.phase === "start");
   expect(starts.filter(e => e.time === 0)).toHaveLength(2);
   expect(starts.filter(e => e.time! > 0)).toHaveLength(4);
+});
+
+it("retry-upstream needs a retry and cannot pass just by asking for 8 GB upfront", () => {
+  const key = "levels/act-08-regional-centre/03-retry-upstream.yaml";
+  const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+  if (!parsed.ok) throw new Error(`${key}: invalid level`);
+  const { level } = parsed;
+  const retry = level.checks.find(c => "task_retry" in c)!.task_retry;
+  const files = Object.fromEntries(levelFiles(level, "starter"));
+  const play = (script: string) => run(script, {
+    files, infrastructure: level.infrastructure!, launch: level.launch!, taskExecutor: executeStationTask,
+  });
+  const start = play(files["main.nf"]!);
+  expect(start.error?.kind).toBe("simulation");
+  expect(start.viewLines).toEqual([]);
+  expect(checkTaskRetry(retry, start.taskSchedules!)).toEqual({ ok: false, attempts: 1 });
+  const unchanged = play(files["main.nf"]!.replace("maxRetries 1", "errorStrategy 'retry'\n    maxRetries 1"));
+  expect(unchanged.error?.kind).toBe("simulation");
+  expect(checkTaskRetry(retry, unchanged.taskSchedules!)).toEqual({ ok: false, attempts: 2 });
+  const upfront = play(files["main.nf"]!.replace("memory '4 GB'", "memory '8 GB'"));
+  expectSameOutput(upfront, recorded.runs[key]!, false);
+  expect(checkTaskRetry(retry, upfront.taskSchedules!)).toEqual({ ok: false, attempts: 1 });
 });

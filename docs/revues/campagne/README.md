@@ -2,7 +2,7 @@
 
 Le 23 décembre 2026, le leader Claude a relu l’enquête, la session A a examiné les 48 missions de `c9f9536` en français et en anglais, la session B a confronté l’interface aux critères Impeccable. Cette synthèse intègre les contre-vérifications dans le code, les essais Chrome et la mission 10.3 livrée depuis. Aucun essai humain ne se déduit de ces contrôles.
 
-[Les 51 missions](niveaux.md) · [L’interface de bureau](interface.md)
+[Les 51 missions](niveaux.md) · [La vallée et le Flux](flux.md) · [L’interface de bureau](interface.md)
 
 **Verdict initial — à retravailler.** La question qui départage les scènes utiles du remplissage est simple. Une fois la console ouverte, qu’est-ce que le joueur peut déduire avant que Rachel lui donne la réponse ?
 

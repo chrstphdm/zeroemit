@@ -2,7 +2,6 @@
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import Welcome from "./components/Welcome.svelte";
-  import ExampleFlow from "./components/ExampleFlow.svelte";
   import { actArt } from "./lib/prologue.js";
   import ActStory from "./components/ActStory.svelte";
   import Checks from "./components/Checks.svelte";
@@ -670,9 +669,6 @@
         <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
         <img class="field" src={actArt(level.act)} alt="" />
         <div class="story">
-          {#if level.act === 1 && flow === null && briefingOpen && !welcome}
-            <ExampleFlow {lang} {sim} />
-          {/if}
           <p><Rich text={level.story[lang]} /></p>
           <p class="links">
             <a href={level.docs[0]} target="_blank" rel="noopener">{t(lang, "docs")}</a>

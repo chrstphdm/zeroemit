@@ -9,13 +9,13 @@ title:
   en: What a tile holds
 story:
   fr: >
-    Pour économiser les frais de traitement, certains propriétaires d’ateliers vidaient
-    leurs cuves dans la rivière. En aval, sur A01, l’équipe cherche des traces de métaux
-    et de solvants. Dans la map du relevé, chaque polluant a sa clé.
+    Au dos de la fiche du dépôt, tu trouves une mesure pour les métaux. Et les solvants ?
+    Sur l’ordinateur, les mesures sont rangées dans une table appelée `map`.
+    Le nom de chaque polluant sert de clé pour retrouver sa mesure.
   en: >
-    To save on treatment costs, some workshop owners emptied their tanks into the
-    river. Downstream on A01, the team is looking for traces of metals and solvents. Each
-    pollutant has its own key in the map.
+    On the back of the depot sheet you find a reading for metals. What about solvents?
+    The computer stores the readings in a table called a `map`. Each pollutant’s name
+    is the key you use to look up its reading.
 goal:
   fr: "Le code n'affiche que `A01`. Affiche ses hydrocarbures, ses métaux, ses solvants, puis s'il a la clé `solvents`."
   en: "The code only prints `A01`. Print its oil, its metals, its solvents, then whether it has the `solvents` key."

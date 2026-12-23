@@ -9,13 +9,13 @@ title:
   en: Before, after
 story:
   fr: >
-    En amont, certains ateliers ont économisé sur le traitement de leurs rejets. En aval,
-    Rachel a dû payer le nettoyage des berges. Pour vérifier le résultat, il faut deux
-    fichiers par tuile dans `map/pairs/`, un avant et un après. Il en manque un pour B02.
+    Les bénévoles rentrent au poste amont. Combien de plastique ont-ils
+    retiré ? Pour le savoir, Rachel compare deux fichiers par tuile dans `map/pairs/`,
+    un avant le nettoyage et un après. Il en manque un pour B02.
   en: >
-    Upstream, some workshops saved money on waste treatment. Downstream, Rachel had to
-    pay for the riverbank cleanup. To check the results, she needs two files per tile
-    in `map/pairs/`, one before and one after. B02 is missing a file.
+    The volunteers are back at the upstream post. How much plastic
+    did they remove? Rachel compares two files per tile in `map/pairs/`, one from before
+    the cleanup and one from after. B02 is missing a file.
 goal:
   fr: "Les relevés d'avant et d'après arrivent un par un. Avec `fromFilePairs`, réunis-les par tuile ; B02, sans relevé d'après, reste de côté."
   en: "The before and after readings arrive one by one. With `fromFilePairs`, pair them per tile; B02, with no after reading, stays out."

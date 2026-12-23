@@ -4,7 +4,9 @@ import sieve from "../art/sieve.webp";
 
 export const illustrations = new Map([
   ["valley", valley],
+  ["bank", valley],
   ["survey", survey],
+  ["factory", valley],
   ["sieve", sieve],
 ]);
 

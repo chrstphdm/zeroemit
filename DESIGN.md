@@ -304,9 +304,9 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 ### Prologue du jeu de développement
 
-La vallée, le poste de Rachel et le tamis occupent le haut de page. La quatrième page revient à la tuile A01 du premier relevé. Le joueur tourne les pages à son rythme et peut entrer directement dans le jeu. Les briefings ouverts reprennent les mêmes panoramas.
+Six étapes reliées reprennent les disques et les lignes du Flux. Elles servent à feuilleter le récit. Le panorama suit le regard du joueur, de la vallée aux débris sous le pont. Les retrouvailles au local de l’association précèdent le récit des rejets de l’usine. La visite du tamis mène au premier relevé sur la tuile A01. Le joueur peut entrer directement dans le jeu ou reprendre sa partie à chaque page.
 
-Le schéma de l’acte 4 utilise le même fond, les mêmes signes et les mêmes liens que la bande Flux. Chaque station explique son rôle au clic ou au clavier. Les deux tuiles permettent de comparer les résultats de la simulation. À l’acte 1, le schéma reste dans le briefing tant que le code du joueur ne produit aucun graphe.
+À la station mobile, le schéma reprend la simulation du niveau 4.1. Les trois étapes décrivent le prélèvement, le tamis et la mesure. Le joueur compare le sable et l’argile au clic ou au clavier. Les noms des opérateurs attendent les niveaux qui les enseignent. Les briefings conservent leurs panoramas et la vue Flux reste réservée au code du joueur.
 
 ### Carte de campagne
 

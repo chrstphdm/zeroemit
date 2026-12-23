@@ -10,14 +10,14 @@ title:
 story:
   fr: >
     Ce matin, les équipes de terrain ont laissé leurs relevés dans `map/tiles/`. Seule A01
-    apparaît dans la console. Un channel transporte les chemins des fichiers. Dans la vue
+    apparaît dans la console. Un canal (`channel`) transporte les chemins des fichiers. Dans la vue
     Flux, suis un jeton jusqu’à `view` et retrouve son chemin dans la console.
   en: >
     This morning the field teams left their readings in `map/tiles/`. Only A01 shows up in
     the console. A channel carries the file paths. In the Flow view, follow a token to `view`
     and find its path in the console.
 goal:
-  fr: "Le code ne lit que le relevé de A01. Avec `fromPath`, fais passer tous ceux de `map/tiles/` dans le channel."
+  fr: "Le code ne lit que le relevé de A01. Avec `fromPath`, fais passer tous ceux de `map/tiles/` dans le canal."
   en: "The code only reads A01's reading. With `fromPath`, send every reading in `map/tiles/` through the channel."
 debrief:
   fr: >
@@ -58,7 +58,7 @@ checks:
 hints:
   - fr: "`channel.of` émet exactement les valeurs qu'on lui donne : ici, un seul nom de fichier."
     en: "`channel.of` emits exactly the values it is given: here, a single file name."
-  - fr: Une autre fabrique de channel part d'un motif de fichiers, avec `*` pour « n'importe quel nom ».
+  - fr: Tu peux aussi créer un canal à partir d’un motif de fichiers, avec `*` pour « n'importe quel nom ».
     en: Another channel factory starts from a file pattern, with `*` for “any name”.
   - fr: "`channel.fromPath('map/tiles/*.json')`, puis `view()`."
     en: "`channel.fromPath('map/tiles/*.json')`, then `view()`."

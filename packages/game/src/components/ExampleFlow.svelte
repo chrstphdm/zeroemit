@@ -49,7 +49,6 @@
         {#each data.nodes as node, i (node.id)}
           <li>
             <button type="button" class="step" aria-pressed={selected === i} onclick={() => selected = i}>
-              <code>{node.kind}</code>
               <svg width="38" height="38" viewBox="-20 -20 40 40" aria-hidden="true">
                 <circle r="19" fill="var(--ink)" />
                 <g fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -62,7 +61,7 @@
                   {/if}
                 </g>
               </svg>
-              {t(lang, labels[i]!)}
+              <span>{t(lang, labels[i]!)}</span>
             </button>
           </li>
         {/each}
@@ -72,11 +71,11 @@
         <div role="group" aria-label={t(lang, "demoTiles")}>
           {#each data.tiles as reading, i (reading.id)}
             <button type="button" class={reading.terrain} aria-pressed={i === index}
-              onclick={() => index = i}>{reading.id}</button>
+              onclick={() => index = i}>{TERRAIN_NAMES[reading.terrain][lang]}</button>
           {/each}
         </div>
         <p aria-live="polite" aria-atomic="true">
-          {t(lang, "demoAmount", { terrain: TERRAIN_NAMES[tile.terrain][lang] })}
+          {t(lang, "demoAmount")}
           <strong>{t(lang, "demoUnits", { n: tile.n, total: tile.total })}</strong>
         </p>
       </div>
@@ -97,19 +96,18 @@
   li { position:relative; display:grid; justify-items:center; }
   .step { display:grid; justify-items:center; gap:4px; font-size: 15px; cursor:pointer; padding:0 6px; border:none; background:none; }
   .step:hover > svg > circle, .step[aria-pressed=true] > svg > circle { fill:var(--act); }
-  .step[aria-pressed=true] code { color:var(--act); text-decoration:underline; text-underline-offset:3px; }
+  .step[aria-pressed=true] span { color:var(--act); text-decoration:underline; text-underline-offset:3px; }
   .explain { min-height:3em; font-size:15px; color:var(--ink); margin-bottom:8px; }
   li:not(:last-child)::before, li:not(:last-child)::after {
-    content: ""; position: absolute; top: 50%; left: 50%; background: var(--channel);
+    content: ""; position: absolute; top: 19px; left: 50%; background: var(--channel);
     pointer-events:none; width: 100%; height: 5px; transform: translateY(-50%);
   }
   li:not(:last-child)::after { left: 100%; width: 12px; height: 16px; clip-path: polygon(0 0,100% 50%,0 100%); }
-  code { font: 600 14px/1.5 var(--font-code); }
   svg { position:relative; }
   strong { display:block; color:var(--ink); font-size:17px; }
   .readings { justify-content: start; gap: 14px; }
   [role="group"] { display: flex; gap:6px; }
-  .readings button { font: 600 14px var(--font-code); background:var(--t-sand); border:2px solid transparent; border-radius: 6px; padding: 8px; cursor:pointer; }
+  .readings button { font-size:14px; font-weight:600; background:var(--t-sand); border:2px solid transparent; border-radius: 6px; padding: 8px; cursor:pointer; }
   .readings .clay { background:var(--t-clay); }
   .readings button[aria-pressed=true] { border-color:var(--ink); box-shadow:0 2px var(--ink); }
   .readings button:hover { border-color:var(--act); }
@@ -118,7 +116,6 @@
     ol { margin: 6px 0; }
     .step, header span, p {font-size:13px;}
     .readings { gap:8px; }
-    code {font-size:12px;}
     strong {font-size:15px;}
   }
 </style>

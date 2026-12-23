@@ -10,67 +10,115 @@ description:
 prologue:
   - id: valley
     title:
-      fr: Le tuyau derrière les ateliers
-      en: The pipe behind the workshops
+      fr: Le dernier lacet
+      en: The last bend
     paragraphs:
-      - fr: Il fallait payer pour faire enlever les huiles usées. Pour augmenter leurs bénéfices, des
-          patrons d’atelier ont fait poser un tuyau. Il débouchait dans la rivière, juste derrière
-          les bâtiments.
-        en: Disposing of used oil cost money. Some workshop owners laid a pipe down to the river. Every drum
-          they emptied through it put a little more profit in their pockets.
-      - fr: Des années durant, les huiles et les débris de plastique se sont accumulés dans la vase.
-          Aujourd’hui, les communes en aval paient pour nettoyer les berges.
-        en: For years, oil and scraps of plastic built up in the river mud. Today the towns downstream are
-          paying to clean up the banks.
+      - fr: Tu baisses la vitre. Au dernier lacet, les sapins s’écartent et tu retrouves la vallée
+          où tu as grandi. De là-haut, tu peux suivre la rivière des yeux presque jusqu’au village.
+          Tu avais oublié tous ces détours qu’elle fait dans les prés.
+        en: You roll down the window. At the last bend the firs give way and there it is, the valley
+          where you grew up. From up here you can follow the river almost to the village.
+          You’d forgotten how it doubles back on itself through the meadows.
+      - fr: L’été, Rachel apportait les bouchons de liège et toi, ton canif. Vous passiez des heures
+          à tailler des petits bateaux au bord de l’eau. Tu les lâchais dans le courant et Rachel
+          filait au pont à vélo pour voir lequel arriverait le premier.
+        en: Every summer Rachel brought the corks and you brought your pocketknife. The two of you
+          spent hours carving little boats by the water. You’d set them afloat and Rachel would
+          race ahead on her bike to see which one made it to the bridge first.
+  - id: bank
+    title:
+      fr: Sous le pont
+      en: Under the bridge
+    paragraphs:
+      - fr: Tu laisses la voiture au village et tu descends au pont. Les marches sont toujours là,
+          un peu plus de travers. De l’autre côté de l’eau, des bouleaux poussent dans la cour
+          de l’usine désaffectée.
+        en: You park in the village and walk down to the bridge. The steps are still there,
+          a little more crooked than you remember. Across the water, birch trees have sprung up
+          in the yard of the abandoned factory.
+      - fr: Autrefois, des dizaines d’alevins se réfugiaient dans le creux de la berge.
+          Tu t’accroupis pour les voir. Des éclats de plastique rose oscillent entre les racines.
+          Une traînée d’huile s’étire jusqu’aux roseaux. Tu attends un moment. Aucun poisson.
+        en: Shoals of tiny fish used to shelter in a hollow in the bank. You crouch down for a look.
+          Shreds of pink plastic sway among the roots. A streak of oil reaches all the way to
+          the reeds. You wait a while. No fish.
   - id: survey
     title:
-      fr: « Ici Rachel. Tu me reçois ? »
-      en: “Rachel here. Can you hear me?”
+      fr: Une voix familière
+      en: A familiar voice
     paragraphs:
-      - fr: Rachel coordonne les équipes de terrain. Chaque case de sa carte porte un numéro.
-          « A01, près du dépôt. On a trouvé de l’huile jusque dans le sable. »
-        en: Rachel coordinates the field crews. Each square on her map has a code.
-          “A01, by the depot. We found oil right down in the sand.”
-      - fr: « Je n’ai qu’un camion. Aujourd’hui, je l’envoie là où l’huile dépasse 10 unités.
-          Ailleurs, il peut rester de l’huile. Ces tuiles attendront la prochaine tournée. »
-        en: “I’ve only got one truck. Today I’m sending it to tiles with more than 10 units
-          of oil. Other tiles may still have oil on them. They’ll have to wait for the next trip.”
+      - fr: À la sortie du pont, une pancarte invite les bénévoles à rejoindre l’association
+          qui nettoie la rivière. Tu pousses la porte du local. Une femme au téléphone te fait signe
+          d’attendre. Elle raccroche, te dévisage et sourit.
+        en: A sign at the end of the bridge asks for volunteers to join a local group cleaning up
+          the river. You step into their office. A woman on the phone holds up a finger.
+          She hangs up, takes a good look at you and smiles.
+      - fr: « Tu sais que j’ai toujours ton canif ? » C’est Rachel, ton amie d’enfance. Tu le lui avais
+          prêté l’été de ton départ. Elle travaille maintenant pour l’association.
+          Elle organise les sorties des bénévoles et les interventions des techniciens.
+        en: “You know I’ve still got your pocketknife?” It’s Rachel, your childhood friend. You lent it to her
+          the summer before you moved away. She works here now, organising the volunteers’ outings
+          and arranging for technicians to come out to the river.
+  - id: factory
+    title:
+      fr: Le cahier du gardien
+      en: The watchman’s log
+    paragraphs:
+      - fr: Tu lui parles de l’huile sous le pont. Rachel sort une copie du registre que tenait
+          un ancien gardien de l’usine. À chaque vidange, il notait l’heure et le nombre de cuves.
+          « Regarde les heures. Ils attendaient que tout le village dorme. »
+        en: You tell her about the oil under the bridge. Rachel pulls out a copy of a log kept
+          by a former factory watchman. Each time the tanks were emptied, he noted the time and
+          the number of tanks. “Look at the times. They waited until the whole village was asleep.”
+      - fr: Les patrons de l’usine faisaient jeter les huiles usées dans la rivière.
+          Tout ce qu’ils économisaient sur le traitement venait grossir leurs bénéfices.
+          Au fil des ans, l’huile et les débris de plastique se sont accumulés dans la vase.
+          Chaque crue en dépose un peu plus loin.
+        en: For years the factory owners had the tanks drained into the river to keep waste treatment
+          costs from eating into their profits. Oil and scraps of plastic built up in the mud. Each flood
+          carries some of it a little further downstream.
   - id: sieve
     title:
-      fr: Ce qui passe entre les mailles
-      en: What slips through the mesh
+      fr: « Tu me montres ? »
+      en: “Will you show me?”
     paragraphs:
-      - fr: À la station, un tamis retient les morceaux de plastique plus gros que ses mailles. L’huile
-          passe au travers. Dans un bassin calme, on peut récupérer celle qui flotte avec un
-          écrémeur.
-        en: At the plant, a screen catches pieces of plastic larger than its mesh. Oil passes through. In a
-          settling tank, a skimmer can collect the oil that floats to the surface.
-      - fr: Rachel fait mesurer ce qui reste après chaque passage. C’est ce relevé qui permet de choisir le
-          traitement suivant.
-        en: Rachel has the crew measure what’s left after each pass. That reading tells them which treatment
-          to try next.
+      - fr: « Je voudrais vous donner un coup de main. Tu me montres comment vous faites ? »
+          Rachel te tend un gilet et t’emmène sur la berge. L’association vient d’y installer
+          une station mobile.
+        en: “I’d like to help. Will you show me how it works?” Rachel hands you a vest
+          and takes you down to the bank. The group has just set up a mobile treatment station there.
+      - fr: Au bout du tapis roulant, des morceaux de plastique rose tombent dans un bac.
+          « Ceux-là, le tamis les arrête. Pour l’huile, on a un autre appareil. Tu vois la lame
+          qui racle la surface du bassin ? C’est l’écrémeur. »
+        en: Pieces of pink plastic tumble off the conveyor belt into a bin. “The sieve catches those.
+          For oil we use something else. See that blade running across the surface of the tank?
+          That’s the skimmer.”
   - id: tile
     title:
-      fr: Du terrain au code
-      en: From fieldwork to code
+      fr: La première tournée
+      en: The first round
     paragraphs:
-      - fr: Imagine le circuit de la station. Dans Nextflow, les canaux transportent les relevés. Chaque
-          process est un poste de travail. Le workflow indique comment les relier.
-        en: Picture the treatment plant. In Nextflow, channels carry readings. Each process is a
-          workstation. The workflow describes how they connect.
-      - fr: Essaie les trois étapes du schéma. Puis commence par la demande de Rachel. Affiche sur une ligne
-          la tuile, sa zone et la quantité d’huile mesurée.
-        en: Try the three steps in the diagram. Then start with Rachel’s request. Print the tile, its zone
-          and the amount of oil on a single line.
+      - fr: Le lendemain matin, tu retrouves Rachel au local. Sur la carte, chaque case s’appelle
+          une tuile. Les bénévoles ont rempli une fiche par tuile.
+          Rachel te passe celle du dépôt.
+        en: The next morning you join Rachel at the map. The volunteers have divided the bank into
+          squares they call tiles. For each one they’ve written down what they found.
+          Rachel hands you the sheet for the depot.
+      - fr: « On a un seul camion pour toute la vallée. Ce matin, on commence là où il y a plus
+          de 10 unités d’huile. On reviendra pour les autres. Tu peux me préparer la liste
+          pendant que je vais chercher les clés ? »
+        en: “We’ve got one truck for the whole valley. This morning we’ll start wherever there’s
+          more than 10 units of oil. We’ll come back for the others. Could you put the list together
+          while I go and get the keys?”
 acts:
   - act: 1
     opening:
       fr: >
-        Rachel déplie la carte. Six étapes avant le départ des équipes.
-        Pour l’instant, tu lis les valeurs une à une. À l’acte 2, tu les feras circuler dans un canal.
+        Au local de l’association, tu prends place devant l’ordinateur de Rachel.
+        À côté du clavier, elle a posé ton vieux canif sur une pile de relevés.
       en: >
-        Rachel unfolds the map. Six steps before the crews head out.
-        For now, you’ll read the values one at a time. In Act 2, you’ll send them through a channel.
+        Back at the river group’s office, you sit down at Rachel’s computer.
+        Beside the keyboard, your old pocketknife rests on a stack of survey sheets.
     closing:
       fr: >
         Rachel a son plan de tournée. Elle glisse aussi dans son dossier la page du vieux carnet
@@ -83,13 +131,11 @@ acts:
   - act: 2
     opening:
       fr: >
-        Les équipes de Rachel déposent maintenant un fichier par tuile. À toi de faire circuler
-        ces fichiers dans un pipeline Nextflow. Après le lancement, la vue Flux te permet de
-        suivre le trajet de chaque fichier et de repérer ceux qui manquent à l’appel.
+        Les deux équipes ont travaillé de part et d’autre du pont. Cette fois, les relevés
+        arrivent sur l’ordinateur, un fichier par tuile. Comment savoir si tu les as tous reçus ?
       en: >
-        Rachel’s teams now send in one file per tile. Your job is to move those files through a
-        Nextflow pipeline. After a run, use the Flow view to follow each file and spot any that
-        went missing.
+        The two crews have been working on either side of the bridge. This time the readings
+        arrive on your computer, one file per tile. How can you tell if you’ve got them all?
     closing:
       fr: >
         Les deux équipes ont transmis leurs relevés. Rachel compare les mesures prises avant et

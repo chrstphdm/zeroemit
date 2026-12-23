@@ -60,7 +60,9 @@
     {/if}
   </header>
   {#if art}
-    <img class="panorama" src={art} alt="" />
+    <div class="panorama" data-scene={scene.id}>
+      <img src={art} alt="" />
+    </div>
   {:else if first && tile && tile.pollutants.oil !== undefined}
     {@const route = routeNote(lang, first)}
     <figure>
@@ -72,18 +74,20 @@
       </figcaption>
     </figure>
   {/if}
-  <div class="scene">
-    <article>
-      <h1 id="welcome-title" tabindex="-1" bind:this={title}>
-        <span class="visually-hidden">{t(lang, "prologue")} {page+1}/{scenes.length} · </span>
-        {scene.title[lang]}
-      </h1>
+  <article class:sieve={scene.id === "sieve"}>
+    <h1 id="welcome-title" tabindex="-1" bind:this={title}>
+      <span class="visually-hidden">{t(lang, "prologue")} {page+1}/{scenes.length} · </span>
+      {scene.title[lang]}
+    </h1>
+    <div class="copy">
       {#each scene.paragraphs as paragraph}
         <p>{paragraph[lang]}</p>
       {/each}
-    </article>
-    <ExampleFlow {lang} {sim} />
-  </div>
+    </div>
+    {#if scene.id === "sieve"}
+      <ExampleFlow {lang} {sim} />
+    {/if}
+  </article>
   <footer>
     <nav aria-label={t(lang, "prologue")}>
       {#each scenes as item, i}
@@ -141,7 +145,11 @@
   }
   .direct:hover, .back:hover { text-decoration:underline; text-underline-offset:4px; }
   .panorama, figure { height:0; min-height:100%; width:100%; }
-  .panorama { object-fit:cover; object-position:50% 56%; }
+  .panorama { overflow:hidden; }
+  .panorama img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 56%; }
+  .panorama[data-scene="valley"] img { transform:scale(1.45); transform-origin:0 40%; }
+  .panorama[data-scene="bank"] img { object-position:50% 100%; transform:scale(1.65); transform-origin:right bottom; }
+  .panorama[data-scene="factory"] img { object-position:50% 30%; transform:scale(1.7); transform-origin:right 38%; }
   figure {
     margin:0;
     display:flex;
@@ -155,13 +163,20 @@
   figcaption { display:grid; }
   figcaption strong {font:600 1.4em var(--font-code); margin-bottom:6px;}
   figcaption span:last-child, .progress { color:var(--ink2); }
-  .scene {
+  article {
     display: grid;
     align-items: center;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 6vw;
     padding: clamp(24px, 4svh, 58px) var(--gutter);
   }
+  .sieve {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .sieve h1 { align-self: end; }
+  .sieve .copy { align-self: start; }
+  .sieve :global(.example) { grid-column: 2; grid-row: 1 / 3; }
   h1 {
     font-size:clamp(30px, 3.05vw, 48px);
     line-height:1.08;
@@ -170,36 +185,42 @@
     text-wrap:balance;
     outline:none;
   }
-  article p { max-width: 62ch; font-size:clamp(17px,1.34vw,21px); line-height:1.45; margin-top:.7em; }
+  article p { max-width: 66ch; font-size:clamp(17px,1.34vw,21px); line-height:1.45; }
+  article p + p { margin-top:.7em; }
   footer { border-top: 1px solid var(--hair); padding-block: 14px; }
   .progress { margin-right:auto; font-size:14px; }
   .progress strong { margin-right:12px; }
-  nav { display:flex; gap:8px; }
+  nav { display:flex; gap:14px; background:linear-gradient(var(--channel), var(--channel)) center / calc(100% - 40px) 3px no-repeat; }
   nav button {
-    background:none;
+    background:var(--paper);
     padding:0;
-    width:40px;
-    height:40px;
-    border:none;
-    color:var(--ink2);
-    font:500 15px var(--font-code);
-    border-bottom:3px solid var(--hair);
+    width:36px;
+    height:36px;
+    border:2px solid var(--channel);
+    border-radius:50%;
+    color:var(--ink);
+    font:500 14px var(--font-code);
   }
-  nav button:hover, nav button[aria-current] { color:var(--ink); border-color:var(--act); font-weight:700; }
+  nav button:has(~ [aria-current]) { background:var(--ink); border-color:var(--ink); color:white; }
+  nav button:hover, nav button[aria-current] { color:white; background:var(--act); border-color:var(--act); }
+  nav button[aria-current] { outline:2px solid var(--act); outline-offset:2px; }
+  nav button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
   .next { background:var(--ink); color:white; min-width:125px; justify-content:space-between; }
   .next:hover:not(:disabled) { background:var(--act); border-color:var(--act); }
   @media (max-height:720px) and (min-width:861px) {
     .welcome { grid-template-rows: auto minmax(160px, 1fr) auto auto; }
-    .scene { padding-block:14px; }
-    article p { font-size:16px; margin-top:8px; }
+    article { padding-block:14px; }
+    article p { font-size:16px; }
+    article p + p { margin-top:8px; }
     h1 { font-size:30px; }
     .sketch {width:200px;}
     footer {padding-block:10px;}
   }
   @media (max-width:860px) {
     .welcome { grid-template-rows:auto 28svh auto auto; }
-    .scene {grid-template-columns: minmax(0,1fr); gap:22px;}
-    .panorama { object-position:65% 50%; }
+    article, .sieve {grid-template-columns: minmax(0,1fr); gap:16px;}
+    .sieve :global(.example) {grid-column: auto; grid-row: auto;}
+    .panorama img { object-position:65% 50%; }
     header, footer { gap:10px; }
     .brand {font-size:21px;}
     .direct, .back {font-size:14px;}
@@ -217,7 +238,7 @@
     .progress {grid-column:span 3; text-align:center; margin:0;}
     .back {grid-column:1;}
     .pill { grid-column:3; min-width:0; padding-inline:12px; }
-    .scene { padding-block:18px; }
+    article { padding-block:18px; }
     article p {font-size:16px;}
   }
 </style>

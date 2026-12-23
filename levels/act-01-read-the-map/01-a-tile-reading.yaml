@@ -9,13 +9,13 @@ title:
   en: A first reading
 story:
   fr: >
-    Rachel coordonne les équipes de terrain. Elle n’a qu’un camion pour la vallée. Ce
-    matin, priorité aux tuiles où l’huile dépasse 10 unités. Près du dépôt, l’équipe en
-    mesure 42. Transmets à Rachel la tuile, sa zone et la quantité sur une seule ligne.
+    Sur la fiche du dépôt, tu lis 42 unités d’huile. Avec un seul camion, Rachel donne
+    la priorité aux tuiles qui dépassent 10 unités. Elle a besoin d’une ligne par arrêt,
+    avec le numéro de la tuile, sa zone et la quantité d’huile.
   en: >
-    Rachel coordinates the field crews. She has one truck for the whole valley. This
-    morning, tiles with more than 10 units of oil come first. The crew measured 42 by the
-    depot. Send Rachel the tile, its zone and the amount on one line.
+    The depot sheet shows 42 units of oil. With just one truck, Rachel gives priority to
+    tiles with more than 10 units. She needs one line per stop with the tile number,
+    its zone and the amount of oil.
 goal:
   fr: "Le relevé affiche `${tile}` au lieu de `A01`. Corrige la chaîne pour qu'elle affiche les valeurs des variables."
   en: "The reading prints `${tile}` instead of `A01`. Fix the string so it prints the variables' values."

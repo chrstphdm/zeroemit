@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     env:
-      CAMPAIGN: b94c989564d14a3b4af9e1795c1f022c760f21ac
+      CAMPAIGN: 7ba5209d42a110e53b54061947b1a4714fb33072
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

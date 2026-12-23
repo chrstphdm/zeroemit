@@ -8,13 +8,15 @@ title:
   en: One delivery to the depot
 story:
   fr: >
-    Rachel a les trois bordereaux des boudins de A01, A02 et A03. Le dépôt ne fait qu’une
-    livraison au lit de pleurotes. La tâche `COMPOST` se termine sans erreur, mais deux
-    boudins restent à quai. Combien de fichiers ont voyagé ensemble ?
+    Le camion ne fait qu’un trajet jusqu’au lit de pleurotes. Rachel a trois boudins
+    imbibés à charger, un par site. Chaque tâche `ABSORB` a laissé un bordereau
+    `residue.json` dans son propre dossier. `COMPOST` se termine sans erreur. Deux
+    boudins restent à quai. Combien de bordereaux la tâche a-t-elle reçus ?
   en: >
-    Rachel has all three slips for the booms from A01, A02 and A03. The depot makes one
-    delivery to the mushroom bed. The `COMPOST` task finishes without error, yet two booms
-    stay on the loading dock. How many files travelled together?
+    The truck makes just one trip to the oyster mushroom bed. Rachel has three soaked
+    booms to load, one per site. Each `ABSORB` task left a slip called `residue.json`
+    in its own folder. `COMPOST` finishes without error. Two booms stay on the loading
+    dock. How many slips did the task receive?
 goal:
   fr: >
     Avec `collect`, envoie les trois fichiers à une seule tâche `COMPOST`. Affiche les trois bordereaux et le total.
@@ -22,11 +24,15 @@ goal:
     Use `collect` to send all three files to one `COMPOST` task. Show all three slips and the total.
 debrief:
   fr: >
-    Les trois bordereaux totalisent 138 unités. Une seule tâche reçoit les trois fichiers et
-    produit 69 unités de compost. Rachel peut fermer le dépôt pour la nuit.
+    Dans le dossier de `COMPOST`, `stageAs` donne à chaque bordereau un nom distinct,
+    de `soaked1.json` à `soaked3.json`. Les trois totalisent 138 unités. Rachel
+    reporte les 69 unités de `compost.json` dans son registre et ferme le dépôt pour
+    la nuit.
   en: >
-    The three slips add up to 138 units. A single task receives all three files and produces
-    69 units of compost. Rachel can close the depot for the night.
+    In the `COMPOST` task folder, `stageAs` gives each slip a distinct name, from
+    `soaked1.json` to `soaked3.json`. The three slips add up to 138 units. Rachel
+    copies the 69 units from `compost.json` into her logbook and locks up for the
+    night.
 concepts: [process, collect, queue-channel]
 map:
   threshold: 15

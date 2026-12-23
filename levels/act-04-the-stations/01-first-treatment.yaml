@@ -8,25 +8,30 @@ title:
   en: Pink fragments
 story:
   fr: >
-    Entre les racines, les éclats roses sont trop petits pour les pinces des bénévoles. Dans
-    la vue Flux, les deux relevés vont droit à la console. Chacun doit déclencher une tâche
-    du process `SIEVE` pour que le tamis démarre.
+    Les éclats roses pris dans les racines échappent aux pinces des bénévoles. Rachel
+    t’envoie deux relevés exportés de sa tablette, `A01.json` et `A02.json`. Le
+    process `SIEVE` décrit un passage au tamis. Chaque relevé doit déclencher une
+    tâche. Dans la vue Flux, les deux fichiers filent droit à la console. Le tapis
+    reste à l’arrêt.
   en: >
-    The pink fragments caught in the roots are too small for the volunteers’ litter pickers.
-    In the Flow view both readings go straight to the console. Each one needs to trigger a
-    task in the `SIEVE` process to start the sieve.
+    The volunteers can’t pick the pink fragments out of the roots with their grabbers.
+    Rachel sends two readings from her tablet, `A01.json` and `A02.json`. The `SIEVE`
+    process describes a pass through the sieve. Each reading should trigger one task.
+    In the Flow view both files go straight to the console. The belt stands still.
 goal:
   fr: "Passe `readings` à `SIEVE` et lis sa sortie avec `view`."
   en: "Pass `readings` to `SIEVE` and use `view` to read its output."
 debrief:
   fr: >
-    Dans le téléphone, tu entends le tapis se mettre à tourner. « Je te laisse, il faut que
-    je change le bac ! » Sur 100 unités de plastique, il en reste 10 dans le sable et 28
-    dans l’argile. Seule la berge d’argile dépasse encore 15.
+    Au téléphone, tu entends le tapis démarrer. « Je te laisse, il faut que je change
+    le bac ! » À chaque passage, le programme de bord `station sieve` lit le relevé
+    indiqué par `--in` et écrit le résultat dans `treated.json`. Sur 100 unités de
+    plastique par site, il en reste 10 dans le sable et 28 dans l’argile.
   en: >
-    Over the phone you hear the belt start up. “Got to go, the bin’s full!” Of the original
-    100 units of plastic, 10 remain in the sand and 28 in the clay. Only the clay bank is
-    still above 15.
+    You hear the belt start up over the phone. “Got to go, the bin’s full!” On each
+    pass the onboard program `station sieve` reads the file named after `--in` and
+    writes the result to `treated.json`. Both sites started with 100 units of plastic.
+    Now 10 remain in the sand and 28 in the clay.
 concepts: [process, path-input, path-output]
 map:
   threshold: 15

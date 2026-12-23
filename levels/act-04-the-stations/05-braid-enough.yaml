@@ -8,15 +8,17 @@ title:
   en: The salon rounds
 story:
   fr: >
-    Les coiffeurs du village ont gardé les cheveux coupés pour l’association. À l’atelier,
-    on en remplit des gaines en filet qui absorbent l’huile. Pour ton premier essai, il y
-    a trois tuiles et deux boudins. Dans la vue Flux, suis les deux entrées de `ABSORB`.
-    Que manque-t-il pour la dernière tâche ?
+    Les coiffeurs du village ont gardé les cheveux coupés. À l’atelier, on en remplit
+    des gaines en filet pour absorber l’huile. `BRAID` reçoit le code `hair_boom` du
+    catalogue `agents.csv`. Dans `booms.json`, tu lis `boom-1` et `boom-2`. Trois
+    équipes attendent. Pour chaque pose, `ABSORB` a besoin d’un relevé et du numéro
+    d’un boudin disponible.
   en: >
-    The village hairdressers saved their clippings for the association. The workshop packs
-    the hair into mesh sleeves to soak up oil. For your first trial you have three tiles
-    and two booms. Follow both inputs to `ABSORB` in the Flow view. What’s missing for the
-    last task?
+    The village hairdressers saved their clippings. The workshop packs them into mesh
+    sleeves to soak up oil. `BRAID` gets the code `hair_boom` from the `agents.csv`
+    catalogue. You open `booms.json` and find `boom-1` and `boom-2`. Three crews are
+    waiting. For each deployment, `ABSORB` needs a site reading and the ID of an
+    unused boom.
 goal:
   fr: "Fais livrer à chaque équipe un boudin par tuile, sans surplus."
   en: "Send one boom per tile to the crews, with none left over."

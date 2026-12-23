@@ -8,14 +8,15 @@ title:
   en: One station's waste feeds the next
 story:
   fr: >
-    Les équipes de Rachel ont traité le sol de A01 et A02, mais les 187 unités de boues du
-    séparateur s’entassent au dépôt. Dans la vue Flux, remonte du digesteur jusqu’au
-    séparateur. Pourquoi le sol passe-t-il deux fois en traitement alors que les boues
-    attendent ?
+    Au dépôt, les fûts de A01 et A02 sont toujours pleins. Tu suis le trajet d’un
+    relevé dans la vue Flux. Le séparateur lit `sieved.json` à la sortie du tamis. Il
+    écrit le relevé du sol dans `separated.json` et le bordereau des boues dans
+    `sludge.json`. Lequel des deux arrive au digesteur ?
   en: >
-    Rachel’s teams treated the soil on A01 and A02, but 187 units of sludge from the
-    separator are piling up at the depot. In the Flow view, trace the digester’s input back
-    to the separator. Why is the soil getting treated again while the sludge waits?
+    The drums from A01 and A02 are still full at the depot. You trace a reading in the
+    Flow view. The separator reads `sieved.json` from the sieve. It writes the soil
+    reading to `separated.json` and the sludge slip to `sludge.json`. Which one
+    reaches the digester?
 goal:
   fr: >
     Envoie uniquement les boues au digesteur. Garde les relevés du sol et vérifie qu’il reste 38 unités de boues.
@@ -23,12 +24,15 @@ goal:
     Send only sludge to the digester. Keep the soil readings and check that 38 units of sludge remain.
 debrief:
   fr: >
-    Il reste 22 unités de boues pour A01 et 16 pour A02, soit 38 au dépôt. La carte garde les
-    relevés du sol. Rachel ouvre son registre à la page des boudins imbibés.
+    Le canal transmet le chemin du bordereau. Au dépôt, l’équipe vide les fûts dans le
+    digesteur. D’après les deux fichiers `residual.json`, il reste 22 unités de boues
+    pour A01 et 16 pour A02, soit 38 sur 187. Rachel tourne la page du registre. « Et
+    les boudins ? »
   en: >
-    There are 22 units of sludge left from A01 and 16 from A02, for a total of 38 at the
-    depot. The map keeps the soil readings. Rachel turns to the next batch in her ledger, the
-    soaked booms.
+    The channel carries the path to the slip. At the depot the crew tips the drums
+    into the digester. The two `residual.json` files show 22 units of sludge left for
+    A01 and 16 for A02, down to 38 from 187. Rachel turns the page in the logbook.
+    “What about the booms?”
 concepts: [process, tuple, emit, pipeline]
 map:
   threshold: 40

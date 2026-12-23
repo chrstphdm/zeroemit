@@ -8,15 +8,17 @@ title:
   en: Two passes for three tiles
 story:
   fr: >
-    Ce matin, le camion du tamis longe les berges de A01 à A04. Trois tuiles dépassent 40
-    unités de plastique. Rachel a deux crédits pour les deux premières sur la route. Elle
-    lance le pipeline avec `--threshold 40 --budget 2`. Le camion rentre dès A02. À quelle
-    étape du flux les consignes d’hier s’appliquent-elles encore ?
+    La station mobile rejoint seule les arrêts validés par Rachel. Sur la route de A01
+    à A04, trois relevés dépassent 40 unités de plastique. Les deux premiers auront
+    droit au tamis ce matin. Rachel lance la tournée avec `--threshold 40 --budget 2`.
+    Dès A02, la station fait demi-tour. Où le script applique-t-il encore les
+    consignes d’hier ?
   en: >
-    This morning the sieve truck follows the bank from A01 to A04. Three tiles exceed 40
-    units of plastic. Rachel has two credits for the first two along the route. She runs the
-    pipeline with `--threshold 40 --budget 2`. The truck turns back after A02. Where is the
-    flow still using yesterday’s instructions?
+    The mobile station drives itself to the stops Rachel approves. Along the route
+    from A01 to A04, three readings exceed 40 units of plastic. The first two get a
+    pass through the sieve this morning. Rachel starts the run with `--threshold 40
+    --budget 2`. The station turns back right after A02. Where is the script still
+    using yesterday’s settings?
 goal:
   fr: >
     Lis le seuil et le budget dans `params` pour `filter` et `take`. Conserve les valeurs par défaut.

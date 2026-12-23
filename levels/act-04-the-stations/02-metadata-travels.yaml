@@ -8,15 +8,15 @@ title:
   en: Destination unknown
 story:
   fr: >
-    Tu rouvres le script qui prépare les missions du drone. Cette fois, tu vois où le
-    numéro de tuile se perd. Les deux résultats du tamis indiquent `unknown` et leurs
-    fichiers portent le même nom, `treated.json`. Le numéro figure encore dans le nom
-    du fichier d’entrée. Rachel attend de savoir où envoyer le drone.
+    Le drone attend au quai. « Les 28 unités, c’est de quel côté du pont ? » Sur le PC
+    de Rachel, les deux résultats portent l’étiquette `unknown`. Chaque tâche a son
+    propre `treated.json`. Pour garder le numéro du site jusqu’à la sortie, tu peux le
+    relever dès l’entrée, dans le nom `A01.json` ou `A02.json`.
   en: >
-    You reopen the script that prepares the drone’s missions. This time you can see
-    where the tile ID goes missing. Both sieve results say `unknown` and both files
-    are called `treated.json`. The ID is still in the input filename.
-    Rachel needs to know where to send the drone.
+    The drone is still at the dock. “Which side of the bridge was the 28 on?” Both
+    results on Rachel’s PC are tagged `unknown`. Each task has its own `treated.json`.
+    To keep the site ID with the result, pick it up from the input filename,
+    `A01.json` or `A02.json`.
 goal:
   fr: "Garde le numéro du fichier dans `meta.id` jusqu’à la sortie."
   en: "Keep the tile ID from the filename in `meta.id` through to output."

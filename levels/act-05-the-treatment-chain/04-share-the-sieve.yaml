@@ -8,18 +8,17 @@ title:
   en: The sieve goes on loan
 story:
   fr: >
-    Au bac, un homme en bottes aide Rachel à sangler le tamis sur une remorque.
-    C’est Charles, de l’association de la vallée voisine. Il a reçu ton programme.
-    « Chez nous, les fiches commencent par B. Si j’envoie tes numéros au chauffeur,
-    il va revenir ici ! » Rachel lui prête le tamis pour la journée. À toi de lui
-    donner de quoi préparer sa tournée.
-    Le module `SIEVE` reçoit une paire [étiquette, relevé] et renvoie [étiquette, treated.json].
+    Au bac, Charles aide Rachel à sangler le tamis sur une remorque. Son association
+    l’emprunte pour la journée, dans la vallée voisine. « Je t’ai envoyé `B01.json` et
+    `B02.json`. Pourquoi le chauffeur a deux caisses pour A01 ? » Le module `SIEVE`
+    garde l’étiquette que `prepare` associe au relevé. Elle ressort avec
+    `treated.json`.
   en: >
-    At the ferry, a man in rubber boots helps Rachel strap the sieve onto a trailer.
-    It’s Charles from the association in the next valley. He’s got your program.
-    “Our sheets start with B. If I give the driver your numbers, he’ll end up back
-    here!” Rachel lends him the sieve for the day. He needs your help planning his route.
-    The `SIEVE` module takes a [label, reading] pair and returns [label, treated.json].
+    At the ferry, Charles helps Rachel strap the sieve onto a trailer. His association
+    is borrowing it for a day in the next valley. “I sent you `B01.json` and
+    `B02.json`. Why does the driver have two crates for A01?” The `SIEVE` module keeps
+    the label that `prepare` pairs with the reading. It returns that label with
+    `treated.json`.
 goal:
   fr: >
     Dans `prepare`, donne à chaque relevé le nom de son fichier sans extension avant le passage dans `SIEVE`.

@@ -8,15 +8,16 @@ title:
   en: The second trial
 story:
   fr: >
-    À la serre, tu ressors les trois relevés de départ pour comparer les deux essais. La
-    serre a envoyé une seule référence de culture pour les trois tuiles. Dans le flux, la
-    première tâche la prend et les deux autres attendent. La cible de 15 unités d’huile,
-    elle, est déjà partagée grâce à `channel.value(15)`.
-  en: >
-    At the greenhouse you pull out the three original readings to compare the trials. The
-    greenhouse sent one culture ID for all three tiles. In the flow, the first task takes
-    it and the other two wait. The target of 15 units of oil is already shared with
+    À la serre, tu ressors les trois relevés de départ pour comparer les essais. « On
+    a préparé assez de bactéries pour les trois berges. Pourquoi une seule équipe a
+    reçu la référence ? » Le flux lit le code du lot dans `culture.json`. La première
+    tâche le prend. La cible de 15 unités d’huile, elle, est déjà partagée grâce à
     `channel.value(15)`.
+  en: >
+    At the greenhouse you pull up the three original readings to compare trials. “We
+    grew enough bacteria for all three banks. Why did only one crew get the batch ID?”
+    The workflow reads the ID from `culture.json`. The first task takes it. All three
+    tasks already share the oil target through `channel.value(15)`.
 goal:
   fr: "Fais utiliser la même référence de culture aux trois tâches."
   en: "Have all three tasks use the same culture ID."

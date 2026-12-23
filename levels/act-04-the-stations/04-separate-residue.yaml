@@ -8,14 +8,15 @@ title:
   en: Two drums to weigh
 story:
   fr: >
-    Le séparateur récupère l’huile qui flotte en surface. Sur la fiche d’essai, la quantité
-    de solvants a baissé aussi. Chaque tâche produit deux fichiers. Sur le bordereau des boues,
-    tu lis `null` pour chacun des deux fûts. Dans la vue Flux, quel chemin suivent les
-    boues ?
+    Au pied du séparateur, Rachel colle une étiquette sur chaque fût. Il lui manque le
+    poids des boues. Le programme écrit deux fichiers par site, `treated.json` pour le
+    sol et `residue.json` pour les boues. À la console, tu lis `null` pour les deux
+    fûts. Dans quel fichier le script cherche-t-il le poids ?
   en: >
-    The separator skims oil off the surface. The trial sheet shows a drop in solvents too.
-    Each task returns two files. The delivery slip for the sludge shows `null` for both
-    drums. In the Flow view, which route does the sludge take?
+    Rachel sticks a label on each drum by the separator. She still needs the weight of
+    the sludge. The program writes two files per site, `treated.json` for the soil and
+    `residue.json` for the sludge. The console shows `null` for both drums. Which file
+    is the script checking for the weight?
 goal:
   fr: "Lis l’huile restante sur `treated` et les boues sur `residue`."
   en: "Read the remaining oil from `treated` and the sludge from `residue`."

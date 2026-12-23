@@ -9,14 +9,14 @@ title:
 story:
   fr: >
     Du quai, Rachel regarde le drone passer sous le pont. « Il va moins vite que nos
-    bateaux, mais lui, il remonte le courant. » Pendant qu’il ramasse le plastique
-    flottant, quatre lots de terre attendent au tamis. Il a deux places.
-    Suis les tâches dans la vue Flux.
+    bateaux, mais lui, il remonte le courant. » Pendant que son panier recueille les
+    débris flottants, quatre relevés arrivent au tamis. Dans la vue Flux, les quatre
+    tâches démarrent ensemble. Le tamis n’a que deux places.
   en: >
-    From the jetty Rachel watches the drone slip under the bridge. “Slower than our
-    little boats, but this one can go upstream.” While it collects floating plastic,
-    four batches of soil are waiting at the sieve. It has two slots.
-    Follow the tasks in the Flow view.
+    From the dock, Rachel watches the drone slip under the bridge. “It’s slower than
+    our boats, but it can go upstream.” As its basket fills with floating debris, four
+    readings reach the sieve. In the Flow view all four tasks start together. The
+    sieve only has two slots.
 goal:
   fr: "Règle `maxForks` pour occuper toutes les places du tamis sans en dépasser la capacité."
   en: "Set `maxForks` to fill every slot on the sieve without exceeding its capacity."

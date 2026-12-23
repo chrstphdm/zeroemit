@@ -47,7 +47,7 @@ do
 done
 ```
 
-Le parcours hors ligne utilise les solutions pour tester toutes les certifications et le fichier de progression. Il ne valide ni la difficulté ni le passage pédagogique entre les actes. Conserver les comptes rendus de ces essais séparément des résultats d’intégration.
+Le parcours hors ligne utilise « Solution » pour vérifier les certifications à zéro point et le fichier de progression. Refaire le parcours avec `RC_ENTER_REFERENCES=1 node packages/game/browser/offline-course.mjs` pour saisir la référence dans l’éditeur et utiliser « Lancer ». Dans les deux langues, vérifier le code exporté, les 100 points sans indice et l’absence de marque d’assistance. Le test vérifie aussi la lecture des notices hors ligne. Il ne valide ni la difficulté ni le passage pédagogique entre les actes. Conserver les comptes rendus de ces essais séparément des résultats d’intégration.
 
 ## Construction graphique locale
 

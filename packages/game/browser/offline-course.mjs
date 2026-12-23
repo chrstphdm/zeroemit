@@ -14,6 +14,9 @@ assert(levels.length > 0);
 const acts = Array.from(new Set(levels.map(l => l.act)));
 const answer = l => levelFiles(l, "solution").get(typeof l.solution !== "string" && Object.hasOwn(l.solution, "nextflow.config") ? "nextflow.config" : "main.nf");
 
+// Exercise the real editor and run button as a separate path from one-click assistance.
+const enterReferences = process.env.RC_ENTER_REFERENCES === "1";
+const expectedScore = enterReferences ? 100 : 0;
 const browser = await chromium.launch({
   channel: process.env.RC_BROWSER_CHANNEL,
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -44,10 +47,17 @@ try {
         assert.equal(await page.locator(".band .tile").count(), level.map.tiles.length, level.id);
         const code = answer(level);
         assert(code, level.id);
-        await page.locator("button.solution").click();
+        if (enterReferences) {
+          await page.locator(".cm-content").press("ControlOrMeta+a");
+          await page.keyboard.insertText(code);
+          await page.locator("button[aria-keyshortcuts]").click();
+        } else {
+          await page.locator("button.solution").click();
+        }
         await page.locator(".success .stamp-num").waitFor();
         assert.equal(await page.locator(".stamp-num").innerText(), number);
-        assert.equal(await page.locator(".success .score .mono").innerText(), "0", level.id);
+        const score = await page.locator(".success .score .mono").innerText();
+        assert.equal(score, String(expectedScore), level.id);
         console.log(lang, number, level.id);
         if (level !== levels.at(-1)) await page.locator(".success-actions button").click();
       }
@@ -55,7 +65,7 @@ try {
       await page.locator(".level.current.done").waitFor();
       assert.equal(await page.locator(".level.done").count(), levels.filter(l => l.act === levels.at(-1).act).length);
       assert.equal(await page.locator("html").getAttribute("lang"), lang);
-      for (const file of ["build-info.json"]) {
+      for (const file of ["build-info.json", "THIRD-PARTY-NOTICES.txt"]) {
         assert(await page.evaluate(async path => (await fetch(path)).ok, file), file);
       }
       const download = page.waitForEvent("download");
@@ -65,9 +75,9 @@ try {
       const data = JSON.parse(await readFile(saved,"utf8"));
       for (const l of levels) {
         const savedLevel=data.exercises["zeroemit/"+l.id];
-        assert.equal(savedLevel.best.score,0,l.id);
+        assert.equal(savedLevel.best.score, expectedScore, l.id);
         assert.equal(savedLevel.best.code,answer(l),l.id);
-        assert.equal(savedLevel.solutionUsed,true,l.id);
+        assert.equal(savedLevel.solutionUsed ?? false, !enterReferences, l.id);
       }
       const fresh = await browser.newContext({ viewport: {width, height: 900}, reducedMotion:"reduce" });
       const restored = await fresh.newPage();

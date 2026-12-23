@@ -1,6 +1,8 @@
 # Zero Emit
 
-Tu retrouves la vallée de ton enfance et Rachel, qui coordonne les bénévoles chargés de nettoyer la rivière. Dans la cour du dépôt, l’équipe a relevé 42 unités d’huile. Ta première mission consiste à transmettre cette mesure au chauffeur. Quand les fiches arrivent par dizaines, comment décider où envoyer les équipes et quelles stations mettre en route ?
+Sous le pont où tu jouais avec Rachel, les bénévoles ramassent le plastique à la main. Le tamis est à l’arrêt et le drone de nettoyage attend au quai. Rachel te reconnaît. « Tu codes toujours ? »
+
+Tu développes des logiciels, mais tu n’as jamais utilisé Nextflow. Pour aider ton amie à nettoyer la vallée de votre enfance, tu vas apprendre à réparer les scripts de l’association. Le premier écrit un message que le chauffeur du camion est incapable de lire.
 
 **Zero Emit est un jeu pour apprendre Nextflow**, en français et en anglais. Tu écris le code, tu le lances et tu suis les relevés dans la vue des flux. La carte et la console te montrent ce que ton programme a changé. Tu peux commencer sans connaître Nextflow ni la biologie.
 

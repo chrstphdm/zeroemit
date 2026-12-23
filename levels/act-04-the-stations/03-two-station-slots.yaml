@@ -8,13 +8,15 @@ title:
   en: The queue on the dock
 story:
   fr: >
-    Au quai de chargement, tu retrouves tes deux fiches de la rive et deux nouvelles. Le
-    tamis n’a que deux places. Quand l’une se libère, l’équipe peut y faire passer le lot
-    suivant. Surveille les quatre tâches dans la vue Flux.
+    Du quai, Rachel regarde le drone passer sous le pont. « Il va moins vite que nos
+    bateaux, mais lui, il remonte le courant. » Pendant qu’il ramasse le plastique
+    flottant, quatre lots de terre attendent au tamis. Il a deux places.
+    Suis les tâches dans la vue Flux.
   en: >
-    At the loading dock you find your two slips from the riverbank and two new ones. The
-    sieve has just two slots. As soon as one is free, the crew can put the next batch
-    through. Watch the four tasks in the Flow view.
+    From the jetty Rachel watches the drone slip under the bridge. “Slower than our
+    little boats, but this one can go upstream.” While it collects floating plastic,
+    four batches of soil are waiting at the sieve. It has two slots.
+    Follow the tasks in the Flow view.
 goal:
   fr: "Avec `maxForks`, limite `SIEVE` à deux tâches à la fois."
   en: "Use `maxForks` to run at most two `SIEVE` tasks at once."

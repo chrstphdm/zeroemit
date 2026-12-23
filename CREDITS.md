@@ -21,7 +21,7 @@ Le projet n’est affilié ni à Seqera ni à l’équipe de Nextflow.
 
 Rachel et Charles sont des personnages de fiction. Leurs prénoms rendent hommage à Rachel Carson et à Charles Darwin. Les relevés, les priorités d’intervention et les rendements des stations sont des données de jeu.
 
-L’illustration de la rivière (`river.svg`), la première tuile (`FirstTile.svelte`) et les pictogrammes de l’interface (`Icon.svelte`) sont dessinés en SVG dans le dépôt. Les panoramas de la vallée, du poste de relevés et du tamis (`valley.webp`, `survey.webp`, `sieve.webp`) ont été générés avec OpenAI ImageGen le 23 décembre 2026, puis convertis en WebP. La note `packages/game/src/art/README.md` documente leur provenance et les références techniques de l’EPA et de la NOAA qui ont servi au récit.
+Les deux vues du PC de l’association, `workshop.png` et `dispatched.png`, sont des décors originaux en pixels réalisés avec [le script du jeu](packages/game/art/workshop.mjs). L’illustration de la rivière (`river.svg`), la première tuile (`FirstTile.svelte`) et les pictogrammes de l’interface (`Icon.svelte`) sont dessinés en SVG dans le dépôt. Les panoramas de la vallée, du poste de relevés et du tamis (`valley.webp`, `survey.webp`, `sieve.webp`) ont été générés avec OpenAI ImageGen le 23 décembre 2026, puis convertis en WebP. La note `packages/game/src/art/README.md` documente leur provenance et les références techniques de l’EPA et de la NOAA qui ont servi au récit.
 
 ## Inspirations
 

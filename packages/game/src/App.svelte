@@ -2,7 +2,7 @@
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
   import Welcome from "./components/Welcome.svelte";
-  import { actArt } from "./lib/prologue.js";
+  import { briefingArt } from "./lib/prologue.js";
   import ActStory from "./components/ActStory.svelte";
   import Checks from "./components/Checks.svelte";
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
@@ -113,6 +113,7 @@
     } else if (!location.hash) showWelcome();
   }
   const level = $derived(current.level);
+  const fieldArt = $derived(briefingArt(level.act, level.id));
   const mine = $derived(progress.level(current.key));
   const tileIds = $derived(new Set(level.map.tiles.map((tile) => tile.tile)));
   /** The level after this one, into the next act when this one ends it. */
@@ -722,7 +723,7 @@
       {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
         <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
-        <img class="field" src={actArt(level.act)} alt="" />
+        <img class="field" class:workshop={fieldArt.pixelated} src={fieldArt.src} alt="" />
         <div class="story">
           <p><Rich text={level.story[lang]} /></p>
           <p class="links">
@@ -1157,6 +1158,8 @@
     object-position:50% 60%;
     margin-bottom:14px;
   }
+
+  .field.workshop { image-rendering: pixelated; object-position: 50% 44%; }
 
   .story {
     display: grid;

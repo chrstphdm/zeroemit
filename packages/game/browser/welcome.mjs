@@ -18,11 +18,14 @@ try {
   const selected = page.locator(".welcome nav [aria-current=step]");
   const demo = page.locator(".welcome .example");
   const story = page.locator(".welcome");
-  const jargon = /\b(nextflow|fromPath|view|workflow|process|canal|channel|console|pipeline)\b/i;
+  const jargon = /\b(fromPath|view|workflow|process|canal|channel|console|pipeline)\b/i;
   const checkScene = async (n, expected) => {
     await page.locator(".welcome nav button").nth(n - 1).and(selected).waitFor();
     assert.match(await story.locator("article").innerText(), expected);
-    assert.doesNotMatch(await story.innerText(), jargon);
+    const text = await story.innerText();
+    assert.doesNotMatch(text, jargon);
+    if (n < 6) assert.doesNotMatch(text, /Nextflow/i);
+    else assert.match(text, /Nextflow/);
     assert.equal(await demo.count(), n === 5 ? 1 : 0);
     await page.waitForFunction(() => document.body.scrollHeight <= innerHeight && document.body.scrollWidth <= innerWidth);
   };
@@ -45,15 +48,21 @@ try {
   assert.match(await demo.locator(".explain").innerText(), /mailles/);
   await demo.locator(".step").nth(2).click();
   assert.match(await demo.locator(".explain").innerText(), /plastique/);
-  await page.locator(".welcome nav button").last().click();
-  await checkScene(6, /un seul camion/);
+  await page.keyboard.press("ArrowRight");
+  await checkScene(6, /drone de nettoyage/);
+  assert.match(await story.innerText(), /développes des logiciels/);
+  assert.match(await story.innerText(), /jamais utilisé/);
+  await page.locator('[data-scene="workshop"] img').evaluate(img => img.decode());
+  await page.keyboard.press("ArrowRight");
+  await checkScene(7, /un seul camion/);
+  assert.match(await story.innerText(), /Je reste pour t’aider/);
   assert.match(await story.locator("figcaption").innerText(), /42 unités.*10 unités/s);
   await page.locator(".welcome .back").click();
   await page.keyboard.press("Control+Enter");
   await page.locator(".welcome [lang=en]").press("Space");
   assert.match(await enter.innerText(), /Start/);
-  await checkScene(5, /skimmer/);
-  for (const [i, expected] of [/grew up/, /abandoned factory/, /childhood friend/, /profits/, /skimmer/, /one truck/].entries()) {
+  await checkScene(6, /software developer/);
+  for (const [i, expected] of [/grew up/, /abandoned factory/, /childhood friend/, /profits/, /skimmer/, /cleanup drone/, /one truck/].entries()) {
     await page.locator(".welcome nav button").nth(i).click();
     if (i === 4) await demo.locator(".readings").waitFor();
     await checkScene(i + 1, expected);
@@ -81,7 +90,7 @@ try {
   await page.reload();
   await enter.waitFor();
   assert.match(await enter.innerText(), /Resume\s+1\.2/);
-  for (const n of [1, 2, 3, 4, 5]) {
+  for (const n of [1, 2, 3, 4, 6, 5]) {
     await page.locator(".welcome nav button").nth(n - 1).click();
     await page.locator(".welcome img").evaluate(img => img.decode());
   }

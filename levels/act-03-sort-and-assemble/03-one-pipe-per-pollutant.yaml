@@ -9,13 +9,13 @@ title:
   en: The missing slips
 story:
   fr: >
-    Au fossé des cuves, Rachel vérifie ses quatre fiches. Le séparateur a bien reçu les
-    deux qui signalent de l’huile. À l’atelier, on attend toujours les autres. Dans la vue
-    Flux, repère où `filter` les écarte.
+    Au fossé des cuves, Rachel suit les quatre fiches sur ton écran. Les deux qui signalent de l’huile arrivent
+    au séparateur. Les autres devraient aller à l’atelier. « Celles-là, je les porte à pied
+    depuis trois semaines. » Dans la vue Flux, repère où `filter` les écarte.
   en: >
-    At the ditch by the tanks, Rachel checks her four slips. The separator got both
-    reports of oil. The workshop is still waiting for the others. In the Flow view, find
-    where `filter` drops them.
+    At the ditch by the tanks, Rachel follows the four reports on your screen. The two that mention oil reach the
+    separator. The others should go to the workshop. “I’ve been walking those over for three
+    weeks.” In the Flow view, find where `filter` drops them.
 goal:
   fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."
   en: "Use `branch` to send each slip to `oil` or `other`."

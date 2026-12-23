@@ -4,28 +4,31 @@ order: 2
 kind: learn
 mode: browser
 title:
-  fr: Rive est ou rive ouest ?
-  en: East bank or west bank?
+  fr: Destination inconnue
+  en: Destination unknown
 story:
   fr: >
-    « Quel numéro je leur donne ? » Sur ton écran, les deux résultats portent la mention
-    `unknown`. Chaque tâche du tamis rend un fichier nommé `treated.json`. Le numéro de
-    tuile figure encore dans le nom du fichier d’entrée. Pense à la fiche de suivi de la
-    tournée.
+    Tu rouvres le script qui prépare les missions du drone. Cette fois, tu vois où le
+    numéro de tuile se perd. Les deux résultats du tamis indiquent `unknown` et leurs
+    fichiers portent le même nom, `treated.json`. Le numéro figure encore dans le nom
+    du fichier d’entrée. Rachel attend de savoir où envoyer le drone.
   en: >
-    “Which number do I give them?” On your screen both results say `unknown`. Each sieve
-    task returns a file called `treated.json`. The tile ID is still there in the input
-    filename. Remember the slips you made for the crews.
+    You reopen the script that prepares the drone’s missions. This time you can see
+    where the tile ID goes missing. Both sieve results say `unknown` and both files
+    are called `treated.json`. The ID is still in the input filename.
+    Rachel needs to know where to send the drone.
 goal:
   fr: "Garde le numéro du fichier dans `meta.id` jusqu’à la sortie."
   en: "Keep the tile ID from the filename in `meta.id` through to output."
 debrief:
   fr: >
-    La console affiche enfin A01 à 10 et A02 à 28. « A02, rive est. Vous pouvez y
-    retourner ? »
+    A01 à 10, A02 à 28. Seule A02 dépasse encore les 15 unités. Rachel vérifie le
+    numéro sur l’écran du PC et donne le départ. Pour la première fois, le drone
+    quitte le quai.
   en: >
-    The console now shows A01 at 10 and A02 at 28. “A02, east bank. Can you head back
-    there?”
+    A01 has 10 units left, A02 has 28. Only A02 is still above 15. Rachel checks
+    the tile ID on the computer and gives the go-ahead. For the first time the drone
+    leaves the jetty.
 concepts: [tuple, val, path-input, path-output]
 map:
   threshold: 15

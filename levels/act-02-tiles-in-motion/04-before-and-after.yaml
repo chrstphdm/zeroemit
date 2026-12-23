@@ -9,13 +9,15 @@ title:
   en: Back at the post
 story:
   fr: >
-    Au poste amont, les bénévoles déchargent les sacs. Il reste du plastique sous le pont.
-    Pour savoir combien ils en ont retiré, Rachel cherche les relevés pris avant et après le
-    nettoyage. Tu trouves sept fichiers pour quatre tuiles dans `map/pairs/`.
+    Les bénévoles déchargent les sacs. Il reste du plastique sous le pont.
+    « Combien la station en avait retiré pendant les essais ? » Rachel te passe le
+    dossier des techniciens. Tu trouves sept fichiers pour quatre tuiles dans
+    `map/pairs/`. Quelle paire est incomplète ?
   en: >
-    The volunteers unload their sacks at the upstream post. There’s still plastic under the
-    bridge. To see how much they removed, Rachel needs the readings taken before and after the
-    cleanup. You find seven files for four tiles in `map/pairs/`.
+    The volunteers unload the sacks. There’s still plastic under the bridge.
+    “How much did the station remove during the trials?” Rachel hands you the
+    technicians’ records. You find seven files for four tiles in `map/pairs/`.
+    Which pair is incomplete?
 goal:
   fr: "Avec `fromFilePairs`, affiche les paires avant et après par tuile."
   en: "Use `fromFilePairs` to list each tile’s before and after files."

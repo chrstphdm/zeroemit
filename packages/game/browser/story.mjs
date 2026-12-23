@@ -35,6 +35,11 @@ try {
       assert.equal(plain(await page.locator(".level.current .name").innerText()), plain(level.title[lang]), number);
       assert.equal(plain(await page.locator(".goal p").innerText()), plain(level.goal[lang]), number);
       assert.equal(plain(await page.locator(".briefing .story > p").first().innerText()), plain(level.story[lang]), number);
+      if (number === "1.1" || number === "4.3") {
+        const image = page.locator(".briefing .workshop");
+        await image.evaluate(img => img.decode());
+        assert((await image.getAttribute("src")).includes(number === "1.1" ? "workshop" : "dispatched"));
+      }
       const route = page.locator(".band .route");
       const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5"].includes(number);
       assert.equal(await page.locator(".tile .seam").count(), 0, number);

@@ -79,46 +79,68 @@ prologue:
           carries some of it a little further downstream.
   - id: sieve
     title:
-      fr: « Tu me montres ? »
-      en: “Will you show me?”
+      fr: À la main
+      en: By hand
     paragraphs:
-      - fr: « Je voudrais vous donner un coup de main. Tu me montres comment vous faites ? »
-          Rachel te tend un gilet et t’emmène sur la berge. L’association vient d’y installer
-          une station mobile.
-        en: “I’d like to help. Will you show me how it works?” Rachel hands you a vest
-          and takes you down to the bank. The group has just set up a mobile treatment station there.
-      - fr: Au bout du tapis roulant, des morceaux de plastique rose tombent dans un bac.
-          « Ceux-là, le tamis les arrête. Pour l’huile, on a un autre appareil. Tu vois la lame
-          qui racle la surface du bassin ? C’est l’écrémeur. »
-        en: Pieces of pink plastic tumble off the conveyor belt into a bin. “The sieve catches those.
-          For oil we use something else. See that blade running across the surface of the tank?
-          That’s the skimmer.”
+      - fr: Tu rejoins les bénévoles sous le pont. À deux, vous remplissez un sac de plastique.
+          Le temps de le remonter, d’autres morceaux se sont pris dans les racines.
+          « Et vous faites tout ça à la main ? »
+        en: You join the volunteers under the bridge. Between you and Rachel, you fill a sack
+          with plastic. By the time you’ve hauled it up the steps, more scraps have caught
+          in the roots. “You do all this by hand?”
+      - fr: Rachel te montre une photo des essais. « Là, le tamis retient le plastique.
+          À côté, l’écrémeur récupère l’huile en surface. » Tu lèves les yeux.
+          En face, la station est à l’arrêt. « On n’arrive plus à la démarrer. »
+        en: Rachel shows you a photo from the trials. “Here the sieve catches plastic.
+          Beside it the skimmer picks up oil from the surface.” You look up.
+          The station stands silent across the water. “We can’t get it to start anymore.”
+  - id: workshop
+    title:
+      fr: « Tu codes toujours ? »
+      en: “Still writing code?”
+    paragraphs:
+      - fr: Au local, Rachel te montre le PC de l’association. « D’ici, on devrait
+          pouvoir lancer le tamis ou envoyer le drone de nettoyage sous le pont. »
+          Elle clique. La fiche du dépôt s’ouvre. Au bout du quai, le drone ne bouge pas.
+        en: Back at the office Rachel shows you the group’s computer. “From here
+          we should be able to start the sieve or send the cleanup drone under the bridge.”
+          She clicks. The depot report opens. The drone sits at the end of the jetty.
+      - fr: Tu développes des logiciels depuis des années, mais tu n’as jamais utilisé
+          Nextflow, l’outil qui fait tourner les scripts de l’association. Celui des relevés
+          lit toujours la même fiche. Celui qui prépare les missions du drone est inachevé.
+          À la place de la destination, tu lis « inconnue ».
+        en: You’ve been a software developer for years, but you’ve never used Nextflow.
+          It runs the group’s scripts. The one for incoming reports keeps reading the same file.
+          The script that prepares the drone’s missions is unfinished. The destination
+          just says “unknown”.
   - id: tile
     title:
-      fr: La première tournée
+      fr: Le premier départ
       en: The first round
     paragraphs:
-      - fr: Le lendemain matin, tu retrouves Rachel au local. Sur la carte, chaque case s’appelle
-          une tuile. Les bénévoles ont rempli une fiche par tuile.
-          Rachel te tend la première. Elle vient de l’ancien dépôt de l’usine.
-        en: The next morning you join Rachel at the map. The volunteers have divided the bank into
-          squares they call tiles. For each one they’ve written down what they found.
-          Rachel hands you the first sheet. It’s from the old factory depot.
-      - fr: « On a un seul camion pour toute la vallée. Ce matin, on commence là où il y a plus
-          de 10 unités d’huile. On reviendra pour les autres. Tu peux me préparer la liste
-          pendant que je vais chercher les clés ? »
-        en: “We’ve got one truck for the whole valley. This morning we’ll start wherever there’s
-          more than 10 units of oil. We’ll come back for the others. Could you put the list together
-          while I go and get the keys?”
+      - fr: Rachel prend deux sacs vides. Par la fenêtre, tu vois le pont où vous faisiez
+          la course avec vos bateaux. Tu n’as pas envie de la laisser y retourner seule.
+          « Attends, Rachel. Je reste pour t’aider. Je vais apprendre Nextflow. Par quoi on commence ? »
+        en: Rachel picks up two empty sacks. Through the window you can see the bridge where
+          you used to race your little boats. You don’t want her going back down there alone.
+          “Wait, Rachel. I’m staying to help. I’ll learn Nextflow. Where do we start?”
+      - fr: « La tournée de ce matin. » Sur sa carte, chaque case s’appelle une tuile.
+          Rachel te laisse la fiche de la première, à l’ancien dépôt. « On a un seul camion.
+          On commence là où il y a plus de 10 unités d’huile. Il me faut une liste pour le chauffeur. »
+        en: “This morning’s round.” Each square on her map is called a tile. Rachel hands you the
+          sheet for the first one, at the old depot. “We’ve got one truck. We’ll start wherever
+          there’s more than 10 units of oil. I need a list for the driver.”
 acts:
   - act: 1
     opening:
       fr: >
-        Une bourrasque soulève les fiches. Rachel pose ton canif sur la pile.
-        « Ça sert encore, tu vois. » Elle te laisse sa place devant l’ordinateur.
+        Une bourrasque soulève les fiches. Rachel pose ton canif sur la pile. « Ça sert
+        encore, tu vois. » Tu t’installes à son PC. Pour ton premier essai avec Nextflow, tu
+        as la fiche du dépôt et un script qui écrit de drôles de choses.
       en: >
-        A gust of wind lifts the papers. Rachel puts your pocketknife on the stack.
-        “Still comes in handy, see?” She gives you her seat at the computer.
+        A gust of wind lifts the papers. Rachel puts your pocketknife on the stack. “Still
+        comes in handy, see?” You sit down at her computer. For your first try with Nextflow
+        you’ve got the depot sheet and a script that prints some very odd things.
     closing:
       fr: >
         « Demain, je veux un numéro de tuile sur chaque photo. » Rachel glisse la page du
@@ -131,31 +153,33 @@ acts:
   - act: 2
     opening:
       fr: >
-        La voix de Rachel grésille dans le poste du bureau. « On a fini des deux côtés du pont.
-        Tu as tout reçu ? » À l’écran, le dossier des relevés contient un fichier par tuile.
+        À la radio, Rachel compte huit fiches envoyées depuis le pont. Sur le PC, tu en
+        comptes huit aussi. Tu lances le script de réception de l’association. Il n’en
+        affiche qu’une.
       en: >
-        Rachel’s voice comes over the old office radio. “We’re done on both sides of the
-        bridge. Did you get everything?” On screen, the survey folder holds one file per tile.
+        Over the radio Rachel counts off eight reports sent from the bridge. You count eight
+        files on the computer too. You run the group’s script for incoming reports. Only one
+        shows up.
     closing:
       fr: >
         Sur la photo de B01, la mousse s’accroche aux marches qui descendent à l’eau. Rachel
-        pose à côté le relevé du nettoyage. Les solvants ont baissé de 20 à 6. La ligne
+        pose à côté la fiche des essais. Les solvants étaient passés de 20 à 6. La ligne
         `forever` indique toujours 5. « Il nous reste une journée avant le chantier. Où est-ce
         qu’on retourne ? »
       en: >
         In the photo from B01, foam clings to the steps down to the water. Rachel lays the
-        cleanup report alongside it. Solvents fell from 20 to 6. The `forever` reading is
+        record from the trials alongside it. Solvents fell from 20 to 6. The `forever` reading is
         still 5. “One day left before work starts. Where should we go back?”
   - act: 3
     opening:
       fr: >
-        Au pont ouest, Rachel étale six fiches sur le capot du camion. Tu reconnais les
-        marches de B01 sur la photo. « On a jusqu’à ce soir pour dire aux équipes où aller
-        et quoi emporter. »
+        Au pont ouest, Rachel étale six fiches sur le capot du camion. Les relevés arrivent
+        tous à présent. Reste à les distribuer. « Le chauffeur part à huit heures. Tu peux
+        lui éviter un aller-retour au marais ? »
       en: >
         At the west end of the bridge, Rachel spreads six sheets across the bonnet of the
-        truck. You recognise the steps in the photo of B01. “We’ve got until tonight to
-        tell the crews where to go and what to take.”
+        truck. All the reports are coming in now. They still need sorting. “The driver
+        leaves at eight. Can you save him a second trip to the marsh?”
     closing:
       fr: >
         Sur la photo de A03, un liseré blanc borde les rochers. Tu poses celle de B01 à
@@ -168,15 +192,13 @@ acts:
   - act: 4
     opening:
       fr: >
-        Sur la carte, tu suis du doigt le trajet de vos petits bateaux. Sur tout ce bout
-        de rivière, qui a pris des photos ? Rachel passe la consigne à la radio. « Une
-        avant les travaux, une après, au même endroit. » En bas du pont, le premier camion
-        décharge le tamis.
+        Sous le pont, l’équipe a branché le tamis. Rachel t’appelle du quai. « Je suis
+        devant le tapis. Dis-moi quand tu lances. » Sur le PC, tu retrouves le dessin des
+        essais. Cette fois, le trait bleu va droit à la console. Où est passé le tamis ?
       en: >
-        On the map, you trace the route your little boats took. Who’s taken photos along
-        this stretch of river? Rachel gets on the radio. “One before the work starts, one
-        after. Same spot, please.” Below the bridge, the first truck is unloading the
-        sieve.
+        Under the bridge the crew have plugged in the sieve. Rachel calls from the jetty.
+        “I’m right by the belt. Tell me when you start it.” You pull up the diagram from the
+        trial. The sieve is missing from the blue line.
     closing:
       fr: >
         Au dépôt, Rachel essaie de garer le camion pour la nuit. Tu la guides depuis la
@@ -189,15 +211,13 @@ acts:
   - act: 5
     opening:
       fr: >
-        À deux, vous finissez par pousser les fûts au fond du dépôt. Sur chaque
-        couvercle, un numéro de parcelle et le poids des boues. Sur la fiche du
-        digesteur, la case « reçu » est vide. Tu ressors le plan des stations.
-        Qui a signé les bons de livraison ?
+        À deux, vous poussez les fûts au fond du dépôt. Le séparateur a bien reçu tes
+        ordres. Le digesteur aussi. Alors pourquoi personne n’est venu chercher les boues ?
+        Rachel ouvre le registre des livraisons à côté du clavier.
       en: >
-        Between you, you manage to shove the drums to the back of the depot.
-        Each lid bears a plot number and the weight of the sludge. On the digester’s
-        delivery slip, the “received” box is blank. You pull out the station diagram.
-        Who signed for those drums?
+        Together you push the drums to the back of the depot. The separator got your
+        instructions. So did the digester. So why hasn’t anyone come to collect the sludge?
+        Rachel opens the delivery log beside your keyboard.
     closing:
       fr: >
         Au moulin, Rachel a coincé deux photos sous l’essuie-glace. Hier soir, on

@@ -9,13 +9,13 @@ title:
   en: The morning delivery
 story:
   fr: >
-    La parcelle compte huit tuiles. Lance le programme et regarde le trajet dans la vue
-    Flux. Le trait bleu représente un canal (`channel`). Chaque jeton transporte le chemin
-    d’un fichier jusqu’à `view`, qui l’affiche dans la console. Combien en vois-tu ?
+    Le script lit encore la fiche du dépôt, A01. Où sont les sept autres ? Lance le
+    programme et suis le trait bleu dans la vue Flux. C’est un canal (`channel`). Chaque
+    jeton transporte le chemin d’un fichier jusqu’à `view`, qui l’affiche dans la console.
   en: >
-    The plot has eight tiles. Run the program and follow the route in the Flow view.
-    The blue line is a channel. Each token carries a file path to `view`, which prints it in
-    the console. How many make it through?
+    The script still reads the depot sheet, A01. Where are the other seven? Run it and
+    follow the blue line in the Flow view. It’s a channel. Each token carries a file path to
+    `view`, which prints it in the console.
 goal:
   fr: "Avec `fromPath`, liste tous les fichiers JSON de `map/tiles/`."
   en: "Use `fromPath` to list all JSON files in `map/tiles/`."

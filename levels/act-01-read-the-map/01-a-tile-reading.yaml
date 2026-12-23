@@ -9,23 +9,24 @@ title:
   en: The depot sheet
 story:
   fr: >
-    Rachel a préparé un modèle pour la tournée. « Il me faut une ligne par arrêt. Essaie avec
-    la cour de l’ancien dépôt. » Les trois lignes qui commencent par `def` reprennent la
-    fiche. La ligne `println` écrit le message dans la console, sous le code.
+    Le chauffeur te lit le message qu’il a reçu. « Tuile… dollar, accolade… Je vais où, moi ? »
+    Sur le PC, les trois lignes qui commencent par `def` contiennent les bonnes valeurs.
+    La dernière, `println`, écrit le message dans la console sous le code.
   en: >
-    Rachel has made a template for the driver. “I need one line per stop. Try the old depot
-    yard.” The three lines starting with `def` hold the details from the sheet. The `println`
-    line writes the message to the console below the code.
+    The driver reads the message back to you. “Tile… dollar sign, curly bracket… Where am I
+    going?” On the computer the three lines starting with `def` hold the right values. The
+    last line, `println`, prints the message in the console below the code.
 goal:
   fr: "Lance le code. Corrige `println` pour lire `A01`, `A` et `42` dans le message."
   en: "Run the code. Fix `println` so the message shows `A01`, `A` and `42`."
 debrief:
   fr: >
-    « A01, zone A, 42 unités d’huile. Ça, je peux le lire au chauffeur. » Rachel retourne la
-    fiche. Au dos, quelqu’un a écrit un 8 au crayon.
+    « A01, zone A, 42 unités d’huile. C’est bon, je vois où c’est. » Le chauffeur note le premier
+    arrêt. Rachel retourne la fiche. Au dos, quelqu’un a écrit un 8 au
+    crayon.
   en: >
-    “A01, zone A, 42 units of oil. Now I can read that to the driver.” Rachel turns the sheet
-    over. Someone has pencilled an 8 on the back.
+    “A01, zone A, 42 units of oil. Got it. I know where that is.” The driver jots down
+    the first stop. Rachel turns the sheet over. Someone has pencilled an 8 on the back.
 concepts: [def, gstring, println]
 map:
   threshold: 10

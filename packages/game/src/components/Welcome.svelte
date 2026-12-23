@@ -156,6 +156,7 @@
   .panorama, figure { height:0; min-height:100%; width:100%; }
   .panorama { overflow:hidden; }
   .panorama img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 56%; }
+  .panorama[data-scene="workshop"] img { image-rendering: pixelated; object-position:50% 46%; }
   .panorama[data-scene="valley"] img { transform:scale(1.45); transform-origin:0 40%; }
   .panorama[data-scene="bank"] img { object-position:50% 100%; transform:scale(1.65); transform-origin:right bottom; }
   .panorama[data-scene="factory"] img { object-position:50% 30%; transform:scale(1.7); transform-origin:right 38%; }

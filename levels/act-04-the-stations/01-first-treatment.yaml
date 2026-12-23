@@ -8,26 +8,25 @@ title:
   en: Pink fragments
 story:
   fr: >
-    Tu reconnais dans le sable les éclats roses que tu avais vus entre les racines. Le
-    tamis les retient sur sa grille. À toi de le mettre en marche. Dans la vue Flux, les
-    deux relevés vont droit à la console. Chacun doit déclencher une tâche du process
-    `SIEVE` pour que les quantités changent sur la carte.
+    Entre les racines, les éclats roses sont trop petits pour les pinces des bénévoles. Dans
+    la vue Flux, les deux relevés vont droit à la console. Chacun doit déclencher une tâche
+    du process `SIEVE` pour que le tamis démarre.
   en: >
-    In the sand you recognise the pink fragments you saw among the roots. The sieve will
-    catch them in its mesh. You get to start it up. In the Flow view, both readings go
-    straight to the console. Each file needs to trigger a task in the `SIEVE` process for
-    the amounts on the map to change.
+    The pink fragments caught in the roots are too small for the volunteers’ litter pickers.
+    In the Flow view both readings go straight to the console. Each one needs to trigger a
+    task in the `SIEVE` process to start the sieve.
 goal:
   fr: "Passe `readings` à `SIEVE` et lis sa sortie avec `view`."
   en: "Pass `readings` to `SIEVE` and use `view` to read its output."
 debrief:
   fr: >
-    Les deux berges partaient de 100 unités de plastique. Il en reste 10 sur le sable et
-    28 sur l’argile. Rachel décroche la radio pour rappeler l’équipe sur la berge qui
-    dépasse encore 15.
+    Dans le téléphone, tu entends le tapis se mettre à tourner. « Je te laisse, il faut que
+    je change le bac ! » Sur 100 unités de plastique, il en reste 10 dans le sable et 28
+    dans l’argile. Seule la berge d’argile dépasse encore 15.
   en: >
-    Both banks started at 100 units of plastic. The sand is down to 10 and the clay to 28.
-    Rachel reaches for the radio to call the crew back to the bank still over 15.
+    Over the phone you hear the belt start up. “Got to go, the bin’s full!” Of the original
+    100 units of plastic, 10 remain in the sand and 28 in the clay. Only the clay bank is
+    still above 15.
 concepts: [process, path-input, path-output]
 map:
   threshold: 15

@@ -304,9 +304,9 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 ### Prologue du jeu de développement
 
-Six étapes reliées reprennent les disques et les lignes du Flux. Elles servent à feuilleter le récit. Le panorama suit le regard du joueur, de la vallée aux débris sous le pont. Les retrouvailles au local de l’association précèdent le récit des rejets de l’usine. La visite du tamis mène au premier relevé sur la tuile A01. Le joueur peut entrer directement dans le jeu ou reprendre sa partie à chaque page.
+Sept étapes reliées reprennent les disques et les lignes du Flux. Elles servent à feuilleter le récit. Le panorama suit le regard du joueur, de la vallée aux débris sous le pont. Les retrouvailles au local de l’association précèdent le récit des rejets de l’usine. Entre les essais du tamis et la tuile A01, le PC de l’association montre une liaison interrompue. Sur le bureau, la fiche du dépôt et le bateau en liège rappellent le lieu et l’amitié du joueur avec Rachel. Le joueur peut entrer directement dans le jeu ou reprendre sa partie à chaque page.
 
-À la station mobile, le schéma reprend la simulation du niveau 4.1. Les trois étapes décrivent le prélèvement, le tamis et la mesure. Le joueur compare le sable et l’argile au clic ou au clavier. Les noms des opérateurs attendent les niveaux qui les enseignent. Les briefings conservent leurs panoramas et la vue Flux reste réservée au code du joueur.
+À la station mobile, le schéma reprend la simulation du niveau 4.1. Les trois étapes décrivent le prélèvement, le tamis et la mesure. Le joueur compare le sable et l’argile au clic ou au clavier. Les noms des opérateurs attendent les niveaux qui les enseignent. Le briefing de 1.1 reprend le poste de travail. En 4.3, la liaison vers le drone est rétablie et la destination A02 est lisible à l’écran. La rupture du trait puis sa continuité rendent ce changement visible sans dépendre de la couleur. Ces images occupent la place du panorama existant. La vue Flux reste réservée au code du joueur.
 
 ### Carte de campagne
 

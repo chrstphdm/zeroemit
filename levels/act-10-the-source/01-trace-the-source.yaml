@@ -1,0 +1,223 @@
+# Acte 10 « La source », niveau 1.
+id: trace-the-source
+act: 10
+order: 1
+kind: learn
+mode: local
+title:
+  fr: Les deux ruisseaux
+  en: The two streams
+story:
+  fr: >
+    Charles a retrouvé une parcelle de l’usine sur une vieille feuille du cadastre.
+    Tu la connais bien. Enfants, vous passiez sous la clôture pour aller cueillir
+    des mûres. Le ruisseau du Pré (P) longe un côté de la friche, celui des Roches (R)
+    longe l’autre. Rachel a fait deux prélèvements sur chacun, juste avant le terrain
+    (01) et juste après (02). « De quel côté on cherche ? »
+  en: >
+    Charles has found a plot of factory land on an old survey map. You know the spot.
+    As kids you used to slip under the fence to pick blackberries. Pasture Brook (P)
+    skirts one side of the abandoned site and Rock Brook (R) the other. Rachel took
+    two samples from each, just above the site (01) and just below it (02).
+    “Which side do we search?”
+goal:
+  fr: >
+    Importe `SIEVE` depuis `./modules/sieve`, puis passe les quatre relevés
+    au tamis dans `TRACE_SOURCE`. Pour chaque ruisseau, affiche
+    `[lettre, forever en amont, forever en aval]`. Complète le certificat nf-test
+    pour détecter un tamis en panne. Vérifie le plastique restant.
+    Le module indique l’image du kit pour la suite. Ici, Docker est désactivé
+    et Nextflow utilise `bin/station` en local.
+  en: >
+    Import `SIEVE` from `./modules/sieve` and send all four readings through it
+    in `TRACE_SOURCE`. For each stream print
+    `[letter, upstream forever, downstream forever]`. Complete the nf-test
+    certificate to catch a faulty sieve by checking the remaining plastic.
+    The module names the kit image for later. Docker is disabled here
+    and Nextflow runs `bin/station` locally.
+debrief:
+  fr: >
+    Le ruisseau du Pré reste à 3 unités, celui des Roches passe de 2 à 38.
+    À cet endroit, le plan de l’usine indique un ancien bassin de décantation.
+    Rachel retrouve le devis de vidange barré par la direction, agrafé à la facture
+    de la dalle qui cache le bassin depuis des années.
+  en: >
+    Pasture Brook stays at 3 units while Rock Brook jumps from 2 to 38.
+    The factory plan shows an old settling pond at that spot. Rachel finds the
+    quote for draining it, crossed out by management and stapled to the bill for
+    the slab that has hidden the pond for years.
+concepts: [module, workflow, join, container, nf-test]
+map:
+  threshold: 10
+  tiles:
+    - {tile: P01, zone: P, terrain: sand, pollutants: {plastics: 20, forever: 3}}
+    - {tile: P02, zone: P, terrain: sand, pollutants: {plastics: 40, forever: 3}}
+    - {tile: R01, zone: R, terrain: sand, pollutants: {plastics: 60, forever: 2}}
+    - {tile: R02, zone: R, terrain: sand, pollutants: {plastics: 80, forever: 38}}
+config: |
+  process.executor = 'local'
+  docker.enabled = false
+files:
+  modules/sieve.nf: |
+    process SIEVE {
+        tag "${reading.baseName}"
+        container 'localhost/zeroemit-stations:1'
+
+        input:
+        path reading
+
+        output:
+        path "${reading.baseName}.treated.json", emit: treated
+
+        script:
+        """
+        station sieve --in ${reading} --out ${reading.baseName}.treated.json
+        """
+    }
+starter:
+  main.nf: |
+    workflow TRACE_SOURCE {
+        take:
+        readings
+
+        main:
+        treated = readings
+        samples = treated.map { f ->
+            def s = new groovy.json.JsonSlurper().parseText(f.text)
+            [s.zone, s.tile, s.pollutants.forever]
+        }
+        upstream = samples.filter { _stream, id, _n -> id.endsWith('01') }
+            .map { stream, _id, n -> [stream, n] }
+        downstream = samples.filter { _stream, id, _n -> id.endsWith('02') }
+            .map { stream, _id, n -> [stream, n] }
+        pairs = upstream.mix(downstream)
+
+        emit:
+        treated
+        pairs
+    }
+
+    workflow {
+        TRACE_SOURCE(channel.fromPath("${projectDir}/map/tiles/*.json"))
+        TRACE_SOURCE.out.pairs.view()
+    }
+  tests/trace_source.nf.test: |
+    nextflow_workflow {
+        name "Compare the two streams"
+        script "main.nf"
+        workflow "TRACE_SOURCE"
+
+        test("one pair per stream and four sieved samples") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.pairs.size() == 2
+                // Check how much plastic the sieve left in each sample.
+            }
+        }
+    }
+checks:
+  - view:
+      unordered: true
+      lines: ["[P, 3, 3]", "[R, 2, 38]"]
+  - catches_fault: sieve
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    process.executor = 'local'
+    docker.enabled = false
+hints:
+  - fr: >
+      Importe `SIEVE` avant le workflow. Dans sa section `main`, appelle le
+      process avec `readings`. Sa sortie nommée `treated` fournit les quatre
+      fichiers à lire et à vérifier.
+    en: >
+      Import `SIEVE` before the workflow. Call the process with `readings` in the
+      `main` section. Its named output `treated` provides the four files to read
+      and check.
+  - fr: >
+      `mix` mélange les deux séries de mesures. Les deux canaux émettent déjà
+      `[lettre, mesure]`. Quel opérateur de l’acte 3 réunissait les fiches
+      du cadastre et de la tournée sur une clé commune ?
+    en: >
+      `mix` interleaves the two sets of readings. Both channels already emit
+      `[letter, reading]`. Which operator in act 3 matched land records to
+      crew slips using a shared key?
+  - fr: >
+      Écris `include { SIEVE } from './modules/sieve'` en tête du fichier,
+      puis `SIEVE(readings)` et `treated = SIEVE.out.treated` dans le workflow.
+      Utilise `upstream.join(downstream)`. Dans le test, trie les valeurs
+      de `path(f).json.pollutants.plastics` des fichiers de `workflow.out.treated`
+      et compare-les à `[2, 4, 6, 8]`.
+    en: >
+      Put `include { SIEVE } from './modules/sieve'` at the top of the file,
+      then `SIEVE(readings)` and `treated = SIEVE.out.treated` in the workflow.
+      Use `upstream.join(downstream)`. In the test, sort the values of
+      `path(f).json.pollutants.plastics` for the files in `workflow.out.treated`
+      and compare them with `[2, 4, 6, 8]`.
+solution:
+  main.nf: |
+    include { SIEVE } from './modules/sieve'
+
+    workflow TRACE_SOURCE {
+        take:
+        readings
+
+        main:
+        SIEVE(readings)
+        treated = SIEVE.out.treated
+        samples = treated.map { f ->
+            def s = new groovy.json.JsonSlurper().parseText(f.text)
+            [s.zone, s.tile, s.pollutants.forever]
+        }
+        upstream = samples.filter { _stream, id, _n -> id.endsWith('01') }
+            .map { stream, _id, n -> [stream, n] }
+        downstream = samples.filter { _stream, id, _n -> id.endsWith('02') }
+            .map { stream, _id, n -> [stream, n] }
+        pairs = upstream.join(downstream)
+
+        emit:
+        treated
+        pairs
+    }
+
+    workflow {
+        TRACE_SOURCE(channel.fromPath("${projectDir}/map/tiles/*.json"))
+        TRACE_SOURCE.out.pairs.view()
+    }
+  tests/trace_source.nf.test: |
+    nextflow_workflow {
+        name "Compare the two streams"
+        script "main.nf"
+        workflow "TRACE_SOURCE"
+
+        test("one pair per stream and four sieved samples") {
+            when {
+                workflow {
+                    """
+                    input[0] = channel.fromPath("${projectDir}/map/tiles/*.json")
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.pairs.size() == 2
+                assert workflow.out.treated.collect { f -> path(f).json.pollutants.plastics }.sort() == [2, 4, 6, 8]
+            }
+        }
+    }
+docs:
+  - https://docs.seqera.io/nextflow/modules
+  - https://docs.seqera.io/nextflow/workflow
+  - https://docs.seqera.io/nextflow/reference/operator#join
+  - https://www.nf-test.com/docs/testcases/nextflow_workflow/

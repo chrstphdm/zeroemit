@@ -1,17 +1,18 @@
 import { resolve } from "node:path";
 import { issueBody, leaderboard, maxBatchBytes, maxEntries, parseIssue, validScore } from "./board.mjs";
 import { restrictedNode } from "./isolation.mjs";
+import { createDraw, readDraw } from "./draw.mjs";
 import { weeklyRound } from "./week.mjs";
 
 const worker = resolve(import.meta.dirname, "worker.mjs");
 // Preserve the original four-map rehearsal when no week is requested.
 const localSeeds = [17, 52, 97];
 
-function publicMap({ week, publicSeed }) {
+function survey(publicSeed) {
   const output = restrictedNode(worker, JSON.stringify({ mapOnly: true, publicSeed }));
   const map = output && JSON.parse(output);
   if (!map?.tiles) throw new Error("Weekly map unavailable");
-  return { format: 1, level: "choose-treatment", week, publicSeed, map };
+  return map;
 }
 
 export function replay(issues, round) {
@@ -52,14 +53,21 @@ async function main(args) {
     return;
   }
   let round;
-  if (args.length) {
+  if (mode === "--draw" && args.length === 4 && args[2] === "--date") {
+    createDraw(option, args[3], survey);
+    return;
+  }
+  if (mode === "--replay" && args.length === 2) {
+    round = readDraw(option, survey);
+  } else if (args.length) {
     const validDateOption = args.length === 3 && option === "--date";
     if (!["--map", "--weekly"].includes(mode) || (args.length !== 1 && !validDateOption)) {
       throw new Error("Unsupported arguments");
     }
     round = weeklyRound(date);
     if (mode === "--map") {
-      console.log(JSON.stringify(publicMap(round), null, 2));
+      const { week, publicSeed } = round;
+      console.log(JSON.stringify({ format: 1, level: "choose-treatment", week, publicSeed, map: survey(publicSeed) }, null, 2));
       return;
     }
   }
@@ -72,7 +80,7 @@ if (import.meta.main) {
   try {
     await main(process.argv.slice(2));
   } catch {
-    console.error("Replay unavailable. Check the options, batch, build and OS isolation.");
+    console.error("Replay unavailable. Check the options, closed week, private draw, batch, build and OS isolation.");
     process.exitCode = 1;
   }
 }

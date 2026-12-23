@@ -2,7 +2,7 @@
 
 L’[ADR 0008](adr/0008-classement-sans-serveur.md) prévoit un classement sans serveur. Le simulateur recalcule chaque score à partir du programme soumis et des données de la tournée.
 
-**État du développement** — Le défi [4.8, Sept crédits pour trois sites](../levels/act-04-the-stations/08-choose-treatment.yaml) dispose d’un rejeu local sur la carte initiale ou celle de la semaine. Le [modèle de formulaire](../scripts/leaderboard/submission.yml) est inactif. Aucune Action de classement ne lit les issues ni ne publie de résultats. Les graines d’essai sont publiques et reproductibles.
+**État du développement** — Le défi [4.8, Sept crédits pour trois sites](../levels/act-04-the-stations/08-choose-treatment.yaml) dispose d’un rejeu local sur la carte initiale ou celle de la semaine. Le [modèle de formulaire](../scripts/leaderboard/submission.yml) est inactif. Aucune Action de classement ne lit les issues ni ne publie de résultats. L’organisateur peut répéter le défi avec des graines publiques ou enregistrer un tirage privé à la clôture.
 
 ## Essayer le classement local
 
@@ -17,7 +17,7 @@ La première commande écrit sur la sortie standard un tableau JSON contenant un
 
 ```sh
 node scripts/leaderboard/replay.mjs < essais.json
-node --test scripts/leaderboard/replay.test.mjs
+node --test scripts/leaderboard/*.test.mjs
 ```
 
 Le pseudonyme d’essai est libre. En production, seule la valeur `issue.user.login` des métadonnées GitHub pourra identifier le joueur. Le script ne vérifie aucune identité en ligne. Il accepte jusqu’à 32 soumissions par lot de 512 Kio et 32 Kio de code par soumission. Les champs supplémentaires, y compris un score, une graine ou un autre niveau, entraînent le rejet de la soumission.
@@ -34,13 +34,30 @@ node scripts/leaderboard/replay.mjs --weekly --date 2026-12-23 < essais.json
 
 Sans `--date`, les deux modes utilisent la semaine en cours au démarrage de la commande. Pour reproduire une tournée à cheval sur deux semaines, indique la même date au format `AAAA-MM-JJ` pour la carte et le rejeu. Du lundi 21 au dimanche 27 décembre 2026, la graine publique est `20261221`. Sur cette carte, le relevé d’huile est `A46`. Le 28 décembre, la carte change.
 
-Le mode `--weekly` vérifie la carte de la semaine puis trois variantes distinctes. Le classement porte la date du lundi dans `week`. Il ne contient aucune graine. Les graines de cet essai local sont calculables à partir de la date, ce qui permet de reproduire les tests. Un concours public nécessitera un tirage indépendant à la clôture. Sans option, le script conserve la carte initiale de 4.8, ses trois variantes de référence et le format du classement initial.
+Le mode `--weekly` vérifie la carte de la semaine puis trois variantes distinctes. Le classement porte la date du lundi dans `week`. Il ne contient aucune graine. Les graines de cet essai local sont calculables à partir de la date, ce qui permet de reproduire les tests. Sans option, le script conserve la carte initiale de 4.8, ses trois variantes de référence et le format du classement initial.
+
+## Clore une semaine en local
+
+À partir du lundi suivant à 00 h 00 UTC, l’organisateur peut effectuer le [tirage de clôture](../scripts/leaderboard/draw.mjs). Choisis une date de la semaine terminée, puis un fichier neuf dans un répertoire privé hors du dépôt. Cet exemple reprend la semaine du 23 au 29 décembre 2024.
+
+```sh
+mkdir -p -m 700 "$HOME/.zeroemit-draws"
+tirage="$HOME/.zeroemit-draws/2024-12-23.json"
+node scripts/leaderboard/replay.mjs --draw "$tirage" --date 2024-12-29
+node scripts/leaderboard/replay.mjs --replay "$tirage" < essais.json
+```
+
+La commande `--draw` reste silencieuse en cas de succès. Elle vérifie la clôture à partir de l’horloge UTC de la machine, tire trois graines aléatoires de 32 bits indépendamment du calendrier et écarte les graines de la carte publique et de la répétition hebdomadaire. Elle vérifie avec le générateur du jeu que chaque site a un identifiant distinct sur l’ensemble des quatre cartes.
+
+Le fichier local contient la version du format, le niveau, la date du lundi et les trois graines dans leur ordre de rejeu. Sa création réserve la lecture et l’écriture au propriétaire (mode `0600`) et refuse d’écraser un fichier existant. La commande `--replay` refuse les liens symboliques, les liens multiples, les fichiers appartenant à un autre compte et ceux accessibles au groupe ou aux autres utilisateurs. Elle vérifie la semaine, les graines et les identifiants avant de classer le lot.
+
+Conserve ce même fichier pour tous les joueurs et les contestations, avec le lot complet et la révision du jeu utilisée. Reprends uniquement la commande `--replay` pour retrouver le classement à l’identique. Le chemin du fichier et les graines restent absents du formulaire et des résultats. L’organisateur garde la responsabilité du tirage unique. Un autre nom de fichier permettrait d’effectuer un second tirage.
 
 ## Vérifier la tournée
 
 La [règle du défi](../packages/game/src/lib/competition.ts) exige la réussite sur la carte publique, puis sur trois variantes des relevés. Les variantes modifient les identifiants des tuiles et les quantités présentes. Un pipeline qui filtre directement sur `A02` pour retrouver l’huile échoue dès que le relevé change de nom.
 
-L’ordonnanceur simule une machine à 4 CPU et 8 Go de mémoire. Chaque tâche dure une seconde simulée. La limite est de quatre tâches et de quatre secondes simulées par carte. Les tâches peuvent avancer en parallèle. Le score de chaque axe est la moyenne des trois variantes, sans la carte publique.
+L’ordonnanceur simule une machine à 4 CPU et 8 Go de mémoire. Chaque tâche dure une seconde simulée. La limite est de quatre tâches et de quatre secondes simulées par carte. Les tâches peuvent avancer en parallèle. Le score de chaque axe est la moyenne des trois variantes, sans la carte publique. Le [test du tirage](../scripts/leaderboard/draw.test.mjs) compare les quatre moyennes du rejeu isolé au bilan affiché par le jeu pour les stratégies au digesteur, au séparateur et au boudin. Il vérifie aussi le rejet d’une sortie écrite en dur et d’un programme qui reconnaît le site de la carte publique à son identifiant.
 
 ## Lire les résultats
 
@@ -66,11 +83,11 @@ Le [classeur](../scripts/leaderboard/replay.mjs) lance un processus par soumissi
 
 ## Étapes prévues avant un classement public
 
-Les niveaux ouverts au classement et la carte de la semaine ont besoin de variantes cachées. Les données d’origine figurent dans le dépôt. Rejouer les solutions avec d’autres relevés permet de vérifier qu’elles s’adaptent. Le protocole visé prévoit de calculer les moyennes par axe sur les variantes et de vérifier aussi la carte publique.
+Les étapes ci-dessous restent à organiser en ligne. Le tirage local suppose un organisateur de confiance et une horloge correcte.
 
 1. Un formulaire d’issue GitHub recueillera le programme. Une issue publique expose le code transmis. Il faudra le signaler au joueur avant l’envoi.
 2. Une Action de rejeu utilisera une version de confiance du simulateur et les graines de la compétition. Elle conservera les limites de tâches, de durée simulée et de temps réel et n’affichera aucun détail des variantes cachées.
 3. Une étape de publication séparée mettra à jour le JSON sur GitHub Pages. Le jeu pourra alors afficher un podium par axe et enrichir les histogrammes.
-4. La carte de la semaine sera publiée le lundi avec sa graine publique. Les variantes cachées seront tirées à la clôture.
+4. La carte de la semaine sera publiée le lundi avec sa graine publique. À la clôture, il faudra garantir un seul tirage pour toutes les soumissions et conserver ses graines dans un espace privé.
 
 Une équipe pourra utiliser un dépôt de classement dédié pour une compétition privée. La v1 ne prévoit ni comptes propres au jeu, ni serveur d’authentification, ni consultation en direct de la solution d’un autre joueur.

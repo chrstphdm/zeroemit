@@ -73,8 +73,8 @@ checks:
         - map/tiles/B04.json
         - map/tiles/C07.json
 hints:
-  - fr: "Regarde ce qui entre dans `channel.of`. Tu lui donnes un seul chemin, celui de A01. Les autres noms de fichiers suivent le même modèle."
-    en: "Look at what goes into `channel.of`. You give it just one path, the one for A01. The other filenames follow the same pattern."
+  - fr: "Compare les deux premiers chemins dans les exemples de `fromPath`. Quelle partie change pour trouver tous les fichiers `.txt` ? Ici, les relevés se terminent par `.json`."
+    en: "Compare the first two paths in the `fromPath` examples. Which part changes to match all the `.txt` files? Here the readings end in `.json`."
   - fr: "Dans le chemin, remplace le numéro de tuile par `*` pour accepter tous les noms. Utilise `fromPath` pour chercher les fichiers qui correspondent."
     en: "Replace the tile ID in the path with `*` to match any name. Use `fromPath` to look up all matching files."
   - fr: "`channel.fromPath('map/tiles/*.json')`, puis `view()`."
@@ -84,4 +84,4 @@ solution: |
       channel.fromPath('map/tiles/*.json').view()
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/channel.html#frompath
+  - https://docs.seqera.io/nextflow/reference/stdlib-namespaces/channel#frompath

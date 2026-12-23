@@ -73,4 +73,5 @@ solution: |
           .view { f -> "${f.baseName} (zone ${f.baseName[0]})" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#mix
+  - https://docs.seqera.io/nextflow/reference/operator#mix
+  - https://docs.seqera.io/nextflow/reference/operator#view

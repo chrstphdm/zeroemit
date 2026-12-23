@@ -69,8 +69,8 @@ checks:
   - uses_operator: splitCsv
   - uses_operator: filter
 hints:
-  - fr: "Ouvre `drone.csv` et compare les deux nombres de N04. À quel moment un record est-il battu ?"
-    en: "Open `drone.csv` and compare the two numbers for N04. What counts as breaking a record?"
+  - fr: "Pour N04, les deux colonnes de `drone.csv` indiquent 32. Compare `>` et `>=` dans la liste des opérateurs. Lequel laisserait passer un record égalé ?"
+    en: "Both columns in `drone.csv` read 32 for N04. Compare `>` and `>=` in the operator list. Which one would let a tie through?"
   - fr: "`splitCsv` lit les deux mesures comme du texte. Garde les conversions `toInteger()` pour comparer des nombres."
     en: "`splitCsv` reads both measurements as text. Keep the `toInteger()` conversions to compare numbers."
   - fr: "Dans `filter`, remplace `>=` par `>` pour exclure les égalités."
@@ -83,5 +83,5 @@ solution: |
           .view { row -> "${row.tile}: ${row.forever}" }
   }
 docs:
+  - https://docs.seqera.io/nextflow/reference/syntax#binary-expressions
   - https://docs.seqera.io/nextflow/reference/operator#filter
-  - https://docs.seqera.io/nextflow/reference/operator#splitcsv

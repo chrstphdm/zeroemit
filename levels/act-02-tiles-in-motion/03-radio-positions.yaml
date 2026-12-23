@@ -51,8 +51,8 @@ checks:
         - E01 in zone E
   - uses_operator: map
 hints:
-  - fr: Un fichier qui circule a des propriétés, dont `baseName`, son nom sans l'extension.
-    en: A file in a channel has properties, among them `baseName`, its name without the extension.
+  - fr: "Le message radio commence par `C01`. Regarde l’exemple de `baseName`. Que reste-t-il du chemin `map/tiles/C01.json` si tu lis cette propriété dans `map` ?"
+    en: "The radio message starts with `C01`. Look at the `baseName` example. What remains of `map/tiles/C01.json` when you read this property inside `map`?"
   - fr: "Une chaîne s'indexe comme une liste : `'C01'[0]` vaut `'C'`."
     en: "A string can be indexed like a list: `'C01'[0]` is `'C'`."
   - fr: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` avant `view()`."
@@ -64,4 +64,5 @@ solution: |
           .view()
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#map
+  - https://docs.seqera.io/nextflow/reference/operator#map
+  - https://docs.seqera.io/nextflow/reference/stdlib-types/path#basename-string

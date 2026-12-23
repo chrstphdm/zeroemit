@@ -210,8 +210,8 @@ checks:
       to: DIGEST
       count: 2
 hints:
-  - fr: "Suis les deux sorties du séparateur. Laquelle transporte le relevé du sol et laquelle transporte les boues ?"
-    en: "Follow the two outputs of the separator. Which one carries the soil reading and which one carries the sludge?"
+  - fr: "Dans l’exemple de `emit`, un seul appel ouvre deux sorties. Sur le même modèle, dessine les deux chemins qui partent de `SEPARATE`. Lequel empruntent les boues ?"
+    en: "In the `emit` example, one call gives you two outputs. Sketch the two paths out of `SEPARATE` the same way. Which path carries the sludge?"
   - fr: "Cherche le fichier sludge.json dans le bloc output de SEPARATE. Le nom après emit te permet de choisir cette sortie."
     en: "Find sludge.json in the output block of SEPARATE. The name after emit lets you select that output."
   - fr: "Dans le workflow, appelle DIGEST(separated.residue). Garde separated.treated pour afficher les relevés du sol."
@@ -260,4 +260,5 @@ solution: |
       remaining.view { meta, f -> "sludge ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
+  - https://docs.seqera.io/nextflow/process#naming-outputs
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows

@@ -83,5 +83,5 @@ solution: |
       }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/script.html
-  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html
+  - https://docs.seqera.io/nextflow/reference/stdlib-types/iterable#findall-condition-e---boolean----iterablee
+  - https://docs.seqera.io/nextflow/reference/stdlib-types/iterable#groupby-transform-e---k----mapkiterablee

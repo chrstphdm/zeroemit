@@ -58,8 +58,8 @@ checks:
         - "2"
   - exit: success
 hints:
-  - fr: "Commence par la première erreur de la console. Clique sur son numéro de ligne pour la retrouver dans le code. Relance après chaque correction."
-    en: "Start with the first console error. Click its line number to find it in the code. Run again after each fix."
+  - fr: "Clique sur le numéro de la première erreur dans la console. Dans la rubrique sur les boucles, quelle méthode parcourt la liste à la place du `for` ? Corrige cette boucle et relance."
+    en: "Click the line number of the first error in the console. In the section on loops, which method goes through the list in place of `for`? Fix that loop and run again."
   - fr: "Parcours les fiches avec `each` et remplace `switch` par `if` et `else`. La dernière ligne compte déjà les tuiles. Tu peux enlever le compteur `count` et nommer le paramètre de `findAll`."
     en: "Go through the sheets with `each` and replace `switch` with `if` and `else`. The last line already counts tiles. Remove the `count` counter and name the parameter of `findAll`."
   - fr: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, puis `readings.findAll { r -> r.oil > 0 }.size()`."
@@ -77,5 +77,5 @@ solution: |
       println(readings.findAll { r -> r.oil > 0 }.size())
   }
 docs:
-  - https://www.nextflow.io/docs/latest/strict-syntax.html
-  - https://www.nextflow.io/docs/latest/script.html
+  - https://docs.seqera.io/nextflow/strict-syntax#for-and-while-loops
+  - https://docs.seqera.io/nextflow/strict-syntax#switch-statements

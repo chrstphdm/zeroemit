@@ -134,8 +134,8 @@ checks:
           tile,action,before,after
           A03,hold,10,10
 hints:
-  - fr: "Suis dans le Flux les chemins qui sortent de DRONE. Quel fichier attend MOBILE ?"
-    en: "Follow the paths leaving DRONE in the Flow view. Which file does MOBILE expect?"
+  - fr: "Dans la page sur les appels, cherche `return value`. Suis ensuite les fichiers du drone dans le Flux. Quel appel produit le fichier attendu par `MOBILE` ?"
+    en: "Look for `return value` on the page about process calls. Then follow the drone’s files in the Flow. Which call produces the file that `MOBILE` expects?"
   - fr: "Le laboratoire ajoute la colonne action. Chaque tâche de LAB écrit son propre order.csv dans son dossier."
     en: "The lab adds the action column. Each LAB task writes its own order.csv in its own directory."
   - fr: "Dans le workflow, remplace MOBILE(samples) par MOBILE(orders)."
@@ -185,6 +185,5 @@ solution: |
           .view { row -> "${row.tile} ${row.action} ${row.before} -> ${row.after}" }
   }
 docs:
-  - https://docs.seqera.io/nextflow/process
-  - https://docs.seqera.io/nextflow/workflow
-  - https://docs.seqera.io/nextflow/reference/operator#splitcsv
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows
+  - https://docs.seqera.io/nextflow/process#input-files-path

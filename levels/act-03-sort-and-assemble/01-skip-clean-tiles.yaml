@@ -60,8 +60,8 @@ checks:
         - "B03: 24"
   - uses_operator: filter
 hints:
-  - fr: Deux tuiles s'affichent alors qu'elles restent sous le seuil. Lesquelles ?
-    en: Two tiles are printed although they stay within the threshold. Which ones?
+  - fr: "Dans la page de `filter`, trouve l’exemple qui garde les nombres impairs. Repère le test entre accolades. Ici, à quelle condition une tuile mérite-t-elle un arrêt ?"
+    en: "Find the `filter` example that keeps odd numbers. Look at the test between braces. What test would tell you whether a tile needs a stop?"
   - fr: "`filter` reçoit chaque relevé, comme `view` : la même expression donne sa pollution totale."
     en: "`filter` receives each reading, as `view` does: the same expression gives its total pollution."
   - fr: "`.filter { r -> r.pollutants.values().sum() > 10 }`, avant `view`."
@@ -78,4 +78,4 @@ solution: |
           .view { r -> "${r.tile}: ${r.pollutants.values().sum()}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#filter
+  - https://docs.seqera.io/nextflow/reference/operator#filter

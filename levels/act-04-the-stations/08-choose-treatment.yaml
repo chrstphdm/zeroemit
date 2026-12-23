@@ -145,8 +145,8 @@ checks:
       max_cost: 7
       max_remaining: 40
 hints:
-  - fr: "Les trois filtres du workflow isolent les relevés par polluant. Évite de traiter les trois tuiles à l'incinérateur."
-    en: "The three workflow filters separate readings by pollutant. Avoid incinerating all three tiles."
+  - fr: "D’après la définition de `filter`, que reste-t-il dans `plastics`, `oil` et `solvents` ? Suis ces trois canaux dans le Flux. Lequel alimente une station dans le code de départ ?"
+    en: "Using the definition of `filter`, work out what remains in `plastics`, `oil` and `solvents`. Trace all three channels in the Flow. Which of them feeds a station in the starter code?"
   - fr: "SIEVE(plastics), FILTER(solvents) et un traitement de oil peuvent être exécutés indépendamment. Sur le marais, DIGEST est efficace ; SEPARATE ou un boudin sont aussi possibles."
     en: "SIEVE(plastics), FILTER(solvents) and an oil treatment can run independently. On marsh soil, DIGEST is effective; SEPARATE or a boom also work."
   - fr: "Appelle SIEVE(plastics), DIGEST(oil) et FILTER(solvents), puis consulte les sorties traitées. Pour le filtre, accède à la sortie nommée treated."
@@ -245,5 +245,5 @@ solution: |
       filtered.treated.view { meta, _f -> meta.id }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
-  - https://www.nextflow.io/docs/latest/reference/operator.html#filter
+  - https://docs.seqera.io/nextflow/reference/operator#filter
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows

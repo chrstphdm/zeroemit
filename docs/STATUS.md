@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · 19, documentation du briefing (#203)
+
+Pour les 37 missions navigateur, le briefing affiche les liens nommés du pack. Le premier indice guide une recherche précise et les deux suivants restent disponibles hors ligne. Contrôle HTTP des 39 ancres sur 11 pages officielles et contrôle Chrome des 37 briefings, des liens, des 111 indices et des débriefs dans chaque langue. Svelte sans diagnostic. Les pages externes nécessitent un accès réseau.
+
 ### 23 décembre 2026 · prérequis CI de la campagne (#206)
 
 La [PR #205](https://github.com/chrstphdm/zeroemit/pull/205) a révélé deux échecs avant la recette distante. Le paquet Apptainer de l’ADR 0034 exige `libsubid4` et `libfuse3-3`, absents de l’image Ubuntu 26.04 utilisée par `ubuntu-latest`. Le contrôle natif utilise désormais Ubuntu 24.04. Le contrat BiomeRenderer construit également les déclarations de `@zeroemit/stations` importées par le jeu. Aucun contrôle supprimé.

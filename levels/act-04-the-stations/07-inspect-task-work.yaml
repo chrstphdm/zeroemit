@@ -85,8 +85,8 @@ checks:
             }
           }
 hints:
-  - fr: "Dans work, compare le fichier préparé avec celui que la commande essaie de lire. Le code de retour appartient à la tâche, pas au pipeline entier."
-    en: "In work, compare the staged file with the file the command tries to read. The exit code belongs to the task, not the whole pipeline."
+  - fr: "Dans l’exemple de `path`, retrouve `query_file` dans la commande. Ouvre ensuite le dossier de travail de la tâche en échec. La commande du tamis demande-t-elle le fichier reçu ?"
+    en: "Find `query_file` in the command in the `path` example. Now open the failed task’s work directory. Does the sieve command ask for the file it received?"
   - fr: "Le nom A01.json est écrit en dur. Une tâche qui reçoit A02.json n'a pas accès au fichier de la première tâche."
     en: "The name A01.json is hardcoded. A task receiving A02.json cannot access the first task's file."
   - fr: 'Remplace A01.json dans la commande par ${reading}, puis relance le pipeline.'
@@ -110,4 +110,4 @@ solution: |
       SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/process.html
+  - https://docs.seqera.io/nextflow/process#input-files-path

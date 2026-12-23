@@ -79,8 +79,8 @@ checks:
       lines: ["[L01, west, 16]", "[L02, west, 19]", "[L03, west, 24]", "[L04, east, 13]", "[L05, east, 12]", "[L06, east, 11]"]
   - uses_operator: join
 hints:
-  - fr: "Dans la console, cherche les deux lignes qui commencent par L05. Quel champ permet de les reconnaître, même si elles arrivent loin l’une de l’autre ?"
-    en: "Look for the two console lines that start with L05. Which field identifies them even if they arrive far apart?"
+  - fr: "Cherche les deux lignes de L05 dans la console. Compare les sorties des exemples de `mix` et de `join`. Lequel peut réunir les deux observations même si elles arrivent à des moments différents ?"
+    en: "Find both L05 lines in the console. Compare the output of the `mix` and `join` examples. Which operator can pair the observations even if they arrive at different times?"
   - fr: "`mix` laisse passer les deux lignes séparément. `join` cherche la même clé au début des deux listes et ne garde qu’une fois cette clé."
     en: "`mix` lets the two rows through separately. `join` matches the first item of each list and keeps that key just once."
   - fr: "Écris `branches.join(samples).view()`. Le bras vient de la liste de gauche, la mesure de celle de droite."
@@ -96,5 +96,5 @@ solution: |
       branches.join(samples).view()
   }
 docs:
-  - https://docs.seqera.io/nextflow/reference/operator#join
   - https://docs.seqera.io/nextflow/reference/operator#mix
+  - https://docs.seqera.io/nextflow/reference/operator#join

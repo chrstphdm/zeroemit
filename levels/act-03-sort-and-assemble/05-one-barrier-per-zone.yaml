@@ -60,8 +60,8 @@ checks:
         - "Zone B: [B01, B03]"
   - uses_operator: groupTuple
 hints:
-  - fr: "`groupTuple` regroupe sur le premier élément. Il faut donc des éléments qui commencent par la zone."
-    en: "`groupTuple` groups on the first element, so the items must start with the zone."
+  - fr: "Suis les lettres A, B et C dans le premier exemple de `groupTuple`. Elles se retrouvent dans la même liste. Quelle information doivent partager tes tuiles pour être réunies ainsi ?"
+    en: "Follow A, B and C in the first `groupTuple` example. They end up in the same list. What do your tiles need to have in common to form one list?"
   - fr: "Un `map` rend `[meta.zone, meta.id]`. Après `groupTuple`, chaque élément vaut `[zone, [tuiles…]]`."
     en: "A `map` returns `[meta.zone, meta.id]`. After `groupTuple`, each item is `[zone, [tiles…]]`."
   - fr: "`tiles.map { meta, _reading -> [meta.zone, meta.id] }.groupTuple().view { zone, ids -> \"Zone ${zone}: ${ids}\" }`."
@@ -77,4 +77,5 @@ solution: |
           .view { zone, ids -> "Zone ${zone}: ${ids}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#grouptuple
+  - https://docs.seqera.io/nextflow/reference/operator#grouptuple
+  - https://docs.seqera.io/nextflow/reference/operator#map

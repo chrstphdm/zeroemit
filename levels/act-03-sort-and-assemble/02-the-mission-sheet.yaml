@@ -63,8 +63,8 @@ checks:
         - "B03 (zone B, medium): B03.json"
   - uses_operator: splitCsv
 hints:
-  - fr: "Avec `header: true`, `splitCsv` lit la première ligne comme des noms de colonnes, et chaque ligne devient une map : `row.tile`, `row.zone`…"
-    en: "With `header: true`, `splitCsv` reads the first line as column names, and each row becomes a map: `row.tile`, `row.zone`…"
+  - fr: "La console traite les noms des colonnes comme une première mission. Compare les deux premiers exemples de `splitCsv`. Quelle option permet de lire une colonne par son nom ?"
+    en: "The console treats the column names as the first assignment. Compare the first two `splitCsv` examples. Which option lets you read a column by name?"
   - fr: "`file('map/tiles/A01.json')` donne le fichier d'un relevé. Un `map` peut rendre `[meta, fichier]`, avec la meta écrite comme une map : `[id: row.tile, zone: row.zone, priority: row.priority]`."
     en: "`file('map/tiles/A01.json')` gives a reading's file. A `map` can return `[meta, file]`, with the meta written as a map: `[id: row.tile, zone: row.zone, priority: row.priority]`."
   - fr: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, puis `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
@@ -77,4 +77,5 @@ solution: |
           .view { meta, reading -> "${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}" }
   }
 docs:
-  - https://www.nextflow.io/docs/latest/reference/operator.html#splitcsv
+  - https://docs.seqera.io/nextflow/reference/operator#splitcsv
+  - https://docs.seqera.io/nextflow/reference/operator#map

@@ -47,8 +47,8 @@ checks:
       lines:
         - "Tile A01, zone A: 42 units of oil"
 hints:
-  - fr: "Repère `tile` dans le code. La première fois, tu lui donnes la valeur `A01`. La seconde fois, tu veux que cette valeur apparaisse dans le message."
-    en: "Find `tile` in the code. First you give it the value `A01`. The second time you want that value to appear in the message."
+  - fr: "Dans la rubrique sur les guillemets, cherche le mot `interpolation`. Regarde les signes qui entourent le message de l’exemple. As-tu les mêmes autour de celui de `println` ?"
+    en: "Look for `interpolation` in the section on quotes. Which marks surround the example message? Compare them with the ones around your `println` message."
   - fr: "Regarde les deux signes qui entourent le message de `println`. Entre apostrophes, le texte reste tel quel, y compris `${tile}`."
     en: "Look at the marks around the message in `println`. Single quotes leave the text exactly as written, including `${tile}`."
   - fr: "Dans `println`, remplace les deux apostrophes autour du message par des guillemets doubles. Garde les trois expressions `${…}`."
@@ -61,4 +61,4 @@ solution: |
       println("Tile ${tile}, zone ${zone}: ${oil} units of oil")
   }
 docs:
-  - https://www.nextflow.io/docs/latest/script.html
+  - https://docs.seqera.io/nextflow/script#strings

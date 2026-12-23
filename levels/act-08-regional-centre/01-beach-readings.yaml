@@ -67,8 +67,8 @@ checks:
   - uses_operator: splitCsv
   - uses_operator: map
 hints:
-  - fr: "Compare la ligne de K06 dans `beaches.csv` à ce que tu lis dans la console. D’où vient le 20 ?"
-    en: "Compare the K06 row in `beaches.csv` with the console. Where does the 20 come from?"
+  - fr: "Retrouve l’exemple `header: true` dans `splitCsv`. Lis la ligne K06 de `beaches.csv` avec les noms des colonnes. À quelle mesure correspond le 20 affiché par la console ?"
+    en: "Find the `header: true` example under `splitCsv`. Read the K06 row in `beaches.csv` using the column names. Which measurement does the 20 in the console represent?"
   - fr: "Avec `header: true`, chaque nom de colonne te donne accès à une valeur de la ligne. Le premier élément de la paire, `row.tile`, convient déjà."
     en: "With `header: true`, column names give you the values in each row. The first item in the pair, `row.tile`, is already right."
   - fr: "Dans `map`, renvoie `[row.tile, row.forever]`. Le même `view` affichera la nouvelle mesure."

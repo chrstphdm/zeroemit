@@ -29,7 +29,13 @@ export interface RunOptions {
   /** Optional pure capability for the supported process subset; never a shell. */
   taskExecutor?: TaskExecutor;
   /** Aggregate resources of the level (`infrastructure`, ADR 0029): without it tasks are not limited and there is no clock. */
-  infrastructure?: { model: SimulatedExecutor; cpus: number; memory: string };
+  infrastructure?: {
+    model: SimulatedExecutor;
+    cpus: number;
+    memory: string;
+    /** Optional simulated per-task working set, only for a SLURM queue. */
+    minimumTaskMemory?: string;
+  };
   /** The launch line of the level (`launch` field): profiles of `-profile a,b` and `--name value` parameters. */
   launch?: { profile?: readonly string[]; params?: Readonly<Record<string, string | number | boolean>> };
 }
@@ -132,7 +138,14 @@ export function run(script: string, options: RunOptions = {}): RunResult {
       if (!Number.isSafeInteger(world.cpus) || world.cpus < 1 || world.cpus > 1024 || memory.bytes < 1) {
         throw new SimulationError("Simulated infrastructure requires 1 to 1024 CPUs and a positive memory capacity.");
       }
-      scheduler = new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, memory.bytes, world.model));
+      let minimum = 0;
+      if (world.minimumTaskMemory !== undefined) {
+        minimum = parseMemory(world.minimumTaskMemory, { line: 0, column: 0 }).bytes;
+        if (world.model !== "slurm" || minimum < 1 || minimum > memory.bytes) {
+          throw new SimulationError("minimumTaskMemory requires a simulated SLURM queue and a positive size within its memory capacity.");
+        }
+      }
+      scheduler = new Scheduler(new SimulatedCompletion(random), new ResourcePool(world.cpus, memory.bytes, world.model, minimum));
       result.simulatedExecutor = executor;
     }
     const network = new Network(random, tracer, scheduler);

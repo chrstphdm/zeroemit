@@ -109,6 +109,8 @@ export class ResourcePool {
     readonly cpus: number,
     readonly memory: number,
     readonly model: "local" | "slurm" = "local",
+    /** Simulated working set in bytes. Zero preserves the reservation-only model. */
+    readonly minimumTaskMemory = 0,
   ) {}
 
   fits(cpus: number, memory: number): boolean {

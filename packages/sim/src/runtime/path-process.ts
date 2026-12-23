@@ -23,6 +23,9 @@ export type TaskResponse =
   | { readonly kind: "error"; readonly message: string; readonly exitCode?:number; readonly stdout?:string; readonly stderr?:string }
   | { readonly kind: "unsupported"; readonly message: string };
 export type TaskExecutor = (request: TaskRequest) => TaskResponse;
+
+/** An explicit failing exit from the task capability, distinct from a staging or output error. */
+class TaskExitError extends ScriptError {}
 export interface ProducedFile {
   readonly path: string;
   readonly content: string;
@@ -201,10 +204,15 @@ export class PathProcesses {
     const schedule:TaskSchedule={process:name,maxForks:p.maxForks,directives:p.directives,taskSettings:{},events:[]};
     let taskIndex=0;
     this.schedules.push(schedule);
-    type Pending={value:Value;item:number;index:number;resource?:{value:Value;item:number};threshold?:{value:Value;item:number};need?:{cpus:number;memory:number;resolved:ResolvedTask}};
+    type Pending={value:Value;item:number;index:number;attempt?:1|2;resource?:{value:Value;item:number};threshold?:{value:Value;item:number};need?:{cpus:number;memory:number;resolved:ResolvedTask}};
     const pending:Pending[]=[];
     let arrivals=0;
     const pool=this.network.scheduler.resources;
+    const minimum = pool?.minimumTaskMemory ?? 0;
+    const strategy = p.directives["errorStrategy"] ?? "terminate";
+    if (minimum && strategy !== "terminate" && strategy !== "retry") {
+      throw new UnsupportedFeature("A simulated memory failure with an error strategy other than terminate or retry", at);
+    }
     let active=0,ended=false,closed=false;
     const complete=(value:Value,item:number,task:number,index:number,resource?:{value:Value;item:number},threshold?:{value:Value;item:number},early?:ResolvedTask)=>{
       let metadata:Record<string,string>|undefined;
@@ -268,7 +276,10 @@ export class PathProcesses {
       this.diagnostics.push(diagnostic);
       try {
       if (response.kind === "unsupported") throw new UnsupportedFeature(response.message,at);
-      if (response.kind === "error") throw new ScriptError(response.message,at);
+      if (response.kind === "error") {
+        if (response.exitCode) throw new TaskExitError(response.message, at);
+        throw new ScriptError(response.message, at);
+      }
       const files=p.outputs.map(o=>{
         if(!Object.hasOwn(response.files,o.name)||typeof response.files[o.name]!=="string")
           throw new ScriptError("Missing output file(s) '"+o.name+"' expected by process '"+name+"'",at);
@@ -311,7 +322,11 @@ export class PathProcesses {
       if(p.resource!==null&&entry.resource)inputValues[p.resource]=entry.resource.value;
       if(p.threshold!==null&&entry.threshold)inputValues[p.threshold]=entry.threshold.value;
       if(p.meta!==null&&Array.isArray(entry.value)&&isMap(entry.value[0]!))inputValues[p.meta]=entry.value[0];
-      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},entry.index,inputValues);
+      const resolved=resolveTask({process:name,directives:p.parsed,config:this.config(),evaluate:this.evaluate},
+        entry.index, inputValues, minimum ? entry.attempt ?? 1 : undefined);
+      if (minimum && strategy === "retry" && resolved.settings["maxRetries"] !== 1) {
+        throw new UnsupportedFeature("Simulated retry with maxRetries other than 1", at);
+      }
       const cpus=typeof resolved.settings["cpus"]==="number"?resolved.settings["cpus"]:1;
       const memory=typeof resolved.settings["memory"]==="number"?resolved.settings["memory"]:0;
       const task=name+" ("+(typeof resolved.settings["tag"]==="string"?resolved.settings["tag"]:entry.index)+")";
@@ -337,8 +352,25 @@ export class PathProcesses {
         schedule.events.push({process:name,task,phase:"start",active,time:this.network.scheduler.now});
         const settle=(phase:"finish"|"error")=>{active--;pool!.release(need.cpus,need.memory);schedule.events.push({process:name,task,phase,active,time:this.network.scheduler.now});};
         this.network.deferTask(()=>{
-          try{complete(entry.value,entry.item,task,entry.index,entry.resource,entry.threshold,need.resolved);}
-          catch(error){settle("error");throw error;}
+          const shortfall = need.memory < minimum;
+          try {
+            if (shortfall) {
+              // No command, files, diagnostic or exit code are invented for a game constraint.
+              schedule.taskSettings[task] = need.resolved.settings;
+              throw new SimulationError(`Simulated SLURM task ${name} requested ${new MemoryUnit(need.memory).text()} but needs ${new MemoryUnit(minimum).text()}.`, at);
+            }
+            complete(entry.value,entry.item,task,entry.index,entry.resource,entry.threshold,need.resolved);
+          } catch (error) {
+            settle("error");
+            if (!minimum || strategy !== "retry" || entry.attempt === 2 || !(shortfall || error instanceof TaskExitError)) throw error;
+            // Keep the same input lineage and task.index, but re-evaluate all
+            // dynamic directives before competing for the released resources.
+            entry.attempt = 2;
+            delete entry.need;
+            pending.push(entry);
+            pool!.wake();
+            return;
+          }
           settle("finish");
           pool!.wake();
         },SIMULATED_TASK_MS);

@@ -49,6 +49,7 @@ class TaskMap extends Map<MapKey, Value> {
     private readonly source: TaskSource,
     private readonly index: number,
     private readonly inputs: Readonly<Record<string, Value>>,
+    private readonly attempt: 1 | 2,
   ) {
     super();
     const labels = source.directives.labels;
@@ -72,7 +73,7 @@ class TaskMap extends Map<MapKey, Value> {
     if (typeof key !== "string" || !KNOWN.has(key)) throw new UnsupportedFeature(`\`task.${String(key)}\` (the simulator reads ${[...KNOWN].join(", ")})`);
     switch (key) {
       case "attempt":
-        return 1;
+        return this.attempt;
       case "process":
         return this.source.process;
       case "index":
@@ -120,8 +121,10 @@ export interface ResolvedTask {
 }
 
 /** Resolves every setting of one task. `index` counts the tasks of the process from 1. */
-export function resolveTask(source: TaskSource, index: number, inputs: Readonly<Record<string, Value>>): ResolvedTask {
-  const task = new TaskMap(source, index, inputs);
+export function resolveTask(source: TaskSource, index: number, inputs: Readonly<Record<string, Value>>, attempt?: 1 | 2): ResolvedTask {
+  const task = new TaskMap(source, index, inputs, attempt ?? 1);
+  // Keep the original scheduler snapshots for levels without a retry model.
+  if (attempt !== undefined) task.resolved["attempt"] = attempt;
   for (const key of SETTINGS) task.get(key);
   return { task, settings: task.resolved };
 }

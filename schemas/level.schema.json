@@ -530,6 +530,41 @@
           {
             "type": "object",
             "required": [
+              "queue_window"
+            ],
+            "properties": {
+              "queue_window": {
+                "type": "object",
+                "required": [
+                  "max_in_flight",
+                  "completed",
+                  "deadline_ms"
+                ],
+                "properties": {
+                  "max_in_flight": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "completed": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "deadline_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
               "task_retry"
             ],
             "properties": {

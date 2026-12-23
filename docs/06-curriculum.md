@@ -96,7 +96,7 @@ Indice : à l'échelle du pays, un gradient vers l'amont.
 1. **A** 2 000 tuiles : passer à l'exécuteur `slurm` par un profil, sans toucher au pipeline.
 2. **A** Demander les bonnes ressources par station : `cpus`, `memory`, `time`, `queue`.
 3. **R** L'extracteur est tué par manque de mémoire sur les grosses tuiles : `memory { 4.GB * task.attempt }`, `errorStrategy 'retry'`.
-4. **O** Trop de petites tâches saturent la file : `queueSize`, `submitRateLimit`, regrouper les tuiles par lot ; meilleure durée.
+4. **O** Partager la file avec une autre équipe. Régler `executor.queueSize` pour finir à temps sans empiéter sur ses places. Le débit de soumission et le regroupement par lots restent à étudier.
 5. **O** Réserver juste ce qu'il faut : minimiser le coût sans faire échouer de tâches.
 6. **A** (bonus, local réel) Lancer le pipeline sur le cluster SLURM en conteneurs.
 

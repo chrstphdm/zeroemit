@@ -1,0 +1,168 @@
+id: three-slots
+act: 8
+order: 4
+kind: optimize
+mode: browser
+title:
+  fr: Une botte dans le panier
+  en: A boot in the basket
+story:
+  fr: >
+    Dans le panier du drone, une petite botte jaune. Rachel la vide en riant.
+    « Toi aussi, tu avais perdu la gauche. » Tu revois le bateau en liège
+    coincé entre les racines et le retour à cloche-pied. Sous le saule, la mousse
+    est revenue. Six relevés arrivent de l’amont, de N01 à N06. Le centre répartit ses six
+    cœurs entre ton équipe et une autre.
+    Vous avez droit à trois tâches à la fois, y compris celles en attente dans
+    la file SLURM. Dans la simulation, chaque tâche prend un cœur pendant une seconde.
+  en: >
+    There’s a little yellow boot in the drone’s basket. Rachel tips out the water,
+    laughing. “You lost the left one too.” You remember the cork boat stuck
+    between the roots and hopping all the way home. The foam is back under the
+    willow. Six readings come in from upstream, N01 to N06.
+    The centre shares six cores between your crew and another team. You can have
+    three tasks in flight at a time, including any waiting in SLURM.
+    In the simulation each task takes one core for one second.
+goal:
+  fr: >
+    Dans `cluster`, règle `executor.queueSize` pour finir en 2 s simulées avec trois places au plus.
+  en: >
+    Set `executor.queueSize` in `cluster` to finish in 2 simulated seconds using at most three slots.
+debrief:
+  fr: >
+    Deux séries de trois. Sur les quatre premières berges, le relevé reste proche
+    des 31 unités du saule. Entre N04 et N05, il passe de 32 à 47.
+    Rachel suit la rivière du doigt. « Entre les deux, c’est le pont des ateliers. »
+  en: >
+    Two groups of three. The first four readings are close to the 31 units
+    you found at the willow. Between N04 and N05 the reading jumps from 32 to 47.
+    Rachel traces the river with her finger. “The workshop bridge sits right between them.”
+concepts: [profiles, queueSize]
+launch: {profile: [cluster]}
+infrastructure: {model: slurm, cpus: 6, memory: '12 GB'}
+map:
+  threshold: 10
+  tiles:
+    - {tile: N01, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 31}}
+    - {tile: N02, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 30}}
+    - {tile: N03, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: N04, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 32}}
+    - {tile: N05, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 47}}
+    - {tile: N06, zone: N, terrain: sand, pollutants: {plastics: 20, forever: 48}}
+starter:
+  main.nf: &main |
+    process SIEVE {
+        input:
+        path reading
+
+        output:
+        path 'treated.json'
+
+        script:
+        """
+        station sieve --in ${reading} --out treated.json
+        """
+    }
+
+    workflow {
+        readings = channel.fromPath('map/tiles/*.json')
+        SIEVE(readings).view { f ->
+            def t = new groovy.json.JsonSlurper().parseText(f.text)
+            "${t.tile}: ${t.pollutants.forever}"
+        }
+    }
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+            executor.queueSize = 1
+        }
+    }
+checks:
+  - exit: success
+  - queue_window: {max_in_flight: 3, completed: 6, deadline_ms: 2000}
+  - view:
+      unordered: true
+      lines: ["N01: 31", "N02: 30", "N03: 32", "N04: 32", "N05: 47", "N06: 48"]
+  - task_outputs:
+      name: treated.json
+      contents:
+        - |
+          {
+            "tile": "N01",
+            "zone": "N",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 31
+            }
+          }
+        - |
+          {
+            "tile": "N02",
+            "zone": "N",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 30
+            }
+          }
+        - |
+          {
+            "tile": "N03",
+            "zone": "N",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 32
+            }
+          }
+        - |
+          {
+            "tile": "N04",
+            "zone": "N",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 32
+            }
+          }
+        - |
+          {
+            "tile": "N05",
+            "zone": "N",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 47
+            }
+          }
+        - |
+          {
+            "tile": "N06",
+            "zone": "N",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 48
+            }
+          }
+hints:
+  - fr: "Lance le profil tel quel. Sous les vérifications, compare le nombre de tâches en parallèle et la durée simulée. Combien de fois le tamis doit-il attendre sa place ?"
+    en: "Run the profile as it stands. In the checks, compare peak parallel tasks and simulated time. How often does the sieve have to wait for a slot?"
+  - fr: "Avec deux places, il faut trois séries pour six relevés. La valeur 0 enlève la limite. Le centre compte sur toi pour laisser des places à l’autre équipe."
+    en: "With two slots, six readings take three rounds. Zero removes the limit. The centre is counting on you to leave slots for the other crew."
+  - fr: "Dans le profil `cluster`, remplace `executor.queueSize = 1` par `executor.queueSize = 3`. Les trois places seront réutilisées à la seconde suivante."
+    en: "In the `cluster` profile, change `executor.queueSize = 1` to `executor.queueSize = 3`. The same three slots are used again in the next second."
+solution:
+  main.nf: *main
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+            executor.queueSize = 3
+        }
+    }
+docs:
+  - https://docs.seqera.io/nextflow/reference/config/executor
+  - https://docs.seqera.io/nextflow/config#config-profiles

@@ -72,3 +72,26 @@ it("does not allow a resource request to leak into the default execution", () =>
     expect(checks.at(-1)).toMatchObject({ kind: "profile", ok: false });
   }
 });
+
+it("meets the deadline without borrowing slots or leaking queueSize out of the cluster profile", () => {
+  const parsed = parseLevel(readFileSync(new URL("../../../../levels/act-08-regional-centre/04-three-slots.yaml", import.meta.url), "utf8"));
+  if (!parsed.ok) throw Error("Invalid queue window");
+  const lesson = parsed.level;
+  const source = levelSource(lesson);
+  const exercise = (config: string, seed = 0) => runLevel({ ...program(source, config), infrastructure: lesson.infrastructure!,
+    launch: lesson.launch!, checks: lesson.checks, seed });
+  expect(source.editable).toBe("nextflow.config");
+  for (const [size, peak, seconds] of [[0, 6, 1], [1, 1, 6], [2, 2, 3], [3, 3, 2], [4, 4, 2]] as const) {
+    for (let seed = 0; seed < 20; seed++) {
+      const { result, checks } = exercise(source.starter.replace("queueSize = 1", "queueSize = " + size), seed);
+      expect(result.producedFiles).toHaveLength(6);
+      expect(checks.at(-1)).toEqual({ kind: "profile", tasks: 6, peak, seconds, ok: true });
+      expect(checks.every(c => c.ok)).toBe(size === 3);
+    }
+  }
+  for (const substitute of ["", "// executor.queueSize = 3", "process.cpus = 2", "executor.queueSize = 6\n        process.cpus = 2"]) {
+    const { checks } = exercise(source.solution.replace("executor.queueSize = 3", substitute));
+    expect(checks.find(c => c.kind === "queue-window")?.ok).toBe(false);
+  }
+  expect(exercise("executor.queueSize = 3\n" + source.solution).checks.every(c => c.ok)).toBe(false);
+});

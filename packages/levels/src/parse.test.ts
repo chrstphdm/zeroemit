@@ -199,6 +199,16 @@ describe("parseLevel", () => {
     const parsed = parseLevel(text(() => {}));
     if (!parsed.ok) throw Error(JSON.stringify(parsed.issues));
     expect(parsed.level.infrastructure).toEqual(world);
+    const window = { queue_window: { max_in_flight: 3, completed: 6, deadline_ms: 2000 } };
+    expect(parseLevel(text(l => l["checks"] = [window])).ok).toBe(true);
+    for (const change of ["profile", "model", "limit"]) {
+      expect(parseLevel(text(l => {
+        l["checks"] = [structuredClone(window)];
+        if (change === "profile") delete l["launch"];
+        if (change === "model") l["infrastructure"] = { ...world, model: "local" };
+        if (change === "limit") l["checks"][0].queue_window.max_in_flight = 0;
+      })).ok).toBe(false);
+    }
     for (const variant of ["starter", "solution"] as const) {
       expect(levelFiles(parsed.level, variant).get("nextflow.config"))
         .toEqual(source(variant === "solution" ? "slurm" : "local")["nextflow.config"]);

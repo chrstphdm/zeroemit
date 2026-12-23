@@ -156,6 +156,13 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
     // and stdout come from the same main.nf under the verified local default.
     const slurmConfig = slurm ? inspectSlurm(dir, launch) : undefined;
     for (const check of checks) {
+      if ("queue_window" in check) {
+        const setting = slurmConfig?.withProfile.find(line => line.startsWith("executor.queueSize = "));
+        const limit = Number(setting?.split(" = ")[1]);
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > check.queue_window.max_in_flight) {
+          throw new Error("The native SLURM profile must explicitly limit the number of tasks to the team's quota");
+        }
+      }
       if (!("task_request" in check)) continue;
       const expected = check.task_request;
       const actual = slurmConfig?.taskSettings;

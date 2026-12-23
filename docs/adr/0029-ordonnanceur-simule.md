@@ -49,3 +49,7 @@ Les PR 1 à 3 du plan (directives, `task.*`, configuration, profil) donnent déj
 Le propriétaire a validé séparément le profil SLURM de 8.1, les demandes de ressources de 8.2 et la relance de 8.3. Les profils sont résolus par Nextflow avec et sans sélection. Aucun travail n'est envoyé à un cluster. En 8.2, la certification refuse les demandes de ressources qui débordent sur le profil par défaut.
 
 En 8.3, `conformance/check-retry.ts` provoque un échec local contrôlé et compare les deux tentatives, les réservations de 4 puis 8 Go et la sortie unique à celles du simulateur. Le seuil de 6 Go est une règle de l'exercice. Le jeu n'invente ni diagnostic système ni code de sortie pour une tentative qui manque de mémoire. La console distingue ce motif simulé du nom du processus qui échoue. Le numéro de tentative interne ne sert jamais de numéro d'entrée Nextflow.
+
+### Limite de l’exécuteur en 8.4
+
+Le 23 décembre 2026, le propriétaire a autorisé `executor.queueSize` dans le profil SLURM. Le réglage porte sur l’ensemble de la file simulée. La valeur résolue est vérifiée avec Nextflow 26.10.7 avec et sans sélection du profil. La durée reste simulée. Le débit de soumission et le cloud attendent leur propre décision.

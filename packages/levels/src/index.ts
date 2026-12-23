@@ -46,3 +46,4 @@ export { checkSharedResource, type SharedResourceSpec } from "./shared-resource.
 
 export { checkTaskLink, type TaskLinkSpec } from "./task-link.js";
 export { checkTaskRequest, checkTaskRetry } from "./task-request.js";
+export { checkQueueWindow, queueMetrics } from "./queue-window.js";

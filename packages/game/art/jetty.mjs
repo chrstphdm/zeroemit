@@ -143,7 +143,7 @@ save('jetty');
 // A three-quarter view. The open mesh conveyor runs between the floats.
 // Origin (64, 56) is at the waterline directly below the mast.
 function skimmer(running) {
-  const { box, line, dot, save }=canvas(128,80,palette);
+  const { box, line, dot, save, pixels }=canvas(128,80,palette);
   for (let j=0;j<13;j++) {
     for(let k=0;k<6;k++) {
       const x=34+pick(64),y=56+j;
@@ -215,6 +215,74 @@ function skimmer(running) {
   line(37,39,66,42,1);line(37,38,66,41,38);
   for(let i=0;i<4;i++) box(39+i*5,50+Math.floor(i/2),3,2,1);
   save(running?'skimming':'moored',true);
+  return pixels;
 }
-skimmer(false);
+const hull=skimmer(false);
 skimmer(true);
+
+// Upstream, looking through willow branches at the skimmer's first catch
+// of the day. The boat is the same one; the bank and the light have changed.
+for (let x=0;x<width;x++) {
+  for (let y=0;y<height;y++) {
+    if (y<49) dot(x,y,5);
+    else if (y<68) dot(x,y,25);
+    else if (x<236 || x>410) dot(x,y,18);
+  }
+}
+for(let x=0;x<width;x+=9) crown(x,40+pick(15),13+pick(10),24+pick(3));
+for(let i=0;i<1200;i++) {
+  const x=pick(width),y=68+pick(94);
+  if (x<265 || x>400) box(x,y,2+pick(14),1,[16,19,20,20,21,24,25][pick(7)]);
+}
+for(const x of [193,219,438,476]) {
+  for (let y=0;y<79;y++) {
+    const left=x+Math.round(10*Math.sin(y/22));
+    box(left,y,17,1,8);box(left+4,y,10,1,9);box(left+10,y,3,1,11);
+  }
+  for (let i=0;i<60;i++) {
+    const left=x+pick(108)-51;
+    const length=75-Math.floor(Math.abs(left-x)*.65)-pick(32);
+    for(let y=0;y<length;y++) {
+      const dx=left+Math.round(Math.sin(y/17)*6);
+      dot(dx,y,25);
+      if (pick(4)) box(dx+pick(3)-1,y,2,2,26+pick(4));
+    }
+  }
+  for (let j=0;j<52;j++)box(x-28+pick(58),77+pick(6),2+pick(9),1,44+pick(3));
+}
+for(let i=0;i<hull.length;i++){
+  if(hull[i]) dot(251+i%128,26+Math.floor(i/128),hull[i]);
+}
+// Yellow rubber boot, dark sole, red trim, toe pointing out of the basket.
+const boot=[
+  '#############',
+  '#RRRRRRRRRRR#',
+  '#RRRRRRRRRRR#',
+  '.#oooyyywwy#.',
+  '.#oooyyywwy#.',
+  '.#oooyyywwy#.',
+  '.#oooyyywwy#.',
+  '.#oooyyywwy#.',
+  '.#oooyyywwy#.',
+  '.#oooyyyywy#.',
+  '.#oooyyyyyy#.',
+  '.#oooyyyyyyy#.',
+  '.#oooyyyyyyyy####.',
+  '.#oooyyyyyyyywwww##',
+  '.#ooyyyyyyyyyyyywww#',
+  '.#ooyyyyyyyyyyyyyyy#',
+  '.#ooooooooyyyyyyyyy#',
+  '.###################',
+  '.#RRRRR##RRRRRRRRR#.',
+  '.######..#########..',
+];
+boot.forEach((row,y)=>[...row].forEach((key,x)=>{
+  if(key!=='.') dot(330+x,55+y,{'#':1,R:33,o:36,y:37,w:38}[key]);
+}));
+// Frame the basket close enough for the toe of the boot to read on a laptop.
+const closeUp=canvas(320,130,palette);
+for(let y=0;y<130;y++) {
+  const offset=(y+6)*width+160;
+  closeUp.pixels.set(pixels.subarray(offset,offset+320),y*320);
+}
+closeUp.save('willow');

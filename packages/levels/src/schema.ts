@@ -98,6 +98,13 @@ export const TaskOutputsCheck = Type.Object({
     emit: Type.Optional(Type.String({pattern:"^[A-Za-z_][A-Za-z0-9_]*$"})),
   }, closed),
 }, closed);
+export const QueueWindowCheck = Type.Object({
+  queue_window: Type.Object({
+    max_in_flight: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    completed: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    deadline_ms: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+  }, closed),
+}, closed);
 export const TaskRetryCheck = Type.Object({
   task_retry: Type.Object({
     process: Identifier,
@@ -166,7 +173,7 @@ export const LaunchViewCheck = Type.Object({
   }, closed),
 }, closed);
 
-export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskRetryCheck, TaskRequestCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
+export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, QueueWindowCheck, TaskRetryCheck, TaskRequestCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
 
 /** Aggregate resources of the workstation or simulated queue (ADR 0028/0029). */
 export const Infrastructure = Type.Object(

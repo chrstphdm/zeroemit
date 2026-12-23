@@ -1,4 +1,4 @@
-import type { Check, Infrastructure, Launch } from "@zeroemit/levels";
+import { queueMetrics, type Check, type Infrastructure, type Launch } from "@zeroemit/levels";
 import { lintScript, resolveConfig, resolveExecutor, run } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
 import { challengeHost, treatmentScore } from "./competition.js";
@@ -41,21 +41,15 @@ export function runLevel(request: {
     let localByDefault = false;
     try {
       const config = files["nextflow.config"] ?? "";
-      const outsideProfile = request.checks.some(c => "task_request" in c) &&
-        resolveConfig(config).some(line => /^process\..*\b(cpus|memory|time|queue) = /.test(line));
+      const defaults = resolveConfig(config);
+      const outsideProfile = (request.checks.some(c => "task_request" in c) &&
+        defaults.some(line => /^process\..*\b(cpus|memory|time|queue) = /.test(line))) ||
+        (request.checks.some(c => "queue_window" in c) && defaults.some(line => line.startsWith("executor.queueSize = ")));
       localByDefault = resolveExecutor(config) === "local" && !outsideProfile;
     } catch {
       // An unsupported or invalid default profile cannot earn certification.
     }
-    const events = result.taskSchedules?.flatMap(schedule => schedule.events) ?? [];
-    let active = 0, peak = 0, milliseconds = 0, tasks = 0;
-    for (const event of events.sort((a, b) => (a.time ?? 0) - (b.time ?? 0) ||
-        Number(a.phase === "start") - Number(b.phase === "start"))) {
-      active += event.phase === "start" ? 1 : -1;
-      peak = Math.max(peak, active);
-      milliseconds = Math.max(milliseconds, event.time ?? 0);
-      if (event.phase === "finish") tasks++;
-    }
+    const { tasks, peak, milliseconds } = queueMetrics(result.taskSchedules ?? []);
     checks.push({ kind: "profile", tasks, peak, seconds: milliseconds / 1000,
       ok: localByDefault && result.status === "success" && result.simulatedExecutor === "slurm" && tasks > 0 });
   }

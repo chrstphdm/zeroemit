@@ -20,6 +20,10 @@
       if (!launch) return t(lang, "checkDefaultView");
       return t(lang, "checkLaunchView", { options: launchArgs(launch).join(" ") });
     }
+    if ("queue_window" in check) {
+      const rule = check.queue_window;
+      return t(lang, "queueWindow", { count: rule.completed, limit: rule.max_in_flight, seconds: rule.deadline_ms / 1000 });
+    }
     if ("task_retry" in check) return t(lang, "taskRetry", { name: check.task_retry.process });
     if ("task_request" in check) return t(lang, "taskRequest", { name: check.task_request.process });
     if ("task_link" in check) return t(lang,"checkTaskLink",{from:check.task_link.from,to:check.task_link.to,n:check.task_link.count});

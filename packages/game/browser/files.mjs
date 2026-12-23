@@ -107,6 +107,28 @@ try {
     await solve.click();
     await success.waitFor();
     assert.equal(await page.locator(".console .err").count(), 0);
+    await page.locator(".success-actions button").click();
+    await page.locator(".head .num").filter({hasText:"8.4"}).waitFor();
+    await layout();
+    await page.locator(".briefing img").evaluate(img => img.decode());
+    assert.match(await page.locator(".briefing img").getAttribute("src"), /willow/);
+    await shot("willow");
+    assert.match(await editor.innerText(), /executor.queueSize = 1/);
+    const starter = await editor.innerText();
+    const end = page.getByRole("button", { name: lang === "fr" ? "Aller à la fin" : "Go to the end" });
+    for (const [limit, duration] of [[1, 6], [4, 2], [3, 2]]) {
+      if (limit !== 1) await replace(starter.replace("queueSize = 1", "queueSize = " + limit));
+      await run.click();
+      await end.click();
+      const last = page.locator(".checks .check").last();
+      await last.locator("p.state").waitFor();
+      const summary = await last.innerText();
+      assert.match(summary, new RegExp((lang === "fr" ? limit + " en parallèle" : "up to " + limit) + ".*" + duration + " s"));
+      assert.equal(await success.count(), limit === 3 ? 1 : 0);
+      assert.equal(await page.locator(".checks .check.ko").count(), limit === 3 ? 0 : 1);
+    }
+    await page.locator(".checks").scrollIntoViewIfNeeded();
+    await shot("slots");
     await page.goto(new URL("#/close-the-chain", process.env.GAME_URL).href);
     for (let i=1;i<=3;i++) {
       await page.locator(".head .num").filter({hasText:"5."+i}).waitFor();

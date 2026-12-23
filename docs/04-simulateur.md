@@ -371,7 +371,7 @@ profiles {
 }
 ```
 
-Sans `-profile`, Nextflow applique `standard` si ce profil existe. Avec `-profile cluster`, il applique uniquement le profil demandé à la configuration de base. Les cas `config/queue-base`, `config/queue-profile` et `config/queue-name` comparent les réglages résolus à la sortie de `nextflow config -flat` sur la version épinglée. Ils ne soumettent aucune tâche. La fonction `resolveExecutor` lit le choix global dans `process.executor` ou `executor.name`. Le simulateur refuse les réglages contradictoires, les exécuteurs par sélecteur et les options de file telles que `executor.queueSize` pour SLURM.
+Sans `-profile`, Nextflow applique `standard` si ce profil existe. Avec `-profile cluster`, il applique uniquement le profil demandé à la configuration de base. Les cas `config/queue-base`, `config/queue-profile` et `config/queue-name` comparent les réglages résolus à la sortie de `nextflow config -flat` sur la version épinglée. Ils ne soumettent aucune tâche. La fonction `resolveExecutor` lit le choix global dans `process.executor` ou `executor.name`. Le simulateur refuse les réglages contradictoires, les exécuteurs par sélecteur et les options de file non couvertes comme `executor.submitRateLimit` pour SLURM.
 
 Le simulateur vérifie que le choix correspond à `infrastructure.model` avant d’appeler le workflow. Une incompatibilité produit une erreur de simulation. Une fois la file sélectionnée, `RunResult.simulatedExecutor` vaut `slurm`. Les capacités `cpus` et `memory` forment une réserve commune à tous les processus, gérée par le même ordonnanceur que le poste local. Chaque processus admet la première tâche en attente qui tient dans cette réserve, dans la limite de `maxForks`. La fin d’une tâche libère ses ressources et réveille les processus qui attendent. Une demande supérieure à la capacité totale provoque une erreur de simulation.
 
@@ -398,6 +398,12 @@ Dans ce modèle, seule la stratégie littérale `retry` permet une reprise avec 
 Chaque tentative admise a son propre numéro dans `taskSchedules`. Les événements `start`, `error` et `finish` indiquent le temps simulé. Le champ `taskSettings` donne `attempt` et la mémoire demandée en octets. L’insuffisance simulée n’exécute aucune commande et ne produit aucun fichier, diagnostic de commande ou code de sortie. Seule la tentative réussie émet une valeur dans le flux. La trace v2 conserve son format et ses événements.
 
 La [documentation Nextflow sur les directives dynamiques](https://docs.seqera.io/nextflow/process) décrit la réévaluation de la mémoire à chaque tentative. Après `pnpm build`, lance `node conformance/check-retry.ts` avec la version épinglée de Nextflow. Le [cas synthétique](../conformance/retry/main.nf) utilise l’exécuteur local et écrit une ligne de texte avant de sortir volontairement avec le code 42 à la première tentative. La sonde compare les demandes de 4 puis 8 Go, les tentatives, les codes de sortie, les contenus des deux répertoires de travail et la seule valeur publiée. Elle ne sature aucune mémoire et ne soumet aucune tâche à un cluster.
+
+### Places dans la file en 8.4
+
+Le réglage [`executor.queueSize`](https://docs.seqera.io/nextflow/reference/config/executor) plafonne le nombre de tâches que l’exécuteur prend en charge simultanément, tous processus confondus. La limite de la grille vaut 100 par défaut. Zéro retire ce plafond. Le simulateur accepte un entier de 0 à 2 147 483 647 sur SLURM. Une tâche doit aussi tenir dans les ressources disponibles et respecter `maxForks` pour son processus. La simulation agrégée ne distingue pas un travail soumis en attente d’un travail affecté à un nœud.
+
+En 8.4, le centre autorise trois places. Six tâches d’une seconde sur six cœurs prennent deux secondes simulées avec trois places. Quatre places donnent le même temps mais dépassent le quota. Une demande de deux cœurs pourrait produire le même pic avec une file non bornée. Le contrôle vérifie donc à la fois le plafond explicite du profil et les événements de la simulation.
 
 ### Cloud batch simulé (prévu)
 

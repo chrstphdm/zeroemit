@@ -79,6 +79,10 @@ const UI = {
   openFile: { fr: "Fichier affiché", en: "Displayed file" },
   profileEditor: { fr: "Éditeur, nextflow.config", en: "Editor, nextflow.config" },
   readOnly: { fr: "Lecture seule", en: "Read only" },
+  queueWindow: {
+    fr: "{count} tâches en {seconds} s simulées avec {limit} places au plus",
+    en: "{count} tasks in {seconds} simulated seconds with at most {limit} slots",
+  },
   taskRetry: { fr: "Relancer {name} avec la mémoire demandée", en: "Retry {name} with the requested memory" },
   taskRequest: { fr: "Cœurs, mémoire, temps et file demandés par {name}", en: "Cores, memory, time and queue requested by {name}" },
   nextBrowserAct: { fr: "Accès direct ·", en: "Jump to" },

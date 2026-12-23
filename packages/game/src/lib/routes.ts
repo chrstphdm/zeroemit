@@ -44,6 +44,7 @@ export const routes: Readonly<Record<string, Place>> = {
   "regional-queue": mill,
   "retry-upstream": place(212, 285, "Saule du bras ouest", "West branch willow"),
   "station-resources": place(309, 368, "Confluent des deux bras", "River fork"),
+  "three-slots": bridge,
 };
 
 export const landmarks = [

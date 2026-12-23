@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskRequest, checkTaskRetry, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { checkQueueWindow, compareTaskOutputs, checkTaskConcurrency, checkTaskRequest, checkTaskRetry, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
@@ -108,6 +108,8 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       expect(checkSharedResource(check.shared_resource,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("task_resources" in check) {
       expect(checkTaskResources(check.task_resources,result.producedFiles??[],result.trace).ok).toBe(true);
+    } else if ("queue_window" in check) {
+      expect(checkQueueWindow(check.queue_window, result.simulatedQueueSize, result.taskSchedules ?? [])).toBe(true);
     } else if ("task_retry" in check) {
       expect(checkTaskRetry(check.task_retry, result.taskSchedules ?? []).ok).toBe(true);
     } else if ("task_request" in check) {
@@ -241,6 +243,11 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
           checkLevel(parsed.level, script, result);
           if (infrastructure?.model === "slurm") expect(result.simulatedExecutor).toBe("slurm");
           for (const check of parsed.level.checks) {
+            if ("queue_window" in check) {
+              // Native Nextflow resolves the limit. Only the simulator owns the clock.
+              expect(want.slurmConfig?.withProfile).toContain(`executor.queueSize = ${result.simulatedQueueSize}`);
+              expect(want.slurmConfig?.withoutProfile).toEqual([]);
+            }
             if ("task_retry" in check) {
               const retry = check.task_retry;
               const attempts = result.taskSchedules!.filter(s => s.process === retry.process)

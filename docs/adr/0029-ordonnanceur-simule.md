@@ -53,3 +53,9 @@ En 8.3, `conformance/check-retry.ts` provoque un échec local contrôlé et comp
 ### Limite de l’exécuteur en 8.4
 
 Le 23 décembre 2026, le propriétaire a autorisé `executor.queueSize` dans le profil SLURM. Le réglage porte sur l’ensemble de la file simulée. La valeur résolue est vérifiée avec Nextflow 26.10.7 avec et sans sélection du profil. La durée reste simulée. Le débit de soumission et le cloud attendent leur propre décision.
+
+### Refus de la seconde tâche sur un poste local
+
+Décision du propriétaire du 23 décembre 2026 ([#137](https://github.com/chrstphdm/zeroemit/issues/137), [#209](https://github.com/chrstphdm/zeroemit/pull/209)). Dans le seul cas `second` de la sonde d’admission, `maxForks 1` et `cpus { 5 * task.index }` demandent successivement 5 et 10 CPU sur un poste qui en propose 8. Nextflow 26.10.7 refuse toujours `P (2)` pour cette demande de 10 CPU. Sur six exécutions locales, trois journaux montrent un arrêt avant la soumission de `P (1)`. Les trois autres montrent la soumission et un fichier `r.txt` contenant `P a` suivi d’un saut de ligne. La présence du fichier ne prouve pas que la tâche s’est terminée normalement.
+
+La sonde accepte ces deux seules sorties natives pour ce cas. Elle vérifie la tâche refusée, les capacités et la cause exacte. Le simulateur conserve son ordre déterministe et doit produire le fichier de la première tâche. Les quatre autres cas gardent une comparaison stricte. Aucune modification du moteur, des empreintes ou des niveaux.

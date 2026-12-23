@@ -497,6 +497,8 @@ Le contrat opt-in et ses limitations sont décrits dans [act4-first-process.md](
 
 Après `pnpm build`, lancer manuellement `node conformance/check-resource-admission.ts` avec la version épinglée de Nextflow. Cette sonde donne au vrai exécuteur local les capacités du poste de référence via `executor.cpus` et `executor.memory`. Dans le jeu, c’est le niveau qui fournit ces capacités via `infrastructure`. La sonde ne vérifie pas la modification de la capacité du poste par le joueur.
 
-Les cinq cas vérifient les refus CPU et mémoire, l’utilisation de la capacité exacte, le refus de la deuxième tâche après libération d’une place et une demande de 4,5 Go fixée par profil pour une tâche étiquetée. Le contrôle compare les fichiers effectivement produits et, en cas de refus, le message jusqu’à la cause.
+Les cinq cas vérifient les refus CPU et mémoire, l’utilisation de la capacité exacte, le refus de la deuxième tâche sur un poste de huit CPU et une demande de 4,5 Go fixée par profil pour une tâche étiquetée. Le contrôle compare les fichiers effectivement produits et, en cas de refus, le message jusqu’à la cause.
+
+Pour le seul cas `second`, Nextflow peut interrompre l’exécution avant que la première tâche écrive son fichier. La sonde accepte alors zéro fichier ou le seul fichier de la première tâche. Le simulateur écrit toujours ce fichier. Les deux doivent refuser la seconde tâche qui demande 10 CPU sur 8 ([ADR 0029](adr/0029-ordonnanceur-simule.md)).
 
 Lorsqu’une tâche rend ses ressources, le simulateur réveille les processus dans l’ordre de leur inscription. Chacun parcourt ses entrées en attente et peut laisser passer une tâche qui tient dans les ressources libres. La graine départage les fins simultanées. Ce modèle ne garantit aucun ordre global d’arrivée. La seconde simulée par tâche est une convention de jeu. Les instants sont dans `taskSchedules`. Sans infrastructure, le mode historique garde son ordre et fonctionne sans horloge.

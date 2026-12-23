@@ -69,8 +69,8 @@ hints:
     en: "Two names begin with `A02_`. Their endings let you match them with the pattern `*_{before,after}.json`."
   - fr: "Chaque jeton contient un numéro de tuile et une liste de deux fichiers classés par nom. Dans cet ordre, `after` vient avant `before`."
     en: "Each token holds a tile ID and two files sorted by name. That puts `after` ahead of `before`."
-  - fr: "`channel.fromFilePairs('map/pairs/*_{before,after}.json')`, puis `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
-    en: "`channel.fromFilePairs('map/pairs/*_{before,after}.json')`, then `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
+  - fr: "Passe `'map/pairs/*_{before,after}.json'` à `channel.fromFilePairs`, puis ajoute `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
+    en: "Pass `'map/pairs/*_{before,after}.json'` to `channel.fromFilePairs`, then add `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
 solution: |
   workflow {
       channel.fromFilePairs('map/pairs/*_{before,after}.json')

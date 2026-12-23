@@ -48,8 +48,8 @@ hints:
     en: "Look at `reading.tile`. The dot lets you pick a field on the sheet. All three readings you need belong to `reading.pollutants`."
   - fr: "Lis chaque mesure avec un second point. Une clé absente donne `null`. Pour vérifier la présence de la clé elle-même, utilise `containsKey`."
     en: "Use a second dot for each reading. A missing key gives you `null`. To check for the key itself, use `containsKey`."
-  - fr: "`reading.pollutants.oil`, puis `.metals`, puis `.solvents`, puis `reading.pollutants.containsKey('solvents')`."
-    en: "`reading.pollutants.oil`, then `.metals`, then `.solvents`, then `reading.pollutants.containsKey('solvents')`."
+  - fr: "Commence par `println(reading.pollutants.oil)`. Fais de même avec `metals` et `solvents`. Pour la dernière ligne, appelle `containsKey('solvents')` sur `reading.pollutants` et affiche le résultat."
+    en: "Start with `println(reading.pollutants.oil)`. Do the same for `metals` and `solvents`. On the last line, call `containsKey('solvents')` on `reading.pollutants` and print the result."
 solution: |
   workflow {
       def reading = [tile: 'A01', zone: 'A', pollutants: [oil: 42, metals: 8]]

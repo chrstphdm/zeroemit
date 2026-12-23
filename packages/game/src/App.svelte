@@ -861,6 +861,12 @@
     white-space: nowrap;
   }
 
+  .hints :global(code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+  }
+
   .actions {
     display: flex;
     align-items: center;

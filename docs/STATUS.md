@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 08, Linux AMD64 et Codespaces.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 09, récit et progression pédagogique.
 
 ## Historique des jalons
 
@@ -34,6 +34,14 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 08 · Reprise sur Linux AMD64 (#68)
+
+Sur Ubuntu 24.04 AMD64 émulé par QEMU, CLI et niveaux de `350d159`, la méthode documentée en `81f5082` conserve 300 fichiers de la partie macOS, dont le succès de 6.1, le brouillon et le premier indice de 7.1. Le diagnostic passe. Construction à froid du SIF par la CLI et réemploi vérifié par SHA-256, taille, inode et date. Trois tâches en 7.1 et six en 7.2, sans échec, et les réussites sont enregistrées. VM supprimée.
+
+Nextflow tourne avec `NXF_OPTS="-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=3"`. En 7.2, après six tâches réussies, la première exécution de nf-test est restée occupée plus de 100 s avant le début de la suite. Relance complète réussie avec `NFT_JAVA_ARGS="-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=3 -Xmx1g"`. Cause non établie, aucune performance matérielle déduite. Codespaces et son essai débutant reportés en 19 à la demande du propriétaire (`1a8835d`). Aucun accès distant ou push.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-7999149841)
 
 ### 2026-12-23 — V1 · Étape 07 · Recette technique des 51 missions (#68, #97, #137)
 

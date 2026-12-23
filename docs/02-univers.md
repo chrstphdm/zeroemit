@@ -16,6 +16,10 @@ Le joueur développe des logiciels et découvre Nextflow. Il reste pour aider so
 
 Au premier démarrage du tamis en 4.1, le joueur entend le tapis par le téléphone de Rachel. En 4.2, le joueur rétablit les identifiants dans les résultats du tamis. Rachel peut enfin lire la destination A02 et lancer le drone de surface, qui collecte les déchets flottants. Son trajet relève du récit. Seuls les résultats du tamis modifient les mesures du sol dans ces missions. La liaison avec les appareils est propre à l’univers du jeu.
 
+Les prélèvements du pont des ateliers en 8.5 sont faits sous la pluie. Les Roches rejoignent la rivière en amont du pont et le Pré la rejoint sous le pont. Dans le carnet du pont, P désigne les six flacons. Dans celui des ruisseaux, les lettres P et R désignent les deux cours d’eau. Les identifiants sont propres au lot. À la parcelle, le joueur suivait les fiches du sol. Les flacons du pont mesurent l’eau.
+
+En 10.1, par temps sec, le ruisseau des Roches passe de 2 à 38 sur la traversée de la friche. En 10.3, sous la pluie, le trop-plein du bassin rejoint le ruisseau et le relevé aval atteint 56. La nuit des photos était pluvieuse. Le gardien consignait les vidanges clandestines du temps de l’usine. Les techniciens isolent le trop-plein. Les prélèvements du drone attestent le retour à 2, le reçu atteste la collecte de 24 unités dans les filtres et il en reste 36 confinées sur place. La surveillance continue.
+
 Rachel ne peut pas envoyer le camion partout le même jour. Le seuil de tournée sert à fixer les priorités. Une tuile peut encore contenir de l’huile sans recevoir le camion. Selon la mission, Rachel compare la quantité d’un polluant ou le total par tuile. Après traitement, elle peut aussi fixer une cible ou un plafond par polluant. La parcelle affiche uniquement la consigne utile à la mission. Les cases arrondies ne permettent pas de placer un trait de seuil exact.
 
 - **La carte** est découpée en **tuiles**. Chaque tuile a un relevé : un petit fichier JSON (identifiant, zone, type de terrain, polluants et concentrations).

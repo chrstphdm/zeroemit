@@ -113,11 +113,11 @@ Indice : la flotte remonte le gradient ; le budget oblige à choisir.
 
 ## Acte 10 — La source (le dénouement · pipeline final · local · ~3 niveaux)
 
-Dénouement : la source.
+Dans la campagne de développement, la clôture de 8.5 mène à 10.1 puis à 10.3. Le cloud et la mission 10.2 sont reportés.
 
 1. **A** Les résultats de tous les actes pointent vers l'amont : construire le pipeline complet (modules, sous-workflows, conteneurs, tests).
 2. **A** Le lancer avec trois profils : local, slurm (simulé ou cluster en conteneurs), cloud (configuration validée, exécution simulée).
-3. **O** Traiter la source elle-même et atteindre *zero emit* sur toute la carte ; dénouement de l'histoire.
+3. **O** À la prochaine pluie, isoler la source et certifier le bilan des cinq sites. La mission contrôle les quantités confinées, les filtres collectés et le trop-plein.
 
 ## Défi permanent — la carte de la semaine
 

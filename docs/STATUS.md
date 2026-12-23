@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 10, direction artistique et Flux.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 11, confort de l’interface de bureau.
 
 ## Historique des jalons
 
@@ -34,6 +34,14 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 10 · Carte et Flux (#68)
+
+Le confluent de 8.2 se trouvait dans un champ. La révision locale `61dc113` aligne le repère sur les deux bras de la rivière et conserve la même carte entre les six actes. Le parcours de capture attend le décodage du fond. Revue `275712c`.
+
+Les 37 missions et les écrans d’acte passent en français et en anglais, incluant la progression, le départ et l’arrêt du drone, l’option de réduction du mouvement et les six itinéraires. Chrome confirme la navigation à 1 100 × 600 et le repli SVG. Svelte et 113 tests ciblés passent. Les 4 143 positions de la console et du rendu concordent sur trois graines par mission. Captures locales conservées. Les longs graphes demandent un défilement ou un agrandissement. Aucun essai humain à ce stade. Aucun code envoyé. Suite en 11 sur les panneaux et l’accessibilité.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/issues/68#issuecomment-7999717736)
 
 ### 2026-12-23 — V1 · Étape 09 · Finir dans le jeu (#68)
 

@@ -392,7 +392,13 @@ for (const { file, level } of pack.levels) {
   for (const check of level.checks) {
     if (!("launch_view" in check)) continue;
     const { launch, lines, unordered = false } = check.launch_view;
-    const variant = sortedIf(unordered, await run(prepare, [check], launch));
+    const extra = check.launch_view.extra_tile;
+    const variantLevel = extra
+      ? { ...level, map: { ...level.map, tiles: [...level.map.tiles, extra] } }
+      : level;
+    const variant = sortedIf(unordered, await run(async dir => {
+      await writeLevelFiles(variantLevel, "solution", dir);
+    }, [check], launch));
     const expected = unordered ? [...lines].sort() : lines;
     if (variant.exit !== 0 || JSON.stringify(variant.stdout) !== JSON.stringify(expected)) {
       throw new Error(`${key}: launch_view ${launchArgs(launch).join(" ")} expected ${JSON.stringify(expected)}, got ${JSON.stringify(variant)}`);

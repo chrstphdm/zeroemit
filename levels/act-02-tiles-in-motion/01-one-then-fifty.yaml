@@ -22,12 +22,12 @@ goal:
 debrief:
   fr: >
     « Huit fichiers, Rachel. J’ai tout reçu. » Un grésillement, puis sa voix.
-    « Et si demain je t’en envoie cinquante ? » Tant qu’ils arrivent dans le même dossier
-    au format JSON, ton programme les trouvera.
+    « Et si demain je t’en envoie cinquante ? » Elle t’envoie une fiche d’essai, C07.
+    Tu relances le même script. Neuf chemins, dont celui de C07.
   en: >
     “Eight files, Rachel. I got them all.” A burst of static, then her voice.
-    “What if I send you fifty tomorrow?” As long as they arrive in the same folder
-    as JSON files, your program will find them.
+    “What if I send you fifty tomorrow?” She sends a test reading, C07.
+    You run the same script again. Nine paths, including C07.
 concepts: [channel-of, fromPath, view]
 map:
   threshold: 10
@@ -57,6 +57,19 @@ checks:
         - map/tiles/B03.json
         - map/tiles/B04.json
   - uses_operator: fromPath
+  - launch_view:
+      extra_tile: { tile: C07, zone: C, terrain: clay, pollutants: { plastics: 3 } }
+      unordered: true
+      lines:
+        - map/tiles/A01.json
+        - map/tiles/A02.json
+        - map/tiles/A03.json
+        - map/tiles/A04.json
+        - map/tiles/B01.json
+        - map/tiles/B02.json
+        - map/tiles/B03.json
+        - map/tiles/B04.json
+        - map/tiles/C07.json
 hints:
   - fr: "Regarde ce qui entre dans `channel.of`. Tu lui donnes un seul chemin, celui de A01. Les autres noms de fichiers suivent le même modèle."
     en: "Look at what goes into `channel.of`. You give it just one path, the one for A01. The other filenames follow the same pattern."

@@ -1,4 +1,4 @@
-import { queueCpuMilliseconds, queueMetrics, type Check, type Infrastructure, type Launch } from "@zeroemit/levels";
+import { TILES_DIR, tileJson, type Tile, queueCpuMilliseconds, queueMetrics, type Check, type Infrastructure, type Launch } from "@zeroemit/levels";
 import { lintScript, resolveConfig, resolveExecutor, run } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
 import { challengeHost, treatmentScore } from "./competition.js";
@@ -15,8 +15,9 @@ export function runLevel(request: {
   infrastructure?: Infrastructure;
 }) {
   const { code, files, seed, infrastructure } = request;
-  const execute = (launch?: Launch) => run(code, {
-    files, seed, taskExecutor: executeStationTask,
+  const execute = (launch?: Launch, extra?: Tile) => run(code, {
+    files: extra ? { ...files, [`${TILES_DIR}/${extra.tile}.json`]: tileJson(extra) } : files,
+    seed, taskExecutor: executeStationTask,
     ...(infrastructure === undefined ? {} : { infrastructure }),
     ...(launch === undefined ? {} : { launch }),
   });

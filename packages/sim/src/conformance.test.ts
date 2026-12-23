@@ -85,8 +85,10 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       else expect(result.viewLines).toEqual(lines);
     } else if ("launch_view" in check) {
       const { launch, lines, unordered } = check.launch_view;
+      const extra = check.launch_view.extra_tile;
+      const variantLevel = extra ? { ...level, map: { ...level.map, tiles: [...level.map.tiles, extra] } } : level;
       const variant = run(code, {
-        files: Object.fromEntries(levelFiles(level, "solution")),
+        files: Object.fromEntries(levelFiles(variantLevel, "solution")),
         seed: result.seed,
         taskExecutor: executeStationTask,
         ...(level.infrastructure === undefined ? {} : { infrastructure: level.infrastructure }),

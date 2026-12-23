@@ -11,11 +11,11 @@ story:
   fr: >
     Le séparateur retire moins d’huile sur l’argile que sur le sable. Or, sur
     chaque fiche de mission, la console affiche `null` pour le terrain. Au cadastre, tu
-    retrouves les numéros de tuiles dans `cadastre.csv`. Il y en a même un de plus, C07.
+    retrouves les numéros de tuiles dans `cadastre.csv`. Tu reconnais aussi C07, la fiche d’essai de Rachel.
   en: >
     The separator removes different amounts of oil from sand and clay. Yet the console
     shows `null` for the terrain on every mission slip. At the land registry you find the
-    same tile IDs in `cadastre.csv`, plus one extra, C07.
+    same tile IDs in `cadastre.csv`, plus C07 from Rachel’s test file.
 goal:
   fr: "Avec `join`, retrouve le terrain de chaque tuile de la mission."
   en: "Use `join` to find the terrain for each tile on the trip."

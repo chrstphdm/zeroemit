@@ -169,6 +169,7 @@ export const Launch = Type.Object(
 export const LaunchViewCheck = Type.Object({
   launch_view: Type.Object({
     launch: Type.Optional(Launch),
+    extra_tile: Type.Optional(Tile),
     lines: Type.Array(Type.String(), { minItems: 1 }),
     unordered: Type.Optional(Type.Boolean()),
   }, closed),

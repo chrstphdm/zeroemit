@@ -24,6 +24,17 @@ function issues(text: string): LevelIssue[] {
 }
 
 describe("launch_view", () => {
+  it("only accepts new tile IDs with a matching zone in a replay", () => {
+    const replay = (tile: string, zone: string) => variant(l => {
+      const extra_tile = { tile, zone, terrain: "sand", pollutants: { oil: 3 } };
+      l["checks"] = [{ launch_view: { extra_tile, lines: ["extra"] } }];
+    });
+    expect(parseLevel(replay("C07", "C")).ok).toBe(true);
+    expect(issues(replay("A01", "A"))[0]?.path).toBe("/checks/0/launch_view/extra_tile/tile");
+    expect(issues(replay("C07", "A"))[0]?.path).toBe("/checks/0/launch_view/extra_tile/zone");
+    expect(parseLevel(replay("../C07", "C")).ok).toBe(false);
+  });
+
   it("accepts defaults and independent launch options", () => {
     const text = variant((l) => {
       l["checks"] = [

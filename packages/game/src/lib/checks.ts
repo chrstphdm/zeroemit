@@ -3,7 +3,7 @@
  * every check, passed or not, with a line-by-line comparison for the output
  * checks, so the screen can say exactly what is missing.
  */
-import { checkQueueWindow, checkTaskRetry, checkTaskRequest, compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch } from "@zeroemit/levels";
+import { checkQueueWindow, checkTaskRetry, checkTaskRequest, compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch, type Tile } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
 import type { Score } from "./competition.js";
 import { hasPreparedCulture } from "./compost-lineage.js";
@@ -66,12 +66,12 @@ export function evaluateChecks(
   script: Ast.ScriptNode | null,
   run: RunResult,
   initialFiles: Readonly<Record<string, string>> = {},
-  replay?: (launch?: Launch) => RunResult,
+  replay?: (launch?: Launch, extra?: Tile) => RunResult,
 ): CheckResult[] {
   return checks.map((check): CheckResult => {
     if ("launch_view" in check) {
       const { launch, lines, unordered } = check.launch_view;
-      const variant = run.status === "success" ? replay?.(launch) : undefined;
+      const variant = run.status === "success" ? replay?.(launch, check.launch_view.extra_tile) : undefined;
       const ok = variant?.status === "success" && compareLines(lines, variant.viewLines, unordered === true).ok;
       return { kind: "launch-view", ok };
     }

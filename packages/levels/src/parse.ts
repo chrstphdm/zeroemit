@@ -159,6 +159,14 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
   level.checks.forEach((check, i) => {
     if ("launch_view" in check) {
       if (level.mode !== "browser") out.push(issue(["checks", i, "launch_view"], "'launch_view' is for browser levels only"));
+      const extra = check.launch_view.extra_tile;
+      if (extra) {
+        const path = ["checks", i, "launch_view", "extra_tile"];
+        if (extra.zone !== extra.tile[0]) out.push(issue([...path, "zone"], "zone does not match the extra tile"));
+        if (seen.has(extra.tile) || generated.has(`${TILES_DIR}/${extra.tile}.json`)) {
+          out.push(issue([...path, "tile"], "the extra tile must be new"));
+        }
+      }
       if (check.launch_view.launch?.profile !== undefined && !hasConfig) {
         out.push(issue(["checks", i, "launch_view", "launch", "profile"], "'launch.profile' needs a 'config' or a nextflow.config file in both starter and solution"));
       }

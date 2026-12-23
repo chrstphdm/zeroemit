@@ -104,6 +104,8 @@ Chaque vérification est un objet à une seule clé, son type.
 
 Chaque contrôle `launch_view` relance le code du joueur dans le worker après un lancement principal réussi. Il reprend les fichiers initiaux, l’infrastructure et la graine. Son champ `launch` remplace toutes les options du lancement principal. Sans ce champ, les valeurs par défaut du script et de la configuration s’appliquent. Un profil exige une configuration dans le niveau.
 
+Le champ facultatif `launch_view.extra_tile` ajoute une fiche au seul lancement de contrôle. Elle suit le format d’une tuile de la carte, avec un identifiant inédit et une zone correspondante. Le simulateur et le rejeu natif génèrent le même JSON. La mission 2.1 exige ainsi que la liste inclue un nouveau fichier C07 sans toucher au programme. Le joueur voit les huit fiches originales dans le Flux et le verdict du second essai dans les vérifications.
+
 Pour vérifier deux paramètres, prévoir un lancement sans options puis faire varier chaque paramètre séparément en conservant la valeur de l’autre. Chaque lancement doit réussir et produire les lignes attendues. Seul son verdict apparaît dans les contrôles. La console, les fichiers et la trace restent ceux du lancement principal. Tous les lancements partagent le délai du worker. Ces contrôles ne définissent aucune variante de classement.
 
 L’enregistreur natif exécute la solution dans un dossier neuf pour chaque contrôle et compare directement sa sortie aux lignes du YAML. Seul le lancement principal est enregistré dans `runs.json`. Éviter les `println` dans la solution de référence car Nextflow les mêle à `view` sur la sortie standard.

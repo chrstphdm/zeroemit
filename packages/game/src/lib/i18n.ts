@@ -155,6 +155,7 @@ const UI = {
   lineShort: { fr: "la ligne s'arrête là", en: "the line stops here" },
   extraOne: { fr: "1 ligne obtenue en trop, à voir dans la console", en: "1 extra line, see the console" },
   extraMany: { fr: "{n} lignes obtenues en trop, à voir dans la console", en: "{n} extra lines, see the console" },
+  checkExtraTile: { fr: "{title} · ajout de {tile}", en: "{title} · {tile} added" },
   checkDefaultView: { fr: "Sortie de `view` sans options de lancement", en: "`view` output without launch options" },
   checkLaunchView: { fr: "Sortie de `view` avec `{options}`", en: "`view` output with `{options}`" },
   checkUses: { fr: "Le code utilise `{op}`", en: "The code uses `{op}`" },

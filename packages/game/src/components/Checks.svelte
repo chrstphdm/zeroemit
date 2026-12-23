@@ -18,9 +18,11 @@
 
   function title(check: Check): string {
     if ("launch_view" in check) {
-      const { launch } = check.launch_view;
-      if (!launch) return t(lang, "checkDefaultView");
-      return t(lang, "checkLaunchView", { options: launchArgs(launch).join(" ") });
+      const { launch, extra_tile } = check.launch_view;
+      const title = launch
+        ? t(lang, "checkLaunchView", { options: launchArgs(launch).join(" ") })
+        : t(lang, "checkDefaultView");
+      return extra_tile ? t(lang, "checkExtraTile", { title, tile: extra_tile.tile }) : title;
     }
     if ("queue_window" in check) {
       const rule = check.queue_window;

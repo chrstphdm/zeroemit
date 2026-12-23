@@ -1,4 +1,4 @@
-/** Compare local executor admission with the simulator, including the tasks that ran before a refusal. */
+/** Compare local executor admission with the simulator, including files written before a refusal (ADR 0029). */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -25,8 +25,8 @@ try {
   const cases = [
     { name: "cpus", directive: "cpus 12", resource: "CPUs" },
     { name: "memory", directive: "memory '6 GB'", resource: "memory" },
-    { name: "exact", directive: "cpus 8\n    memory '4 GB'", completed: 1 },
-    { name: "second", directive: "maxForks 1\n    cpus { 5 * task.index }", resource: "CPUs", completed: 1, two: true },
+    { name: "exact", directive: "cpus 8\n    memory '4 GB'", simulatedWrites: 1 },
+    { name: "second", directive: "maxForks 1\n    cpus { 5 * task.index }", resource: "CPUs", simulatedWrites: 1, two: true },
     {
       name: "profile", directive: "tag 'batch'\n    memory '1 GB'", resource: "memory",
       config: `profiles {
@@ -41,7 +41,7 @@ try {
 `,
     },
   ];
-  for (const { name, directive, config, resource, two, completed = 0 } of cases) {
+  for (const { name, directive, config, resource, two, simulatedWrites = 0 } of cases) {
     const cwd = mkdtempSync(join(root, name));
     const script = `process P {
     ${directive}
@@ -66,8 +66,11 @@ ${config ?? ""}
     const output = invoke(cwd, ["-q", "run", "main.nf", ...profile], resource ? 1 : 0);
     const files = readdirSync(join(cwd, "work"), { recursive: true, encoding: "utf8" });
     const native = files.filter((file) => basename(file) === "r.txt")
-      .map((file) => readFileSync(join(cwd, "work", file), "utf8").trim());
-    assert.deepEqual(native, completed ? ["P a"] : [], output);
+      .map((file) => readFileSync(join(cwd, "work", file), "utf8"));
+    const expected = simulatedWrites ? ["P a\n"] : [];
+    // ADR 0029: rejecting P (2) can abort the native run before P (1) is submitted.
+    // Even when P (1) wrote its file, its task need not have completed.
+    if (name !== "second" || native.length !== 0) assert.deepEqual(native, expected, output);
 
     // The level supplies the simulated host. Only task configuration belongs to the player.
     const simulated: string[] = [];
@@ -77,21 +80,25 @@ ${config ?? ""}
       taskExecutor: ({ script }) => {
         const match = /^echo '(P [ab])' > r\.txt$/.exec(script);
         assert(match, script);
-        simulated.push(match[1]!);
-        return { kind: "success", files: { "r.txt": match[1]! + "\n" } };
+        const text = match[1]! + "\n";
+        simulated.push(text);
+        return { kind: "success", files: { "r.txt": text } };
       },
     });
-    assert.deepEqual(simulated, native, result.error?.message);
+    assert.deepEqual(simulated, expected, result.error?.message);
     if (resource) {
       const refusal = /Error executing process > 'P \([^)]+\)'\n\nCaused by:\n  Task requirement exceeds available [^\n]+/.exec(output);
       assert(refusal && refusal[0].includes(`available ${resource} --`), output);
+      if (name === "second") {
+        assert.equal(refusal[0], "Error executing process > 'P (2)'\n\nCaused by:\n  Task requirement exceeds available CPUs -- req: 10; avail: 8");
+      }
       assert.equal(result.error?.kind, "script", result.error?.message);
       // Only the simulator appends a teaching hint after the cause.
       assert.equal(result.error.message.split("\n", 4).join("\n"), refusal[0]);
     } else {
       assert.equal(result.status, "success", result.error?.message);
     }
-    console.log(`Nextflow ${pinned} and simulator agree on ${name}: ${completed} completed, ${resource ?? "no"} refusal.`);
+    console.log(`Nextflow ${pinned} ${name}: ${native.length} native file(s), ${simulated.length} simulated file(s), ${resource ?? "no"} refusal.`);
   }
 } finally {
   rmSync(root, { recursive: true, force: true });

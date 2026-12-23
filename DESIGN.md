@@ -286,7 +286,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Boîte de dialogue.** `<dialog>` modale, seulement quand un choix détruit des données (l'import qui remplace) : papier, rayon 10px, `--shadow-pop`, fond voilé d'encre à 32 %. Titre 20px, un tableau de deux lignes entre filets, une explication en encre 2, puis les actions à droite : Annuler sans contour, l'action destructive en pilule à contour, le choix sûr en pilule d'encre pleine, focalisé à l'ouverture. Jamais de vert : ce n'est pas l'action principale du jeu.
 
-**Focus de l'éditeur.** CodeMirror n'a pas de contour : quand l'éditeur a le focus, la barre du fichier prend un filet de 2px à la teinte d'acte, et le nom `main.nf` passe à cette teinte.
+**Focus de l'éditeur.** CodeMirror n'a pas de contour : quand l'éditeur a le focus, la barre du fichier prend un filet de 2px à la teinte d'acte, et le nom `main.nf` passe à cette teinte. Le retour visuel à la ligne, désactivé par défaut, se règle dans la barre du fichier (Alt+Z, Option+Z sur Mac) et le navigateur mémorise ce choix sans modifier le code.
 
 **Annonces.** Pilules d'encre en bas au centre, empilées (nouvelle version, import fait, autre onglet, stockage refusé), qui se posent avec `settle` ; les annonces passagères partent après 5 s et sont aussi lues par la région `aria-live`. Seule l'annonce de nouvelle version porte une action : un bouton « Recharger » en pilule de papier, à l'intérieur de la pilule d'encre, avec un anneau de focus blanc.
 

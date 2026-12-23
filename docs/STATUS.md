@@ -35,6 +35,14 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · 19, contrôle natif de l’éditeur (#137, #208, #209)
+
+Le propriétaire accepte les deux résultats natifs de la sonde `second`. Le refus de `P (2)` doit toujours porter sur 10 CPU demandés pour 8 disponibles. Sur six essais avec Nextflow 26.10.7, trois ont écrit `P a` et trois ont interrompu la session avant soumission de `P (1)`. Auparavant, le test exigeait le fichier dans tous les cas. Il le vérifie désormais octet par octet quand il est présent. Le simulateur doit toujours le produire. Les autres cas restent stricts. Les 17 tests d’admission et la sonde native passent. [Amendement de l’ADR 0029](https://github.com/chrstphdm/zeroemit/pull/209).
+
+### 23 décembre 2026 · 19, retour visuel à la ligne (#204)
+
+Désactivé au départ, le retour visuel se règle dans la barre du fichier ou avec Alt + Z (Option + Z sur Mac). Le navigateur retient le choix si le stockage est disponible. Les fichiers fournis en lecture seule gardent leur présentation. Chrome à 1 100 × 600 en français et en anglais vérifie la largeur, la sélection, l’annulation, le changement de fichier et la persistance. Le test simule aussi les positions AZERTY et QWERTY de Z sur Mac. Architecture, typage, Svelte et 1 184 tests Vitest réussis.
+
 ### 23 décembre 2026 · 19, documentation du briefing (#203)
 
 Pour les 37 missions navigateur, le briefing affiche les liens nommés du pack. Le premier indice guide une recherche précise et les deux suivants restent disponibles hors ligne. Contrôle HTTP des 39 ancres sur 11 pages officielles et contrôle Chrome des 37 briefings, des liens, des 111 indices et des débriefs dans chaque langue. Svelte sans diagnostic. Les pages externes nécessitent un accès réseau.

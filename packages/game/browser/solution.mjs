@@ -17,7 +17,7 @@ try {
   const page = await browser.newPage({ locale: "fr-FR", viewport: { width: 1100, height: 900 }, reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  const run = page.locator("button[aria-keyshortcuts]");
+  const run = page.locator("button[aria-keyshortcuts$='+Enter']");
   const solution = page.locator("button.solution");
   const score = page.locator(".success .score .mono");
   const enter = async (code) => {

@@ -60,7 +60,7 @@ try {
     assert.equal(await editor.innerText(), draft);
     await open("close-the-chain", 5, 6);
     assert.equal(await files.count(), 0);
-    await page.locator("button[aria-keyshortcuts]").click();
+    await page.locator("button[aria-keyshortcuts$='+Enter']").click();
     await end.click();
     await page.locator(".console .err").first().waitFor();
     assert.equal(await files.locator("option[value='receipt.csv']").count(), 0);

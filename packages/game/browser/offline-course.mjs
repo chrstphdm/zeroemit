@@ -61,7 +61,7 @@ try {
         if (enterReferences) {
           await page.locator(".cm-content").press("ControlOrMeta+a");
           await page.keyboard.insertText(code);
-          await page.locator("button[aria-keyshortcuts]").click();
+          await page.locator("button[aria-keyshortcuts$='+Enter']").click();
         } else {
           await page.locator("button.solution").click();
         }

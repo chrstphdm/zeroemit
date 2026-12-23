@@ -15,7 +15,7 @@ try {
     const files = page.locator(".file select");
     const editor = page.locator(".cm-content");
     const solve = page.locator("button.solution");
-    const run = page.locator("button[aria-keyshortcuts]");
+    const run = page.locator("button[aria-keyshortcuts$='+Enter']");
     const success = page.locator(".success");
     const replace = async text => {
       await editor.press("ControlOrMeta+a");

@@ -32,6 +32,17 @@ try {
     for (const [index, level] of campaign.entries()) {
       const number = `${level.act}.${level.order}`;
       await page.waitForFunction(id => document.querySelector(".head .num")?.textContent === id, number);
+      const route = page.locator(".band .route");
+      const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3"].includes(number);
+      assert.equal(await page.locator(".tile .seam").count(), 0, number);
+      if (hasRule) {
+        const rule = await route.innerText();
+        assert(rule.includes(String(level.map.threshold)), number);
+        if (number === "5.3") assert.match(rule, /2 .*40/);
+        if (number === "4.8") assert.match(rule, /par polluant|per pollutant/);
+      } else {
+        assert.equal(await route.count(), 0, number);
+      }
       const screens = pack.acts?.find(item => item.act === level.act);
       if (screens && campaign[index - 1]?.act !== level.act) {
         await checkScreen(".act-story:not(.closing)", screens.opening[lang]);
@@ -53,6 +64,15 @@ try {
         assert.equal(await page.locator(".closing").count(), 0);
       }
       assert(await page.locator(".side").evaluate(side => side.scrollWidth <= side.clientWidth), number);
+      if (campaign[index + 1]?.act !== level.act) {
+        await page.locator(".list .map").click();
+        const chart = page.locator("dialog");
+        await chart.locator(".pin.here.done").waitFor();
+        assert.equal(await chart.locator(".pin.done").count(), level.order);
+        assert.equal(await chart.locator(".pin:disabled").count(), 0);
+        await page.keyboard.press("Escape");
+        await chart.waitFor({state:"detached"});
+      }
       if (campaign[index + 1]) await page.locator(".success-actions button").click();
     }
     // A completed act stays readable when the transient score panel is gone.

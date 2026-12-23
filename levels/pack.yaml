@@ -24,15 +24,15 @@ prologue:
           paying to clean up the banks.
   - id: survey
     title:
-      fr: « Ici Rachel. Tu me reçois ? »
+      fr: « Ici Rachel. Tu me reçois ? »
       en: “Rachel here. Can you hear me?”
     paragraphs:
       - fr: Rachel coordonne les équipes de terrain. Chaque case de sa carte porte un numéro.
-          « A01, près du dépôt. On a trouvé de l’huile jusque dans le sable. »
+          « A01, près du dépôt. On a trouvé de l’huile jusque dans le sable. »
         en: Rachel coordinates the field crews. Each square on her map has a code.
           “A01, by the depot. We found oil right down in the sand.”
-      - fr: « Je n’ai qu’un camion. Aujourd’hui, je l’envoie là où l’huile dépasse 10 unités.
-          Ailleurs, il peut rester de l’huile. Ces tuiles attendront la prochaine tournée. »
+      - fr: « Je n’ai qu’un camion. Aujourd’hui, je l’envoie là où l’huile dépasse 10 unités.
+          Ailleurs, il peut rester de l’huile. Ces tuiles attendront la prochaine tournée. »
         en: “I’ve only got one truck. Today I’m sending it to tiles with more than 10 units
           of oil. Other tiles may still have oil on them. They’ll have to wait for the next trip.”
   - id: sieve

@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Validation des tournées et des consignes (#68)
+
+Les changements de `58bfe68` et `c830cb3` passent ensemble en français et en anglais. Le scénario navigateur vérifie la carte de chaque acte terminé, les huit consignes et les vingt et une missions sans seuil affiché. Les espaces insécables gardent la ponctuation française avec son texte. La comparaison des fichiers confirme que les 40 niveaux conservent leurs données, leurs règles et leur code.
+
+Les 1 002 tests passent, ainsi que l’architecture, les types, Svelte et le build. Chrome a rejoué les 29 niveaux hors ligne et réimporté les certifications. Les paramètres figés de 5.3 restent rejetés. La lecture par un débutant et la CI distante restent à faire. Le build signale toujours des modules JavaScript dépassant 500 ko. Aucun changement de la bêta HD.
+
 ### 2026-12-23 — La consigne de tournée de Rachel (#68, développement)
 
 Le prologue et les premières missions expliquent pourquoi le camion ne passe pas partout. Une tuile sous le seuil peut encore contenir des polluants. La parcelle indique la mesure et le sens de la consigne en 1.1, 1.3, 1.5, 3.1, 4.1, 4.6, 4.8 et 5.3. Ce dernier niveau lit les paramètres de lancement. Le trait arrondi des tuiles et sa légende ont été retirés. Les autres missions n’affichent aucun seuil générique.

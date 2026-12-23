@@ -43,7 +43,11 @@ export interface RecordedRun {
    */
   stdout: string[];
   /** A cluster profile is inspected by nextflow config only. Its task output is recorded locally. */
-  slurmConfig?: { withoutProfile: string[]; withProfile: string[] };
+  slurmConfig?: {
+    withoutProfile: string[];
+    withProfile: string[];
+    taskSettings?: ReturnType<typeof probeTaskSettings>;
+  };
 }
 
 const UNORDERED = "// conformance: unordered";
@@ -55,6 +59,29 @@ function sortedIf(unordered: boolean, run: RecordedRun): RecordedRun {
 // Read only this level's config. Host configuration must never select an executor here.
 const isolatedConfig = ["-C", "nextflow.config"];
 
+/** Probe the resolved directives only. A local exec task reads task.* without any cluster configuration. */
+function probeTaskSettings(dir: string, lines: string[]) {
+  const local = join(dir, "local-probe");
+  mkdirSync(local);
+  writeFileSync(join(local, "nextflow.config"), lines.join("\n") + "\n");
+  writeFileSync(join(local, "main.nf"), `process SIEVE {
+    exec:
+    println groovy.json.JsonOutput.toJson([
+        cpus: task.cpus,
+        memory: task.memory.toBytes(),
+        time: task.time.toMillis(),
+        queue: task.queue
+    ])
+}
+
+workflow {
+    SIEVE()
+}
+`);
+  const result = execFileSync(nextflow, [...isolatedConfig, "-q", "run", "main.nf"], { cwd: local, env, encoding: "utf8" });
+  return JSON.parse(result) as { cpus: number; memory: number; time: number; queue: string };
+}
+
 function inspectSlurm(dir: string, launch?: Launch): RecordedRun["slurmConfig"] {
   if (!launch?.profile?.length || launch.params) throw new Error("Expected a SLURM profile without launch parameters");
   const config = (profiles: string[]) =>
@@ -65,7 +92,11 @@ function inspectSlurm(dir: string, launch?: Launch): RecordedRun["slurmConfig"] 
   if (withoutProfile.length !== 0 || !withProfile.includes("process.executor = 'slurm'")) {
     throw new Error("Expected an unconfigured local default and SLURM only in the selected profile");
   }
-  return { withoutProfile, withProfile };
+  // Allow-list the four plain process settings. In particular, do not forward process.executor.
+  const settings = withProfile.filter(line => /^process\.(cpus|memory|time|queue) = /.test(line));
+  if (settings.length === 0) return { withoutProfile, withProfile };
+  if (settings.length !== 4) throw new Error("Expected all four SLURM resource settings");
+  return { withoutProfile, withProfile, taskSettings: probeTaskSettings(dir, settings) };
 }
 
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
@@ -90,6 +121,15 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
     // Never submit a job. Only config sees the cluster profile. Both reference files
     // and stdout come from the same main.nf under the verified local default.
     const slurmConfig = slurm ? inspectSlurm(dir, launch) : undefined;
+    for (const check of checks) {
+      if (!("task_request" in check)) continue;
+      const expected = check.task_request;
+      const actual = slurmConfig?.taskSettings;
+      if (expected.process !== "SIEVE" || !actual || actual.cpus !== expected.cpus ||
+          actual.memory !== expected.memory_bytes || actual.time !== expected.time_ms || actual.queue !== expected.queue) {
+        throw new Error("Native SIEVE task settings differ from task_request: " + JSON.stringify(actual));
+      }
+    }
     const args = slurm ? [...isolatedConfig, "-q", "run", "main.nf"] : ["-q", "run", "main.nf", ...launchArgs(launch)];
     const result = spawnSync(nextflow, args, { cwd: dir, env, encoding: "utf8" });
     const stdout = result.stdout.split(`${dir}/`).join("").replace(/\n$/, "");

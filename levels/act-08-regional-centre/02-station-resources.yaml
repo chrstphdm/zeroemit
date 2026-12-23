@@ -1,0 +1,179 @@
+id: station-resources
+act: 8
+order: 2
+kind: learn
+mode: browser
+title:
+  fr: Au confluent
+  en: Where the rivers meet
+story:
+  fr: >
+    Juste au-dessus de K06, deux rivières se rejoignent. « On a une seule barque pour
+    demain, dit Rachel. Tu remonterais quelle rivière ? » Charles a numéroté trois plages
+    sur chaque rivière en partant du confluent, L01 à L03 à l’ouest et L04 à L06
+    à l’est. Pour les comparer, le centre te confie sa file SLURM simulée
+    `river`. Chaque tâche du tamis y demande 2 cœurs, 2 GB de mémoire et
+    une limite de temps de 10 minutes.
+  en: >
+    Just upstream of K06 two rivers meet. “We’ve got one boat for tomorrow,”
+    says Rachel. “Which way would you go?” Charles numbered three beaches along
+    each river starting at the confluence, L01 to L03 in the west and L04 to L06
+    in the east. To compare them, use the centre’s simulated SLURM queue
+    `river`. Each sieve task needs 2 cores, 2 GB of memory and a 10-minute
+    time limit.
+goal:
+  fr: >
+    Dans le profil `cluster`, règle `cpus`, `memory`, `time` et `queue` pour
+    chaque tâche de `SIEVE`. Garde `main.nf` tel quel.
+  en: >
+    Set `cpus`, `memory`, `time` and `queue` for each `SIEVE` task in the
+    `cluster` profile. Leave `main.nf` unchanged.
+debrief:
+  fr: >
+    À l’est, les polluants éternels passent de 13 à 11 unités en remontant
+    la rivière. À l’ouest, ils passent de 16 à 24. « On met la barque à l’eau
+    à L03 ? » propose Rachel.
+  en: >
+    On the eastern river, forever pollutants drop from 13 to 11 units as you
+    head upstream. On the western river they rise from 16 to 24.
+    “Shall we put the boat in at L03?” Rachel asks.
+concepts: [config, profiles, cpus, memory, time, queue]
+launch: {profile: [cluster]}
+infrastructure: {model: slurm, cpus: 4, memory: '8 GB'}
+map:
+  threshold: 10
+  tiles:
+    - {tile: L01, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 16}}
+    - {tile: L02, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 19}}
+    - {tile: L03, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 24}}
+    - {tile: L04, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 13}}
+    - {tile: L05, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 12}}
+    - {tile: L06, zone: L, terrain: sand, pollutants: {plastics: 20, forever: 11}}
+starter:
+  main.nf: &main |
+    process SIEVE {
+        input:
+        path reading
+
+        output:
+        path 'treated.json'
+
+        script:
+        """
+        station sieve --in ${reading} --out treated.json
+        """
+    }
+
+    workflow {
+        readings = channel.fromPath('map/tiles/*.json')
+        SIEVE(readings).view { f ->
+            def t = new groovy.json.JsonSlurper().parseText(f.text)
+            "${t.tile}: ${t.pollutants.forever}"
+        }
+    }
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+            process.cpus = 1
+            process.memory = '1 GB'
+            process.time = '5 min'
+            process.queue = 'short'
+        }
+    }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["L01: 16", "L02: 19", "L03: 24", "L04: 13", "L05: 12", "L06: 11"]
+  - task_outputs:
+      name: treated.json
+      contents:
+        - |
+          {
+            "tile": "L01",
+            "zone": "L",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 16
+            }
+          }
+        - |
+          {
+            "tile": "L02",
+            "zone": "L",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 19
+            }
+          }
+        - |
+          {
+            "tile": "L03",
+            "zone": "L",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 24
+            }
+          }
+        - |
+          {
+            "tile": "L04",
+            "zone": "L",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 13
+            }
+          }
+        - |
+          {
+            "tile": "L05",
+            "zone": "L",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 12
+            }
+          }
+        - |
+          {
+            "tile": "L06",
+            "zone": "L",
+            "terrain": "sand",
+            "pollutants": {
+              "plastics": 2,
+              "forever": 11
+            }
+          }
+  - task_request:
+      process: SIEVE
+      cpus: 2
+      memory_bytes: 2147483648
+      time_ms: 600000
+      queue: river
+hints:
+  - fr: "Les six résultats peuvent être corrects même si les tâches partent avec les mauvais réglages. Relis la demande du centre pour une seule tâche."
+    en: "All six readings can be correct even if the tasks use the wrong settings. Check the centre’s request for a single task."
+  - fr: "Le nombre de cœurs est un entier. Pour la mémoire et le temps, garde la valeur et l’unité entre les mêmes guillemets. La file s’appelle `river`."
+    en: "The core count is an integer. For memory and time, put the number and unit together inside quotes. The queue is called `river`."
+  - fr: "Dans `cluster`, écris sur quatre lignes `process.cpus = 2`, `process.memory = '2 GB'`, `process.time = '10 min'` et `process.queue = 'river'`."
+    en: "Inside `cluster`, write `process.cpus = 2`, `process.memory = '2 GB'`, `process.time = '10 min'` and `process.queue = 'river'` on separate lines."
+solution:
+  main.nf: *main
+  nextflow.config: |
+    profiles {
+        cluster {
+            process.executor = 'slurm'
+            process.cpus = 2
+            process.memory = '2 GB'
+            process.time = '10 min'
+            process.queue = 'river'
+        }
+    }
+docs:
+  - https://docs.seqera.io/nextflow/config#config-profiles
+  - https://docs.seqera.io/nextflow/reference/process/directives

@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, checkTaskRequest, checkTaskResources, checkSharedResource, checkTaskLink, levelFiles, parseLevel, type Level } from "@zeroemit/levels";
 import { describe, expect, it } from "vitest";
 import { lintScript } from "./lint.js";
 import { executeStationTask, assessTreatmentBudget } from "../../stations/dist/index.js";
@@ -24,7 +24,11 @@ const recorded = JSON.parse(readFileSync(join(root, "conformance/runs.json"), "u
   runs: Record<string, {
     exit: number;
     stdout: string[];
-    slurmConfig?: { withoutProfile: string[]; withProfile: string[] };
+    slurmConfig?: {
+      withoutProfile: string[];
+      withProfile: string[];
+      taskSettings?: { cpus: number; memory: number; time: number; queue: string };
+    };
   }>;
 };
 const SEEDS = Array.from({ length: 20 }, (_, i) => i);
@@ -103,6 +107,8 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       expect(checkSharedResource(check.shared_resource,result.producedFiles??[],result.trace).ok).toBe(true);
     } else if ("task_resources" in check) {
       expect(checkTaskResources(check.task_resources,result.producedFiles??[],result.trace).ok).toBe(true);
+    } else if ("task_request" in check) {
+      expect(checkTaskRequest(check.task_request, result.taskSchedules ?? []).ok).toBe(true);
     } else if ("task_concurrency" in check) {
       expect(checkTaskConcurrency(check.task_concurrency,result.taskSchedules??[]).ok).toBe(true);
     } else if ("task_outputs" in check) {
@@ -231,6 +237,15 @@ describe("conformance (conformance/runs.json, recorded with the real Nextflow)",
           expectSameOutput(result, want, unordered);
           checkLevel(parsed.level, script, result);
           if (infrastructure?.model === "slurm") expect(result.simulatedExecutor).toBe("slurm");
+          for (const check of parsed.level.checks) {
+            if (!("task_request" in check)) continue;
+            const native = want.slurmConfig?.taskSettings;
+            expect(native).toBeDefined();
+            const schedules = result.taskSchedules!.filter(s => s.process === check.task_request.process);
+            for (const schedule of schedules) {
+              for (const settings of Object.values(schedule.taskSettings)) expect(settings).toMatchObject(native!);
+            }
+          }
         }
       }, CASE_TIMEOUT_MS);
     }
@@ -259,4 +274,27 @@ it("regional-queue changes only the profile and makes two of six sieve tasks wai
   expect(starts).toHaveLength(6);
   expect(starts.filter((e) => e.time === 0)).toHaveLength(4);
   expect(starts.filter((e) => e.time! > 0)).toHaveLength(2);
+});
+
+it("station-resources must fix the task request even when all six readings already match", () => {
+  const key = "levels/act-08-regional-centre/02-station-resources.yaml";
+  const parsed = parseLevel(readFileSync(join(root, key), "utf8"));
+  if (!parsed.ok) throw new Error(`${key}: invalid level`);
+  const { level } = parsed;
+  const request = level.checks.find(c => "task_request" in c)!.task_request;
+  const starter = Object.fromEntries(levelFiles(level, "starter"));
+  const solution = Object.fromEntries(levelFiles(level, "solution"));
+  expect(starter["main.nf"]).toEqual(solution["main.nf"]);
+  const play = (files: Record<string, string>) => run(files["main.nf"]!, {
+    files, infrastructure: level.infrastructure!, launch: level.launch!, taskExecutor: executeStationTask,
+  });
+  const before = play(starter);
+  expectSameOutput(before, recorded.runs[key]!, true);
+  expect(checkTaskRequest(request, before.taskSchedules!)).toEqual({ ok: false, matched: 0, total: 6 });
+  const after = play(solution);
+  expect(checkTaskRequest(request, after.taskSchedules!)).toEqual({ ok: true, matched: 6, total: 6 });
+  // Only the simulated scheduler controls the number of tasks admitted at time zero.
+  const starts = after.taskSchedules![0]!.events.filter(e => e.phase === "start");
+  expect(starts.filter(e => e.time === 0)).toHaveLength(2);
+  expect(starts.filter(e => e.time! > 0)).toHaveLength(4);
 });

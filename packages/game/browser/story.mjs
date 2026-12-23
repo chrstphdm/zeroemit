@@ -17,7 +17,8 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(process.env.GAME_URL ?? "http://127.0.0.1:4185/");
-    await page.locator(`.langs [lang=${lang}]`).click();
+    await page.locator(`.welcome .langs [lang=${lang}]`).click();
+    await page.locator(".welcome .go").click();
     const checkScreen = async (selector, text) => {
       const story = page.locator(selector);
       const summary = story.locator("summary");

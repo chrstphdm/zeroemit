@@ -1,6 +1,7 @@
 <script lang="ts">
   import { certifiedCount, HINT_PENALTIES, parseProgress, type Lang } from "@zeroemit/levels";
   import { tick, untrack } from "svelte";
+  import Welcome from "./components/Welcome.svelte";
   import ActStory from "./components/ActStory.svelte";
   import Checks from "./components/Checks.svelte";
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
@@ -47,7 +48,12 @@
   }
 
   function fromHash(): GameLevel | null {
-    const id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+    } catch {
+      return null;
+    }
     const found = LEVELS.find((l) => l.level.id === id);
     return found !== undefined && isOpen(found.key) ? found : null;
   }
@@ -59,7 +65,46 @@
     return found;
   }
 
-  let current = $state<GameLevel>(fromHash() ?? firstToPlay());
+  // This device's last page is a navigation preference, separate from exported scores.
+  const LAST_LEVEL = "zeroemit:last-level";
+  function lastLevel(): GameLevel | undefined {
+    try {
+      const key = localStorage.getItem(LAST_LEVEL);
+      return LEVELS.find(l => l.key === key && !l.example && isOpen(l.key));
+    } catch {
+      return undefined;
+    }
+  }
+
+  const linked = fromHash();
+  const previous = lastLevel();
+  let welcome = $state(linked === null);
+  let returning = $state(previous !== undefined || Object.keys(progress.value.exercises).length > 0);
+  let current = $state<GameLevel>(linked ?? previous ?? firstToPlay());
+
+  function showWelcome(): void {
+    progress.flush();
+    returning = true;
+    welcome = true;
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function enterGame(): void {
+    welcome = false;
+    void tick().then(() => {
+      const target = document.querySelector<HTMLElement>(".narrow .pill");
+      if (target?.offsetWidth) target.focus();
+      else document.querySelector<HTMLElement>(".screen .goal h1")?.focus({ preventScroll: true });
+    });
+  }
+
+  function navigate(): void {
+    const target = fromHash();
+    if (target) {
+      pick(target);
+      if (welcome) enterGame();
+    } else if (!location.hash) showWelcome();
+  }
   const level = $derived(current.level);
   const mine = $derived(progress.level(current.key));
   const tileIds = $derived(new Set(level.map.tiles.map((tile) => tile.tile)));
@@ -119,7 +164,11 @@
   let toast = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   /** Below 1100px (a small window, or a zoomed page), the player chose to go on: the grid keeps its width and the page scrolls. */
-  let anyway = $state(globalThis.sessionStorage?.getItem("zeroemit:narrow-anyway") === "1");
+  function narrowAccepted(): boolean {
+    try { return sessionStorage.getItem("zeroemit:narrow-anyway") === "1"; }
+    catch { return false; }
+  }
+  let anyway = $state(narrowAccepted());
 
   function readConsoleHeight(): number | null {
     try {
@@ -216,11 +265,21 @@
     briefingOpen = progress.level(target.key).seenStory !== true;
     opening = firstInAct && briefingOpen && !isDone(target.key);
     side?.scrollTo(0, 0);
-    if (location.hash !== `#/${target.level.id}`) history.replaceState(null, "", `#/${target.level.id}`);
   }
 
   $effect(() => {
-    document.title = `${level.act}.${level.order} · ${level.title[lang]} · Zero Emit`;
+    if (welcome) return;
+    if (location.hash !== `#/${level.id}`) history.replaceState(null, "", `#/${level.id}`);
+    if (current.example) return;
+    try {
+      localStorage.setItem(LAST_LEVEL, current.key);
+    } catch {
+      // Navigation works even with storage disabled.
+    }
+  });
+
+  $effect(() => {
+    document.title = welcome ? "Zero Emit" : `${level.act}.${level.order} · ${level.title[lang]} · Zero Emit`;
   });
 
   $effect(() => {
@@ -425,6 +484,7 @@
   }
 
   function onKey(event: KeyboardEvent): void {
+    if (welcome || importing) return;
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
       void runCode();
@@ -432,9 +492,14 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} onbeforeunload={() => progress.flush()} onhashchange={() => { const target = fromHash(); if (target !== null) pick(target); }} />
+<svelte:window onkeydown={onKey} onbeforeunload={() => progress.flush()} onhashchange={navigate} />
 
 <Patterns />
+{#if welcome}
+  <Welcome {lang} {returning} {level} count={certifiedCount(progress.value)} persistent={progress.persistent}
+    onlang={(l) => progress.setLang(l)} onenter={enterGame} />
+{/if}
+<div hidden={welcome}>
 <section class="narrow" class:anyway aria-labelledby="narrow-title">
   <p class="narrow-mark" aria-hidden="true">ZE</p>
   <h1 id="narrow-title">{t(lang, "narrowTitle")}</h1>
@@ -445,12 +510,12 @@
 <a class="skip" class:anyway href="#editor-section">{t(lang, "skip")}</a>
 
 <div class="screen" class:anyway style:--act="var(--act-plot)">
-  <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onexport={exportProgress} onimport={(file) => void readImport(file)} />
+  <Nav act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
 
   <header class="head">
     <p class="num" aria-label="{t(lang, 'act')} {level.act}, {level.order}">{level.act}.{level.order}</p>
     <div class="goal">
-      <h1 class="visually-hidden">{level.act}.{level.order} · {level.title[lang]}</h1>
+      <h1 class="visually-hidden" tabindex="-1">{level.act}.{level.order} · {level.title[lang]}</h1>
       <p><Rich text={level.goal[lang]} /></p>
     </div>
     <div class="actions">
@@ -645,6 +710,8 @@
 {#if importing !== null}
   <ImportDialog {lang} check={importing} here={progress.value} onchoose={importChosen} onclose={() => (importing = null)} />
 {/if}
+
+</div>
 
 <style>
   .skip {

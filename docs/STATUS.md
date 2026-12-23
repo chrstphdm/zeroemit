@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Accueil et reprise en développement (#68)
+
+L’adresse principale présente la mission de Rachel et le relevé de la tuile A01 en français et anglais. Le bouton ouvre le premier niveau ou le dernier niveau consulté encore accessible. ZE ramène à l’accueil sans réinitialiser la partie. Les liens directs vers les niveaux ouverts restent prioritaires. Le dernier niveau est une préférence locale indépendante des sauvegardes. La bêta HD reste inchangée.
+
+Chrome a vérifié la reprise du brouillon, le retour par le clavier, les langues, le fonctionnement hors ligne, l’écran étroit sans stockage et les 27 niveaux avec débriefs facultatifs. Reste l’observation d’un débutant.
+
 ### 2026-12-21 — Hauteur du code au premier affichage (#97, #136)
 
 Avec une console réglée à 350 px, le chargement du flux pouvait réduire le code jusqu’à la prochaine mesure du navigateur. La grille réserve désormais sa place dès le premier affichage. La préférence de console reste intacte quand on agrandit la fenêtre.

@@ -10,6 +10,17 @@ export type { Lang };
 type Dict = Record<string, { fr: string; en: string }>;
 
 const UI = {
+  home: { fr: "ZE · Accueil de Zero Emit", en: "ZE · Zero Emit home" },
+  welcomeTitle: { fr: "Apprends Nextflow en dépolluant la carte.", en: "Learn Nextflow as you clean up the map." },
+  welcomeMission: {
+    fr: "Rachel te confie les relevés de la parcelle A. Commence par lire une tuile, puis écris les pipelines qui feront tourner les stations de toute la vallée.",
+    en: "Rachel hands you the readings from plot A. Start with a single tile, then write the pipelines that will run treatment stations across the valley.",
+  },
+  welcomeOil: { fr: "{n} unités d’hydrocarbures", en: "{n} units of oil" },
+  welcomeTile: { fr: "Tuile {id}", en: "Tile {id}" },
+  welcomeStart: { fr: "Commencer", en: "Start" },
+  welcomeResume: { fr: "Reprendre", en: "Resume" },
+  welcomeSaved: { fr: "Progression enregistrée dans ce navigateur.", en: "Progress saved in this browser." },
   acts: { fr: "Actes", en: "Acts" },
   actEnd: { fr: "Fin de l’acte", en: "End of act" },
   skipStory: { fr: "Passer", en: "Skip" },

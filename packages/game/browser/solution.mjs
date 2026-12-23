@@ -26,6 +26,7 @@ try {
     await run.click();
   };
   await page.goto(process.env.GAME_URL ?? "http://127.0.0.1:4173/");
+  await page.locator(".welcome .go").click();
   await solution.waitFor();
   await page.evaluate(() => document.fonts.ready);
   assert(await page.locator(".file").evaluate(el => el.scrollWidth <= el.clientWidth));

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ACT_COUNT, levelsOfAct, type GameLevel } from "../lib/levels.js";
   import { ACT_SCALES, ACT_TITLES, t, type Lang } from "../lib/i18n.js";
+  import Language from "./Language.svelte";
   import Icon from "./Icon.svelte";
 
   interface Props {
@@ -13,11 +14,12 @@
     onlang: (lang: Lang) => void;
     /** Opens the act's first level still to play. */
     onact: (act: number) => void;
+    onhome: () => void;
     onexport: () => void;
     onimport: (file: File) => void;
   }
 
-  let { act, current, lang, isDone, isOpen, onpick, onlang, onact, onexport, onimport }: Props = $props();
+  let { act, current, lang, isDone, isOpen, onpick, onlang, onact, onhome, onexport, onimport }: Props = $props();
   let picker = $state<HTMLInputElement | null>(null);
 
   function picked(): void {
@@ -34,7 +36,7 @@
 </script>
 
 <nav class="rail" aria-label={t(lang, "acts")}>
-  <span class="mark" aria-hidden="true">ZE</span>
+  <button type="button" class="mark" aria-label={t(lang, "home")} title={t(lang, "home")} onclick={onhome}>ZE</button>
   <ol>
     {#each acts as n (n)}
       {@const playable = levelsOfAct(n).length > 0}
@@ -107,10 +109,7 @@
       </div>
     </section>
     <div class="preferences">
-      <div class="langs" role="group" aria-label={t(lang, "language")}>
-        <button type="button" aria-pressed={lang === "fr"} lang="fr" onclick={() => onlang("fr")}>FR</button>
-        <button type="button" aria-pressed={lang === "en"} lang="en" onclick={() => onlang("en")}>EN</button>
-      </div>
+      <Language {lang} {onlang} />
       <p class="build-info">
         <span><span class="visually-hidden">{"Version "}</span>v{version}</span>
         <span><span class="visually-hidden">{"Commit "}</span>{commit}</span>
@@ -171,32 +170,6 @@
     overflow-wrap: anywhere;
   }
 
-  .langs {
-    display: flex;
-    justify-self: start;
-    padding: 3px;
-    border-radius: var(--radius-pill);
-    background: var(--ground);
-  }
-
-  .langs button {
-    min-width: 44px;
-    height: 32px;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: none;
-    font: 500 13px var(--font-code);
-    color: var(--ink2);
-    cursor: pointer;
-  }
-
-  .langs button[aria-pressed="true"] {
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 600;
-    box-shadow: 0 1px 3px rgb(27 35 48 / 0.16);
-  }
-
   .rail {
     grid-area: rail;
     display: flex;
@@ -211,8 +184,17 @@
   .mark {
     font: 600 14px var(--font-code);
     letter-spacing: 0.02em;
-    padding-bottom: 6px;
+    border: 0;
+    padding: 0 6px 6px;
+    color: inherit;
+    background: none;
+    cursor: pointer;
     border-bottom: 2px solid var(--treated);
+  }
+
+  .mark:hover { border-color: var(--treated-wash); }
+  .mark:focus-visible {
+    outline-color: white;
   }
 
   .rail ol {

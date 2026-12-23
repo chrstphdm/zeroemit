@@ -117,6 +117,7 @@ Dans le flux, le document est une source qui entre dans la station `splitCsv`. C
 ## 6. Interaction et disposition
 
 - **Toujours visibles** : un rail des actes (avec la teinte de l'acte), un en-tête (numéro du niveau, objectif épinglé, Indice, Lancer).
+- **Accueil de développement** (#68). L’adresse principale présente la mission de Rachel et le relevé initial de la tuile A01. Le joueur choisit sa langue, puis « Commencer » ou « Reprendre ». Le choix du dernier niveau ouvert est propre à ce navigateur (`zeroemit:last-level`). Si le niveau est absent ou verrouillé, le jeu propose le premier niveau disponible à terminer. Un lien direct vers un niveau accessible ouvre le jeu immédiatement. Le bouton ZE du rail ramène à l’accueil et conserve le brouillon.
 - **Le rail** : un acte jouable dans le navigateur est un bouton, qui ouvre son premier niveau encore à certifier (ou le dernier, si tout est certifié). La liste suit l'acte du niveau ouvert.
 - **Le pied de la liste** : « Ta progression », avec Exporter et Importer (ADR 0017), puis le choix de la langue. L'import vérifie le fichier avant tout changement et ouvre une boîte de dialogue : ce que contient le fichier, ce que contient le navigateur, puis Annuler, Remplacer ou Fusionner (le choix par défaut). Un fichier refusé le dit, avec la raison, et rien ne change.
 - Le flux montre le plan du pipeline avant le lancement et la relecture ensuite. « Lancer » garde la place du code. « Agrandir le flux » donne la priorité au schéma et « Agrandir le code » rétablit la disposition initiale.

@@ -43,8 +43,8 @@ export async function cycleOnce(target: WatchTarget, tools: CycleTools, lang: La
     next === null
       ? lang === "fr" ? "C'était le dernier exercice. Bravo !" : "That was the last exercise. Well done!"
       : lang === "fr"
-        ? `Exercice suivant : ${next.title}. Va dans ${relative(process.cwd(), join(workspace.root, next.dir)) || "."} et relance « zeroemit watch ».`
-        : `Next exercise: ${next.title}. Go to ${relative(process.cwd(), join(workspace.root, next.dir)) || "."} and run 'zeroemit watch' again.`,
+        ? `Exercice local suivant : ${next.title}. Va dans ${relative(process.cwd(), join(workspace.root, next.dir)) || "."} et relance « zeroemit watch ».`
+        : `Next local exercise: ${next.title}. Go to ${relative(process.cwd(), join(workspace.root, next.dir)) || "."} and run 'zeroemit watch' again.`,
   ]);
   return true;
 }

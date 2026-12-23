@@ -81,7 +81,8 @@ const UI = {
   readOnly: { fr: "Lecture seule", en: "Read only" },
   taskRetry: { fr: "Relancer {name} avec la mémoire demandée", en: "Retry {name} with the requested memory" },
   taskRequest: { fr: "Cœurs, mémoire, temps et file demandés par {name}", en: "Cores, memory, time and queue requested by {name}" },
-  nextBrowserAct: { fr: "Suite dans le navigateur", en: "Continue in browser" },
+  nextBrowserAct: { fr: "Accès direct ·", en: "Jump to" },
+  profileResources: { fr: "Réserver les ressources dans le profil uniquement", en: "Request resources in the profile only" },
   profileRule: { fr: "SLURM avec le profil, exécution locale par défaut", en: "SLURM with the profile, local by default" },
   queueResult: {
     fr: "File simulée · {tasks} tâches · {peak} en parallèle au maximum · {seconds} s",

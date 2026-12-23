@@ -204,25 +204,28 @@ acts:
         voyait les marches qui descendent à l’eau. Ce matin, la dernière a disparu
         sous la mousse. Au dos, trois numéros de téléphone. « On va demander leurs
         relevés aux équipes d’en bas. » Pour l’acte 6, ouvre « Passer aux exercices
-        avec Nextflow » dans le README du jeu. Tu y retrouveras le séparateur, cette fois avec
-        Nextflow sur ta machine.
+        avec Nextflow » dans le README du jeu. Les actes 6 et 7 se jouent sur ta
+        machine. Si tu restes dans le navigateur, tu peux rejoindre directement
+        le centre régional à l’acte 8.
       en: >
         At the mill Rachel has tucked two photos under the windscreen wiper.
         Last night you could see the steps down to the river. This morning the
         bottom step is lost under the foam. Three phone numbers on the back.
         “Let’s ask the crews downstream for their readings.” For Act 6, see “Passer aux exercices
-        avec Nextflow” in the game’s README. You’ll run the separator again,
-        this time with Nextflow on your computer.
+        avec Nextflow” in the game’s README. Acts 6 and 7 run on your computer.
+        If you stay in the browser, you can go straight to the regional centre in Act 8.
   - act: 8
     opening:
       fr: >
-        Tu remontes les marches du moulin avec les deux photos du même site,
-        prises à un jour d’intervalle. Au centre régional, le mur a disparu sous
+        Rachel ressort les deux photos du moulin. Le soir, on
+        distingue encore la dernière marche. Au matin, elle est sous la mousse.
+        Au centre régional, le mur a disparu sous
         les cartes. D’autres équipes ont vu la mousse revenir. Combien de temps
         faudrait-il pour vérifier leurs relevés, un village après l’autre ?
       en: >
-        You climb the mill steps with two pictures of the same spot, taken a day
-        apart. At the regional centre the wall is buried under maps. Other crews
+        You look again at the two photos of the mill steps. In the evening
+        you can still see the bottom step. By morning it’s buried in foam.
+        At the regional centre the wall is covered in maps. Other crews
         have seen the foam return. How long would it take to check their readings,
         one village at a time?
     closing:

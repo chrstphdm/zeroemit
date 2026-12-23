@@ -8,14 +8,14 @@ title:
   en: Six beaches on the map
 story:
   fr: >
-    Au centre régional, Rachel épingle la photo de J02 sur la carte du pays.
+    Au centre régional, Rachel épingle les photos du moulin sur la carte du pays.
     Les équipes ont envoyé 2 000 relevés. Charles en a choisi six pour commencer,
     une plage de sable par village, de l’aval (K01) vers l’amont (K06).
     « Sur tes photos, elle est de plus en plus épaisse, cette mousse.
     Et sur les relevés ? » Le centre te réserve quatre cœurs pour les six tâches du tamis.
     Combien devront attendre dans la file SLURM simulée ?
   en: >
-    At the regional centre Rachel pins the photo of J02 to a map of the country.
+    At the regional centre Rachel pins the photos of the mill steps to a map of the country.
     The crews have sent in 2,000 readings. Charles picked six to start with,
     one sandy beach per village, from downstream (K01) to upstream (K06).
     “That foam gets thicker and thicker in your photos. What do the readings say?”
@@ -30,11 +30,13 @@ goal:
     for this profile only. Leave `main.nf` unchanged.
 debrief:
   fr: >
+    Quatre tâches partent aussitôt, deux attendent un cœur libre.
     Sur chaque plage, le tamis a retenu 18 des 20 unités de plastique.
     Tu ranges les relevés dans l’ordre des villages et les chiffres des polluants
     éternels montent de 2 unités à K01 jusqu’à 14 à K06. Rachel trace une flèche
     vers l’amont sur la carte.
   en: >
+    Four tasks start immediately and two wait for a free core.
     The sieve caught 18 of the 20 units of plastic on each beach. You sort the
     readings by village and see the forever pollutant levels rise from 2 units at K01
     to 14 at K06. Rachel draws an arrow pointing upstream on the map.

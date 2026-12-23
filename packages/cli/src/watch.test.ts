@@ -135,7 +135,7 @@ describe("zeroemit watch --once", () => {
     expect((await findWorkspace(exercise))?.state.exercises["team/layout"]?.done).toBe(true);
     expect(printed[0]).toBe("── L'arborescence (team/01-01-layout) ──");
     expect(printed.slice(-3, -1)).toEqual(["Objectif atteint, tests verts : exercice réussi !", ""]);
-    expect(printed.at(-1)).toMatch(/^Exercice suivant : Les modules\. Va dans .*team\/01-02-modules et relance « zeroemit watch »\.$/);
+    expect(printed.at(-1)).toMatch(/^Exercice local suivant : Les modules\. Va dans .*team\/01-02-modules et relance « zeroemit watch »\.$/);
   });
 });
 

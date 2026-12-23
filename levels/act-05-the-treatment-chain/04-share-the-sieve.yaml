@@ -20,11 +20,11 @@ story:
     here!” Rachel lends him the sieve for the day. He needs your help planning his route.
 goal:
   fr: >
-    Le module `SIEVE` est fourni. Dans le workflow `prepare`, lis l’identifiant sur chaque
-    nom de fichier avec `f.baseName`. Envoie les deux relevés au tamis avec leurs propres étiquettes.
+    Le module `SIEVE` reçoit une paire [étiquette, relevé] et renvoie [étiquette, treated.json].
+    Dans `prepare`, crée chaque étiquette à partir du nom du fichier avec `f.baseName`.
   en: >
-    The `SIEVE` module is provided. In the `prepare` workflow, read the ID from each
-    filename with `f.baseName`. Send both readings to the sieve with their own labels.
+    The `SIEVE` module takes a [label, reading] pair and returns [label, treated.json].
+    In `prepare`, use `f.baseName` to make each label from the filename.
 debrief:
   fr: >
     Charles envoie une photo des deux caisses à la descente du bac. B01 et B02.

@@ -8,7 +8,7 @@ Tu retrouves la vallée de ton enfance et Rachel, qui coordonne les bénévoles 
 
 [Jouer sur GitHub Pages](https://chrstphdm.github.io/zeroemit/) sur ordinateur, dans une fenêtre d’au moins 1 100 pixels de large. Cette adresse suit la branche `main`. Les travaux en cours peuvent différer de la version en ligne. Pour comparer deux versions, regarde le numéro et le début du commit près de **FR / EN**.
 
-Cette branche de développement propose les actes 1 à 4 et les premières missions de l’acte 5 dans le navigateur. Le simulateur exécute le [sous-ensemble de Nextflow pris en charge](docs/04-simulateur.md). Les actes 6 et 7 se jouent en local avec Nextflow. La [feuille de route](docs/09-roadmap.md) décrit les étapes restantes, dont le classement public.
+Cette branche de développement propose les actes 1 à 5 dans le navigateur. Le simulateur exécute le [sous-ensemble de Nextflow pris en charge](docs/04-simulateur.md). Les actes 6 et 7 se jouent en local avec Nextflow. La [feuille de route](docs/09-roadmap.md) décrit les étapes restantes, dont le classement public.
 
 - Ouvre **Carte** pour retrouver ton itinéraire et ferme-la avec **Échap**. Sur les tuiles, la molette fait défiler la colonne et **Alt + molette** zoome.
 - Si tu bloques, ouvre un indice. **Solution · 0 pt** remplit l’éditeur et lance le code en un clic. Le niveau aidé reste à zéro point sans effacer un meilleur score antérieur.

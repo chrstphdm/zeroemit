@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Check } from "@zeroemit/levels";
+  import { launchArgs, type Check } from "@zeroemit/levels";
   import type { CheckResult } from "../lib/checks.js";
   import { t, type Lang } from "../lib/i18n.js";
   import Icon from "./Icon.svelte";
@@ -15,6 +15,11 @@
   let { checks, results, lang }: Props = $props();
 
   function title(check: Check): string {
+    if ("launch_view" in check) {
+      const { launch } = check.launch_view;
+      if (!launch) return t(lang, "checkDefaultView");
+      return t(lang, "checkLaunchView", { options: launchArgs(launch).join(" ") });
+    }
     if ("task_link" in check) return t(lang,"checkTaskLink",{from:check.task_link.from,to:check.task_link.to,n:check.task_link.count});
     if ("treatment_budget" in check) return t(lang,"checkTreatmentBudget",{cost:check.treatment_budget.max_cost,n:check.treatment_budget.max_remaining});
     if ("shared_resource" in check) return t(lang,"checkSharedResource",{n:check.shared_resource.count});
@@ -76,6 +81,7 @@
   }
 
   .title :global(code) {
+    overflow-wrap: anywhere;
     padding: 1px 4px;
     border-radius: 4px;
     background: var(--wash);

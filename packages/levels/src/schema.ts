@@ -129,8 +129,6 @@ export const TaskLinkCheck = Type.Object(
   },
   closed,
 );
-export const Check = Type.Union([ViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
-
 /** `-profile a,b` and `--name value`: profile names and parameter values of the launch. */
 export const Launch = Type.Object(
   {
@@ -141,6 +139,17 @@ export const Launch = Type.Object(
   },
   { ...closed, minProperties: 1 },
 );
+
+/** Browser-only. Omitting launch uses no command-line options. */
+export const LaunchViewCheck = Type.Object({
+  launch_view: Type.Object({
+    launch: Type.Optional(Launch),
+    lines: Type.Array(Type.String(), { minItems: 1 }),
+    unordered: Type.Optional(Type.Boolean()),
+  }, closed),
+}, closed);
+
+export const Check = Type.Union([ViewCheck, LaunchViewCheck, StdoutCheck, UsesOperatorCheck, NotUsesCheck, ExitCheck, CatchesFaultCheck, TaskOutputsCheck, TaskConcurrencyCheck, TaskResourcesCheck, SharedResourceCheck, TreatmentBudgetCheck, TaskLinkCheck]);
 
 /**
  * The simulated world the player's pipeline runs in (ADR 0028, ADR 0029). Only the

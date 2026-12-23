@@ -326,6 +326,70 @@
           {
             "type": "object",
             "required": [
+              "launch_view"
+            ],
+            "properties": {
+              "launch_view": {
+                "type": "object",
+                "required": [
+                  "lines"
+                ],
+                "properties": {
+                  "launch": {
+                    "type": "object",
+                    "properties": {
+                      "profile": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      },
+                      "params": {
+                        "type": "object",
+                        "patternProperties": {
+                          "^[A-Za-z_][A-Za-z0-9_]*$": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          }
+                        },
+                        "minProperties": 1,
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  },
+                  "unordered": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
               "stdout"
             ],
             "properties": {

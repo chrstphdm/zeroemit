@@ -74,6 +74,17 @@ function checkLevel(level: Level, code: string, result: RunResult): void {
       const { lines, unordered } = check.view;
       if (unordered === true) expect([...result.viewLines].sort()).toEqual([...lines].sort());
       else expect(result.viewLines).toEqual(lines);
+    } else if ("launch_view" in check) {
+      const { launch, lines, unordered } = check.launch_view;
+      const variant = run(code, {
+        files: Object.fromEntries(levelFiles(level, "solution")),
+        seed: result.seed,
+        taskExecutor: executeStationTask,
+        ...(level.infrastructure === undefined ? {} : { infrastructure: level.infrastructure }),
+        ...(launch === undefined ? {} : { launch }),
+      });
+      expect(variant.status).toBe("success");
+      expect(unordered ? [...variant.viewLines].sort() : variant.viewLines).toEqual(unordered ? [...lines].sort() : lines);
     } else if ("stdout" in check) {
       const { lines, unordered } = check.stdout;
       if (unordered === true) expect([...result.stdout].sort()).toEqual([...lines].sort());

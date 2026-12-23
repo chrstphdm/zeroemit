@@ -29,6 +29,12 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 2026-12-23 — Vérifier les paramètres sur plusieurs lancements (#127, ADR 0028)
+
+Le contrôle facultatif `launch_view` rejoue le code du joueur dans le worker avec des options indépendantes. Les verdicts en français et en anglais laissent la sortie et la trace principales intactes. Le schéma, la conformité du simulateur et l’enregistreur natif prennent en charge ces contrôles. Aucun changement de syntaxe Nextflow, de classement ou de campagne.
+
+Sur une copie temporaire de 5.3, Nextflow 26.10.7 valide la solution sans options puis avec chaque paramètre modifié séparément. Dans le navigateur, les valeurs figées à 40 et 2 échouent aux trois contrôles et la solution les réussit dans les deux langues. Les 948 tests, les types, Svelte et l’architecture passent. À l’intégration, ajouter les trois contrôles au niveau et régénérer son empreinte. Les sorties secondaires restent dans le YAML.
+
 ### 2026-12-23 — Campagne de développement jusqu’à 5.3 (#127, #137)
 
 Intégration de 5.2 et du prototype 5.3 de `b128ad6` avec la station du jeu, le renommage des entrées et les paramètres de lancement. Les deux solutions ont été exécutées dans Nextflow 26.10.7. Les 644 empreintes précédentes sont identiques, 46 sont ajoutées. Les neuf comparaisons de staging et les cinq essais sur les paramètres de 5.3 passent aussi. Le workflow de conformité des tâches reprend les deux sondes et les niveaux des actes 4 et 5.

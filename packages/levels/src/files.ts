@@ -3,7 +3,15 @@
  * APIs: the simulator uses this map as its virtual file system, and the CLI
  * and the conformance harness write it to disk (see node.ts).
  */
-import type { Code, Level, Tile } from "./schema.js";
+import type { Code, Launch, Level, Tile } from "./schema.js";
+
+/** Shared by campaign levels, launch cases and task cases (ADR 0028). */
+export function launchArgs(launch?: Launch): string[] {
+  return [
+    ...(launch?.profile === undefined ? [] : ["-profile", launch.profile.join(",")]),
+    ...Object.entries(launch?.params ?? {}).flatMap(([name, value]) => [`--${name}`, String(value)]),
+  ];
+}
 
 export const TILES_DIR = "map/tiles";
 

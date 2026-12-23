@@ -3,7 +3,7 @@
  * every check, passed or not, with a line-by-line comparison for the output
  * checks, so the screen can say exactly what is missing.
  */
-import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check } from "@zeroemit/levels";
+import { compareTaskOutputs, checkTaskConcurrency, checkTaskResources, checkSharedResource, checkTaskLink, type Check, type Launch } from "@zeroemit/levels";
 import { assessTreatmentBudget, type BudgetResult } from "@zeroemit/stations";
 import type { Ast, RunResult } from "@zeroemit/sim";
 
@@ -12,6 +12,7 @@ export type LineMark = { want: string; ok: boolean; got: string | null };
 export type CheckResult =
   | { kind: "lines"; source: "stdout" | "view"; unordered: boolean; ok: boolean; lines: LineMark[]; extra: number }
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
+  | { kind: "launch-view"; ok: boolean }
   | { kind: "exit"; want: "success" | "error"; ok: boolean }
   | { kind: "task-outputs"; name: string; matched: number; expected: number; actual: number; ok: boolean }
   | { kind: "task-concurrency"; peak: number; completed: number; limit: number | null; ok: boolean }
@@ -54,8 +55,20 @@ export function compareLines(want: readonly string[], got: readonly string[], un
  * Evaluates the checks. `script` is the parsed AST of the player's code
  * (null when it does not parse).
  */
-export function evaluateChecks(checks: readonly Check[], script: Ast.ScriptNode | null, run: RunResult, initialFiles:Readonly<Record<string,string>> = {}): CheckResult[] {
+export function evaluateChecks(
+  checks: readonly Check[],
+  script: Ast.ScriptNode | null,
+  run: RunResult,
+  initialFiles: Readonly<Record<string, string>> = {},
+  replay?: (launch?: Launch) => RunResult,
+): CheckResult[] {
   return checks.map((check): CheckResult => {
+    if ("launch_view" in check) {
+      const { launch, lines, unordered } = check.launch_view;
+      const variant = run.status === "success" ? replay?.(launch) : undefined;
+      const ok = variant?.status === "success" && compareLines(lines, variant.viewLines, unordered === true).ok;
+      return { kind: "launch-view", ok };
+    }
     if ("stdout" in check || "view" in check) {
       const [source, spec, got] = "stdout" in check ? (["stdout", check.stdout, run.stdout] as const) : (["view", check.view, run.viewLines] as const);
       const unordered = spec.unordered === true;

@@ -22,6 +22,32 @@ function issues(text: string): LevelIssue[] {
   return result.issues;
 }
 
+describe("launch_view", () => {
+  it("accepts defaults and independent launch options", () => {
+    const text = variant((l) => {
+      l["checks"] = [
+        { launch_view: { lines: ["A"] } },
+        { launch_view: { launch: { params: { x: 2 } }, lines: ["A", "B"], unordered: true } },
+      ];
+    });
+    expect(parseLevel(text).ok).toBe(true);
+  });
+
+  it("rejects local mode, a profile without config and empty expectations", () => {
+    const local = variant((l) => {
+      l["mode"] = "local";
+      l["tests"] = { "test.nf.test": "test" };
+      l["checks"] = [{ launch_view: { lines: ["A"] } }];
+    });
+    expect(issues(local).map((i) => i.path)).toContain("/checks/0/launch_view");
+    const profile = variant((l) => {
+      l["checks"] = [{ launch_view: { launch: { profile: ["fast"] }, lines: ["A"] } }];
+    });
+    expect(issues(profile).map((i) => i.path)).toContain("/checks/0/launch_view/launch/profile");
+    expect(parseLevel(variant((l) => { l["checks"] = [{ launch_view: { lines: [] } }]; })).ok).toBe(false);
+  });
+});
+
 describe("parseLevel", () => {
   it("accepts the example level", () => {
     const result = parseLevel(exampleText);

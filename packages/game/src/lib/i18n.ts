@@ -104,6 +104,8 @@ const UI = {
   lineShort: { fr: "la ligne s'arrête là", en: "the line stops here" },
   extraOne: { fr: "1 ligne obtenue en trop, à voir dans la console", en: "1 extra line, see the console" },
   extraMany: { fr: "{n} lignes obtenues en trop, à voir dans la console", en: "{n} extra lines, see the console" },
+  checkDefaultView: { fr: "Sortie de `view` sans options de lancement", en: "`view` output without launch options" },
+  checkLaunchView: { fr: "Sortie de `view` avec `{options}`", en: "`view` output with `{options}`" },
   checkUses: { fr: "Le code utilise `{op}`", en: "The code uses `{op}`" },
   checkNotUses: { fr: "Le code n'utilise pas `{op}`", en: "The code does not use `{op}`" },
   checkExitSuccess: { fr: "Le lancement se termine sans erreur", en: "The run ends without an error" },

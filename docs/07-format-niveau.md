@@ -87,6 +87,7 @@ Chaque vérification est un objet à une seule clé, son type.
 | Type | Exemple | Vérifie |
 | --- | --- | --- |
 | `view` | `{ unordered: true, lines: [...] }` | Les lignes affichées par `view` (`lines` non vide ; `unordered` vaut `false` par défaut) |
+| `launch_view` | `{ launch: { params: { budget: 3 } }, lines: [...] }` | Navigateur uniquement. Vérifie `view` lors d’un lancement indépendant. Mêmes règles pour `lines` et `unordered` que pour `view` |
 | `stdout` | `{ lines: [...] }` ou `{ unordered: true, lines: [...] }` | Toutes les lignes de la sortie standard (`println` et `view`), pour les niveaux sans channel (acte 1) |
 | `published` (réservé) | `{ path: results/B07.json, json: { "pollutants.oil": { lt: 5 } } }` | Un fichier publié et son contenu |
 | `map` (réservé) | `{ clean_ratio: { gte: 0.9 } }` ou `{ tiles: [B07], state: clean }` | L'état final de la carte |
@@ -98,6 +99,14 @@ Chaque vérification est un objet à une seule clé, son type.
 | `catches_fault` | `separator` | Niveaux locaux à `station: bin` seulement (ADR 0014) : les tests nf-test, qui passent, échouent quand cette station est en panne (`ZEROEMIT_FAULTY_STATION`, la station ne retire plus rien). Pour les niveaux où le joueur écrit ses tests |
 | `drum` (réservé, ADR 0018) | `{ output: oil, only: [oil, solvents], max: { oil: 10 } }` | Un bidon : l'index de la sortie de workflow `results/<output>.json` ; tuiles attendues (`tiles`), combinaison autorisée (`only`), exclusions (`without`), seuils (`max`) |
 | `budget` (réservé) | `{ cost_max: 1.50 }` | Actes cloud : le coût simulé reste sous le budget |
+
+### Vérifier plusieurs lancements dans le navigateur
+
+Chaque contrôle `launch_view` relance le code du joueur dans le worker après un lancement principal réussi. Il reprend les fichiers initiaux, l’infrastructure et la graine. Son champ `launch` remplace toutes les options du lancement principal. Sans ce champ, les valeurs par défaut du script et de la configuration s’appliquent. Un profil exige une configuration dans le niveau.
+
+Pour vérifier deux paramètres, prévoir un lancement sans options puis faire varier chaque paramètre séparément en conservant la valeur de l’autre. Chaque lancement doit réussir et produire les lignes attendues. Seul son verdict apparaît dans les contrôles. La console, les fichiers et la trace restent ceux du lancement principal. Tous les lancements partagent le délai du worker. Ces contrôles ne définissent aucune variante de classement.
+
+L’enregistreur natif exécute la solution dans un dossier neuf pour chaque contrôle et compare directement sa sortie aux lignes du YAML. Seul le lancement principal est enregistré dans `runs.json`. Éviter les `println` dans la solution de référence car Nextflow les mêle à `view` sur la sortie standard.
 
 ## Niveaux locaux
 

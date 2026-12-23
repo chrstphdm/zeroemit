@@ -1,5 +1,6 @@
 import { parseLevel, levelFiles } from "@zeroemit/levels";
 import { executeStationTask } from "@zeroemit/stations";
+import { runLevel } from "./run-level.js";
 import { projectTreatmentChain } from "./treatment-chain.js";
 import { projectTreatedTiles, projectResidueStock } from "./treated-tiles.js";
 import { lintScript, run } from "@zeroemit/sim";
@@ -61,14 +62,11 @@ describe("browser acts in the game", () => {
       for (const code of ["solution", "starter"] as const) {
         const files = Object.fromEntries(levelFiles(parsed.level, code));
         const script = files["main.nf"]!;
-        const result = run(script, {
-          files,
-          seed: 0,
-          taskExecutor: executeStationTask,
+        const { checks: results } = runLevel({
+          code: script, files, seed: 0, checks: parsed.level.checks,
           ...(parsed.level.launch === undefined ? {} : { launch: parsed.level.launch }),
           ...(parsed.level.infrastructure === undefined ? {} : { infrastructure: parsed.level.infrastructure }),
         });
-        const results = evaluateChecks(parsed.level.checks, lintScript(script).script, result, files);
         expect(results.every((r) => r.ok), code).toBe(code === "solution");
       }
     });

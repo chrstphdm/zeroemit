@@ -151,6 +151,12 @@ function semanticIssues(level: Level, issue: Issuer): LevelIssue[] {
     out.push(issue(["tests"], "'tests' is for local levels only: a browser level is checked by its 'checks'"));
   }
   level.checks.forEach((check, i) => {
+    if ("launch_view" in check) {
+      if (level.mode !== "browser") out.push(issue(["checks", i, "launch_view"], "'launch_view' is for browser levels only"));
+      if (check.launch_view.launch?.profile !== undefined && level.config === undefined) {
+        out.push(issue(["checks", i, "launch_view", "launch", "profile"], "'launch.profile' needs a 'config' that declares the profile"));
+      }
+    }
     if ("task_outputs" in check && check.task_outputs.metadata !== undefined && check.task_outputs.metadata.length !== check.task_outputs.contents.length) {
       out.push(issue(["checks", i, "task_outputs", "metadata"], "metadata must have one map per expected file content"));
     }

@@ -5,7 +5,8 @@
 import type { Check, Infrastructure, Launch } from "@zeroemit/levels";
 import { lintScript, run, type Diagnostic, type RunResult, type Trace } from "@zeroemit/sim";
 import { executeStationTask } from "@zeroemit/stations";
-import { evaluateChecks, type CheckResult } from "./checks.js";
+import type { CheckResult } from "./checks.js";
+import { runLevel } from "./run-level.js";
 
 export type WorkerRequest =
   | { id: number; type: "lint"; code: string }
@@ -28,9 +29,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       // The plan of the network is wired by running the workflow body; only the plan is sent back.
       response = { id: request.id, type: "plan", graph: run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask, ...(request.launch === undefined ? {} : { launch: request.launch }), ...(request.infrastructure === undefined ? {} : { infrastructure: request.infrastructure }) }).trace.graph };
     } else {
-      const result = run(request.code, { files: request.files, seed: request.seed, taskExecutor: executeStationTask, ...(request.launch === undefined ? {} : { launch: request.launch }), ...(request.infrastructure === undefined ? {} : { infrastructure: request.infrastructure }) });
-      const checks = evaluateChecks(request.checks, lintScript(request.code).script, result, request.files);
-      response = { id: request.id, type: "run", result, checks };
+      response = { id: request.id, type: "run", ...runLevel(request) };
     }
   } catch (error) {
     // A simulator bug or a stack overflow (deep recursion): report it, never hang.

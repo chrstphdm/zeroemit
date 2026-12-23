@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nativeTreatmentBudget } from "./native-treatment-budget.ts";
-import { compareTaskOutputs, type Check, type Launch } from "../packages/levels/dist/index.js";
+import { compareTaskOutputs, launchArgs, type Check, type Launch } from "../packages/levels/dist/index.js";
 import { formatIssue, loadPack, writeLevelFiles } from "../packages/levels/dist/node.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -50,14 +50,6 @@ function sortedIf(unordered: boolean, run: RecordedRun): RecordedRun {
   return unordered ? { ...run, stdout: [...run.stdout].sort() } : run;
 }
 
-/** Shared by campaign levels, launch cases and task cases (ADR 0028). */
-function launchArgs(launch?: Launch): string[] {
-  return [
-    ...(launch?.profile === undefined ? [] : ["-profile", launch.profile.join(",")]),
-    ...Object.entries(launch?.params ?? {}).flatMap(([name, value]) => [`--${name}`, String(value)]),
-  ];
-}
-
 /** Runs main.nf in a fresh copy of `prepare`'s directory. */
 async function run(prepare: (dir: string) => Promise<void> | void, checks: readonly Check[] = [], launch?: Launch): Promise<RecordedRun> {
   // Real path: on macOS /tmp is a link to /private/tmp, and Nextflow prints real paths.
@@ -72,7 +64,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
     const links = checks.flatMap((c) => ("task_link" in c ? [c.task_link] : []));
     const budgets=checks.flatMap(c=>"treatment_budget" in c?[c.treatment_budget]:[]);
     const outputs = checks.flatMap(c => "task_outputs" in c ? [c.task_outputs] : []);
-    if (outputs.length || budgets.length || links.length) {
+    if (outputs.length || budgets.length || links.length || checks.some((c) => "launch_view" in c)) {
       mkdirSync(join(dir,"bin"), {recursive:true});
       const quote = (s:string) => "'"+s.replaceAll("'","'\\''")+"'";
       writeFileSync(join(dir,"bin/station"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
@@ -279,12 +271,19 @@ for (const { file, level } of pack.levels) {
   const key = `levels/${file}`;
   if (!wanted(key)) continue;
   const unordered = level.checks.some((c) => ("view" in c && c.view.unordered === true) || ("stdout" in c && c.stdout.unordered === true) || "treatment_budget" in c);
-  runs[key] = sortedIf(
-    unordered,
-    await run(async (dir) => {
-      await writeLevelFiles(level, "solution", dir);
-    }, level.checks, level.launch),
-  );
+  const prepare = async (dir: string) => { await writeLevelFiles(level, "solution", dir); };
+  runs[key] = sortedIf(unordered, await run(prepare, level.checks, level.launch));
+  // Other launches have their own expectations in YAML. Never replace the
+  // primary recording or apply its file checks to a different workload.
+  for (const check of level.checks) {
+    if (!("launch_view" in check)) continue;
+    const { launch, lines, unordered = false } = check.launch_view;
+    const variant = sortedIf(unordered, await run(prepare, [check], launch));
+    const expected = unordered ? [...lines].sort() : lines;
+    if (variant.exit !== 0 || JSON.stringify(variant.stdout) !== JSON.stringify(expected)) {
+      throw new Error(`${key}: launch_view ${launchArgs(launch).join(" ")} expected ${JSON.stringify(expected)}, got ${JSON.stringify(variant)}`);
+    }
+  }
   console.log(`${key}: ${runs[key]!.stdout.length} lines`);
 }
 

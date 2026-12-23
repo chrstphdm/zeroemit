@@ -61,7 +61,11 @@ try {
           [...row.querySelectorAll("td")].map(cell => Number(cell.textContent.trim().replace(",", ".")))));
         assert.deepEqual(values, expected[level.id]);
         assert.equal(await report.locator(".compost").count(), level.act === 5 ? 1 : 0);
-        if (level.act === 5) assert.equal(await report.locator(".compost strong").innerText(), "69");
+        if (level.act === 5) {
+          assert.equal(await report.locator(".compost strong").innerText(), "69");
+          assert.match(await report.locator(".compost").innerText(), lang === "fr"
+            ? /Digesteur 0 · Mixte 54 · Boudins 69/ : /Digester 0 · Mixed 54 · Booms 69/);
+        }
         for (const width of [1100, 1440]) {
           await page.setViewportSize({ width, height: 900 });
           await report.scrollIntoViewIfNeeded();
@@ -87,18 +91,29 @@ try {
         assert.equal(await table.isVisible(), false);
         assert(await summary.evaluate(el => document.activeElement === el));
       }
-      if (level.id === "zero-emit-valley") {
-        // A machine-only route must replace the old stock and stale comparison.
-        const source = levelFiles(level, "starter").get("main.nf");
-        const machines = source.replace(/separated = SEPARATE\(oil\)\n\s*separated\.treated/, "DIGEST(oil)");
-        assert.notEqual(machines, source);
+      // Replay the other two routes in the editor and match the full player row.
+      const source = levelFiles(level, "solution").get("main.nf");
+      const starter = levelFiles(level, "starter").get("main.nf");
+      const digest = "DIGEST(oil).view { meta, _f -> meta.id }";
+      const alternatives = level.act === 4 ? [
+        [source.replace(digest, "separated = SEPARATE(oil)\n    separated.treated.view { meta, _f -> meta.id }"), 2],
+        [source.replace(digest, "booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, _f -> meta.id }"), 3],
+      ] : [
+        [source.replace("--count 3", "--count 2").replace("absorbed = ABSORB(oil, booms)",
+          "DIGEST(oil.filter { meta, _f -> meta.id == 'A03' }).view { meta, _f -> meta.id }\n    absorbed = ABSORB(oil.filter { meta, _f -> meta.id != 'A03' }, booms)"), 2, 54],
+        [starter.replace(/separated = SEPARATE\(oil\)\n\s*separated\.treated/, "DIGEST(oil)"), 1, 0],
+      ];
+      for (const [code, row, compost] of alternatives) {
+        assert.notEqual(code, source);
         await page.locator(".cm-content").press("ControlOrMeta+a");
-        await page.keyboard.insertText(machines);
+        await page.keyboard.insertText(code);
         await report.waitFor({ state: "detached" });
         await page.locator("header.head .go").click();
         await summary.press("Enter");
-        assert.equal(await report.locator(".compost strong").innerText(), "0");
-        assert.equal((await table.locator(".player td").nth(2).innerText()).trim(), "6");
+        const values = await table.locator(".player td").allInnerTexts();
+        assert.deepEqual(values.map(value => Number(value.trim().replace(",", "."))), expected[level.id][row]);
+        if (level.act === 5) assert.equal(await report.locator(".compost strong").innerText(), String(compost));
+        assert.equal(await page.locator(".success .score .mono").innerText(), "0");
       }
     } else {
       assert.equal(await report.count(), 0, level.id);

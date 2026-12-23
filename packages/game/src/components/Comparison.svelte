@@ -2,7 +2,7 @@
   import ComparisonTable from "./ComparisonTable.svelte";
   import type { Lang } from "../lib/i18n.js";
   import type { Score } from "../lib/competition.js";
-  import { references } from "../lib/reference-scores.js";
+  import { references, valleyCompost } from "../lib/reference-scores.js";
 
   let { lang, levelId, score, compost }: {
     lang: Lang;
@@ -40,8 +40,9 @@
     heading={lang === "fr" ? "Stratégie" : "Strategy"}>
     {#if valley}
       <p class="compost">
-        {lang === "fr" ? "Compost produit" : "Compost produced"}
-        <strong>{numbers.format(compost ?? 0)}</strong> {lang === "fr" ? "unités" : "units"}
+        {lang === "fr" ? "Ton compost" : "Your compost"}
+        <strong>{numbers.format(compost ?? 0)}</strong> {lang === "fr" ? "unités" : "units"}<br />
+        {valleyCompost.map((amount, index) => routes[index + 1] + " " + numbers.format(amount)).join(" · ")}
       </p>
     {/if}
     <p>{lang === "fr"

@@ -15,6 +15,9 @@ export const references: Readonly<Record<string, readonly Score[]>> = {
   ],
 };
 
+// Same order as the valley routes. Stock is useful to compare, never a score axis.
+export const valleyCompost = [0, 54, 69] as const;
+
 // The three native configuration fixtures in conformance/config/bridge-* are
 // replayed against the fixed survey in queue.test.ts. All times are simulated.
 export const bridgeProfiles = [

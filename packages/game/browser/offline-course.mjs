@@ -61,18 +61,27 @@ try {
         console.log(lang, number, level.id);
         if (level !== levels.at(-1)) await page.locator(".success-actions button").click();
       }
+      const exportProgress = async () => {
+        const download = page.waitForEvent("download");
+        await page.locator(".keep-actions button").first().click();
+        const saved = await (await download).path();
+        const { readFile } = await import("node:fs/promises");
+        return { saved, data: JSON.parse(await readFile(saved, "utf8")) };
+      };
+      const before = await exportProgress();
+      const epilogue = await page.locator(".closing p").innerText();
       await page.reload();
       await page.locator(".level.current.done").waitFor();
+      await page.locator(".closing summary").press("Enter");
+      assert.equal(await page.locator(".closing p").innerText(), epilogue);
       assert.equal(await page.locator(".level.done").count(), levels.filter(l => l.act === levels.at(-1).act).length);
       assert.equal(await page.locator("html").getAttribute("lang"), lang);
       for (const file of ["build-info.json", "THIRD-PARTY-NOTICES.txt"]) {
         assert(await page.evaluate(async path => (await fetch(path)).ok, file), file);
       }
-      const download = page.waitForEvent("download");
-      await page.locator(".keep-actions button").first().click();
-      const saved = await (await download).path();
-      const { readFile } = await import("node:fs/promises");
-      const data = JSON.parse(await readFile(saved,"utf8"));
+      const { saved, data } = await exportProgress();
+      assert.deepEqual(data.exercises, before.data.exercises, "Rereading the ending changed progress");
+      assert.equal(Object.keys(data.exercises).length, levels.length, "Unexpected certification after epilogue");
       for (const l of levels) {
         const savedLevel=data.exercises["zeroemit/"+l.id];
         assert.equal(savedLevel.best.score, expectedScore, l.id);

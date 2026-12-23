@@ -118,6 +118,16 @@ it("replays each bridge profile on the same six samples and rejects a fast run o
       expect(checks.every(c => c.ok)).toBe(name === "relay");
     }
   }
+  // Memory caps the observed peak at three even without a valid queue limit.
+  for (const limit of [null, 0, 3, 4]) {
+    const config = source.solution.replace("2 GB", "4 GB").replace("executor.queueSize = 3",
+      limit === null ? "" : "executor.queueSize = " + limit);
+    const { checks } = exercise(config);
+    expect(checks.at(-1)).toMatchObject({ peak: 3, seconds: 2, coreSeconds: 6 });
+    expect(checks.find(c => c.kind === "queue-window")).toEqual({
+      kind: "queue-window", ok: limit === 3, configured: limit,
+    });
+  }
   expect(exercise(source.starter).checks.at(-1)).toMatchObject({ seconds: 2, coreSeconds: 12 });
   expect(exercise(source.starter).checks.every(c => c.ok)).toBe(false);
   expect(exercise(source.solution.replace("2 GB", "1 GB")).checks.every(c => c.ok)).toBe(false);

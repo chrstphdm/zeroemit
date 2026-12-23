@@ -88,6 +88,14 @@ const UI = {
     fr: "{count} tâches en {seconds} s simulées, {limit} places et {budget} secondes-cœur au plus",
     en: "{count} tasks in {seconds} simulated seconds, at most {limit} slots and {budget} core-seconds",
   },
+  queueOversized: {
+    fr: "Le profil autorise {n} places, même si le pic est plus bas. Limite executor.queueSize à {limit} au maximum.",
+    en: "The profile allows {n} slots even if fewer were used. Set executor.queueSize to at most {limit}.",
+  },
+  queueUncapped: {
+    fr: "Fixe executor.queueSize entre 1 et {limit}. Sans réglage ou avec 0, la file n’a pas de plafond explicite.",
+    en: "Set executor.queueSize between 1 and {limit}. Omitting it or using 0 sets no explicit limit.",
+  },
   queueCost: { fr: "Coût simulé · {n} secondes-cœur", en: "Simulated cost · {n} core-seconds" },
   queueWindow: {
     fr: "{count} tâches en {seconds} s simulées avec {limit} places au plus",

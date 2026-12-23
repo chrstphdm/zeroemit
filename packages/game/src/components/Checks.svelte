@@ -63,6 +63,14 @@
             <span><Rich text={title(check)} /></span>
             <span class="state">{#if r?.kind === "task-retry"}{r.attempts}/2 · {/if}{#if r?.kind === "task-request"}{r.matched}/{r.total} · {/if}{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{r === null ? t(lang, "checksPending") : r.ok ? t(lang, "passed") : t(lang, "failed")}</span>
           </p>
+          {#if r?.kind === "queue-window" && !r.ok && r.configured !== undefined && "queue_window" in check}
+            {@const limit = check.queue_window.max_in_flight}
+            {#if r.configured === null || r.configured === 0}
+              <p class="state">{t(lang, "queueUncapped", { limit })}</p>
+            {:else if r.configured > limit}
+              <p class="state">{t(lang, "queueOversized", { n: r.configured, limit })}</p>
+            {/if}
+          {/if}
           {#if r?.kind === "treatment-budget"}
             <p class="state">{!r.valid ? t(lang,"unverifiableBudget") : t(lang,"budgetObserved",{cost:r.cost,covered:r.covered,total:r.total,remaining:r.remaining,residues:r.residues})}</p>
           {/if}

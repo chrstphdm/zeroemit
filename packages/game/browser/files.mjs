@@ -136,15 +136,25 @@ try {
     await shot("bridge");
     const startConfig = await editor.innerText();
     const report = page.locator(".checks details.comparison");
-    for (const cpus of [2, 1]) {
-      if (cpus === 1) {
-        await replace(startConfig.replace("process.cpus = 2", "process.cpus = 1"));
+    const solo = [1, 6, 6], duo = [3, 2, 12], relay = [3, 2, 6];
+    for (const [name, cpus, slots, memory, metrics] of [
+      ["duo", 2, 3, 2, duo], ["solo", 1, 1, 2, solo],
+      ["oversized", 1, 4, 4, relay], ["uncapped", 1, 0, 4, relay], ["relay", 1, 3, 2, relay],
+    ]) {
+      if (name !== "duo") {
+        await replace(startConfig.replace("process.cpus = 2", "process.cpus = " + cpus)
+          .replace("queueSize = 3", "queueSize = " + slots).replace("2 GB", memory + " GB"));
         await report.waitFor({state: "detached"});
       }
       await run.click();
       await end.click();
       await report.waitFor();
-      assert.equal(await success.count(), cpus === 1 ? 1 : 0);
+      assert.equal(await success.count(), name === "relay" ? 1 : 0);
+      if (slots === 0 || slots === 4) {
+        const warning = page.locator(".checks .check.ko p.state");
+        assert.match(await warning.innerText(), slots === 0 ? /executor.queueSize.*1.*3.*0/ : /4.*executor.queueSize.*3/);
+        assert(await warning.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      }
       assert.equal(await report.getAttribute("open"), null);
       const rect = await editor.boundingBox();
       await report.locator("summary").press("Enter");
@@ -152,9 +162,9 @@ try {
       assert.deepEqual(await editor.boundingBox(), rect);
       const scores = await report.locator("tbody tr").evaluateAll(rows => rows.map(row =>
         [...row.querySelectorAll("td")].map(cell => Number(cell.textContent.trim()))));
-      assert.deepEqual(scores, [[3, 2, cpus * 6], [1, 6, 6], [3, 2, 12], [3, 2, 6]]);
+      assert.deepEqual(scores, [metrics, solo, duo, relay]);
       assert(await report.evaluate(el => el.scrollWidth <= el.clientWidth));
-      await shot("profiles-" + cpus);
+      await shot("profiles-" + name);
     }
     await page.goto(new URL("#/close-the-chain", process.env.GAME_URL).href);
     for (let i=1;i<=3;i++) {

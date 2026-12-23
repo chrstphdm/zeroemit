@@ -17,7 +17,7 @@ export type CheckResult =
   | { kind: "uses"; op: string; negated: boolean; ok: boolean }
   | { kind: "launch-view"; ok: boolean }
   | { kind: "exit"; want: "success" | "error"; ok: boolean }
-  | { kind: "queue-window"; ok: boolean }
+  | { kind: "queue-window"; ok: boolean; configured: number | null | undefined }
   | { kind: "task-retry"; attempts: number; ok: boolean }
   | { kind: "task-request"; matched: number; total: number; ok: boolean }
   | { kind: "task-outputs"; name: string; matched: number; expected: number; actual: number; ok: boolean }
@@ -83,7 +83,7 @@ export function evaluateChecks(
     if ("queue_window" in check) {
       const ok = run.status === "success" && run.simulatedExecutor === "slurm" &&
         checkQueueWindow(check.queue_window, run.simulatedQueueSize, run.taskSchedules ?? []);
-      return { kind: "queue-window", ok };
+      return { kind: "queue-window", ok, configured: run.simulatedExecutor === "slurm" ? run.simulatedQueueSize ?? null : undefined };
     }
     if ("task_retry" in check) {
       const match = checkTaskRetry(check.task_retry, run.taskSchedules ?? []);

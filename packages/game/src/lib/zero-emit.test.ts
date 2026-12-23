@@ -1,4 +1,4 @@
-import { references } from "./reference-scores.js";
+import { references, valleyCompost } from "./reference-scores.js";
 import { readFileSync } from "node:fs";
 import { levelFiles, parseLevel } from "@zeroemit/levels";
 import { lintScript, type RunResult } from "@zeroemit/sim";
@@ -38,6 +38,9 @@ describe("zero emit across the valley", () => {
       return budget?.kind === "treatment-budget" ? budget.comparison : null;
     });
     expect(scores).toEqual(references[level.id]);
+    expect([machines, mixed, solution].map(code =>
+      projectCompostStock(level.map.tiles, exercise(code).result) ?? 0
+    )).toEqual(valleyCompost);
   });
 
   it("counts the separator's sludge even below the pollution and spending limits", () => {

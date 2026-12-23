@@ -1,46 +1,59 @@
 # Zero Emit
 
-Un jeu open source pour apprendre Nextflow en dépolluant le monde : une carte découpée en tuiles, des polluants, des stations de traitement, et un pipeline qui nettoie la carte sous les yeux du joueur.
+Tu retrouves la vallée de ton enfance et Rachel, qui coordonne les bénévoles chargés de nettoyer la rivière. Dans la cour du dépôt, l’équipe a relevé 42 unités d’huile. Ta première mission consiste à transmettre cette mesure au chauffeur. Quand les fiches arrivent par dizaines, comment décider où envoyer les équipes et quelles stations mettre en route ?
 
-Le joueur part de zéro et finit capable d'écrire, tester et exécuter un pipeline Nextflow en local, sur un cluster HPC et dans le cloud. Les joueurs se mesurent entre eux : taux de dépollution, durée, coût, résidus rejetés. Le meilleur score sur ce dernier axe, c'est littéralement *zero emit*.
+**Zero Emit est un jeu pour apprendre Nextflow**, en français et en anglais. Tu écris le code, tu le lances et tu suis les relevés dans la vue des flux. La carte et la console te montrent ce que ton programme a changé. Tu peux commencer sans connaître Nextflow ni la biologie.
 
-> Le nom joue sur deux sens : « zéro émission », que tout le monde comprend, et le mot-clé `emit:` des sorties de process Nextflow.
+## Jouer dans le navigateur
 
-> **État : jalon 0.** Le squelette du monorepo est en place ; la conception est dans `docs/`, l'avancement dans [docs/STATUS.md](docs/STATUS.md).
+[Jouer sur GitHub Pages](https://chrstphdm.github.io/zeroemit/) sur ordinateur, dans une fenêtre d’au moins 1 100 pixels de large. Cette adresse suit la branche `main`. Les travaux en cours peuvent différer de la version en ligne. Pour comparer deux versions, regarde le numéro et le début du commit près de **FR / EN**.
 
-## Le principe
+Cette branche de développement propose les actes 1 à 4 et les premières missions de l’acte 5 dans le navigateur. Le simulateur exécute le [sous-ensemble de Nextflow pris en charge](docs/04-simulateur.md). Les actes 6 et 7 se jouent en local avec Nextflow. La [feuille de route](docs/09-roadmap.md) décrit les étapes restantes, dont le classement public.
 
-- **Un seul monde** : une carte en tuiles. Chaque concept Nextflow arrive pour résoudre un problème que le joueur vient de rencontrer sur la carte.
-- **Deux modes** : les niveaux sont écrits une fois, en YAML, puis joués dans le navigateur grâce à un simulateur de Nextflow, ou en local avec le vrai Nextflow. Une intégration continue vérifie que les deux donnent le même résultat.
-- **Pas que pour les biologistes** : Nextflow est un orchestrateur de workflows généraliste ; le jeu ne demande aucune connaissance en biologie.
+- Ouvre **Carte** pour retrouver ton itinéraire et ferme-la avec **Échap**. Sur les tuiles, la molette fait défiler la colonne et **Alt + molette** zoome.
+- Si tu bloques, ouvre un indice. **Solution · 0 pt** remplit l’éditeur et lance le code en un clic. Le niveau aidé reste à zéro point sans effacer un meilleur score antérieur.
+- Le navigateur garde ta progression sur ce site. Utilise **Exporter** puis **Importer** pour changer de navigateur ou passer de la version en ligne à une version locale.
 
-## Lire dans cet ordre
+## Lancer cette version depuis le dépôt
 
-| Fichier | Contenu |
+Il te faut Git, [Node.js 24](.nvmrc) et [pnpm 12.26.0](package.json). Depuis la racine du dépôt, lance ces commandes puis ouvre l’adresse indiquée par Vite.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm --filter @zeroemit/game preview
+```
+
+Pour modifier le jeu, utilise ensuite `pnpm --filter @zeroemit/game dev`. Pour héberger la version compilée, sers le contenu de `packages/game/dist/` avec un serveur HTTP, à la racine du site ou dans un sous-dossier. Le mode hors ligne de la version compilée nécessite HTTPS ou `localhost` et un premier chargement connecté. Le [guide de livraison](docs/RELEASING.md) décrit la préparation d’une archive redistribuable.
+
+## Passer aux exercices avec Nextflow
+
+Ouvre le dépôt dans GitHub Codespaces ou avec Dev Containers dans VS Code. Le [conteneur de développement](.devcontainer/devcontainer.json) prépare Node, pnpm, Java 21, [Nextflow](.nextflow-version), [nf-test 0.9.5](.devcontainer/install-nextflow.sh) et Docker pour les exercices en conteneur. Si tu installes ces outils toi-même, utilise les mêmes versions. Après l’installation des dépendances et `pnpm build`, ouvre un terminal Bash ou Zsh à la racine du dépôt.
+
+```sh
+ZE="$PWD/packages/cli/dist/main.js"
+node "$ZE" doctor
+node "$ZE" init ../zeroemit-exercises
+cd ../zeroemit-exercises
+node "$ZE" list
+node "$ZE" watch
+```
+
+Choisis un dossier d’exercices vide ou à créer. Lis le README du premier exercice indiqué par `init`. Modifie le fichier de l’exercice et enregistre-le pour lancer les vérifications. **Ctrl+C** arrête la surveillance. Dans le même terminal, `node "$ZE" watch --once` vérifie une seule fois et `node "$ZE" hint` donne un indice. La progression locale reste dans `.zeroemit/state.json` dans le dossier d’exercices, indépendamment de celle du navigateur.
+
+## Explorer et contribuer
+
+| Pour… | Commencer par… |
 | --- | --- |
-| [docs/00-vision.md](docs/00-vision.md) | Objectif, public, compétences visées, périmètre |
-| [docs/01-inspirations.md](docs/01-inspirations.md) | Jeux dont on s'inspire, ce qu'on reprend, ce qu'on ne copie jamais |
-| [docs/02-univers.md](docs/02-univers.md) | L'univers : la carte, les polluants, les stations, l'histoire |
-| [docs/03-architecture.md](docs/03-architecture.md) | Architecture hybride navigateur + local |
-| [docs/04-simulateur.md](docs/04-simulateur.md) | Spécification du simulateur, y compris HPC et cloud simulés, scores |
-| [docs/05-mode-local.md](docs/05-mode-local.md) | CLI locale, devcontainer, cluster SLURM en conteneurs |
-| [docs/06-curriculum.md](docs/06-curriculum.md) | Actes et niveaux |
-| [docs/07-format-niveau.md](docs/07-format-niveau.md) | Format YAML d'un niveau |
-| [docs/08-stack-licences.md](docs/08-stack-licences.md) | Stack technique, arborescence, licences |
-| [docs/09-roadmap.md](docs/09-roadmap.md) | Jalons et critères de passage |
-| [docs/10-risques-questions.md](docs/10-risques-questions.md) | Risques et questions ouvertes |
-| [docs/11-classement.md](docs/11-classement.md) | Compétition et classement sans serveur |
-| [docs/adr/](docs/adr/) | Décisions d'architecture |
-| [docs/STATUS.md](docs/STATUS.md) | Journal d'avancement, mis à jour à chaque session |
-| [docs/sources.md](docs/sources.md) | Liens de référence |
+| Comprendre le jeu | [Vision](docs/00-vision.md) · [Univers](docs/02-univers.md) · [Parcours pédagogique](docs/06-curriculum.md) |
+| Signaler un problème ou proposer un niveau | [Contribuer](CONTRIBUTING.md) · [Format YAML](docs/07-format-niveau.md) · [Niveaux](levels/) |
+| Explorer les moteurs | [Architecture](docs/03-architecture.md) · [Simulateur](packages/sim/) · [Mode local](docs/05-mode-local.md) · [Conformité](conformance/) |
+| Suivre le projet | [Journal](docs/STATUS.md) · [Décisions](docs/adr/) · [Livraison](docs/RELEASING.md) · [Instructions pour les agents](AGENTS.md) |
 
-Zero Emit est un projet indépendant, sans lien avec Seqera, l'éditeur de Nextflow.
+Parmi nos [inspirations](docs/01-inspirations.md), Gitvana nous a donné l’idée des exercices courts, SQL Murder Mystery celle d’une enquête qui avance au fil des résultats et Rustlings celle des exercices vérifiés à chaque sauvegarde. SadServers inspire les diagnostics de panne et les jeux de Zachtronics, les défis d’optimisation.
 
-## Licence
+## Licences et crédits
 
-- Code : [Apache-2.0](LICENSE), y compris le code Nextflow des niveaux (code de départ, solutions, tests nf-test).
-- Contenu du jeu (textes et données des niveaux, illustrations) : [CC BY 4.0](LICENSE-CONTENT).
+Le code, y compris les exemples, solutions Nextflow et tests nf-test, est sous [Apache-2.0](LICENSE). Les textes et données des niveaux et les illustrations du jeu relèvent de [CC BY 4.0](LICENSE-CONTENT), sauf mention particulière. Voir les [crédits et attributions](CREDITS.md) et les [notices](NOTICE) pour les contributions et ressources tierces.
 
-## Travailler sur ce dépôt avec Claude
-
-Les instructions pour les sessions Claude Code sont dans [CLAUDE.md](CLAUDE.md). Chaque session commence par lire `CLAUDE.md` et `docs/STATUS.md`, et finit par mettre à jour `docs/STATUS.md`.
+Zero Emit est un projet indépendant, sans affiliation avec Seqera, l’éditeur de Nextflow.

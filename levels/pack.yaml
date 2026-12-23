@@ -226,18 +226,13 @@ acts:
         for us or can we return the truck?” Rachel opens the delivery log.
     closing:
       fr: >
-        Tu retournes les photos du moulin. Rachel a griffonné trois numéros de
-        téléphone au dos. « La sonde du drone compte les débris de plastique.
-        Pour la mousse, il va falloir demander leurs relevés aux équipes d’en bas. » Pour l’acte 6, ouvre « Passer aux exercices
-        avec Nextflow » dans le README du jeu. Les actes 6 et 7 se jouent sur ta
-        machine. Si tu restes dans le navigateur, tu peux rejoindre directement
-        le centre régional à l’acte 8.
+        Au dos des photos du moulin, Rachel a noté les numéros de trois équipes.
+        Tu appelles la première. « De la mousse ? Attendez, je vous passe
+        le centre régional. Ils ont les relevés de toute la vallée. »
       en: >
-        You turn over the photos of the mill. Rachel has scribbled three phone
-        numbers on the back. “The drone’s probe counts bits of plastic. For the
-        foam we’ll need readings from the crews downstream.” For Act 6, see “Passer aux exercices
-        avec Nextflow” in the game’s README. Acts 6 and 7 run on your computer.
-        If you stay in the browser, you can go straight to the regional centre in Act 8.
+        Rachel has written three phone numbers on the back of the mill photos.
+        You call the first crew. “Foam? Hang on, I’ll put you through to the
+        regional centre. They’ve got readings from the whole valley.”
   - act: 8
     opening:
       fr: >
@@ -252,18 +247,25 @@ acts:
         coming down the river, we’ll need water samples too.”
     closing:
       fr: >
-        Charles étale dix ans de relevés sur la table. Rachel rapproche les dates
-        des photos du moulin et celles des averses. « La nuit où les marches ont
-        disparu, il a plu. Et le jour des six flacons aussi. » Sur le vieux plan
-        de l’usine, deux ruisseaux longent le même terrain. Tu reconnais le pré
-        où vous alliez cueillir des mûres.
+        Guidée par tes trois prélèvements en amont du pont, Rachel remonte
+        le ruisseau des Roches jusqu’à l’usine. Sous la dalle, le bassin fuit.
+        À chaque averse, il déborde dans le ruisseau. Les techniciens changent
+        le joint et isolent le trop-plein.
 
-        Retrouve Rachel en 10.1, « Les deux ruisseaux », dans les exercices locaux.
+        À la pluie suivante, Rachel te montre le relevé du drone. Au pied de
+        l’usine, le labo avait trouvé 56 unités. Le drone en mesure 2. « Il reste
+        du travail au bassin. Dimanche, on reprend la tournée avec tes scripts. »
+
+        Elle te rend ton canif et sort deux bouchons de sa poche. « Cette fois,
+        c’est toi qui pédales jusqu’au pont. »
       en: >
-        Charles spreads ten years of records on the table. Rachel checks the mill
-        photos against the rainfall log. “It rained the night the steps disappeared.
-        And the day we filled those six bottles.” On the old factory plan two
-        streams skirt the same plot. You recognise the meadow where you used to
-        pick blackberries.
+        Your three samples from upstream of the bridge send Rachel up Rock Brook
+        to the factory. Beneath the slab, the pond is leaking. Every time it rains,
+        it spills into the brook. The crew replaces the seal and closes off the overflow.
 
-        Join Rachel in local exercise 10.1, “The two streams”.
+        The next time it rains, Rachel shows you the drone reading. Two units
+        below the factory, down from the 56 the lab measured there. “There’s still
+        work to do at the pond. On Sunday we’ll run the survey again with your scripts.”
+
+        She hands back your pocketknife and pulls two corks from her pocket.
+        “Your turn to race down to the bridge on the bike.”

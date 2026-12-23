@@ -44,8 +44,8 @@ const UI = {
   rereadStory: { fr: "Relire", en: "Read again" },
   act: { fr: "Acte", en: "Act" },
   levels: { fr: "Niveaux", en: "Levels" },
-  localAct: { fr: "exercices locaux avec Nextflow · voir le README", en: "local Nextflow exercises · see README" },
-  actLocked: { fr: "pas encore dans le navigateur", en: "not in the browser yet" },
+  actLocked: { fr: "En chantier", en: "Under construction" },
+  epilogue: { fr: "Épilogue", en: "Epilogue" },
   stateDone: { fr: "certifié", en: "certified" },
   certifiedOne: { fr: "certifié", en: "certified" },
   certifiedMany: { fr: "certifiés", en: "certified" },
@@ -95,7 +95,6 @@ const UI = {
   },
   taskRetry: { fr: "Relancer {name} avec la mémoire demandée", en: "Retry {name} with the requested memory" },
   taskRequest: { fr: "Cœurs, mémoire, temps et file demandés par {name}", en: "Cores, memory, time and queue requested by {name}" },
-  nextBrowserAct: { fr: "Accès direct ·", en: "Jump to" },
   profileResources: { fr: "Réserver les ressources dans le profil uniquement", en: "Request resources in the profile only" },
   profileRule: { fr: "SLURM avec le profil, exécution locale par défaut", en: "SLURM with the profile, local by default" },
   queueResult: {
@@ -226,9 +225,9 @@ const UI = {
     en: "Each hint you open reduces your score. Your program stays on this device.",
   },
   next: { fr: "Niveau suivant", en: "Next level" },
-  lastOfAct: {
-    fr: "Fin du parcours navigateur. Pour la suite, suis le guide du README. Si tes exercices sont déjà installés, lance zeroemit sync dans leur dossier.",
-    en: "End of the browser course. Follow the README to continue locally. If you already have the exercises, run zeroemit sync in their folder.",
+  campaignEnd: {
+    fr: "Fin de la campagne. Tu peux rejouer les missions depuis la carte.",
+    en: "End of the campaign. You can replay missions from the map.",
   },
   stay: { fr: "Rester ici", en: "Stay here" },
   docs: { fr: "Documentation Nextflow", en: "Nextflow documentation" },

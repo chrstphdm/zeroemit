@@ -61,7 +61,7 @@
             <span class="visually-hidden">, {ACT_TITLES[n]?.[lang]}</span>
           </button>
         {:else}
-          {@const state = t(lang, n === 6 || n === 7 || n === 10 ? "localAct" : "actLocked")}
+          {@const state = t(lang, "actLocked")}
           <span class="act off" title="{t(lang, 'act')} {n} · {state}">
             <span class="visually-hidden">{t(lang, "act")}</span>
             {n}

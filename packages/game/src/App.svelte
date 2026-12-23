@@ -753,17 +753,17 @@
           {/if}
           {#if screens && lastInAct}
             <div class="ending">
-              <ActStory {screens} {lang} part="closing" open />
+              <ActStory {screens} {lang} part="closing" epilogue={next === null} open />
             </div>
           {/if}
           <div class="success-actions">
             {#if next !== null}
               <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
-                {t(lang, next.level.act > level.act + 1 ? "nextBrowserAct" : "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
+                {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
                 <Icon name="arrow" />
               </button>
             {:else}
-              <p class="note">{t(lang, "lastOfAct")}</p>
+              <p class="note">{t(lang, "campaignEnd")}</p>
             {/if}
           </div>
         </section>
@@ -774,7 +774,7 @@
           <ActStory {screens} {lang} part="opening" bind:open={opening} />
         {/if}
         {#if screens && lastInAct && mine.done && !success}
-          <ActStory {screens} {lang} part="closing" />
+          <ActStory {screens} {lang} part="closing" epilogue={next === null} />
         {/if}
       {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>

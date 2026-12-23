@@ -3,17 +3,22 @@
   import { ACT_SCALES, ACT_TITLES, t } from "../lib/i18n.js";
   import Rich from "./Rich.svelte";
 
-  let { screens, lang, part, open = $bindable(false) }: {
+  let { screens, lang, part, epilogue = false, open = $bindable(false) }: {
     screens: ActScreens;
     lang: Lang;
     part: "opening" | "closing";
+    epilogue?: boolean;
     open?: boolean;
   } = $props();
 </script>
 
 <details class="act-story" class:closing={part === "closing"} bind:open>
   <summary>
-    <span>{t(lang, part === "opening" ? "act" : "actEnd")} {screens.act} · {ACT_SCALES[screens.act]?.[lang]}</span>
+    {#if epilogue}
+      <span>{t(lang, "epilogue")}</span>
+    {:else}
+      <span>{t(lang, part === "opening" ? "act" : "actEnd")} {screens.act} · {ACT_SCALES[screens.act]?.[lang]}</span>
+    {/if}
     <span class="action">{t(lang, open ? "skipStory" : "rereadStory")}</span>
   </summary>
   {#if part === "opening"}
@@ -72,6 +77,7 @@
     line-height: 1.55;
     padding-bottom: 16px;
     max-width: 62ch;
+    white-space: pre-line;
   }
 
   :global(.success) .closing p {

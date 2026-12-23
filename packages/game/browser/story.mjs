@@ -19,6 +19,9 @@ try {
     await page.goto(process.env.GAME_URL ?? "http://127.0.0.1:4185/");
     await page.locator(`.welcome .langs [lang=${lang}]`).click();
     await page.locator(".welcome .go").click();
+    const pending = page.locator(".rail .act.off");
+    assert.deepEqual(await pending.evaluateAll(items => items.map(el => el.title)), [6, 7, 9, 10].map(n =>
+      lang === "fr" ? `Acte ${n} · En chantier` : `Act ${n} · Under construction`));
     const checkScreen = async (selector, text) => {
       const story = page.locator(selector);
       const summary = story.locator("summary");
@@ -131,6 +134,8 @@ try {
       }
       if (screens && campaign[index + 1]?.act !== level.act) {
         await checkScreen(".success .closing", screens.closing[lang]);
+        assert.doesNotMatch(await page.locator(".success").innerText(), /README|zeroemit sync|10\.1|exercices locaux|local exercises/i);
+        if (number === "5.6") assert.equal(campaign[index + 1].id, "regional-queue");
       } else {
         assert.equal(await page.locator(".closing").count(), 0);
       }
@@ -145,7 +150,15 @@ try {
         await chart.waitFor({state:"detached"});
       }
       if (campaign[index + 1]) await page.locator(".success-actions button").click();
-      else assert.match(await page.locator(".success-actions").innerText(), /zeroemit sync/);
+      else {
+        assert.equal(number, "8.5");
+        const ending = page.locator(".success .closing");
+        assert.match(await ending.locator("summary").innerText(), /Épilogue|Epilogue/);
+        assert.match(await ending.innerText(), /Rachel/);
+        assert.match(await ending.innerText(), /drone/);
+        assert.match(await ending.innerText(), /canif|pocketknife/);
+        assert.match(await page.locator(".success-actions").innerText(), /Fin de la campagne|End of the campaign/);
+      }
     }
     // A completed act stays readable when the transient score panel is gone.
     const last = campaign.findLast(level => pack.acts?.some(item => item.act === level.act));
@@ -157,6 +170,7 @@ try {
       await page.reload();
       await page.locator(".closing summary").press("Enter");
       assert(await page.locator(".closing p").isVisible());
+      assert.equal(plain(await page.locator(".closing p").innerText()), plain(pack.acts.find(act => act.act === last.act).closing[lang]));
       assert.equal(await page.locator(".success").count(), 0);
     }
     assert.deepEqual(errors, []);

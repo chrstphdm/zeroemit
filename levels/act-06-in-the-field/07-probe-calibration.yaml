@@ -1,0 +1,167 @@
+# Act 6.7. The launch directory deliberately differs under nf-test.
+id: probe-calibration
+act: 6
+order: 7
+kind: fix
+mode: local
+title:
+  fr: Cinq unités d’écart
+  en: Five units apart
+story:
+  fr: |
+    « Sur F01, le drone donne 38 unités d’huile. Au labo, on en trouve 33. » Rachel a gardé le flacon. Tu allais lui demander de retourner au pont quand Charles retrouve la fiche d’étalonnage des deux sondes.
+
+    Ouvre `map/round/F01.tsv`, puis `assets/calibration.tsv`. Chaque tabulation sépare deux colonnes. Les deux programmes fournis ajoutent à la mesure brute la correction de la sonde. Le drone et le labo utilisent la même table pour les trois sites. Elle voyage avec le projet dans le dossier `assets/`. Tu peux l’ouvrir même dans une copie du projet qui n’est jamais passée par le cache Git de Nextflow.
+
+    Lance `zeroemit watch`. Sur chaque ligne, tu lis le site, la mesure du drone puis celle du labo. Chez toi, les deux chiffres concordent. Mais nf-test lance le même programme depuis un autre dossier et la table devient introuvable. Charles doit pouvoir lancer ta tournée depuis son poste.
+  en: |
+    “The drone reads 38 units of oil at F01. We get 33 at the lab.” Rachel kept the vial. You’re about to ask her to ride back to the bridge when Charles finds the calibration sheet for both probes.
+
+    Open `map/round/F01.tsv`, then `assets/calibration.tsv`. Tabs separate the columns. The two programs supplied add each probe’s correction to its raw reading. The drone and the lab use the same table at all three sites. It travels with the project in `assets/`. You can open it even in a copy that has never been in Nextflow’s Git cache.
+
+    Run `zeroemit watch`. Each line shows the site, then the drone and lab readings. They agree on your machine. But nf-test starts the same program in another directory and can’t find the table. Charles needs to run the survey from his own desk.
+goal:
+  fr: "Corrige le chemin de la table commune pour retrouver les trois paires de mesures depuis n’importe quel dossier."
+  en: "Fix the shared table path so all three pairs of readings come through from any launch directory."
+debrief:
+  fr: >
+    Sur F01, 38 moins 2 et 33 plus 3 donnent bien 36. Rachel range le flacon.
+    Les deux autres sites donnent 20 et 15. Dans `work/`, tu retrouves la table
+    auprès de chaque tâche qui la lit. Charles lance le séparateur sur ces trois
+    relevés. Au téléphone, il s’arrête au milieu de la deuxième ligne.
+  en: >
+    At F01, 38 minus 2 and 33 plus 3 both give 36. Rachel puts the vial away.
+    The other sites read 20 and 15. In `work/`, the table is there for each task
+    that reads it. Charles runs the separator on all three readings. On the phone,
+    he stops halfway through the second line.
+concepts: [projectDir, assets, path-input, value-channel]
+map:
+  threshold: 5
+  tiles:
+    - {tile: F01, zone: F, terrain: sand, pollutants: {oil: 36}}
+    - {tile: F02, zone: F, terrain: urban, pollutants: {oil: 20, solvents: 10}}
+    - {tile: F03, zone: F, terrain: rock, pollutants: {oil: 15}}
+files:
+  assets/calibration.tsv: |
+    probe	offset
+    drone	-2
+    lab	3
+  map/round/F01.tsv: |
+    tile	drone	lab
+    F01	38	33
+  map/round/F02.tsv: |
+    tile	drone	lab
+    F02	22	17
+  map/round/F03.tsv: |
+    tile	drone	lab
+    F03	17	12
+starter: |
+  process DRONE {
+      tag "${reading.baseName}"
+      input:
+      path reading
+      path table
+      output:
+      path "${reading.baseName}.corrected.tsv"
+      script:
+      """
+      awk 'BEGIN { OFS="\t" }
+           NR==FNR { if (\$1=="drone") offset=\$2; next }
+           FNR==2 { if (offset=="") exit 2; print \$1, \$2 + offset, \$3 }' ${table} ${reading} > ${reading.baseName}.corrected.tsv
+      """
+  }
+
+  process LAB {
+      tag "${reading.simpleName}"
+      input:
+      path reading
+      path table
+      output:
+      stdout
+      script:
+      """
+      awk 'NR==FNR { if (\$1=="lab") offset=\$2; next }
+           { if (offset=="") exit 2; print \$1, \$2, \$3 + offset }' ${table} ${reading}
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath("${projectDir}/map/round/*.tsv")
+      table = file("assets/calibration.tsv")
+      corrected = DRONE(readings, table)
+      LAB(corrected, table).view { line -> line.trim() }
+  }
+checks:
+  - view:
+      unordered: true
+      lines: ["F01 36 36", "F02 20 20", "F03 15 15"]
+tests:
+  nf-test.config: |
+    config {
+        testsDir "tests"
+        workDir ".nf-test"
+    }
+  tests/nextflow.config: |
+    process.executor = 'local'
+  tests/main.nf.test: |
+    nextflow_pipeline {
+        name "One shared calibration table, three pairs of samples"
+        script "main.nf"
+
+        test("both probes agree when launched outside the project") {
+            then {
+                assert workflow.success
+                assert workflow.stdout.sort() == ["F01 36 36", "F02 20 20", "F03 15 15"]
+                assert workflow.trace.succeeded()*.name.sort() == [
+                    "DRONE (F01)", "DRONE (F02)", "DRONE (F03)",
+                    "LAB (F01)", "LAB (F02)", "LAB (F03)"
+                ]
+            }
+        }
+    }
+hints:
+  - fr: "Repère les deux chemins dans le bloc workflow. Pourquoi le programme trouve-t-il encore les relevés quand il change de dossier ?"
+    en: "Compare the two paths in the workflow block. Why does the program still find the readings when the launch directory changes?"
+  - fr: "projectDir désigne le dossier du projet. Avec file, une seule valeur peut être réutilisée par les six tâches. Garde les entrées path des deux processus."
+    en: "projectDir points to the project directory. With file, a single value can be reused by all six tasks. Keep the path inputs of both processes."
+  - fr: 'Dans le workflow, écris `table = file("${projectDir}/assets/calibration.tsv")`. Conserve les deux appels qui reçoivent table.'
+    en: 'In the workflow, write `table = file("${projectDir}/assets/calibration.tsv")`. Keep both calls that receive table.'
+solution: |
+  process DRONE {
+      tag "${reading.baseName}"
+      input:
+      path reading
+      path table
+      output:
+      path "${reading.baseName}.corrected.tsv"
+      script:
+      """
+      awk 'BEGIN { OFS="\t" }
+           NR==FNR { if (\$1=="drone") offset=\$2; next }
+           FNR==2 { if (offset=="") exit 2; print \$1, \$2 + offset, \$3 }' ${table} ${reading} > ${reading.baseName}.corrected.tsv
+      """
+  }
+
+  process LAB {
+      tag "${reading.simpleName}"
+      input:
+      path reading
+      path table
+      output:
+      stdout
+      script:
+      """
+      awk 'NR==FNR { if (\$1=="lab") offset=\$2; next }
+           { if (offset=="") exit 2; print \$1, \$2, \$3 + offset }' ${table} ${reading}
+      """
+  }
+
+  workflow {
+      readings = channel.fromPath("${projectDir}/map/round/*.tsv")
+      table = file("${projectDir}/assets/calibration.tsv")
+      corrected = DRONE(readings, table)
+      LAB(corrected, table).view { line -> line.trim() }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/reference/stdlib-namespaces/global
+  - https://docs.seqera.io/nextflow/process#multiple-inputs

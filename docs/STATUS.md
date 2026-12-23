@@ -6,7 +6,7 @@
 
 **Développement local du 23 décembre 2026** sur `feat/dev-v1-local`. Les actes 1 à 5 et les missions 8.1 à 8.5 sont jouables dans le navigateur. Les actes 6 et 7 et les missions 10.1 et 10.3 utilisent la CLI. Les 37 missions navigateur et 14 exercices locaux sont recensés dans la [revue de campagne](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Le détail des jalons ci-dessous décrit leur validation historique. La v1 sur dix actes reste ouverte.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 03, entiers et erreurs (#200).
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 04, simulateur réuni (#137).
 
 ## Historique des jalons
 
@@ -34,6 +34,14 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujours à faire par l'utilisateur ; ses retours passeront avant le jalon 2 en cours.
 
 ## Journal
+
+### 2026-12-23 — V1 · Étape 03 · Bornes des entiers (#137, #200)
+
+Reprise de `966d1bc` et `58e62d2` sur `51e0f02` dans `fix/v1-03-integers-local`. Le commit local `40a629a` ajoute trois tests de refus pour `Integer.valueOf`, repris dans la campagne à `4ab7c05`. Avec Nextflow 26.10.7, lint et enregistrement des 38 lignes valides et de l’échec isolé réussis, sans changement des références. Comparaison sur 20 graines. Huit sondes locales complémentaires confirment les deux débordements, le texte invalide et le maximum signé pour `parseInt` et `valueOf`.
+
+903 tests de la branche et 290 tests ciblés dans la campagne réussis. Architecture, compilation, Svelte et types validés sur la branche. Avertissement de taille du bundle inchangé. Pas de push, fusion ou CI distante. Suite prévue en 04 pour la couverture et le rejeu combiné.
+
+[Compte rendu](https://github.com/chrstphdm/zeroemit/pull/200#issuecomment-7997676668)
 
 ### 2026-12-23 — V1 · Étape 02 · Chaînes de caractères (#137, #199)
 

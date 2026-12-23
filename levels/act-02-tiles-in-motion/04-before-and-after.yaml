@@ -13,15 +13,19 @@ story:
     a bien l’avant et l’après pour chaque site ? » Dans `map/pairs/`, les
     techniciens ont nommé les fichiers selon le moment de la mesure, comme
     `A02_before.json` et `A02_after.json`. Tu comptes sept fichiers pour quatre
-    sites. Quelle paire est incomplète ?
+    sites. `fromFilePairs` émet un seul jeton par paire complète. Ce jeton contient
+    un `tuple`, un groupe de valeurs dans un ordre précis. Ici, le numéro de tuile
+    vient en premier, la liste des deux fichiers en second.
   en: >
     At the upstream post Rachel reopens the folder from last week’s trials. “Have we
     got a before and an after for every site?” In `map/pairs/` the technicians named
     the files by when they took each reading, like `A02_before.json` and
-    `A02_after.json`. Seven files for four sites. Which pair is incomplete?
+    `A02_after.json`. Seven files for four sites. `fromFilePairs` emits
+    one token per complete pair. Each token holds a `tuple`, a group of values in
+    a fixed order. Here the tile ID comes first and the list of two files comes second.
 goal:
-  fr: "Avec `fromFilePairs`, affiche les paires avant et après par tuile."
-  en: "Use `fromFilePairs` to list each tile’s before and after files."
+  fr: "Avec `fromFilePairs`, affiche chaque tuile suivie de son fichier avant puis de son fichier après. Ignore les paires incomplètes."
+  en: "Use `fromFilePairs` to print each tile ID followed by its before file, then its after file. Skip incomplete pairs."
 debrief:
   fr: >
     Il manque `B02_after.json`. Rachel ouvre les trois paires complètes. Sous le pont,
@@ -68,10 +72,10 @@ checks:
         - "B01: before B01_before.json, after B01_after.json"
   - uses_operator: fromFilePairs
 hints:
-  - fr: "Deux noms commencent par `A02_`. Leurs terminaisons permettent de les associer avec le motif `*_{before,after}.json`."
-    en: "Two names begin with `A02_`. Their endings let you match them with the pattern `*_{before,after}.json`."
-  - fr: "Chaque jeton contient un numéro de tuile et une liste de deux fichiers classés par nom. Dans cet ordre, `after` vient avant `before`."
-    en: "Each token holds a tile ID and two files sorted by name. That puts `after` ahead of `before`."
+  - fr: "Cherche `fromFilePairs` dans la documentation. Quelle partie de `A02_before.json` et `A02_after.json` doit remplacer l’astérisque pour que les deux fichiers voyagent ensemble ?"
+    en: "Look up `fromFilePairs`. Which part of `A02_before.json` and `A02_after.json` should the wildcard match to pair these files?"
+  - fr: "Avec `*_{before,after}.json`, tu reçois par exemple `[A02, [A02_after.json, A02_before.json]]`. Dans `map`, nomme les deux éléments `tile` et `readings`. Les fichiers sont triés par nom."
+    en: "With `*_{before,after}.json`, one tuple looks like `[A02, [A02_after.json, A02_before.json]]`. Name its two elements `tile` and `readings` in `map`. Files are sorted by name."
   - fr: "Passe `'map/pairs/*_{before,after}.json'` à `channel.fromFilePairs`, puis ajoute `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
     en: "Pass `'map/pairs/*_{before,after}.json'` to `channel.fromFilePairs`, then add `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
 solution: |

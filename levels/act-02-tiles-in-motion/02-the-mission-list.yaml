@@ -25,10 +25,10 @@ goal:
 debrief:
   fr: >
     Rachel détache les trois bons, A01, A03 et B02. Elle garde celui de B02 pour retourner au
-    marais où les bénévoles ont vu la mousse.
+    marais vérifier la mesure d’huile.
   en: >
     Rachel tears off the three slips, A01, A03 and B02. She keeps B02 so she can go back to
-    the marsh where the volunteers saw the foam.
+    the marsh to check the oil reading.
 concepts: [channel-of, fromList, map]
 map:
   threshold: 10

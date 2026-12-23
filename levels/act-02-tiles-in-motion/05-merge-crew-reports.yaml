@@ -1,0 +1,76 @@
+# Acte 2 « Les tuiles en mouvement », niveau 5.
+id: two-teams
+act: 2
+order: 5
+kind: learn
+mode: browser
+title:
+  fr: La rive manquante
+  en: The missing bank
+story:
+  fr: >
+    « Tu as mes trois fiches ? » demande l’équipe B à la radio. Dans la console,
+    tu ne vois que les trois numéros de l’équipe A. Les deux équipes ont chacune
+    un canal. Les fichiers de `teamB` arrivent bien au PC, mais seul `teamA`
+    est relié à `view`. Rachel attend les six numéros pour classer les photos du pont.
+  en: >
+    “Did you get my three reports?” crew B asks over the radio. The console only
+    shows crew A’s three IDs. Each crew has its own channel. The files from `teamB`
+    reach the computer, but only `teamA` feeds `view`. Rachel needs all six IDs
+    to file the photos from the bridge.
+goal:
+  fr: "Réunis `teamA` et `teamB` avec `mix` avant `view`. La console doit afficher les six tuiles, une fois chacune, dans n’importe quel ordre."
+  en: "Merge `teamA` and `teamB` with `mix` before `view`. Print all six tiles once each, in any order."
+debrief:
+  fr: >
+    « A03, les rochers. B01, les marches. » Sur les deux photos, Rachel reconnaît
+    la mousse décrite dans le carnet. Essaie « Autre graine » dans le Flux.
+    Même si l’ordre change, chaque fichier porte toujours son numéro.
+  en: >
+    “A03, the rocks. B01, the steps.” In both photos Rachel recognises the foam
+    described in the notebook. Try “Another seed” in the Flow view. Even if the
+    order changes, each file still carries its own ID.
+concepts: [mix, arrival-order, seed]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42, metals: 8 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { solvents: 7, forever: 3 } }
+    - { tile: B01, zone: B, terrain: urban, pollutants: { solvents: 20, forever: 5 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { metals: 12 } }
+starter: |
+  workflow {
+      teamA = channel.fromPath('map/tiles/A*.json')
+      teamB = channel.fromPath('map/tiles/B*.json')
+      teamA
+          .view { f -> "${f.baseName} (zone ${f.baseName[0]})" }
+  }
+checks:
+  - view:
+      unordered: true
+      lines:
+        - A01 (zone A)
+        - A02 (zone A)
+        - A03 (zone A)
+        - B01 (zone B)
+        - B02 (zone B)
+        - B03 (zone B)
+  - uses_operator: mix
+hints:
+  - fr: "Suis `teamB` dans le Flux. Cherche dans la documentation de `mix` comment faire arriver deux canaux dans un seul."
+    en: "Follow `teamB` in the Flow view. Look up `mix` to see how to bring two channels together."
+  - fr: "Garde les deux lignes `fromPath` et le format du message. Modifie seulement la ligne `teamA` juste avant `.view`."
+    en: "Keep both `fromPath` lines and the message format. Change only the `teamA` line just before `.view`."
+  - fr: "Remplace cette ligne par `teamA.mix(teamB)`. Laisse `.view` à la suite."
+    en: "Replace that line with `teamA.mix(teamB)`. Keep `.view` on the next line."
+solution: |
+  workflow {
+      teamA = channel.fromPath('map/tiles/A*.json')
+      teamB = channel.fromPath('map/tiles/B*.json')
+      teamA.mix(teamB)
+          .view { f -> "${f.baseName} (zone ${f.baseName[0]})" }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/reference/operator.html#mix

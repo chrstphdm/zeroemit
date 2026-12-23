@@ -1,0 +1,82 @@
+# Acte 1 « Lire la carte », niveau 3.
+id: is-it-polluted
+act: 1
+order: 3
+kind: learn
+mode: browser
+title:
+  fr: La tournée du camion
+  en: The truck route
+story:
+  fr: >
+    Le chauffeur déplie sa carte sur le capot. « Avec la pompe, je peux reprendre
+    l’huile. Pour les morceaux de plastique, il faudra une autre équipe. » Rachel
+    garde le camion pour les sites où l’huile dépasse 10 unités. Sur A02, la fiche
+    ne mentionne que du plastique. Le programme imprime pourtant tous les arrêts.
+  en: >
+    The driver spreads his map on the hood. “I can pump out the oil. You’ll need
+    another crew for the plastic.” Rachel can spare the truck only for sites with
+    more than 10 units of oil. A02 lists only plastic, yet the program prints every stop.
+goal:
+  fr: "Affiche seulement les numéros des tuiles où l’huile dépasse 10 unités, un par ligne, dans l’ordre des fiches."
+  en: "Print only the IDs of tiles with more than 10 units of oil, one per line, in the order shown."
+debrief:
+  fr: >
+    « Le dépôt, puis B03. Je passe le pont une seule fois. » À 10 unités pile,
+    A03 attendra. Pour A02, Rachel appelle les bénévoles qui travaillent à pied.
+  en: >
+    “The depot, then B03. I only cross the bridge once.” At exactly 10 units,
+    A03 can wait. Rachel calls the volunteers on foot about A02.
+concepts: [if, comparison, elvis, each]
+map:
+  threshold: 10
+  tiles:
+    - { tile: A01, zone: A, terrain: sand, pollutants: { oil: 42 } }
+    - { tile: A02, zone: A, terrain: clay, pollutants: { plastics: 15 } }
+    - { tile: A03, zone: A, terrain: rock, pollutants: { oil: 10 } }
+    - { tile: B02, zone: B, terrain: marsh, pollutants: { oil: 6 } }
+    - { tile: B03, zone: B, terrain: sand, pollutants: { oil: 18 } }
+starter: |
+  workflow {
+      def threshold = 10
+      def readings = [
+          [tile: 'A01', pollutants: [oil: 42]],
+          [tile: 'A02', pollutants: [plastics: 15]],
+          [tile: 'A03', pollutants: [oil: 10]],
+          [tile: 'B02', pollutants: [oil: 6]],
+          [tile: 'B03', pollutants: [oil: 18]],
+      ]
+      readings.each { r ->
+          def oil = r.pollutants.oil ?: 0
+          println(r.tile)
+      }
+  }
+checks:
+  - stdout:
+      lines: ["A01", "B03"]
+hints:
+  - fr: "Cherche `if` dans la documentation. Quelle ligne doit s’exécuter uniquement quand le camion doit s’arrêter ?"
+    en: "Look up `if` in the documentation. Which line should run only when the truck needs to stop?"
+  - fr: "`each` parcourt les fiches. Sans clé `oil`, `?: 0` donne zéro pour cette décision. À 10 exactement, le camion passe son chemin."
+    en: "`each` goes through the sheets. If `oil` is missing, `?: 0` supplies zero for this decision. At exactly 10, the truck drives on."
+  - fr: "Dans `each`, place `println(r.tile)` entre les accolades de `if (oil > threshold) { … }`."
+    en: "Inside `each`, put `println(r.tile)` between the braces of `if (oil > threshold) { … }`."
+solution: |
+  workflow {
+      def threshold = 10
+      def readings = [
+          [tile: 'A01', pollutants: [oil: 42]],
+          [tile: 'A02', pollutants: [plastics: 15]],
+          [tile: 'A03', pollutants: [oil: 10]],
+          [tile: 'B02', pollutants: [oil: 6]],
+          [tile: 'B03', pollutants: [oil: 18]],
+      ]
+      readings.each { r ->
+          def oil = r.pollutants.oil ?: 0
+          if (oil > threshold) {
+              println(r.tile)
+          }
+      }
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html

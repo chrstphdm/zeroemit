@@ -2700,6 +2700,17 @@
         "Tile A01, zone A: 42 units of oil"
       ]
     },
+    "levels/act-01-read-the-map/02-depot-printout.yaml": {
+      "exit": 0,
+      "stdout": [
+        "tile: A01",
+        "zone: A",
+        "pollutants:",
+        "  oil: 42",
+        "  metals: 8",
+        "  solvents? false"
+      ]
+    },
     "levels/act-01-read-the-map/02-pollutants-map.yaml": {
       "exit": 0,
       "stdout": [
@@ -2720,6 +2731,25 @@
         "B03: clean"
       ]
     },
+    "levels/act-01-read-the-map/03-oil-truck-route.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01",
+        "B03"
+      ]
+    },
+    "levels/act-01-read-the-map/04-riverbank-totals.yaml": {
+      "exit": 0,
+      "stdout": [
+        "C01: 21",
+        "C02: 0",
+        "C03: 9",
+        "D01: 20",
+        "D02: 26",
+        "D03: 24",
+        "100"
+      ]
+    },
     "levels/act-01-read-the-map/04-total-pollution.yaml": {
       "exit": 0,
       "stdout": [
@@ -2730,6 +2760,14 @@
         "B02: 6",
         "B03: 12",
         "108"
+      ]
+    },
+    "levels/act-01-read-the-map/05-path-detours.yaml": {
+      "exit": 0,
+      "stdout": [
+        "C01, D02, D03",
+        "Zone C: 1",
+        "Zone D: 2"
       ]
     },
     "levels/act-01-read-the-map/05-sort-the-plot.yaml": {
@@ -2780,12 +2818,33 @@
         "C01 in zone C"
       ]
     },
+    "levels/act-02-tiles-in-motion/03-radio-positions.yaml": {
+      "exit": 0,
+      "stdout": [
+        "C01 in zone C",
+        "C02 in zone C",
+        "D01 in zone D",
+        "D02 in zone D",
+        "E01 in zone E"
+      ]
+    },
     "levels/act-02-tiles-in-motion/04-before-and-after.yaml": {
       "exit": 0,
       "stdout": [
         "A01: before A01_before.json, after A01_after.json",
         "A02: before A02_before.json, after A02_after.json",
         "B01: before B01_before.json, after B01_after.json"
+      ]
+    },
+    "levels/act-02-tiles-in-motion/05-merge-crew-reports.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01 (zone A)",
+        "A02 (zone A)",
+        "A03 (zone A)",
+        "B01 (zone B)",
+        "B02 (zone B)",
+        "B03 (zone B)"
       ]
     },
     "levels/act-02-tiles-in-motion/05-two-teams.yaml": {

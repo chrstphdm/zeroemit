@@ -1,0 +1,95 @@
+# Acte 1 « Lire la carte », niveau 4.
+id: total-pollution
+act: 1
+order: 4
+kind: learn
+mode: browser
+title:
+  fr: Ce qui reste sur les berges
+  en: What’s left on the banks
+story:
+  fr: >
+    Sous le pont, les bénévoles ramassent le plastique sur A02. Les gros morceaux vont dans les sacs.
+    Une épuisette retient les débris qui flottent. Les éclats pris dans la terre
+    attendront le tamis. Plus bas, sur les rives C et D, les équipes ont aussi repéré
+    de l’huile. Rachel veut le total par site pour préparer le chantier avec les techniciens.
+  en: >
+    Under the bridge, the volunteers are collecting plastic at A02.
+    They bag the bigger scraps and use a net for floating debris. Fragments in the
+    soil will have to wait for the sieve. Downstream on banks C and D the crews
+    also spotted oil. Rachel needs a total for each site to plan the work with the technicians.
+goal:
+  fr: "Dans `total`, additionne les quantités d’huile et de plastique de la fiche. Le script affiche chaque total, puis leur somme."
+  en: "In `total`, add up the oil and plastic amounts on the sheet. The script prints each total, then their sum."
+debrief:
+  fr: >
+    « Cent unités sur les deux rives. » Rachel s’arrête sur C01. Quinze de plastique,
+    six d’huile. Elle inscrit 21 sur le plan du chantier et réserve le nettoyage
+    de la roche huilée aux techniciens.
+  en: >
+    “A hundred units across both banks.” Rachel pauses at C01. Fifteen of plastic,
+    six of oil. She writes 21 on the work plan and leaves the oily rock to the technicians.
+concepts: [function, closure, collect, sum]
+map:
+  threshold: 10
+  tiles:
+    - { tile: C01, zone: C, terrain: rock, pollutants: { plastics: 15, oil: 6 } }
+    - { tile: C02, zone: C, terrain: sand, pollutants: { plastics: 0 } }
+    - { tile: C03, zone: C, terrain: clay, pollutants: { oil: 9 } }
+    - { tile: D01, zone: D, terrain: urban, pollutants: { plastics: 20 } }
+    - { tile: D02, zone: D, terrain: marsh, pollutants: { plastics: 19, oil: 7 } }
+    - { tile: D03, zone: D, terrain: sand, pollutants: { plastics: 24 } }
+starter: |
+  def total(reading) {
+      return 0
+  }
+
+  workflow {
+      def readings = [
+          [tile: 'C01', zone: 'C', pollutants: [plastics: 15, oil: 6]],
+          [tile: 'C02', zone: 'C', pollutants: [plastics: 0]],
+          [tile: 'C03', zone: 'C', pollutants: [oil: 9]],
+          [tile: 'D01', zone: 'D', pollutants: [plastics: 20]],
+          [tile: 'D02', zone: 'D', pollutants: [plastics: 19, oil: 7]],
+          [tile: 'D03', zone: 'D', pollutants: [plastics: 24]],
+      ]
+      readings.each { r -> println("${r.tile}: ${total(r)}") }
+      println(readings.collect { r -> total(r) }.sum())
+  }
+checks:
+  - stdout:
+      lines:
+        - "C01: 21"
+        - "C02: 0"
+        - "C03: 9"
+        - "D01: 20"
+        - "D02: 26"
+        - "D03: 24"
+        - "100"
+hints:
+  - fr: "Sur C01, tu as besoin de 15 et de 6. Cherche dans la documentation de `Map` ce que renvoie `values()`."
+    en: "For C01 you need 15 and 6. Check the `Map` reference to see what `values()` returns."
+  - fr: "La dernière ligne du script utilise déjà `sum()`. Essaie cette méthode sur les valeurs de `reading.pollutants`."
+    en: "The last line of the script already uses `sum()`. Try that method on the values of `reading.pollutants`."
+  - fr: "Dans `total`, remplace `return 0` par `return reading.pollutants.values().sum()`."
+    en: "Inside `total`, replace `return 0` with `return reading.pollutants.values().sum()`."
+solution: |
+  def total(reading) {
+      return reading.pollutants.values().sum()
+  }
+
+  workflow {
+      def readings = [
+          [tile: 'C01', zone: 'C', pollutants: [plastics: 15, oil: 6]],
+          [tile: 'C02', zone: 'C', pollutants: [plastics: 0]],
+          [tile: 'C03', zone: 'C', pollutants: [oil: 9]],
+          [tile: 'D01', zone: 'D', pollutants: [plastics: 20]],
+          [tile: 'D02', zone: 'D', pollutants: [plastics: 19, oil: 7]],
+          [tile: 'D03', zone: 'D', pollutants: [plastics: 24]],
+      ]
+      readings.each { r -> println("${r.tile}: ${total(r)}") }
+      println(readings.collect { r -> total(r) }.sum())
+  }
+docs:
+  - https://www.nextflow.io/docs/latest/script.html
+  - https://www.nextflow.io/docs/latest/reference/stdlib-types.html

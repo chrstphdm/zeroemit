@@ -35,6 +35,12 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 23 décembre 2026 · 19, première tournée de la bêta (#68)
+
+Le retour du propriétaire modifie la fiche du dépôt, les deux arrêts de la pompe et la fermeture du sentier sur les berges C et D. Le seuil du camion porte sur l’huile (> 10), celui des déviations sur le total (> 20). Le carnet de 1.6 apporte la première mention de la mousse. Le tuple est expliqué en 2.4 puis repris en 3.2 et 4.2. En 2.5, le joueur branche la seconde équipe avec `mix`.
+
+Les six anciennes variantes exécutables restent dans `conformance/archive/`. Les 158 enregistrements natifs et les 86 groupes d’empreintes existants sont inchangés. Ajout de six solutions vérifiées avec Nextflow 26.10.7 et de douze groupes d’empreintes. Architecture, typage, Svelte et suite Vitest vérifiés. Les avertissements de lint concernent les variables des exercices à compléter. Les sauvegardes utilisent les mêmes identifiants. Un brouillon antérieur peut contenir les anciennes données. Conserver une copie avant d’utiliser « Réinitialiser ». La version publique reste à `4989af4`.
+
 ### 23 décembre 2026 · 19, bêta en ligne (#188)
 
 Fusion autorisée de la seule [PR #201](https://github.com/chrstphdm/zeroemit/pull/201) à `bb7c4b3` après validation des contrôles sur `2b8f243`. [GitHub Pages](https://github.com/chrstphdm/zeroemit/actions/runs/51408810074) construit la révision fixe `4989af4170fd`. Le site ne suit pas les prochains commits de développement. Le propriétaire transmet le lien. Aucun tag.

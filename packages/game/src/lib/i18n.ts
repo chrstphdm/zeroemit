@@ -132,6 +132,7 @@ const UI = {
   plotZone: { fr: "Zone {z}", en: "Zone {z}" },
   plotTotal: { fr: "total {n}", en: "total {n}" },
   oilTruck: { fr: "Camion au-delà de {n} unités d’huile", en: "Truck visits above {n} units of oil" },
+  detour: { fr: "Sentier dévié au-delà de {n} unités au total par tuile", en: "Path diverted above {n} units in total per tile" },
   totalRoute: { fr: "Priorité au-delà de {n} unités au total par tuile", en: "Priority above {n} units in total per tile" },
   sieveFollowUp: { fr: "Revoir les tuiles avec plus de {n} unités de plastique après tamisage", en: "Revisit tiles with more than {n} units of plastic after sieving" },
   oilTarget: { fr: "Cible du traitement · {n} unités d’huile", en: "Treatment target · {n} units of oil" },
@@ -364,6 +365,7 @@ export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch"
     case "is-it-polluted":
       return t(lang, "oilTruck", { n });
     case "sort-the-plot":
+      return t(lang, "detour", { n });
     case "skip-clean-tiles":
       return t(lang, "totalRoute", { n });
     case "mill-dispatch":

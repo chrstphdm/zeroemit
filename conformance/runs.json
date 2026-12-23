@@ -2964,6 +2964,14 @@
         "compost: 69"
       ]
     },
+    "levels/act-05-the-treatment-chain/06-mill-dispatch.yaml": {
+      "exit": 0,
+      "stdout": [
+        "A01 sieve 20 -> 2",
+        "A02 sieve 50 -> 14",
+        "A03 hold 10 -> 10"
+      ]
+    },
     "levels/act-08-regional-centre/01-regional-queue.yaml": {
       "exit": 0,
       "stdout": [

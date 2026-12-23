@@ -4,6 +4,7 @@
  * glossary of docs/02-univers.md.
  */
 import type { Lang, Level, Pollutant, Terrain } from "@zeroemit/levels";
+import { FIELD_PLASTICS_LIMIT } from "@zeroemit/stations";
 
 export type { Lang };
 
@@ -78,6 +79,10 @@ const UI = {
   editor: { fr: "Éditeur, main.nf", en: "Editor, main.nf" },
   openFile: { fr: "Fichier affiché", en: "Displayed file" },
   profileEditor: { fr: "Éditeur, nextflow.config", en: "Editor, nextflow.config" },
+  rawText: { fr: "Texte brut", en: "Raw text" },
+  dataTable: { fr: "Tableau", en: "Table" },
+  taskFiles: { fr: "{n} fichiers · un par tâche", en: "{n} files · one per task" },
+  fieldRoute: { fr: "Tamis au-delà de {n} unités de plastique", en: "Sieve above {n} units of plastic" },
   readOnly: { fr: "Lecture seule", en: "Read only" },
   queueBudget: {
     fr: "{count} tâches en {seconds} s simulées, {limit} places et {budget} secondes-cœur au plus",
@@ -349,6 +354,8 @@ export function routeNote(lang: Lang, level: Pick<Level, "id" | "map" | "launch"
     case "sort-the-plot":
     case "skip-clean-tiles":
       return t(lang, "totalRoute", { n });
+    case "mill-dispatch":
+      return t(lang, "fieldRoute", { n: FIELD_PLASTICS_LIMIT });
     case "first-treatment":
       return t(lang, "sieveFollowUp", { n });
     case "share-the-culture": {

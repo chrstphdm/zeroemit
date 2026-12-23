@@ -9,3 +9,5 @@ export { executeStationTask, type VirtualStationRequest, type VirtualStationResp
 export { runAgent, MAX_BOOMS, BOOM_CAPTURE_PERCENT, CULTURE_REMOVAL_PERCENT } from "./agents.js";
 
 export { assessTreatmentBudget, BOOM_PREPARATION_COST, BOOM_APPLICATION_COST, type TreatmentBudgetSpec, type BudgetTask, type BudgetFile, type BudgetResult } from "./treatment-budget.js";
+
+export { FIELD_PLASTICS_LIMIT } from "./field.js";

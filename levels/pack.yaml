@@ -103,10 +103,12 @@ prologue:
     paragraphs:
       - fr: Au local, Rachel te montre le PC de l’association. « D’ici, on devrait
           pouvoir lancer le tamis ou envoyer le drone de nettoyage sous le pont. »
-          Elle clique. La fiche du dépôt s’ouvre. Au bout du quai, le drone ne bouge pas.
+          Elle branche sa tablette au PC. Un fichier apparaît, A01.json. « Voilà ce
+          que j’ai mesuré ce matin au dépôt. Maintenant, il faudrait pouvoir dire au drone où aller. »
         en: Back at the office Rachel shows you the group’s computer. “From here
           we should be able to start the sieve or send the cleanup drone under the bridge.”
-          She clicks. The depot report opens. The drone sits at the end of the jetty.
+          She plugs her tablet into the PC. A file appears, A01.json. “That’s my reading
+          from the depot this morning. Now we need a way to tell the drone where to go.”
       - fr: Tu développes des logiciels depuis des années, mais tu n’as jamais utilisé
           Nextflow, l’outil qui fait tourner les scripts de l’association. Celui des relevés
           lit toujours la même fiche. Celui qui prépare les missions du drone est inachevé.
@@ -225,18 +227,16 @@ acts:
         Rachel opens the delivery log beside your keyboard.
     closing:
       fr: >
-        Au moulin, Rachel a coincé deux photos sous l’essuie-glace. Hier soir, on
-        voyait les marches qui descendent à l’eau. Ce matin, la dernière a disparu
-        sous la mousse. Au dos, trois numéros de téléphone. « On va demander leurs
-        relevés aux équipes d’en bas. » Pour l’acte 6, ouvre « Passer aux exercices
+        Tu retournes les photos du moulin. Rachel a griffonné trois numéros de
+        téléphone au dos. « La sonde du drone compte les débris de plastique.
+        Pour la mousse, il va falloir demander leurs relevés aux équipes d’en bas. » Pour l’acte 6, ouvre « Passer aux exercices
         avec Nextflow » dans le README du jeu. Les actes 6 et 7 se jouent sur ta
         machine. Si tu restes dans le navigateur, tu peux rejoindre directement
         le centre régional à l’acte 8.
       en: >
-        At the mill Rachel has tucked two photos under the windscreen wiper.
-        Last night you could see the steps down to the river. This morning the
-        bottom step is lost under the foam. Three phone numbers on the back.
-        “Let’s ask the crews downstream for their readings.” For Act 6, see “Passer aux exercices
+        You turn over the photos of the mill. Rachel has scribbled three phone
+        numbers on the back. “The drone’s probe counts bits of plastic. For the
+        foam we’ll need readings from the crews downstream.” For Act 6, see “Passer aux exercices
         avec Nextflow” in the game’s README. Acts 6 and 7 run on your computer.
         If you stay in the browser, you can go straight to the regional centre in Act 8.
   - act: 8

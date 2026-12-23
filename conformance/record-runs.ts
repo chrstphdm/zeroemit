@@ -151,6 +151,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
       // Fail the first invocation only. The retry runs the unmodified station command.
       const failOnce = retry ? "if mkdir " + quote(join(dir, ".attempted")) + " 2>/dev/null; then exit 42; fi\n" : "";
       writeFileSync(join(dir,"bin/station"), "#!/bin/sh\n"+failOnce+"exec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
+      writeFileSync(join(dir,"bin/field"), "#!/bin/sh\nexec "+quote(process.execPath)+" "+quote(join(root,"packages/stations/dist/field-main.js"))+' "$@"\n', { mode: 0o755, flag:"wx" });
     }
     // Never submit a job. Only config sees the cluster profile. Both reference files
     // and stdout come from the same main.nf under the verified local default.
@@ -201,8 +202,11 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
       const taskDirs = paths
         .filter((p) => /^[^/]+\/[^/]+\/\.command\.sh$/.test(p))
         .map((p) => join(work, p.slice(0, -"/.command.sh".length)));
-      // Native reference exercises use distinct command names for these three stages.
-      const station: Record<string, string> = { SIEVE: "sieve", SEPARATE: "separator", DIGEST: "digester" };
+      // Each supported stage in the reference exercises has a distinct command.
+      const station: Record<string, string> = {
+        SIEVE: "station sieve", SEPARATE: "station separator", DIGEST: "station digester",
+        DRONE: "field drone", LAB: "field lab", MOBILE: "field mobile",
+      };
       for (const link of links) {
         const src = station[link.from],
           dst = station[link.to];
@@ -210,7 +214,7 @@ async function run(prepare: (dir: string) => Promise<void> | void, checks: reado
         const command = (d: string, name: string) =>
           readFileSync(join(d, ".command.sh"), "utf8")
             .split("\n")
-            .some((l) => l.trim().startsWith("station " + name + " "));
+            .some((l) => l.trim().startsWith(name + " "));
         const upstream = taskDirs.filter((d) => command(d, src)),
           downstream = taskDirs.filter((d) => command(d, dst));
         if (upstream.length !== link.count || downstream.length !== link.count) throw Error("Native task link count mismatch");

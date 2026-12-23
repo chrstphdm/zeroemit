@@ -41,7 +41,7 @@ try {
         await image.evaluate(img => img.decode());
         assert((await image.getAttribute("src")).includes("workshop"));
       }
-      if (number === "4.2" || number === "4.3") {
+      if (number === "4.2" || number === "4.3" || number === "5.6") {
         const river = page.locator(".briefing .jetty svg");
         await river.waitFor();
         assert.equal(await river.evaluate(svg => svg.classList.contains("sailing")), number === "4.3");
@@ -73,7 +73,7 @@ try {
         }
       }
       const route = page.locator(".band .route");
-      const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5"].includes(number);
+      const hasRule = ["1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5", "5.6"].includes(number);
       assert.equal(await page.locator(".tile .seam").count(), 0, number);
       if (hasRule) {
         const rule = await route.innerText();

@@ -10,11 +10,11 @@ const levels = globSync("act-0[1-5]*/*.yaml", { cwd: new URL("../../../../levels
     return result.level;
   });
 
-it("shows only the nine mission-specific rules in both languages", () => {
+it("shows only the ten mission-specific rules in both languages", () => {
   for (const lang of ["fr", "en"] as const) {
     const visible = levels.filter((level) => routeNote(lang, level) !== null);
     expect(visible.map((level) => `${level.act}.${level.order}`).sort()).toEqual([
-      "1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5",
+      "1.1", "1.3", "1.5", "3.1", "4.1", "4.6", "4.8", "5.3", "5.5", "5.6",
     ]);
     for (const level of visible) expect(routeNote(lang, level)).toContain(String(level.map.threshold));
   }

@@ -1,0 +1,190 @@
+id: mill-dispatch
+act: 5
+order: 6
+kind: fix
+mode: browser
+title:
+  fr: La tournée du moulin
+  en: The mill run
+story:
+  fr: >
+    Au moulin, les deux drones ont fini leur tournée. « J’ai trois relevés de
+    plastique et le tamis n’a pas bougé du quai », dit Rachel. Tu montes dans la
+    station mobile. Sur l’écran du pilote automatique, tu reconnais le fichier du
+    drone, `sample.csv`. Il manque une colonne. C’est le laboratoire qui ajoute
+    l’ordre de départ dans `order.csv`. Pour ménager la batterie, Rachel a réservé
+    les trajets aux sites qui dépassent 10 unités. Même si la station reste au quai,
+    elle doit envoyer un reçu.
+  en: >
+    Both drones have finished their rounds at the mill. “Three plastic readings
+    and the sieve hasn’t moved from the jetty,” says Rachel. You climb into the
+    mobile station. On the autopilot screen you recognise the drone’s file,
+    `sample.csv`. One column is missing. The lab adds the dispatch order in
+    `order.csv`. To save battery power, Rachel only sends the station to sites
+    above 10 units. Even if it stays at the jetty, it must send a receipt.
+goal:
+  fr: "Relie les trois étapes pour que la station reçoive un ordre par site et rende trois reçus."
+  en: "Connect the three steps so the station receives one order per site and returns three receipts."
+debrief:
+  fr: >
+    Dans `receipt.csv`, tu lis `sieve` pour A01 et A02. Il y reste 2 et 14 unités
+    de plastique. Pour A03, tu lis `hold`. À 10 tout juste, la station a économisé
+    un trajet. Rachel te passe deux photos des marches.
+    « Ça, c’est hier soir. Et ça, c’est ce matin. » Sur la seconde,
+    on distingue à peine la pierre sous la mousse.
+  en: >
+    In `receipt.csv`, A01 and A02 show `sieve`. They have 2 and 14 units of plastic
+    left. A03 shows `hold`. At exactly 10 the station saved a trip. Rachel hands you two pictures of the steps.
+    “This was last night. This one’s from this morning.”
+    In the second photo you can barely see the stone beneath the foam.
+concepts: [process, path, splitCsv, maxForks, pipeline]
+map:
+  threshold: 10
+  tiles:
+    - {tile: A01, zone: A, terrain: sand, pollutants: {plastics: 20}}
+    - {tile: A02, zone: A, terrain: clay, pollutants: {plastics: 50}}
+    - {tile: A03, zone: A, terrain: sand, pollutants: {plastics: 10}}
+starter: |
+  process DRONE {
+      maxForks 2
+      input:
+      path site
+      output:
+      path 'sample.csv'
+      script:
+      """
+      field drone --in ${site} --out sample.csv
+      """
+  }
+
+  process LAB {
+      input:
+      path sample
+      output:
+      path 'order.csv'
+      script:
+      """
+      field lab --in ${sample} --out order.csv
+      """
+  }
+
+  process MOBILE {
+      maxForks 1
+      input:
+      path order
+      output:
+      path 'receipt.csv'
+      script:
+      """
+      field mobile --in ${order} --out receipt.csv
+      """
+  }
+
+  workflow {
+      sites = channel.fromPath('map/tiles/*.json')
+      samples = DRONE(sites)
+      orders = LAB(samples)
+      MOBILE(samples)
+          .splitCsv(header: true)
+          .view { row -> "${row.tile} ${row.action} ${row.before} -> ${row.after}" }
+  }
+checks:
+  - exit: success
+  - view:
+      unordered: true
+      lines: ["A01 sieve 20 -> 2", "A02 sieve 50 -> 14", "A03 hold 10 -> 10"]
+  - task_link: {from: DRONE, output: sample.csv, to: LAB, count: 3}
+  - task_link: {from: LAB, output: order.csv, to: MOBILE, count: 3}
+  - task_concurrency: {process: DRONE, max_forks: 2, completed: 3}
+  - task_concurrency: {process: MOBILE, max_forks: 1, completed: 3}
+  - task_outputs:
+      name: sample.csv
+      contents:
+        - |
+          tile,terrain,plastics
+          A01,sand,20
+        - |
+          tile,terrain,plastics
+          A02,clay,50
+        - |
+          tile,terrain,plastics
+          A03,sand,10
+  - task_outputs:
+      name: order.csv
+      contents:
+        - |
+          tile,terrain,plastics,action
+          A01,sand,20,sieve
+        - |
+          tile,terrain,plastics,action
+          A02,clay,50,sieve
+        - |
+          tile,terrain,plastics,action
+          A03,sand,10,hold
+  - task_outputs:
+      name: receipt.csv
+      contents:
+        - |
+          tile,action,before,after
+          A01,sieve,20,2
+        - |
+          tile,action,before,after
+          A02,sieve,50,14
+        - |
+          tile,action,before,after
+          A03,hold,10,10
+hints:
+  - fr: "Suis dans le Flux les chemins qui sortent de DRONE. Quel fichier attend MOBILE ?"
+    en: "Follow the paths leaving DRONE in the Flow view. Which file does MOBILE expect?"
+  - fr: "Le laboratoire ajoute la colonne action. Chaque tâche de LAB écrit son propre order.csv dans son dossier."
+    en: "The lab adds the action column. Each LAB task writes its own order.csv in its own directory."
+  - fr: "Dans le workflow, remplace MOBILE(samples) par MOBILE(orders)."
+    en: "In the workflow, replace MOBILE(samples) with MOBILE(orders)."
+solution: |
+  process DRONE {
+      maxForks 2
+      input:
+      path site
+      output:
+      path 'sample.csv'
+      script:
+      """
+      field drone --in ${site} --out sample.csv
+      """
+  }
+
+  process LAB {
+      input:
+      path sample
+      output:
+      path 'order.csv'
+      script:
+      """
+      field lab --in ${sample} --out order.csv
+      """
+  }
+
+  process MOBILE {
+      maxForks 1
+      input:
+      path order
+      output:
+      path 'receipt.csv'
+      script:
+      """
+      field mobile --in ${order} --out receipt.csv
+      """
+  }
+
+  workflow {
+      sites = channel.fromPath('map/tiles/*.json')
+      samples = DRONE(sites)
+      orders = LAB(samples)
+      MOBILE(orders)
+          .splitCsv(header: true)
+          .view { row -> "${row.tile} ${row.action} ${row.before} -> ${row.after}" }
+  }
+docs:
+  - https://docs.seqera.io/nextflow/process
+  - https://docs.seqera.io/nextflow/workflow
+  - https://docs.seqera.io/nextflow/reference/operator#splitcsv

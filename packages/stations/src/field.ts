@@ -3,6 +3,7 @@ import { EXIT_INVALID, type StationIo } from "./command.js";
 import { TERRAINS, type Terrain } from "./table.js";
 import { InvalidReading, parseReading, treat } from "./treat.js";
 
+export const FIELD_PLASTICS_LIMIT = 10;
 const SAMPLE = "tile,terrain,plastics";
 const ORDER = SAMPLE + ",action";
 const OUTPUTS = { drone: "sample.csv", lab: "order.csv", mobile: "receipt.csv" } as const;
@@ -50,7 +51,7 @@ function processRow(text: string, stage: "lab" | "mobile"): string {
   }
 
   const before = Number(units);
-  const decision = before > 10 ? "sieve" : "hold";
+  const decision = before > FIELD_PLASTICS_LIMIT ? "sieve" : "hold";
   if (stage === "lab") return `${ORDER}\n${row},${decision}\n`;
   if (action !== decision) throw new InvalidReading("action does not match the plastics threshold");
   const reading = { tile, zone: tile.charAt(0), terrain: terrain as Terrain, pollutants: { plastics: before } };

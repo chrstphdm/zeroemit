@@ -9,36 +9,39 @@ title:
   en: The two streams
 story:
   fr: >
-    Trois jours sans pluie. Charles te montre la clôture de l’usine. Enfants, vous
-    passiez dessous pour cueillir des mûres. Rachel ouvre un nouveau carnet. Ici, P
-    désigne le ruisseau du Pré, qui rejoint la rivière sous le pont. Les Roches (R)
-    longent l’autre côté du terrain et se jettent dans la rivière en amont du pont. Sur
-    chaque ruisseau, Rachel a prélevé de l’eau juste avant le terrain (01) et juste
-    après (02). Le labo t’envoie les quatre fichiers dans le désordre. « De quel côté on
-    cherche ? »
+    Trois jours sans pluie. Rachel s’accroupit devant un trou dans la clôture
+    de l’usine. « Tu crois qu’on passe encore ? » Enfants, vous vous glissiez là
+    pour cueillir des mûres. Elle ouvre un nouveau carnet. Au pont, P désignait
+    les flacons. Ici, P désigne le ruisseau du Pré, qui rejoint la rivière sous
+    le pont. Les Roches (R) longent l’autre côté du terrain et se jettent dans
+    la rivière en amont du pont. Sur chaque ruisseau, Rachel a prélevé de l’eau
+    juste avant le terrain (01) et juste après (02). Le labo t’envoie les quatre
+    fichiers dans le désordre. « De quel côté on cherche ? »
   en: >
-    Three dry days later, Charles points to the factory fence. As kids you used to slip
-    under it to pick blackberries. Rachel opens a fresh notebook. Here P stands for
-    Pasture Brook, which joins the river under the bridge. Rock Brook (R) skirts the
-    other side of the site and joins the river upstream of the bridge. On each brook
-    Rachel took samples just above the site (01) and just below it (02). The four files
-    from the lab arrive out of order. “Which side do we search?”
+    Three dry days later, Rachel crouches by a hole in the factory fence.
+    “Think we’d still fit?” As kids you used to slip through here to pick
+    blackberries. She opens a fresh notebook. At the bridge, P marked the
+    bottles. Here P stands for Pasture Brook, which joins the river beneath
+    the bridge. Rock Brook (R) skirts the other side of the site and joins
+    the river upstream of the bridge. On each brook Rachel took samples just
+    above the site (01) and just below it (02). The four files from the lab
+    arrive out of order. “Which side do we search?”
 goal:
   fr: >
     Importe `SIEVE` depuis `./modules/sieve`, puis passe les quatre relevés
     au tamis dans `TRACE_SOURCE`. Associe les mesures par ruisseau avec `join` et affiche
-    `[lettre, forever en amont, forever en aval]`. La seconde sortie indique le
-    plastique restant par site. Dans `tests/trace_source.nf.test`, vérifie ces
+    `[lettre, forever en amont, forever en aval]`. La sortie `treated` fournit les fichiers
+    qui indiquent le plastique restant par site. Dans `tests/trace_source.nf.test`, vérifie ces
     quantités pour détecter un tamis en panne.
-    Le module indique l’image du kit pour la suite. Ici, Apptainer est désactivé
-    et Nextflow utilise `bin/station` en local.
+    Le module mentionne le kit. Ici, Apptainer est désactivé et Nextflow
+    utilise `bin/station` en local.
   en: >
     Import `SIEVE` from `./modules/sieve` and send all four readings through it
     in `TRACE_SOURCE`. Match readings by stream with `join` and print
-    `[letter, upstream forever, downstream forever]`. The second output shows
-    the plastic left at each site. Check those amounts in
+    `[letter, upstream forever, downstream forever]`. The files on the `treated` output
+    show how much plastic is left at each site. Check those amounts in
     `tests/trace_source.nf.test` to catch a faulty sieve.
-    The module names the kit image for later. Apptainer is disabled here
+    The module names the kit image. Apptainer is disabled here
     and Nextflow runs `bin/station` locally.
 debrief:
   fr: >

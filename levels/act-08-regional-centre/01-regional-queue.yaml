@@ -12,7 +12,9 @@ story:
     mousse, j’en vois de plus en plus en remontant la rivière. Et sur les relevés ? »
     Les équipes ont envoyé 2 000 fichiers depuis leurs tablettes. Charles en sort six
     des archives, une plage par village, de l’aval (K01) vers l’amont (K06). Le centre
-    te réserve quatre cœurs pour simuler le tamis sur ces six plages. Combien de tâches
+    te réserve quatre cœurs pour simuler le tamis sur ces six plages. Le tamis retient
+    le plastique. Le programme lit dans chaque fichier traité la mesure de polluants
+    éternels, que le tamis laisse passer. Combien de tâches
     devront attendre dans la file SLURM simulée ? Le jeu lance le programme avec
     `-profile cluster`.
   en: >
@@ -20,7 +22,8 @@ story:
     I go, the more foam I see. What do the readings say?” Crews have sent 2,000 files
     from their tablets. Charles pulls six from the archive, one beach per village, from
     downstream (K01) to upstream (K06). The centre gives you four cores to model sieving
-    on all six beaches. How many tasks will have to wait in the simulated SLURM queue?
+    on all six beaches. The sieve traps plastic. The program reads each output file
+    for the amount of forever pollutants that passed straight through. How many tasks will have to wait in the simulated SLURM queue?
     The game runs the program with `-profile cluster`.
 goal:
   fr: >

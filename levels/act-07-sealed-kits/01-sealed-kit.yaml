@@ -8,30 +8,26 @@ title:
   fr: Même fichier, deux résultats
   en: One file, two results
 story:
-  fr: >
-    Charles te lit ses chiffres au téléphone. Tu lui fais répéter le deuxième. Même
-    script, mêmes relevés de la zone F. En vérifiant vos installations, vous trouvez
-    deux versions du programme qui simule le séparateur. Sur le nouvel ordinateur du
-    dépôt, la commande `station` manque carrément. Quand tu lances `zeroemit watch`,
-    la CLI prépare un kit scellé. Ce fichier SIF contient les programmes des stations.
-    Dans `nextflow.config`, `params.kit` indique son emplacement. Charles a reçu le même kit.
-  en: >
-    Charles reads his figures over the phone. You ask him to repeat the second one. Same
-    script, same readings from zone F. You check both computers and find two versions of
-    the program that simulates the separator. The new computer at the depot has no
-    `station` command at all. When you start `zeroemit watch`, the CLI builds a sealed kit.
-    This SIF file contains the station programs. In `nextflow.config`, `params.kit`
-    points to it. Charles has the same kit.
+  fr: |
+    « Sur F02, il me reste 5 unités d’huile, répète Charles. Et toi ? » Sur ton portable, tu lis 4. Vous ouvrez tous les deux `map/tiles/F02.json`. Le labo y a bien reporté les 20 unités d’huile mesurées après étalonnage. Même fichier, même script. Seule la version du programme qui simule le séparateur change d’un poste à l’autre.
+
+    Au dépôt, tu déballes un PC neuf. La commande `station` y manque. Charles et toi lancez chacun `zeroemit watch` pour préparer le même kit scellé. Ce fichier SIF contient les programmes des stations. Dans `nextflow.config`, `params.kit` indique où le trouver.
+  en: |
+    “I’ve got 5 units of oil left at F02,” Charles repeats. “What about you?” Your laptop says 4. You both open `map/tiles/F02.json`. The lab recorded the same 20 units of oil you measured after calibration. Same file, same script. The only difference is the version of the program that models the separator on each computer.
+
+    At the depot you unpack a new PC. The `station` command is missing. You and Charles each run `zeroemit watch` to prepare the same sealed kit. This SIF file contains the station programs. In `nextflow.config`, `params.kit` tells you where to find it.
 goal:
   fr: "Active Apptainer et fais tourner le séparateur dans le kit désigné par `params.kit`."
   en: "Enable Apptainer and run the separator in the kit specified by `params.kit`."
 debrief:
   fr: >
-    F01, F02, F03. Cette fois, quand Charles te lit ses chiffres, tu peux finir la ligne à
-    sa place. Il te demande si le digesteur fait aussi partie du kit.
+    La console affiche les noms des trois fichiers. Lance `find work -name F02.treated.json`
+    depuis le dossier de l’exercice et lis la valeur de `oil` dans le fichier trouvé.
+    « 4, comme chez moi cette fois, dit Charles. Et le digesteur, il est dans le kit aussi ? »
   en: >
-    F01, F02, F03. This time you can finish reading each line for Charles. He asks whether
-    the digester comes in the kit too.
+    The console lists the three filenames. Run `find work -name F02.treated.json`
+    from the exercise directory and read the value of `oil` in the file you find.
+    “4, same as mine this time,” says Charles. “Is the digester in the kit too?”
 concepts: [container, apptainer]
 environment:
   station: container

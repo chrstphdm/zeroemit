@@ -9,32 +9,38 @@ title:
   en: When it rains again
 story:
   fr: |
-    Il a plu toute la nuit. Au matin, la mousse touche la dernière marche du moulin. Aux Roches, le laboratoire relève 56 unités de polluants éternels à R02, contre 38 par temps sec. Sous la dalle, les techniciens trouvent le trop-plein du bassin. Quand l’eau monte, il se déverse dans le ruisseau, en amont du pont.
+    Il a plu toute la nuit. Au matin, la mousse touche la dernière marche du moulin. Aux Roches, le laboratoire relève 56 unités de polluants éternels à R02, contre 38 par temps sec. Sous la dalle, les techniciens trouvent deux passages vers le ruisseau. Un joint du bassin suinte même par temps sec. Quand l’eau monte, le trop-plein se déverse à son tour dans les Roches.
 
-    L’équipe isole le trop-plein. Les 60 unités du bassin S01 restent à traiter sur place. À la pluie suivante, Rachel valide les quatre arrêts. Le drone fait seul la tournée. Au retour, son fichier `map/drone.csv` commence par R02. Dans le carnet, c’est le dernier des quatre arrêts. Rachel te passe aussi le reçu de collecte des filtres, `map/receipt.csv`. « Si je relance ton programme demain, comment je saurai qu’on n’a rien oublié ? »
+    L’équipe remplace le joint et isole le trop-plein. La station mobile filtre l’eau du bassin S01, qui contenait 60 unités. Au dépôt, on te remet `map/receipt.csv`. Le reçu indique ce que l’équipe a emporté dans les filtres usagés et ce qui s’est échappé par le trop-plein.
+
+    À la pluie suivante, Rachel valide les quatre arrêts. Le drone fait seul la tournée des ruisseaux. Dans son fichier `map/drone.csv`, R02 arrive en tête. Dans le carnet, c’est le dernier arrêt. « Si je relance ton programme demain, comment je saurai qu’on n’a rien oublié ? »
   en: |
-    It rained all night. By morning the foam reaches the last step at the mill. At Rock Brook the lab measures 56 units of forever pollutants at R02, up from 38 in dry weather. Under the slab the technicians find the pond overflow. When the water rises, it drains into the brook upstream of the bridge.
+    It rained all night. By morning the foam reaches the last step at the mill. At Rock Brook the lab measures 56 units of forever pollutants at R02, up from 38 in dry weather. Under the slab the technicians find two ways for water to reach the brook. A seal on the pond leaks even in dry weather. When the water rises, the overflow spills into Rock Brook too.
 
-    The crew isolates the overflow. The 60 units in pond S01 still need treatment on site. When it rains again, Rachel approves four stops. The drone makes the rounds on its own. Back at the jetty, the first row in its file `map/drone.csv` is R02, the last point in the notebook. Rachel also sends you the receipt for the spent filters, `map/receipt.csv`. “If I run your program tomorrow, how will I know we haven’t missed anything?”
+    The crew replaces the seal and isolates the overflow. The mobile station filters the water in pond S01, which held 60 units. The depot hands you `map/receipt.csv`. The receipt records how much the crew took away in the spent filters and how much escaped through the overflow.
+
+    When it rains again, Rachel approves four stops. The drone makes the rounds of the streams on its own. In its file `map/drone.csv`, R02 comes first. In the notebook it’s the last stop. “If I run your program tomorrow, how will I know we haven’t missed anything?”
 goal:
   fr: |
-    Dans `CLOSE_ROUND`, réserve le filtre à charbon au bassin S01. Réunis son relevé après traitement et les quatre relevés du drone pour les apparier aux mesures initiales. Donne à `audit` les cinq paires avant/après et la ligne de collecte, ensemble, sans les aplatir.
+    Dans `CLOSE_ROUND`, simule le passage au filtre à charbon pour S01 uniquement. Réunis son relevé après traitement et les quatre relevés du drone pour les apparier aux mesures initiales. Donne à `audit` les cinq paires avant/après et la ligne de collecte, ensemble, sans les aplatir.
 
     Le bilan `ZERO EMIT` exige au plus 40 unités confinées dans le bassin et 5 par point de contrôle dans les ruisseaux. Chaque unité retirée du bassin doit figurer sur le reçu des filtres. Le trop-plein doit rester à zéro.
   en: |
-    In `CLOSE_ROUND`, use the carbon filter only on pond S01. Bring its treated reading together with the four drone readings and match them with the original measurements. Pass all five before-and-after pairs and the collection record to `audit` together, without flattening them.
+    In `CLOSE_ROUND`, model the carbon filter treatment for S01 only. Bring its treated reading together with the four drone readings and match them with the original measurements. Pass all five before-and-after pairs and the collection record to `audit` together, without flattening them.
 
     `ZERO EMIT` requires at most 40 units confined in the pond and 5 at each stream checkpoint. Every unit removed from the pond must appear on the filter collection receipt. The overflow must stay at zero.
 debrief:
   fr: >
-    Le trop-plein est à zéro, les filtres ont emporté 24 unités et les 36 qui restent
-    dans le bassin sont sous surveillance. Dimanche, l’association fait sa première
+    Sous la pluie, le drone relève 2 unités à R02, contre 56 avant les travaux. Le reçu confirme les 24 unités
+    emportées dans les filtres et zéro rejet par le trop-plein. Les 36 unités
+    qui restent dans le bassin sont sous surveillance. Dimanche, l’association fait sa première
     tournée sans toi, avec le drone et tes scripts. Tu sors ton canif pour tailler
     deux bateaux de liège et Rachel, déjà en selle, te crie « Le premier au pont
     a gagné ! »
   en: >
-    The overflow reads zero, the filters carried away 24 units and the remaining 36
-    in the pond are under watch. On Sunday the association runs its first survey without you,
+    In the rain, the drone reads 2 units at R02, down from 56 before the repairs. The receipt confirms 24 units
+    taken away in the filters and zero discharge through the overflow. The crew
+    is monitoring the 36 units left in the pond. On Sunday the association runs its first survey without you,
     using the drone and your scripts. You pull out your pocketknife to carve
     two cork boats and Rachel, already on her bike, calls out “First one to
     the bridge wins!”

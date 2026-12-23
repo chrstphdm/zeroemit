@@ -12,14 +12,16 @@ story:
     « Si le séparateur nous rend les 42 unités d’huile de H01 et un fût vide, ton test le
     voit ? » Dans `tests/separate.nf.test`, Charles a commencé un certificat pour la
     région. Pour l’instant, nf-test vérifie que la tâche a réussi. Or, en panne, la
-    station recopie le relevé sans rien retirer et annonce un succès. `zeroemit watch`
-    essaiera les deux versions.
+    station recopie le relevé sans rien retirer et annonce un succès. Pour simuler
+    cette panne, `zeroemit watch` utilise la commande locale
+    `bin/station`, d’abord en état de marche, puis en panne.
   en: >
     “If the separator gives us back all 42 units of oil from H01 and an empty drum, will
     your test catch it?” Charles has started a certificate for the region in
     `tests/separate.nf.test`. So far nf-test checks that the task succeeded. A faulty
-    station copies the reading unchanged and still reports success. `zeroemit watch` will
-    try both versions.
+    station copies the reading unchanged and still reports success. To simulate this
+    fault, `zeroemit watch` uses the local `bin/station` command,
+    first in working order and then with the fault.
 goal:
   fr: "Complète le test du process `SEPARATE` pour qu’il détecte la panne. Vérifie l’huile restante et les boues récupérées."
   en: "Complete the `SEPARATE` process test so it catches the fault. Check the oil left behind and the sludge collected."

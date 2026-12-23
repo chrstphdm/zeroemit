@@ -9,14 +9,14 @@ title:
   en: The drums from zone G
 story:
   fr: >
-    Au dépôt, les fûts marqués G commencent à s’aligner contre le mur. Le séparateur
-    tourne dans le kit et produit bien `G01.sludge.json`. La tâche `FINISH` échoue quand
-    elle essaie de lancer le programme du digesteur. Retrouve son dossier sous `work/`
-    et compare la commande dans `.command.sh` au message de `.command.err`.
+    Au dépôt, les fûts marqués G commencent à s’aligner contre le mur. Pour chaque site,
+    le séparateur écrit un fichier de boues que le digesteur doit lire. Lance
+    `zeroemit watch`. Quand une tâche `FINISH` échoue, repère son dossier sous
+    `work/` et compare la commande dans `.command.sh` au message de `.command.err`.
   en: >
-    Drums marked G are starting to line the depot wall. The separator runs in the kit
-    and produces `G01.sludge.json`. The `FINISH` task fails when it tries to run the
-    digester program. Find its directory under `work/` and compare the command in
+    Drums marked G are starting to line the depot wall. For each site the separator
+    writes a sludge file for the digester to read. Run `zeroemit watch`. When a
+    `FINISH` task fails, find its directory under `work/` and compare the command in
     `.command.sh` with the message in `.command.err`.
 goal:
   fr: "Trouve la cause de la panne et corrige la configuration pour que les deux stations tournent dans le kit."

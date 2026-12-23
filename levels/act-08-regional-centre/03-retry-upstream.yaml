@@ -10,14 +10,15 @@ story:
   fr: >
     Au premier coude, Rachel rentre les rames. La mousse s’est prise dans les branches
     basses d’un saule. Tu tends la perche pour prélever un échantillon pendant qu’elle
-    retient la barque. Sur la tablette, le centre confirme la réception de `M01.json`.
+    retient la barque. Tu envoies le relevé de la sonde, `M01.json`, au centre
+    depuis la tablette.
     Le premier calcul échoue. La simulation du tamis a besoin de 6 GB de mémoire pour ce
     lot et la tâche n’en demande que 4. Le centre a gardé le fichier pour un second
     essai.
   en: >
     At the first bend Rachel pulls in the oars. Foam clings to the low branches of a
-    willow. You reach out with the sampling pole while she holds the boat steady. A
-    message on the tablet confirms the centre has received `M01.json`. The first
+    willow. You reach out with the sampling pole while she holds the boat steady. You
+    send the probe reading, `M01.json`, to the centre from your tablet. The first
     calculation fails. Simulating the sieve for this batch takes 6 GB of memory and the
     task requests only 4. The centre has kept the file for another attempt.
 goal:

@@ -201,6 +201,10 @@ describe("parseLevel", () => {
     expect(parsed.level.infrastructure).toEqual(world);
     const window = { queue_window: { max_in_flight: 3, completed: 6, deadline_ms: 2000 } };
     expect(parseLevel(text(l => l["checks"] = [window])).ok).toBe(true);
+    for (const max_cpu_ms of [1, Number.MAX_SAFE_INTEGER, 0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1, "1000"]) {
+      const checks = [{ queue_window: { ...window.queue_window, max_cpu_ms } }];
+      expect(parseLevel(text(l => l["checks"] = checks)).ok).toBe(max_cpu_ms === 1 || max_cpu_ms === Number.MAX_SAFE_INTEGER);
+    }
     for (const change of ["profile", "model", "limit"]) {
       expect(parseLevel(text(l => {
         l["checks"] = [structuredClone(window)];

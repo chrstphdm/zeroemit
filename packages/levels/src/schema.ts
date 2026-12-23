@@ -103,6 +103,7 @@ export const QueueWindowCheck = Type.Object({
     max_in_flight: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
     completed: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
     deadline_ms: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+    max_cpu_ms: Type.Optional(Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER })),
   }, closed),
 }, closed);
 export const TaskRetryCheck = Type.Object({

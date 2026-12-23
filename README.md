@@ -8,7 +8,7 @@ Tu développes des logiciels, mais tu n’as jamais utilisé Nextflow. Pour aide
 
 ## Jouer dans le navigateur
 
-[Jouer sur GitHub Pages](https://chrstphdm.github.io/zeroemit/) sur ordinateur, dans une fenêtre d’au moins 1 100 pixels de large. Cette adresse suit la branche `main`. Les travaux en cours peuvent différer de la version en ligne. Pour comparer deux versions, regarde le numéro et le début du commit près de **FR / EN**.
+[Jouer sur GitHub Pages](https://chrstphdm.github.io/zeroemit/) sur ordinateur, dans une fenêtre d’au moins 1 100 pixels de large. Le workflow de publication sur `main` choisit une révision précise du jeu. Les travaux en cours peuvent différer de la version en ligne. Pour comparer deux versions, regarde le numéro et le début du commit près de **FR / EN**.
 
 Les **37 missions de la campagne** se jouent et se terminent dans le navigateur. Au moulin, le bouton **Niveau suivant** te conduit de 5.6 au centre régional en 8.1. Après 8.5, tu peux relire l’épilogue en rouvrant la mission. Les actes 6, 7, 9 et 10 sont en chantier. Tu peux conserver ta sauvegarde.
 

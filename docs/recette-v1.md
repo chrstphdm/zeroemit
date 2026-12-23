@@ -69,6 +69,8 @@ Le manifeste identifie le jeu, les sources de la CLI et les niveaux par révisio
 
 Servir le ZIP extrait et vérifier que `build-info.json` correspond au commit attendu. Depuis la racine du dépôt, avec les variables de navigateur définies plus haut, lancer `node packages/game/browser/renderers.mjs`. Vérifier les missions 4.1, 5.1 et 8.1. À 1 100 × 600, les nœuds doivent apparaître dans le cadre dès la sélection de FlowRenderer. Le retour en SVG conserve la hauteur de l’éditeur.
 
+Pour reproduire la bêta publique de campagne, ajouter `export VITE_PUBLIC_BETA=1` avant la construction HD. Vérifier `beta: true` dans `build-info.json`, « Zero Emit · Bêta » à l’accueil puis la mention près de la version. Vérifier aussi « Beta » en anglais. Le numéro de version reste celui de `package.json`. Le classement de développement est exclu. La [procédure Pages](RELEASING.md#bêta-publique-de-la-campagne-navigateur) fixe la révision indépendamment des prochains commits de développement.
+
 ## Mise à jour et retour arrière
 
 Vérifier les deux archives avec `shasum -a 256 -c SHA256SUMS` dans chaque dossier de livraison. Extraire chaque ZIP dans son propre répertoire. Avec les variables Playwright ci-dessus, passer au test les deux répertoires qui contiennent `build-info.json`, dans cet ordre.

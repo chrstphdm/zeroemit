@@ -142,7 +142,11 @@ Quel que soit le canal :
 
 Ce workflow sera écrit quand le canal sera choisi. Aucun déploiement n'a lieu sans accord.
 
-**Attention, GitHub Pages** : `pages.yml` publie `main` à chaque push. Si l'intégration graphique arrivait sur `main`, elle deviendrait publique. Elle vise donc `release/0.1`. Avant toute fusion de contenu sous licence restreinte sur `main`, il faut décider de l'avenir de `pages.yml` (garder, restreindre ou arrêter).
+### Bêta publique de la campagne navigateur
+
+Le 23 décembre 2026, le propriétaire a choisi l’[adresse Pages existante](https://chrstphdm.github.io/zeroemit/) pour les 37 missions de la campagne. Cette décision porte sur le jeu navigateur. La distribution privée des actes 1 à 4 de `release/0.1` garde son propre circuit. La campagne se reconnaît à la mention « Bêta » sur l’accueil et près du numéro de version. Les sauvegardes restent sur la même origine. Le classement expérimental reste hors du site.
+
+Pour changer la version servie, proposer une PR sur `main` qui remplace `CAMPAIGN` dans `.github/workflows/pages.yml` par le SHA complet testé. La révision de jeu fixe les quatre composants dans `release/components.json`. La PR construit le jeu, sans déployer. Après les contrôles et l’accord du propriétaire, la fusion de cette modification déclenche Pages. Un lancement manuel sur `main` reconstruit la même révision. Contrôler ensuite le SHA de `build-info.json`, la reprise d’une ancienne partie et le rechargement hors ligne. Pour revenir en arrière, restaurer le précédent SHA vérifié par PR ou annuler la première PR de publication si le site la précède.
 
 ## 10. Passage en production
 

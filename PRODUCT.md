@@ -22,7 +22,7 @@ Monorepo pnpm, TypeScript strict (`docs/08-stack-licences.md`). Le jeu navigateu
 
 Zero Emit est un jeu open source pour apprendre Nextflow en aidant Rachel à dépolluer la vallée. Le joueur découvre comment les relevés du drone et du laboratoire arrivent aux stations. À la fin de la [campagne v1](docs/adr/0035-campagne-navigateur.md), il sait lire un pipeline, relier des processus et retrouver les mesures qui expliquent un rejet en amont du pont. Le jeu complète la formation officielle Hello Nextflow.
 
-Pendant la bêta privée, observer un débutant sans connaissances en biologie terminer l’acte 3 sans aide. Vérifier ensuite qu’il peut expliquer le parcours des reçus du moulin et des analyses du pont.
+Pendant la bêta publique de la campagne, observer un débutant sans connaissances en biologie terminer l’acte 3 sans aide. Vérifier ensuite qu’il peut expliquer le parcours des reçus du moulin et des analyses du pont.
 
 ## Positioning
 

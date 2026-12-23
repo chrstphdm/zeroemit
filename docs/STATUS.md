@@ -6,7 +6,7 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 19, bêta privée de campagne.
+**Prochaine étape.** [Suivi séquentiel de la v1](suivi-v1.md), ligne 19, bêta publique de campagne. Contrôler le site après la fusion de la PR #201, puis passer à l’observation des débutants.
 
 ## Historique des jalons
 
@@ -34,6 +34,12 @@ Jalon 2 (`09-roadmap.md`), dans cet ordre. Critère de passage : conformité ver
 Le test initialement prévu dans Codespaces est reporté avec les exercices externes (ADR 0035).
 
 ## Journal
+
+### 23 décembre 2026 · 19, préparation de la bêta publique de campagne (#188)
+
+Le propriétaire retient l’adresse existante de GitHub Pages et transmettra le lien. [PR #201](https://github.com/chrstphdm/zeroemit/pull/201) sur `main` pour publier uniquement la campagne `b94c989`, sans tag ni changement à `release/0.1`. L’accueil et le numéro de version affichent la mention de bêta en français et anglais. Le classement reste réservé au développement.
+
+Deux constructions locales HD produisent le même ZIP de 4 542 740 octets, SHA-256 `75b8caeb9944d289a90763f5baff665344c522dd688b6d85e9fae76b44b0287a`. Architecture, typage, Svelte, 1 176 tests Vitest, 18 tests Node et 148 exécutions Chrome hors ligne, épilogue et export compris. Le test `965da14` vérifie la mise à jour, le retour arrière et la seconde mise à jour. Essai distinct d’un brouillon de la version publique `51e0f02` repris hors ligne. Avertissement de taille Vite maintenu. Aucun nouvel enregistrement natif intégral de la campagne, aucune observation humaine. [Recette avant fusion](https://github.com/chrstphdm/zeroemit/pull/201#issuecomment-8002436476).
 
 ### 23 décembre 2026 · 18, relecture, crédits et archive (#188)
 

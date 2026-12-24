@@ -38,6 +38,36 @@ describe("mill dispatch map", () => {
     }
   });
 
+  it("can issue either receipt while the other site's lab order is still pending", () => {
+    const independent = new Set<string>();
+    for (let seed = 0; seed < 20; seed++) {
+      const { result } = play("solution", seed);
+      const files = result.producedFiles!;
+      const route = (site: string) => {
+        const sample = files.find(f => f.input.endsWith(`/${site}.json`))!;
+        const order = files.find(f => f.input === sample.path)!;
+        const receipt = files.find(f => f.input === order.path)!;
+        const step = (type: "emit" | "deliver", file: ProducedFile) =>
+          result.trace.events.findIndex(e => e.type === type && e.item === file.item);
+        const sampleIn = step("deliver", sample);
+        const orderOut = step("emit", order);
+        const orderIn = step("deliver", order);
+        const receiptOut = step("emit", receipt);
+        expect(sampleIn).toBeGreaterThanOrEqual(0);
+        expect(orderOut).toBeGreaterThan(sampleIn);
+        expect(orderIn).toBeGreaterThan(orderOut);
+        expect(receiptOut).toBeGreaterThan(orderIn);
+        return { site, sampleIn, orderOut, receiptOut };
+      };
+      const a = route("A01"), b = route("A02");
+      // Flow records handoffs, not elapsed time or the duration of a task.
+      for (const [first, other] of [[a, b], [b, a]] as const) {
+        if (other.sampleIn < first.receiptOut && first.receiptOut < other.orderOut) independent.add(first.site);
+      }
+    }
+    expect(independent).toEqual(new Set(["A01", "A02"]));
+  });
+
   it("rejects incomplete or ambiguous routes, even with correct printed answers", () => {
     const { result } = play("solution", 0);
     const files = result.producedFiles!;

@@ -9,24 +9,30 @@ title:
 story:
   fr: >
     Du quai, Rachel regarde le drone passer sous le pont. « Il va moins vite que nos
-    bateaux, mais lui, il remonte le courant. » Pendant que son panier recueille les
-    débris flottants, quatre relevés arrivent au tamis. Lance le programme et suis
-    les tâches dans la vue Flux. Combien démarrent ensemble ? Le tamis n’a que deux places.
+    bateaux, mais lui, il remonte le courant. » Quatre relevés arrivent au tamis.
+    Il n’a que deux places. Avant de lancer, prévois combien de tâches vont se terminer
+    et combien pourront tourner à la fois, avec le réglage de départ puis avec le tien.
+    À chaque essai, compte les résultats dans le Flux et compare tes prévisions au pic
+    simulé et au total dans les Vérifications.
   en: >
     From the dock, Rachel watches the drone slip under the bridge. “It’s slower than
-    our boats, but it can go upstream.” As its basket fills with floating debris, four
-    readings reach the sieve. Run the program and follow the tasks in the Flow view.
-    How many start together? The sieve only has two slots.
+    our boats, but it can go upstream.” Four readings reach the sieve. It has just two
+    slots. Before you run the code, predict how many tasks will finish and how many
+    can run at once, first with the original limit and then with yours.
+    After each run, count the results in Flow and compare your predictions with
+    the simulated peak and the total in Checks.
 goal:
   fr: "Règle `maxForks` pour occuper toutes les places du tamis sans en dépasser la capacité."
   en: "Set `maxForks` to fill every slot on the sieve without exceeding its capacity."
 debrief:
   fr: >
-    Les quatre résultats sont là. Avec 5 unités de plastique sur A03 et 14 sur A04, Rachel
-    peut laisser l’équipe sur A02. Elle t’emmène voir le séparateur.
+    Quatre tâches terminées, deux à la fois au plus. Même si A02 finit avant A01,
+    chaque site garde son résultat. Avec 5 unités de plastique sur A03 et 14 sur A04,
+    Rachel peut laisser l’équipe sur A02 et t’emmener voir le séparateur.
   en: >
-    All four results are in. With 5 units of plastic on A03 and 14 on A04, Rachel can
-    leave the crew at A02. She takes you over to the separator.
+    Four tasks finished, at most two at a time. Even if A02 finishes before A01,
+    each site keeps its own result. With 5 units of plastic on A03 and 14 on A04,
+    Rachel can leave the crew at A02 and take you over to the separator.
 concepts: [process, maxForks, tuple]
 map:
   threshold: 15

@@ -8,37 +8,43 @@ title:
   en: The mill run
 story:
   fr: >
-    Pendant que le labo cherche d’où vient la mousse, Rachel envoie le drone relever
-    le plastique au moulin. Ce lot aussi commence à A01. Trois fichiers `sample.csv`
-    arrivent au quai. Sur la station mobile, aucun ordre de départ.
-    « Le drone nous donne les quantités. C’est le labo qui dit où aller. »
-    Ouvre un relevé après le premier essai. Pour chaque site, `LAB` doit écrire
-    un ordre dans `order.csv`. Au-delà de 10 unités, `MOBILE` se déplace.
-    Même à quai, la station renvoie un reçu dans `receipt.csv`.
+    Pendant que le labo enquête sur la mousse, Rachel envoie le drone mesurer le
+    plastique au moulin. Trois relevés, aucun ordre de départ. Ouvre un `sample.csv`
+    après le premier essai. Pour chaque site, `LAB` doit écrire un ordre dans `order.csv`.
+    Au-delà de 10 unités, `MOBILE` se déplace. Même à quai, elle renvoie un reçu dans `receipt.csv`.
+    Avant de relancer, imagine que le relevé d’A02 arrive avant celui d’A01. La station
+    peut-elle partir pour A02 pendant que le labo analyse A01 ? Traiter les deux sites à la fois ?
+    Vérifie tes prévisions en suivant les deux sites dans le Flux. Quel fichier
+    autorise chaque départ ?
   en: >
     While the lab investigates the foam, Rachel sends the drone to measure plastic
-    at the mill. This batch also starts at A01. Three `sample.csv` files arrive at
-    the jetty. The mobile station has no orders.
-    “The drone gives us the amounts. The lab tells us where to go.”
-    Open a reading after the first run. For each site, `LAB` must write an order
-    to `order.csv`. Above 10 units, `MOBILE` makes a trip. Even when it stays
-    at the jetty, the station returns a receipt in `receipt.csv`.
+    at the mill. Three readings, no orders. Open a `sample.csv` after the first run.
+    For each site, `LAB` must write an order to `order.csv`. Above 10 units, `MOBILE`
+    makes a trip. Even at the jetty, it returns a receipt in `receipt.csv`.
+    Before you run again, imagine the reading for A02 arrives before A01’s.
+    Can the station leave for A02 while the lab analyses A01? Can it treat both
+    sites at once? Check your predictions by following both sites in Flow.
+    Which file tells the station it can leave?
 goal:
   fr: "À la suite de `DRONE`, appelle le labo puis la station. Affiche les trois reçus avec les lignes en commentaire."
   en: "After `DRONE`, call the lab and then the station. Use the commented lines to display all three receipts."
 debrief:
   fr: >
-    Chaque tâche `MOBILE` écrit son propre `receipt.csv`. Tu lis les trois reçus
-    à la console. A01 et A02 indiquent `sieve`, avec 2 et 14 unités restantes.
-    Pour A03, `hold`. À 10 tout juste, la station a économisé un trajet.
-    Rachel te passe deux photos des marches. « Hier soir. Et ce matin. »
-    Sur la seconde, on distingue à peine la pierre sous la mousse.
+    La station traite un site à la fois, mais l’ordre d’A02 suffit pour partir
+    pendant que le labo analyse A01. Trois reçus, deux trajets. À 10 unités, A03 indique `hold`.
+    Rachel te montre deux photos des marches du moulin. En une nuit, la mousse a recouvert la pierre.
+    « Et si on avait cent paires comme celle-ci à convertir avec un outil puis à comparer
+    avec un autre ? Et pour afficher une fiche ou trier un petit CSV ? »
+    Explique à Rachel quand un script suffit et quand préparer un workflow Nextflow
+    vaut l’effort. Quels fichiers relient les outils ? Quelles tâches peuvent avancer en parallèle ?
   en: >
-    Each `MOBILE` task writes its own `receipt.csv`. You read all three receipts
-    in the console. A01 and A02 show `sieve`, with 2 and 14 units left. A03 shows
-    `hold`. At exactly 10 the station saved a trip. Rachel hands you two pictures
-    of the steps. “Last night. And this morning.” In the second photo you can
-    barely see the stone beneath the foam.
+    The station treats one site at a time, but the order for A02 lets it leave
+    while the lab analyses A01. Three receipts, two trips. At 10 units, A03 shows `hold`.
+    Rachel shows you two photos of the mill steps. Overnight, foam has covered the stone.
+    “What if we had a hundred pairs like this to convert with one tool and compare
+    with another? What about displaying one record or sorting a small CSV?”
+    Explain to Rachel when a script is enough and when a Nextflow workflow is worth the
+    extra setup. Which files connect the tools? Which tasks can run in parallel?
 concepts: [process, path, splitCsv, maxForks, pipeline]
 map:
   threshold: 10

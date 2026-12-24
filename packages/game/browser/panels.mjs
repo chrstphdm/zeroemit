@@ -7,6 +7,7 @@ const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL 
 try {
   for (const [lang, width, height] of [["fr",1100,600], ["en",1280,720], ["fr",1440,900], ["en",1920,1080]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+    await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(7500);
@@ -45,6 +46,18 @@ try {
     };
     const before = await layout(7);
     await shot("default");
+    assert(await page.locator(".checks summary").evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
+    for (const section of [".expected", ".checks"]) {
+      await page.locator(section + " summary").press("Space");
+      assert(!await page.locator(section + " ol").isVisible());
+      await page.locator(section + " summary").press("Enter");
+      assert(await page.locator(section + " ol").isVisible());
+    }
+    await page.locator(".flow .fold-flow").press("Space");
+    await flow.waitFor({ state:"hidden" });
+    await page.locator(".flow .fold-flow").press("Space");
+    await flow.waitFor();
+    await page.locator(".side").evaluate(el => el.scrollTo(0,0));
     for (const mask of [6,4,5,1,3,2,0]) {
       const now = await layout(mask);
       if (!(mask & 2)) assert(now.height > before.height);

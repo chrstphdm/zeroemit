@@ -109,6 +109,7 @@
   }
 
   function enterGame(): void {
+    if (departing && firstInAct && screens) rememberOpening();
     departing = false;
     welcome = false;
     void tick().then(() => {
@@ -195,7 +196,46 @@
   const screens = $derived(current.example ? undefined : ACT_SCREENS.get(level.act));
   const firstInAct = $derived(levelsOfAct(level.act)[0]?.key === current.key);
   const lastInAct = $derived(next?.level.act !== level.act);
-  let opening = $state(false);
+  type Chapter = "opening" | "closing";
+  const finalAct = $derived(LEVELS.findLast(l => !l.example)?.level.act === level.act);
+  let chapter = $state<Chapter | null>(null);
+  let pendingEnding = $state(false);
+  let autoOpening = false;
+  const opened = new Set<number>();
+  const openingKey = () => `zeroemit:opening:${PACK_ID}:${level.act}`;
+
+  function rememberOpening() {
+    opened.add(level.act);
+    try { localStorage.setItem(openingKey(), "1"); } catch { /* Session only. */ }
+  }
+
+  function showChapter(part: Chapter, automatic = false) {
+    autoOpening = automatic && part === "opening";
+    if (part === "opening") rememberOpening();
+    else pendingEnding = false;
+    chapter = part;
+  }
+
+  function closeChapter() {
+    chapter = null;
+    if (autoOpening) {
+      autoOpening = false;
+      document.querySelector<HTMLElement>(".screen .goal h1")?.focus({ preventScroll: true });
+    }
+  }
+
+  $effect(() => {
+    if (welcome || importing || mapOpen || chapter || !screens || (!anyway && window.innerWidth < 1100)) return;
+    if (pendingEnding && success && !consoleProjection?.pending && ranCode === codeNow) {
+      showChapter("closing", true);
+    } else if (firstInAct && !mine.done && !mine.seenStory && !opened.has(level.act)) {
+      try { if (localStorage.getItem(openingKey()) === "1") return; } catch { /* Session only. */ }
+      showChapter("opening", true);
+    }
+  });
+
+  let folded = $state(false);
+
   let briefingOpen = $state(false);
   // Session layout only. Keep mounted panels so folding preserves scroll, replay and drafts.
   const panels = ["levels", "console", "mission"] as const;
@@ -218,7 +258,6 @@
   const consoleMax = $derived(Math.max(CONSOLE_MIN, workHeight - codeMin - GRIP));
   const consoleDefault = $derived(Math.min(CONSOLE_DEFAULT, Math.round(workHeight * 0.29)));
   const consoleShown = $derived(Math.min(consoleMax, Math.max(CONSOLE_MIN, consoleHeight ?? consoleDefault)));
-  let nextButton = $state<HTMLButtonElement | null>(null);
   /** The progress file being imported, once read and checked. */
   let mapOpen = $state(false);
   let importing = $state.raw<ImportCheck | null>(null);
@@ -328,7 +367,8 @@
     lit = new Set();
     hintOpen = [];
     briefingOpen = progress.level(target.key).seenStory !== true;
-    opening = firstInAct && briefingOpen && !isDone(target.key);
+    chapter = null;
+    pendingEnding = false;
     side?.scrollTo(0, 0);
   }
 
@@ -363,7 +403,7 @@
     if (outcome?.kind !== "done" || flow?.trace !== outcome.result.trace || timeline === null) return null;
     return timeline(replayPosition?.trace === flow.trace ? replayPosition.step : -1);
   });
-  const visibleResults = $derived(consoleProjection?.pending ? null : results);
+  const visibleResults = $derived(running || ranCode !== codeNow || consoleProjection?.pending ? null : results);
   const completedRun = $derived(
     !running && outcome?.kind === "done" && ranCode === codeNow && !consoleProjection?.pending ? outcome.result : null,
   );
@@ -417,6 +457,7 @@
 
   function edited(text: string): void {
     codeNow = text;
+    pendingEnding = false;
     flowBig = false;
     flash = null;
     progress.setDraft(current.key, text);
@@ -438,7 +479,7 @@
     supplied = "";
     running = true;
     success = null;
-    opening = false;
+    pendingEnding = false;
     // Running the code means the briefing was read: fold it away.
     if (briefingOpen) {
       briefingOpen = false;
@@ -464,12 +505,13 @@
     const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
     announce = t(lang, "summary", { lines, ok: passed, all: results?.length ?? level.checks.length });
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
+      pendingEnding = !!screens && lastInAct && !mine.done;
       const score = progress.succeed(runKey, source, seed);
       success = { score };
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
-      await tick();
-      side?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
+    await tick();
+    side?.scrollTo(0, 0);
   }
 
   function reseed(): void {
@@ -598,7 +640,7 @@
   }
 
   function onKey(event: KeyboardEvent): void {
-    if (welcome || importing || mapOpen) return;
+    if (welcome || importing || mapOpen || chapter) return;
     const optionSymbol = MAC && event.code === optionZ && !/^[a-z]$/i.test(event.key);
     if (!supplied && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
         !event.isComposing && (event.key.toLowerCase() === "z" || optionSymbol)) {
@@ -617,7 +659,7 @@
 
 <Patterns />
 {#if departing}
-  <Departure {lang} {level} onenter={enterGame} />
+  <Departure {lang} {level} opening={firstInAct ? screens?.opening[lang] : undefined} onenter={enterGame} />
 {:else if welcome}
   <Welcome {sim} {lang} {returning} {level} count={campaignCount(progress.value)} persistent={progress.persistent}
     onlang={(l) => progress.setLang(l)} onenter={enterGame}
@@ -638,7 +680,10 @@
   {#if mapOpen}
     <Campaign {current} {lang} {isOpen} {isDone} onpick={pick} onclose={() => mapOpen = false} />
   {/if}
-  <Nav expanded={visible.levels} onmap={() => mapOpen = true} act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
+  {#if screens && chapter && !welcome}
+    <ActStory {screens} {lang} part={chapter} epilogue={finalAct} onclose={closeChapter} />
+  {/if}
+  <Nav {finalAct} onstory={screens ? part => showChapter(part) : null} expanded={visible.levels} onmap={() => mapOpen = true} act={level.act} current={current.key} {lang} {isDone} {isOpen} onpick={pick} onlang={(l) => progress.setLang(l)} onact={openAct} onhome={showWelcome} onexport={exportProgress} onimport={(file) => void readImport(file)} />
 
   <header class="head">
     <p class="num" aria-label="{t(lang, 'act')} {level.act}, {level.order}">{level.act}.{level.order}</p>
@@ -692,7 +737,7 @@
   </header>
 
   <main class="body" class:no-mission={!visible.mission} class:flow-wide={flow !== null && flowBig}>
-    <div class="left" class:with-flow={flow !== null} class:flow-big={flowBig}>
+    <div class="left" class:with-flow={flow !== null} class:flow-big={flowBig} class:flow-folded={folded}>
     {#if flow !== null}
       <Flow
         trace={flow.trace}
@@ -703,6 +748,8 @@
         tiles={level.map.tiles}
         {lang}
         big={flowBig}
+        {folded}
+        onfold={() => { folded = !folded; flowBig = false; }}
         ontoggle={() => (flowBig = !flowBig)}
         onreseed={seedMatters(flow.trace.graph) ? reseed : undefined}
         busy={running}
@@ -822,14 +869,11 @@
           {#if level.debrief}
             <p class="debrief"><Rich text={level.debrief[lang]} /></p>
           {/if}
-          {#if screens && lastInAct}
-            <div class="ending">
-              <ActStory {screens} {lang} part="closing" epilogue={next === null} open />
-            </div>
-          {/if}
           <div class="success-actions">
-            {#if next !== null}
-              <button type="button" class="pill go" bind:this={nextButton} onclick={() => next && pick(next)}>
+            {#if pendingEnding}
+              <button type="button" class="pill go" onclick={() => showChapter("closing")}>{t(lang, finalAct ? "epilogue" : "closing")} <Icon name="arrow" /></button>
+            {:else if next !== null}
+              <button type="button" class="pill go" onclick={() => next && pick(next)}>
                 {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
                 <Icon name="arrow" />
               </button>
@@ -841,11 +885,10 @@
       {/if}
 
       {#key current.key}
-        {#if screens && firstInAct}
-          <ActStory {screens} {lang} part="opening" bind:open={opening} />
-        {/if}
-        {#if screens && lastInAct && mine.done && !success}
-          <ActStory {screens} {lang} part="closing" epilogue={next === null} />
+        <Expected checks={level.checks} results={visibleResults} pending={!!consoleProjection?.pending} {lang} />
+        <Checks checks={level.checks} results={visibleResults} pending={!!consoleProjection?.pending} {lang} />
+        {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
+          <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
         {/if}
       {/key}
       <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
@@ -871,13 +914,16 @@
         </div>
       </details>
 
-      {#if import.meta.env.VITE_RC_BIOME === "1"}
-        <RcBiomeView tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
-      {/if}
-      <DepartureBand tiles={displayedTiles} route={routeNote(lang, level)} {lang} {lit} />
-      {#if residueStock !== null}
-        <p class="mono" data-stock={stockLabel} style="padding: 0 20px 12px">{t(lang, stockLabel)} : {residueStock} {t(lang, "residueUnits")}</p>
-      {/if}
+      <details class="parcel" open>
+        <summary>{t(lang, "plot")} <span>{displayedTiles.length} {t(lang, displayedTiles.length > 1 ? "tiles" : "tile")}</span></summary>
+        {#if import.meta.env.VITE_RC_BIOME === "1"}
+          <RcBiomeView tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
+        {/if}
+        <DepartureBand tiles={displayedTiles} route={routeNote(lang, level)} {lang} {lit} />
+        {#if residueStock !== null}
+          <p class="mono" data-stock={stockLabel} style="padding: 0 20px 12px">{t(lang, stockLabel)} : {residueStock} {t(lang, "residueUnits")}</p>
+        {/if}
+      </details>
 
       {#if mine.hints > 0}
         <section class="hints" aria-labelledby="hints-title" bind:this={hintsSection}>
@@ -898,12 +944,6 @@
           </ol>
         </section>
       {/if}
-
-      <Expected checks={level.checks} results={visibleResults} {lang} />
-      {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
-        <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
-      {/if}
-      <Checks checks={level.checks} results={visibleResults} {lang} />
     </div>
   </main>
 </div>
@@ -1207,6 +1247,11 @@
     grid-template-rows: minmax(240px, 60fr) minmax(155px, 40fr);
   }
 
+  .left.with-flow.flow-folded,
+  .left.with-flow.flow-folded:has(.no-console) {
+    grid-template-rows: 36px minmax(0, 1fr);
+  }
+
   .left.with-flow > :global(*) {
     border-radius: var(--radius) 0 0 0;
   }
@@ -1367,8 +1412,11 @@
     font-family: var(--font-code);
   }
 
+  .parcel summary span { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--mute); }
+  .parcel :global(.band .head) { padding-top: 6px; }
+
   /* Briefing */
-  .briefing summary {
+  :is(.briefing, .parcel) summary {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1379,11 +1427,11 @@
     list-style: none;
   }
 
-  .briefing summary::-webkit-details-marker {
+  :is(.briefing, .parcel) summary::-webkit-details-marker {
     display: none;
   }
 
-  .briefing summary::before {
+  :is(.briefing, .parcel) summary::before {
     content: "";
     width: 7px;
     height: 7px;
@@ -1393,7 +1441,7 @@
     transition: transform 0.2s var(--ease-out);
   }
 
-  .briefing[open] summary::before {
+  :is(.briefing, .parcel)[open] summary::before {
     transform: rotate(45deg);
   }
 
@@ -1599,7 +1647,6 @@
   }
 
   .success > .debrief,
-  .success > .ending,
   .success-actions {
     grid-column: 1 / -1;
   }

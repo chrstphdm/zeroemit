@@ -31,6 +31,8 @@
     tiles: readonly Tile[];
     lang: Lang;
     big: boolean;
+    folded: boolean;
+    onfold: () => void;
     ontoggle: () => void;
     /** Run again with another seed; absent when the seed cannot change this pipeline. */
     onreseed?: (() => void) | undefined;
@@ -45,7 +47,7 @@
     ongoto: (line: number, column: number) => void;
   }
 
-  let { trace, code, stdout, viewLines, seed, tiles, lang, big, ontoggle, onreseed, busy = false, onview, onposition, onlight, ongoto }: Props = $props();
+  let { trace, code, stdout, viewLines, seed, tiles, lang, big, folded, onfold, ontoggle, onreseed, busy = false, onview, onposition, onlight, ongoto }: Props = $props();
 
   const REDUCED = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   /** Time on screen of each kind of event, at speed 1 (ms). */
@@ -109,6 +111,16 @@
       observedIndex = -1;
       onposition(next, -1);
       playing = next.events.length > 0 && !REDUCED;
+    });
+  });
+
+  // Folding also finishes a paused replay. Do not leave any output hidden
+  // behind controls that are no longer available.
+  $effect(() => {
+    if (folded && trace.events.length > 0) untrack(() => {
+      toEnd();
+      hover = null;
+      onlight(EMPTY);
     });
   });
 
@@ -318,9 +330,12 @@
   }
 </script>
 
-<section class="flow" class:big aria-labelledby="flow-title" bind:this={band} bind:clientWidth={bandWidth} style:--step="{REDUCED ? 0 : Math.round(PACE.deliver / speed * 0.85)}ms">
+<section class="flow" class:big class:folded aria-labelledby="flow-title" bind:this={band} bind:clientWidth={bandWidth} style:--step="{REDUCED ? 0 : Math.round(PACE.deliver / speed * 0.85)}ms">
   <div class="bar">
-    <h2 id="flow-title">{t(lang, "flow")}</h2>
+    <h2 id="flow-title"><button type="button" class="fold-flow" aria-expanded={!folded} aria-controls="flow-body" onclick={onfold}>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5" /></svg>
+      {t(lang, "flow")}
+    </button></h2>
     <p class="meta">
       {#if planned}
         {t(lang, "flowPlan")}
@@ -348,6 +363,7 @@
     </div>
   </div>
 
+  <div id="flow-body" hidden={folded}>
   {#if rcAvailable && rcEnabled}
     <div class="stage rc-stage">
       <RcFlowView {trace} {stdout} {viewLines} cursor={observedIndex + 1} {lang} ongoto={ongoto} onfallback={() => { rcEnabled = false; }} />
@@ -540,6 +556,7 @@
       </p>
     </div>
   {/if}
+  </div>
 </section>
 
 {#snippet bar(tile: Tile, x: number, bw: number)}
@@ -623,6 +640,24 @@
     min-height: 0;
     background: var(--paper);
   }
+
+  #flow-body:not([hidden]) { display: contents; }
+  .folded .tools { display: none; }
+  .folded .bar { padding-block: 0; height: 36px; }
+  .fold-flow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .fold-flow:hover { color: var(--act); }
+  .fold-flow[aria-expanded="true"] svg { transform: rotate(90deg); }
 
   .bar {
     display: flex;

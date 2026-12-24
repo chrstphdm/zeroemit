@@ -4,12 +4,14 @@
   import type { Level } from "@zeroemit/levels";
   import type { Lang } from "../lib/i18n.js";
   import jetty from "../art/jetty.png";
+  import Rich from "./Rich.svelte";
   import Music from "./Music.svelte";
   import Icon from "./Icon.svelte";
 
-  let { lang, level, onenter }: {
+  let { lang, level, opening, onenter }: {
     lang: Lang;
     level: Level;
+    opening: string | undefined;
     onenter: () => void;
   } = $props();
 
@@ -48,6 +50,7 @@
   <div class="departure-sound"><Music {lang} /></div>
   <div class="sendoff">
     <h1 id="mission"><span>{level.act}.{level.order}</span> {level.title[lang]}</h1>
+    {#if opening}<p class="opening"><Rich text={opening} /></p>{/if}
     <blockquote id="encouragement">
       <p>{message[lang]}</p>
       <footer>Rachel</footer>
@@ -98,8 +101,10 @@
     text-wrap: balance;
   }
   h1 span { color: #ffce89; font: 600 .72em var(--font-code); }
+  .opening { margin-top: 18px; max-width: 52ch; font-size: clamp(16px, 1.33vw, 22px); line-height: 1.48; }
+  .sendoff:has(.opening) { margin-block: 5vh; }
   blockquote {
-    margin: 1.3em 0 1.65em;
+    margin: 1em 0 1.2em;
     max-width: 39ch;
     font-size: clamp(20px, 1.65vw, 32px);
     line-height: 1.45;

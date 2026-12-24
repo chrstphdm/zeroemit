@@ -26,6 +26,7 @@ const browser = await chromium.launch({
 
 try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, reducedMotion: "reduce" });
+  await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const report = page.locator(".success details.comparison");
@@ -41,6 +42,10 @@ try {
     await page.waitForFunction(n => document.querySelector(".head .num")?.textContent === n, level.act + "." + level.order);
     await page.locator("button.solution").click();
     await page.locator(".success").waitFor();
+    if (level === course.findLast(item => item.act === level.act)) {
+      await page.locator(".flow .buttons .ic").nth(2).click();
+      await page.locator(".closing .go").click();
+    }
     if (expected[level.id]) {
       tested.push(level.id);
       await summary.waitFor();

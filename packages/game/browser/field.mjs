@@ -7,6 +7,7 @@ const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL 
 try {
   for (const [lang, width, height] of [["fr", 1100, 600], ["en", 1440, 900]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+    await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -67,6 +68,7 @@ try {
     await solution.click();
     await page.locator(".success").waitFor();
     await end.click();
+    await page.locator(".closing .go").click();
     await files.waitFor();
     assert.deepEqual(await files.locator("option").allTextContents(), ["main.nf", "sample.csv", "order.csv", "receipt.csv"]);
     for (const [name, last] of [["sample","plastics"], ["order","action"], ["receipt","after"]]) {

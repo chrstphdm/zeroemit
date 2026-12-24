@@ -19,7 +19,7 @@ assert.notEqual(previous.commit, current.commit);
 let active = previous;
 
 const types = {
-  ".js": "text/javascript", ".css": "text/css", ".html": "text/html",
+  ".mp3": "audio/mpeg", ".js": "text/javascript", ".css": "text/css", ".html": "text/html",
   ".json": "application/json", ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2",
 };
@@ -41,6 +41,8 @@ try {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = "http://127.0.0.1:" + server.address().port;
   const page = await browser.newPage({ locale: "fr", reducedMotion: "reduce" });
+  // The previous beta used an inline <details> with the same class and open attribute.
+  await page.addLocatorHandler(page.locator("dialog.act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));

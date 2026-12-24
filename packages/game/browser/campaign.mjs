@@ -19,8 +19,9 @@ try {
     await page.goto(process.env.GAME_URL ?? "http://127.0.0.1:4185/");
     await page.locator(`.welcome .langs [lang=${locale}]`).click();
     await page.locator(".welcome .go").click();
+    await page.locator(".act-story .go").click();
     const button = page.locator(".list .map");
-    const dialog = page.locator("dialog");
+    const dialog = page.locator("dialog:not(.act-story)");
     const pins = dialog.locator(".pin");
     const code = page.locator(".cm-content");
     await page.evaluate(() => document.fonts.ready);
@@ -93,6 +94,7 @@ try {
     await dialog.locator("nav button").nth(3).click();
     await dialog.locator("li button").first().click();
     await page.locator(".head .num").filter({hasText:"4.1"}).waitFor();
+    await page.locator(".act-story .go").click();
     // Opening the map must preserve both the default and expanded flow layout.
     await page.locator(".flow .station").first().waitFor();
     await page.locator("button.solution").click();

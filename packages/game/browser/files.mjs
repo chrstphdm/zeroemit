@@ -7,6 +7,7 @@ const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL 
 try {
   for (const [lang, width] of [["fr", 1100], ["en", 1440]]) {
     const page = await browser.newPage({ viewport: { width, height: width === 1100 ? 600 : 720 }, reducedMotion: "reduce" });
+    await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -107,7 +108,7 @@ try {
       await shot("investigation-" + (index + 1));
       if (index < 4) await page.locator(".success-actions button").click();
     }
-    await page.locator(".closing[open]").waitFor();
+    await page.locator(".closing[open] .go").click();
     await page.goto(new URL("#/close-the-chain", process.env.GAME_URL).href);
     for (let i=1;i<=3;i++) {
       await page.locator(".head .num").filter({hasText:"5."+i}).waitFor();
@@ -129,6 +130,7 @@ try {
   }
   // An old configuration must never be treated as main.nf or certify its replacement.
   const legacy = await browser.newPage({ locale: "fr", reducedMotion: "reduce" });
+  await legacy.addLocatorHandler(legacy.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
   legacy.setDefaultTimeout(7500);
   await legacy.goto(process.env.GAME_URL);
   const old = { done: true, hints: 1, draft: "profiles { cluster {} }", best: { score: 95, seed: 0, code: "profiles { cluster {} }" } };

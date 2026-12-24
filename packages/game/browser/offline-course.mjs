@@ -37,6 +37,7 @@ try {
     try {
       await page.goto(process.env.GAME_URL);
       await page.locator(".welcome .go").click();
+      await page.locator(".act-story .go").click();
       await page.locator(".langs button[lang=" + lang + "]").click();
       await page.locator("html[lang=" + lang + "]").waitFor();
       assert(await page.locator(".preferences").evaluate(row =>
@@ -51,10 +52,12 @@ try {
       assert.deepEqual(await page.locator(".rail .act.off").evaluateAll(items => items.map(el => el.title)),
         [6, 7, 9, 10].map(n => label + " " + n + " · " + unavailable));
       assert.equal(await page.locator(".rail button.act").count(), acts.length);
+      let epilogue;
       for (const level of levels) {
         const number = level.act + "." + level.order;
         await page.waitForFunction(value => document.querySelector("header.head .num")?.textContent === value, number);
 
+        if (level.order === 1 && level.act !== 1) await page.locator(".act-story .go").click();
         assert.equal(await page.locator(".band .tile").count(), level.map.tiles.length, level.id);
         const code = answer(level);
         assert(code, level.id);
@@ -70,6 +73,12 @@ try {
         const score = await page.locator(".success .score .mono").innerText();
         assert.equal(score, String(expectedScore), level.id);
         console.log(lang, number, level.id);
+        if (level === levels.findLast(item => item.act === level.act)) {
+          const end = page.locator(".flow .buttons .ic").nth(2);
+          if (await end.isVisible() && await end.isEnabled()) await end.click();
+          if (level === levels.at(-1)) epilogue = await page.locator(".closing p").innerText();
+          await page.locator(".closing .go").click();
+        }
         if (level !== levels.at(-1)) await page.locator(".success-actions button").click();
       }
       const exportProgress = async () => {
@@ -80,11 +89,12 @@ try {
         return { saved, data: JSON.parse(await readFile(saved, "utf8")) };
       };
       const before = await exportProgress();
-      const epilogue = await page.locator(".closing p").innerText();
+      assert.match(epilogue, /Rachel/);
       await page.reload();
       await page.locator(".level.current.done").waitFor();
-      await page.locator(".closing summary").press("Enter");
+      await page.locator(".closing-link").press("Enter");
       assert.equal(await page.locator(".closing p").innerText(), epilogue);
+      await page.locator(".closing .go").click();
       assert.equal(await page.locator(".level.done").count(), levels.filter(l => l.act === levels.at(-1).act).length);
       assert.equal(await page.locator("html").getAttribute("lang"), lang);
       for (const file of ["build-info.json", "THIRD-PARTY-NOTICES.txt"]) {
@@ -103,6 +113,7 @@ try {
       const restored = await fresh.newPage();
       await restored.goto(process.env.GAME_URL);
       await restored.locator(".welcome .go").click();
+      await restored.locator(".act-story .go").click();
       await restored.locator(".keep-actions input").setInputFiles(saved);
       await restored.locator("dialog button.ink").click();
       for (const act of acts) {

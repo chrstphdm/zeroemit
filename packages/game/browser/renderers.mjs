@@ -14,6 +14,7 @@ try {
     ["first-treatment", 1440, 900, "fr"],
   ]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+    await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(12000);
@@ -45,10 +46,21 @@ try {
       assert(changed, "Alt + wheel did not zoom the plot");
       assert.equal(await top(), scrolled, "Alt + wheel scrolled the panel");
     }
+    const parcel = page.locator(".parcel summary");
+    await parcel.press("Space");
+    assert.equal(await plot.isVisible(), false);
+    assert.equal(await page.locator(".band").isVisible(), false);
+    await parcel.press("Enter");
+    await plot.waitFor();
     assert(await page.locator(".band .tile").count() > 0);
     const editor = page.locator(".cm-editor");
     await page.locator("button.solution").click();
     await page.locator(".success .stamp-num").waitFor();
+    await page.waitForFunction(() => {
+      const area = document.querySelector(".work");
+      const max = Number(area.querySelector("[aria-valuemax]").getAttribute("aria-valuemax"));
+      return area.querySelector(".console").offsetHeight === Math.min(max, 220, Math.max(96, Math.round(area.clientHeight * .29)));
+    });
     const before = await editor.boundingBox();
     assert(before.height >= 199);
     await page.getByRole("button", { name: "FlowRenderer (beta)", exact: true }).click();
@@ -62,7 +74,24 @@ try {
       });
     });
     assert((await editor.boundingBox()).height >= before.height - 1);
-    await page.getByRole("button", { name: "SVG", exact: true }).click();
+    const fold = page.locator(".flow .fold-flow");
+    for (const stage of [".rc-stage", ".stage:not(.rc-stage)"]) {
+      if (stage !== ".rc-stage") await page.getByRole("button", { name: "SVG", exact: true }).click();
+      const graph = page.locator(stage);
+      await graph.waitFor();
+      await fold.press("Space");
+      await graph.waitFor({state:"hidden"});
+      assert.equal(await fold.getAttribute("aria-expanded"), "false");
+      await page.waitForFunction(h => document.querySelector(".cm-editor").clientHeight > h + 40, before.height);
+      assert.equal(await page.locator(".flow .controls").isVisible(), false);
+      assert.equal(await page.locator(".checks .check.ko").count(), 0);
+      assert(await page.locator(".checks .check.ok").count() > 0);
+      await fold.press("Enter");
+      await graph.waitFor();
+      assert.equal(await fold.getAttribute("aria-expanded"), "true");
+      await page.waitForFunction(h => Math.abs(document.querySelector(".cm-editor").clientHeight - h) <= 1, before.height);
+      assert((await graph.boundingBox()).height > 40);
+    }
     await page.locator(".stage svg").first().waitFor();
     if (level === "close-the-chain" && width === 1100) {
       for (let n = 2; n <= 6; n++) {
@@ -99,6 +128,7 @@ try {
       assert.equal(await cursor.textContent(), step);
       assert.equal((await editor.boundingBox()).height, heightBefore);
       await page.getByRole("button", { name: "Aller à la fin", exact: true }).click();
+      await page.locator(".closing .go").click();
       const receipts = stage.locator(".token").filter({ hasText: /^3$/ });
       await receipts.waitFor();
       assert(await receipts.evaluate(el => {

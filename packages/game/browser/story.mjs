@@ -24,13 +24,19 @@ try {
       lang === "fr" ? `Acte ${n} · En chantier` : `Act ${n} · Under construction`));
     const checkScreen = async (selector, text) => {
       const story = page.locator(selector);
-      const summary = story.locator("summary");
       await story.locator("p").waitFor();
       assert.equal(plain(await story.locator("p").innerText()), plain(text));
-      await summary.press("Space");
-      assert.equal(await story.locator("p").isVisible(), false);
-      await summary.press("Enter");
-      assert(await story.locator("p").isVisible());
+      assert(await story.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
+      assert(await story.evaluate(el => el.contains(document.activeElement)));
+      await page.keyboard.press("Control+Enter");
+      await page.keyboard.press("Escape");
+      await story.waitFor({state: "detached"});
+      const link = page.locator(selector.includes(":not") ? ".opening-link" : ".closing-link");
+      await link.press("Enter");
+      assert.equal(plain(await story.locator("p").innerText()), plain(text));
+      await story.locator(".go").click();
+      await story.waitFor({state: "detached"});
+      assert(await link.evaluate(el => el === document.activeElement));
     };
     for (const [index, level] of campaign.entries()) {
       const number = `${level.act}.${level.order}`;
@@ -144,7 +150,9 @@ try {
         assert.equal(await page.locator(".debrief").count(), 0);
       }
       if (screens && campaign[index + 1]?.act !== level.act) {
-        await checkScreen(".success .closing", screens.closing[lang]);
+        const end = page.locator(".flow .buttons .ic").nth(2);
+        if (await end.isVisible() && await end.isEnabled()) await end.click();
+        await checkScreen(".act-story.closing", screens.closing[lang]);
         assert.doesNotMatch(await page.locator(".success").innerText(), /README|zeroemit sync|10\.1|exercices locaux|local exercises/i);
         if (number === "5.6") assert.equal(campaign[index + 1].id, "beach-readings");
       } else {
@@ -163,11 +171,13 @@ try {
       if (campaign[index + 1]) await page.locator(".success-actions button").click();
       else {
         assert.equal(number, "8.5");
-        const ending = page.locator(".success .closing");
-        assert.match(await ending.locator("summary").innerText(), /Épilogue|Epilogue/);
+        await page.locator(".closing-link").click();
+        const ending = page.locator(".act-story.closing");
+        assert.match(await ending.locator("h2").innerText(), /Épilogue|Epilogue/);
         assert.match(await ending.innerText(), /Rachel/);
         assert.match(await ending.innerText(), /drone/);
         assert.match(await ending.innerText(), /canif|pocketknife/);
+        await ending.locator(".dismiss").click();
         assert.match(await page.locator(".success-actions").innerText(), /Fin de la campagne|End of the campaign/);
       }
     }
@@ -176,13 +186,21 @@ try {
     if (last) {
       await page.goto(new URL("#/" + campaign[0].id, page.url()).href);
       await page.locator(".success").waitFor({ state: "detached" });
+      assert.equal(await page.locator(".act-story").count(), 0);
       await page.goto(new URL("#/" + last.id, page.url()).href);
-      await page.locator(".closing:not([open])").waitFor();
+      await page.locator(".closing-link").waitFor();
       await page.reload();
-      await page.locator(".closing summary").press("Enter");
+      assert.equal(await page.locator(".act-story").count(), 0);
+      await page.locator(".closing-link").press("Enter");
       assert(await page.locator(".closing p").isVisible());
       assert.equal(plain(await page.locator(".closing p").innerText()), plain(pack.acts.find(act => act.act === last.act).closing[lang]));
       assert.equal(await page.locator(".success").count(), 0);
+      await page.keyboard.press("Escape");
+      await page.locator(".solution").click();
+      await page.locator(".success").waitFor();
+      await page.locator(".flow .fold-flow").click();
+      await page.locator(".checks .check.ok").first().waitFor();
+      assert.equal(await page.locator(".act-story").count(), 0, "Certification should only interrupt once");
     }
     assert.deepEqual(errors, []);
     console.log(`${lang}: ${campaign.length} levels, act screens and debriefs verified`);

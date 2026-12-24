@@ -86,10 +86,11 @@ try {
   await page.locator(".departure .play:focus").waitFor();
   assert.match(await page.locator(".departure").innerText(), /Rachel/);
   assert.match(await page.locator(".departure .play").innerText(), /Your turn/);
+  assert.doesNotMatch(await page.locator(".departure .opening").innerText(), jargon);
   await page.keyboard.press("Enter");
   await page.locator(".briefing").waitFor();
   assert.equal(await page.locator(".briefing .example").count(), 0);
-  assert.doesNotMatch(await page.locator(".act-story p").innerText(), jargon);
+  assert.equal(await page.locator(".act-story").count(), 0);
   await page.locator(".screen .goal h1:focus").waitFor();
   assert.equal(await page.locator(".success").count(), 0);
   await page.locator("button.solution").click();

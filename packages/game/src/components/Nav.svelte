@@ -17,12 +17,14 @@
     /** Opens the act's first level still to play. */
     onact: (act: number) => void;
     onmap: () => void;
+    onstory: ((part: "opening" | "closing") => void) | null;
+    finalAct: boolean;
     onhome: () => void;
     onexport: () => void;
     onimport: (file: File) => void;
   }
 
-  let { expanded, act, current, lang, isDone, isOpen, onpick, onlang, onact, onmap, onhome, onexport, onimport }: Props = $props();
+  let { expanded, act, current, lang, isDone, isOpen, onpick, onlang, onact, onmap, onstory, finalAct, onhome, onexport, onimport }: Props = $props();
   let list = $state<HTMLOListElement>();
   $effect(() => {
     if (expanded && current) list?.querySelector(".current")?.scrollIntoView({ block: "nearest" });
@@ -88,6 +90,21 @@
       <span class="scale">{t(lang, "act")} <span class="mono">{act}</span> · {ACT_SCALES[act]?.[lang]}</span>
       · <span class="mono">{done}/{levels.length}</span> {t(lang, done > 1 ? "certifiedMany" : "certifiedOne")}
     </p>
+    {#if onstory}
+      <div class="chapters">
+        <button type="button" class="opening-link" aria-haspopup="dialog" onclick={() => onstory?.("opening")}>
+          <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 3Q4 2 8 4Q12 2 15 3V13Q12 12 8 14Q4 12 1 13ZM8 4V14" />
+          </svg>
+          {t(lang, "opening")}
+        </button>
+        {#if levels.length && isDone(levels[levels.length - 1]!.key)}
+          <button type="button" class="closing-link" aria-haspopup="dialog" onclick={() => onstory?.("closing")}>
+            {t(lang, finalAct ? "epilogue" : "closing")}
+          </button>
+        {/if}
+      </div>
+    {/if}
   </div>
   <ol bind:this={list}>
     {#each levels as l (l.key)}
@@ -274,9 +291,25 @@
   }
 
   .act-head {
-    padding: 20px 20px 16px;
+    padding: 14px 18px 8px;
     border-bottom: 1px solid var(--hair2);
   }
+
+  .chapters { display: flex; align-items: center; gap: 16px; margin-top: 3px; }
+  .chapters button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--act);
+    font-size: 14px;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .chapters button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .map {
     float:right;

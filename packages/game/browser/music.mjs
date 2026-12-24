@@ -6,6 +6,7 @@ const root = new URL(process.env.GAME_URL);
 const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL });
 try {
   const page = await browser.newPage({ locale: "fr", viewport: { width: 1100, height: 600 }, reducedMotion: "reduce" });
+  await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
   page.setDefaultTimeout(9000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));

@@ -6,6 +6,7 @@ const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL 
 try {
   for (const [lang, label] of [["fr", "Retour visuel à la ligne"], ["en", "Word wrap"]]) {
     const page = await browser.newPage({ viewport: { width: 1100, height: 600 }, reducedMotion: "reduce" });
+    await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));

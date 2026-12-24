@@ -41,11 +41,15 @@
     if (outcome === null || running) return;
     // A long runtime message can fill the short console. Its location link
     // immediately precedes the recovery hint, including on a replay.
-    const showHint = result?.error && (result.error.kind === "unsupported" ||
-      runHint(result.error, source) === "pathInsteadOfTuple");
+    const hint = result?.error && runHint(result.error, source);
+    const showHint = result?.error?.kind === "unsupported" || hint === "pathInsteadOfTuple" || hint === "taskInputFile";
     if (showHint && projection?.errorVisible === false) return;
     const target = showHint ? ".err + .explain" : ".err";
-    void tick().then(() => out?.querySelector(target)?.scrollIntoView({ block: "nearest" }));
+    void tick().then(() => {
+      out?.querySelector(target)?.scrollIntoView({ block: "nearest" });
+      // Keep the link and the beginning of a long hint together on short screens.
+      if (showHint) out?.querySelector(".err .where")?.scrollIntoView({ block: "nearest" });
+    });
   });
   /** The line `view` is printing in the Flow band stays in view. */
   $effect(() => {

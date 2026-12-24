@@ -22,7 +22,7 @@ Revue des 37 missions navigateur du 23 décembre 2026, [#211](https://github.com
 | 3.5 | Les groupes alimentent les lignes, y compris si une rive contient un seul arrêt et l’autre trois. |
 | 3.6 | La combinaison reçoit mission et catalogue. La liste des sites à traiter varie. |
 | 3.7 | Le jeton de `toList` garde quatre paires. Leurs valeurs suivent les sites retenus. |
-| 4.1 | Les deux fichiers sortis du tamis alimentent la console. |
+| 4.1 | Les deux fichiers sortis du tamis alimentent la console, directement ou via une variable. Ils portent le même nom dans deux dossiers distincts. |
 | 4.2 | Chaque identifiant correspond au fichier transporté jusqu’au traitement. |
 | 4.3 | Les sorties affichées proviennent des tâches dont le parallélisme est contrôlé. |
 | 4.4 | Chaque ligne provient de la bonne sortie, sol ou boues. |
@@ -33,7 +33,7 @@ Revue des 37 missions navigateur du 23 décembre 2026, [#211](https://github.com
 | 5.1 | La chaîne des tâches conserve le sol et les boues, dont les résultats sont affichés. |
 | 5.2 | Les trois bordereaux réunis par `collect` alimentent effectivement le compostage. |
 | 5.3 | Les tâches reçoivent les entrées filtrées et limitées. Les lancements existants varient les paramètres. |
-| 5.4 | Les paires utilisées par le module fourni proviennent du workflow `prepare`. |
+| 5.4 | Les paires utilisées par le module fourni proviennent du workflow `prepare`. Le jeu modifie B01 et ajoute B03, puis vérifie les trois tâches et leurs résultats. |
 | 5.5 | Défi ouvert. Les filières sont libres dans les limites du budget, des seuils et du traitement des résidus. |
 | 5.6 | Les reçus affichés proviennent de la chaîne de trois tâches. |
 | 8.1 | Les valeurs associées par `map` suivent la mesure de chaque plage. |

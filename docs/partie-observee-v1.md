@@ -50,13 +50,17 @@ Réserver ces questions à l’observateur. Choisir quelques questions adaptées
 | 2.4 | Tu reçois `C01_am.json`, `C01_pm.json` et `D02_am.json`. Quelles paires arrivent à la console ? Quel fichier est en première position et pourquoi ? | |
 | 3.2 | Sur un seul arrêt, montre ce qui identifie le site et ce qui permet d’ouvrir son fichier. | |
 | 3.4 | Le cadastre contient maintenant D08, sans visite prévue. Que donnera la jointure ? Montre ce que les deux entrées ont en commun pour A01. | |
+| 4.1 | Rachel voit deux fichiers appelés `treated.json`. Montre celui d’A02. Comment vérifier que le premier fichier existe encore ? | |
 | 4.4 | Quel fichier repartirait vers une autre station ? Peux-tu retrouver les deux sorties depuis l’appel ? | |
 | 4.5 | Les boudins arrivent dans l’ordre inverse. Qu’est-ce que cela change ? Et si tu devais associer chaque flacon à sa mesure ? | |
 | Avant 4.8 | Un quatrième relevé arrive. Que se passe-t-il avec trois boudins ? Et avec une seule culture partagée ? | |
 | 4.8 | Quels autres traitements essaierais-tu avec sept crédits ? Qu’est-ce qui changerait dans le bilan ? | |
+| 5.2 | Si le lot contenait quatre bordereaux, combien de fois le composteur démarrerait-il ? Quels noms trouverait-il dans son dossier ? | |
 | 5.4 | Montre ce qui sort de `prepare`. À quel endroit le tamis reçoit-il cette valeur ? | |
 | 5.6 | Pourquoi y a-t-il trois reçus pour deux déplacements ? Que devient un relevé de dix unités ? | |
+| Après 5.6 | Rachel a une fiche à afficher et cent paires de photos à convertir puis à comparer. Que lui proposerais-tu pour chaque travail ? Pourquoi ? | |
 | 8.2 | Avant de réunir les fichiers, que doit contenir le premier jeton du labo ? Comment vérifier à quel bras il correspond ? | |
+| 8.4 | Sur un autre site, le record était de 9 et le drone mesure 10. Que se passerait-il si on enlevait les deux conversions ? | |
 | 8.5 | Comment savoir quelle analyse associer à un flacon ? Sur quoi t’appuies-tu ensuite pour comparer les deux côtés ? | |
 
 Pour chaque blocage observé, distinguer la consigne mal comprise, la syntaxe hors du simulateur et une réponse mal évaluée. Conserver une reproduction minimale sans donnée personnelle. Laisser les lignes non observées explicitement « non vu ».

@@ -143,7 +143,7 @@
     <div class="preferences">
       <Language {lang} {onlang} />
       <p class="build-info">
-        <span>{import.meta.env.VITE_PUBLIC_BETA === "1" ? t(lang, "beta") + " " : ""}<span class="visually-hidden">{"Version "}</span>v{version}</span>
+        <span>{import.meta.env.VITE_PUBLIC_BETA === "1" ? t(lang, "beta") + " " : ""}<span class="visually-hidden">{"Version "}</span><span class="version">v{version}</span></span>
         <span><span class="visually-hidden">{"Commit "}</span>{commit}</span>
       </p>
     </div>
@@ -192,6 +192,8 @@
     justify-content: space-between;
     gap: 8px;
   }
+
+  .version { white-space: nowrap; }
 
   .build-info {
     display: grid;

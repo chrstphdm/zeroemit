@@ -1,5 +1,10 @@
 # Changelog
 
-All notable changes to Zero Emit are recorded here by Release Please from the Conventional Commits of the release branch (see [docs/RELEASING.md](docs/RELEASING.md)).
+## 0.1.0-beta.1 (2026-12-24)
 
-The first beta, `0.1.0-beta.1`, is cut from the functional reference `40e72eaba92136028ea190c0950ba5c694c72d69` (acts 1 to 4 of the browser game; see issue #97).
+### Browser campaign
+
+* Play all 37 missions from the depot to the bridge, with guided checks and focused documentation.
+* Read the opening and closing scenes on demand and fold the plot, flow, expected output and checks.
+* Toggle editor word wrapping and read operators without ligatures.
+* Listen to six offline themes, including a new celesta recording for the mill.

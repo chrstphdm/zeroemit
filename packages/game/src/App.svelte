@@ -190,12 +190,15 @@
   let results = $state<CheckResult[] | null>(null);
   const budgetResult = $derived(results?.find(item => item.kind === "treatment-budget"));
   let running = $state(false);
-  let success = $state<{ score: number } | null>(null);
+  let success = $state<{ score: number; replay: boolean } | null>(null);
   let lit = $state<ReadonlySet<string>>(new Set());
   let announce = $state("");
   const screens = $derived(current.example ? undefined : ACT_SCREENS.get(level.act));
   const firstInAct = $derived(levelsOfAct(level.act)[0]?.key === current.key);
   const lastInAct = $derived(next?.level.act !== level.act);
+  // Story order and completion are independent: every act can be started directly.
+  const unfinished = $derived(LEVELS.filter(l => !l.example && !isDone(l.key)));
+  const resumeTarget = $derived(unfinished[0]);
   type Chapter = "opening" | "closing";
   const finalAct = $derived(LEVELS.findLast(l => !l.example)?.level.act === level.act);
   let chapter = $state<Chapter | null>(null);
@@ -505,9 +508,10 @@
     const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
     announce = t(lang, "summary", { lines, ok: passed, all: results?.length ?? level.checks.length });
     if (ran.kind === "done" && results !== null && results.length > 0 && passed === results.length) {
-      pendingEnding = !!screens && lastInAct && !mine.done;
+      const replay = mine.done;
+      pendingEnding = !!screens && lastInAct && !replay;
       const score = progress.succeed(runKey, source, seed);
-      success = { score };
+      success = { score, replay };
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
     }
     await tick();
@@ -872,9 +876,18 @@
           <div class="success-actions">
             {#if pendingEnding}
               <button type="button" class="pill go" onclick={() => showChapter("closing")}>{t(lang, finalAct ? "epilogue" : "closing")} <Icon name="arrow" /></button>
-            {:else if next !== null}
+            {:else if next && (success.replay || !isDone(next.key))}
               <button type="button" class="pill go" onclick={() => next && pick(next)}>
                 {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
+                <Icon name="arrow" />
+              </button>
+            {:else if resumeTarget}
+              <p class="note">
+                {#if !next}{t(lang, "investigationEnd")} {/if}
+                {t(lang, unfinished.length === 1 ? "oneLeft" : "missionsLeft", { n: unfinished.length })}
+              </p>
+              <button type="button" class="pill go" onclick={() => resumeTarget && pick(resumeTarget)}>
+                {t(lang, "resumeMissing")} <span class="mono">{resumeTarget.level.act}.{resumeTarget.level.order}</span>
                 <Icon name="arrow" />
               </button>
             {:else}
@@ -1659,6 +1672,9 @@
   }
 
   .success-actions {
+    display: grid;
+    justify-items: end;
+    gap: 8px;
     justify-self: end;
   }
 

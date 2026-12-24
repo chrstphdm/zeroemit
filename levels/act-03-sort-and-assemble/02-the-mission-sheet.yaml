@@ -10,21 +10,22 @@ title:
 story:
   fr: >
     Rachel a exporté quatre arrêts dans `mission.csv`. L’imprimante sort cinq fiches.
-    « Si tu trouves une tuile qui s’appelle `tile`, tu me la montres ? »
-    Ouvre le CSV. La première ligne nomme les colonnes. Pour chaque arrêt, `map`
-    doit transmettre au relais un tuple de deux éléments. D’abord la fiche `meta`
-    avec les clés `id`, `zone`, `priority`. Ensuite le chemin du relevé.
-    Pour A01, `file('map/tiles/A01.json')` donne ce chemin. Construis-le avec le numéro de chaque ligne.
+    « Si tu trouves une tuile qui s’appelle tile, tu me la montres ? » Ouvre le CSV.
+    La première ligne nomme les colonnes. En 2.4, tu recevais une paire toute faite.
+    Cette fois, construis dans `map` un tuple de la forme `[meta, chemin]`.
+    La fiche `meta` porte les clés `id`, `zone` et `priority`. Pour A01,
+    `file('map/tiles/A01.json')` donne le chemin du relevé. Adapte-le à chaque arrêt.
+    Dans `view`, récupère ces deux éléments dans le même ordre pour imprimer la ligne attendue.
   en: >
     Rachel exported four stops to `mission.csv`. The printer spits out five slips.
-    “Let me know if you find a tile called `tile`, will you?”
-    Open the CSV. The first line names the columns. For each stop, have `map` send
-    a two-item tuple to the next station. First comes the `meta` slip with keys
-    `id`, `zone`, `priority`. Next comes the path to the reading.
-    For A01, `file('map/tiles/A01.json')` gives you that path. Build it from the tile ID in each row.
+    “If you find a tile called tile, show me!” Open the CSV. The first row names the columns.
+    In 2.4 you received a ready-made pair. This time, build a tuple shaped like
+    `[meta, path]` in `map`. The `meta` slip holds the keys `id`, `zone` and `priority`.
+    For A01, `file('map/tiles/A01.json')` gives the path to the reading. Adapt it for each stop.
+    In `view`, receive both items in the same order to print the expected line.
 goal:
-  fr: "Lis l’en-tête avec `splitCsv`. Avant `view`, forme un tuple par arrêt avec la fiche `meta` et le fichier JSON."
-  en: "Read the header with `splitCsv`. Before `view`, pair each `meta` slip and its JSON file in a tuple."
+  fr: "Lis l’en-tête avec `splitCsv`. Forme un tuple par arrêt dans `map`, puis adapte `view` au modèle."
+  en: "Read the header with `splitCsv`. Build a tuple for each stop in `map`, then format it in `view` as shown."
 debrief:
   fr: >
     Quatre arrêts, quatre tuples. Pour la ligne `A01,A,high`, le premier élément
@@ -72,8 +73,8 @@ checks:
 hints:
   - fr: "La console traite les noms des colonnes comme une première mission. Compare les deux premiers exemples de `splitCsv`. Quelle option permet de lire une colonne par son nom ?"
     en: "The console treats the column names as the first assignment. Compare the first two `splitCsv` examples. Which option lets you read a column by name?"
-  - fr: "Avec l’en-tête, `row.tile` donne le numéro. Dans `map`, construis la fiche avec `id: row.tile`, puis renvoie `[meta, chemin]`. Dans `view`, deux paramètres reçoivent ces deux éléments dans le même ordre."
-    en: "With the header enabled, `row.tile` gives the ID. In `map`, build the slip with `id: row.tile` and return `[meta, path]`. In `view`, two parameters receive those items in the same order."
+  - fr: "Dans `map`, fais correspondre `row.tile` à `id`. Pour le fichier, insère ce même numéro dans le chemin entre guillemets doubles. Dans `view`, quel paramètre contient le fichier dont tu dois lire le nom ?"
+    en: "In `map`, use `row.tile` for `id`. Insert the same ID into the double-quoted file path. In `view`, which parameter holds the file whose name you need?"
   - fr: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, puis `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
     en: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, then `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
 solution: |

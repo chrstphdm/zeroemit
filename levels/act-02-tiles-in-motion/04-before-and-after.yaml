@@ -16,6 +16,7 @@ story:
     sites. `fromFilePairs` émet un seul jeton par paire complète. Ce jeton contient
     un `tuple`, un groupe de valeurs dans un ordre précis. Ici, le numéro de tuile
     vient en premier, la liste des deux fichiers en second.
+    Regarde une paire brute dans le Flux. Le fichier qui vient en tête est-il le plus ancien ?
   en: >
     At the upstream post Rachel reopens the folder from last week’s trials. “Have we
     got a before and an after for every site?” In `map/pairs/` the technicians named
@@ -23,6 +24,7 @@ story:
     `A02_after.json`. Seven files for four sites. `fromFilePairs` emits
     one token per complete pair. Each token holds a `tuple`, a group of values in
     a fixed order. Here the tile ID comes first and the list of two files comes second.
+    Look at a raw pair in the Flow. Does the earlier reading come first in the list?
 goal:
   fr: "Avec `fromFilePairs`, affiche chaque tuile suivie de son fichier avant puis de son fichier après. Ignore les paires incomplètes."
   en: "Use `fromFilePairs` to print each tile ID followed by its before file, then its after file. Skip incomplete pairs."

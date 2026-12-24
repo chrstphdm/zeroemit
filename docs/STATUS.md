@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Lecture à froid du premier parcours (#220)
+
+[Synthèse des cinq lectures indépendantes](revues/campagne/premier-parcours.md) de 15a76ad. Les 37 missions et 36 transitions sont couvertes. Onze exercices rejoués dans le simulateur et un trajet direct vers la fin reproduit dans Chrome avec les 32 premières missions vierges. Typage, architecture, Svelte, 1 286 tests et 41 liens locaux vérifiés. Revue documentaire uniquement. Les étapes 12 et 13 attendent encore une vraie partie observée et ses retours.
+
 ### 24 décembre 2026 · Lecture des exemples à 1 100 px (#220)
 
 Le bloc de code du briefing 1.5 débordait avant le premier indice. Les exemples suivent désormais la même règle de retour à la ligne que les indices. Dans Chrome, contrôle de la largeur avant et après chacun des trois indices, des 37 briefings et des débriefs dans les deux langues. Les parcours saisis et aidés passent hors ligne. Résultats et limites dans la revue de campagne.

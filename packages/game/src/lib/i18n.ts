@@ -244,6 +244,7 @@ const UI = {
   checkExtraTile: { fr: "{title} · ajout de {tile}", en: "{title} · {tile} added" },
   checkDefaultView: { fr: "Sortie de `view` sans options de lancement", en: "`view` output without launch options" },
   checkLaunchView: { fr: "Sortie de `view` avec `{options}`", en: "`view` output with `{options}`" },
+  checkMatchKey: { fr: "Une correspondance par identifiant commun aux deux fichiers", en: "One match per ID shared by both files" },
   checkUses: { fr: "Le code appelle `{op}`", en: "The code calls `{op}`" },
   checkNotUses: { fr: "Le code n'utilise pas `{op}`", en: "The code does not use `{op}`" },
   checkExitSuccess: { fr: "Le lancement se termine sans erreur", en: "The run ends without an error" },

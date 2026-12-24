@@ -1,5 +1,7 @@
 # Revue Socrate de la campagne
 
+**Revue de webdesign** · [Trois premières visites et contrôles visuels sur ordinateur](visite.md) · 24 décembre 2026
+
 **Développement après les correctifs de la bêta** · [Premier parcours, 37 missions et 36 transitions](premier-parcours.md) · 24 décembre 2026
 
 **Bêta 0.1.0-beta.1** · [Revue pédagogique des 37 niveaux jouables et contre-exemples du correcteur](pedagogie-beta1.md) · 24 décembre 2026

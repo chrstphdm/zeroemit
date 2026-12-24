@@ -239,8 +239,8 @@ const UI = {
     en: "In the game, store the result of the call in a variable. Read the output from that variable, for example `result.view()` or `result.treated.view()` for an output named `treated`. Call the process only once.",
   },
   pathInsteadOfTuple: {
-    fr: "Le processus a reçu un chemin seul. Dans le Flux, cherche le canal qui transporte le tuple attendu par `input` avec la fiche puis le chemin du fichier.",
-    en: "The process received a path on its own. In Flow, find the channel carrying the tuple declared in `input` with the metadata map first and the file path second.",
+    fr: "Le processus reçoit un chemin seul. Dans le Flux, cherche le tuple attendu par `input` avec la fiche puis le chemin.",
+    en: "Received a path on its own. In Flow, find the tuple declared in `input` with the metadata map first and the path second.",
   },
   unsupported: {
     fr: "Le simulateur ne prend pas en charge cette écriture. Compare cette écriture au code de départ et aux exemples du briefing.",

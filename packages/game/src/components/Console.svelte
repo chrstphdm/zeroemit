@@ -36,7 +36,12 @@
   /** After a run, bring the first error into view: a short console must not hide it. */
   $effect(() => {
     if (outcome === null || running) return;
-    void tick().then(() => out?.querySelector(".err")?.scrollIntoView({ block: "nearest" }));
+    // A long runtime message can fill the short console. Its location link
+    // immediately precedes the recovery hint, including on a replay.
+    const tupleError = result?.error && runHint(result.error, source) === "pathInsteadOfTuple";
+    if (tupleError && projection?.errorVisible === false) return;
+    const target = tupleError ? ".err + .explain" : ".err";
+    void tick().then(() => out?.querySelector(target)?.scrollIntoView({ block: "nearest" }));
   });
   /** The line `view` is printing in the Flow band stays in view. */
   $effect(() => {

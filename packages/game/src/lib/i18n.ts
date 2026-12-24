@@ -219,9 +219,13 @@ const UI = {
   passed: { fr: "réussie", en: "passed" },
   failed: { fr: "échouée", en: "failed" },
   lintErrors: { fr: "Le code ne compile pas : corrige l'erreur soulignée.", en: "The code does not compile: fix the underlined error." },
+  processOutput: {
+    fr: "Dans le jeu, garde le résultat de l’appel dans une variable. Lis la sortie sur cette variable, par exemple `result.view()` ou `result.treated.view()` si la sortie se nomme `treated`. Appelle le processus une seule fois.",
+    en: "In the game, store the result of the call in a variable. Read the output from that variable, for example `result.view()` or `result.treated.view()` for an output named `treated`. Call the process only once.",
+  },
   unsupported: {
-    fr: "Cette construction n'est pas encore vérifiée contre le vrai Nextflow, alors le jeu préfère la refuser que deviner son résultat. Écris-la autrement, avec ce que le niveau enseigne.",
-    en: "This construct is not verified against the real Nextflow yet, so the game refuses it rather than guess its result. Write it another way, with what the level teaches.",
+    fr: "Le simulateur ne prend pas en charge cette écriture. Compare cette écriture au code de départ et aux exemples du briefing.",
+    en: "The simulator cannot run this form. Compare this form with the starter code and the examples in the briefing.",
   },
   unsupportedNull: {
     fr: "Une des valeurs vaut `null`. Souvent, elle vient d'une clé mal orthographiée : `r.title` au lieu de `r.tile` rend `null`, sans erreur. Vérifie les noms à la ligne {line}.",

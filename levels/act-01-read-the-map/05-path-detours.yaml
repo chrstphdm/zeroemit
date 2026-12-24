@@ -9,15 +9,19 @@ title:
   en: The riverside path
 story:
   fr: >
-    Un vélo se faufile entre deux brouettes. « On va finir par renverser quelqu’un. »
-    Quand les équipes déchargent le matériel, Rachel fait fermer le sentier
-    avec des barrières amovibles. Au-delà de 20 unités d’huile et de plastique réunies sur une tuile, il
-    faut prévoir une déviation. Chaque responsable de rive veut savoir combien de sites baliser.
+    Un vélo se faufile entre deux brouettes. Rachel ferme le sentier là où l’huile
+    et le plastique dépassent ensemble 20 unités. « Combien de sites à baliser sur ma rive ? »
+    Avec `findAll`, garde les fiches concernées. Utilise ensuite `groupBy` pour faire
+    un paquet par zone. Si tu nommes le résultat `groupes`, la boucle
+    `groupes.each { zone, fiches -> println(fiches.size()) }` affiche la taille de chaque paquet.
+    Le premier paramètre reçoit la clé du groupe, le second sa liste de fiches.
   en: >
-    A cyclist squeezes between two wheelbarrows. “Someone’s going to get knocked over.”
-    For the bigger jobs Rachel uses temporary barriers to close the path. Any tile with
-    more than 20 units of oil and plastic combined needs a detour. Each bank’s crew
-    needs to know how many sites to mark off.
+    A cyclist squeezes between two wheelbarrows. Rachel closes the path wherever oil
+    and plastic add up to more than 20 units. “How many sites do we mark on our bank?”
+    Use `findAll` to keep the relevant slips, then `groupBy` to make one pile per zone.
+    If you call the result `groups`, the loop
+    `groups.each { zone, slips -> println(slips.size()) }` prints the size of each pile.
+    The first parameter gets the group key and the second gets its list of slips.
 goal:
   fr: "Garde les tuiles dont le total dépasse 20. Affiche leurs numéros sur une ligne, puis le nombre de sites par zone."
   en: "Keep tiles with a total above 20. Print their IDs on one line, then the number of sites per zone."
@@ -63,8 +67,8 @@ checks:
       fr: "Recalcule les déviations et leur nombre par rive quand les relevés changent. À 20, le sentier reste ouvert."
       en: "Recalculate detours and counts per bank when readings change. At 20 the path stays open."
 hints:
-  - fr: "Compare `findAll` et `groupBy` dans la documentation. Lequel garde seulement les sites à baliser ? Lequel les classe par rive ?"
-    en: "Compare `findAll` and `groupBy` in the reference. Which one keeps only the sites to mark off? Which groups them by bank?"
+  - fr: "Regarde l’exemple de `each` à deux paramètres. D02 et D03 doivent aller dans le même paquet. Quel champ ont-ils en commun ?"
+    en: "Look at the two-parameter example of `each`. D02 and D03 belong in the same pile. Which field do they share?"
   - fr: "Dans `findAll`, compare la somme de 1.4 à `threshold`. Groupe les sites retenus par `zone`. Pour chaque groupe, `size()` donne le nombre de sites."
     en: "In `findAll`, compare the sum from 1.4 with `threshold`. Group the selected sites by `zone`. Use `size()` to count the sites in each group."
   - fr: "`readings.findAll { r -> r.pollutants.values().sum() > threshold }`, puis `sites.groupBy { r -> r.zone }.each { zone, rs -> … rs.size() … }`."
@@ -88,4 +92,4 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/reference/stdlib-types/iterable#findall-condition-e---boolean----iterablee
-  - https://docs.seqera.io/nextflow/reference/stdlib-types/iterable#groupby-transform-e---k----mapkiterablee
+  - https://docs.seqera.io/nextflow/script#closures

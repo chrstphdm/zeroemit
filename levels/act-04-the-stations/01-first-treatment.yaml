@@ -12,12 +12,15 @@ story:
     t’envoie deux relevés exportés de sa tablette, `A01.json` et `A02.json`. Le
     process `SIEVE` décrit un passage au tamis. Chaque relevé doit déclencher une
     tâche. Dans la vue Flux, les deux fichiers filent droit à la console. Le tapis
-    reste à l’arrêt.
+    reste à l’arrêt. Pour suivre un traitement, garde le résultat de l’appel dans
+    une variable. C’est elle qui reçoit les fichiers produits.
   en: >
     The volunteers can’t pick the pink fragments out of the roots with their grabbers.
     Rachel sends two readings from her tablet, `A01.json` and `A02.json`. The `SIEVE`
     process describes a pass through the sieve. Each reading should trigger one task.
     In the Flow view both files go straight to the console. The belt stands still.
+    To follow a treatment, save the result of the call in a variable. That variable
+    receives the output files.
 goal:
   fr: "Passe `readings` à `SIEVE` et lis sa sortie avec `view`."
   en: "Pass `readings` to `SIEVE` and use `view` to read its output."
@@ -94,8 +97,8 @@ checks:
       fr: "Relie `view` à la sortie du tamis pour lire chaque fichier traité."
       en: "Connect `view` to the sieve output to read each treated file."
 hints:
-  - fr: "Dans le premier exemple d’appel, repère `bye(data)`. Cherche ensuite dans ton `workflow` la ligne qui confie les relevés au tamis. Est-elle déjà écrite ?"
-    en: "Find `bye(data)` in the first example of a process call. Now look in your `workflow` for the line that sends the readings to the sieve. Is it there yet?"
+  - fr: "Dans la documentation, cherche `return value`. Après l’appel, quelle variable reçoit les fichiers produits ? Quelle est la source de `view` au départ ?"
+    en: "Find `return value` in the documentation. Which variable receives the files after the call? What feeds `view` in the starter code?"
   - fr: "Remplace la source de view : le résultat de SIEVE(readings) est le flux de fichiers traités."
     en: "Replace the source of view: the result of SIEVE(readings) is the channel of treated files."
   - fr: "Garde la closure de lecture du JSON et appelle SIEVE(readings).view à la place de readings.view."

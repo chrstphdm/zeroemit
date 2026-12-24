@@ -11,11 +11,11 @@ story:
     Au pied du séparateur, Rachel colle une étiquette sur chaque fût. Il lui manque le
     poids des boues. Le programme écrit deux fichiers par site, `treated.json` pour le
     sol et `residue.json` pour les boues. À la console, tu lis `null` pour les deux
-    fûts. Dans quel fichier le script cherche-t-il le poids ?
+    fûts. L’appel du séparateur a rangé les deux sorties dans `outputs`. Dans quel fichier le script cherche-t-il le poids ?
   en: >
     Rachel sticks a label on each drum by the separator. She still needs the weight of
     the sludge. The program writes two files per site, `treated.json` for the soil and
-    `residue.json` for the sludge. The console shows `null` for both drums. Which file
+    `residue.json` for the sludge. The console shows `null` for both drums. The separator call saved both outputs in `outputs`. Which file
     is the script checking for the weight?
 goal:
   fr: "Lis l’huile restante sur `treated` et les boues sur `residue`."
@@ -121,8 +121,8 @@ checks:
       fr: "Lis chaque fichier sur sa propre sortie, `treated` pour le sol et `residue` pour les boues."
       en: "Read each file from its own output, `treated` for soil and `residue` for sludge."
 hints:
-  - fr: "Dans l’exemple des sorties nommées, suis le nom donné après `emit` jusqu’à `view`. Fais le même trajet depuis `residue.json`. Sur quelle sortie lis-tu les boues ?"
-    en: "In the named outputs example, follow the name after `emit` all the way to `view`. Trace the same route from `residue.json`. Which output are you reading for sludge?"
+  - fr: "Cherche `Named outputs` dans la page sur les appels. Quel nom suit `emit` pour les boues ? Quel nom lis-tu après `outputs.` dans le workflow ?"
+    en: "Find `Named outputs` on the page about calls. Which name follows `emit` for sludge? Check which name comes after `outputs.` in your workflow."
   - fr: "Le premier view doit lire outputs.treated. Le second doit lire les fichiers contenant les boues, et non les relevés traités."
     en: "The first view must read outputs.treated. The second must read the sludge files, not the treated readings."
   - fr: "Remplace la seconde occurrence de outputs.treated.view par outputs.residue.view."
@@ -147,4 +147,4 @@ solution: |
       outputs.residue.view { meta, f -> "residue ${meta.id}: ${new groovy.json.JsonSlurper().parseText(f.text).pollutants.sludge}" }
   }
 docs:
-  - https://docs.seqera.io/nextflow/process#naming-outputs
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows

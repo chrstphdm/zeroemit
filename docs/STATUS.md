@@ -35,6 +35,14 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Sorties de processus dans le navigateur (#220)
+
+Le client du jeu retire la redirection vers le mode local et guide vers la valeur de retour pour les écritures avec .out. Le moteur et son périmètre restent inchangés. Vérification sous Chrome des 37 briefings et des débriefs en français et anglais, du tuple de 3.2 et des erreurs 4.4 et 8.3 avec changement de langue. Sept variantes sous Nextflow 26.10.7 et le simulateur, 32 fichiers identiques, typage et contrôle Svelte sans erreur.
+
+### 24 décembre 2026 · 1.5 et 3.2, prérequis sans indice (#220)
+
+En 1.5, le briefing illustre la boucle clé/valeur et le joueur écrit le filtre puis le regroupement. Le premier essai ajoutait des lignes par tuile au départ. Les contrôles de #222 ont détecté les trois sorties modifiées. Départ d’origine restauré, test des empreintes réussi sans modifier les références. En 3.2, le briefing montre le chemin d’un relevé et les deux positions du tuple. Liens vers les paramètres de fermeture et la création de chemins, textes dans les deux langues. Départ 1.5 exécuté sous Nextflow 26.10.7, avertissement attendu pour le seuil encore inutilisé. Les 37 références et les 37 départs ont le verdict attendu sur vingt graines. Contrôle du rendu avec le lot suivant.
+
 ### 24 décembre 2026 · Revue pédagogique de la bêta (#220)
 
 [Revue par mission](revues/campagne/pedagogie-beta1.md) sur `2eddc25`. Les 740 exécutions de référence réussissent et les 740 départs sont refusés. Les [36 variantes ciblées](../scripts/review/pedagogy-beta1.mjs) distinguent les données insuffisamment variées, les réponses équivalentes refusées et les formes non simulées. Sur Pages, 3.3 et 5.3 donnent 100 à des réponses qui échouent sur une autre entrée. En 4.4 et 8.3, une notation native conduit à un conseil de mode local inapplicable. Vérifier en priorité les aides, les contrôles de données puis les équivalences. Aucun changement de programme, de contenu jouable ou de notation. Les étapes 12 et 13 restent ouvertes.

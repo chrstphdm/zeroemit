@@ -82,8 +82,8 @@ checks:
       fr: "Lis les deux mesures sur le fichier traité par `SIEVE`. Elles varient selon le prélèvement."
       en: "Read both measurements from the file treated by `SIEVE`. They change with the sample."
 hints:
-  - fr: "Le tamis tourne, mais d’où viennent les chiffres affichés ? Repère dans la documentation comment récupérer la sortie d’un appel. Dans le Flux, remonte de `view` au fichier qu’il lit."
-    en: "The sieve is running, but where do the printed numbers come from? Look up how to capture the output of a process call. In the Flow, trace `view` back to the file it reads."
+  - fr: "Le tamis tourne. Lis le passage sur la valeur de retour, `return value`. Si tu la gardes dans une variable, quel fichier peux-tu suivre jusqu’à `view` ?"
+    en: "The sieve is running. Look up `return value`. If you store it in a variable, which file can you trace all the way to `view`?"
   - fr: "Le canal `readings` distribue le relevé d’origine. Le processus écrit le résultat dans `treated.json` et émet ce fichier sur un autre canal."
     en: "The `readings` channel carries the original reading. The process writes the result to `treated.json` and emits that file on a different channel."
   - fr: "Remplace les deux lignes qui suivent `readings = …` par `SIEVE(readings).view { f ->` et garde le reste de la closure."

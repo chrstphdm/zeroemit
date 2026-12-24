@@ -7,6 +7,7 @@ import type { Check, Infrastructure, Launch } from "@zeroemit/levels";
 import type { Diagnostic, RunResult, Trace } from "@zeroemit/sim";
 import type { CheckResult } from "./checks.js";
 import type { WorkerRequest, WorkerResponse } from "./sim.worker.js";
+import { browserResult } from "./run-guidance.js";
 import SimWorker from "./sim.worker.ts?worker";
 
 export const RUN_TIMEOUT_S = 10;
@@ -72,6 +73,6 @@ export class SimClient {
     if (response === null) return { kind: "timeout" };
     if (response.type === "crash") return { kind: "crash", message: response.message };
     if (response.type !== "run") return { kind: "crash", message: "unexpected response" };
-    return { kind: "done", result: response.result, checks: response.checks };
+    return { kind: "done", result: browserResult(response.result), checks: response.checks };
   }
 }

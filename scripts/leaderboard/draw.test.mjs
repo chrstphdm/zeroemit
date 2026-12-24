@@ -19,7 +19,7 @@ async function gameRunner() {
   const lib = new URL("../../packages/game/src/lib/", import.meta.url);
   const hooks = registerHooks({
     resolve(id, context, next) {
-      if (context.parentURL?.startsWith(lib.href) && /^\.\/(competition|checks|compost-lineage)\.js$/.test(id)) {
+      if (context.parentURL?.startsWith(lib.href) && /^\.\/(competition|checks|compost-lineage|lesson-[a-z]+)\.js$/.test(id)) {
         return next(id.replace(/\.js$/, ".ts"), context);
       }
       return next(id, context);

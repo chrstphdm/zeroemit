@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Deuxième bêta de la campagne navigateur (#188)
+
+Release Please 17.13.1 a calculé `0.1.0-beta.2` depuis la première bêta et les 17 commits suivants. La campagne reprend les quatre onglets, les corrections de progression, les exercices remaniés et les contrôles pédagogiques. La publication sur la même adresse passe par une PR Pages distincte. Vérifier la réouverture d’une partie de la bêta 1 et le rechargement hors ligne. Aucun tag ni GitHub Release.
+
 ### 24 décembre 2026 · Rejeu de contrôle du score en 4.8 (#211)
 
 Le chargeur Node du test de tirage reconnaît les modules pédagogiques `lesson-*` importés par les contrôles du jeu. Les 18 tests locaux du classement et des licences passent sans préchargement. Aucun changement dans le navigateur ou dans le processus isolé de rejeu.

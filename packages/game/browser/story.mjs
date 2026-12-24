@@ -56,7 +56,7 @@ try {
       if (number === "1.2") assert.deepEqual(links.map(a => a.text),
         [lang === "fr" ? "Lire une map" : "Reading a map", "Map.containsKey"]);
       if (number === "1.5") {
-        assert.match(level.story[lang], /groupBy.*each.*zone.*rs/s);
+        assert.match(level.story[lang], /groupBy.*each.*zone.*size\(\)/s);
         assert(links.some(link => link.href.endsWith("#closures")));
       }
       if (number === "3.2") {

@@ -41,7 +41,7 @@ Le client du jeu retire la redirection vers le mode local et guide vers la valeu
 
 ### 24 décembre 2026 · 1.5 et 3.2, prérequis sans indice (#220)
 
-En 1.5, la boucle fournie compte les fiches par tuile. Le joueur doit filtrer et choisir la zone comme clé. En 3.2, le briefing montre le chemin d’un relevé et les deux positions du tuple. Liens vers les paramètres de fermeture et la création de chemins, textes dans les deux langues. Départ 1.5 exécuté sous Nextflow 26.10.7, avertissement attendu pour le seuil encore inutilisé. Les 37 références et les 37 départs ont le verdict attendu sur vingt graines. Contrôle du rendu avec le lot suivant.
+En 1.5, le briefing illustre la boucle clé/valeur et le joueur écrit le filtre puis le regroupement. Le premier essai ajoutait des lignes par tuile au départ. Les contrôles de #222 ont détecté les trois sorties modifiées. Départ d’origine restauré, test des empreintes réussi sans modifier les références. En 3.2, le briefing montre le chemin d’un relevé et les deux positions du tuple. Liens vers les paramètres de fermeture et la création de chemins, textes dans les deux langues. Départ 1.5 exécuté sous Nextflow 26.10.7, avertissement attendu pour le seuil encore inutilisé. Les 37 références et les 37 départs ont le verdict attendu sur vingt graines. Contrôle du rendu avec le lot suivant.
 
 ### 24 décembre 2026 · Revue pédagogique de la bêta (#220)
 

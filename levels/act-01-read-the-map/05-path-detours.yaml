@@ -11,15 +11,17 @@ story:
   fr: >
     Un vélo se faufile entre deux brouettes. Rachel ferme le sentier là où l’huile
     et le plastique dépassent ensemble 20 unités. « Combien de sites à baliser sur ma rive ? »
-    Chaque équipe reçoit pour l’instant une ligne par tuile.
-    Filtre d’abord les fiches avec `findAll`. Puis choisis la clé de `groupBy`.
-    Dans `each`, avant la flèche, `zone` reçoit la clé du groupe et `rs` la liste de ses fiches.
+    Avec `findAll`, garde les fiches concernées. Utilise ensuite `groupBy` pour faire
+    un paquet par zone. Si tu nommes le résultat `groupes`, la boucle
+    `groupes.each { zone, fiches -> println(fiches.size()) }` affiche la taille de chaque paquet.
+    Le premier paramètre reçoit la clé du groupe, le second sa liste de fiches.
   en: >
     A cyclist squeezes between two wheelbarrows. Rachel closes the path wherever oil
     and plastic add up to more than 20 units. “How many sites do we mark on our bank?”
-    Each crew currently gets one line per tile.
-    First filter the slips with `findAll`. Then choose the key for `groupBy`.
-    In `each`, before the arrow, `zone` receives the group key and `rs` the list of slips in that group.
+    Use `findAll` to keep the relevant slips, then `groupBy` to make one pile per zone.
+    If you call the result `groups`, the loop
+    `groups.each { zone, slips -> println(slips.size()) }` prints the size of each pile.
+    The first parameter gets the group key and the second gets its list of slips.
 goal:
   fr: "Garde les tuiles dont le total dépasse 20. Affiche leurs numéros sur une ligne, puis le nombre de sites par zone."
   en: "Keep tiles with a total above 20. Print their IDs on one line, then the number of sites per zone."
@@ -53,9 +55,6 @@ starter: |
       ]
       def sites = readings
       println(sites.collect { r -> r.tile }.join(', '))
-      sites.groupBy { r -> r.tile }.each { zone, rs ->
-          println("Zone ${zone}: ${rs.size()}")
-      }
   }
 checks:
   - stdout:
@@ -68,8 +67,8 @@ checks:
       fr: "Recalcule les déviations et leur nombre par rive quand les relevés changent. À 20, le sentier reste ouvert."
       en: "Recalculate detours and counts per bank when readings change. At 20 the path stays open."
 hints:
-  - fr: "Dans l’exemple de `each` à deux paramètres, qui reçoit la clé ? Lis le résultat de ton premier essai. Pourquoi vois-tu « Zone C01 » au lieu de « Zone C » ?"
-    en: "In the two-parameter example of `each`, which parameter gets the key? Look at your first run. Why does it say “Zone C01” instead of “Zone C”?"
+  - fr: "Regarde l’exemple de `each` à deux paramètres. D02 et D03 doivent aller dans le même paquet. Quel champ ont-ils en commun ?"
+    en: "Look at the two-parameter example of `each`. D02 and D03 belong in the same pile. Which field do they share?"
   - fr: "Dans `findAll`, compare la somme de 1.4 à `threshold`. Groupe les sites retenus par `zone`. Pour chaque groupe, `size()` donne le nombre de sites."
     en: "In `findAll`, compare the sum from 1.4 with `threshold`. Group the selected sites by `zone`. Use `size()` to count the sites in each group."
   - fr: "`readings.findAll { r -> r.pollutants.values().sum() > threshold }`, puis `sites.groupBy { r -> r.zone }.each { zone, rs -> … rs.size() … }`."

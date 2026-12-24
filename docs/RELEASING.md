@@ -146,6 +146,8 @@ Le 23 décembre 2026, le propriétaire a choisi l’[adresse Pages existante](ht
 
 La première campagne numérotée est `0.1.0-beta.1`. Les modules de Release Please ont préparé la version du paquet racine et le manifeste dans la révision de campagne. Pour les retours des testeurs, relever la version et le commit affichés près du choix de langue. Le commit de la PR Pages identifie le workflow et celui de `CAMPAIGN` identifie le jeu.
 
+La deuxième campagne `0.1.0-beta.2` utilise le calcul de préversion de Release Please sans la valeur initiale de `release-as`. Pour vérifier la transition, conserver une réussite et un brouillon dans un profil de test de la bêta 1, utiliser « Recharger » puis contrôler le score et le brouillon hors ligne. La révision précédente de la campagne est `2eddc25a1e49a13b589bc414e96c67dc72716584`.
+
 Pour changer la version servie, proposer une PR sur `main` qui remplace `CAMPAIGN` dans `.github/workflows/pages.yml` par le SHA complet testé. La révision de jeu fixe les quatre composants dans `release/components.json`. La PR construit le jeu, sans déployer. Après les contrôles et l’accord du propriétaire, la fusion de cette modification déclenche Pages. Un lancement manuel sur `main` reconstruit la même révision. Contrôler ensuite le SHA de `build-info.json`, la reprise d’une ancienne partie et le rechargement hors ligne. Pour revenir en arrière, restaurer le précédent SHA vérifié par PR avec ses contrôles de version (la campagne initiale utilisait encore `0.0.0`) ou annuler la première PR de publication si le site la précède.
 
 ## 10. Passage en production

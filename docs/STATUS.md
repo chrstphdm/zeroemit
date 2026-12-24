@@ -29,6 +29,10 @@ Jalon 1, étape 8 (essai de l'acte 6 dans Codespaces par un débutant) : toujour
 
 ## Journal
 
+### 24 décembre 2026 · Campagne publique 0.1.0-beta.2 (#188)
+
+Le workflow Pages cible la révision `3aa1611` de la PR #233. Les 37 missions bénéficient des corrections pédagogiques, de la reprise du premier niveau inachevé et des onglets Mission, Résultats, Parcelle et Aide. La construction locale confirme la version, le SHA, les trois options graphiques, les 44 notices et l’absence du classement expérimental. L’accord porte sur la seule PR Pages après les contrôles, sans tag ni GitHub Release. Contrôler la reprise d’une partie de la bêta 1 et le rechargement hors ligne sur le site.
+
 ### 24 décembre 2026 · campagne publique 0.1.0-beta.1 (#188)
 
 Le workflow Pages cible la campagne `2eddc25` de la PR #218. Elle inclut les corrections pédagogiques, la relecture des actes, les panneaux repliables et les six thèmes dont la nouvelle piste du moulin. Les contrôles comparent la version du jeu au manifeste et au paquet racine de la campagne, vérifient le SHA et les options HD, et excluent la répétition du classement. Build et vérifications des notices réussis en local. L’accord du propriétaire porte sur la seule PR Pages après ses contrôles, sans tag ni GitHub Release. Contrôler le site et le mode hors ligne après le déploiement.

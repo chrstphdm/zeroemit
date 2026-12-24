@@ -183,6 +183,38 @@ const UI = {
   consolePartial: { fr: "Chronologie incomplète : seules les sorties observées sont rejouées.", en: "Incomplete timeline: only observed output is replayed." },
   consoleFull: { fr: "Résultat complet hors rejeu", en: "Full result outside replay" },
   consoleNothing: { fr: "Le code n'a rien affiché.", en: "The code printed nothing." },
+  channelSpelling: {
+    fr: "Vérifie l’orthographe. Voulais-tu écrire `{name}` ?",
+    en: "Check the spelling. Did you mean `{name}`?",
+  },
+  channelUnknown: {
+    fr: "Le jeu ne reconnaît pas ce nom. Compare-le aux exemples de la mission, majuscules comprises.",
+    en: "The game doesn’t recognize this name. Check it against the mission examples, including capitalization.",
+  },
+  emptyPathSource: {
+    fr: "Dans le Flux, `fromPath` n’émet aucun chemin (ligne {line}). Compare le dossier et le motif aux fichiers de la mission.",
+    en: "In Flow, `fromPath` emits no paths (line {line}). Compare the folder and pattern with the mission files.",
+  },
+  emptyTaskSource: {
+    fr: "Dans le Flux, `fromPath` n’émet aucun chemin (ligne {line}). Compare le motif aux fichiers de la mission. Combien de tâches prévois-tu avec cette entrée ?",
+    en: "In Flow, `fromPath` emits no paths (line {line}). Compare the pattern with the mission files. How many tasks do you expect with this input?",
+  },
+  emptyFilter: {
+    fr: "Dans le Flux, `filter` écarte toutes les entrées (ligne {line}, {n} → 0). Compare un jeton écarté à la condition.",
+    en: "In Flow, `filter` drops every input (line {line}, {n} → 0). Compare a discarded token with the condition.",
+  },
+  emptyMap: {
+    fr: "Dans le Flux, examine un jeton écarté par `map` (ligne {line}, {n} → 0). La closure renvoie toujours `null`, que `map` n’émet pas.",
+    en: "In Flow, inspect a token discarded by `map` (line {line}, {n} → 0). The closure always returns `null`, which `map` skips.",
+  },
+  emptyCsvMap: {
+    fr: "Dans le Flux, `map` écarte chaque résultat `null` (ligne {line}, {n} → 0). Examine un jeton écarté. Si tu lis une colonne, compare son nom à l’en-tête du CSV.",
+    en: "In Flow, `map` skips each `null` result (line {line}, {n} → 0). Inspect a discarded token. If you read a column, check its name against the CSV header.",
+  },
+  channelNoView: {
+    fr: "Des jetons arrivent au bout du Flux sans affichage. Pour les lire dans la console, relie `view` au canal à observer.",
+    en: "Tokens reach the end of Flow without being printed. To see them in the console, connect `view` to the channel you want to inspect.",
+  },
   checks: { fr: "Vérifications", en: "Checks" },
   checksPending: { fr: "pas encore lancé", en: "not run yet" },
   expected: { fr: "Sortie attendue", en: "Expected output" },

@@ -1,4 +1,5 @@
 import type { RunError, RunResult } from "@zeroemit/sim";
+import { channelDiagnostic } from "./channel-diagnostics.js";
 import type { UiKey } from "./i18n.js";
 
 // The simulator also serves clients that can switch to a local runner.
@@ -6,7 +7,7 @@ import type { UiKey } from "./i18n.js";
 export function browserResult(result: RunResult): RunResult {
   const error = result.error;
   if (error?.kind !== "unsupported") return result;
-  const message = error.message.replace(/: play this level in local mode$/, "");
+  const message = channelDiagnostic(error) ?? error.message.replace(/: play this level in local mode$/, "");
   if (message === error.message) return result;
   const events = result.trace.events.map(event =>
     event.type === "error" && event.message === error.message ? { ...event, message } : event);

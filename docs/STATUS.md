@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Se repérer dans le jeu sur ordinateur (#228)
+
+[Revue de webdesign](revues/campagne/visite.md) sur la version HD `66fc3bb`. Trois agents en profils vierges ont certifié les trois premières missions. Deux autres ont examiné séparément la composition et les alertes techniques. Constats reproduits dans Chrome, notamment la fin de ligne masquée en 1.1, le bilan précédent après modification et la grille comprimée en 8.1. Aucune modification du jeu. Reste à confronter ces observations à la séance humaine des étapes 12 et 13.
+
 ### 24 décembre 2026 · Modification du code après une exécution au moulin (#220)
 
 Si le joueur modifie le programme alors que l’éditeur affiche encore un schéma plus court, le Flux efface les jetons de l’exécution précédente avant de dessiner les nouvelles stations. Un scénario Chrome reproduit l’erreur de placement en 5.6 sur la révision 07a2d52 et passe après correction en français et en anglais.

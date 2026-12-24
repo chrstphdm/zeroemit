@@ -25,6 +25,10 @@ export function checkPractice(
     case "the-mission-list":
       return !!replay && (id !== "the-mission-list" || checkChannels(id, result)) &&
         checkInputs(id, replay.code, script, source => replay.execute(source, { ...files }));
+    case "share-the-sieve":
+      return !!replay && checkStations(id, script, result) &&
+        checkInvestigation(id, files, other => replay.execute(replay.code, other),
+          next => checkStations(id, script, next));
     case "one-then-fifty":
     case "id-and-zone":
     case "before-and-after":

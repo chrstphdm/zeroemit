@@ -8,21 +8,20 @@ title:
   en: One delivery to the depot
 story:
   fr: >
-    Le camion ne fait qu’un trajet jusqu’au lit de pleurotes. Dans le catalogue
-    `agents.csv` de l’association, le script trouve les codes des boudins et des
-    champignons. Rachel a trois boudins imbibés à charger, un par site. Chaque tâche `ABSORB` a laissé un bordereau
-    `residue.json` dans son propre dossier. `COMPOST` se termine sans erreur. Deux
-    boudins restent à quai. Combien de bordereaux la tâche a-t-elle reçus ?
-    En 1.4, `collect` transformait chaque fiche d’une liste en nombre. Ici, sur
-    le canal des fichiers, `collect()` attend la fin des envois et émet une seule liste.
+    Rachel doit livrer trois boudins au lit de pleurotes en un seul trajet.
+    Le script lit les codes des boudins et des champignons dans `agents.csv`.
+    Chaque tâche `ABSORB` a laissé un bordereau `residue.json` dans son dossier.
+    Deux boudins restent à quai.
+    Prévois le nombre de tâches `COMPOST`, de fichiers par tâche et de noms
+    distincts à l’arrivée. Dans Résultats, ouvre le dossier de `COMPOST` et compare
+    l’entrée aux fichiers préparés. Refais le compte après ta correction.
   en: >
-    The truck makes just one trip to the oyster mushroom bed. The script reads the
-    codes for booms and mushrooms from the association’s catalogue, `agents.csv`.
-    Rachel has three soaked booms to load, one per site. Each `ABSORB` task left a slip called `residue.json`
-    in its own folder. `COMPOST` finishes without error. Two booms stay on the loading
-    dock. How many slips did the task receive?
-    In 1.4, `collect` turned each slip in a list into a number. Here, `collect()`
-    waits for the file channel to close and emits a single list.
+    Rachel must deliver three soaked booms to the oyster mushroom bed in one trip.
+    The script reads both agent codes from `agents.csv`. Each `ABSORB` task left a slip called
+    `residue.json` in its own folder. Two booms stay on the dock. Predict the
+    number of `COMPOST` tasks, files per task and distinct filenames on arrival.
+    In Results, open the `COMPOST` folder and compare the input with the staged
+    files. Count again after your fix.
 goal:
   fr: >
     Avec `collect`, envoie les trois fichiers à une seule tâche `COMPOST`. Affiche la quantité de chaque bordereau et le compost obtenu.
@@ -30,15 +29,15 @@ goal:
     Use `collect` to send all three files to one `COMPOST` task. Show the amount on each slip and the compost yield.
 debrief:
   fr: >
-    Dans le dossier de `COMPOST`, `stageAs` donne à chaque bordereau un nom distinct,
-    de `soaked1.json` à `soaked3.json`. Les trois totalisent 138 unités. Dans le jeu,
-    le lit de pleurotes en rend la moitié, arrondie à l’entier inférieur. Rachel
-    recopie les 69 unités de `compost.json` dans son registre.
+    Une tâche, trois fichiers, trois noms. `collect()` a réuni les chemins en un lot.
+    Dans le dossier de `COMPOST`, `stageAs` a évité que les trois `residue.json`
+    portent le même nom. Tu y trouves `soaked1.json`, `soaked2.json` et `soaked3.json`.
+    Rachel note les 69 unités de `compost.json`, la moitié des 138 unités livrées.
   en: >
-    In the `COMPOST` task folder, `stageAs` gives each slip a distinct name, from
-    `soaked1.json` to `soaked3.json`. The slips add up to 138 units. In the game the mushroom bed
-    yields half that amount, rounded down to a whole number. Rachel copies the 69
-    units from `compost.json` into her logbook.
+    One task, three files, three names. `collect()` gathered the paths into one batch.
+    In the `COMPOST` folder, `stageAs` gave the three `residue.json` files distinct names.
+    Look for `soaked1.json`, `soaked2.json` and `soaked3.json`. Rachel records
+    the 69 units in `compost.json`, half of the 138 units delivered.
 concepts: [process, collect, queue-channel]
 map:
   threshold: 15
@@ -196,12 +195,12 @@ checks:
       fr: "Alimente `COMPOST` avec le lot produit par `collect` et lis les bordereaux et le résultat."
       en: "Feed the batch from `collect` to `COMPOST` and read the slips and the result."
 hints:
-  - fr: "Combien de lignes affiche le premier exemple de `collect` dans la documentation ? Pour tes trois bordereaux, combien de listes le dépôt doit-il recevoir ?"
-    en: "How many lines does the first `collect` example in the docs print? How many lists should the depot receive for your three slips?"
-  - fr: "La file des cultures n’émet qu’une référence. Le premier bordereau arrivé part seul avec elle. En 4.6 tu partageais une référence entre trois tâches. Ici, après le `map` qui extrait les fichiers, prépare un seul lot pour une seule tâche."
-    en: "The culture queue emits just one ID. The first slip to arrive goes with it, leaving the others behind. In 4.6 you shared an ID across three tasks. Here, after `map` extracts the files, make one batch for a single task."
-  - fr: "Ajoute `.collect()` après `absorbed.residue.map { _meta, f -> f }`. La règle `stageAs` donne déjà à chaque fichier un nom distinct."
-    en: "Add `.collect()` after `absorbed.residue.map { _meta, f -> f }`. The `stageAs` rule already gives each file a distinct name."
+  - fr: "En 1.4, `collect` transformait les éléments d’une liste. Ici, lis le premier exemple de `collect` sur un canal. Combien de listes reçoit `view` ? Combien d’éléments contient chacune ?"
+    en: "In 1.4, `collect` transformed the items in a list. Here, read the first example of `collect` on a channel. How many lists does `view` receive? How many items does each contain?"
+  - fr: "La seule culture part avec le premier bordereau. Après le `map` qui extrait les fichiers, `collect()` attend la fin des envois et produit une seule valeur, la liste des chemins."
+    en: "The only culture goes with the first slip. After `map` extracts the files, `collect()` waits for the channel to close and returns a single value, the list of paths."
+  - fr: "Ajoute `.collect()` après `absorbed.residue.map { _meta, f -> f }`. Garde `stageAs` pour donner un nom distinct à chaque fichier du lot."
+    en: "Add `.collect()` after `absorbed.residue.map { _meta, f -> f }`. Keep `stageAs` to give each file in the batch a distinct name."
 solution: |
   process BRAID {
       input:

@@ -123,7 +123,8 @@ it("5.2 identifies the tuple extraction before the delivery reaches COMPOST", ()
 });
 
 it("5.4 distinguishes the supplied module's suffix from a missing module", () => {
-  const { solution, play } = lesson("share-the-sieve");
+  const { starter, solution, play } = lesson("share-the-sieve");
+  expectRefusal(starter.replace("./modules/sieve", "./modules/sieve.nf"), play, "moduleSuffix", "modules/sieve.nf", "include", "prepare");
   const code = solution.replace("./modules/sieve", "./modules/sieve.nf");
   expectRefusal(code, play, "moduleSuffix", "modules/sieve.nf", "include", "prepare");
   expectRefusal(solution.replace("./modules/sieve", "./modules/missing"), play, "missingModule", "include");

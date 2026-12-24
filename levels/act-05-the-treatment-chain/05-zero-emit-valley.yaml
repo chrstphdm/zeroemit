@@ -274,5 +274,5 @@ solution: |
       }
   }
 docs:
-  - https://docs.seqera.io/nextflow/process#naming-outputs
+  - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows
   - https://docs.seqera.io/nextflow/reference/operator#collect

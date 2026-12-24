@@ -5,6 +5,7 @@
   import { t, type Lang } from "../lib/i18n.js";
   import type { RunOutcome } from "../lib/sim-client.js";
   import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
+  import { runHint } from "../lib/run-guidance.js";
   import { tick } from "svelte";
   import Icon from "./Icon.svelte";
   import Rich from "./Rich.svelte";
@@ -13,6 +14,7 @@
     outcome: RunOutcome | null;
     practiceNote?: string | null;
     filename: string;
+    source: string;
     running: boolean;
     lang: Lang;
     resolveReferences: ReferenceResolver;
@@ -27,7 +29,7 @@
     ontoggleheight?: (() => void) | undefined;
   }
 
-  let { outcome, practiceNote = null, filename, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
+  let { outcome, source, practiceNote = null, filename, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
 
   let out = $state<HTMLElement | null>(null);
   /** After a run, bring the first error into view: a short console must not hide it. */
@@ -117,7 +119,7 @@
               <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>{filename}:{result.error.line}:{result.error.column}</button>
             {/if}
           </p>
-          <p class="explain"><Rich text={t(lang, result.error.kind === "simulation" ? "queueError" : result.error.kind === "unsupported" ? (/ (on|and) a null\b/.test(result.error.message) ? "unsupportedNull" : "unsupported") : /on null object/.test(result.error.message) ? "explainNull" : "explainScript", { line: result.error.line })} /></p>
+          <p class="explain"><Rich text={t(lang, runHint(result.error, source), { line: result.error.line })} /></p>
         {/if}
         {#if projection?.pending}
           {#if lines.length === 0}<p class="hint">{t(lang, "consolePending")}</p>{/if}

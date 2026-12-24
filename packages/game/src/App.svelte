@@ -844,7 +844,7 @@
       onkeydown={keyConsole}
       ondblclick={() => setConsoleHeight(null)}
     ></div>
-    <Console {practiceNote} filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
+    <Console source={ranCode ?? ""} {practiceNote} filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
     </div>
     </div>
 

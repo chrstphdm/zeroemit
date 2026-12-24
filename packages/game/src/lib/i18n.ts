@@ -233,10 +233,18 @@ const UI = {
   lineMissing: { fr: "absente", en: "missing" },
   passed: { fr: "réussie", en: "passed" },
   failed: { fr: "échouée", en: "failed" },
+  viewClosure: {
+    fr: "Après `view`, remplace les parenthèses par des accolades `{ }` autour du bloc (closure).",
+    en: "After `view`, replace the parentheses with braces `{ }` around the block (closure).",
+  },
   lintErrors: { fr: "Le code ne compile pas : corrige l'erreur soulignée.", en: "The code does not compile: fix the underlined error." },
   processOutput: {
     fr: "Dans le jeu, garde le résultat de l’appel dans une variable. Lis la sortie sur cette variable, par exemple `result.view()` ou `result.treated.view()` si la sortie se nomme `treated`. Appelle le processus une seule fois.",
     en: "In the game, store the result of the call in a variable. Read the output from that variable, for example `result.view()` or `result.treated.view()` for an output named `treated`. Call the process only once.",
+  },
+  pathInsteadOfTuple: {
+    fr: "Le processus reçoit un chemin seul. Dans le Flux, cherche le tuple attendu par `input` avec la fiche puis le chemin.",
+    en: "Received a path on its own. In Flow, find the tuple declared in `input` with the metadata map first and the path second.",
   },
   unsupported: {
     fr: "Le simulateur ne prend pas en charge cette écriture. Compare cette écriture au code de départ et aux exemples du briefing.",

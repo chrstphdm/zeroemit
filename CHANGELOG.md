@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.3 (2026-12-24)
+
+### Browser campaign
+
+* Follow corrected grouping, syntax and file pairing examples in English and French.
+* Distinguish shared values and interchangeable supplies, and trace the incinerator input.
+* Fix duplicate error markers, highlight both arrow characters and keep the workflow in view.
+* Explain why a file alone cannot fill a metadata and path tuple input.
+
 ## 0.1.0-beta.2 (2026-12-24)
 
 ### Browser campaign

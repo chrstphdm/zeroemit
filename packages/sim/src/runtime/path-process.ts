@@ -384,6 +384,11 @@ export class PathProcesses {
     const pair=()=>{
       while(!singleFired&&channels.every((c,i)=>c.mode==="value"?values[i]!==undefined:queues[i]!.length>0)){
         const inputs=channels.map((c,i)=>c.mode==="value"?values[i]!:queues[i]!.shift()!);
+        // A bare path cannot satisfy a val/path tuple. Fail before scheduling a task.
+        if (p.meta !== null && inputs[0]!.value instanceof NfPath) {
+          throw new ScriptError("Input tuple does not match tuple declaration in process `" + name +
+            "` -- offending value: " + inputs[0]!.value.path, at);
+        }
         // Directive closures can observe task-local path values. Reject combinations
         // whose staged names / cardinality the closure evaluator cannot represent.
         if (p.inputKind === "path" && (p.stageAs !== null || (p.meta === null && Array.isArray(inputs[0]!.value))) &&

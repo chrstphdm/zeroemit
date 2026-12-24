@@ -39,5 +39,20 @@ try{
   assert.deepEqual([...result.stdout].sort(),stdout);
   assert.deepEqual(result.producedFiles?.map(f=>f.content).sort(),nativeFiles);
  }
+ // The same bare paths are invalid once the process declares a metadata/path tuple.
+ const mismatch = script
+   .replace("path reading", "tuple val(meta), path(reading)")
+   .replace("path 'treated.json'", "tuple val(meta), path('treated.json')")
+   .replace("SIEVE(readings).view { f ->", "SIEVE(readings).view { label, f ->");
+ writeFileSync(join(dir,"mismatch.nf"),mismatch);
+ invoke(["lint","mismatch.nf"],dir);
+ const native = spawnSync(nextflow, ["-q","run","mismatch.nf"], {cwd:dir,env,encoding:"utf8",timeout:180000});
+ if (native.error) throw native.error;
+ assert.equal(native.status,1,native.stdout+native.stderr);
+ const cause = "Input tuple does not match tuple declaration in process `SIEVE`";
+ assert((native.stdout+native.stderr).includes(cause),native.stdout+native.stderr);
+ const simulated = run(mismatch,{files,taskExecutor:executeStationTask});
+ assert.equal(simulated.error?.kind,"script");
+ assert(simulated.error.message.includes(cause));
  console.log("Pinned Nextflow "+pinned+": 2 output files byte-identical across 20 simulated seeds; stdout "+stdout.join(", ")+". Native work paths and task scheduling are deliberately not compared.");
 }finally{rmSync(dir,{recursive:true,force:true});}

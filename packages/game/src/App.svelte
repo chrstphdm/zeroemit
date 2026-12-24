@@ -491,6 +491,7 @@
     if (running) return;
     supplied = "";
     running = true;
+    editor?.setRunError(null);
     success = null;
     pendingEnding = false;
     workspace?.show("results");
@@ -510,7 +511,7 @@
     codeNow = source;
     results = ran.kind === "done" ? ran.checks : null;
     const error = ran.kind === "done" ? ran.result.error : null;
-    if (error !== null && error.line > 0) editor?.markRunError({ severity: "error", line: error.line, column: error.column, message: error.message });
+    if (error !== null && error.line > 0) editor?.setRunError({ severity: "error", line: error.line, column: error.column, message: error.message });
     const passed = results?.filter((r) => r.ok).length ?? 0;
     const lines = ran.kind === "done" ? ran.result.stdout.length : 0;
     announce = t(lang, "summary", { lines, ok: passed, all: results?.length ?? level.checks.length });

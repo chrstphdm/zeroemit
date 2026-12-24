@@ -2,11 +2,12 @@
   import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
   import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
   import { groovy } from "@codemirror/legacy-modes/mode/groovy";
-  import { forEachDiagnostic, linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
+  import { linter, lintGutter, setDiagnostics, setDiagnosticsEffect, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
   import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
   import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
   import type { Diagnostic } from "@zeroemit/sim";
+  import { columnOffset, diagnosticWidth } from "../lib/editor-diagnostics.js";
   import { onMount } from "svelte";
 
   interface Props {
@@ -25,24 +26,31 @@
   const wrapping = new Compartment();
   let host: HTMLDivElement;
   let view: EditorView | null = null;
+  let followJump = false;
 
   /** Moves the cursor to a 1-based line and column, and focuses the editor. */
   export function goto(line: number, column: number): void {
     if (view === null) return;
     const doc = view.state.doc;
     const at = doc.line(Math.min(Math.max(line, 1), doc.lines));
-    const pos = Math.min(at.from + Math.max(column - 1, 0), at.to);
-    view.dispatch({ selection: EditorSelection.cursor(pos), scrollIntoView: true });
+    const pos = at.from + columnOffset(at.text, column);
+    view.dispatch({ selection: EditorSelection.cursor(pos), effects: EditorView.scrollIntoView(pos, { y: "center" }) });
     view.focus();
+    followJump = true;
   }
 
-  /** Marks the error that stopped a run, next to the lint diagnostics, until the next edit. */
-  export function markRunError(d: Diagnostic): void {
-    if (view === null) return;
-    const kept: CmDiagnostic[] = [];
-    forEachDiagnostic(view.state, (k) => kept.push(k));
-    const mark: CmDiagnostic = { ...toRange(view.state, d), severity: "error", message: d.message, source: "run" };
-    view.dispatch(setDiagnostics(view.state, [...kept, mark]));
+  // A run may finish before the debounced lint of the same draft.
+  let lintMarks: CmDiagnostic[] = [];
+  let runMark: CmDiagnostic | null = null;
+
+  function marks(): CmDiagnostic[] {
+    return runMark ? [...lintMarks, runMark] : lintMarks;
+  }
+
+  export function setRunError(d: Diagnostic | null): void {
+    if (!view || (!d && !runMark)) return;
+    runMark = d ? { ...toRange(view.state, d), severity: "error", message: d.message, source: "run" } : null;
+    view.dispatch(setDiagnostics(view.state, marks()));
   }
 
   export function setCode(text: string): void {
@@ -91,24 +99,24 @@
   function toRange(state: EditorState, d: Diagnostic): { from: number; to: number } {
     const doc = state.doc;
     const line = doc.line(Math.min(Math.max(d.line, 1), doc.lines));
-    const from = Math.min(line.from + Math.max(d.column - 1, 0), line.to);
-    // Underline the word at the position, or one character.
-    const rest = doc.sliceString(from, line.to);
-    const word = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest)?.[0].length ?? 1;
-    return { from, to: Math.min(from + word, line.to) };
+    const from = line.from + columnOffset(line.text, d.column);
+    const width = diagnosticWidth(doc.sliceString(from, line.to), d);
+    return { from, to: Math.min(from + width, line.to) };
   }
 
   onMount(() => {
     const lintExtension = linter(
       async (v): Promise<CmDiagnostic[]> => {
-        const diagnostics = await lint(v.state.doc.toString());
-        if (diagnostics === null) return [];
-        return diagnostics.map((d) => ({
-          ...toRange(v.state, d),
+        const { state } = v;
+        const diagnostics = await lint(state.doc.toString());
+        if (state.doc !== v.state.doc || !diagnostics) return marks();
+        lintMarks = diagnostics.map((d) => ({
+          ...toRange(state, d),
           severity: d.severity === "error" ? "error" : "warning",
           message: d.message,
           source: "nextflow lint",
         }));
+        return marks();
       },
       { delay: 400 },
     );
@@ -132,6 +140,7 @@
           syntaxHighlighting(highlight),
           lintGutter(),
           lintExtension,
+          EditorState.transactionExtender.of(tr => tr.docChanged ? { effects: setDiagnosticsEffect.of([]) } : null),
           keymap.of([
             { key: "Mod-Enter", run: () => (onrun(), true), preventDefault: true },
             indentWithTab,
@@ -139,8 +148,17 @@
             ...historyKeymap,
           ]),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": label, "aria-describedby": "editor-help" }),
+          EditorView.domEventHandlers({
+            wheel: () => { followJump = false; },
+            pointerdown: () => { followJump = false; },
+          }),
           EditorView.updateListener.of((u) => {
-            if (u.docChanged) onchange(u.state.doc.toString());
+            if (u.selectionSet || u.docChanged || (u.focusChanged && !u.view.hasFocus)) followJump = false;
+            if (u.docChanged) {
+              lintMarks = [];
+              runMark = null;
+              onchange(u.state.doc.toString());
+            }
           }),
           theme,
         ],
@@ -148,7 +166,13 @@
     });
     // CodeMirror resizes its content when long lines enter the viewport.
     const scroller = view.scrollDOM;
-    const observer = new ResizeObserver(() => onoverflow(scroller.scrollWidth > scroller.clientWidth + 1));
+    const observer = new ResizeObserver(entries => {
+      onoverflow(scroller.scrollWidth > scroller.clientWidth + 1);
+      // A late Flow preview can shrink the editor after goto has already scrolled.
+      if (followJump && view?.hasFocus && entries.some(entry => entry.target === scroller)) {
+        view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main, { y: "center" }) });
+      }
+    });
     observer.observe(scroller);
     observer.observe(view.contentDOM);
     return () => {

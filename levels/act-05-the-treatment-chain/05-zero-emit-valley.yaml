@@ -30,12 +30,16 @@ debrief:
   fr: >
     La solution proposée dépense les 14 crédits pour rapporter 69 unités de compost.
     Avec le digesteur sur les trois berges, il resterait 8 crédits et aucun compost.
-    Le compost ne rapporte pas de points. Rachel barre la ligne « enlèvement des résidus ». Au matin, elle te rappelle de la
+    Le compost ne rapporte pas de points. Rachel te teste. « Si deux flacons arrivent dans
+    l’ordre inverse de leurs mesures, comment les associer avec `join` ? »
+    Rachel barre la ligne « enlèvement des résidus ». Au matin, elle te rappelle de la
     passerelle. « Tu peux descendre au moulin ? La mousse blanche est revenue. »
   en: >
     The suggested solution spends all 14 credits to bring back 69 units of compost.
     Using the digester on all three banks would leave 8 credits and no compost.
-    Compost earns no points. Rachel crosses out “waste pickup”. In the morning she calls from the footbridge.
+    Compost earns no points. Rachel quizzes you. “If two vials arrive in the reverse
+    order of their readings, how would you match them with `join`?”
+    Rachel crosses out “waste pickup”. In the morning she calls from the footbridge.
     “Can you come down to the mill? The white foam is back.”
 concepts: [process, filter, collect, treatment-budget, optimization]
 map:
@@ -278,3 +282,5 @@ solution: |
 docs:
   - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows
   - https://docs.seqera.io/nextflow/reference/operator#collect
+  - https://docs.seqera.io/nextflow/process#multiple-inputs
+  - https://docs.seqera.io/nextflow/reference/operator#join

@@ -150,14 +150,15 @@ describe("metadata travels with the actual produced file",()=>{
   expect(checks.find(c=>c.kind==="lines")?.ok).toBe(true);
   expect(checks.find(c=>c.kind==="task-outputs")?.ok).toBe(false);
  });
- it("refuses malformed tuple inputs without manufacturing outputs",()=>{
-  for(const expr of ["f","[[id: 42], f]","[[id: f.baseName], f, 'extra']"]){
-   const bad=solution.replace("[[id: f.baseName], f]",expr);
-   const {result,checks}=exercise(bad);
-   expect(result.error?.kind).toBe("unsupported");
-   expect(result.producedFiles).toEqual([]);
-   expect(checks.every(c=>c.ok)).toBe(false);
-  }
+ it.each([
+  ["f", "script"],
+  ["[[id: 42], f]", "unsupported"],
+  ["[[id: f.baseName], f, 'extra']", "unsupported"],
+ ])("rejects %s as %s without manufacturing outputs", (expr, kind) => {
+  const {result,checks}=exercise(solution.replace("[[id: f.baseName], f]",expr));
+  expect(result.error?.kind).toBe(kind);
+  expect(result.producedFiles).toEqual([]);
+  expect(checks.every(c=>c.ok)).toBe(false);
  });
 });
 

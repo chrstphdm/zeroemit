@@ -194,8 +194,8 @@ checks:
 hints:
   - fr: "Combien de lignes affiche le premier exemple de `collect` dans la documentation ? Pour tes trois bordereaux, combien de listes le dépôt doit-il recevoir ?"
     en: "How many lines does the first `collect` example in the docs print? How many lists should the depot receive for your three slips?"
-  - fr: "La file des cultures émet un seul élément. Il faut donc que l’autre file émette elle aussi un seul élément, une liste de fichiers. Le `map` retire déjà les fiches des tuiles."
-    en: "The culture queue emits a single item. The other queue must also emit a single item, a list of files. The `map` already strips off the tile metadata."
+  - fr: "La file des cultures n’émet qu’une référence. Le premier bordereau arrivé part seul avec elle. En 4.6 tu partageais une référence entre trois tâches. Ici, après le `map` qui extrait les fichiers, prépare un seul lot pour une seule tâche."
+    en: "The culture queue emits just one ID. The first slip to arrive goes with it, leaving the others behind. In 4.6 you shared an ID across three tasks. Here, after `map` extracts the files, make one batch for a single task."
   - fr: "Ajoute `.collect()` après `absorbed.residue.map { _meta, f -> f }`. La règle `stageAs` donne déjà à chaque fichier un nom distinct."
     en: "Add `.collect()` after `absorbed.residue.map { _meta, f -> f }`. The `stageAs` rule already gives each file a distinct name."
 solution: |
@@ -266,3 +266,4 @@ solution: |
 docs:
   - https://docs.seqera.io/nextflow/reference/operator#collect
   - https://docs.seqera.io/nextflow/process#multiple-input-files
+  - https://docs.seqera.io/nextflow/process#multiple-inputs

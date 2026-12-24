@@ -11,21 +11,25 @@ story:
   fr: >
     Dans le carnet de l’équipe précédente, Rachel te montre une note au crayon. « Mousse
     blanche, encore. » La date est effacée. Tu retrouves trois relevés et un vieux script
-    qui devrait dire où l’équipe est passée. Ici, `clean` signifie « zéro huile ». Nextflow s’arrête à la première erreur.
+    qui devrait dire où l’équipe est passée. Ici, `clean` signifie « zéro huile ».
+    Répare d’abord ce qui bloque le lancement. Dans l’éditeur, quel mot reste souligné dans `findAll` ?
   en: >
     In the previous crew’s notebook Rachel points to a note in pencil. “White foam again.”
     The date has faded. You find three readings and an old script that should tell you where
-    the crew went. Here `clean` means zero oil. Nextflow stops at the first error.
+    the crew went. Here `clean` means zero oil.
+    First fix what stops the script from running. Which word stays underlined in `findAll` in the editor?
 goal:
   fr: "Corrige une à une les erreurs de syntaxe stricte pour retrouver le bilan de l’équipe."
   en: "Fix the strict syntax errors one by one to recover the crew’s report."
 debrief:
   fr: >
-    Dans le carnet, deux tuiles portaient de l’huile ce jour-là, A01 et B01. La note sur la
-    mousse est en marge. Aucun numéro de tuile à côté.
+    Qu’est-ce qui bloquait le bilan ? En syntaxe stricte, `for`, `switch` et `count++`
+    empêchaient le lancement, tandis que le paramètre implicite `it` déclenchait un avertissement.
+    Le carnet signale de l’huile sur A01 et B01, mais la note sur la mousse ne précise aucune tuile.
   en: >
-    In the old notebook, two tiles had oil that day, A01 and B01. The note about foam is in
-    the margin. There’s no tile number beside it.
+    What blocked the report? In strict syntax, `for`, `switch` and `count++` stopped the script
+    from running, while the implicit parameter `it` triggered a warning.
+    The notebook records oil on A01 and B01, but the note about foam names no tile.
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10
@@ -64,8 +68,8 @@ checks:
 hints:
   - fr: "Clique sur le numéro de la première erreur dans la console. Dans la rubrique sur les boucles, quelle méthode parcourt la liste à la place du `for` ? Corrige cette boucle et relance."
     en: "Click the line number of the first error in the console. In the section on loops, which method goes through the list in place of `for`? Fix that loop and run again."
-  - fr: "Parcours les fiches avec `each` et remplace `switch` par `if` et `else`. La dernière ligne compte déjà les tuiles. Tu peux enlever le compteur `count` et nommer le paramètre de `findAll`."
-    en: "Go through the sheets with `each` and replace `switch` with `if` and `else`. The last line already counts tiles. Remove the `count` counter and name the parameter of `findAll`."
+  - fr: "Remplace `for` par `each`, puis `switch` par `if` et `else`. Supprime `count++` et `def count = 0` car `size()` compte déjà les sites. Relance. Pour lever l’avertissement, déclare le paramètre de `findAll` au lieu d’utiliser `it` implicitement."
+    en: "Replace `for` with `each`, then `switch` with `if` and `else`. Remove `count++` and `def count = 0` because `size()` already counts the sites. Run again. To clear the warning, declare the parameter of `findAll` instead of relying on implicit `it`."
   - fr: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, puis `readings.findAll { r -> r.oil > 0 }.size()`."
     en: "`readings.each { r -> if (r.oil == 0) { … } else { … } }`, then `readings.findAll { r -> r.oil > 0 }.size()`."
 solution: |
@@ -83,3 +87,4 @@ solution: |
 docs:
   - https://docs.seqera.io/nextflow/strict-syntax#for-and-while-loops
   - https://docs.seqera.io/nextflow/strict-syntax#switch-statements
+  - https://docs.seqera.io/nextflow/strict-syntax#implicit-closure-parameter

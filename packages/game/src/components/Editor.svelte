@@ -30,9 +30,20 @@
 
   // A wrapped line can move outside the viewport as CodeMirror replaces
   // estimated heights with measurements. Use the logical block in that case.
-  let tracking = false;
+  let jumpLine: number | null = null;
+  function trackLine() {
+    if (!view) return;
+    jumpLine = view.state.doc.lineAt(view.state.selection.main.head).number;
+    requestAnimationFrame(checkJump);
+  }
+
+  function stopTracking() {
+    followJump = false;
+    jumpLine = null;
+  }
+
   function checkJump() {
-    if (!view || !tracking) return;
+    if (!view || jumpLine === null) return;
     const scroller = view.scrollDOM;
     if (!scroller.clientHeight) return;
     const block = view.lineBlockAt(view.state.selection.main.head);
@@ -62,8 +73,8 @@
           const b = view.domAtPos(head);
           view.dom.ownerDocument.getSelection()?.setBaseAndExtent(a.node, a.offset, b.node, b.offset);
         }
-        tracking = focus;
-        if (focus) requestAnimationFrame(checkJump);
+        if (focus) trackLine();
+        else stopTracking();
       },
     };
   }
@@ -73,8 +84,7 @@
     const range = EditorSelection.range(from, to);
     if (focus) view.focus();
     view.dispatch({ selection: range, effects: EditorView.scrollIntoView(range, { y: "center" }) });
-    tracking = true;
-    requestAnimationFrame(checkJump);
+    trackLine();
   }
 
   /** Moves the cursor to a 1-based line and column, and focuses the editor. */
@@ -198,12 +208,16 @@
           ]),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": label, "aria-describedby": "editor-help" }),
           EditorView.domEventHandlers({
-            keydown: () => { tracking = false; },
-            wheel: () => { tracking = followJump = false; },
-            pointerdown: () => { tracking = followJump = false; },
+            wheel: stopTracking,
+            pointerdown: stopTracking,
           }),
           EditorView.updateListener.of((u) => {
-            if (u.selectionSet || u.docChanged || (u.focusChanged && !u.view.hasFocus)) tracking = followJump = false;
+            if (u.docChanged || (u.focusChanged && !u.view.hasFocus)) stopTracking();
+            if (u.selectionSet) {
+              followJump = false;
+              // Keyboard selection within the same line can precede its first paint.
+              if (jumpLine !== null && u.state.doc.lineAt(u.state.selection.main.head).number !== jumpLine) jumpLine = null;
+            }
             if (u.docChanged) {
               lintMarks = [];
               runMark = null;

@@ -23,13 +23,15 @@ goal:
   en: "Fix the strict syntax errors one by one to recover the crew’s report."
 debrief:
   fr: >
-    Qu’est-ce qui bloquait le bilan ? En syntaxe stricte, `for`, `switch` et `count++`
-    empêchaient le lancement, tandis que le paramètre implicite `it` déclenchait un avertissement.
     Le carnet signale de l’huile sur A01 et B01, mais la note sur la mousse ne précise aucune tuile.
+    Pour parcourir les fiches, la syntaxe stricte de Nextflow accepte
+    `readings.each { r -> println(r.tile) }` et refuse la boucle `for` de Groovy.
+    `switch` et `count++` bloquent aussi le lancement, tandis que le paramètre implicite `it` déclenche un avertissement.
   en: >
-    What blocked the report? In strict syntax, `for`, `switch` and `count++` stopped the script
-    from running, while the implicit parameter `it` triggered a warning.
     The notebook records oil on A01 and B01, but the note about foam names no tile.
+    To go through the sheets, Nextflow’s strict syntax allows
+    `readings.each { r -> println(r.tile) }` and rejects Groovy’s `for` loop.
+    `switch` and `count++` also stop the script from running, while the implicit parameter `it` triggers a warning.
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10

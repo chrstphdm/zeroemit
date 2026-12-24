@@ -8,6 +8,18 @@
 
 **Bêta publique.** La [bêta 2](https://github.com/chrstphdm/zeroemit/pull/234) a publié la campagne `3aa1611`. La [version servie](https://chrstphdm.github.io/zeroemit/build-info.json) identifie le déploiement effectif. La première partie observée et le traitement des retours restent ouverts ([#284](https://github.com/chrstphdm/zeroemit/issues/284), [#285](https://github.com/chrstphdm/zeroemit/issues/285)).
 
+### 24 décembre 2026 · Prérequis du parcours débutant en développement
+
+La branche [fix/beta4-foundations-220](https://github.com/chrstphdm/zeroemit/tree/fix/beta4-foundations-220) part de la [campagne bêta 3](https://github.com/chrstphdm/zeroemit/pull/289). Les révisions jusqu’à `75cc4a1` modifient les explications de 20 missions en français et anglais. Les scripts, les données, les identifiants, les vérifications et le score sont conservés. [Suivi de la revue](https://github.com/chrstphdm/zeroemit/issues/220).
+
+- #246 à #249 · Groovy, paramètres de closure, absence de clé, zéro mesuré et différence entre une valeur renvoyée et un affichage. La première station reprend la distinction entre fonction et processus.
+- #237, #238, #240, #250 · chemin et contenu, indexation, ordre des fichiers, arrivée de deux équipes et décomposition du premier tuple. Le modèle de 3.2 reste gratuit.
+- #241, #252 à #254, #275 · lecture JSON fournie, filtrage, paramètres ignorés, conditions de branchement, clés partagées et moment du regroupement.
+- #291 et #293 · le contrôle navigateur compare chaque lien au niveau. Deux relectures indépendantes ont conduit à expliciter le tri des paires, le choix des clés et les deux emplois de `collect`.
+- 1 332 tests avec les deux moteurs de rendu. 37 missions terminées hors ligne avec et sans aide dans les deux langues. Les 75 liens pointent sur 43 sections vérifiées. La [fiche d’observation](partie-observee-v1.md) permet de vérifier le transfert sur de nouveaux exemples. La séance humaine reste à faire (#284).
+
+Ce travail n’est pas publié sur Pages. La livraison de la bêta 3 se suit dans [#290](https://github.com/chrstphdm/zeroemit/pull/290).
+
 ### 24 décembre 2026 · Préparation de la bêta 3
 
 Le [suivi des 37 missions](https://github.com/chrstphdm/zeroemit/issues/220#issuecomment-8029560375) réunit les 54 issues de revue. Les neuf urgences ouvrent la livraison. Les étapes suivantes concernent les prérequis, le débogage puis la construction autonome de workflows.

@@ -40,13 +40,18 @@ Conserver les mots exacts de la première hésitation. Pour chaque aide, disting
 
 ## Vérifier ce que le joueur peut réutiliser
 
-Réserver ces questions à l’observateur. Les poser après le premier essai autonome, une à la fois, sans montrer la référence. Pour chaque ligne, noter le temps avant la première hésitation, la prédiction, le premier essai, l’aide éventuelle puis ce que la personne explique quand une donnée change. Si la solution a déjà été ouverte, marquer la prédiction comme aidée.
+Réserver ces questions à l’observateur. Choisir quelques questions adaptées au parcours. Les poser après le premier essai autonome, une à la fois, sans montrer la référence. Pour chaque ligne, noter le temps avant la première hésitation, la prédiction, le premier essai, l’aide éventuelle puis ce que la personne explique quand une donnée change. Si la solution a déjà été ouverte, marquer la prédiction comme aidée.
 
 | Passage | Question à poser | Prédiction, essai, aide et explication |
 | --- | --- | --- |
+| 1.3 | Une équipe inscrit zéro dans la case huile, une autre la laisse vide. Le chauffeur doit-il passer ? Comment distinguer les deux fiches ? | |
+| 1.4 | Tu vois le bon nombre à l’écran, mais le total des deux rives reste à zéro. Où regarder dans la fonction ? | |
 | 1.5 | Si un quatrième site dépasse le seuil sur la rive D, qu’est-ce qui change à l’écran ? Que représentent les deux valeurs que tu parcours ? | |
+| 2.4 | Tu reçois `C01_am.json`, `C01_pm.json` et `D02_am.json`. Quelles paires arrivent à la console ? Quel fichier est en première position et pourquoi ? | |
 | 3.2 | Sur un seul arrêt, montre ce qui identifie le site et ce qui permet d’ouvrir son fichier. | |
+| 3.4 | Le cadastre contient maintenant D08, sans visite prévue. Que donnera la jointure ? Montre ce que les deux entrées ont en commun pour A01. | |
 | 4.4 | Quel fichier repartirait vers une autre station ? Peux-tu retrouver les deux sorties depuis l’appel ? | |
+| 4.5 | Les boudins arrivent dans l’ordre inverse. Qu’est-ce que cela change ? Et si tu devais associer chaque flacon à sa mesure ? | |
 | Avant 4.8 | Un quatrième relevé arrive. Que se passe-t-il avec trois boudins ? Et avec une seule culture partagée ? | |
 | 4.8 | Quels autres traitements essaierais-tu avec sept crédits ? Qu’est-ce qui changerait dans le bilan ? | |
 | 5.4 | Montre ce qui sort de `prepare`. À quel endroit le tamis reçoit-il cette valeur ? | |

@@ -2,7 +2,7 @@
   import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
   import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
   import { groovy } from "@codemirror/legacy-modes/mode/groovy";
-  import { forEachDiagnostic, linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
+  import { linter, lintGutter, setDiagnostics, setDiagnosticsEffect, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
   import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
   import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
@@ -36,13 +36,18 @@
     view.focus();
   }
 
-  /** Marks the error that stopped a run, next to the lint diagnostics, until the next edit. */
-  export function markRunError(d: Diagnostic): void {
-    if (view === null) return;
-    const kept: CmDiagnostic[] = [];
-    forEachDiagnostic(view.state, (k) => kept.push(k));
-    const mark: CmDiagnostic = { ...toRange(view.state, d), severity: "error", message: d.message, source: "run" };
-    view.dispatch(setDiagnostics(view.state, [...kept, mark]));
+  // A run may finish before the debounced lint of the same draft.
+  let lintMarks: CmDiagnostic[] = [];
+  let runMark: CmDiagnostic | null = null;
+
+  function marks(): CmDiagnostic[] {
+    return runMark ? [...lintMarks, runMark] : lintMarks;
+  }
+
+  export function setRunError(d: Diagnostic | null): void {
+    if (!view || (!d && !runMark)) return;
+    runMark = d ? { ...toRange(view.state, d), severity: "error", message: d.message, source: "run" } : null;
+    view.dispatch(setDiagnostics(view.state, marks()));
   }
 
   export function setCode(text: string): void {
@@ -101,14 +106,16 @@
   onMount(() => {
     const lintExtension = linter(
       async (v): Promise<CmDiagnostic[]> => {
-        const diagnostics = await lint(v.state.doc.toString());
-        if (diagnostics === null) return [];
-        return diagnostics.map((d) => ({
-          ...toRange(v.state, d),
+        const { state } = v;
+        const diagnostics = await lint(state.doc.toString());
+        if (state.doc !== v.state.doc || !diagnostics) return marks();
+        lintMarks = diagnostics.map((d) => ({
+          ...toRange(state, d),
           severity: d.severity === "error" ? "error" : "warning",
           message: d.message,
           source: "nextflow lint",
         }));
+        return marks();
       },
       { delay: 400 },
     );
@@ -132,6 +139,7 @@
           syntaxHighlighting(highlight),
           lintGutter(),
           lintExtension,
+          EditorState.transactionExtender.of(tr => tr.docChanged ? { effects: setDiagnosticsEffect.of([]) } : null),
           keymap.of([
             { key: "Mod-Enter", run: () => (onrun(), true), preventDefault: true },
             indentWithTab,
@@ -140,7 +148,11 @@
           ]),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": label, "aria-describedby": "editor-help" }),
           EditorView.updateListener.of((u) => {
-            if (u.docChanged) onchange(u.state.doc.toString());
+            if (u.docChanged) {
+              lintMarks = [];
+              runMark = null;
+              onchange(u.state.doc.toString());
+            }
           }),
           theme,
         ],

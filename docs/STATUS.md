@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · 19, campagne 0.1.0-beta.1 (#188)
+
+Les modules de Release Please 17.13.1 ont préparé la version configurée par `release-as` dans le manifeste et le paquet racine de la campagne, avec les notes du journal. La version s’affiche sur une ligne près de FR/EN et du commit. La première publication sur Pages affichait encore 0.0.0. Cette préparation reste indépendante de la ligne privée et ne crée ni tag ni GitHub Release. Conserver le SHA en plus de la version dans les retours. Contrôles locaux réussis en HD, typage, architecture, Svelte et 1 256 tests.
+
 ### 24 décembre 2026 · 19, nouveau thème du moulin (#202)
 
 L’acte 5 a une nouvelle prise de 54,38 s produite avec OpenAI Sound, avec un célesta et des cordes pincées. Le raccord de boucle et le niveau intégré de −19,5 LUFS ont été contrôlés. Les cinq autres thèmes sont inchangés. Construction HD et test des six pistes hors ligne dans Chrome réussis. À réécouter au cours d’une mission.

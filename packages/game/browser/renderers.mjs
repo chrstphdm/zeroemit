@@ -25,6 +25,9 @@ try {
     const label = build.beta ? (lang === "fr" ? "Bêta " : "Beta ") : "";
     assert.equal(await page.locator(".build-info span").first().textContent(), label + "Version v" + build.version);
     assert.equal(await page.locator(".build-info > span").last().textContent(), "Commit " + build.commit.slice(0, 12));
+    assert(await page.locator(".build-info .version").evaluate(el =>
+      el.getClientRects().length === 1 && el.closest(".preferences").scrollWidth <= el.closest(".preferences").clientWidth
+    ), "The version must stay readable next to the language switch");
     const plot = page.locator(".rc-plot[data-renderer-ready=true] canvas");
     await plot.waitFor();
     if (level === "beach-readings") {

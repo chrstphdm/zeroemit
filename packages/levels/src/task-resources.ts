@@ -1,3 +1,5 @@
+import { viaOperator } from "./resource-lineage.js";
+
 /** A resource is a queue item, not an inventory counter inferred from stdout. */
 export interface ResourceSpec {readonly producer:string;readonly process:string;readonly count:number}
 interface ResourceFile {readonly process:string;readonly path:string;readonly content:string;readonly item?:number;readonly output?:string;readonly resource?:{readonly value:string;readonly item:number}}
@@ -13,15 +15,12 @@ export function checkTaskResources(spec:ResourceSpec,files:readonly ResourceFile
  const emissions=new Map(trace.events.filter(e=>e.type==="emit"&&e.item!==undefined).map(e=>[e.item!,e]));
  const nodes=new Map(trace.graph.nodes.map(n=>[n.id,n.kind]));
  const used=new Set<string>(),items=new Set<number>();
- function descended(item:number,root:number,seen=new Set<number>()):boolean{
-  if(item===root)return true;if(seen.has(item))return false;seen.add(item);
-  return emissions.get(item)?.parents?.some(p=>descended(p,root,seen))??false;
- }
+
  for(const f of applied){
   const res=f.resource,em=f.item===undefined?undefined:emissions.get(f.item);
   if(!res||!validTokens.includes(res.value)||used.has(res.value)||items.has(res.item)||!em?.parents?.includes(res.item))return {ok:false,prepared,consumed};
   const source=emissions.get(res.item);
-  if(!source||source.value?.data!==res.value||nodes.get(source.node!)!=="flatten"||!descended(res.item,prep[0]!.item!))return {ok:false,prepared,consumed};
+  if(!source||source.value?.data!==res.value||!viaOperator(emissions, nodes, res.item, prep[0]!.item!, "flatten", res.value))return {ok:false,prepared,consumed};
   used.add(res.value);items.add(res.item);
  }
  return {ok:true,prepared,consumed};

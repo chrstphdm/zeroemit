@@ -22,7 +22,7 @@ const topics: Record<string, string | Record<Lang, string>> = {
   "workflow#channels-and-values": { fr: "Canaux et valeurs", en: "Channels and values" },
   "process#input-files-path": { fr: "Fichiers en entrée avec path", en: "File inputs with path" },
   "process#multiple-input-files": { fr: "Listes de fichiers en entrée", en: "Multiple input files" },
-  "workflow#parameters": { fr: "Paramètres du workflow", en: "Workflow parameters" },
+  "typed-parameters#default-and-required-parameters": { fr: "Paramètres par défaut", en: "Default parameters" },
   "workflow#takes-and-emits": { fr: "Workflow · take et emit", en: "Workflow · take and emit" },
   "reference/syntax#binary-expressions": { fr: "Opérateurs de comparaison", en: "Comparison operators" },
   "reference/stdlib-namespaces/channel#frompath": "channel.fromPath",

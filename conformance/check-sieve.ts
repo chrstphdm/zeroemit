@@ -23,6 +23,7 @@ for (const [code, params] of [
   ["solution", level.launch!.params!],
   ["solution", {}],
   ["solution", { budget: 2 }],
+  ["solution", { budget: 3 }],
   ["solution", { threshold: 40, budget: 3 }],
 ] as const) {
   const cwd = mkdtempSync(join(tmpdir(), "zeroemit-sieve-"));

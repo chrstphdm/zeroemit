@@ -35,6 +35,14 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Équivalences des fiches et des ressources (#220)
+
+Les fiches peuvent conserver des champs supplémentaires. Les contrôles suivent les ressources à travers les transformations, vérifient les deux formes de paires en 2.4 et le résultat en 8.1. Douze variantes réintégrées, 141 tests ciblés au vert, dont les contre-exemples sur la provenance. Suite de la PR #222.
+
+### 24 décembre 2026 · Contrôles des données 3.3, 3.6 et 5.3 (#220)
+
+La tournée de contrôle distingue une mesure à zéro de son absence, déplace les sites et les agents, et vérifie aussi le budget sans seuil explicite. Les deux valeurs du bloc de paramètres doivent rester celles du départ. Les deux tournées modifiées et les six lancements du tamis ont été exécutés sous Nextflow 26.10.7. 73 tests ciblés réussis. Les raccourcis de la revue échouent et les 740 exécutions de référence réussissent.
+
 ### 24 décembre 2026 · Sorties de processus dans le navigateur (#220)
 
 Le client du jeu retire la redirection vers le mode local et guide vers la valeur de retour pour les écritures avec .out. Le moteur et son périmètre restent inchangés. Vérification sous Chrome des 37 briefings et des débriefs en français et anglais, du tuple de 3.2 et des erreurs 4.4 et 8.3 avec changement de langue. Sept variantes sous Nextflow 26.10.7 et le simulateur, 32 fichiers identiques, typage et contrôle Svelte sans erreur.

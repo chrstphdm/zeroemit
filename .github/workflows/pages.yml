@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     env:
-      CAMPAIGN: 4989af4170fd5e93c694f6ab2c5745a4ce3b2d56
+      CAMPAIGN: 2eddc25a1e49a13b589bc414e96c67dc72716584
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -85,7 +85,12 @@ jobs:
           node packages/game/browser/check-notices.mjs --rc
           node -e '
             const info = require("./packages/game/dist/build-info.json");
-            if (!info.beta || info.commit !== process.env.CAMPAIGN) throw Error("Unexpected Pages build");'
+            const version = require("./package.json").version;
+            const manifest = require("./.release-please-manifest.json");
+            if (!info.beta || info.rehearsal || info.commit !== process.env.CAMPAIGN ||
+                info.version !== version || version !== manifest["."] || version === "0.0.0" ||
+                !info.features.flow || !info.features.biome || !info.features.hd)
+              throw Error("Unexpected Pages build");'
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         if: github.event_name != 'pull_request'
         with:

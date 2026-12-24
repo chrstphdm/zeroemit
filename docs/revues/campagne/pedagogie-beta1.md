@@ -6,6 +6,19 @@ Revue du 24 décembre 2026 · [Campagne 0.1.0-beta.1, 2eddc25](https://github.co
 
 La question à poser à la fin de chaque exercice est « Si Rachel change le relevé demain, que fait ton programme et pourquoi ? » Une réussite au premier essai ne permet pas toujours d’y répondre. En comparant le départ et la référence sans les lignes vides ni les retraits, **20 missions sur 37 se résolvent en remplaçant une seule ligne**, dont les sept de 4.1 à 4.7. C’est utile pour isoler un geste. Le saut vers le choix autonome d’une filière en 4.8 reste abrupt. En 5.4, le joueur peut réparer une étiquette sans apprendre à écrire un module.
 
+## Suivi des corrections en développement
+
+Le tableau ci-dessous décrit la version publique `2eddc25`. Les changements des PR [#222](https://github.com/chrstphdm/zeroemit/pull/222), [#223](https://github.com/chrstphdm/zeroemit/pull/223) et [#224](https://github.com/chrstphdm/zeroemit/pull/224) sont à relire dans cet ordre. Les 36 variantes du [diagnostic](../../../scripts/review/pedagogy-beta1.mjs) donnent les résultats suivants après correction.
+
+| Cas | Résultat et raison |
+| --- | --- |
+| 11 raccourcis | Refusés en 1.2, 1.3, 1.5, 1.6, 2.1, 3.3, 3.4, 3.6, 3.7 et dans les deux essais de 5.3. Les données changent pour départager les programmes qui affichent le même texte au premier lancement. |
+| 1 déduction en 1.1 | Acceptée. La première lettre du numéro correspond à la zone. La consigne demande un message qui suit les données. |
+| 14 écritures équivalentes | Acceptées. Une paire plate, huit fiches enrichies, deux transformations qui conservent les ressources, deux noms de fichier et une permutation interne avant affichage. |
+| 10 limites du simulateur | Les dix formes testées restent hors du sous-ensemble du jeu. Pour les sorties de processus, le navigateur montre comment conserver le résultat de l’appel dans une variable. Aucun exercice ne demande d’installer Nextflow. |
+
+Les prérequis de 1.5 et 3.2 figurent dans les briefings gratuits. Les vérifications automatiques portent sur le code et son affichage. Pour déterminer ce qui a été compris, utiliser la [fiche d’observation](../../partie-observee-v1.md) et relever le commit testé avant la séance. Les étapes 12 et 13 restent ouvertes.
+
 ## Ce qui a été vérifié
 
 - Les sessions Claude A, B et leader ont relu respectivement les actes 1 et 2, 3 et 4, puis 5 et 8. Trois contre-lectures indépendantes ont porté sur la documentation, les canaux et les traitements. La synthèse distingue les exigences écrites, les observations en jeu et les propositions. L’exemple de développement et les 14 exercices externes sont exclus selon [l’ADR 0035](../../adr/0035-campagne-navigateur.md).

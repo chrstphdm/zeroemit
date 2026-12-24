@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Lecture des exemples à 1 100 px (#220)
+
+Le bloc de code du briefing 1.5 débordait avant le premier indice. Les exemples suivent désormais la même règle de retour à la ligne que les indices. Dans Chrome, contrôle de la largeur avant et après chacun des trois indices, des 37 briefings et des débriefs dans les deux langues. Les parcours saisis et aidés passent hors ligne. Résultats et limites dans la revue de campagne.
+
 ### 24 décembre 2026 · Nouvelles données et observation de la progression (#220)
 
 Les essais de 1.2, 1.3, 1.5, 1.6, 2.1, 3.4 et 3.7 distinguent sept raccourcis supplémentaires. Les consignes et les indices FR et EN précisent les sources, les jetons et les opérations attendues. Dix exécutions Nextflow sur les données alternatives, 1 286 tests locaux, typage, architecture et Svelte réussis. Les 37 références passent sur 20 graines. La fiche de séance est prête. Une partie avec un débutant reste nécessaire pour les étapes 12 et 13.

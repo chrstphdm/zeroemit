@@ -203,7 +203,7 @@ const UI = {
   compostStock: { fr: "Compost produit", en: "Compost produced" },
   residualSludge: { fr: "Boues restantes", en: "Remaining sludge" },
   checkZeroEmit: { fr: "Aucun résidu à évacuer · {n} unités maximum par polluant et par site · {cost} crédits maximum", en: "No waste to haul away · At most {n} units per pollutant per site · At most {cost} credits" },
-  unverifiableBudget: { fr: "Bilan incomplet. Vérifie les fichiers produits et l’origine des ressources.", en: "Incomplete report. Check the output files and where each resource came from." },
+  unverifiableBudget: { fr: "Bilan impossible à vérifier. Compare le nom JSON après --out avec la sortie déclarée, puis vérifie la provenance des ressources.", en: "Cannot verify the report. Compare the JSON filename after --out with the declared output, then check where the resources came from." },
   checkTreatmentBudget: { fr: "Toutes les tuiles à ≤ {n} par polluant, coût ≤ {cost}", en: "Every tile at ≤ {n} per pollutant, cost ≤ {cost}" },
   budgetObserved: { fr: "Coût : {cost} · Traitées : {covered}/{total} · Pollution restante : {remaining} · Résidus : {residues}", en: "Cost: {cost} · Treated: {covered}/{total} · Remaining pollution: {remaining} · Residues: {residues}" },
   checkSharedResource: { fr: "Une culture et un seuil partagés par {n} tâches", en: "One culture and threshold shared by {n} tasks" },

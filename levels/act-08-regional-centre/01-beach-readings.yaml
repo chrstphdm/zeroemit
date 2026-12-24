@@ -13,14 +13,14 @@ story:
     Charles retrouve les analyses d’eau de la même semaine. Le labo a mis
     les six plages dans `beaches.csv`, de K01 en aval à K06 en amont.
     Sur ton écran, six fois le nombre 20. Rachel se penche sur l’en-tête du fichier.
-    « Tu regardes encore la colonne du plastique. »
+    « Laquelle des colonnes donne le même résultat partout ? »
   en: >
     At the regional centre Rachel pins the mill photos to the map.
     “I saw that foam on six beaches on my way upstream.”
     Charles finds the water tests from that week. The lab listed the six beaches
     in `beaches.csv`, from K01 downstream to K06 upstream.
     Your screen shows the number 20 six times. Rachel leans in to read the header.
-    “You’re still looking at the plastics column.”
+    “Which column gives the same result everywhere?”
 goal:
   fr: "Avec `map`, associe chaque plage à sa mesure de polluants éternels, dans la colonne `forever`."
   en: "Use `map` to pair each beach with its reading for forever pollutants in the `forever` column."

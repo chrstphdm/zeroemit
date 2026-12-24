@@ -31,7 +31,7 @@ function initialValues(statements: Ast.Stmt[]): Ast.Expr[] {
   return values;
 }
 
-function patch(id: string, inputs: Ast.Expr[], edits: Edit[]): string[] | null {
+function patch(id: string, inputs: Ast.Expr[], edits: Edit[], withSolvents: boolean): string[] | null {
   const change = (node: Ast.Expr | undefined, value: string | number) => {
     if (node?.kind !== "constant" || !node.verbatim) return false;
     edits.push({ at: node.pos, before: node.verbatim, after: JSON.stringify(value) });
@@ -68,24 +68,24 @@ function patch(id: string, inputs: Ast.Expr[], edits: Edit[]): string[] | null {
       if (!data || data.kind !== "map" || field(data, "solvents") ||
           !change(field(row, "tile"), "D04") || !change(field(row, "zone"), "D") ||
           !oil("A01", 7) || !change(field(data, "metals"), 12)) return null;
-      // A present key with zero tests membership independently of truthiness.
-      edits.push({ at: data.pos, before: "[", after: "[solvents: 0, " });
-      return ["tile: D04", "zone: D", "pollutants:", "  oil: 7", "  metals: 12", "  solvents? true"];
+      // Keep the same number of keys for a missing measurement and a measured zero.
+      edits.push({ at: data.pos, before: "[", after: withSolvents ? "[solvents: 0, " : "[plastics: 0, " });
+      return ["tile: D04", "zone: D", "pollutants:", "  oil: 7", "  metals: 12", `  solvents? ${withSolvents}`];
     }
     case "is-it-polluted":
-      if (!oil("A01", 10) || !oil("A03", 11) || !oil("B02", 12) || !oil("B03", 4)) return null;
+      if (!oil("A01", 10) || !oil("A03", 11) || !oil("B02", 50) || !oil("B03", 4)) return null;
       return ["A03", "B02"];
     case "total-pollution":
     case "sort-the-plot":
       if (!plastics("C01", 12) || !plastics("C02", 24) || !oil("C03", 21) ||
-          !plastics("D01", 22) || !oil("D02", 1) || !plastics("D03", 6)) return null;
+          !plastics("D01", 22) || !oil("D02", 1) || !plastics("D03", id === "total-pollution" ? 6 : 21)) return null;
       return id === "total-pollution"
         ? ["C01: 18", "C02: 24", "C03: 21", "D01: 22", "D02: 20", "D03: 6", "111"]
-        : ["C02, C03, D01", "Zone C: 2", "Zone D: 1"];
+        : ["C02, C03, D01, D03", "Zone C: 2", "Zone D: 2"];
     case "the-old-notebook":
-      if (!change(field(rows.get("A01"), "oil"), 0) || !change(field(rows.get("A02"), "oil"), 13) ||
+      if (!change(field(rows.get("A01"), "oil"), 0) || !change(field(rows.get("A02"), "oil"), 1) ||
           !change(field(rows.get("B01"), "oil"), 0)) return null;
-      return ["A01: clean", "A02: 13", "B01: clean", "1"];
+      return ["A01: clean", "A02: 1", "B01: clean", "1"];
     default:
       return null;
   }
@@ -94,8 +94,14 @@ function patch(id: string, inputs: Ast.Expr[], edits: Edit[]): string[] | null {
 export function checkInputs(id: string, code: string, script: Ast.ScriptNode | null, execute: (source: string) => RunResult): boolean {
   const main = script?.entry?.main;
   if (main?.kind !== "block") return false;
+  const inputs = initialValues(main.statements);
+  return replayInputs(id, code, inputs, execute, true) &&
+    (id !== "pollutants-map" || replayInputs(id, code, inputs, execute, false));
+}
+
+function replayInputs(id: string, code: string, inputs: Ast.Expr[], execute: (source: string) => RunResult, withSolvents: boolean) {
   const edits: Edit[] = [];
-  const expected = patch(id, initialValues(main.statements), edits);
+  const expected = patch(id, inputs, edits, withSolvents);
   if (!expected) return false;
   const lines = code.split("\n");
   // Parser columns count Unicode code points, not UTF-16 code units. Apply

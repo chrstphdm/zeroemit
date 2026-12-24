@@ -1106,6 +1106,7 @@
 
   .goal :global(code) { white-space: normal; }
 
+  .story :global(code),
   .hints :global(code) {
     white-space: pre-wrap;
     overflow-wrap: anywhere;

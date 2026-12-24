@@ -22,8 +22,8 @@ story:
     eighteen readings on each side. Charles opens the empty cooler.
     “Where did you find the other thirty bottles?”
 goal:
-  fr: "Relie les deux fichiers par numéro de flacon pour afficher le nombre de mesures, le minimum et le maximum de chaque côté."
-  en: "Match the two files by bottle ID to show the count, minimum and maximum on each side."
+  fr: "Utilise `join` par flacon puis `groupTuple` par côté. Affiche le nombre de mesures, le minimum et le maximum."
+  en: "Use `join` by bottle, then `groupTuple` by side. Show the count, minimum and maximum for each side."
 debrief:
   fr: >
     Les trois flacons d’amont contiennent déjà 47 à 48 unités de polluants

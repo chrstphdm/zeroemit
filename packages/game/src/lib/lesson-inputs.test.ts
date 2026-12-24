@@ -17,6 +17,10 @@ function check(id: string, code: string) {
 }
 
 it.each([
+  [1, 2, "reading.pollutants.containsKey('solvents')", "reading.pollutants.size() == 3"],
+  [1, 3, "oil > threshold", "oil > threshold && oil < 50"],
+  [1, 5, "rs.size()", "zone == 'C' ? rs.size() : 3 - sites.findAll { r -> r.zone == 'C' }.size()"],
+  [1, 6, "r.oil > 0", "r.oil > 5"],
   [1, 1, "${oil}", "42"],
   [1, 2, "${reading.pollutants.containsKey('solvents')}", "false"],
   [1, 3, "oil > threshold", "r.tile in ['A01', 'B03']"],
@@ -43,7 +47,7 @@ it("changes only input literals, preserving comments, Unicode, quoted keys, rena
   const before = structuredClone(script);
   expect(checkInputs(id, source, script, replay => {
     expect(replay).toContain("/* 🚚 A01 42 */ def entry");
-    expect(replay).toContain("solvents: 0");
+    expect(replay).toMatch(/(solvents|plastics): 0/);
     expect(replay).toContain("\r\n");
     return run(replay);
   })).toBe(true);

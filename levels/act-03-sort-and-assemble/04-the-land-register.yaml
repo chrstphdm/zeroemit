@@ -20,8 +20,8 @@ story:
     for that.” The land registry sends you `cadastre.csv`. It lists the terrain
     beside each tile ID. You spot C07, Rachel’s test tile.
 goal:
-  fr: "Avec `join`, retrouve le terrain de chaque tuile de la mission."
-  en: "Use `join` to find the terrain for each tile on the trip."
+  fr: "Avec `join`, retrouve dans le cadastre le terrain de chaque tuile de la mission."
+  en: "Use `join` to look up each mission tile’s terrain in the land register."
 debrief:
   fr: >
     A01 et B03 sont sur le sable. Rachel reconnaît la roche de A03 et les rues de B01 sur
@@ -74,13 +74,13 @@ checks:
   - uses_operator: join
   - practice:
       id: the-land-register
-      fr: "Alimente `join` avec le cadastre et la mission. Les deux fichiers peuvent être rangés différemment."
-      en: "Feed the register and the mission into `join`. The files may be in different orders."
+      fr: "Alimente `join` avec le cadastre et la mission. Le cadastre fait foi, même si la fiche indique un autre terrain."
+      en: "Feed the register and the mission into `join`. Use the land register even if the reading lists a different terrain."
 hints:
   - fr: "Dans le schéma de `join`, repère la lettre `K` des deux côtés. Le cadastre commence par le numéro de tuile. Par quoi commence le jeton de `tiles` ?"
     en: "Find the letter `K` on both sides of the `join` pattern. The land register starts with the tile ID. What comes first in a `tiles` token?"
   - fr: "Un `map` met l'identifiant devant, `[meta.id, meta, reading]`. Après le `join`, chaque élément vaut `[id, meta, reading, terrain]`, et `meta + [terrain: terrain]` donne une nouvelle fiche."
-    en: "A `map` puts the id in front, `[meta.id, meta, reading]`. After the `join`, each item is `[id, meta, reading, terrain]`, and `meta + [terrain: terrain]` gives a new card."
+    en: "A `map` puts the id in front, `[meta.id, meta, reading]`. After the `join`, each item is `[id, meta, reading, terrain]`, and `meta + [terrain: terrain]` gives a new slip."
   - fr: "`tiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }`, puis le même `view`."
     en: "`tiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }`, then the same `view`."
 solution: |

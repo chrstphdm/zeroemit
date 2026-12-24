@@ -192,8 +192,8 @@ checks:
       fr: "Alimente `COMPOST` avec le lot produit par `collect` et lis les bordereaux et le résultat."
       en: "Feed the batch from `collect` to `COMPOST` and read the slips and the result."
 hints:
-  - fr: "Trois bordereaux doivent arriver ensemble au dépôt. Dans le premier exemple de `collect`, combien de fois `view` écrit-il une ligne pour trois nombres ? Compare avec le canal `soaked`."
-    en: "Three slips must arrive at the depot together. In the first `collect` example, how many lines does `view` print for three numbers? Compare that with the `soaked` channel."
+  - fr: "Combien de lignes affiche le premier exemple de `collect` dans la documentation ? Pour tes trois bordereaux, combien de listes le dépôt doit-il recevoir ?"
+    en: "How many lines does the first `collect` example in the docs print? How many lists should the depot receive for your three slips?"
   - fr: "La file des cultures émet un seul élément. Il faut donc que l’autre file émette elle aussi un seul élément, une liste de fichiers. Le `map` retire déjà les fiches des tuiles."
     en: "The culture queue emits a single item. The other queue must also emit a single item, a list of files. The `map` already strips off the tile metadata."
   - fr: "Ajoute `.collect()` après `absorbed.residue.map { _meta, f -> f }`. La règle `stageAs` donne déjà à chaque fichier un nom distinct."

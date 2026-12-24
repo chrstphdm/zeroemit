@@ -22,8 +22,8 @@ story:
     Charles copied the first row from each sheet side by side.
     “L01 with L05? That can’t be right.”
 goal:
-  fr: "Avec `join`, réunis sur une ligne par site son identifiant, le bras de rivière et la mesure du labo."
-  en: "Use `join` to put each site’s ID, river branch and lab reading on the same line."
+  fr: "Avec `join`, affiche par ligne le numéro du site, puis le bras de rivière, puis la mesure du labo."
+  en: "Use `join` to print one line per site with the site ID first, then the river branch, then the lab reading."
 debrief:
   fr: >
     À l’est, de L04 à L06, les polluants éternels passent de 13 à 11 unités en

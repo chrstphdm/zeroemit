@@ -11,13 +11,14 @@ story:
   fr: >
     Au pont des ateliers, Rachel te tend la photo des rochers. Au dos, tu avais noté
     12 pour A03. Le laboratoire vient d’ajouter une mesure de polluants éternels à
-    `A03.json`. Dans le nouveau bilan, `collect` a mis les numéros et les totaux à la
-    suite. Quel chiffre faut-il inscrire sur la photo ?
+    `A03.json`. En 1.4, `collect` transformait chaque élément d’une liste. Ici,
+    sur un canal, `collect` rassemble les émissions et met par défaut les numéros et
+    les totaux à la suite. Quel chiffre faut-il inscrire sur la photo ?
   en: >
     At the workshop bridge, Rachel hands you the photo of the rocks. You wrote 12 for
     A03 on the back. The lab has just added a reading for forever pollutants to
-    `A03.json`. In the new report, `collect` has flattened the IDs and totals into one
-    list. What number goes on the photo?
+    `A03.json`. In 1.4, `collect` transformed each item in a list. Here it acts on
+    a channel, gathering its emissions and flattening the pairs by default. What number goes on the photo?
 goal:
   fr: "Avec `toList`, rassemble les quatre paires sans séparer les tuiles de leurs totaux."
   en: "Use `toList` to gather all four pairs without separating IDs from totals."

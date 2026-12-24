@@ -20,8 +20,8 @@ story:
     you’ve copied three IDs into `mission`. Each volunteer needs a separate slip. In
     the Flow view all three IDs travel together in a single token.
 goal:
-  fr: "Avec `fromList`, émets un jeton par tuile dans l’ordre prévu."
-  en: "Use `fromList` to send one token per tile in order."
+  fr: "Avec `fromList`, émets les numéros dans l’ordre prévu. Chaque jeton contient un seul numéro avant `view`."
+  en: "Use `fromList` to send the IDs in order. Each token holds just one ID before `view`."
 debrief:
   fr: >
     Rachel détache les trois bons, A01, A03 et B02. Elle garde celui de B02 pour retourner au

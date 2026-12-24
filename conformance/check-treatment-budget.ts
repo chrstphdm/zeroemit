@@ -61,6 +61,9 @@ async function exercise(
   }
 }
 
+function renameSieve(source: string) {
+  return source.replace("treated.json", "sieved.json").replace("treated.json", "sieved.json");
+}
 const choose = readLevel("act-04-the-stations/08-choose-treatment.yaml");
 const line = "DIGEST(oil).view { meta, _f -> meta.id }";
 for (const [kind, cost, remaining, residues, ok] of [
@@ -78,7 +81,7 @@ for (const [kind, cost, remaining, residues, ok] of [
         kind === "separator"
           ? "separated = SEPARATE(oil)\n    separated.treated.view { meta, _f -> meta.id }"
           : "booms = BRAID(channel.of('hair_boom')).map { f -> new groovy.json.JsonSlurper().parseText(f.text) }.flatten()\n    absorbed = ABSORB(oil, booms)\n    absorbed.treated.view { meta, _f -> meta.id }";
-      return source.replace(line, replacement);
+      return renameSieve(source.replace(line, replacement));
     },
     { cost, remaining, residues, ok },
   );
@@ -90,7 +93,7 @@ await exercise(valley, "starter", (source) => source, { cost: 12, remaining: 113
 await exercise(
   valley,
   "starter",
-  (source) => source.replace(/separated = SEPARATE\(oil\)\n\s*separated\.treated/, "DIGEST(oil)"),
+  (source) => renameSieve(source).replace(/separated = SEPARATE\(oil\)\n\s*separated\.treated/, "DIGEST(oil)"),
   { cost: 6, remaining: 125, residues: 0, ok: true },
 );
 await exercise(

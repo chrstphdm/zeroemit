@@ -54,12 +54,10 @@ export function nativeTreatmentBudget(dir: string, spec: TreatmentBudgetSpec) {
       state: "success",
       exitCode: code,
     });
-    for (const name of ["treated.json", "residue.json", "booms.json", "culture.json", "compost.json"]) {
-      const path = directory + "/" + name;
-      if (paths.includes(relative + "/" + name)) {
-        assert(lstatSync(join(dir, path)).isFile());
-        files.push({ path, content: readFileSync(join(dir, path), "utf8") });
-      }
+    // Staged inputs are symlinks. Count all regular JSON outputs, including renamed ones.
+    for (const name of readdirSync(taskDir)) {
+      if (!name.endsWith(".json") || !lstatSync(join(taskDir, name)).isFile()) continue;
+      files.push({ path: directory + "/" + name, content: readFileSync(join(taskDir, name), "utf8") });
     }
   }
   return assessTreatmentBudget(spec, initial, tasks, files);

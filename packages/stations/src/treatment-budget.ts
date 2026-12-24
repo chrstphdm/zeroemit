@@ -112,11 +112,13 @@ export function assessTreatmentBudget(
       const reading = parseReading(raw),
         name = input.split("/").at(-1)!;
       const station =
-        /^station ([a-z_]+) --in ([A-Za-z0-9_.-]+) --out treated\.json(?: --residue residue\.json)?$/.exec(command);
+        /^station ([a-z_]+) --in ([A-Za-z0-9_.-]+) --out ([A-Za-z0-9_][A-Za-z0-9_.-]*\.json)(?: --residue residue\.json)?$/.exec(command);
       const boom =
-        /^station hair_boom --in ([A-Z][0-9]{2}\.json) --boom (boom-[1-9][0-9]*) --out treated\.json --residue residue\.json$/.exec(
+        /^station hair_boom --in ([A-Z][0-9]{2}\.json) --boom (boom-[1-9][0-9]*) --out ([A-Za-z0-9_][A-Za-z0-9_.-]*\.json) --residue residue\.json$/.exec(
           command,
         );
+      const output = (station ?? boom)?.[3];
+      if (!output || output === name || output === "residue.json") return fail();
       let expected: string,
         residue: string | null = null;
       if (station && isStationId(station[1]!) && station[2] === name) {
@@ -138,11 +140,11 @@ export function assessTreatmentBudget(
           stderr: () => {},
         });
         if (status !== 0) return fail();
-        expected = out["treated.json"]!;
+        expected = out[output]!;
         residue = out["residue.json"]!;
         application = task.process;
       } else return fail();
-      const actual = get(task.directory, "treated.json");
+      const actual = get(task.directory, output);
       if (actual !== expected) return fail();
       if (residue !== null) {
         const waste = get(task.directory, "residue.json");

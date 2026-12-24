@@ -11,6 +11,10 @@ const sample = (tile: string, oil: number) => tileJson({ tile, zone: tile[0]!, t
 
 // Independent surveys exercise the same workflow without changing the visible files.
 const surveys = new Map<string, Survey>([
+  ["one-then-fifty", {
+    files: { "map/tiles/README.txt": "Field notes" },
+    expected: ["A01", "A02", "A03", "A04", "B01", "B02", "B03", "B04"].map(id => `map/tiles/${id}.json`),
+  }],
   ["id-and-zone", {
     files: { "map/tiles/E02.json": sample("E02", 4) },
     expected: ["C01", "C02", "D01", "D02", "E01", "E02"].map(id => `${id} in zone ${id[0]}`),
@@ -37,9 +41,9 @@ const surveys = new Map<string, Survey>([
     expected: ["oil: A02 (A02.json)", "other: A03 (A03.json)", "other: B01 (B01.json)", "other: B02 (B02.json)"],
   }],
   ["the-land-register", {
-    files: { ...mission, "map/cadastre.csv": csv("tile,terrain", "B02,marsh", "A02,clay", "A03,rock", "B01,urban", "A01,sand") },
+    files: { ...mission, "map/cadastre.csv": csv("tile,terrain", "B02,marsh", "A02,clay", "A03,rock", "B01,clay", "A01,sand") },
     expected: ["A02: zone A, terrain clay (A02.json)", "A03: zone A, terrain rock (A03.json)",
-      "B01: zone B, terrain urban (B01.json)", "B02: zone B, terrain marsh (B02.json)"],
+      "B01: zone B, terrain clay (B01.json)", "B02: zone B, terrain marsh (B02.json)"],
   }],
   ["one-barrier-per-zone", {
     files: { "map/mission.csv": csv("tile,zone,priority", "A01,A,high", "B01,B,low", "B02,B,high", "B03,B,medium") },
@@ -56,7 +60,11 @@ const surveys = new Map<string, Survey>([
     expected: ["A03 with hair_boom", "A03 with oil_bacteria"],
   }],
   ["the-plot-report", {
-    files: mission, expected: ["[[A02, 4], [A03, 15], [B01, 25], [B02, 6]]"],
+    files: {
+      ...mission,
+      "map/tiles/A03.json": tileJson({ tile: "A03", zone: "A", terrain: "rock", pollutants: { metals: 12, forever: 4 } }),
+    },
+    expected: ["[[A02, 4], [A03, 16], [B01, 25], [B02, 6]]"],
   }],
   ["beach-readings", {
     files: {

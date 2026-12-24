@@ -32,16 +32,18 @@
   // second jump lands outside the newly measured viewport, reveal it again.
   function ensureVisible() {
     if (!view) return;
-    const { selection } = view.state;
-    requestAnimationFrame(() => {
-      if (!view || view.state.selection !== selection) return;
-      const { head } = selection.main;
+    const { main } = view.state.selection;
+    const recheck = (pass: number) => requestAnimationFrame(() => {
+      if (!view || !main.eq(view.state.selection.main)) return;
+      const { head } = main;
       const point = view.coordsAtPos(head);
       const frame = view.scrollDOM.getBoundingClientRect();
       if (!point || point.bottom <= frame.top || point.top >= frame.bottom) {
         view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
       }
+      if (!pass) recheck(1);
     });
+    recheck(0);
   }
 
   // Keep the original selection and viewport while previewing search results.

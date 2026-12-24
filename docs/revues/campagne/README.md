@@ -1,5 +1,7 @@
 # Revue Socrate de la campagne
 
+**Bêta 0.1.0-beta.1** · [Revue pédagogique des 37 niveaux jouables et contre-exemples du correcteur](pedagogie-beta1.md) · 24 décembre 2026
+
 Le 23 décembre 2026, le leader Claude a relu l’enquête, la session A a examiné les 48 missions de `c9f9536` en français et en anglais, la session B a confronté l’interface aux critères Impeccable. Cette synthèse intègre les contre-vérifications dans le code, les essais Chrome et la mission 10.3 livrée depuis. Aucun essai humain ne se déduit de ces contrôles.
 
 [Les 51 missions](niveaux.md) · [La vallée et le Flux](flux.md) · [L’interface de bureau](interface.md)

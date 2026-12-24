@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · 19, six ambiances de lieu (#202)
+
+Les six actes jouables changent de timbre et de rythme, de la valse du dépôt aux relevés nocturnes du centre. Les six MP3 originaux générés avec OpenAI Sound ajoutent 3,82 Mo au cache hors ligne. Le jeu ne décode que la piste de l’acte courant et ignore les décodages tardifs. Écoute des raccords, Chrome hors ligne, volume, silence, changement rapide, typage, architecture, build HD et 1 256 tests réussis. À faire écouter pendant une partie complète avant diffusion.
+
 ### 23 décembre 2026 · 19, certifier le raisonnement derrière les lignes (#211)
 
 [Revue des 37 missions](revues/campagne/certification.md). Le critère bilingue `practice` complète les lignes de 35 exercices. Les défis 4.8 et 5.5 gardent leurs objectifs ouverts. Pour 3.2, imprimer le bon texte ne valide plus la mission sans un tuple reliant la fiche et le fichier de la bonne ligne du CSV. Le jeu explique l’étape manquante après le rejeu dans la console. L’ordre des clés et les noms de variables restent libres. Aucun changement de syntaxe, de moteur, de score ni de trace. Les anciennes certifications restent acquises.

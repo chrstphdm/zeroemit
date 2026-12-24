@@ -1,4 +1,4 @@
-import { barSamples, renderBar, sampleRate, themes } from "./score-music.js";
+import { themes } from "./score-music.js";
 
 const key = "zeroemit:music:v1";
 
@@ -24,10 +24,14 @@ class Music {
   #master?: GainNode;
   #playing: Playing | undefined;
 
-  #play() {
+  #pending: AbortController | undefined;
+
+  async #play() {
     const ctx = this.#context;
-    const theme = themes.get(this.act);
+    const act = this.act;
+    const theme = themes.get(act);
     if (!ctx || !this.#master || this.#playing?.act === this.act) return;
+    if (this.#pending) return;
     if (this.#playing) {
       const { source, gain } = this.#playing;
       gain.gain.cancelScheduledValues(ctx.currentTime);
@@ -36,9 +40,21 @@ class Music {
       this.#playing = undefined;
     }
     if (!theme) return;
-    const samples = barSamples(theme);
-    const buffer = ctx.createBuffer(1, samples * theme.phrases.length, sampleRate);
-    for (let i = 0; i < theme.phrases.length; i++) buffer.copyToChannel(renderBar(theme, i), 0, i * samples);
+    const request = new AbortController();
+    this.#pending = request;
+    let buffer: AudioBuffer;
+    try {
+      const response = await fetch(theme.url, { signal: request.signal });
+      if (!response.ok) return;
+      buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+    } catch {
+      // A missing file, unsupported codec or cancelled request leaves gameplay intact.
+      return;
+    } finally {
+      if (this.#pending === request) this.#pending = undefined;
+    }
+    // decodeAudioData cannot be aborted, even when the player switches acts.
+    if (request.signal.aborted || this.act !== act || this.muted || document.hidden || ctx.state === "closed") return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
@@ -51,10 +67,16 @@ class Music {
     this.#playing = { act: this.act, source, gain };
   }
 
+  #cancelLoad() {
+    this.#pending?.abort();
+    this.#pending = undefined;
+  }
+
   #sync() {
     if (!this.available) return;
     try {
       if (this.muted || document.hidden) {
+        this.#cancelLoad();
         if (this.#context?.state === "running") void this.#context.suspend().catch(() => {});
         return;
       }
@@ -67,7 +89,7 @@ class Music {
       const ctx = this.#context;
       if (ctx.state !== "running") void ctx.resume().catch(() => {});
       this.#master!.gain.setTargetAtTime(this.volume / 100, ctx.currentTime, .02);
-      this.#play();
+      void this.#play().catch(() => { /* Keep the game playable without sound. */ });
     } catch {
       this.available = false;
       void this.#context?.close().catch(() => {});
@@ -75,6 +97,7 @@ class Music {
   }
 
   select(act: number) {
+    if (act !== this.act) this.#cancelLoad();
     this.act = act;
     if (this.#context) this.#sync();
   }
@@ -97,6 +120,7 @@ class Music {
     document.addEventListener("visibilitychange", () => { if (this.#context) this.#sync(); }, options);
     return () => {
       controller.abort();
+      this.#cancelLoad();
       void this.#context?.close().catch(() => {});
     };
   }

@@ -1,6 +1,7 @@
 // Run against the development campaign, including its offline cache.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { waitForOfflineReady } from "./offline-ready.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
 const root = new URL(process.env.GAME_URL ?? "http://127.0.0.1:4185/");
@@ -104,7 +105,7 @@ try {
   assert.match(await enter.innerText(), /Resume\s+1\.2/);
   await enter.click();
   assert.match(await code.innerText(), /a draft/);
-  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+  await waitForOfflineReady(page);
   await page.context().setOffline(true);
   await page.goto(root.href);
   await page.reload();

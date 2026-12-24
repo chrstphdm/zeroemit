@@ -8,30 +8,35 @@ title:
   en: The sieve goes on loan
 story:
   fr: >
-    Au bac, Charles aide Rachel à sangler le tamis sur une remorque. Son association
-    l’emprunte pour la journée, dans la vallée voisine. « Je t’ai envoyé `B01.json` et
-    `B02.json`. Pourquoi le chauffeur a deux caisses pour A01 ? » Le processus `SIEVE` vient du module
-    `modules/sieve.nf`. Ouvre ce fichier en lecture seule. Le tamis garde l’étiquette que le workflow `prepare` associe au
-    relevé. Elle ressort avec `treated.json`.
+    Au bac, Charles sangle le tamis sur une remorque pour la vallée voisine.
+    « J’ai envoyé `B01.json` et `B02.json`. Pourquoi une seule caisse, marquée A01 ? »
+    Ouvre `modules/sieve.nf` en lecture seule. Quelle paire attend le processus `SIEVE` ?
+    Dans `prepare`, `take:` déclare l’entrée `files`. Comme en 5.3, `.take(n)`
+    garde les n premiers éléments. Suis un fichier jusqu’à `batch.readings`,
+    la sortie nommée par `emit:`, puis jusqu’au tamis.
   en: >
-    At the ferry, Charles helps Rachel strap the sieve onto a trailer. His association
-    is borrowing it for a day in the next valley. “I sent you `B01.json` and
-    `B02.json`. Why does the driver have two crates for A01?” The `SIEVE` process comes from
-    the module `modules/sieve.nf`. Open this read-only file. The sieve keeps the label that the `prepare` workflow
-    pairs with the reading. It returns that label with
-    `treated.json`.
+    At the ferry, Charles straps the sieve onto a trailer for the next valley.
+    “I sent `B01.json` and `B02.json`. Why is there just one crate, marked A01?”
+    Open the read-only file `modules/sieve.nf`. What pair does the `SIEVE` process expect?
+    In `prepare`, `take:` declares the input `files`. As in 5.3, `.take(n)`
+    keeps the first n items. Trace a file to `batch.readings`, the output
+    named in `emit:`, then to the sieve.
 goal:
   fr: >
-    Dans `prepare`, donne à chaque relevé le nom de son fichier sans extension avant le passage dans `SIEVE`.
+    Corrige `prepare` pour envoyer à `SIEVE` chaque fichier avec son nom sans extension.
+    Si Charles ajoute `B03.json`, combien de tâches le même code lancera-t-il ?
   en: >
-    In `prepare`, label each reading with its filename without the extension before sending it to `SIEVE`.
+    Fix `prepare` to send every file to `SIEVE` with its name minus the extension.
+    If Charles adds `B03.json`, how many tasks will the same code launch?
 debrief:
   fr: >
     Charles envoie une photo des deux caisses à la descente du bac. B01 et B02.
-    Sur la seconde, quelqu’un a barré A01 au feutre. « Le chauffeur te remercie. »
+    Le même module a traité les deux fichiers et rendu chaque étiquette avec
+    son `treated.json`. « Le chauffeur te remercie. »
   en: >
     Charles sends a picture of two crates coming off the ferry. B01 and B02.
-    Someone has crossed out A01 on the second one in black marker. “The driver says thanks.”
+    The same module processed both files and returned each label with its
+    `treated.json`. “The driver says thanks.”
 concepts: [include, workflow, take, emit, tuple]
 map:
   threshold: 40
@@ -59,7 +64,7 @@ starter: |
       main:
       labelled = files.map { f -> [[id: 'A01'], f] }
       emit:
-      readings = labelled
+      readings = labelled.take(1)
   }
 
   workflow {
@@ -97,15 +102,15 @@ checks:
           }
   - practice:
       id: share-the-sieve
-      fr: "Envoie les paires produites dans `prepare` au module `SIEVE` fourni et lis ses sorties."
-      en: "Send the pairs built in `prepare` to the supplied `SIEVE` module and read its outputs."
+      fr: "Envoie les paires de `prepare` au processus `SIEVE` fourni et affiche ses résultats, même si les mesures changent et qu’un fichier s’ajoute."
+      en: "Send the pairs from `prepare` to the supplied `SIEVE` process and print its results even if the readings change and another file arrives."
 hints:
-  - fr: "Dans l’exemple sur `take` et `emit`, repère où le workflow transforme ses entrées. Chez toi, à quelle ligne de `prepare` les fichiers reçoivent-ils tous la même étiquette ?"
-    en: "In the `take` and `emit` example, find where the workflow processes its inputs. Which line in `prepare` gives every file the same label?"
-  - fr: "Le processus chargé par `include` attend une paire. Dans `prepare`, `take` reçoit le canal de fichiers, `main` forme les paires et `emit` les rend disponibles sous le nom `readings`."
-    en: "The process loaded by `include` expects a pair. In `prepare`, `take` receives the file channel, `main` builds the pairs and `emit` makes them available as `readings`."
-  - fr: "Pour le fichier B02.json, `f.baseName` vaut B02. Remplace la chaîne fixe de `id` par cette expression, sans guillemets."
-    en: "For B02.json, `f.baseName` gives B02. Replace the fixed string in `id` with that expression, without quotes."
+  - fr: "Après le lancement, ouvre le dossier de `SIEVE` dans Résultats. Compare le fichier préparé à l’étiquette dans la console. Combien de paires sortent de `prepare` ?"
+    en: "After running, open the `SIEVE` folder in Results. Compare the staged file with the label in the console. How many pairs leave `prepare`?"
+  - fr: "Dans `main:`, quelle expression donne la même étiquette à tous les fichiers ? Dans `emit:`, qu’est-ce qui empêche la deuxième paire d’atteindre `SIEVE` ?"
+    en: "In `main:`, which expression gives every file the same label? In `emit:`, what keeps the second pair from reaching `SIEVE`?"
+  - fr: "Dans `map`, remplace `'A01'` par `f.baseName`. Dans `emit:`, écris `readings = labelled` pour transmettre toutes les paires. Garde la section `take:`."
+    en: "In `map`, replace `'A01'` with `f.baseName`. In `emit:`, write `readings = labelled` to pass on every pair. Keep the `take:` section."
 solution: |
   include { SIEVE } from './modules/sieve'
 

@@ -1,13 +1,13 @@
 <script lang="ts">
   import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-  import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
-  import { groovy } from "@codemirror/legacy-modes/mode/groovy";
+  import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
   import { linter, lintGutter, setDiagnostics, setDiagnosticsEffect, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
   import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
   import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
   import type { Diagnostic } from "@zeroemit/sim";
   import { columnOffset, diagnosticWidth } from "../lib/editor-diagnostics.js";
+  import { nextflowSyntax } from "../lib/editor-syntax.js";
   import { onMount } from "svelte";
 
   interface Props {
@@ -27,6 +27,65 @@
   let host: HTMLDivElement;
   let view: EditorView | null = null;
   let followJump = false;
+
+  // A wrapped line can move outside the viewport as CodeMirror replaces
+  // estimated heights with measurements. Use the logical block in that case.
+  let jumpLine: number | null = null;
+  function trackLine() {
+    if (!view) return;
+    jumpLine = view.state.doc.lineAt(view.state.selection.main.head).number;
+    requestAnimationFrame(checkJump);
+  }
+
+  function stopTracking() {
+    followJump = false;
+    jumpLine = null;
+  }
+
+  function checkJump() {
+    if (!view || jumpLine === null) return;
+    const scroller = view.scrollDOM;
+    if (!scroller.clientHeight) return;
+    const block = view.lineBlockAt(view.state.selection.main.head);
+    const top = block.top + view.documentPadding.top;
+    if (top + block.height <= scroller.scrollTop || top >= scroller.scrollTop + scroller.clientHeight) {
+      scroller.scrollTop = top - scroller.clientHeight / 2;
+    }
+  }
+
+  // Keep the original selection and viewport while previewing search results.
+  export function checkpoint() {
+    if (!view) return;
+    const { state } = view;
+    const scroll = view.scrollSnapshot();
+    return {
+      state,
+      restore(focus = true, wasHidden = false) {
+        if (!view || view.state.doc !== state.doc) return;
+        if (focus) view.focus();
+        view.dispatch({ selection: state.selection, effects: scroll });
+        // Chrome may collapse the native caret at the start when a hidden
+        // contenteditable is shown. CodeMirror can still have the same model
+        // selection, so it has no selection change to write back to the DOM.
+        if (wasHidden && view.hasFocus) {
+          const { anchor, head } = state.selection.main;
+          const a = view.domAtPos(anchor);
+          const b = view.domAtPos(head);
+          view.dom.ownerDocument.getSelection()?.setBaseAndExtent(a.node, a.offset, b.node, b.offset);
+        }
+        if (focus) trackLine();
+        else stopTracking();
+      },
+    };
+  }
+
+  export function reveal({ from, to }: { from: number; to: number }, focus = true) {
+    if (!view) return;
+    const range = EditorSelection.range(from, to);
+    if (focus) view.focus();
+    view.dispatch({ selection: range, effects: EditorView.scrollIntoView(range, { y: "center" }) });
+    trackLine();
+  }
 
   /** Moves the cursor to a 1-based line and column, and focuses the editor. */
   export function goto(line: number, column: number): void {
@@ -136,7 +195,7 @@
           // The levels indent by 4; the Groovy mode would otherwise indent new lines by 2.
           indentUnit.of("    "),
           wrapping.of(wrap ? EditorView.lineWrapping : []),
-          StreamLanguage.define(groovy),
+          nextflowSyntax,
           syntaxHighlighting(highlight),
           lintGutter(),
           lintExtension,
@@ -149,11 +208,16 @@
           ]),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": label, "aria-describedby": "editor-help" }),
           EditorView.domEventHandlers({
-            wheel: () => { followJump = false; },
-            pointerdown: () => { followJump = false; },
+            wheel: stopTracking,
+            pointerdown: stopTracking,
           }),
           EditorView.updateListener.of((u) => {
-            if (u.selectionSet || u.docChanged || (u.focusChanged && !u.view.hasFocus)) followJump = false;
+            if (u.docChanged || (u.focusChanged && !u.view.hasFocus)) stopTracking();
+            if (u.selectionSet) {
+              followJump = false;
+              // Keyboard selection within the same line can precede its first paint.
+              if (jumpLine !== null && u.state.doc.lineAt(u.state.selection.main.head).number !== jumpLine) jumpLine = null;
+            }
             if (u.docChanged) {
               lintMarks = [];
               runMark = null;
@@ -166,9 +230,12 @@
     });
     // CodeMirror resizes its content when long lines enter the viewport.
     const scroller = view.scrollDOM;
+    scroller.addEventListener("scroll", checkJump);
     const observer = new ResizeObserver(entries => {
       onoverflow(scroller.scrollWidth > scroller.clientWidth + 1);
-      // A late Flow preview can shrink the editor after goto has already scrolled.
+      // A Flow preview or a window resize can hide the search hit without a
+      // scroll event. Keep following the line until the user moves away.
+      checkJump();
       if (followJump && view?.hasFocus && entries.some(entry => entry.target === scroller)) {
         view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main, { y: "center" }) });
       }
@@ -176,8 +243,10 @@
     observer.observe(scroller);
     observer.observe(view.contentDOM);
     return () => {
+      scroller.removeEventListener("scroll", checkJump);
       observer.disconnect();
       view?.destroy();
+      view = null;
     };
   });
 

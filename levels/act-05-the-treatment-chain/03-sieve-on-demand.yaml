@@ -8,17 +8,18 @@ title:
   en: Two passes for three tiles
 story:
   fr: >
-    La station mobile rejoint seule les arrêts validés par Rachel. Sur la route de A01
-    à A04, trois relevés dépassent 40 unités de plastique. Les deux premiers auront
-    droit au tamis ce matin. Rachel lance la tournée avec `--threshold 40 --budget 2`.
-    Dès A02, la station fait demi-tour. Où le script applique-t-il encore les
-    consignes d’hier ?
+    Sur la route de A01 à A04, trois relevés dépassent 40 unités de plastique.
+    Rachel réserve le tamis aux deux premiers avec `--threshold 40 --budget 2`.
+    Pourtant, la station fait demi-tour dès A02. Dans `params`, la ligne
+    `threshold: Integer = 60` déclare un paramètre de lancement entier qui vaut
+    60 par défaut. Quel seuil s’applique aujourd’hui ? Et si Rachel fournit
+    seulement `--budget 3` ?
   en: >
-    The mobile station drives itself to the stops Rachel approves. Along the route
-    from A01 to A04, three readings exceed 40 units of plastic. The first two get a
-    pass through the sieve this morning. Rachel starts the run with `--threshold 40
-    --budget 2`. The station turns back right after A02. Where is the script still
-    using yesterday’s settings?
+    Along the route from A01 to A04, three readings exceed 40 units of plastic.
+    Rachel reserves the sieve for the first two with `--threshold 40 --budget 2`.
+    Yet the station turns back right after A02. In `params`, the line
+    `threshold: Integer = 60` declares an integer launch parameter with a default
+    of 60. Which threshold applies today? What if Rachel supplies only `--budget 3`?
 goal:
   fr: >
     Lis le seuil et le budget dans `params` pour `filter` et `take`. Conserve les valeurs par défaut.
@@ -26,13 +27,13 @@ goal:
     Read the threshold and budget from `params` for `filter` and `take`. Keep the defaults.
 debrief:
   fr: >
-    A01 est pile au seuil. Le tamis passe sur A02 et A03, qui descendent à 10 et 5. A04
-    attendra le prochain crédit. Rachel peut changer la tournée au lancement sans réécrire le
-    pipeline.
+    Avec le seuil de 40, A01 est pile à la limite. Le tamis passe sur A02 et A03,
+    qui descendent à 10 et 5. Avec seulement `--budget 3`, le seuil reste à 60.
+    Seules A02 et A04 le dépassent. Rachel économise un passage.
   en: >
-    A01 is right at the threshold. The sieve visits A02 and A03, bringing them down to 10 and
-    5. A04 will have to wait for another credit. Rachel can change the route at launch
-    without rewriting the pipeline.
+    With a threshold of 40, A01 is right on the line. The sieve visits A02 and A03,
+    bringing them down to 10 and 5. With only `--budget 3`, the threshold stays
+    at 60. Only A02 and A04 exceed it. Rachel saves a trip.
 concepts: [params, filter, take, process]
 launch:
   params: {threshold: 40, budget: 2}
@@ -108,8 +109,8 @@ checks:
       fr: "Garde 60 et 1 dans le bloc `params`. Fais passer les fichiers par `filter` et `take`, puis affiche les sorties du tamis."
       en: "Keep 60 and 1 in the `params` block. Pass the files through `filter` and `take`, then display the sieve outputs."
 hints:
-  - fr: "Lis la section sur les valeurs par défaut. Si Rachel ne change que le budget, quel seuil le script doit-il appliquer ? Cherche ensuite ce que lit `take`."
-    en: "Read the section on default values. If Rachel changes only the budget, which threshold should the script use? Then check what `take` reads."
+  - fr: "Le bloc `params` décrit les options de lancement. Dans `filter`, `def plastics` déclare une variable locale pour le relevé en cours. Quels nombres le workflow utilise-t-il encore directement ?"
+    en: "The `params` block declares launch options. Inside `filter`, `def plastics` declares a local variable for the current reading. Which numbers does the workflow still use directly?"
   - fr: "Le bloc `params` fixe les valeurs par défaut. Les options de Rachel les remplacent pour ce lancement. Lis chaque valeur avec `params` suivi d’un point et de son nom."
     en: "The `params` block sets defaults. Rachel’s options override them for this run. Read each value with `params` followed by a dot and its name."
   - fr: "Dans le workflow, utilise `plastics > params.threshold` puis `.take(params.budget)`."

@@ -6,6 +6,8 @@
   import { t, type Lang } from "../lib/i18n.js";
   import type { RunOutcome } from "../lib/sim-client.js";
   import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
+  import { channelHint } from "../lib/channel-diagnostics.js";
+  import { emptyOutputHint } from "../lib/empty-output.js";
   import { runHint } from "../lib/run-guidance.js";
   import { tick } from "svelte";
   import Icon from "./Icon.svelte";
@@ -39,10 +41,15 @@
     if (outcome === null || running) return;
     // A long runtime message can fill the short console. Its location link
     // immediately precedes the recovery hint, including on a replay.
-    const tupleError = result?.error && runHint(result.error, source) === "pathInsteadOfTuple";
-    if (tupleError && projection?.errorVisible === false) return;
-    const target = tupleError ? ".err + .explain" : ".err";
-    void tick().then(() => out?.querySelector(target)?.scrollIntoView({ block: "nearest" }));
+    const hint = result?.error && runHint(result.error, source);
+    const showHint = result?.error?.kind === "unsupported" || hint === "pathInsteadOfTuple" || hint === "taskInputFile" || hint === "taskOutputFile";
+    if (showHint && projection?.errorVisible === false) return;
+    const target = showHint ? ".err + .explain" : ".err";
+    void tick().then(() => {
+      out?.querySelector(target)?.scrollIntoView({ block: "nearest" });
+      // Keep the link and the beginning of a long hint together on short screens.
+      if (showHint) out?.querySelector(".err .where")?.scrollIntoView({ block: "nearest" });
+    });
   });
   /** The line `view` is printing in the Flow band stays in view. */
   $effect(() => {
@@ -128,7 +135,7 @@
               <button type="button" class="where" onclick={() => result?.error && ongoto(result.error.line, result.error.column)}>{filename}:{result.error.line}:{result.error.column}</button>
             {/if}
           </p>
-          <p class="explain"><Rich text={t(lang, runHint(result.error, source), { line: result.error.line })} /></p>
+          <p class="explain"><Rich text={channelHint(result.error, lang) ?? t(lang, runHint(result.error, source), { line: result.error.line })} /></p>
         {/if}
         {#if projection?.pending}
           {#if lines.length === 0}<p class="hint">{t(lang, "consolePending")}</p>{/if}
@@ -136,7 +143,12 @@
           <p class="hint">{t(lang, "consolePartial")}</p>
           <details><summary>{t(lang, "consoleFull")}</summary><pre>{result?.stdout.join("\n")}</pre>{#if result?.error}<p class="err">{result.error.message}</p>{/if}</details>
         {:else if lines.length === 0 && errors.length === 0 && !result?.error}
-          <p class="hint">{t(lang, "consoleNothing")}</p>
+          {@const hint = result && emptyOutputHint(result, lang)}
+          {#if hint}
+            <p class="explain" role="status"><Rich text={hint} /></p>
+          {:else}
+            <p class="hint">{t(lang, "consoleNothing")}</p>
+          {/if}
         {/if}
       {/key}
     {/if}

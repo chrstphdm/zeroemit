@@ -12,12 +12,14 @@ story:
     Au magasin, Rachel ouvre le catalogue de l’atelier, `agents.csv`. Dans la colonne
     `target`, deux lignes indiquent `oil`. « Tu veux essayer un agent au dépôt et
     l’autre sur B03 ? Avec 42 unités d’huile sur A01 et 15 sur B03, comment tu les
-    compares ? » L’atelier attend le programme des essais.
+    compares ? » Avant de lancer les essais, note les paires à prévoir
+    pour A01 puis pour B03. Combien de lignes attends-tu en tout ?
   en: >
     At the supply store Rachel opens the workshop catalogue, `agents.csv`. Two rows
     have `oil` in the `target` column. “You want to try one agent at the depot and the
     other at B03? With 42 units of oil at A01 and 15 at B03, how will you
-    compare them?” The workshop is waiting for the trial plan.
+    compare them?” Before you run the trials, list the pairs you need
+    for A01 and then for B03. How many lines do you expect in all?
 goal:
   fr: "Avec `combine`, associe les deux agents à chaque arrêt où il y a de l’huile."
   en: "Use `combine` to pair each oil treatment with each stop with oil."
@@ -80,10 +82,10 @@ checks:
       fr: "Choisis les agents par leur cible avant de comparer les essais avec `combine`. L’ordre du catalogue peut changer."
       en: "Select agents by target and compare trials with `combine`. The catalogue order can change."
 hints:
-  - fr: "Le premier exemple de `combine` donne six paires à partir de trois nombres et deux mots. Si chaque arrêt reçoit tout le catalogue, quels agents inutiles l’équipe va-t-elle emporter ?"
-    en: "The first `combine` example produces six pairs from three numbers and two words. If every stop gets the whole catalogue, which agents would the team carry for no reason?"
-  - fr: "`oily.combine(agents)` rend chaque paire mise à plat : `[meta, reading, agent]`."
-    en: "`oily.combine(agents)` returns each pair flattened: `[meta, reading, agent]`."
+  - fr: "Le catalogue ne porte aucun numéro de tuile. Quels noms d’agents dois-tu retrouver à la fois sur la fiche d’A01 et sur celle de B03 ?"
+    en: "The catalogue has no tile IDs. Which agent names should appear on both the A01 and B03 trial sheets?"
+  - fr: "Deux arrêts × deux agents donnent quatre essais. Garde les lignes qui ciblent `oil`, puis extrais le nom de l’agent. `oily.combine(agents)` émet alors `[meta, reading, agent]` pour chaque essai."
+    en: "Two stops × two agents give four trials. Keep the rows targeting `oil`, then extract each agent’s name. Now `oily.combine(agents)` emits `[meta, reading, agent]` for each trial."
   - fr: "`.filter { row -> row.target == 'oil' }.map { row -> row.agent }` sur les agents, puis `oily.combine(agents).view { meta, _reading, agent -> \"${meta.id} with ${agent}\" }`."
     en: "`.filter { row -> row.target == 'oil' }.map { row -> row.agent }` on the agents, then `oily.combine(agents).view { meta, _reading, agent -> \"${meta.id} with ${agent}\" }`."
 solution: |

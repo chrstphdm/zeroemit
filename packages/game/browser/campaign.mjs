@@ -1,6 +1,7 @@
 // The map is a view of existing campaign progress, not another save.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { waitForOfflineReady } from "./offline-ready.mjs";
 import { loadPack } from "@zeroemit/levels/node";
 
 const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
@@ -81,7 +82,7 @@ try {
     assert.equal(await dialog.locator(".pin:enabled").count(), 2);
     await pins.nth(1).click();
     await page.locator(".head .num").filter({hasText:"1.2"}).waitFor();
-    await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+    await waitForOfflineReady(page);
     await page.context().setOffline(true);
     await page.reload();
     await button.click();

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.6 (2026-12-24)
+
+### Browser campaign
+
+* Search the editor, go to a line, jump to a definition and return to the call site while offline. Keep the search result visible when the editor shrinks.
+* Diagnose silent channels, likely typos and supported alternatives to native Nextflow syntax in the console.
+* Connect sieve outputs, inspect staged files and reuse the station module on new inputs. Compare treatment costs, workflow dependencies and CSV matching strategies in French and English.
+* This update includes the editor changes from beta 5, which was not deployed separately.
+
 ## 0.1.0-beta.4 (2026-12-24)
 
 ### Browser campaign

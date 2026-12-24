@@ -13,19 +13,21 @@ story:
     Le carnet de bord `branches.csv` indique l’ouest (`west`) ou l’est (`east`).
     Le labo a rendu ses mesures dans `samples.csv` au fur et à mesure des analyses.
     Charles a recopié les deux premières lignes côte à côte. « L01 avec L05 ?
-    Ça ne colle pas. » Avec `mix`, combien de jetons attends-tu pour les six sites ?
-    Si le résultat de L05 arrive en dernier, comment retrouver son bras de rivière ?
+    Ça ne colle pas. » Avant de lancer le programme, combien de lignes attends-tu
+    avec `mix` pour les deux fichiers de six sites ? Combien en veux-tu pour L05 ?
+    Quel opérateur retrouvera le bras de L05 même si sa mesure arrive en dernier ?
   en: >
     “We’ve only got one boat tomorrow,” says Rachel. “Which river would you go up?”
     The crew numbered three sites on each branch, starting at the confluence.
     The boat log, `branches.csv`, marks each site as `west` or `east`.
     The lab sent its readings in `samples.csv` as the results came in.
     Charles copied the first row from each sheet side by side.
-    “L01 with L05? That can’t be right.” With `mix`, how many tokens do you expect
-    for six sites? If the L05 result arrives last, how can you tell which branch it belongs to?
+    “L01 with L05? That can’t be right.” Before you run the code, how many lines
+    do you expect from `mix` with six sites in each file? How many do you need for L05?
+    Which operator will find the right branch for L05 even if its reading comes last?
 goal:
-  fr: "Prépare les mesures du labo avec `map`. Avec `join`, réunis dans l’ordre le numéro, le bras et la mesure de chaque site."
-  en: "Prepare the lab readings with `map`. Use `join` to show each site ID, branch and reading in that order."
+  fr: "Affiche une ligne par site avec son numéro, son bras de rivière et sa mesure, dans cet ordre."
+  en: "Print one line per site with its ID, branch and reading, in that order."
 debrief:
   fr: >
     À l’est, de L04 à L06, les polluants éternels passent de 13 à 11 unités en
@@ -81,13 +83,13 @@ checks:
   - uses_operator: join
   - practice:
       id: fork-survey
-      fr: "Relie les deux CSV à `join`. Retrouve le bras indiqué dans le fichier, même si les équipes changent de rive."
-      en: "Feed both CSV files into `join`. Look up the branch in the file even when crews switch banks."
+      fr: "Retrouve le bras de chaque site dans le carnet, même si les équipes changent de rive ou si le labo change l’ordre des lignes."
+      en: "Look up each site’s branch in the log even if the crews switch banks or the lab reorders the rows."
 hints:
-  - fr: "Cherche les deux lignes de L05 dans la console. L’une est une paire, l’autre une ligne du CSV avec ses noms de colonnes. Dans l’exemple de `join`, où se trouve la clé commune ?"
-    en: "Find both L05 lines in the console. One is a pair, the other a CSV row with named fields. In the `join` example, where does the shared key go?"
-  - fr: "Regarde le `map` de `branches`. Fais une paire comparable du côté de `samples`, avec le même numéro en tête et la mesure en second. `mix` laisse les deux paires séparées."
-    en: "Look at the `map` on `branches`. Build a matching pair on `samples`, with the same ID first and the reading second. `mix` keeps those pairs separate."
+  - fr: "Lance le programme. `mix` laisse les 12 lignes séparées. Retrouve les deux lignes de L05 dans la console. L’une est une paire, l’autre porte les noms des colonnes. Quelle valeur partagent-elles ?"
+    en: "Run the code. `mix` keeps all 12 rows separate. Find both L05 lines in the console. One is a pair, the other has column names. Which value do they share?"
+  - fr: "Au cadastre, `join` cherchait la même clé en tête de chaque paire. Regarde le `map` de `branches`. Comment former une paire avec le numéro et la mesure dans `samples` ?"
+    en: "At the land registry, `join` looked for the same key at the start of each pair. Look at the `map` on `branches`. How can you make a pair from the ID and reading in `samples`?"
   - fr: "Après le `splitCsv` de `samples`, ajoute `.map { row -> [row.tile, row.forever] }`. Termine par `branches.join(samples).view()`."
     en: "After the `splitCsv` on `samples`, add `.map { row -> [row.tile, row.forever] }`. Finish with `branches.join(samples).view()`."
 solution: |
@@ -102,4 +104,5 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/reference/operator#mix
+  - https://docs.seqera.io/nextflow/reference/operator#combine
   - https://docs.seqera.io/nextflow/reference/operator#join

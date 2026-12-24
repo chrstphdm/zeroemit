@@ -15,7 +15,11 @@
 
   let { checks, results, lang, pending }: Props = $props();
 
-  function title(check: Check): string {
+  // On the second encounter the player chooses how to match the two CSV files.
+  const chooseMatch = $derived(checks.some(c => "practice" in c &&
+    (c.practice.id === "fork-survey" || c.practice.id === "bridge-evidence")));
+
+  function title(check: Check, satisfied: boolean): string {
     if ("practice" in check) return check.practice[lang];
     if ("launch_view" in check) {
       const { launch, extra_tile } = check.launch_view;
@@ -38,7 +42,10 @@
     if ("task_resources" in check) return t(lang,"checkTaskResources",{n:check.task_resources.count});
     if ("task_concurrency" in check) return t(lang, "checkTaskConcurrency", {name:check.task_concurrency.process, n:check.task_concurrency.max_forks});
     if ("task_outputs" in check) return t(lang, "checkTaskOutputs", { name: check.task_outputs.name, n: check.task_outputs.contents.length });
-    if ("uses_operator" in check) return t(lang, "checkUses", { op: check.uses_operator });
+    if ("uses_operator" in check) {
+      if (chooseMatch && !satisfied && check.uses_operator === "join") return t(lang, "checkMatchKey");
+      return t(lang, "checkUses", { op: check.uses_operator });
+    }
     if ("not_uses" in check) return t(lang, "checkNotUses", { op: check.not_uses });
     if ("exit" in check) return t(lang, check.exit === "success" ? "checkExitSuccess" : "checkExitError");
     return t(lang, "checkUnsupported");
@@ -66,7 +73,7 @@
             <span class="mark">
               {#if r === null}<Icon name="dot" />{:else if r.ok}<Icon name="check" />{:else}<Icon name="cross" />{/if}
             </span>
-            <span><Rich text={title(check)} /></span>
+            <span><Rich text={title(check, r?.ok === true)} /></span>
             {#if r}<span class="state">{#if r?.kind === "task-retry"}{r.attempts}/2 · {/if}{#if r?.kind === "task-request"}{r.matched}/{r.total} · {/if}{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{t(lang, r.ok ? "passed" : "failed")}</span>{/if}
           </p>
           {#if r?.kind === "queue-window" && !r.ok && r.configured !== undefined && "queue_window" in check}

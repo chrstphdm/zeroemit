@@ -88,8 +88,18 @@ it.each([
 
 it("5.2 changes the number of slips in the single delivery", () => {
   const { starter, solution, play } = lesson("gather-the-booms");
-  const deliveries = (code: string) => play(code).result.taskDiagnostics
-    ?.filter(task => task.process === "COMPOST").map(task => task.staged.length);
-  expect(deliveries(starter)).toEqual([1]);
-  expect(deliveries(solution)).toEqual([3]);
+  const delivery = (code: string) => {
+    const { result } = play(code);
+    const tasks = result.taskDiagnostics!.filter(task => task.process === "COMPOST");
+    expect(tasks).toHaveLength(1);
+    const { input, inputPaths = [input], staged } = tasks[0]!;
+    const slips = result.producedFiles!.filter(f => f.output === "residue").map(f => f.path);
+    expect(slips).toHaveLength(3);
+    expect(inputPaths).toHaveLength(staged.length);
+    expect(new Set(inputPaths).size).toBe(staged.length);
+    for (const path of inputPaths) expect(slips).toContain(path);
+    return staged;
+  };
+  expect(delivery(starter)).toEqual(["soaked.json"]);
+  expect(delivery(solution)).toEqual(["soaked1.json", "soaked2.json", "soaked3.json"]);
 });

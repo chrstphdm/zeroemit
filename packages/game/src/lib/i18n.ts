@@ -141,9 +141,20 @@ const UI = {
     en: "Check the profile’s executor and the resources requested in the simulated queue.",
   },
   wordWrap: { fr: "Retour visuel à la ligne", en: "Word wrap" },
+  findInFile: { fr: "Rechercher dans le fichier", en: "Find in file" },
+  findMode: { fr: "Mode de navigation", en: "Navigation mode" },
+  findText: { fr: "Texte", en: "Text" },
+  findLine: { fr: "Ligne", en: "Line" },
+  findSymbol: { fr: "Définition", en: "Definition" },
+  findBack: { fr: "Revenir à l’appel", en: "Back to call" },
+  findMissing: { fr: "Aucune définition locale pour ce nom. Place le curseur sur un appel et appuie sur F12.", en: "No local definition for this name. Place the cursor on a call and press F12." },
+  findNone: { fr: "Aucun résultat", en: "No matches" },
+  findPrevious: { fr: "Occurrence précédente", en: "Previous match" },
+  findNext: { fr: "Occurrence suivante", en: "Next match" },
+  findGo: { fr: "Aller à la sélection", en: "Go to selection" },
   editorHelp: {
-    fr: "Ctrl+Entrée (⌘+Entrée sur Mac) lance le code. Alt+Z active ou désactive le retour visuel à la ligne. Échap puis Tab pour sortir de l'éditeur.",
-    en: "Ctrl+Enter (⌘+Enter on Mac) runs the code. Alt+Z toggles word wrap. Escape then Tab to leave the editor.",
+    fr: "Ctrl+Entrée (⌘+Entrée sur Mac) lance le code. Alt+Z active ou désactive le retour visuel à la ligne. Ctrl+F (⌘+F sur Mac) recherche dans le fichier. Ctrl+G atteint une ligne. F12 ouvre la définition, Alt+← revient à l’appel. Échap puis Tab pour sortir de l'éditeur.",
+    en: "Ctrl+Enter (⌘+Enter on Mac) runs the code. Alt+Z toggles word wrap. Ctrl+F (⌘+F on Mac) finds text. Ctrl+G goes to a line. F12 opens a definition, Alt+← goes back. Escape then Tab to leave the editor.",
   },
   plot: { fr: "La parcelle", en: "The plot" },
   plotHelp: { fr: "Les relevés du niveau. Survole une tuile pour le détail.", en: "This level's readings. Hover a tile for the detail." },
@@ -183,6 +194,38 @@ const UI = {
   consolePartial: { fr: "Chronologie incomplète : seules les sorties observées sont rejouées.", en: "Incomplete timeline: only observed output is replayed." },
   consoleFull: { fr: "Résultat complet hors rejeu", en: "Full result outside replay" },
   consoleNothing: { fr: "Le code n'a rien affiché.", en: "The code printed nothing." },
+  channelSpelling: {
+    fr: "Vérifie l’orthographe. Voulais-tu écrire `{name}` ?",
+    en: "Check the spelling. Did you mean `{name}`?",
+  },
+  channelUnknown: {
+    fr: "Le jeu ne reconnaît pas ce nom. Compare-le aux exemples de la mission, majuscules comprises.",
+    en: "The game doesn’t recognize this name. Check it against the mission examples, including capitalization.",
+  },
+  emptyPathSource: {
+    fr: "Dans le Flux, `fromPath` n’émet aucun chemin (ligne {line}). Compare le dossier et le motif aux fichiers de la mission.",
+    en: "In Flow, `fromPath` emits no paths (line {line}). Compare the folder and pattern with the mission files.",
+  },
+  emptyTaskSource: {
+    fr: "Dans le Flux, `fromPath` n’émet aucun chemin (ligne {line}). Compare le motif aux fichiers de la mission. Combien de tâches prévois-tu avec cette entrée ?",
+    en: "In Flow, `fromPath` emits no paths (line {line}). Compare the pattern with the mission files. How many tasks do you expect with this input?",
+  },
+  emptyFilter: {
+    fr: "Dans le Flux, `filter` écarte toutes les entrées (ligne {line}, {n} → 0). Compare un jeton écarté à la condition.",
+    en: "In Flow, `filter` drops every input (line {line}, {n} → 0). Compare a discarded token with the condition.",
+  },
+  emptyMap: {
+    fr: "Dans le Flux, examine un jeton écarté par `map` (ligne {line}, {n} → 0). La closure renvoie toujours `null`, que `map` n’émet pas.",
+    en: "In Flow, inspect a token discarded by `map` (line {line}, {n} → 0). The closure always returns `null`, which `map` skips.",
+  },
+  emptyCsvMap: {
+    fr: "Dans le Flux, `map` écarte chaque résultat `null` (ligne {line}, {n} → 0). Examine un jeton écarté. Si tu lis une colonne, compare son nom à l’en-tête du CSV.",
+    en: "In Flow, `map` skips each `null` result (line {line}, {n} → 0). Inspect a discarded token. If you read a column, check its name against the CSV header.",
+  },
+  channelNoView: {
+    fr: "Des jetons arrivent au bout du Flux sans affichage. Pour les lire dans la console, relie `view` au canal à observer.",
+    en: "Tokens reach the end of Flow without being printed. To see them in the console, connect `view` to the channel you want to inspect.",
+  },
   checks: { fr: "Vérifications", en: "Checks" },
   checksPending: { fr: "pas encore lancé", en: "not run yet" },
   expected: { fr: "Sortie attendue", en: "Expected output" },
@@ -201,6 +244,7 @@ const UI = {
   checkExtraTile: { fr: "{title} · ajout de {tile}", en: "{title} · {tile} added" },
   checkDefaultView: { fr: "Sortie de `view` sans options de lancement", en: "`view` output without launch options" },
   checkLaunchView: { fr: "Sortie de `view` avec `{options}`", en: "`view` output with `{options}`" },
+  checkMatchKey: { fr: "Une correspondance par identifiant commun aux deux fichiers", en: "One match per ID shared by both files" },
   checkUses: { fr: "Le code appelle `{op}`", en: "The code calls `{op}`" },
   checkNotUses: { fr: "Le code n'utilise pas `{op}`", en: "The code does not use `{op}`" },
   checkExitSuccess: { fr: "Le lancement se termine sans erreur", en: "The run ends without an error" },
@@ -241,6 +285,38 @@ const UI = {
   processOutput: {
     fr: "Dans le jeu, garde le résultat de l’appel dans une variable. Lis la sortie sur cette variable, par exemple `result.view()` ou `result.treated.view()` si la sortie se nomme `treated`. Appelle le processus une seule fois.",
     en: "In the game, store the result of the call in a variable. Read the output from that variable, for example `result.view()` or `result.treated.view()` for an output named `treated`. Call the process only once.",
+  },
+  maxForksLiteral: {
+    fr: "Dans le simulateur, écris directement un entier positif après `maxForks`, sans calcul. Relance pour vérifier le pic de tâches simultanées.",
+    en: "In the simulator, write a positive whole number directly after `maxForks`, without a calculation. Run again to check the peak number of concurrent tasks.",
+  },
+  sharedThreshold: {
+    fr: "Le simulateur attend un canal pour `threshold`. Au départ, `channel.value` partage le seuil connu. `first()` lit la première référence de culture émise.",
+    en: "The simulator expects a channel for `threshold`. In the starter code, `channel.value` shares a known threshold. `first()` reads the first culture ID emitted.",
+  },
+  pathInterpolation: {
+    fr: "Dans la commande du tamis, le simulateur ne lit pas `.name`. Quel paramètre `path` désigne déjà le fichier de cette tâche ?",
+    en: "The simulator cannot read `.name` in the sieve command. Which `path` input already points to this task’s file?",
+  },
+  taskOutputFile: {
+    fr: "Le tamis a tourné. Compare le fichier écrit après `--out` avec le nom déclaré dans `output:`. Nextflow cherche ce nom dans le dossier de chaque tâche.",
+    en: "The sieve ran. Compare the filename after `--out` with the one declared in `output:`. Nextflow looks for that name in each task directory.",
+  },
+  taskInputFile: {
+    fr: "Ouvre le dossier `work` de la tâche en échec. Compare le fichier demandé dans `.command.sh` aux fichiers reçus par cette tâche.",
+    en: "Open the failed task’s `work` directory. Compare the file requested in `.command.sh` with the files staged for this task.",
+  },
+  collectPaths: {
+    fr: "Le simulateur attend un seul paramètre dans la closure de `collect`. Dans le code de départ, `map` extrait déjà le chemin de chaque tuple de `absorbed.residue`.",
+    en: "The simulator expects one parameter in the `collect` closure. In the starter code, `map` already extracts the path from each tuple in `absorbed.residue`.",
+  },
+  moduleSuffix: {
+    fr: "Le fichier fourni s’appelle `modules/sieve.nf`. Dans le jeu, écris son chemin sans le suffixe `.nf` dans `include`. Garde tes modifications dans `prepare`.",
+    en: "The supplied file is named `modules/sieve.nf`. In the game, omit the `.nf` suffix from its path in `include`. Keep your edits to `prepare`.",
+  },
+  missingModule: {
+    fr: "Ce module ne fait pas partie des fichiers fournis. Vérifie le dossier et le nom du module dans `include`.",
+    en: "This module is missing from the supplied files. Check the directory and module name in `include`.",
   },
   pathInsteadOfTuple: {
     fr: "Le processus reçoit un chemin seul. Dans le Flux, cherche le tuple attendu par `input` avec la fiche puis le chemin.",

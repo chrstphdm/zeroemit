@@ -94,6 +94,28 @@ it.each([
   attempt(id, solution.replace(before, after), false);
 });
 
+it("5.4 needs both a reusable label and the whole channel from prepare", () => {
+  const { id, starter, solution, files, checks } = lessons.find(l => l.id === "share-the-sieve")!;
+  const labelOnly = starter.replace("'A01'", "f.baseName");
+  for (const seed of [0, 3, 10, 19]) {
+    const play = (code: string) => runLevel({ code, files, checks, seed });
+    const first = play(starter);
+    expect(first.result.status).toBe("success");
+    expect(first.result.taskDiagnostics).toMatchObject([{ process: "SIEVE", state: "success" }]);
+    expect(first.result.viewLines).toEqual([expect.stringMatching(/^A01: [69]$/)]);
+    expect(play(labelOnly).result.viewLines).toHaveLength(1);
+    expect(play(starter.replace(".take(1)", "")).result.viewLines.toSorted()).toEqual(["A01: 6", "A01: 9"]);
+    expect(play(solution).checks.every(check => check.ok)).toBe(true);
+  }
+  attempt(id, labelOnly.replace(".take(1)", ".take(2)"), false);
+  attempt(id, solution.replace("id: f.baseName", "id: f.baseName == 'B01' ? 'B01' : 'B02'"), false);
+  // A correct extra line without a third task must not count as reusing the module.
+  attempt(id, solution.replace("SIEVE(batch.readings)", "SIEVE(batch.readings.filter { m, _f -> m.id != 'B03' })")
+    .replace("    batch = prepare(", "    channel.fromPath('map/tiles/B03*.json').view { _f -> 'B03: 8' }\n    batch = prepare("), false);
+  attempt(id, solution.replace(/labelled = files.map.*/, "labelled = files")
+    .replace("readings = labelled", "readings = labelled.map { f -> [[id: f.baseName],f] }"), true);
+});
+
 it("3.1 checks the exact boundary rather than a condition giving the same stops today", () => {
   const lesson = lessons.find(l => l.id === "skip-clean-tiles")!;
   attempt(lesson.id, lesson.solution.replace("> 10", ">= 10"), false);

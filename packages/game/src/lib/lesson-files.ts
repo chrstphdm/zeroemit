@@ -31,11 +31,13 @@ export function lessonFiles(id: string, files: Record<string, string>, run: RunR
   if (!run?.producedFiles) return docs;
   const outputs = run.producedFiles;
   if (id === "first-treatment" || id === "separate-residue" || id === "willow-sample") {
-    const site = id === "willow-sample" ? "M01" : "A01";
+    const sites = id === "first-treatment" ? ["A01", "A02"] : [id === "willow-sample" ? "M01" : "A01"];
     const names = id === "separate-residue" ? ["treated.json", "residue.json"] : ["treated.json"];
-    for (const name of names) {
-      const parts = outputs.filter(f => f.input === `/launch/map/tiles/${site}.json` && f.path.endsWith("/" + name));
-      if (parts.length === 1) docs.push({ name: site + " · " + name, parts });
+    for (const site of sites) {
+      for (const name of names) {
+        const parts = outputs.filter(f => f.input === `/launch/map/tiles/${site}.json` && f.path.endsWith("/" + name));
+        if (parts.length === 1) docs.push({ name: site + " · " + name, parts });
+      }
     }
   }
   // The same filename in two task directories denotes two different files.

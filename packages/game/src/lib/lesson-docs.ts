@@ -22,6 +22,8 @@ const topics: Record<string, string | Record<Lang, string>> = {
   "reference/process/directives/max-forks#usage": "maxForks",
   "process#naming-outputs": { fr: "Sorties nommées avec emit", en: "Naming outputs with emit" },
   "workflow#channels-and-values": { fr: "Canaux et valeurs", en: "Channels and values" },
+  "process#output-files-path": { fr: "Fichiers en sortie avec path", en: "File outputs with path" },
+  "cache-and-resume#work-directory": { fr: "Reprise et dossier work", en: "Resuming from work" },
   "process#input-files-path": { fr: "Fichiers en entrée avec path", en: "File inputs with path" },
   "process#multiple-inputs": { fr: "Processus à plusieurs entrées", en: "Multiple process inputs" },
   "process#multiple-input-files": { fr: "Listes de fichiers en entrée", en: "Multiple input files" },

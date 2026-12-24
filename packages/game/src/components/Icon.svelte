@@ -1,6 +1,6 @@
 <script lang="ts" module>
   /** Authored icons: one 16px grid, 1.75 stroke, round caps. */
-  export type IconName = "check" | "cross" | "play" | "lock" | "wrap" | "reset" | "hint" | "arrow" | "dot" | "pause" | "step" | "end" | "expand" | "shrink" | "shuffle" | "download" | "upload";
+  export type IconName = "search" | "check" | "cross" | "play" | "lock" | "wrap" | "reset" | "hint" | "arrow" | "dot" | "pause" | "step" | "end" | "expand" | "shrink" | "shuffle" | "download" | "upload";
 </script>
 
 <script lang="ts">
@@ -8,7 +8,10 @@
 </script>
 
 <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" focusable="false" class="icon">
-  {#if name === "check"}
+  {#if name === "search"}
+    <circle cx="6.6" cy="6.6" r="4.8" fill="none" stroke="currentColor" stroke-width="1.75" />
+    <path d="M10 10l4.3 4.3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+  {:else if name === "check"}
     <path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
   {:else if name === "cross"}
     <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />

@@ -66,6 +66,13 @@ const surveys = new Map<string, Survey>([
     },
     expected: ["[[A02, 4], [A03, 16], [B01, 25], [B02, 6]]"],
   }],
+  ["share-the-sieve", {
+    files: {
+      "map/tiles/B01.json": tileJson({ tile: "B01", zone: "B", terrain: "sand", pollutants: { plastics: 40 } }),
+      "map/tiles/B03.json": tileJson({ tile: "B03", zone: "B", terrain: "sand", pollutants: { plastics: 80 } }),
+    },
+    expected: ["B01: 4", "B02: 6", "B03: 8"],
+  }],
   ["beach-readings", {
     files: {
       "map/beaches.csv": csv("tile,plastics,forever", "K03,8,11", "K01,4,0", "K06,5,8", "K04,6,12", "K05,9,10", "K02,3,7"),
@@ -108,11 +115,13 @@ export function checkInvestigation(
   id: string,
   files: Readonly<Record<string, string>>,
   execute: (files: Record<string, string>) => RunResult,
+  verify?: (result: RunResult) => boolean,
 ): boolean {
   const survey = surveys.get(id);
   if (!survey) return false;
   const result = execute({ ...files, ...survey.files });
   if (result.status !== "success" || result.viewLines.length !== survey.expected.length) return false;
+  if (verify && !verify(result)) return false;
   if (survey.ordered) return survey.expected.every((line, i) => line === result.viewLines[i]);
   const actual = [...result.viewLines].sort();
   return [...survey.expected].sort().every((line, i) => line === actual[i]);

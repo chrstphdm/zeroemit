@@ -14,7 +14,10 @@ story:
     Sur la tablette, `drone.csv` retrace la remontée du saule vers le pont,
     de N01 à N06. À chaque arrêt, le drone a noté la mesure du jour
     (`forever`) et la plus forte mesure des tournées précédentes (`previousMax`).
-    Rachel veut retourner là où vous venez de battre un record.
+    Rachel veut revoir les sites où le record vient de tomber.
+    `splitCsv` lit du texte. Que va afficher `println(['9' > '10', 9 > 10])` ?
+    Essaie cette ligne au début du `workflow`, puis retire-la. À quoi servent
+    les deux appels à `toInteger()` ?
   en: >
     The drone comes back to the boat with a little yellow boot in its basket.
     Rachel tips out the water. “You lost the left one too.” What you remember
@@ -22,7 +25,10 @@ story:
     On the tablet, `drone.csv` traces the trip upstream from the willow
     towards the bridge, from N01 to N06. At each stop the drone logged today’s
     reading (`forever`) and the highest one from earlier trips (`previousMax`).
-    Rachel wants to revisit the places where you just set a new record.
+    Rachel wants to revisit the sites where you just set a record.
+    `splitCsv` reads text. What will `println(['9' > '10', 9 > 10])` print?
+    Try that line at the start of the `workflow`, then remove it.
+    What do the two calls to `toInteger()` do?
 goal:
   fr: "Filtre les relevés du drone pour ne garder que ceux qui dépassent le précédent maximum du site."
   en: "Filter the drone readings to keep only those above the previous high for that site."
@@ -77,8 +83,8 @@ checks:
 hints:
   - fr: "Compare les deux mesures de chaque ligne de `drone.csv`. Sur quel site le drone a-t-il seulement égalé le record ? Ce site apparaît-il dans la console ?"
     en: "Compare the two readings on each row of `drone.csv`. Where did the drone only match the record? Does that site appear in the console?"
-  - fr: "Compare `>` et `>=` dans la documentation. Lequel laisse passer une égalité ? `splitCsv` lit du texte. Garde `toInteger()` pour comparer des nombres."
-    en: "Compare `>` and `>=` in the docs. Which one lets a tie through? `splitCsv` reads text. Keep `toInteger()` to compare numbers."
+  - fr: "En comparant le texte, on lit d’abord les premiers caractères. Le 9 vient après le 1 de 10. Avec `toInteger()`, on compare les nombres et 9 est inférieur à 10. Lequel de `>` et `>=` laisse passer une égalité ?"
+    en: "Text comparison starts with the first character. The 9 comes after the 1 in 10. With `toInteger()`, you compare numbers and 9 is less than 10. Which of `>` and `>=` lets a tie through?"
   - fr: "Dans `filter`, remplace `>=` par `>` pour exclure les égalités."
     en: "In `filter`, replace `>=` with `>` to exclude ties."
 solution: |

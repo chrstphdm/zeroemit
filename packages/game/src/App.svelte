@@ -22,6 +22,7 @@
   import { projectTreatedTiles, projectResidueStock } from "./lib/treated-tiles.js";
   import RcBiomeView from "./components/RcBiomeView.svelte";
   import DepartureBand from "./components/DepartureBand.svelte";
+  import EditorNavigation from "./components/EditorNavigation.svelte";
   import Editor from "./components/Editor.svelte";
   import Flow from "./components/Flow.svelte";
   import Icon from "./components/Icon.svelte";
@@ -178,6 +179,7 @@
   let codeNow = $state("");
   let supplied = $state("");
   let suppliedLine = $state(0);
+  let suppliedMatch = $state<{ from: number; to: number }>();
   const documents = $derived(Object.keys(current.files).filter(name => name === "main.nf" || name === "nextflow.config" || /^modules\/[^/]+\.nf$/.test(name)));
   const editorLabel = $derived(t(lang, current.editable === "main.nf" ? "editor" : "profileEditor"));
   /** The plan of the code in the editor, from a silent run after each clean lint. */
@@ -556,6 +558,7 @@
   }
 
   async function goToCode(line: number, column: number, pipeline = false): Promise<void> {
+    suppliedMatch = undefined;
     suppliedLine = pipeline ? line : 0;
     supplied = pipeline && current.editable !== "main.nf" ? "main.nf" : "";
     await tick();
@@ -772,7 +775,7 @@
     <section class="code" id="editor-section" aria-label={editorLabel}>
       <div class="file">
         {#if documents.length || examples.length}
-          <select class="fname" aria-label={t(lang, "openFile")} bind:value={supplied} onchange={() => (suppliedLine = 0)}>
+          <select class="fname" aria-label={t(lang, "openFile")} bind:value={supplied} onchange={() => { suppliedLine = 0; suppliedMatch = undefined; }}>
             <option value="">{current.editable}</option>
             {#each documents as file}
               <option value={file}>{file}</option>
@@ -784,6 +787,10 @@
         {:else}
           <span class="fname">{current.editable}</span>
         {/if}
+        {#key `${current.key}:${loads}`}
+          <EditorNavigation {lang} {editor} {say} files={current.files} bind:supplied bind:suppliedLine bind:match={suppliedMatch}
+            enabled={!selectedExample} mac={MAC} draft={codeNow} />
+        {/key}
         {#if !supplied}
           <button
             type="button"
@@ -821,10 +828,15 @@
           </div>
         {/key}
       {:else if supplied && current.files[supplied]}
+        {@const source = current.files[supplied] ?? ""}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling of a read-only document) -->
         <div class="supplied" role="region" aria-label={supplied} tabindex="0">
           <p>{t(lang, "readOnly")} · {supplied}</p>
-          <pre>{#each (current.files[supplied] ?? "").split(/(?<=\n)/) as row, i}{#if suppliedLine === i + 1}<mark>{row}</mark>{:else}{row}{/if}{/each}</pre>
+          {#if suppliedMatch}
+            <pre>{source.slice(0, suppliedMatch.from)}<mark>{source.slice(suppliedMatch.from, suppliedMatch.to)}</mark>{source.slice(suppliedMatch.to)}</pre>
+          {:else}
+            <pre>{#each source.split(/(?<=\n)/) as row, i}{#if suppliedLine === i + 1}<mark>{row}</mark>{:else}{row}{/if}{/each}</pre>
+          {/if}
         </div>
       {/if}
       {#key `${current.key}:${loads}`}
@@ -1409,6 +1421,8 @@
     border-bottom: 1px solid var(--hair);
   }
 
+  .file:has(:global(.find-bar)) > :is(.fname, .pill) { display: none; }
+
   .file .pill {
     height: 30px;
     padding-inline: 9px;
@@ -1457,6 +1471,11 @@
 
   .file:has(select) { padding-inline: 0 8px; gap: 5px; }
   .file:has(select) button:not(.wrap) { padding-inline: 9px; white-space: nowrap; }
+
+  @media (max-width: 1200px) {
+    .file:has(select) button:not(.wrap) { padding-inline: 5px; }
+    .file:has(select) .fname { padding-inline: 6px; }
+  }
 
   .file .wrap {
     flex: none;

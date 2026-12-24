@@ -50,6 +50,36 @@ try {
     await page.locator(".success").waitFor();
     assert.equal(await page.locator(".cm-lint-marker").count(), 0);
 
+    const next = async () => {
+      await page.locator("button.solution").click();
+      await page.locator(".success-actions button").click();
+    };
+    await open("skip-clean-tiles");
+    await next();
+    await page.waitForURL("**/#/the-mission-sheet");
+    const broken = answer("the-mission-sheet").trimEnd().replace(/\.view \{(.*)\}/, ".view($1)");
+    const wrap = page.getByRole("button", { name: lang === "fr" ? "Retour visuel à la ligne" : "Word wrap" });
+    await enter(broken);
+    for (const enabled of [false, true]) {
+      if (enabled) await wrap.click();
+      assert.equal(await wrap.getAttribute("aria-pressed"), String(enabled));
+      await run.click();
+      await page.locator(".feedback.error").waitFor();
+      const arrow = page.locator(".cm-lintRange-error");
+      assert.equal(await arrow.innerText(), "->");
+      assert.equal(await arrow.evaluate(el => getComputedStyle(el).fontVariantLigatures), "none");
+      const diagnostic = page.locator(".console .err");
+      assert.equal(await diagnostic.evaluate(el => getComputedStyle(el).fontVariantLigatures), "none");
+      assert.match(await diagnostic.innerText(), /Unexpected input: '->'/);
+      assert.match(await page.locator(".console .explain").innerText(), lang === "fr" ? /accolades/ : /braces/);
+      const link = page.locator(".console .where");
+      if (enabled) await link.press("Enter");
+      else await link.click();
+      await page.locator(".cm-content:focus").waitFor();
+      assert.equal(await editor.innerText(), broken);
+      if (process.env.RC_SCREENSHOTS) await page.screenshot({path: process.env.RC_SCREENSHOTS + "/arrow-" + lang + "-" + enabled + ".png"});
+    }
+
     assert.deepEqual(errors, []);
     await page.close();
     console.log(lang, "editor checks passed");

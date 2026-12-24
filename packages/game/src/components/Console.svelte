@@ -2,6 +2,7 @@
   import type { Diagnostic, RunResult } from "@zeroemit/sim";
   import type { ConsoleProjection } from "../lib/console-replay.js";
   import { describeOutput, type ReferenceResolver } from "../lib/console-output.js";
+  import { misplacedViewArrow } from "../lib/editor-diagnostics.js";
   import { t, type Lang } from "../lib/i18n.js";
   import type { RunOutcome } from "../lib/sim-client.js";
   import { RUN_TIMEOUT_S } from "../lib/sim-client.js";
@@ -112,7 +113,9 @@
             {d.message}
           </p>
         {/each}
-        {#if errors.length > 0}<p class="explain">{t(lang, "lintErrors")}</p>{/if}
+        {#if errors.length > 0}
+          <p class="explain"><Rich text={t(lang, errors.some(d => misplacedViewArrow(source, d)) ? "viewClosure" : "lintErrors")} /></p>
+        {/if}
         {#if result?.error && (projection === null || projection.errorVisible)}
           <p class="err">
             {#if failedProcess}
@@ -257,6 +260,8 @@
   }
 
   .err {
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
     margin-top: 6px;
     color: var(--term-fault);
     white-space: pre-wrap;

@@ -233,6 +233,10 @@ const UI = {
   lineMissing: { fr: "absente", en: "missing" },
   passed: { fr: "réussie", en: "passed" },
   failed: { fr: "échouée", en: "failed" },
+  viewClosure: {
+    fr: "Après `view`, remplace les parenthèses par des accolades `{ }` autour du bloc (closure).",
+    en: "After `view`, replace the parentheses with braces `{ }` around the block (closure).",
+  },
   lintErrors: { fr: "Le code ne compile pas : corrige l'erreur soulignée.", en: "The code does not compile: fix the underlined error." },
   processOutput: {
     fr: "Dans le jeu, garde le résultat de l’appel dans une variable. Lis la sortie sur cette variable, par exemple `result.view()` ou `result.treated.view()` si la sortie se nomme `treated`. Appelle le processus une seule fois.",

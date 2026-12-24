@@ -7,6 +7,7 @@
   import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
   import type { Diagnostic } from "@zeroemit/sim";
+  import { columnOffset, diagnosticWidth } from "../lib/editor-diagnostics.js";
   import { onMount } from "svelte";
 
   interface Props {
@@ -31,7 +32,7 @@
     if (view === null) return;
     const doc = view.state.doc;
     const at = doc.line(Math.min(Math.max(line, 1), doc.lines));
-    const pos = Math.min(at.from + Math.max(column - 1, 0), at.to);
+    const pos = at.from + columnOffset(at.text, column);
     view.dispatch({ selection: EditorSelection.cursor(pos), scrollIntoView: true });
     view.focus();
   }
@@ -96,11 +97,9 @@
   function toRange(state: EditorState, d: Diagnostic): { from: number; to: number } {
     const doc = state.doc;
     const line = doc.line(Math.min(Math.max(d.line, 1), doc.lines));
-    const from = Math.min(line.from + Math.max(d.column - 1, 0), line.to);
-    // Underline the word at the position, or one character.
-    const rest = doc.sliceString(from, line.to);
-    const word = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest)?.[0].length ?? 1;
-    return { from, to: Math.min(from + word, line.to) };
+    const from = line.from + columnOffset(line.text, d.column);
+    const width = diagnosticWidth(doc.sliceString(from, line.to), d);
+    return { from, to: Math.min(from + width, line.to) };
   }
 
   onMount(() => {

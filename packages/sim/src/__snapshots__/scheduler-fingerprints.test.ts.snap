@@ -7,6 +7,11 @@ exports[`scheduler fingerprints (recorded from main, ADR 0029) > also covers the
     "8d489c0f67aa0f07b20e0490975ae6e09d6dc92c241025f3f68c9dbd2cfbcc34",
     "e334f9c043bbcf8cba5ed0e3ac2b79972dd7e464a1e9f34c2cfee60076df9b7b",
   ],
+  "first-treatment": [
+    "f7bdeabd524abd777262b8b36631fa546c436bda1e8f91ed09d2f6628b2b853e",
+    "f7bdeabd524abd777262b8b36631fa546c436bda1e8f91ed09d2f6628b2b853e",
+    "f7bdeabd524abd777262b8b36631fa546c436bda1e8f91ed09d2f6628b2b853e",
+  ],
   "fork-survey": [
     "d4a92617616d8cbb21e1dc9a173e8ab9e9fb6c66c378984127a74e57859f53ef",
     "582bf4a2b554b6f79804fc4ae16f31fcfa56e4243c8da502f9c96bd3df04c9e8",
@@ -16,6 +21,11 @@ exports[`scheduler fingerprints (recorded from main, ADR 0029) > also covers the
     "69b3876800a7483824252efc3e45b2db6cbf138a68f37bbec866e5a95853fc56",
     "ed81a20e184944f2c0f6de487d81092173a2211a893d84f50653a45610ee513b",
     "b023f4595b37bce41363cba4b7312aa75d9d659515053347e4fb6018c4bbc9af",
+  ],
+  "share-the-sieve": [
+    "bb3bf28b9b609dfe6b46ace915f52efc9979be72094731d6d5496e949e37d094",
+    "0652953d2a7b1a89fdb479251c9cfa562234004517fa820ad67e80077c38162d",
+    "ae8fe2a5efbf9017d50604a225d842813d35bed36aaa7a8c3859c7d5a26b2fce",
   ],
 }
 `;

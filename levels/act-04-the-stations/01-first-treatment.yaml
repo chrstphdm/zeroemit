@@ -8,19 +8,19 @@ title:
   en: Pink fragments
 story:
   fr: >
-    Les éclats roses pris dans les racines échappent aux pinces des bénévoles. Rachel
-    t’envoie deux relevés exportés de sa tablette, `A01.json` et `A02.json`. Le
-    process `SIEVE` décrit un passage au tamis. Chaque relevé doit déclencher une
-    tâche. Dans la vue Flux, les deux fichiers filent droit à la console. Le tapis
-    reste à l’arrêt. Pour suivre un traitement, garde le résultat de l’appel dans
-    une variable. C’est elle qui reçoit les fichiers produits.
+    Les pinces des bénévoles n’attrapent pas les éclats roses coincés dans les
+    racines. Rachel t’envoie deux relevés, `A01.json` et `A02.json`. Dans le Flux,
+    ils filent droit à la console. Le tamis reste à l’arrêt.
+    En 1.4, la fonction `total` renvoyait un nombre pour une fiche. Ici, un seul
+    appel au processus `SIEVE` déclenche une tâche par fichier reçu. Garde son
+    canal de sortie dans une variable. Combien de fichiers traités y passeront ?
   en: >
-    The volunteers can’t pick the pink fragments out of the roots with their grabbers.
-    Rachel sends two readings from her tablet, `A01.json` and `A02.json`. The `SIEVE`
-    process describes a pass through the sieve. Each reading should trigger one task.
-    In the Flow view both files go straight to the console. The belt stands still.
-    To follow a treatment, save the result of the call in a variable. That variable
-    receives the output files.
+    The volunteers can’t reach the pink fragments caught in the roots with their
+    grabbers. Rachel sends two readings, `A01.json` and `A02.json`. In Flow, both
+    go straight to the console. The sieve sits idle.
+    In 1.4, the `total` function returned a number for one reading. Here, a single
+    call to the `SIEVE` process starts one task per incoming file. Save its output
+    channel in a variable. How many treated files will pass through it?
 goal:
   fr: "Passe `readings` à `SIEVE` et lis sa sortie avec `view`."
   en: "Pass `readings` to `SIEVE` and use `view` to read its output."

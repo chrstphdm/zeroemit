@@ -70,12 +70,13 @@ it("1.6 distinguishes the invalid increment from the non-blocking implicit param
 });
 
 it.each([
+  ["first-treatment", "SIEVE", 0, 2],
   ["braid-enough", "ABSORB", 2, 3],
   ["share-the-culture", "BIOREMEDIATE", 1, 3],
 ] as const)("%s predicts the task count without assuming an arrival order", (id, name, before, after) => {
   const { starter, solution, play } = lesson(id);
   const count = (code: string) => play(code).result.taskSchedules?.find(s => s.process === name)
-    ?.events.filter(e => e.phase === "start").length;
+    ?.events.filter(e => e.phase === "start").length ?? 0;
   expect(count(starter)).toBe(before);
   expect(count(solution)).toBe(after);
 });

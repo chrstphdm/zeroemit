@@ -38,6 +38,10 @@ for (const lang of ["fr", "en"] as const) {
     const raw = starter.replace("fromPath", "fromFilePairs").replace("*.json", pattern);
     expect(play(raw).result.viewLines.toSorted()).toEqual(["A01", "A02", "B01"].map(id =>
       `[${id}, [map/pairs/${id}_after.json, map/pairs/${id}_before.json]]`));
+    const first = level.story[lang].match(/`(readings\[0\])`/)?.[1];
+    expect(first).toBeDefined();
+    const indexed = raw.replace(".view()", `.map { _tile, readings -> ${first}.name }.view()`);
+    expect(play(indexed).result.viewLines.toSorted()).toEqual(["A01_after.json", "A02_after.json", "B01_after.json"]);
   });
 
   it(`4.8 traces the active input first in the ${lang} hint`, () => {

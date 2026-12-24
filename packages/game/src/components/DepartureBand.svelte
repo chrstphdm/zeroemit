@@ -143,8 +143,7 @@
 <section class="band" aria-labelledby="plot-title" bind:this={section}>
   <div class="head">
     <div>
-      <h2 id="plot-title">{t(lang, "plot")}</h2>
-      <p class="meta"><span class="mono">{tiles.length}</span> {t(lang, tiles.length > 1 ? "tiles" : "tile")}</p>
+      <h2 class="visually-hidden" id="plot-title">{t(lang, "plot")}</h2>
       {#if route}<p class="route">{route}</p>{/if}
     </div>
     <p class="score" class:zero={shown === 0}>
@@ -227,26 +226,12 @@
     margin-bottom: 12px;
   }
 
-  h2 {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .meta {
-    margin-top: 2px;
-    font-size: 13px;
-    color: var(--mute);
-  }
 
   .route {
     margin-top: 4px;
     font-size: 13px;
     color: var(--ink2);
     text-wrap: pretty;
-  }
-
-  .mono {
-    font-family: var(--font-code);
   }
 
   /* The plot's pollution as a score to bring down to 0. */

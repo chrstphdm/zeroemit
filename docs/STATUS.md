@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · 19, lecture de la mission et fenêtres d’acte (#214)
+
+Sur #215, les ouvertures et les clôtures quittent la colonne de droite. Première lecture automatique puis relecture depuis l’acte. Le départ avec Rachel intègre l’ouverture de 1.1 en fin de prologue. Sortie et critères passent en tête de mission avec leurs compteurs. Parcelle et Flux repliables, le rejeu replié fournit toute la console. Chrome FR et EN, 37 missions avec et sans aide hors ligne, import, relecture des 12 scènes, quatre tailles de panneaux, rendus HD et tests clavier. Architecture, typage, Svelte, build HD et 1 256 tests réussis. Lancer Vitest séparément des parcours Chrome avec rendu logiciel pour éviter les dépassements de délai. Vérifier la lisibilité et la durée d’écoute auprès des testeurs avant diffusion.
+
 ### 24 décembre 2026 · 19, six ambiances de lieu (#202)
 
 Les six actes jouables changent de timbre et de rythme, de la valse du dépôt aux relevés nocturnes du centre. Les six MP3 originaux générés avec OpenAI Sound ajoutent 3,82 Mo au cache hors ligne. Le jeu ne décode que la piste de l’acte courant et ignore les décodages tardifs. Écoute des raccords, Chrome hors ligne, volume, silence, changement rapide, typage, architecture, build HD et 1 256 tests réussis. À faire écouter pendant une partie complète avant diffusion.

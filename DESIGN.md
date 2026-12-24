@@ -237,7 +237,7 @@ Plan isométrique (ADR 0021, brief `docs/13-parcelle-isometrique.md`, maquette #
 - **Titre** (600, 20px, 1.2) : titre de l'acte dans la liste, titre du succès.
 - **Objectif** (500, 17px, 1.35, 75ch max) : la phrase d'objectif en tête.
 - **Corps** (400, 15px, 1.5) : briefing (1.6, 68ch max), boutons.
-- **Titre de panneau** (600, 14px) : Briefing, La parcelle, Indices, Attendu, Console, Vérifications. Noms de niveaux en 14px.
+- **Titre de panneau** (600, 14px) : Briefing, La parcelle, Indices, Console. Les deux titres Sortie attendue et Vérifications passent à 17px. Noms de niveaux en 14px.
 - **Méta** (13px, sourdine) : compteurs, états, coûts ; 12px pour terrains et légende.
 - **Code** (Mono 14px dans l'éditeur ; console et lignes attendues Mono 13px/22px).
 
@@ -253,7 +253,7 @@ Seule capitale de l'interface : le mot « certifiée » du tampon (600, 13px, 0.
 
 Avec la bande Flux, la colonne gauche devient une pile de deux blocs de papier sur le fond (écart 8px, padding `8px 0 0 8px`, coin haut gauche arrondi à 10px) : Flux au-dessus, code dessous, en `32fr / 68fr` avec des minimums de 180 et 358px. Sur un bureau court, le plan peut descendre à 154px pour garder 200px de code et 96px de console. Le lancement conserve cette répartition. « Agrandir le flux » passe à `60fr / 40fr` (minimums de 240 et 258px) et le corps à `minmax(0, 2fr) minmax(360px, 1fr)` : le flux prend aussi de la largeur à la colonne droite. Les deux bascules glissent en 0.45s `--ease-out`. Le plan SVG s'ajuste à la largeur de la bande, jamais au-dessus de sa taille réelle ni sous 80 % ; au-delà, la scène défile.
 
-Colonne droite : panneaux de papier empilés sur le fond, séparés par 8px de fond et non par des filets ; ordre succès (quand il existe), briefing, parcelle, indices, attendu, diagnostics de tâches, vérifications (absent quand le niveau n'a pas de règle). Colonne gauche : le Flux (quand il existe), l'éditeur, puis la console accrochée dessous, séparée par une poignée de 7px. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
+La colonne droite empile des panneaux de papier séparés par 8px de fond. Le score éventuel précède la sortie attendue, les vérifications, les diagnostics de tâches, le briefing, la parcelle et les indices. Les sections sans données sont absentes. Colonne gauche : le Flux (quand il existe), l'éditeur, puis la console accrochée dessous, séparée par une poignée de 7px. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
 
 Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (« bureau seulement »). Comme un zoom réduit aussi la largeur, l'avis propose « Continuer quand même » (pilule de papier pleine, anneau de focus blanc) : la grille garde alors 1100 × 600px au minimum et la page défile. Le choix dure le temps de la session (WCAG 1.4.4).
 
@@ -284,7 +284,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Rail et liste.** Rail d'encre de 72px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte ; un acte jouable est un bouton (survol : voile blanc à 10 %, anneau de focus blanc, car la teinte d'acte est trop sombre sur l'encre). Liste de 240px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux défilants de 44px minimum (36px sur bureau court) (numéro Mono, nom, état : check vert, cadenas sourdine). Pied de liste, sous un filet : « Ta progression » (14px, 600), une phrase en sourdine 13px, Exporter et Importer en pilules discrètes de 32px sur deux colonnes égales, puis le sélecteur FR/EN.
 
-**Boîte de dialogue.** `<dialog>` modale, seulement quand un choix détruit des données (l'import qui remplace) : papier, rayon 10px, `--shadow-pop`, fond voilé d'encre à 32 %. Titre 20px, un tableau de deux lignes entre filets, une explication en encre 2, puis les actions à droite : Annuler sans contour, l'action destructive en pilule à contour, le choix sûr en pilule d'encre pleine, focalisé à l'ouverture. Jamais de vert : ce n'est pas l'action principale du jeu.
+**Import de progression.** `<dialog>` modale quand un choix détruit des données (l’import qui remplace) : papier, rayon 10px, `--shadow-pop`, fond voilé d'encre à 32 %. Titre 20px, un tableau de deux lignes entre filets, une explication en encre 2, puis les actions à droite : Annuler sans contour, l'action destructive en pilule à contour, le choix sûr en pilule d'encre pleine, focalisé à l'ouverture. Jamais de vert : ce n'est pas l'action principale du jeu.
 
 **Opérateurs dans l’éditeur.** Désactiver les ligatures et les variantes contextuelles de JetBrains Mono pour que chaque caractère de `->`, `!=` et `<=` reste visible.
 
@@ -296,9 +296,9 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Indices.** Chaque indice payé est une ligne repliable : numéro Mono à la teinte d'acte, « Indice n », coût en sourdine, chevron. L'indice qu'on vient de payer s'ouvre déplié ; tous sont repliés à l'arrivée sur le niveau. Replier et rouvrir ne coûte rien et ne se sauvegarde pas.
 
-**Attendu.** Les lignes que le niveau attend (`stdout` ou `view`), dans la colonne de droite, à côté de la console. Sous le titre, la source et l'ordre en Jost 13px encre 2 (« Dans la console, dans cet ordre », « Affiché par `view`, dans n'importe quel ordre ») ; à droite, « pas encore lancé » en sourdine, puis le compte « 1/2 justes », vert foncé quand tout est juste, rouge sinon. Chaque ligne : une icône 14px (point sourdine, check vert foncé, croix rouge) et la ligne en Mono 13px/22px, toujours en encre, car la ligne attendue est la cible, jamais la faute. Sous une ligne fausse, « obtenu : » (Jost 13px encre 2) puis la ligne obtenue en Mono encre 2, en retrait suspendu ; le premier caractère qui diffère porte le lavis de faute, le rouge et un soulignement de 2px. Une ligne trop courte finit par une case vide de 1ch soulignée de rouge. Les lignes en trop sont comptées en rouge (« 1 ligne obtenue en trop, à voir dans la console »). Pour un lecteur d'écran, chaque ligne commence par « juste : » ou « fausse : ».
+**Sortie attendue.** Les lignes que le niveau attend (`stdout` ou `view`) sont regroupées sur fond lavé en haut de la colonne, sous le score quand celui-ci est présent. Sous le titre, la source et l'ordre en Jost 13px encre 2 (« Dans la console, dans cet ordre », « Affiché par `view`, dans n'importe quel ordre ») ; à droite, « pas encore lancé » en sourdine, puis le compte « 1/2 justes », vert foncé quand tout est juste, rouge sinon. Chaque ligne : une icône 14px (point sourdine, check vert foncé, croix rouge) et la ligne en Mono 13px/22px, toujours en encre, car la ligne attendue est la cible, jamais la faute. Sous une ligne fausse, « obtenu : » (Jost 13px encre 2) puis la ligne obtenue en Mono encre 2, en retrait suspendu ; le premier caractère qui diffère porte le lavis de faute, le rouge et un soulignement de 2px. Une ligne trop courte finit par une case vide de 1ch soulignée de rouge. Les lignes en trop sont comptées en rouge (« 1 ligne obtenue en trop, à voir dans la console »). Pour un lecteur d'écran, chaque ligne commence par « juste : » ou « fausse : ».
 
-**Vérifications.** Les règles seulement (opérateur utilisé ou non, fin du lancement). Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »).
+**Vérifications.** Le titre annonce le nombre de critères, puis le compte des réussites. Les titres « Sortie attendue » et « Vérifications » permettent de replier les détails et de conserver les compteurs. Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »).
 
 **Indices.** Numéro Mono à la teinte de l'acte, texte 14px, coût à droite ; filet pointillé entre deux indices ; chaque indice se pose à l'ouverture.
 
@@ -326,11 +326,21 @@ Le haut-parleur apparaît près du choix de langue dans le prologue, en haut à 
 
 Sous le saule en 8.4, la même coque orange porte une botte jaune. En 8.5, les deux portoirs sur le parapet rappellent les deux groupes de trois prélèvements. Ces deux images sont fixes. Après une tournée complète en 8.5, le bilan repliable sous les vérifications compare l’essai à trois profils, y compris si le budget est dépassé. La durée et le coût simulés sont chiffrés et utilisent des échelles séparées. Toute modification du brouillon masque la comparaison précédente.
 
+### Récit d’acte
+
+Le bandeau de l’acte porte un livre ouvert et « Ouverture ». « Clôture » ou « Épilogue » apparaît après la certification de la dernière mission. Le clic ouvre une fenêtre de papier de 640px avec une vue du lieu, un titre de 24px, un passage du manifeste en 17px (15px sur écran bas), une action et une croix. L’encre du voile laisse voir le jeu. Le mouvement réduit supprime l’entrée animée. Échap ferme la fenêtre. La relecture ramène le focus au bouton qui l’a ouverte.
+
+La première arrivée au début de l’acte présente le récit une fois. Si le joueur vient de terminer le prologue, le texte fait partie de l’écran avec Rachel. Au dernier niveau, la première certification ouvre la conclusion après le rejeu. Le bouton de clôture permet aussi d’y aller directement depuis un rejeu en pause.
+
 ### Carte de campagne
 
 Sur ordinateur, le bouton « Carte » dans la liste des niveaux ouvre une fenêtre au-dessus de l’éditeur. Le dessin de la vallée reste fixe. Le tracé de la tournée se lit en pointillés pour les étapes à venir et en trait plein à partir d’une mission certifiée. Les numéros relient chaque étape à son titre dans le carnet de droite. Le point bleu cerclé marque la position actuelle, le cadenas une mission verrouillée et la coche une certification. Les compteurs des actes reflètent les certifications locales. On peut consulter un autre acte sans quitter son niveau.
 
+Le chevron de « La parcelle » regroupe le panorama HD, les tuiles accessibles, la règle de tournée et les stocks. Le nombre de tuiles reste lisible sur une ligne quand le volet est fermé.
+
 ### Bande Flux (signature)
+
+Le titre « Flux » replie les deux rendus sur une bande de 36px. Le curseur va alors au dernier événement pour libérer la sortie complète. Rouvrir rend les contrôles du même moteur sans relancer le programme. Flux et parcelle restent indépendants et se rouvrent au rechargement.
 Le plan du pipeline du joueur, puis la relecture pas à pas de son lancement (`Flow.svelte`, géométrie dans `packages/game/src/lib/flow.ts`, jetons dans `packages/game/src/lib/token.ts`). Panneau de papier au-dessus de l'éditeur ; tête « Flux » en titre de panneau 14px, méta 13px sourdine (« graine n · pas i/n », compte des pas en Mono), pilule `quiet` « Autre graine » (icône de chemins croisés, infobulle qui dit que l'ordre d'arrivée peut changer) quand la graine peut changer le lancement, puis pilule `quiet` Agrandir le flux / Agrandir le code. « Autre graine » est désactivée pendant un lancement. La barre passe à la ligne quand la colonne est étroite : la méta garde 12rem, les pilules descendent ensemble, alignées à droite.
 
 - **Station :** disque de 20px de rayon, encre, contour de 2.75px, survol en teinte d’acte ; focus clavier en contour d'acte 4px. Nom de l'opérateur en Mono 600 13px et appel en Mono 11px encre 2, tous deux au-dessus de la station. Un anneau d'acte (3.5px) marque la station qui agit ; un anneau de faute (3.5px, fond de faute) marque l'erreur à la fin du lancement. Un clic ou Entrée mène à la ligne dans le code ; une source `fromPath` survolée allume les tuiles que son motif lit. Gardent une colonne d'attente : `join` (un jeton y attend son partenaire), `combine` (un jeton y reste pour s'associer à chaque élément de l'autre channel, jusqu'à la fermeture des deux entrées), `groupTuple`, `collect` et `toList` (un jeton y attend la fin du channel). `mix` a plusieurs entrées mais laisse passer chaque jeton aussitôt. L'appel est coupé à 21 caractères (environ 139 unités en Mono 11px), pour que deux stations voisines ne se touchent pas.

@@ -16,6 +16,7 @@ const alternative = start + `    .map { line ->
 try {
   for (const lang of ["fr", "en"]) {
     const page = await browser.newPage({ viewport: { width: 1100, height: 600 }, reducedMotion: "reduce" });
+    await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     page.setDefaultTimeout(11000);
     await page.goto(new URL("#/skip-clean-tiles", process.env.GAME_URL).href);
     await page.locator(".langs button[lang=" + lang + "]").click();

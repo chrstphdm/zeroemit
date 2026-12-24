@@ -10,9 +10,10 @@
     /** Null before the first run of this level. */
     results: CheckResult[] | null;
     lang: Lang;
+    pending: boolean;
   }
 
-  let { checks, results, lang }: Props = $props();
+  let { checks, results, lang, pending }: Props = $props();
 
   function title(check: Check): string {
     if ("practice" in check) return check.practice[lang];
@@ -47,11 +48,17 @@
   const budget = $derived(checks.find(c => "queue_window" in c)?.queue_window);
   const usesResources = $derived(budget?.max_cpu_ms !== undefined || checks.some(c => "task_request" in c));
   const rules = $derived(checks.flatMap((check, i) => ("stdout" in check || "view" in check ? [] : [{ check, r: results?.[i] ?? null }])));
+  const passed = $derived(rules.filter(rule => rule.r?.ok).length);
 </script>
 
 {#if rules.length > 0}
-  <section class="checks" aria-labelledby="checks-title">
-    <h2 id="checks-title">{t(lang, "checks")}</h2>
+  <details class="checks" open>
+    <summary class="summary">
+      <h2>{t(lang, "checks")}</h2>
+      <span class:ok={results && passed === rules.length} class:ko={results && passed < rules.length}>
+        {results ? t(lang, passed === 1 ? "oneCheckPassed" : "checkProgress", { ok: passed, all: rules.length }) : pending ? t(lang, "replayPending") : t(lang, rules.length === 1 ? "oneCriterion" : "criteria", { n: rules.length })}
+      </span>
+    </summary>
     <ol>
       {#each rules as { check, r }, i (i)}
         <li class="check" class:ok={r?.ok === true} class:ko={r !== null && !r.ok}>
@@ -60,7 +67,7 @@
               {#if r === null}<Icon name="dot" />{:else if r.ok}<Icon name="check" />{:else}<Icon name="cross" />{/if}
             </span>
             <span><Rich text={title(check)} /></span>
-            <span class="state">{#if r?.kind === "task-retry"}{r.attempts}/2 · {/if}{#if r?.kind === "task-request"}{r.matched}/{r.total} · {/if}{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{r === null ? t(lang, "checksPending") : r.ok ? t(lang, "passed") : t(lang, "failed")}</span>
+            {#if r}<span class="state">{#if r?.kind === "task-retry"}{r.attempts}/2 · {/if}{#if r?.kind === "task-request"}{r.matched}/{r.total} · {/if}{#if r?.kind === "task-link"}{r.linked}/{r.expected} · {/if}{#if r?.kind === "shared-resource"}{r.prepared} → {r.applied} · {/if}{#if r?.kind === "task-resources"}{r.consumed}/{r.prepared} · {/if}{#if r?.kind === "task-concurrency"}{t(lang,"taskPeak",{n:r.peak})} · {r.completed} {t(lang,"taskCompleted")} · {/if}{#if r?.kind === "task-outputs"}{r.matched}/{r.expected} · {/if}{t(lang, r.ok ? "passed" : "failed")}</span>{/if}
           </p>
           {#if r?.kind === "queue-window" && !r.ok && r.configured !== undefined && "queue_window" in check}
             {@const limit = check.queue_window.max_in_flight}
@@ -93,22 +100,48 @@
         {/if}
       {/each}
     </ol>
-  </section>
+  </details>
 {/if}
 
 <style>
   .checks {
-    padding: 14px 20px 18px;
+    padding: 0 20px;
   }
 
+  .summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .summary .ok { color: var(--treated-deep); }
+  .summary .ko { color: var(--fault); }
+  details[open] { padding-bottom: 14px; }
+  summary { cursor: pointer; list-style: none; padding-block: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover h2 { color: var(--act); }
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 10px;
+    margin-bottom: 2px;
+    border-right: 1.75px solid var(--ink2);
+    border-bottom: 1.75px solid var(--ink2);
+    transform: rotate(-45deg);
+  }
+  details[open] h2::before { transform: translateY(-2px) rotate(45deg); }
   h2 {
-    font-size: 14px;
+    color: var(--ink);
+    font-size: 17px;
     font-weight: 600;
-    margin-bottom: 8px;
   }
 
   .check + .check {
-    margin-top: 12px;
+    margin-top: 9px;
   }
 
   .title {
@@ -118,6 +151,8 @@
     font-size: 14px;
   }
 
+  .title span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+  .title .state { flex: 0 0 auto; max-width: 35%; text-align: right; overflow-wrap: break-word; }
   .title :global(code) {
     overflow-wrap: anywhere;
     padding: 1px 4px;

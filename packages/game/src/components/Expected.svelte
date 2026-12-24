@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * The lines the level expects (its `stdout` and `view` checks), right above
-   * the console: before a run, what to get; after it, each line right or
+   * The lines the level expects (its `stdout` and `view` checks), at the top of
+   * the mission panel: before a run, what to get; after it, each line right or
    * wrong, with what was got in its place and the first character that
    * differs underlined (docs/12-ecran-de-jeu.md, section 3).
    */
@@ -16,9 +16,10 @@
     /** Null before the first run of this level. */
     results: CheckResult[] | null;
     lang: Lang;
+    pending: boolean;
   }
 
-  let { checks, results, lang }: Props = $props();
+  let { checks, results, lang, pending }: Props = $props();
 
   type Group = { source: UiKey; want: readonly string[]; result: Extract<CheckResult, { kind: "lines" }> | null };
 
@@ -49,15 +50,15 @@
 </script>
 
 {#if groups.length > 0}
-  <section class="expected" aria-labelledby="expected-title">
-    <div class="head">
-      <h2 id="expected-title">{t(lang, "expected")}</h2>
+  <details class="expected" open>
+    <summary class="head">
+      <h2>{t(lang, "expected")}</h2>
       {#if ran}
-        <span class="count" class:ok={allRight} class:ko={!allRight}>{t(lang, "expectedCount", { ok: right, all })}</span>
+        <span class="count" class:ok={allRight} class:ko={!allRight}>{t(lang, right === 1 ? "expectedOne" : "expectedCount", { ok: right, all })}</span>
       {:else}
-        <span class="count">{t(lang, "checksPending")}</span>
+        <span class="count">{t(lang, pending ? "replayPending" : "checksPending")}</span>
       {/if}
-    </div>
+    </summary>
     {#each groups as g, gi (gi)}
       <p class="source"><Rich text={t(lang, g.source)} /></p>
       <ol class="lines">
@@ -90,12 +91,12 @@
         {/if}
       </ol>
     {/each}
-  </section>
+  </details>
 {/if}
 
 <style>
   .expected {
-    padding: 14px 20px 16px;
+    padding: 0 20px;
   }
 
   .head {
@@ -105,8 +106,24 @@
     gap: 12px;
   }
 
+  details[open] { padding-bottom: 14px; }
+  summary { cursor: pointer; list-style: none; padding-block: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover h2 { color: var(--act); }
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 10px;
+    margin-bottom: 2px;
+    border-right: 1.75px solid var(--ink2);
+    border-bottom: 1.75px solid var(--ink2);
+    transform: rotate(-45deg);
+  }
+  details[open] h2::before { transform: translateY(-2px) rotate(45deg); }
   h2 {
-    font-size: 14px;
+    font-size: 17px;
     font-weight: 600;
   }
 
@@ -133,6 +150,12 @@
     padding: 1px 4px;
     border-radius: 4px;
     background: var(--wash);
+  }
+
+  .lines {
+    background: var(--wash);
+    padding: 8px 10px;
+    border-radius: 4px;
   }
 
   .lines li {

@@ -41,6 +41,7 @@ try {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = "http://127.0.0.1:" + server.address().port;
   const page = await browser.newPage({ locale: "fr", reducedMotion: "reduce" });
+  await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));

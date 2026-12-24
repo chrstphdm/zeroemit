@@ -9,18 +9,25 @@ title:
   en: At the land registry
 story:
   fr: >
-    Le séparateur retire moins d’huile sur l’argile que sur le sable. Sur les fiches
-    de l’équipe, le terrain vaut `null`. Rachel ouvre `mission.csv`. « On n’a même
-    pas de colonne pour ça. » Le bureau du cadastre t’envoie `cadastre.csv`. Le
-    terrain y figure à côté du numéro de tuile. Tu y reconnais C07, la tuile d’essai
-    de Rachel.
-    Dans le Flux, compare le premier élément des deux jetons pour A01. Est-ce le numéro de tuile des deux côtés ?
+    Le séparateur retire moins d’huile sur l’argile que sur le sable. Rachel
+    lit `null` sur les fiches. Le terrain manque dans `mission.csv`.
+    Il figure dans `cadastre.csv`, même pour C07, sa tuile d’essai.
+    Dans le Flux, compare `[meta, reading]` et `[id, terrain]` pour A01.
+    Par défaut, `join` prend le premier élément comme clé.
+    Ainsi, `[k, x, y]` et `[k, z]` donnent `[k, x, y, z]`.
+    Quelle clé commune choisir ? Que deviendra C07 sans correspondance ?
+    Pour enrichir une fiche, `meta + [priority: 'high']` crée une nouvelle map.
+    La valeur de droite remplace l’ancienne si la clé existe déjà.
   en: >
-    The separator removes less oil from clay than from sand. The crew’s slips show
-    `null` for terrain. Rachel opens `mission.csv`. “We haven’t even got a column
-    for that.” The land registry sends you `cadastre.csv`. It lists the terrain
-    beside each tile ID. You spot C07, Rachel’s test tile.
-    In the Flow, compare the first item of the two tokens for A01. Is it the tile ID on both sides?
+    The separator removes less oil from clay than from sand. Rachel sees
+    `null` on the slips. The terrain is missing from `mission.csv`.
+    You’ll find it in `cadastre.csv`, even for C07, her test tile.
+    In the Flow, compare `[meta, reading]` and `[id, terrain]` for A01.
+    By default, `join` uses the first item as the key.
+    For example, `[k, x, y]` and `[k, z]` give `[k, x, y, z]`.
+    What key could both sides use? What happens to C07 without a match?
+    To add a field to a slip, `meta + [priority: 'high']` creates a new map.
+    The value on the right replaces the old one if the key already exists.
 goal:
   fr: "Avec `join`, retrouve dans le cadastre le terrain de chaque tuile de la mission."
   en: "Use `join` to look up each mission tile’s terrain in the land register."

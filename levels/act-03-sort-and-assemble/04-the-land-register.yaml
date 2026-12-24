@@ -14,11 +14,13 @@ story:
     pas de colonne pour ça. » Le bureau du cadastre t’envoie `cadastre.csv`. Le
     terrain y figure à côté du numéro de tuile. Tu y reconnais C07, la tuile d’essai
     de Rachel.
+    Dans le Flux, compare le premier élément des deux jetons pour A01. Est-ce le numéro de tuile des deux côtés ?
   en: >
     The separator removes less oil from clay than from sand. The crew’s slips show
     `null` for terrain. Rachel opens `mission.csv`. “We haven’t even got a column
     for that.” The land registry sends you `cadastre.csv`. It lists the terrain
     beside each tile ID. You spot C07, Rachel’s test tile.
+    In the Flow, compare the first item of the two tokens for A01. Is it the tile ID on both sides?
 goal:
   fr: "Avec `join`, retrouve dans le cadastre le terrain de chaque tuile de la mission."
   en: "Use `join` to look up each mission tile’s terrain in the land register."
@@ -77,8 +79,8 @@ checks:
       fr: "Alimente `join` avec le cadastre et la mission. Le cadastre fait foi, même si la fiche indique un autre terrain."
       en: "Feed the register and the mission into `join`. Use the land register even if the reading lists a different terrain."
 hints:
-  - fr: "Dans le schéma de `join`, repère la lettre `K` des deux côtés. Le cadastre commence par le numéro de tuile. Par quoi commence le jeton de `tiles` ?"
-    en: "Find the letter `K` on both sides of the `join` pattern. The land register starts with the tile ID. What comes first in a `tiles` token?"
+  - fr: "Dans le schéma de `join`, suis la clé `K`. Côté `tiles`, le numéro est encore dans la fiche. Comment le placer devant elle tout en gardant la fiche et le fichier ?"
+    en: "Follow key `K` in the `join` diagram. On the `tiles` side, the ID is inside the slip. How can you put it first while keeping both the slip and the file?"
   - fr: "Un `map` met l'identifiant devant, `[meta.id, meta, reading]`. Après le `join`, chaque élément vaut `[id, meta, reading, terrain]`, et `meta + [terrain: terrain]` donne une nouvelle fiche."
     en: "A `map` puts the id in front, `[meta.id, meta, reading]`. After the `join`, each item is `[id, meta, reading, terrain]`, and `meta + [terrain: terrain]` gives a new slip."
   - fr: "`tiles.map { meta, reading -> [meta.id, meta, reading] }.join(cadastre).map { _id, meta, reading, terrain -> [meta + [terrain: terrain], reading] }`, puis le même `view`."

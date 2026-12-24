@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Du premier groupe aux stratégies du dépôt (#220)
+
+Les briefings et indices FR/EN permettent de suivre les groupes en 1.5, la paire brute en 2.4, la paire à construire en 3.2 et la clé de 3.4. Les essais de 4.5–4.6 opposent consommation et partage. Plafond de 4.8, retour du tamis et résidus de 5.5 précisés. Les deux exemples de regroupement passent le lint natif. Chrome a validé les textes et le trajet direct au pont dans les deux langues.
+
 ### 24 décembre 2026 · Fin de l’enquête et reprise de campagne (#220)
 
 L’épilogue reste accessible en 8.5. Si le joueur a commencé au centre, le bilan compte les missions restantes et revient à la première inachevée. La vérification de 4.3 nomme la limite à configurer. Parcours des 37 niveaux et accès direct à 8.1 vérifiés en français et anglais dans Chrome. La relecture garde le bouton de navigation.

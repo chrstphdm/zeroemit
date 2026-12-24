@@ -21,8 +21,8 @@ story:
     solvents, leaving sludge. An oil boom costs 1 credit to braid and 2 to deploy.
     You spot plastic on the bank, oil in the marsh and solvents by the factory.
 goal:
-  fr: "Un traitement par tuile, 40 unités maximum par polluant, 7 crédits en tout."
-  en: "One treatment per tile, at most 40 units per pollutant, 7 credits in all."
+  fr: "Remplace l’incinération. Un traitement par site, 40 unités maximum par polluant et 7 crédits maximum en tout."
+  en: "Replace incineration. Use one treatment per site, at most 40 units per pollutant and no more than 7 credits in total."
 debrief:
   fr: >
     Les trois sites respectent la limite de 40 sans dépasser le budget. Rachel ressort

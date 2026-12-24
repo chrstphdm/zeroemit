@@ -28,9 +28,11 @@ debrief:
   fr: >
     Tu inscris 30, 24 et 15 en face des résultats des boudins. Il reste moins d’huile sur
     les trois tuiles. Seule A03 atteint la cible en un passage.
+    Une quatrième équipe pourrait recopier la référence du lot. Pour poser un quatrième boudin, il faudrait en tresser un de plus.
   en: >
     You write 30, 24 and 15 alongside the boom results. All three tiles have less oil
     left. Only A03 meets the target in one pass.
+    A fourth crew could copy the batch ID. A fourth boom would have to be braided first.
 concepts: [process, first, value-channel]
 map:
   threshold: 15

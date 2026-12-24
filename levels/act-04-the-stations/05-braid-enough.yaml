@@ -28,9 +28,11 @@ debrief:
   fr: >
     Il reste 40, 32 et 20 unités d’huile sur les trois tuiles. Tu aides Rachel à charger
     les boudins imbibés. À eux trois, ils emportent 138 unités d’huile au dépôt.
+    Rachel referme le dernier sac. « Et si une quatrième équipe arrivait maintenant ? »
   en: >
     The three tiles are down to 40, 32 and 20 units of oil. You help Rachel load the
     soaked booms. Between them they carry 138 units of oil back to the depot.
+    Rachel ties up the last bag. “What if a fourth crew turned up now?”
 concepts: [process, flatten, queue-channel]
 map:
   threshold: 15

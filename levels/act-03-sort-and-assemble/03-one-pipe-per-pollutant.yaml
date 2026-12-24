@@ -14,12 +14,14 @@ story:
     clé `oil`. Le script ouvre les fichiers JSON avec `readTile`, puis `filter`
     laisse passer ces deux fiches. « Et les deux de l’atelier ? Ça fait trois
     semaines que je les apporte à pied. »
+    La priorité fixe l’ordre des visites. Ici, c’est la mesure d’huile qui désigne l’équipe.
   en: >
     By the tank ditch, Rachel checks the four stops in `mission.csv`. Today the
     separator crew want the slips whose readings have an `oil` key. The script opens
     the JSON files with `readTile`, then `filter` lets those two slips through.
     “What about the two for the workshop? I’ve been walking them over for three
     weeks.”
+    Priority sets the order of visits. Here the presence of an oil reading determines the crew.
 goal:
   fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."
   en: "Use `branch` to send each slip to `oil` or `other`."

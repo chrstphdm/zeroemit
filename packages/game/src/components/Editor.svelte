@@ -1,13 +1,13 @@
 <script lang="ts">
   import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-  import { HighlightStyle, StreamLanguage, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
-  import { groovy } from "@codemirror/legacy-modes/mode/groovy";
+  import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
   import { linter, lintGutter, setDiagnostics, setDiagnosticsEffect, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
   import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
   import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
   import { tags } from "@lezer/highlight";
   import type { Diagnostic } from "@zeroemit/sim";
   import { columnOffset, diagnosticWidth } from "../lib/editor-diagnostics.js";
+  import { nextflowSyntax } from "../lib/editor-syntax.js";
   import { onMount } from "svelte";
 
   interface Props {
@@ -136,7 +136,7 @@
           // The levels indent by 4; the Groovy mode would otherwise indent new lines by 2.
           indentUnit.of("    "),
           wrapping.of(wrap ? EditorView.lineWrapping : []),
-          StreamLanguage.define(groovy),
+          nextflowSyntax,
           syntaxHighlighting(highlight),
           lintGutter(),
           lintExtension,

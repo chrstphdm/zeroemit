@@ -28,6 +28,45 @@
   let view: EditorView | null = null;
   let followJump = false;
 
+  // Wrapped lines outside the viewport have estimated heights. If a rapid
+  // second jump lands outside the newly measured viewport, reveal it again.
+  function ensureVisible() {
+    if (!view) return;
+    const { selection } = view.state;
+    requestAnimationFrame(() => {
+      if (!view || view.state.selection !== selection) return;
+      const { head } = selection.main;
+      const point = view.coordsAtPos(head);
+      const frame = view.scrollDOM.getBoundingClientRect();
+      if (!point || point.bottom <= frame.top || point.top >= frame.bottom) {
+        view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
+      }
+    });
+  }
+
+  // Keep the original selection and viewport while previewing search results.
+  export function checkpoint() {
+    if (!view) return;
+    const { state } = view;
+    const scroll = view.scrollSnapshot();
+    return {
+      state,
+      restore(focus = true) {
+        if (!view || view.state.doc !== state.doc) return;
+        view.dispatch({ selection: state.selection, effects: scroll });
+        if (focus) { view.focus(); ensureVisible(); }
+      },
+    };
+  }
+
+  export function reveal({ from, to }: { from: number; to: number }, focus = true) {
+    if (!view) return;
+    const range = EditorSelection.range(from, to);
+    view.dispatch({ selection: range, effects: EditorView.scrollIntoView(range, { y: "center" }) });
+    if (focus) view.focus();
+    ensureVisible();
+  }
+
   /** Moves the cursor to a 1-based line and column, and focuses the editor. */
   export function goto(line: number, column: number): void {
     if (view === null) return;
@@ -178,6 +217,7 @@
     return () => {
       observer.disconnect();
       view?.destroy();
+      view = null;
     };
   });
 

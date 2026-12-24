@@ -27,6 +27,7 @@ const topics: Record<string, string | Record<Lang, string>> = {
   "process#multiple-input-files": { fr: "Listes de fichiers en entrée", en: "Multiple input files" },
   "typed-parameters#default-and-required-parameters": { fr: "Paramètres par défaut", en: "Default parameters" },
   "workflow#takes-and-emits": { fr: "Workflow · take et emit", en: "Workflow · take and emit" },
+  "reference/syntax#index-expression": { fr: "Indexation", en: "Indexing" },
   "reference/syntax#binary-expressions": { fr: "Opérateurs de comparaison", en: "Comparison operators" },
   "reference/stdlib-namespaces/channel#frompath": "channel.fromPath",
   "reference/stdlib-namespaces/channel#fromlist": "channel.fromList",

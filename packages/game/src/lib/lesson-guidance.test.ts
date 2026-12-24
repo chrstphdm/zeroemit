@@ -49,6 +49,7 @@ for (const lang of ["fr", "en"] as const) {
   it(`links to named Nextflow sections in ${lang}`, () => {
     for (const [id, topic] of [
       ["sort-the-plot", "#groupby-"], ["the-old-notebook", "#implicit-closure-parameter"],
+      ["id-and-zone", "#index-expression"],
       ["braid-enough", "#multiple-inputs"], ["share-the-culture", "#multiple-inputs"],
       ["gather-the-booms", "#multiple-inputs"], ["zero-emit-valley", "#multiple-inputs"],
     ] as const) {

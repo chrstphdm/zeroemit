@@ -10,7 +10,7 @@ try {
     await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     page.setDefaultTimeout(7500);
     const errors = [];
-    page.on("pageerror", e => errors.push(e.message));
+    page.on("pageerror", e => errors.push(e.stack ?? e.message));
     const files = page.locator(".file select");
     const editor = page.locator(".cm-content");
     const reader = page.locator(".supplied");
@@ -90,6 +90,20 @@ try {
     await editor.press("ControlOrMeta+a");
     await page.keyboard.insertText("workflow {}");
     await files.waitFor({state:"detached"});
+    // Edit just after running a longer chain, before the editor refreshes its plan.
+    // Output tokens from the third station must never be drawn on the two-station plan.
+    await editor.press("ControlOrMeta+a");
+    await page.keyboard.insertText("workflow { channel.of(1).view() }");
+    await page.waitForFunction(() => document.querySelectorAll(".flow .station").length === 2);
+    await editor.press("ControlOrMeta+a");
+    await page.keyboard.insertText("workflow { channel.of(1).map { x -> x + 1 }.map { x -> x + 1 } }");
+    await editor.press("ControlOrMeta+Enter");
+    await end.click();
+    await page.locator(".flow .token").first().waitFor();
+    await editor.press("End");
+    await editor.press("Space");
+    await page.locator(".flow .token").first().waitFor({ state: "detached" });
+    await page.locator(".flow .station").nth(2).waitFor();
     assert.deepEqual(errors, []);
     console.log(lang, width, "paired readings, CSV, raw task files, receipt and edited draft verified");
     await page.close();

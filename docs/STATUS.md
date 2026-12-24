@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · 1.5 et 3.2, prérequis sans indice (#220)
+
+En 1.5, la boucle fournie compte les fiches par tuile. Le joueur doit filtrer et choisir la zone comme clé. En 3.2, le briefing montre le chemin d’un relevé et les deux positions du tuple. Liens vers les paramètres de fermeture et la création de chemins, textes dans les deux langues. Départ 1.5 exécuté sous Nextflow 26.10.7, avertissement attendu pour le seuil encore inutilisé. Les 37 références et les 37 départs ont le verdict attendu sur vingt graines. Contrôle du rendu avec le lot suivant.
+
 ### 24 décembre 2026 · Revue pédagogique de la bêta (#220)
 
 [Revue par mission](revues/campagne/pedagogie-beta1.md) sur `2eddc25`. Les 740 exécutions de référence réussissent et les 740 départs sont refusés. Les [36 variantes ciblées](../scripts/review/pedagogy-beta1.mjs) distinguent les données insuffisamment variées, les réponses équivalentes refusées et les formes non simulées. Sur Pages, 3.3 et 5.3 donnent 100 à des réponses qui échouent sur une autre entrée. En 4.4 et 8.3, une notation native conduit à un conseil de mode local inapplicable. Vérifier en priorité les aides, les contrôles de données puis les équivalences. Aucun changement de programme, de contenu jouable ou de notation. Les étapes 12 et 13 restent ouvertes.

@@ -9,21 +9,19 @@ title:
   en: One stop too many
 story:
   fr: >
-    Rachel a exporté les quatre arrêts de son tableur dans `mission.csv`. Au relais,
-    on a imprimé les cinq lignes de la console. « Si tu trouves une tuile qui
-    s’appelle `tile`, tu me la montres ? » Ouvre le fichier. Les virgules séparent
-    les colonnes. Sous l’en-tête, chaque ligne donne le numéro, la zone et la
-    priorité à inscrire sur la fiche `meta` sous les clés `id`, `zone` et `priority`. Au poste suivant, il faut
-    ouvrir le relevé. Comme pour les paires avant et après, envoie un tuple.
-    Cette fois, son premier élément est la fiche et le second est le fichier JSON.
+    Rachel a exporté quatre arrêts dans `mission.csv`. L’imprimante sort cinq fiches.
+    « Si tu trouves une tuile qui s’appelle `tile`, tu me la montres ? »
+    Ouvre le CSV. La première ligne nomme les colonnes. Pour chaque arrêt, `map`
+    doit transmettre au relais un tuple de deux éléments. D’abord la fiche `meta`
+    avec les clés `id`, `zone`, `priority`. Ensuite le chemin du relevé.
+    Pour A01, `file('map/tiles/A01.json')` donne ce chemin. Construis-le avec le numéro de chaque ligne.
   en: >
-    Rachel exported the four stops from her spreadsheet to `mission.csv`. The crew
-    printed all five lines from the console. “Let me know if you find a tile called
-    `tile`, will you?” Open the file. Commas separate the columns. Each row below
-    the header gives you the tile ID, zone and priority for one `meta` slip. Use `id`, `zone` and `priority` as keys.
-    The next station needs to open the reading.
-    Send a tuple like the before and after pairs. This time the first item is
-    the slip and the second is the JSON file.
+    Rachel exported four stops to `mission.csv`. The printer spits out five slips.
+    “Let me know if you find a tile called `tile`, will you?”
+    Open the CSV. The first line names the columns. For each stop, have `map` send
+    a two-item tuple to the next station. First comes the `meta` slip with keys
+    `id`, `zone`, `priority`. Next comes the path to the reading.
+    For A01, `file('map/tiles/A01.json')` gives you that path. Build it from the tile ID in each row.
 goal:
   fr: "Lis l’en-tête avec `splitCsv`. Avant `view`, forme un tuple par arrêt avec la fiche `meta` et le fichier JSON."
   en: "Read the header with `splitCsv`. Before `view`, pair each `meta` slip and its JSON file in a tuple."
@@ -74,8 +72,8 @@ checks:
 hints:
   - fr: "La console traite les noms des colonnes comme une première mission. Compare les deux premiers exemples de `splitCsv`. Quelle option permet de lire une colonne par son nom ?"
     en: "The console treats the column names as the first assignment. Compare the first two `splitCsv` examples. Which option lets you read a column by name?"
-  - fr: "`file('map/tiles/A01.json')` donne le fichier d'un relevé. Dans `map`, renvoie `[meta, fichier]`. La fiche `[id: row.tile, zone: row.zone, priority: row.priority]` contient les trois clés."
-    en: "`file('map/tiles/A01.json')` gives a reading's file. A `map` can return `[meta, file]`, with the meta written as a map: `[id: row.tile, zone: row.zone, priority: row.priority]`."
+  - fr: "Avec l’en-tête, `row.tile` donne le numéro. Dans `map`, construis la fiche avec `id: row.tile`, puis renvoie `[meta, chemin]`. Dans `view`, deux paramètres reçoivent ces deux éléments dans le même ordre."
+    en: "With the header enabled, `row.tile` gives the ID. In `map`, build the slip with `id: row.tile` and return `[meta, path]`. In `view`, two parameters receive those items in the same order."
   - fr: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, puis `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
     en: "`.map { row -> [[id: row.tile, zone: row.zone, priority: row.priority], file(\"map/tiles/${row.tile}.json\")] }`, then `.view { meta, reading -> \"${meta.id} (zone ${meta.zone}, ${meta.priority}): ${reading.name}\" }`."
 solution: |
@@ -87,4 +85,4 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/reference/operator#splitcsv
-  - https://docs.seqera.io/nextflow/reference/operator#map
+  - https://docs.seqera.io/nextflow/working-with-files#retrieving-files

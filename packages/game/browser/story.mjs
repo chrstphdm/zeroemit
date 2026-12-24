@@ -55,6 +55,14 @@ try {
       }
       if (number === "1.2") assert.deepEqual(links.map(a => a.text),
         [lang === "fr" ? "Lire une map" : "Reading a map", "Map.containsKey"]);
+      if (number === "1.5") {
+        assert.match(level.story[lang], /groupBy.*each.*zone.*rs/s);
+        assert(links.some(link => link.href.endsWith("#closures")));
+      }
+      if (number === "3.2") {
+        assert(level.story[lang].includes("file('map/tiles/A01.json')"));
+        assert(links.some(link => link.href.endsWith("#retrieving-files")));
+      }
       if (number === "2.5") assert.deepEqual(links.map(a => a.text), ["mix", "view"]);
       if (number === "1.1") {
         const image = page.locator(".briefing .workshop");

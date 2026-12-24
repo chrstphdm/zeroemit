@@ -18,7 +18,7 @@ La branche [fix/beta4-foundations-220](https://github.com/chrstphdm/zeroemit/tre
 - #291 et #293 · le contrôle navigateur compare chaque lien au niveau. Deux relectures indépendantes ont conduit à expliciter le tri des paires, le choix des clés et les deux emplois de `collect`.
 - 1 332 tests avec les deux moteurs de rendu. 37 missions terminées hors ligne avec et sans aide dans les deux langues. Les 75 liens pointent sur 43 sections vérifiées. La [fiche d’observation](partie-observee-v1.md) permet de vérifier le transfert sur de nouveaux exemples. La séance humaine reste à faire (#284).
 
-Les modifications des prérequis sont réservées à la branche de développement.
+Release Please a préparé `0.1.0-beta.4` pour la [publication Pages](https://github.com/chrstphdm/zeroemit/issues/188). Le rejeu complet de la campagne teste le réglage de démarrage de la JVM de [#292](https://github.com/chrstphdm/zeroemit/issues/292) sous Linux. Il conserve tous les cas de conformité. La PR sur main modifie uniquement le SHA de campagne. Après les deux validations, vérifier le manifeste, la reprise de la bêta 3 et le rechargement hors ligne.
 
 ### 24 décembre 2026 · Bêta 3 publiée
 

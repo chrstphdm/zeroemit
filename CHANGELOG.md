@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-beta.4 (2026-12-24)
+
+### Browser campaign
+
+* Follow closures and return values in Groovy expressions and distinguish a missing reading from zero.
+* Inspect paths, file pairs and CSV rows before formatting the first tuple.
+* Trace JSON fields, branching, join keys and grouping through the drone and station workflows in French and English.
+
 ## 0.1.0-beta.3 (2026-12-24)
 
 ### Browser campaign

@@ -10,7 +10,7 @@ try {
     await page.addLocatorHandler(page.locator(".act-story:not(.closing)[open]"), dialog => dialog.locator(".go").click());
     page.setDefaultTimeout(7500);
     const errors = [];
-    page.on("pageerror", e => errors.push(e.message));
+    page.on("pageerror", e => errors.push(e.stack ?? e.message));
     const files = page.locator(".file select");
     const editor = page.locator(".cm-content");
     const reader = page.locator(".supplied");
@@ -63,8 +63,13 @@ try {
     assert.equal(await files.count(), 0);
     await page.locator("button[aria-keyshortcuts$='+Enter']").click();
     await end.click();
-    await page.locator(".console .err").first().waitFor();
-    assert.equal(await files.locator("option[value='receipt.csv']").count(), 0);
+    await page.locator(".checks .check.ko").first().waitFor();
+    await files.waitFor();
+    assert.deepEqual(await files.locator("option").allTextContents(), ["main.nf", "sample.csv"]);
+    assert.equal(await page.locator(".success").count(), 0);
+    await files.selectOption("sample.csv");
+    assert.equal(await reader.locator("th").last().innerText(), "plastics");
+    await files.selectOption("");
     await solution.click();
     await page.locator(".success").waitFor();
     await end.click();
@@ -85,6 +90,20 @@ try {
     await editor.press("ControlOrMeta+a");
     await page.keyboard.insertText("workflow {}");
     await files.waitFor({state:"detached"});
+    // Edit just after running a longer chain, before the editor refreshes its plan.
+    // Output tokens from the third station must never be drawn on the two-station plan.
+    await editor.press("ControlOrMeta+a");
+    await page.keyboard.insertText("workflow { channel.of(1).view() }");
+    await page.waitForFunction(() => document.querySelectorAll(".flow .station").length === 2);
+    await editor.press("ControlOrMeta+a");
+    await page.keyboard.insertText("workflow { channel.of(1).map { x -> x + 1 }.map { x -> x + 1 } }");
+    await editor.press("ControlOrMeta+Enter");
+    await end.click();
+    await page.locator(".flow .token").first().waitFor();
+    await editor.press("End");
+    await editor.press("Space");
+    await page.locator(".flow .token").first().waitFor({ state: "detached" });
+    await page.locator(".flow .station").nth(2).waitFor();
     assert.deepEqual(errors, []);
     console.log(lang, width, "paired readings, CSV, raw task files, receipt and edited draft verified");
     await page.close();

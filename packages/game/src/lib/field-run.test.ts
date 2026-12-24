@@ -22,7 +22,10 @@ describe("mill dispatch map", () => {
   it("uses the three delivered receipts regardless of scheduling or console output", () => {
     for (let seed = 0; seed < 20; seed++) {
       const starter = play("starter", seed);
-      expect(starter.result.status).toBe("error");
+      expect(starter.result.status).toBe("success");
+      expect(starter.result.viewLines).toHaveLength(3);
+      expect(starter.result.viewLines.every(path => path.endsWith("/sample.csv"))).toBe(true);
+      expect(starter.checks.some(c => c.kind === "task-link" && !c.ok)).toBe(true);
       expect(projectFieldRun(tiles, starter.result)).toBe(tiles);
 
       const { result, checks } = play("solution", seed);

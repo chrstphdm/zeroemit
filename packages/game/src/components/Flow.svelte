@@ -98,8 +98,9 @@
   const current = $derived<TraceEvent | null>(frame > 0 ? (trace.events[steps[frame - 1]!] ?? null) : null);
   const finished = $derived(!planned && frame >= steps.length);
 
-  // A new trace: back to the start; a run plays at once unless motion is reduced.
-  $effect(() => {
+  // Editing can restore a shorter plan. Clear the previous run's tokens before
+  // the template looks up their stations and edges in the new graph.
+  $effect.pre(() => {
     const next = trace;
     untrack(() => {
       replay = new Replay(next);

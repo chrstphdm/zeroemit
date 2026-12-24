@@ -18,7 +18,7 @@ Trois types de niveaux :
 | 2.1–2.5 | Tous les fichiers sont-ils arrivés ? | Émettre les chemins puis les apparier par nom. Deux chemins appariés ne prouvent aucune baisse de pollution. |
 | 3.1–3.7 | Qui envoyer sur quel site ? | Ouvrir les relevés, lire la feuille CSV avec son en-tête et joindre les données par identifiant. |
 | 4.1–4.8 | Qu’est-ce que la station a réellement produit ? | Suivre une tâche par relevé, distinguer sol et résidu et inspecter les fichiers de travail. |
-| 5.1–5.6 | L’étape suivante reçoit-elle la bonne pièce ? | Relier des sorties aux entrées, regrouper les lots et identifier une erreur de branchement entre drone, laboratoire et station. |
+| 5.1–5.6 | L’étape suivante reçoit-elle la bonne pièce ? | Relier des sorties aux entrées, regrouper les lots et construire la chaîne entre drone, laboratoire et station. |
 | 6–7 | Peut-on rejouer et tester la tournée ? | Distinguer le cache Git et les ressources du projet, inspecter les dossiers des tâches, reproduire l’environnement et tester une sortie défectueuse. |
 | 8 | Où le rejet entre-t-il dans la rivière ? | Associer les relevés aux bons sites et les analyses aux bons flacons, puis comparer les deux côtés du pont. |
 | 10.1 et 10.3 | Que prouvent les relevés et le reçu des filtres ? | Rapprocher les sites par identifiant malgré l’ordre du CSV du drone et vérifier la collecte. |
@@ -82,7 +82,7 @@ En 5.5, Rachel rappelle depuis la passerelle. En 5.6, les reçus du tamis écart
 3. **A** Réutiliser la tournée avec les paramètres de seuil et de budget en `params`.
 4. **A** Garder l’identifiant du site dans le workflow nommé `prepare` avant d’appeler le module fourni `SIEVE`.
 5. **O** Garder chaque polluant à 40 unités au plus par site sans résidu abandonné, avec un budget de 14 crédits.
-6. **R** La tournée du moulin. Une station reçoit les mesures brutes. Acheminer les ordres du laboratoire et lire les trois reçus avec `splitCsv`.
+6. **R** La tournée du moulin. Les fichiers du drone arrivent seuls au quai. Appeler le laboratoire puis la station et lire les trois reçus avec `splitCsv`.
 
 ## Acte 6 — Sur le terrain (la région · le vrai Nextflow · local · 7 niveaux)
 
@@ -111,10 +111,10 @@ Indice : une zone certifiée s'est de nouveau salie. En 7.1, le collègue n'obti
 Le joueur [remonte la rivière](adr/0036-enquete-du-pont.md) avec Rachel. Les cinq scripts se modifient dans `main.nf`.
 
 1. **Six plages sur la carte**. Lire l’en-tête du CSV et extraire avec `map` la mesure de polluants éternels pour chaque plage.
-2. **Au confluent**. Associer les résultats du laboratoire au carnet de la barque par identifiant avec `join`. Choisir le bras à remonter.
+2. **Au confluent**. Construire une paire avec le numéro du site et la mesure, puis la relier au carnet de la barque par identifiant avec `join`. Choisir le bras à remonter.
 3. **Sous le saule**. Suivre la sortie de `SIEVE` pour distinguer le relevé initial du fichier traité. Le plastique baisse, les 31 unités de polluants éternels restent.
 4. **Une botte dans le panier**. Filtrer les relevés du drone qui dépassent le précédent maximum de chaque site. Une égalité ne suffit pas.
-5. **Les deux côtés du pont**. Réparer le produit cartésien de six flacons et six analyses. Utiliser `join` puis `groupTuple` pour comparer les deux groupes de trois. La réussite ouvre l’épilogue.
+5. **Les deux côtés du pont**. Réparer le produit cartésien de six flacons et six analyses. Joindre par numéro de flacon puis former les paires côté et mesure avant `groupTuple`. La réussite ouvre l’épilogue. En cas d’accès direct au centre, le bilan renvoie à la première mission à terminer.
 
 ## Acte 9 — La flotte mondiale (le continent · cloud · navigateur simulé · ~6 niveaux)
 

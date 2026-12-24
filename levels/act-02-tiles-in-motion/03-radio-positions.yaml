@@ -10,12 +10,18 @@ title:
 story:
   fr: >
     « Tu peux me lire les positions de l’autre équipe ? » Tu commences à épeler `map/tiles/`.
-    Rachel t’interrompt en riant. « Le numéro et la zone, ça ira. » Ici, `map` transforme
-    chaque jeton au passage. La première lettre du nom de fichier donne la zone.
+    Rachel rit. « Le numéro et la zone, ça ira. » En 1.3, `each` exécutait une action
+    par fiche. Ici, `map` émet le résultat de la closure pour chaque chemin.
+    Essaie `.map { f -> f.baseName }` avant `view`. Que reçoit `f` ? Que reste-t-il
+    du chemin ? La première lettre du numéro donne la zone. L’index commence à zéro
+    pour les chaînes et les listes. Ainsi, `'B07'[0]` vaut `'B'`. Que vaut `['B07', 'A02'][0]` ?
   en: >
-    “Can you read me the other crew’s locations?” You start spelling out `map/tiles/`. Rachel
-    cuts in with a laugh. “Just the tile and zone will do.” Here, `map` changes each token as
-    it passes. The first letter of the filename gives the zone.
+    “Can you read me the other crew’s locations?” You start spelling out `map/tiles/`.
+    Rachel laughs. “Just the tile ID and zone will do.” In 1.3, `each` ran an action
+    for each report. Here, `map` emits the result of the closure for each path.
+    Try `.map { f -> f.baseName }` before `view`. What does `f` receive? What remains
+    of the path? The first letter of the ID gives the zone. Indexes start at zero
+    for both strings and lists. So `'B07'[0]` gives `'B'`. What does `['B07', 'A02'][0]` give?
 goal:
   fr: "Avec `map`, transforme chaque chemin en message radio sur le modèle `C01 in zone C`."
   en: "Use `map` to turn each path into a radio message like `C01 in zone C`."
@@ -55,10 +61,10 @@ checks:
       fr: "Prépare le message complet dans `map` avant `view`, y compris pour un nouveau fichier."
       en: "Build the full message in `map` before `view`, including for a new file."
 hints:
-  - fr: "Le message radio commence par `C01`. Regarde l’exemple de `baseName`. Que reste-t-il du chemin `map/tiles/C01.json` si tu lis cette propriété dans `map` ?"
-    en: "The radio message starts with `C01`. Look at the `baseName` example. What remains of `map/tiles/C01.json` when you read this property inside `map`?"
-  - fr: "Une chaîne s'indexe comme une liste : `'C01'[0]` vaut `'C'`."
-    en: "A string can be indexed like a list: `'C01'[0]` is `'C'`."
+  - fr: "Compare le numéro seul au message attendu. Quelle partie du numéro Rachel veut-elle entendre deux fois ?"
+    en: "Compare the ID alone with the expected message. Which part of the ID does Rachel want to hear twice?"
+  - fr: "Dans `map`, prépare une chaîne entre guillemets doubles. Insère d’abord `f.baseName` en entier, puis son premier caractère avec `f.baseName[0]`."
+    en: "Build a double-quoted string in `map`. Insert the whole of `f.baseName` first, then its first character with `f.baseName[0]`."
   - fr: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` avant `view()`."
     en: "`.map { f -> \"${f.baseName} in zone ${f.baseName[0]}\" }` before `view()`."
 solution: |
@@ -70,3 +76,4 @@ solution: |
 docs:
   - https://docs.seqera.io/nextflow/reference/operator#map
   - https://docs.seqera.io/nextflow/reference/stdlib-types/path#basename-string
+  - https://docs.seqera.io/nextflow/reference/syntax#index-expression

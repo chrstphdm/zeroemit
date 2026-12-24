@@ -10,22 +10,27 @@ title:
 story:
   fr: >
     Rachel a exporté quatre arrêts dans `mission.csv`. L’imprimante sort cinq fiches.
-    « Si tu trouves une tuile qui s’appelle tile, tu me la montres ? » Ouvre le CSV.
-    La première ligne nomme les colonnes. En 2.4, tu recevais une paire toute faite.
-    Cette fois, construis dans `map` un tuple de la forme `[meta, chemin]`.
+    « Si tu trouves une tuile qui s’appelle tile, tu me la montres ? »
+    Ouvre le CSV. D’abord, fais lire l’en-tête à `splitCsv` et garde `.view()`.
+    Vérifie que tu obtiens quatre lignes avec des colonnes nommées.
+    Ensuite, ajoute `map` pour construire un tuple `[meta, chemin]` par arrêt.
     La fiche `meta` porte les clés `id`, `zone` et `priority`. Pour A01,
-    `file('map/tiles/A01.json')` donne le chemin du relevé. Adapte-le à chaque arrêt.
-    Dans `view`, récupère ces deux éléments dans le même ordre pour imprimer la ligne attendue.
+    `file('map/tiles/A01.json')` donne le chemin du relevé. Observe les tuples
+    avec `.view()` avant de formater les lignes. Essaie ensuite
+    `.view { meta, reading -> "${meta.id} ${reading.name}" }`. Dans cette closure,
+    `meta` reçoit la fiche et `reading` le chemin du même arrêt.
   en: >
     Rachel exported four stops to `mission.csv`. The printer spits out five slips.
-    “If you find a tile called tile, show me!” Open the CSV. The first row names the columns.
-    In 2.4 you received a ready-made pair. This time, build a tuple shaped like
-    `[meta, path]` in `map`. The `meta` slip holds the keys `id`, `zone` and `priority`.
-    For A01, `file('map/tiles/A01.json')` gives the path to the reading. Adapt it for each stop.
-    In `view`, receive both items in the same order to print the expected line.
+    “If you find a tile called tile, show me!” Open the CSV. First, have `splitCsv`
+    read the header and keep `.view()`. Check for four rows with named columns.
+    Then add `map` to build a `[meta, path]` tuple for each stop. The `meta` slip
+    holds the keys `id`, `zone` and `priority`. For A01, `file('map/tiles/A01.json')`
+    gives the path to the reading. Inspect the tuples with `.view()` before formatting
+    the lines. Now try `.view { meta, reading -> "${meta.id} ${reading.name}" }`.
+    In this closure, `meta` gets the slip and `reading` gets the path for the same stop.
 goal:
-  fr: "Lis l’en-tête avec `splitCsv`. Forme un tuple par arrêt dans `map`, puis adapte `view` au modèle."
-  en: "Read the header with `splitCsv`. Build a tuple for each stop in `map`, then format it in `view` as shown."
+  fr: "« Voir les critères » donne le modèle avant le premier essai. Forme un tuple par arrêt, puis adapte `view`."
+  en: "“View criteria” shows the expected output before your first run. Build a tuple per stop, then adapt `view`."
 debrief:
   fr: >
     Quatre arrêts, quatre tuples. Pour la ligne `A01,A,high`, le premier élément

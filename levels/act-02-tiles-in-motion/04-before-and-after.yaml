@@ -9,22 +9,23 @@ title:
   en: Back at the post
 story:
   fr: >
-    Au poste amont, Rachel rouvre le dossier des essais de la semaine dernière. « On
-    a bien l’avant et l’après pour chaque site ? » Dans `map/pairs/`, les
-    techniciens ont nommé les fichiers selon le moment de la mesure, comme
-    `A02_before.json` et `A02_after.json`. Tu comptes sept fichiers pour quatre
-    sites. `fromFilePairs` émet un seul jeton par paire complète. Ce jeton contient
-    un `tuple`, un groupe de valeurs dans un ordre précis. Ici, le numéro de tuile
-    vient en premier, la liste des deux fichiers en second.
-    Regarde une paire brute dans le Flux. Le fichier qui vient en tête est-il le plus ancien ?
+    Rachel compte sept fichiers pour quatre sites dans `map/pairs/`. « On a bien l’avant
+    et l’après pour chaque site ? » Lance le script. `fromPath` affiche les chemins un par un.
+    Pour réunir `E01_am.json` et `E01_pm.json`, le motif `*_{am,pm}.json` réserve `*` au
+    numéro du site et les accolades aux deux moments. Adapte ce motif à `A02_before.json`
+    et `A02_after.json` dans le même dossier. Remplace `fromPath` par `fromFilePairs`
+    et garde `.view()`. Relance avant d’ajouter `map`.
+    Dans la console, chaque `tuple` regroupe des valeurs dans un ordre précis.
+    Quel numéro précède la liste des deux fichiers ? Le plus ancien vient-il en tête ?
   en: >
-    At the upstream post Rachel reopens the folder from last week’s trials. “Have we
-    got a before and an after for every site?” In `map/pairs/` the technicians named
-    the files by when they took each reading, like `A02_before.json` and
-    `A02_after.json`. Seven files for four sites. `fromFilePairs` emits
-    one token per complete pair. Each token holds a `tuple`, a group of values in
-    a fixed order. Here the tile ID comes first and the list of two files comes second.
-    Look at a raw pair in the Flow. Does the earlier reading come first in the list?
+    Rachel counts seven files for four sites in `map/pairs/`. “Have we got a before
+    and an after for every site?” Run the starter script. `fromPath` prints one path at a time.
+    To pair `E01_am.json` with `E01_pm.json`, the pattern `*_{am,pm}.json` uses `*` for
+    the site ID and braces for the two times. Adapt it to `A02_before.json`
+    and `A02_after.json` in the same folder. Replace `fromPath` with `fromFilePairs`
+    and keep `.view()`. Run again before adding `map`.
+    In the console, each raw `tuple` groups values in a fixed order.
+    Which ID comes before the list of two files? Does the earlier reading come first?
 goal:
   fr: "Avec `fromFilePairs`, affiche chaque tuile suivie de son fichier avant puis de son fichier après. Ignore les paires incomplètes."
   en: "Use `fromFilePairs` to print each tile ID followed by its before file, then its after file. Skip incomplete pairs."
@@ -80,8 +81,8 @@ checks:
 hints:
   - fr: "Cherche `fromFilePairs` dans la documentation. Quelle partie de `A02_before.json` et `A02_after.json` doit remplacer l’astérisque pour que les deux fichiers voyagent ensemble ?"
     en: "Look up `fromFilePairs`. Which part of `A02_before.json` and `A02_after.json` should the wildcard match to pair these files?"
-  - fr: "Avec `*_{before,after}.json`, tu reçois par exemple `[A02, [A02_after.json, A02_before.json]]`. Dans `map`, nomme les deux éléments `tile` et `readings`. Les fichiers sont triés par nom."
-    en: "With `*_{before,after}.json`, one tuple looks like `[A02, [A02_after.json, A02_before.json]]`. Name its two elements `tile` and `readings` in `map`. Files are sorted by name."
+  - fr: "Avec `*_{before,after}.json`, cherche B02 dans le Flux. Une paire incomplète n’émet aucun tuple. Pour A02, le tri par nom place `after` avant `before`. Dans `map`, nomme les deux éléments du tuple `tile` et `readings`."
+    en: "With `*_{before,after}.json`, look for B02 in the Flow. An incomplete pair emits no tuple. For A02, sorting by name puts `after` before `before`. In `map`, name the two elements of the tuple `tile` and `readings`."
   - fr: "Passe `'map/pairs/*_{before,after}.json'` à `channel.fromFilePairs`, puis ajoute `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
     en: "Pass `'map/pairs/*_{before,after}.json'` to `channel.fromFilePairs`, then add `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
 solution: |

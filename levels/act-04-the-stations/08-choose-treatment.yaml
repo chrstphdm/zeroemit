@@ -146,8 +146,8 @@ checks:
       max_cost: 7
       max_remaining: 40
 hints:
-  - fr: "D’après la définition de `filter`, que reste-t-il dans `plastics`, `oil` et `solvents` ? Suis ces trois canaux dans le Flux. Lequel alimente une station dans le code de départ ?"
-    en: "Using the definition of `filter`, work out what remains in `plastics`, `oil` and `solvents`. Trace all three channels in the Flow. Which of them feeds a station in the starter code?"
+  - fr: "Pars de l’appel à `INCINERATE` et remonte jusqu’au canal qui l’alimente. Que garde chaque `filter` dans `plastics`, `oil` et `solvents` ? Repère les branches qui n’aboutissent à aucune station."
+    en: "Start at the call to `INCINERATE` and trace its input back to the source. What does each `filter` keep in `plastics`, `oil` and `solvents`? Find the branches that lead to no station."
   - fr: "SIEVE(plastics), FILTER(solvents) et un traitement de oil peuvent être exécutés indépendamment. Sur le marais, DIGEST est efficace ; SEPARATE ou un boudin sont aussi possibles."
     en: "SIEVE(plastics), FILTER(solvents) and an oil treatment can run independently. On marsh soil, DIGEST is effective; SEPARATE or a boom also work."
   - fr: "Appelle SIEVE(plastics), DIGEST(oil) et FILTER(solvents), puis consulte les sorties traitées. Pour le filtre, accède à la sortie nommée treated."

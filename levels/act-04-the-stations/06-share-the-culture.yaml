@@ -8,31 +8,33 @@ title:
   en: The second trial
 story:
   fr: >
-    À la serre, tu ressors les trois relevés de départ pour comparer les essais. « On
-    a préparé assez de bactéries pour les trois berges. Pourquoi une seule équipe a
-    reçu la référence ? » Le workflow lit le code `oil_bacteria` dans le catalogue
-    `agents.csv` de la serre. `CULTIVATE` écrit la référence du lot dans `culture.json`.
-    Une seule tâche de `BIOREMEDIATE` la reçoit. La cible de 15 unités d’huile, elle,
-    est déjà partagée grâce à `channel.value(15)`.
+    À la serre, tu reprends les trois relevés pour comparer les essais. « On a
+    assez de bactéries pour les trois berges. Comment transmettre la référence
+    du lot à chaque équipe ? » Avec le code `oil_bacteria` du catalogue `agents.csv`,
+    `CULTIVATE` écrit une seule référence dans `culture.json`. Le seuil de 15 est
+    déjà partagé grâce à `channel.value(15)`. Avant de lancer, prédis le nombre de
+    tâches `BIOREMEDIATE` si la référence sort d’une file, puis si elle est partagée.
   en: >
-    At the greenhouse you pull up the three original readings to compare trials. “We
-    grew enough bacteria for all three banks. Why did only one crew get the batch ID?”
-    The workflow reads the code `oil_bacteria` from the greenhouse catalogue,
-    `agents.csv`. `CULTIVATE` writes the batch ID to `culture.json`. Only one
-    `BIOREMEDIATE` task gets that ID. The oil target is already shared through
-    `channel.value(15)`.
+    At the greenhouse you take the same three readings to compare trials. “There’s
+    enough for all three banks. How can we give every crew the batch ID?”
+    Using the `oil_bacteria` code from the `agents.csv` catalogue, `CULTIVATE`
+    writes one ID to `culture.json`. The target of 15 is already shared through
+    `channel.value(15)`. Before running, predict how many `BIOREMEDIATE` tasks
+    will start with the ID in a queue, then with the ID as a shared value.
 goal:
   fr: "Avec `first`, partage la même référence de culture entre les trois tâches."
   en: "Use `first` to share the same culture ID across all three tasks."
 debrief:
   fr: >
-    Tu inscris 30, 24 et 15 en face des résultats des boudins. Il reste moins d’huile sur
-    les trois tuiles. Seule A03 atteint la cible en un passage.
-    Une quatrième équipe pourrait recopier la référence du lot. Pour poser un quatrième boudin, il faudrait en tresser un de plus.
+    Avec `first()`, trois tâches reçoivent la référence au lieu d’une.
+    Il reste 30, 24 et 15 unités d’huile. Seule A03 atteint la cible.
+    Une quatrième équipe pourrait recopier la référence. Si elle choisissait les boudins,
+    il faudrait en tresser un de plus.
   en: >
-    You write 30, 24 and 15 alongside the boom results. All three tiles have less oil
-    left. Only A03 meets the target in one pass.
-    A fourth crew could copy the batch ID. A fourth boom would have to be braided first.
+    With `first()`, three tasks receive the ID instead of one. The readings are
+    30, 24 and 15 units of oil. Only A03 meets the target.
+    A fourth crew could copy the ID. If they chose booms, the workshop
+    would have to braid another one.
 concepts: [process, first, value-channel]
 map:
   threshold: 15
@@ -185,3 +187,4 @@ solution: |
 docs:
   - https://docs.seqera.io/nextflow/workflow#channels-and-values
   - https://docs.seqera.io/nextflow/reference/operator#first
+  - https://docs.seqera.io/nextflow/process#multiple-inputs

@@ -9,18 +9,20 @@ title:
 story:
   fr: >
     Les coiffeurs du village ont gardé les cheveux coupés. À l’atelier, on en remplit
-    des gaines en filet pour absorber l’huile. Le workflow lit le catalogue de l’atelier,
-    `agents.csv`, et transmet le code `hair_boom` à `BRAID`. Cette étape inscrit deux
-    numéros dans `booms.json`, `boom-1` et `boom-2`. Trois
-    équipes attendent. Pour chaque pose, `ABSORB` a besoin d’un relevé et du numéro
-    d’un boudin disponible.
+    des gaines en filet pour absorber l’huile. Le code `hair_boom` du catalogue
+    `agents.csv` indique à `BRAID` quoi fabriquer. Dans `booms.json`, tu lis
+    `boom-1` et `boom-2`. Trois équipes attendent. À chaque pose, `ABSORB` prend
+    un relevé et un boudin dans deux files distinctes. Les boudins sont
+    interchangeables. Si leur ordre d’arrivée change, un site peut recevoir un autre numéro.
+    Pour associer un flacon à sa mesure, il faudrait un `join` sur leur identifiant commun.
   en: >
     The village hairdressers saved their clippings. The workshop packs them into mesh
-    sleeves to soak up oil. The workflow reads the workshop catalogue, `agents.csv`,
-    and passes the code `hair_boom` to `BRAID`. This step writes two IDs to
-    `booms.json`, `boom-1` and `boom-2`. Three crews are
-    waiting. For each deployment, `ABSORB` needs a site reading and the ID of an
-    unused boom.
+    sleeves to soak up oil. The `hair_boom` code in the `agents.csv` catalogue
+    tells `BRAID` what to make. You see `boom-1` and `boom-2` in `booms.json`.
+    Three crews are waiting. For each deployment, `ABSORB` takes a reading and a
+    boom from two separate queues. Booms are interchangeable. If their arrival
+    order changes, a site may get a different boom ID. To match a vial to its
+    reading, you’d use `join` on their shared ID.
 goal:
   fr: "Règle `BRAID` pour que `flatten` livre un boudin par tuile, sans surplus."
   en: "Adjust `BRAID` so `flatten` delivers one boom per tile with none left over."
@@ -181,8 +183,8 @@ checks:
 hints:
   - fr: "Compte les éléments émis dans l’exemple de `flatten`. Fais le même calcul avec la liste de `booms.json`. Y aura-t-il un boudin pour chaque relevé ?"
     en: "Count the items emitted in the `flatten` example. Do the same for the list in `booms.json`. Will there be one boom for each reading?"
-  - fr: "ABSORB attend une valeur sur chacune de ses deux entrées. Quand les boudins sont épuisés, les relevés restants ne lancent aucune tâche."
-    en: "ABSORB waits for a value on each of its two inputs. When booms run out, remaining readings do not launch tasks."
+  - fr: "Chaque tâche consomme un boudin. Quand le stock est épuisé, les relevés restants ne lancent aucune tâche. Nextflow déconseille deux files en entrée car elles ne garantissent pas les mêmes associations à chaque exécution."
+    en: "Each task consumes a boom. Once the stock runs out, the remaining readings trigger no tasks. Nextflow advises against two input queues because the pairings can change between runs."
   - fr: "Remplace --count 2 par --count 3 dans BRAID et conserve flatten."
     en: "Replace --count 2 with --count 3 in BRAID and retain flatten."
 solution: |
@@ -220,3 +222,5 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/reference/operator#flatten
+  - https://docs.seqera.io/nextflow/process#multiple-inputs
+  - https://docs.seqera.io/nextflow/reference/operator#join

@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Fin de l’enquête et reprise de campagne (#220)
+
+L’épilogue reste accessible en 8.5. Si le joueur a commencé au centre, le bilan compte les missions restantes et revient à la première inachevée. La vérification de 4.3 nomme la limite à configurer. Parcours des 37 niveaux et accès direct à 8.1 vérifiés en français et anglais dans Chrome. La relecture garde le bouton de navigation.
+
 ### 24 décembre 2026 · Lecture à froid du premier parcours (#220)
 
 [Synthèse des cinq lectures indépendantes](revues/campagne/premier-parcours.md) de 15a76ad. Les 37 missions et 36 transitions sont couvertes. Onze exercices rejoués dans le simulateur et un trajet direct vers la fin reproduit dans Chrome avec les 32 premières missions vierges. Typage, architecture, Svelte, 1 286 tests et 41 liens locaux vérifiés. Revue documentaire uniquement. Les étapes 12 et 13 attendent encore une vraie partie observée et ses retours.

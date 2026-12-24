@@ -215,6 +215,29 @@ try {
     assert.deepEqual(errors, []);
     console.log(`${lang}: ${campaign.length} levels, act screens and debriefs verified`);
     await page.close();
+
+    // A fresh player can jump to the investigation before completing any other act.
+    const direct = await browser.newPage({ viewport: { width: 1100, height: 720 }, reducedMotion: "reduce" });
+    await direct.goto(new URL("#/beach-readings", process.env.GAME_URL ?? "http://127.0.0.1:4185/").href);
+    await direct.locator(".act-story .go").click();
+    await direct.locator(".langs button[lang=" + lang + "]").click();
+    for (let i = 1; i <= 5; i++) {
+      await direct.locator(".head .num").filter({ hasText: "8." + i }).waitFor();
+      await direct.locator("button.solution").click();
+      await direct.locator(".success").waitFor();
+      if (i < 5) await direct.locator(".success-actions button").click();
+    }
+    const finish = direct.locator(".flow .buttons .ic").nth(2);
+    if (await finish.isVisible() && await finish.isEnabled()) await finish.click();
+    await direct.locator(".closing .go").click();
+    const actions = direct.locator(".success-actions");
+    assert.match(await actions.innerText(), /Enquête terminée|Investigation complete/);
+    assert.match(await actions.innerText(), /32 missions/);
+    assert.doesNotMatch(await actions.innerText(), /Fin de la campagne|End of the campaign/);
+    assert.match(await actions.locator("button").innerText(), /1\.1/);
+    await actions.locator("button").press("Enter");
+    await direct.locator(".head .num").filter({ hasText: "1.1" }).waitFor();
+    await direct.close();
   }
 } finally {
   await browser.close();

@@ -155,7 +155,7 @@
     display: grid;
     gap: 14px;
     margin-top: auto;
-    padding: 16px 20px 20px;
+    padding: 16px 14px;
     border-top: 1px solid var(--hair2);
   }
 
@@ -265,7 +265,16 @@
   }
 
   .act.off {
-    color: #8592a3;
+    color: #a4afbd;
+    position: relative;
+  }
+
+  .act.off::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px dashed #647180;
   }
 
   .act.now {
@@ -278,6 +287,7 @@
 
   .list {
     grid-area: list;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -357,7 +367,7 @@
     position: relative;
     overflow-y: auto;
     min-height: 0;
-    padding: 10px 10px 20px;
+    padding: 8px 0 20px;
     display: grid;
     gap: 2px;
   }
@@ -368,10 +378,10 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    min-height: 44px;
-    padding: 8px 10px;
+    min-height: 38px;
+    padding: 7px 14px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: none;
     text-align: left;
     cursor: pointer;
@@ -388,6 +398,7 @@
   }
 
   .level.current {
+    box-shadow: inset 3px 0 var(--act);
     background: var(--act-wash);
   }
 

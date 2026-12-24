@@ -5,6 +5,8 @@
    * wrong, with what was got in its place and the first character that
    * differs underlined (docs/12-ecran-de-jeu.md, section 3).
    */
+  import type { RunResult } from "@zeroemit/sim";
+  import { lineFeedback } from "../lib/line-feedback.js";
   import type { Check } from "@zeroemit/levels";
   import { firstDiff, type CheckResult, type LineMark } from "../lib/checks.js";
   import { t, type Lang, type UiKey } from "../lib/i18n.js";
@@ -17,16 +19,20 @@
     results: CheckResult[] | null;
     lang: Lang;
     pending: boolean;
+    waiting: boolean;
+    run: RunResult | null;
   }
 
-  let { checks, results, lang, pending }: Props = $props();
+  let { checks, results, lang, pending, waiting, run }: Props = $props();
 
   type Group = { source: UiKey; want: readonly string[]; result: Extract<CheckResult, { kind: "lines" }> | null };
 
   const groups = $derived(
     checks.flatMap((check, i): Group[] => {
       const r = results?.[i];
-      const result = r?.kind === "lines" ? r : null;
+      const result = r?.kind !== "lines" ? null : run
+        ? lineFeedback(r, r.source === "view" ? run.viewLines : run.stdout)
+        : r;
       if ("stdout" in check) return [{ source: check.stdout.unordered === true ? "expectedStdoutAny" : "expectedStdout", want: check.stdout.lines, result }];
       if ("view" in check) return [{ source: check.view.unordered === true ? "expectedViewAny" : "expectedView", want: check.view.lines, result }];
       return [];
@@ -56,7 +62,7 @@
       {#if ran}
         <span class="count" class:ok={allRight} class:ko={!allRight}>{t(lang, right === 1 ? "expectedOne" : "expectedCount", { ok: right, all })}</span>
       {:else}
-        <span class="count">{t(lang, pending ? "replayPending" : "checksPending")}</span>
+        <span class="count">{t(lang, pending ? "replayPending" : waiting ? "unverified" : "checksPending")}</span>
       {/if}
     </summary>
     {#each groups as g, gi (gi)}

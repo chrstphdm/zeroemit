@@ -135,13 +135,13 @@ try {
         await page.setViewportSize({ width, height: 720 });
       }
       if (width > 1100) await page.setViewportSize({ width: 1100, height: 720 });
-      assert(await page.locator(".side").evaluate(side => side.scrollWidth <= side.clientWidth),
+      assert(await page.locator(".side:not([hidden])").evaluate(side => side.scrollWidth <= side.clientWidth),
         `${lang} ${number} briefing overflows before hints`);
       for (const [i, hint] of level.hints.entries()) {
         await page.locator("button[aria-describedby=hint-cost]").click();
         const text = page.locator(".hints li").nth(i).locator("details[open] p");
         assert.equal(plain(await text.innerText()), plain(hint[lang]), number);
-        assert(await page.locator(".side").evaluate(side => side.scrollWidth <= side.clientWidth),
+        assert(await page.locator(".side:not([hidden])").evaluate(side => side.scrollWidth <= side.clientWidth),
           `${lang} ${number} hint ${i + 1} overflows`);
       }
       if (width > 1100) await page.setViewportSize({ width, height: 720 });
@@ -168,7 +168,7 @@ try {
       } else {
         assert.equal(await page.locator(".closing").count(), 0);
       }
-      assert(await page.locator(".side").evaluate(side => side.scrollWidth <= side.clientWidth), number);
+      assert(await page.locator(".side:not([hidden])").evaluate(side => side.scrollWidth <= side.clientWidth), number);
       if (campaign[index + 1]?.act !== level.act) {
         await page.locator(".list .map").click();
         const chart = page.locator("dialog");

@@ -28,16 +28,17 @@ try {
     assert(await page.locator(".build-info .version").evaluate(el =>
       el.getClientRects().length === 1 && el.closest(".preferences").scrollWidth <= el.closest(".preferences").clientWidth
     ), "The version must stay readable next to the language switch");
+    await page.locator("#tab-plot").click();
     const plot = page.locator(".rc-plot[data-renderer-ready=true] canvas");
     await plot.waitFor();
     if (level === "beach-readings") {
-      const top = () => page.locator(".side").evaluate(el => el.scrollTop);
+      const top = () => page.locator(".side:not([hidden])").evaluate(el => el.scrollTop);
       await plot.evaluate(el => el.scrollIntoView({block: "center"}));
       await plot.hover();
       const start = await top();
       const before = await plot.screenshot();
       await page.mouse.wheel(0, start > 90 ? -70 : 70);
-      await page.waitForFunction(y => document.querySelector(".side").scrollTop !== y, start);
+      await page.waitForFunction(y => document.querySelector(".side:not([hidden])").scrollTop !== y, start);
       assert(before.equals(await plot.screenshot()), "Plain wheel zoomed the plot");
       const scrolled = await top();
       await page.keyboard.down("Alt");
@@ -66,7 +67,9 @@ try {
     });
     const before = await editor.boundingBox();
     assert(before.height >= 199);
-    await page.getByRole("button", { name: "FlowRenderer (beta)", exact: true }).click();
+    const graphView = page.getByRole("button", { name: lang === "fr" ? "Vue graphe" : "Graph view", exact: true });
+    await graphView.click();
+    assert.equal(await graphView.getAttribute("aria-pressed"), "true");
     await page.waitForFunction(() => {
       const area = document.querySelector(".rc-stage")?.getBoundingClientRect();
       if (!area) return false;
@@ -79,7 +82,7 @@ try {
     assert((await editor.boundingBox()).height >= before.height - 1);
     const fold = page.locator(".flow .fold-flow");
     for (const stage of [".rc-stage", ".stage:not(.rc-stage)"]) {
-      if (stage !== ".rc-stage") await page.getByRole("button", { name: "SVG", exact: true }).click();
+      if (stage !== ".rc-stage") await graphView.click();
       const graph = page.locator(stage);
       await graph.waitFor();
       await fold.press("Space");
@@ -129,6 +132,8 @@ try {
       await page.locator(".flow .expand").click();
       await stage.waitFor();
       assert.equal(await cursor.textContent(), step);
+      // ResizeObserver restores the default console height after the compact graph returns.
+      await page.waitForFunction(h => document.querySelector(".cm-editor").getBoundingClientRect().height === h, heightBefore);
       assert.equal((await editor.boundingBox()).height, heightBefore);
       await page.getByRole("button", { name: "Aller à la fin", exact: true }).click();
       await page.locator(".closing .go").click();

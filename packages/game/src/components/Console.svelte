@@ -16,6 +16,7 @@
     filename: string;
     source: string;
     running: boolean;
+    stale: boolean;
     lang: Lang;
     resolveReferences: ReferenceResolver;
     /** Opaque references named by the line under the pointer or the focus. */
@@ -29,7 +30,7 @@
     ontoggleheight?: (() => void) | undefined;
   }
 
-  let { outcome, source, practiceNote = null, filename, running, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
+  let { outcome, source, practiceNote = null, filename, running, stale, lang, resolveReferences, onlight, ongoto, flash = null, projection = null, tall = false, ontoggleheight }: Props = $props();
 
   let out = $state<HTMLElement | null>(null);
   /** After a run, bring the first error into view: a short console must not hide it. */
@@ -60,7 +61,7 @@
 
 <section class="console" id="console" aria-labelledby="console-title" aria-busy={running}>
   <div class="bar">
-    <h2 id="console-title">{t(lang, "console")}</h2>
+    <h2 id="console-title">{t(lang, stale ? "previousConsole" : "console")}</h2>
     {#if ontoggleheight}
       <button type="button" class="size" onclick={ontoggleheight} aria-label={t(lang, tall ? "consoleSmaller" : "consoleTaller")} title={t(lang, tall ? "consoleSmaller" : "consoleTaller")}>
         <Icon name={tall ? "shrink" : "expand"} size={14} />

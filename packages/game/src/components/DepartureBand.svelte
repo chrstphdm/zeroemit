@@ -153,7 +153,7 @@
   </div>
   {#if done}<p class="visually-hidden" role="status">{t(lang, "plotCleaned")}</p>{/if}
 
-  <div class="board" style:--cols={plan.cols}>
+  <div class="board" class:dense={plan.cols > 4} style:--cols={plan.cols}>
     {#each plan.rows as row (row.zone)}
       <div class="row" role="group" aria-label={t(lang, "plotZone", { z: row.zone })}>
         <span class="zone" aria-hidden="true">{row.zone}</span>
@@ -215,6 +215,7 @@
   }
 
   .band {
+    container-type: inline-size;
     padding: 16px 20px 14px;
   }
 
@@ -358,6 +359,17 @@
     font-size: 12px;
     line-height: 1;
     color: var(--ink2);
+  }
+
+  /* Keep the same geographic order when six beaches share a narrow row. */
+  @container (max-width: 480px) {
+    .dense .tile {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      padding-inline: 3px;
+    }
+    .dense .cells { width: min(100%, 54px); height: auto; }
+    .dense .terrain { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
 
   .pop {

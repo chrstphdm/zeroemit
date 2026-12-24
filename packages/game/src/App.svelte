@@ -12,6 +12,7 @@
   import Welcome from "./components/Welcome.svelte";
   import { briefingArt } from "./lib/prologue.js";
   import ActStory from "./components/ActStory.svelte";
+  import Workspace, { type Pane } from "./components/Workspace.svelte";
   import Checks from "./components/Checks.svelte";
   import TaskDiagnostics from "./components/TaskDiagnostics.svelte";
   import Console from "./components/Console.svelte";
@@ -142,6 +143,8 @@
   let editor = $state<ReturnType<typeof Editor> | null>(null);
   const WRAP_KEY = "zeroemit:word-wrap";
   let wrap = $state(readWrap());
+  let overflow = $state(false);
+  const wrapShortcut = MAC ? "⌥Z" : "Alt+Z";
 
   // Option can turn Z into a symbol. On French Mac keyboards its physical code is KeyW.
   let optionZ = "KeyZ";
@@ -243,7 +246,8 @@
   // Session layout only. Keep mounted panels so folding preserves scroll, replay and drafts.
   const panels = ["levels", "console", "mission"] as const;
   const visible = $state({ levels: true, console: true, mission: true });
-  let side = $state<HTMLElement | null>(null);
+  let pane = $state<Pane>("mission");
+  let workspace = $state<ReturnType<typeof Workspace>>();
   let hintsSection = $state<HTMLElement | null>(null);
   /** Which paid hints are unfolded: only the one just paid; all folded on arrival. Folding is free and not saved. */
   let hintOpen = $state<boolean[]>([]);
@@ -255,7 +259,7 @@
   let workHeight = $state(0);
   // Keep the file bar out of the editor's usable height. A saved console
   // preference is only constrained on screen, never overwritten by a resize.
-  const FILE_BAR = 55;
+  const FILE_BAR = 44;
   const GRIP = 7;
   const codeMin = $derived(FILE_BAR + (flowBig ? 100 : 200));
   const consoleMax = $derived(Math.max(CONSOLE_MIN, workHeight - codeMin - GRIP));
@@ -369,10 +373,10 @@
     success = null;
     lit = new Set();
     hintOpen = [];
-    briefingOpen = progress.level(target.key).seenStory !== true;
+    briefingOpen = true;
     chapter = null;
     pendingEnding = false;
-    side?.scrollTo(0, 0);
+    pane = "mission";
   }
 
   $effect(() => {
@@ -406,7 +410,12 @@
     if (outcome?.kind !== "done" || flow?.trace !== outcome.result.trace || timeline === null) return null;
     return timeline(replayPosition?.trace === flow.trace ? replayPosition.step : -1);
   });
-  const visibleResults = $derived(running || ranCode !== codeNow || consoleProjection?.pending ? null : results);
+  const workflowLine = $derived(current.editable === "main.nf"
+    ? codeNow.split("\n").findIndex(line => /^\s*workflow\s*\{/.test(line)) + 1 : 0);
+  const stale = $derived(outcome !== null && ranCode !== codeNow);
+  const compileError = $derived(!running && !stale && outcome?.kind === "done"
+    ? outcome.result.diagnostics.find(d => d.severity === "error") : undefined);
+  const visibleResults = $derived(running || stale || compileError || consoleProjection?.pending ? null : results);
   const completedRun = $derived(
     !running && outcome?.kind === "done" && ranCode === codeNow && !consoleProjection?.pending ? outcome.result : null,
   );
@@ -475,6 +484,7 @@
     progress.flush();
     current = target;
     progress.setAct(target.level.act);
+    void tick().then(() => document.querySelector<HTMLElement>(".screen .goal h1")?.focus({ preventScroll: true }));
   }
 
   async function runCode(): Promise<void> {
@@ -483,11 +493,8 @@
     running = true;
     success = null;
     pendingEnding = false;
-    // Running the code means the briefing was read: fold it away.
-    if (briefingOpen) {
-      briefingOpen = false;
-      progress.seeStory(current.key);
-    }
+    workspace?.show("results");
+    progress.seeStory(current.key);
     announce = t(lang, "running");
     // Plain copies: Svelte state proxies cannot cross to the worker.
     const runKey = current.key;
@@ -514,8 +521,6 @@
       success = { score, replay };
       announce = `${t(lang, "certifiedLead")}. ${t(lang, "score")} ${score}.`;
     }
-    await tick();
-    side?.scrollTo(0, 0);
   }
 
   function reseed(): void {
@@ -527,6 +532,7 @@
   async function showHint(): Promise<void> {
     if (mine.hints >= 3) return;
     visible.mission = true;
+    workspace?.show("help");
     progress.showHint(current.key);
     hintOpen[mine.hints - 1] = true;
     await tick();
@@ -564,10 +570,8 @@
   }
 
   function startLevel(): void {
-    supplied = "";
-    briefingOpen = false;
     progress.seeStory(current.key);
-    editor?.goto(1, 1);
+    void goToCode(workflowLine || 1, 1);
   }
 
   /** The act's first level still to play, else its last one. */
@@ -698,8 +702,8 @@
     <div class="panels" role="group" aria-label={t(lang, "layout")}>
       {#each panels as panel}
         {@const label = t(lang, panel === "levels" ? "levelList" : panel === "mission" ? "missionPanel" : "console")}
-        {@const failed = panel === "console" && outcome && (outcome.kind !== "done" || outcome.result.error !== null)}
-        {@const result = panel === "mission" && results?.length}
+        {@const failed = panel === "console" && outcome && (outcome.kind !== "done" || outcome.result.status === "error")}
+        {@const result = panel === "mission" && outcome !== null}
         <button type="button" aria-controls={panel} aria-expanded={visible[panel]} aria-label={label}
           title={t(lang, visible[panel] ? "hidePanel" : "showPanel", { panel: label })}
           onclick={() => visible[panel] = !visible[panel]}>
@@ -763,7 +767,7 @@
         ongoto={(l, c) => void goToCode(l, c, true)}
       />
     {/if}
-    <div class="work" class:no-console={!visible.console} bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
+    <div class="work" class:auto-height={consoleHeight === null} class:no-console={!visible.console} bind:clientHeight={workHeight} style:--code-min="{codeMin}px" style:--console-h="{consoleShown}px">
     <section class="code" id="editor-section" aria-label={editorLabel}>
       <div class="file">
         {#if documents.length || examples.length}
@@ -783,13 +787,17 @@
           <button
             type="button"
             class="pill quiet wrap"
-            aria-label={t(lang, "wordWrap")}
+            class:overflow={overflow && !wrap}
             aria-pressed={wrap}
             aria-keyshortcuts="Alt+Z"
             title="{t(lang, 'wordWrap')} ({MAC ? 'Option' : 'Alt'}+Z)"
             onmousedown={event => event.preventDefault()}
             onclick={toggleWrap}
-          ><Icon name="wrap" size={18} /></button>
+          >
+            <Icon name="wrap" size={18} />
+            <span class="visually-hidden">{t(lang, "wordWrap")}</span>
+            {#if overflow && !wrap}<span>{wrapShortcut}</span>{/if}
+          </button>
         {/if}
         <button type="button" class="pill quiet" onclick={resetCode} disabled={running} title={t(lang, "reset")}>
           <Icon name="reset" size={14} />{t(lang, "resetShort")}
@@ -825,6 +833,7 @@
           label={editorLabel}
           help={t(lang, "editorHelp")}
           {wrap}
+          onoverflow={value => overflow = value}
           onchange={edited}
           onrun={() => void runCode()}
           lint={lintAndPlan}
@@ -848,116 +857,165 @@
       onkeydown={keyConsole}
       ondblclick={() => setConsoleHeight(null)}
     ></div>
-    <Console source={ranCode ?? ""} {practiceNote} filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
+    <Console {stale} source={ranCode ?? ""} {practiceNote} filename={current.editable} {outcome} {running} {lang} resolveReferences={(text) => tilesNamed(text, tileIds)} {flash} projection={consoleProjection} onlight={(tiles) => (lit = tiles)} ongoto={(l, c) => void goToCode(l, c)} tall={consoleTall} ontoggleheight={consoleMax > CONSOLE_MIN ? toggleConsole : undefined} />
     </div>
     </div>
 
-    <div class="side" id="mission" hidden={!visible.mission} bind:this={side}>
-      {#if success !== null}
-        <section class="success" aria-labelledby="success-title">
-          <div class="stamp" aria-hidden="true">
-            <span class="stamp-num">{level.act}.{level.order}</span>
-            <span class="stamp-word">{t(lang, "certified")}</span>
-          </div>
-          <div class="success-text">
-            <h2 id="success-title">{t(lang, "certifiedLead")}</h2>
-            <p class="score">{t(lang, "score")} <span class="mono">{success.score}</span><span class="of">/100</span></p>
-            <p class="note">{t(lang, success.score === 0 ? "solutionNote" : "scoreNote")}</p>
-          </div>
-          {#if budgetResult?.kind === "treatment-budget" && budgetResult.comparison && ranCode === codeNow}
-            <Comparison {lang} levelId={level.id} score={budgetResult.comparison} compost={outcome?.kind === "done" && level.id === "zero-emit-valley" ? projectCompostStock(level.map.tiles, outcome.result) : null} />
+    {#snippet references()}
+      <div class="links">
+        <span>{t(lang, "docs")}</span>
+        {#each level.docs as url}
+          <a href={url} target="_blank" rel="noopener noreferrer">{lessonTopic(url, lang)}</a>
+        {/each}
+      </div>
+    {/snippet}
+
+    {#key `${current.key}:${loads}`}
+      <Workspace {lang} bind:this={workspace} bind:active={pane} visible={visible.mission}>
+        {#snippet mission()}
+          {#if mine.done}
+            <div class="record">
+              <span><Icon name="check" /> {t(lang, "certifiedLead")}</span>
+              {#if mine.best}<span>{t(lang, "savedScore")} {mine.best.score}/100</span>{/if}
+              {#if next && !isDone(next.key)}
+                <button type="button" onclick={() => next && pick(next)}>{t(lang, "next")} {next.level.act}.{next.level.order} <Icon name="arrow" /></button>
+              {/if}
+            </div>
           {/if}
-          {#if level.id === "metadata-travels"}
-            <img class="field workshop" src={dispatched} alt="" />
-          {/if}
-          {#if level.debrief}
-            <p class="debrief"><Rich text={level.debrief[lang]} /></p>
-          {/if}
-          <div class="success-actions">
-            {#if pendingEnding}
-              <button type="button" class="pill go" onclick={() => showChapter("closing")}>{t(lang, finalAct ? "epilogue" : "closing")} <Icon name="arrow" /></button>
-            {:else if next && (success.replay || !isDone(next.key))}
-              <button type="button" class="pill go" onclick={() => next && pick(next)}>
-                {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
-                <Icon name="arrow" />
-              </button>
-            {:else if resumeTarget}
-              <p class="note">
-                {#if !next}{t(lang, "investigationEnd")} {/if}
-                {t(lang, unfinished.length === 1 ? "oneLeft" : "missionsLeft", { n: unfinished.length })}
-              </p>
-              <button type="button" class="pill go" onclick={() => resumeTarget && pick(resumeTarget)}>
-                {t(lang, "resumeMissing")} <span class="mono">{resumeTarget.level.act}.{resumeTarget.level.order}</span>
-                <Icon name="arrow" />
-              </button>
+          <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
+            <summary>{level.title[lang]}</summary>
+            {#if fieldArt.jetty}
+              {#if briefingOpen}
+                <div class="field jetty"><Jetty sailing={fieldArt.sailing} /></div>
+              {/if}
             {:else}
-              <p class="note">{t(lang, "campaignEnd")}</p>
+              <img class="field" class:workshop={fieldArt.pixelated} src={fieldArt.src} alt="" />
             {/if}
+            <div class="story">
+              <p><Rich text={level.story[lang]} /></p>
+              {@render references()}
+            </div>
+          </details>
+
+          <div class="mission-actions">
+            <button type="button" class="pill" onclick={startLevel}>{t(lang, workflowLine > 8 ? "editWorkflow" : "start")}</button>
+            <button type="button" class="text-action" onclick={() => workspace?.show("results", true)}>{t(lang, "seeChecks")} <Icon name="arrow" /></button>
           </div>
-        </section>
-      {/if}
-
-      {#key current.key}
-        <Expected checks={level.checks} results={visibleResults} pending={!!consoleProjection?.pending} {lang} />
-        <Checks checks={level.checks} results={visibleResults} pending={!!consoleProjection?.pending} {lang} />
-        {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
-          <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
-        {/if}
-      {/key}
-      <details class="briefing" bind:open={briefingOpen} ontoggle={() => { if (!briefingOpen) progress.seeStory(current.key); }}>
-        <summary>{mine.seenStory === true ? t(lang, "showBriefing") : t(lang, "briefing")}</summary>
-        {#if fieldArt.jetty}
-          {#if briefingOpen}
-            <div class="field jetty"><Jetty sailing={fieldArt.sailing} /></div>
+        {/snippet}
+        {#snippet results()}
+          {#if running}
+            <p class="feedback">{t(lang, "running")}</p>
+          {:else if stale}
+            <p class="feedback" role="status">{t(lang, "staleRun")}</p>
+          {:else if compileError}
+            {@const diagnostic = compileError}
+            <div class="feedback error">
+              <strong>{t(lang, "checkCode")}</strong>
+              <button type="button" class="text-action" onclick={() => void goToCode(diagnostic.line, diagnostic.column)}>{t(lang, "showError")} · {current.editable}:{diagnostic.line}</button>
+            </div>
+          {:else if consoleProjection?.pending}
+            <p class="feedback">{t(lang, "replayPending")}</p>
           {/if}
-        {:else}
-          <img class="field" class:workshop={fieldArt.pixelated} src={fieldArt.src} alt="" />
-        {/if}
-        <div class="story">
-          <p><Rich text={level.story[lang]} /></p>
-          <div class="links">
-            <span>{t(lang, "docs")}</span>
-            {#each level.docs as url}
-              <a href={url} target="_blank" rel="noopener noreferrer">{lessonTopic(url, lang)}</a>
-            {/each}
+          {#if success !== null && !stale}
+            <section class="success" aria-labelledby="success-title">
+              <div class="stamp" aria-hidden="true">
+                <span class="stamp-num">{level.act}.{level.order}</span>
+                <span class="stamp-word">{t(lang, "certified")}</span>
+              </div>
+              <div class="success-text">
+                <h2 id="success-title">{t(lang, "certifiedLead")}</h2>
+                <p class="score">{t(lang, "score")} <span class="mono">{success.score}</span><span class="of">/100</span></p>
+                <p class="note">{t(lang, success.score === 0 ? "solutionNote" : "scoreNote")}</p>
+              </div>
+              {#if budgetResult?.kind === "treatment-budget" && budgetResult.comparison && ranCode === codeNow}
+                <Comparison {lang} levelId={level.id} score={budgetResult.comparison} compost={outcome?.kind === "done" && level.id === "zero-emit-valley" ? projectCompostStock(level.map.tiles, outcome.result) : null} />
+              {/if}
+              {#if level.id === "metadata-travels"}
+                <img class="field workshop" src={dispatched} alt="" />
+              {/if}
+              {#if level.debrief}
+                <p class="debrief"><Rich text={level.debrief[lang]} /></p>
+              {/if}
+              <div class="success-actions">
+                {#if pendingEnding}
+                  <button type="button" class="pill go" onclick={() => showChapter("closing")}>{t(lang, finalAct ? "epilogue" : "closing")} <Icon name="arrow" /></button>
+                {:else if next && (success.replay || !isDone(next.key))}
+                  <button type="button" class="pill go" onclick={() => next && pick(next)}>
+                    {t(lang, "next")} <span class="mono">{next.level.act}.{next.level.order}</span>
+                    <Icon name="arrow" />
+                  </button>
+                {:else if resumeTarget}
+                  <p class="note">
+                    {#if !next}{t(lang, "investigationEnd")} {/if}
+                    {t(lang, unfinished.length === 1 ? "oneLeft" : "missionsLeft", { n: unfinished.length })}
+                  </p>
+                  <button type="button" class="pill go" onclick={() => resumeTarget && pick(resumeTarget)}>
+                    {t(lang, "resumeMissing")} <span class="mono">{resumeTarget.level.act}.{resumeTarget.level.order}</span>
+                    <Icon name="arrow" />
+                  </button>
+                {:else}
+                  <p class="note">{t(lang, "campaignEnd")}</p>
+                {/if}
+              </div>
+            </section>
+          {/if}
+
+          <Expected run={completedRun} waiting={stale || !!compileError || running} checks={level.checks} results={visibleResults} pending={!!consoleProjection?.pending} {lang} />
+          <Checks checks={level.checks} results={visibleResults} pending={!!consoleProjection?.pending} {lang} />
+          {#if !running && ranCode === codeNow && outcome?.kind === "done" && !consoleProjection?.pending && outcome.result.taskDiagnostics?.length}
+            <TaskDiagnostics tasks={outcome.result.taskDiagnostics} {lang} />
+          {/if}
+          {#if !success && !running && !stale && outcome && !consoleProjection?.pending}
+            <div class="reference-block">{@render references()}</div>
+          {/if}
+        {/snippet}
+        {#snippet plot()}
+          <details class="parcel" open>
+            <summary>{t(lang, "plot")} <span>{displayedTiles.length} {t(lang, displayedTiles.length > 1 ? "tiles" : "tile")}</span></summary>
+            {#if import.meta.env.VITE_RC_BIOME === "1" && pane === "plot" && visible.mission}
+              <RcBiomeView tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
+            {/if}
+            <DepartureBand tiles={displayedTiles} route={routeNote(lang, level)} {lang} {lit} />
+            {#if residueStock !== null}
+              <p class="mono" data-stock={stockLabel} style="padding: 0 20px 12px">{t(lang, stockLabel)} : {residueStock} {t(lang, "residueUnits")}</p>
+            {/if}
+          </details>
+        {/snippet}
+        {#snippet help()}
+          <div class="reference-block">
+            {@render references()}
+            <p>{t(lang, "freeHelp")}</p>
           </div>
-          {#if mine.seenStory !== true}
-            <button type="button" class="pill" onclick={startLevel}>{t(lang, "start")}</button>
+          {#if mine.hints > 0}
+            <section class="hints" aria-labelledby="hints-title" bind:this={hintsSection}>
+              <h2 id="hints-title">{t(lang, "hintsDone")} <span class="mono">{mine.hints}/3</span></h2>
+              <ol>
+                {#each level.hints.slice(0, mine.hints) as hint, i (i)}
+                  <li>
+                    <details bind:open={hintOpen[i]}>
+                      <summary>
+                        <span class="hint-num" aria-hidden="true">{i + 1}</span>
+                        <span class="hint-name">{t(lang, "hintNumber", { n: i + 1 })}</span>
+                        <span class="hint-cost">{pct(i)}</span>
+                      </summary>
+                      <p><Rich text={hint[lang]} /></p>
+                    </details>
+                  </li>
+                {/each}
+              </ol>
+            </section>
           {/if}
-        </div>
-      </details>
-
-      <details class="parcel" open>
-        <summary>{t(lang, "plot")} <span>{displayedTiles.length} {t(lang, displayedTiles.length > 1 ? "tiles" : "tile")}</span></summary>
-        {#if import.meta.env.VITE_RC_BIOME === "1"}
-          <RcBiomeView tiles={displayedTiles} threshold={level.map.threshold} {lang} {lit} />
-        {/if}
-        <DepartureBand tiles={displayedTiles} route={routeNote(lang, level)} {lang} {lit} />
-        {#if residueStock !== null}
-          <p class="mono" data-stock={stockLabel} style="padding: 0 20px 12px">{t(lang, stockLabel)} : {residueStock} {t(lang, "residueUnits")}</p>
-        {/if}
-      </details>
-
-      {#if mine.hints > 0}
-        <section class="hints" aria-labelledby="hints-title" bind:this={hintsSection}>
-          <h2 id="hints-title">{t(lang, "hintsDone")} <span class="mono">{mine.hints}/3</span></h2>
-          <ol>
-            {#each level.hints.slice(0, mine.hints) as hint, i (i)}
-              <li>
-                <details bind:open={hintOpen[i]}>
-                  <summary>
-                    <span class="hint-num" aria-hidden="true">{i + 1}</span>
-                    <span class="hint-name">{t(lang, "hintNumber", { n: i + 1 })}</span>
-                    <span class="hint-cost">{pct(i)}</span>
-                  </summary>
-                  <p><Rich text={hint[lang]} /></p>
-                </details>
-              </li>
-            {/each}
-          </ol>
-        </section>
-      {/if}
-    </div>
+          {#if mine.hints < 3}
+            <div class="reveal">
+              <button class="pill" type="button" onclick={showHint}>
+                <Icon name="hint" />{t(lang, "nextHint", { n: mine.hints + 1 })} · {pct(mine.hints)}
+              </button>
+            </div>
+          {/if}
+          <p class="solution-cost">{t(lang, "solutionHelp")}</p>
+        {/snippet}
+      </Workspace>
+    {/key}
   </main>
 </div>
 
@@ -1058,7 +1116,7 @@
 
   .screen {
     display: grid;
-    grid-template-columns: 72px 240px minmax(0, 1fr);
+    grid-template-columns: 56px 232px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "rail list head"
@@ -1069,7 +1127,7 @@
   }
 
   .screen.no-levels {
-    grid-template-columns: 72px 0 minmax(0, 1fr);
+    grid-template-columns: 56px 0 minmax(0, 1fr);
   }
 
   .head {
@@ -1206,7 +1264,7 @@
   .body {
     grid-area: body;
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+    grid-template-columns: minmax(0, 1fr) clamp(368px, 32vw, 560px);
     min-height: 0;
     transition: grid-template-columns 0.45s var(--ease-out);
   }
@@ -1226,7 +1284,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .side[hidden], .no-console .resize, .no-console :global(.console) {
+  .no-console .resize, .no-console :global(.console) {
     display: none;
   }
 
@@ -1243,8 +1301,8 @@
     /* Leave 200px for CodeMirror and 96px for the terminal, even at 600px. */
     grid-template-rows: minmax(clamp(154px, 100% - 366px, 180px), 32fr) minmax(358px, 68fr);
     overflow-y: auto;
-    gap: 8px;
-    padding: 8px 0 0 8px;
+    gap: 1px;
+    padding: 0;
     background: var(--ground);
     transition: grid-template-rows 0.45s var(--ease-out);
   }
@@ -1266,10 +1324,6 @@
     grid-template-rows: 36px minmax(0, 1fr);
   }
 
-  .left.with-flow > :global(*) {
-    border-radius: var(--radius) 0 0 0;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .left.with-flow {
       transition: none;
@@ -1284,6 +1338,15 @@
     grid-template-rows: minmax(var(--code-min), 1fr) auto minmax(96px, var(--console-h));
     min-height: 0;
     background: var(--paper);
+  }
+
+  /* Use the same rounded height as the separator even on the first frame
+     after the Flux opens. ResizeObserver updates the ARIA values later. */
+  @supports (height: round(nearest, 29%, 1px)) {
+    .work.auto-height:not(.no-console) {
+      --default-console: round(nearest, round(nearest, 100%, 1px) * .29, 1px);
+      grid-template-rows: minmax(var(--code-min), 1fr) auto minmax(96px, min(220px, var(--default-console)));
+    }
   }
 
   .work.no-console {
@@ -1339,8 +1402,34 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 16px 10px 24px;
-    border-bottom: 1px solid var(--hair2);
+    height: 44px;
+    padding: 0 10px 0 0;
+    background: var(--wash);
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .file .pill {
+    height: 30px;
+    padding-inline: 9px;
+    font-size: 13px;
+    border-radius: 5px;
+    border-color: transparent;
+    background: transparent;
+    white-space: nowrap;
+  }
+
+  .file .pill:hover { background: var(--ground); color: var(--ink); }
+  .file .solution { border-color: var(--hair); }
+  .file .fname {
+    display: flex;
+    align-items: center;
+    padding-inline: 14px;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    border-right: 1px solid var(--hair);
+    box-shadow: inset 0 2px var(--act);
+    background: var(--paper);
   }
 
   .fname {
@@ -1361,15 +1450,11 @@
 
   select.fname {
     min-width: 0;
-    height: 34px;
-    background: var(--paper);
-    border: 1px solid var(--hair);
-    border-radius: 6px;
-    padding: 0 4px;
+    padding-inline: 8px;
     cursor: pointer;
   }
 
-  .file:has(select) { padding-inline: 8px; gap: 5px; }
+  .file:has(select) { padding-inline: 0 8px; gap: 5px; }
   .file:has(select) button:not(.wrap) { padding-inline: 9px; white-space: nowrap; }
 
   .file .wrap {
@@ -1377,6 +1462,15 @@
     width: 34px;
     justify-content: center;
     padding: 0;
+  }
+
+  .file .wrap.overflow {
+    width: auto;
+    gap: 4px;
+    padding-inline: 5px;
+    color: var(--act);
+    background: var(--act-wash);
+    font-size: 12px;
   }
 
   .file .wrap[aria-pressed="true"] {
@@ -1400,27 +1494,39 @@
     flex: 1;
   }
 
-  /* Paper blocks on the cool grey ground, separated by ground, not hairlines. */
-  .side {
-    position: relative;
+  .record, .mission-actions, .feedback {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 8px 8px 8px 0;
-    background: var(--ground);
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 600;
   }
-
-  .side > :global(*) {
-    flex: none;
-    background: var(--paper);
-    border-radius: 0 var(--radius) var(--radius) 0;
+  @media (max-height: 710px) {
+    .mission-actions { padding-block: 8px; }
+    .mission-actions .pill { height: 34px; }
   }
-
-  .side > .success {
-    background: var(--treated-wash);
+  .record { color: var(--treated-deep); background: var(--treated-wash); font-size: 13px; }
+  .record span, .record button, .text-action { display: inline-flex; align-items: center; gap: 6px; }
+  .record button, .text-action {
+    color: var(--act);
+    font-weight: 600;
+    font-size: 14px;
+    background: none;
+    border: none;
+    min-height: 32px;
+    cursor: pointer;
   }
+  .record button:hover, .text-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .feedback { background: var(--act-wash); }
+  .feedback.error { color: var(--fault); background: var(--fault-wash); }
+  .reference-block, .solution-cost, .reveal { padding: 18px 20px; }
+  .reference-block p, .solution-cost { color: var(--ink2); font-size: 14px; line-height: 1.5; }
+  .reference-block p { margin-top: 12px; }
+  .reference-block .links { flex-direction: column; gap: 6px; }
+  .reference-block .links span { font-size: 16px; color: var(--ink); font-weight: 600; }
 
   .mono {
     font-family: var(--font-code);
@@ -1440,6 +1546,8 @@
     cursor: pointer;
     list-style: none;
   }
+
+  .briefing summary { font-size: 18px; letter-spacing: -0.02em; }
 
   :is(.briefing, .parcel) summary::-webkit-details-marker {
     display: none;
@@ -1462,7 +1570,7 @@
   .field {
     display:block;
     width:100%;
-    height:clamp(80px, 13svh, 144px);
+    height:clamp(94px, 16svh, 160px);
     object-fit:cover;
     object-position:50% 60%;
     margin-bottom:14px;
@@ -1580,9 +1688,9 @@
   .success {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 14px 22px;
+    gap: 10px 16px;
     align-items: center;
-    padding: 22px 20px 22px 24px;
+    padding: 18px 16px;
     background: var(--treated-wash);
   }
 

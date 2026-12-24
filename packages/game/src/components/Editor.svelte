@@ -26,6 +26,7 @@
   const wrapping = new Compartment();
   let host: HTMLDivElement;
   let view: EditorView | null = null;
+  let followJump = false;
 
   /** Moves the cursor to a 1-based line and column, and focuses the editor. */
   export function goto(line: number, column: number): void {
@@ -33,8 +34,9 @@
     const doc = view.state.doc;
     const at = doc.line(Math.min(Math.max(line, 1), doc.lines));
     const pos = at.from + columnOffset(at.text, column);
-    view.dispatch({ selection: EditorSelection.cursor(pos), scrollIntoView: true });
+    view.dispatch({ selection: EditorSelection.cursor(pos), effects: EditorView.scrollIntoView(pos, { y: "center" }) });
     view.focus();
+    followJump = true;
   }
 
   // A run may finish before the debounced lint of the same draft.
@@ -146,7 +148,12 @@
             ...historyKeymap,
           ]),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": label, "aria-describedby": "editor-help" }),
+          EditorView.domEventHandlers({
+            wheel: () => { followJump = false; },
+            pointerdown: () => { followJump = false; },
+          }),
           EditorView.updateListener.of((u) => {
+            if (u.selectionSet || u.docChanged || (u.focusChanged && !u.view.hasFocus)) followJump = false;
             if (u.docChanged) {
               lintMarks = [];
               runMark = null;
@@ -159,7 +166,13 @@
     });
     // CodeMirror resizes its content when long lines enter the viewport.
     const scroller = view.scrollDOM;
-    const observer = new ResizeObserver(() => onoverflow(scroller.scrollWidth > scroller.clientWidth + 1));
+    const observer = new ResizeObserver(entries => {
+      onoverflow(scroller.scrollWidth > scroller.clientWidth + 1);
+      // A late Flow preview can shrink the editor after goto has already scrolled.
+      if (followJump && view?.hasFocus && entries.some(entry => entry.target === scroller)) {
+        view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main, { y: "center" }) });
+      }
+    });
     observer.observe(scroller);
     observer.observe(view.contentDOM);
     return () => {

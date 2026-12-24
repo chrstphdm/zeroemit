@@ -80,6 +80,44 @@ try {
       if (process.env.RC_SCREENSHOTS) await page.screenshot({path: process.env.RC_SCREENSHOTS + "/arrow-" + lang + "-" + enabled + ".png"});
     }
 
+    const jump = page.getByRole("button", { name: lang === "fr" ? "Aller au workflow" : "Go to workflow" });
+    const checkTarget = async () => {
+      await page.locator(".left.with-flow").waitFor();
+      // Let CodeMirror measure wrapped lines and the console settle after the Flow opens.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const position = await editor.evaluate(el => {
+        const viewport = el.closest(".cm-scroller").getBoundingClientRect();
+        const active = el.querySelector(".cm-activeLine");
+        const line = active.getBoundingClientRect();
+        return {
+          focused: document.activeElement === el,
+          text: active.textContent.trim(),
+          visible: line.top >= viewport.top && line.bottom <= viewport.bottom,
+        };
+      });
+      assert.deepEqual(position, { focused: true, text: "workflow {", visible: true });
+    };
+    for (const [first, count, previous, target] of [
+      ["first-treatment", 6, "inspect-task-work", "choose-treatment"],
+      ["close-the-chain", 3, "share-the-sieve", "zero-emit-valley"],
+    ]) {
+      await open(first);
+      for (let i = 0; i < count; i++) await next();
+      for (const enabled of [false, true]) {
+        if (enabled) await open(previous);
+        if ((await wrap.getAttribute("aria-pressed")) !== String(enabled)) await wrap.click();
+        await next();
+        await page.waitForURL("**/#/" + target);
+        await jump.click();
+        await checkTarget();
+        await editor.press("ControlOrMeta+Home");
+        await jump.press("Enter");
+        await checkTarget();
+        assert.equal(await wrap.getAttribute("aria-pressed"), String(enabled));
+        if (process.env.RC_SCREENSHOTS) await page.screenshot({path: process.env.RC_SCREENSHOTS + "/" + target + "-" + lang + "-" + enabled + ".png"});
+      }
+    }
+
     assert.deepEqual(errors, []);
     await page.close();
     console.log(lang, "editor checks passed");

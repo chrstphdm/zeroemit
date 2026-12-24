@@ -46,6 +46,10 @@ try {
   await button.click();
   await page.waitForFunction(() => players[0]?.state === "running");
   assert.equal(await slider.inputValue(), "33");
+  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.keyboard.press("Shift");
   const durations = new Set();
   for (const [i, id] of ["a-tile-reading", "one-then-fifty", "skip-clean-tiles", "first-treatment", "close-the-chain", "beach-readings"].entries()) {
     await page.goto(new URL("#/" + id, root).href);
@@ -56,6 +60,7 @@ try {
     });
     assert.equal(data[0], 1);
     assert.equal(data[1], true);
+    assert(data[2] >= 40 && data[2] < 70);
     durations.add(data[2]);
     assert(await page.locator(".rail").evaluate(el => el.scrollHeight <= el.clientHeight));
   }
@@ -63,6 +68,22 @@ try {
   await page.locator(".langs [lang=en]").click();
   assert.equal(await button.getAttribute("aria-label"), "Music");
   assert.equal(await page.evaluate(() => sources.length), 6);
+  // Delay decoding while the player switches twice. Only the latest act may start.
+  await page.evaluate(() => {
+    const decode = players[0].decodeAudioData.bind(players[0]);
+    players[0].decodeAudioData = async bytes => {
+      players[0].decodeAudioData = decode;
+      await new Promise(resolve => window.finishDecoding = resolve);
+      return decode(bytes);
+    };
+  });
+  await page.goto(new URL("#/first-treatment", root).href);
+  await page.waitForFunction(() => window.finishDecoding);
+  await page.goto(new URL("#/one-then-fifty", root).href);
+  await page.waitForFunction(() => sources.length === 7);
+  await page.evaluate(() => finishDecoding());
+  await page.waitForTimeout(600);
+  assert.deepEqual(await page.evaluate(() => sources.filter(item => !item.ended).map(item => item.source.buffer.duration)), [[...durations][1]]);
   const silent = await browser.newPage();
   silent.on("pageerror", e => errors.push(e.message));
   await silent.addInitScript(() => { window.AudioContext = undefined; });

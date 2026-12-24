@@ -29,7 +29,7 @@ Dans la version HD, les scripts de Zero Emit dessinent les terrains et assemblen
 
 ## Musique
 
-Les six thèmes originaux de Zero Emit sont écrits dans [la partition du jeu](packages/game/src/lib/score-music.ts). Le navigateur synthétise mélodie, basse, arpèges et percussion avec Web Audio, sans échantillons externes. La partition musicale relève de la licence du contenu du jeu.
+Les [six thèmes des actes](packages/game/src/music/) ont été générés pour Zero Emit avec OpenAI Sound le 24 décembre 2026. Chaque boucle a été découpée et raccordée à partir de sa propre prise. Le mixage vise environ −19,5 LUFS par morceau. Les fichiers MP3 sont embarqués pour le jeu hors ligne et relèvent de la licence du contenu du jeu.
 
 ## Inspirations
 

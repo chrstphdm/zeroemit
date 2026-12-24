@@ -36,10 +36,21 @@ function levelPaths(): string[] {
   return [...out, ...archivedLevels.keys()].sort();
 }
 
-function fingerprint(path: string, code: "starter" | "solution", seed: number): string | null {
+// A revised exercise must keep running the original program against its
+// original recording. Check its new starter separately, on the same seeds.
+const starterDir = join(root, "conformance/archive/starters");
+const historical = new Map(readdirSync(starterDir)
+  .filter(name => name.endsWith(".nf"))
+  .map(name => [name.slice(0, -3), readFileSync(join(starterDir, name), "utf8")]));
+
+function fingerprint(path: string, code: "starter" | "solution", seed: number, original = false): string | null {
   const parsed = parseLevel(readFileSync(levelPath(path), "utf8"));
   if (!parsed.ok || parsed.level.mode !== "browser") return null;
   const files = Object.fromEntries(levelFiles(parsed.level, code));
+  if (original && code === "starter") {
+    const saved = historical.get(parsed.level.id);
+    if (saved !== undefined) files["main.nf"] = saved;
+  }
   const script = files["main.nf"];
   if (script === undefined) return null;
   const result = run(script, {
@@ -59,7 +70,7 @@ function compute(): Fingerprints {
   for (const path of levelPaths()) {
     for (const [code, seeds] of [["solution", SOLUTION_SEEDS], ["starter", STARTER_SEEDS]] as const) {
       for (const seed of seeds) {
-        const hash = fingerprint(path, code, seed);
+        const hash = fingerprint(path, code, seed, true);
         if (hash !== null) (out[`${path}#${code}`] ??= {})[String(seed)] = hash;
       }
     }
@@ -68,7 +79,25 @@ function compute(): Fingerprints {
 }
 
 describe("scheduler fingerprints (recorded from main, ADR 0029)", () => {
-  it("every browser level gives the same run for every seed", () => {
+  it("also covers the current version of each revised starter", () => {
+    const current: Record<string, string[]> = {};
+    for (const path of levelPaths()) {
+      const parsed = parseLevel(readFileSync(levelPath(path), "utf8"));
+      if (!parsed.ok || !historical.has(parsed.level.id)) continue;
+      const id = parsed.level.id;
+      expect(current[id]).toBeUndefined();
+      expect(levelFiles(parsed.level, "starter").get("main.nf")).not.toBe(historical.get(id));
+      current[id] = STARTER_SEEDS.map(seed => {
+        const hash = fingerprint(path, "starter", seed);
+        if (!hash) throw Error(path);
+        return hash;
+      });
+    }
+    expect(Object.keys(current).sort()).toEqual([...historical.keys()].sort());
+    expect(current).toMatchSnapshot();
+  });
+
+  it("every original browser program gives the same run for every seed", () => {
     const now = compute();
     if (process.env["UPDATE_SCHEDULER_FINGERPRINTS"] === "1") {
       writeFileSync(FILE, `${JSON.stringify(now, null, 1)}\n`);

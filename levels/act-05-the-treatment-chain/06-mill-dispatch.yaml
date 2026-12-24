@@ -8,22 +8,24 @@ title:
   en: The mill run
 story:
   fr: >
-    Les drones rentrent au quai. Rachel ouvre le lot du moulin, numéroté à partir
-    de A01 comme les essais du dépôt. « Trois relevés de plastique et le tamis
-    n’a pas bougé. » Sur l’écran de la station mobile, tu reconnais `sample.csv`.
-    `DRONE` l’exporte pour chaque relevé enregistré à bord. Il manque la consigne
-    que le labo ajoute dans `order.csv`. Pour ménager la batterie, Rachel réserve
-    les trajets aux sites qui dépassent 10 unités. Même à quai, il faut un reçu.
+    Pendant que le labo cherche d’où vient la mousse, Rachel envoie le drone relever
+    le plastique au moulin. Ce lot aussi commence à A01. Trois fichiers `sample.csv`
+    arrivent au quai. Sur la station mobile, aucun ordre de départ.
+    « Le drone nous donne les quantités. C’est le labo qui dit où aller. »
+    Ouvre un relevé après le premier essai. Pour chaque site, `LAB` doit écrire
+    un ordre dans `order.csv`. Au-delà de 10 unités, `MOBILE` se déplace.
+    Même à quai, la station renvoie un reçu dans `receipt.csv`.
   en: >
-    The drones return to the jetty. Rachel opens the mill batch. Its numbering
-    starts at A01 again, just like the depot trials. “Three plastic readings and
-    the sieve hasn’t moved.” On the mobile station’s screen you recognise
-    `sample.csv`. `DRONE` exports one for each reading recorded on board. It lacks
-    the instruction the lab adds in `order.csv`. To save battery power, Rachel
-    reserves trips for sites above 10 units. Even at the jetty, a receipt is due.
+    While the lab investigates the foam, Rachel sends the drone to measure plastic
+    at the mill. This batch also starts at A01. Three `sample.csv` files arrive at
+    the jetty. The mobile station has no orders.
+    “The drone gives us the amounts. The lab tells us where to go.”
+    Open a reading after the first run. For each site, `LAB` must write an order
+    to `order.csv`. Above 10 units, `MOBILE` makes a trip. Even when it stays
+    at the jetty, the station returns a receipt in `receipt.csv`.
 goal:
-  fr: "Relie les trois étapes pour que la station reçoive un ordre par site et rende trois reçus."
-  en: "Connect the three steps so the station receives one order per site and returns three receipts."
+  fr: "À la suite de `DRONE`, appelle le labo puis la station. Affiche les trois reçus avec les lignes en commentaire."
+  en: "After `DRONE`, call the lab and then the station. Use the commented lines to display all three receipts."
 debrief:
   fr: >
     Chaque tâche `MOBILE` écrit son propre `receipt.csv`. Tu lis les trois reçus
@@ -83,10 +85,9 @@ starter: |
   workflow {
       sites = channel.fromPath('map/tiles/*.json')
       samples = DRONE(sites)
-      orders = LAB(samples)
-      MOBILE(samples)
-          .splitCsv(header: true)
-          .view { row -> "${row.tile} ${row.action} ${row.before} -> ${row.after}" }
+      samples.view()
+          // .splitCsv(header: true)
+          // .view { row -> "${row.tile} ${row.action} ${row.before} -> ${row.after}" }
   }
 checks:
   - exit: success
@@ -138,12 +139,12 @@ checks:
       fr: "Affiche les trois reçus produits en fin de chaîne."
       en: "Display the three receipts produced at the end of the chain."
 hints:
-  - fr: "Dans la page sur les appels, cherche `return value`. Quelle variable reçoit la sortie du labo ? Suis son chemin jusqu’à la station dans le Flux."
-    en: "Find `return value` on the page about calls. Which variable receives the lab output? Trace its path to the station in Flow."
-  - fr: "Le laboratoire ajoute la colonne action. Chaque tâche de LAB écrit son propre order.csv dans son dossier."
-    en: "The lab adds the action column. Each LAB task writes its own order.csv in its own directory."
-  - fr: "Dans le workflow, remplace MOBILE(samples) par MOBILE(orders)."
-    en: "In the workflow, replace MOBILE(samples) with MOBILE(orders)."
+  - fr: "Dans la documentation sur les appels, cherche `return value`. Suis le fichier du drone dans le Flux. Quelle étape peut lui ajouter la colonne `action` ?"
+    en: "Look for `return value` in the process calls documentation. Follow a drone file in the Flow. Which step can add the `action` column?"
+  - fr: "Remplace `samples.view()` par deux appels. Donne à `LAB` les relevés de `samples` et garde le résultat dans une variable. Passe ces ordres à `MOBILE`. Les deux lignes en commentaire lisent les reçus."
+    en: "Replace `samples.view()` with two calls. Give `LAB` the readings in `samples` and store the result in a variable. Pass those orders to `MOBILE`. The two commented lines read the receipts."
+  - fr: "Écris `orders = LAB(samples)`, puis `MOBILE(orders)` à la ligne suivante. Retire les deux `//` pour appliquer `splitCsv` et `view` à la sortie de la station."
+    en: "Write `orders = LAB(samples)`, then `MOBILE(orders)` on the next line. Remove both `//` markers to apply `splitCsv` and `view` to the station output."
 solution: |
   process DRONE {
       maxForks 2

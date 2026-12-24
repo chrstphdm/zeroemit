@@ -63,8 +63,13 @@ try {
     assert.equal(await files.count(), 0);
     await page.locator("button[aria-keyshortcuts$='+Enter']").click();
     await end.click();
-    await page.locator(".console .err").first().waitFor();
-    assert.equal(await files.locator("option[value='receipt.csv']").count(), 0);
+    await page.locator(".checks .check.ko").first().waitFor();
+    await files.waitFor();
+    assert.deepEqual(await files.locator("option").allTextContents(), ["main.nf", "sample.csv"]);
+    assert.equal(await page.locator(".success").count(), 0);
+    await files.selectOption("sample.csv");
+    assert.equal(await reader.locator("th").last().innerText(), "plastics");
+    await files.selectOption("");
     await solution.click();
     await page.locator(".success").waitFor();
     await end.click();

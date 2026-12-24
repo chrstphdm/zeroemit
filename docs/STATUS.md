@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Construire les chaînes du moulin et du pont (#220)
+
+En 5.6 le joueur reçoit trois relevés du drone et doit appeler le labo et la station. En 8.2 il prépare lui-même la clé des mesures. En 8.5 il passe des 36 associations à six flacons puis à deux groupes. Le ruisseau des Roches apparaît dès 8.4. Les trois nouveaux départs et leurs solutions passent le lint et six exécutions Nextflow natives. Les tests rejouent les anciens départs archivés à l’identique et vérifient séparément les nouveaux. Aucun changement de référence, de sauvegarde ou d’empreinte historique. Les brouillons existants restent prioritaires. Une séance avec un débutant reste à organiser.
+
 ### 24 décembre 2026 · Du premier groupe aux stratégies du dépôt (#220)
 
 Les briefings et indices FR/EN permettent de suivre les groupes en 1.5, la paire brute en 2.4, la paire à construire en 3.2 et la clé de 3.4. Les essais de 4.5–4.6 opposent consommation et partage. Plafond de 4.8, retour du tamis et résidus de 5.5 précisés. Les deux exemples de regroupement passent le lint natif. Chrome a validé les textes et le trajet direct au pont dans les deux langues.

@@ -55,3 +55,24 @@ it("accepts an equivalent comparison and any arrival order, but not duplicates o
   })).toBe(false);
   expect(checkInvestigation(id, files, other => ({ ...play(code, other), status: "error" }))).toBe(false);
 });
+
+it("8.2 leaves the sample key to build before joining the two sources", () => {
+  const { starter, solution, files } = investigation.find(m => m.id === "fork-survey")!;
+  const initial = play(starter, files);
+  expect(initial.viewLines).toHaveLength(12);
+  expect(initial.viewLines.filter(line => line.includes("L05"))).toHaveLength(2);
+  const joinOnly = starter.replace(".mix(samples)", ".join(samples)");
+  expect(checkInvestigation("fork-survey", files, other => play(joinOnly, other))).toBe(false);
+  expect(checkInvestigation("fork-survey", files, other => play(solution, other))).toBe(true);
+});
+
+it("8.5 goes from 36 combinations to six bottles and then two groups", () => {
+  const { starter, solution, files } = investigation.find(m => m.id === "bridge-evidence")!;
+  const pairs = play(starter, files).viewLines;
+  expect(pairs).toHaveLength(36);
+  expect(pairs.filter(line => line.startsWith("[P01,"))).toHaveLength(6);
+  const matched = starter.replace(".combine(lab)", ".join(lab)");
+  expect(play(matched, files).viewLines).toHaveLength(6);
+  expect(checkInvestigation("bridge-evidence", files, other => play(matched, other))).toBe(false);
+  expect(play(solution, files).viewLines.sort()).toEqual(["downstream: 3 (31..32)", "upstream: 3 (47..48)"]);
+});

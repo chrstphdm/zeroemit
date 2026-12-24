@@ -29,10 +29,12 @@ goal:
 debrief:
   fr: >
     N04 égale son record de 32. À N05, la sonde passe à 47 et à N06, elle indique 48.
+    Au-delà de N06, le ruisseau des Roches descend de l’ancienne usine.
     Rachel fait glisser son doigt de N04 à N05 sur la carte. « Juste entre les deux,
     le pont des ateliers. Demain, on prélève des deux côtés. »
   en: >
     N04 ties its record of 32. The reading jumps to 47 at N05 and reaches 48 at N06.
+    Beyond N06, Rock Brook runs down from the old factory.
     Rachel runs a finger from N04 to N05 on the map. “The workshop bridge is right
     between them. Tomorrow we’ll take samples on both sides.”
 concepts: [splitCsv, filter, toInteger]

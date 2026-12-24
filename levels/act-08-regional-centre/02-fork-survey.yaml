@@ -22,8 +22,8 @@ story:
     Charles copied the first row from each sheet side by side.
     “L01 with L05? That can’t be right.”
 goal:
-  fr: "Avec `join`, affiche par ligne le numéro du site, puis le bras de rivière, puis la mesure du labo."
-  en: "Use `join` to print one line per site with the site ID first, then the river branch, then the lab reading."
+  fr: "Prépare les mesures du labo avec `map`. Avec `join`, réunis dans l’ordre le numéro, le bras et la mesure de chaque site."
+  en: "Prepare the lab readings with `map`. Use `join` to show each site ID, branch and reading in that order."
 debrief:
   fr: >
     À l’est, de L04 à L06, les polluants éternels passent de 13 à 11 unités en
@@ -69,7 +69,6 @@ starter: |
           .map { row -> [row.tile, row.branch] }
       samples = channel.fromPath('map/samples.csv')
           .splitCsv(header: true)
-          .map { row -> [row.tile, row.forever] }
       branches.mix(samples).view()
   }
 checks:
@@ -83,12 +82,12 @@ checks:
       fr: "Relie les deux CSV à `join`. Retrouve le bras indiqué dans le fichier, même si les équipes changent de rive."
       en: "Feed both CSV files into `join`. Look up the branch in the file even when crews switch banks."
 hints:
-  - fr: "Cherche les deux lignes de L05 dans la console. Compare les sorties des exemples de `mix` et de `join`. Lequel peut réunir les deux observations même si elles arrivent à des moments différents ?"
-    en: "Find both L05 lines in the console. Compare the output of the `mix` and `join` examples. Which operator can pair the observations even if they arrive at different times?"
-  - fr: "`mix` laisse passer les deux lignes séparément. `join` cherche la même clé au début des deux listes et ne garde qu’une fois cette clé."
-    en: "`mix` lets the two rows through separately. `join` matches the first item of each list and keeps that key just once."
-  - fr: "Écris `branches.join(samples).view()`. Le bras vient de la liste de gauche, la mesure de celle de droite."
-    en: "Write `branches.join(samples).view()`. The left list supplies the branch and the right one supplies the reading."
+  - fr: "Cherche les deux lignes de L05 dans la console. L’une est une paire, l’autre une ligne du CSV avec ses noms de colonnes. Dans l’exemple de `join`, où se trouve la clé commune ?"
+    en: "Find both L05 lines in the console. One is a pair, the other a CSV row with named fields. In the `join` example, where does the shared key go?"
+  - fr: "Regarde le `map` de `branches`. Fais une paire comparable du côté de `samples`, avec le même numéro en tête et la mesure en second. `mix` laisse les deux paires séparées."
+    en: "Look at the `map` on `branches`. Build a matching pair on `samples`, with the same ID first and the reading second. `mix` keeps those pairs separate."
+  - fr: "Après le `splitCsv` de `samples`, ajoute `.map { row -> [row.tile, row.forever] }`. Termine par `branches.join(samples).view()`."
+    en: "After the `splitCsv` on `samples`, add `.map { row -> [row.tile, row.forever] }`. Finish with `branches.join(samples).view()`."
 solution: |
   workflow {
       branches = channel.fromPath('map/branches.csv')

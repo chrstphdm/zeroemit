@@ -15,7 +15,8 @@ story:
     Dans le Flux, compare `[meta, reading]` et `[id, terrain]` pour A01.
     Par défaut, `join` prend le premier élément comme clé.
     Ainsi, `[k, x, y]` et `[k, z]` donnent `[k, x, y, z]`.
-    Quelle clé commune choisir ? Que deviendra C07 sans correspondance ?
+    Avec `map`, quelle clé placer devant la fiche et le chemin pour retrouver
+    le terrain ? Que deviendra C07 sans correspondance ?
     Pour enrichir une fiche, `meta + [priority: 'high']` crée une nouvelle map.
     La valeur de droite remplace l’ancienne si la clé existe déjà.
   en: >
@@ -25,7 +26,8 @@ story:
     In the Flow, compare `[meta, reading]` and `[id, terrain]` for A01.
     By default, `join` uses the first item as the key.
     For example, `[k, x, y]` and `[k, z]` give `[k, x, y, z]`.
-    What key could both sides use? What happens to C07 without a match?
+    With `map`, what key could you put before the slip and path to look up
+    the terrain? What happens to C07 without a match?
     To add a field to a slip, `meta + [priority: 'high']` creates a new map.
     The value on the right replaces the old one if the key already exists.
 goal:
@@ -34,10 +36,10 @@ goal:
 debrief:
   fr: >
     A01 et B03 sont sur le sable. Rachel reconnaît la roche de A03 et les rues de B01 sur
-    les photos. C07 reste au cadastre, sans fiche de mission à son nom.
+    les photos. Sans fiche de mission pour C07, `join` n’émet aucun tuple pour cette tuile.
   en: >
     A01 and B03 are on sand. Rachel recognises the rocks at A03 and the streets of B01 in
-    the photos. C07 stays in the register because it has no matching mission slip.
+    the photos. With no matching mission slip for C07, `join` emits no tuple for that tile.
 concepts: [join, meta-map, map-plus]
 map:
   threshold: 10

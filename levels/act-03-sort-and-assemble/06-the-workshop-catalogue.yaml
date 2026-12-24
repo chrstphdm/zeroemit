@@ -11,12 +11,12 @@ story:
   fr: >
     Au magasin, Rachel ouvre le catalogue de l’atelier, `agents.csv`. Dans la colonne
     `target`, deux lignes indiquent `oil`. « Tu veux essayer un agent au dépôt et
-    l’autre sur B03 ? Avec 42 unités d’huile au dépôt et 15 sur B03, comment tu les
+    l’autre sur B03 ? Avec 42 unités d’huile sur A01 et 15 sur B03, comment tu les
     compares ? » L’atelier attend le programme des essais.
   en: >
     At the supply store Rachel opens the workshop catalogue, `agents.csv`. Two rows
     have `oil` in the `target` column. “You want to try one agent at the depot and the
-    other at B03? With 42 units of oil at the depot and 15 at B03, how will you
+    other at B03? With 42 units of oil at A01 and 15 at B03, how will you
     compare them?” The workshop is waiting for the trial plan.
 goal:
   fr: "Avec `combine`, associe les deux agents à chaque arrêt où il y a de l’huile."

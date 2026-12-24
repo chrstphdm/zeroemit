@@ -13,12 +13,16 @@ story:
     champignons. Rachel a trois boudins imbibés à charger, un par site. Chaque tâche `ABSORB` a laissé un bordereau
     `residue.json` dans son propre dossier. `COMPOST` se termine sans erreur. Deux
     boudins restent à quai. Combien de bordereaux la tâche a-t-elle reçus ?
+    En 1.4, `collect` transformait chaque fiche d’une liste en nombre. Ici, sur
+    le canal des fichiers, `collect()` attend la fin des envois et émet une seule liste.
   en: >
     The truck makes just one trip to the oyster mushroom bed. The script reads the
     codes for booms and mushrooms from the association’s catalogue, `agents.csv`.
     Rachel has three soaked booms to load, one per site. Each `ABSORB` task left a slip called `residue.json`
     in its own folder. `COMPOST` finishes without error. Two booms stay on the loading
     dock. How many slips did the task receive?
+    In 1.4, `collect` turned each slip in a list into a number. Here, `collect()`
+    waits for the file channel to close and emits a single list.
 goal:
   fr: >
     Avec `collect`, envoie les trois fichiers à une seule tâche `COMPOST`. Affiche la quantité de chaque bordereau et le compost obtenu.

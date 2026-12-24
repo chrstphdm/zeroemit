@@ -12,12 +12,14 @@ story:
     Dans le carnet de l’équipe précédente, Rachel te montre une note au crayon. « Mousse
     blanche, encore. » La date est effacée. Tu retrouves trois relevés et un vieux script
     qui devrait dire où l’équipe est passée. Ici, `clean` signifie « zéro huile ».
-    Répare d’abord ce qui bloque le lancement. Dans l’éditeur, quel mot reste souligné dans `findAll` ?
+    Répare d’abord ce qui bloque le lancement. Si `size()` compte déjà les sites,
+    à quoi sert encore `count` ? Dans l’éditeur, quel mot reste souligné dans `findAll` ?
   en: >
     In the previous crew’s notebook Rachel points to a note in pencil. “White foam again.”
     The date has faded. You find three readings and an old script that should tell you where
     the crew went. Here `clean` means zero oil.
-    First fix what stops the script from running. Which word stays underlined in `findAll` in the editor?
+    First fix what stops the script from running. If `size()` already counts the sites,
+    do you still need `count`? Which word stays underlined in `findAll` in the editor?
 goal:
   fr: "Corrige une à une les erreurs de syntaxe stricte pour retrouver le bilan de l’équipe."
   en: "Fix the strict syntax errors one by one to recover the crew’s report."

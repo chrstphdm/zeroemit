@@ -15,7 +15,8 @@ story:
     Dans `filter`, le `_` de `_meta` signale que le test ignore la fiche.
     Elle occupe toujours la première place. Sans ce paramètre, `reading` recevrait
     la paire entière. Où est le chemin du fichier ?
-    Dans `branch`, `other` nomme une sortie. La première condition vraie l’emporte.
+    Dans `branch`, garde les deux paramètres.
+    `other` nomme une sortie. La première condition vraie l’emporte.
     Pourquoi placer le test `true` en dernier pour récupérer les fiches restantes ?
   en: >
     At the tank ditch, priority sets the order of visits. The separator
@@ -24,7 +25,8 @@ story:
     In `filter`, the leading `_` in `_meta` means the test ignores the slip.
     It still occupies the first slot. Without that parameter, `reading` would
     receive the whole pair. Which slot holds the file path?
-    In `branch`, `other` is an output name. The first true condition wins.
+    Keep both parameters in `branch`.
+    `other` is an output name. The first true condition wins.
     Why put `true` last to catch the remaining slips?
 goal:
   fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."

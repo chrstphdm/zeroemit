@@ -25,8 +25,8 @@ story:
     In `each`, `println` displays that number. Below, `collect` gathers the numbers
     returned by `{ r -> total(r) }` into a list for `sum()`.
 goal:
-  fr: "Dans `total`, additionne les quantités d’huile et de plastique de la fiche. Le script affiche chaque total, puis leur somme."
-  en: "In `total`, add up the oil and plastic amounts on the sheet. The script prints each total, then their sum."
+  fr: "Dans `total`, additionne toutes les quantités de la fiche. Le script affiche chaque total, puis leur somme."
+  en: "In `total`, add up all the amounts on the sheet. The script prints each total, then their sum."
 debrief:
   fr: >
     Rachel inscrit 21 pour C01 et 100 pour les deux rives.

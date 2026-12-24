@@ -134,3 +134,11 @@ it("accepts selecting the culture file before reading its ID", () => {
   attempt(lesson.id, lesson.solution.replace("}.first()", "}")
     .replace("CULTIVATE(agents).map", "CULTIVATE(agents).first().map"), true);
 });
+
+it.each(["choose-treatment", "zero-emit-valley"])("%s follows the actual sieve output name", id => {
+  const { solution, files, checks } = lessons.find(l => l.id === id)!;
+  const code = solution.replace("treated.json", "sieved.json").replace("treated.json", "sieved.json");
+  const play = runLevel({ code, files, checks, seed: 1 });
+  expect(play.checks.every(c => c.ok)).toBe(true);
+  expect(play.checks).toEqual(runLevel({ code: solution, files, checks, seed: 1 }).checks);
+});

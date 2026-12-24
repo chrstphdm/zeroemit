@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Choisir et vérifier une filière (#220)
+
+Les fiches de 4.8 indiquent les usages des stations dès le départ. En 5.2, le joueur compte les émissions de collect. En 5.5, le débrief explicite le choix entre compost et crédits. Les deux défis reconnaissent le fichier traité renommé. 123 tests ciblés, six stratégies Nextflow et rejeux des 37 missions sur 20 graines vérifiés.
+
 ### 24 décembre 2026 · Équivalences des fiches et des ressources (#220)
 
 Les fiches peuvent conserver des champs supplémentaires. Les contrôles suivent les ressources à travers les transformations, vérifient les deux formes de paires en 2.4 et le résultat en 8.1. Douze variantes réintégrées, 141 tests ciblés au vert, dont les contre-exemples sur la provenance. Suite de la PR #222.

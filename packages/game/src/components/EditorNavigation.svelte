@@ -105,12 +105,13 @@
 
   async function back() {
     const point = origin;
+    const fromModule = !!supplied;
     origin = undefined;
     match = undefined;
     supplied = "";
     suppliedLine = 0;
     await tick();
-    point?.restore();
+    point?.restore(true, fromModule);
   }
 
   function accept() {
@@ -189,7 +190,7 @@
       </button>
     {/if}
     <button type="button" class="find" aria-label={t(lang, "findInFile")} {title}
-      aria-keyshortcuts="Control+f Meta+f Control+g F12" onclick={() => open("findText")}><Icon name="search" /></button>
+      aria-keyshortcuts="Control+f Meta+f Control+g F12" onmousedown={e => e.preventDefault()} onclick={() => open("findText")}><Icon name="search" /></button>
   {/if}
 {/if}
 

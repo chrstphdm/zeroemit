@@ -140,6 +140,7 @@ try {
     await bar.locator(".symbols").selectOption("SIEVE");
     await expect(page.locator(".supplied mark")).toContainText("process SIEVE");
     await back.click();
+    await expect(editor).toBeFocused();
     await expect(line).toHaveText("14");
     assert.deepEqual(errors, []);
     console.log(lang, "offline text, line, symbols, module, return selection, word wrap and undo passed");

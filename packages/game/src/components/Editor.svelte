@@ -28,22 +28,18 @@
   let view: EditorView | null = null;
   let followJump = false;
 
-  // Wrapped lines outside the viewport have estimated heights. If a rapid
-  // second jump lands outside the newly measured viewport, reveal it again.
-  function ensureVisible() {
-    if (!view) return;
-    const { main } = view.state.selection;
-    const recheck = (pass: number) => requestAnimationFrame(() => {
-      if (!view || !main.eq(view.state.selection.main)) return;
-      const { head } = main;
-      const point = view.coordsAtPos(head);
-      const frame = view.scrollDOM.getBoundingClientRect();
-      if (!point || point.bottom <= frame.top || point.top >= frame.bottom) {
-        view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
-      }
-      if (!pass) recheck(1);
-    });
-    recheck(0);
+  // A wrapped line can move outside the viewport as CodeMirror replaces
+  // estimated heights with measurements. Use the logical block in that case.
+  let tracking = false;
+  function checkJump() {
+    if (!view || !tracking) return;
+    const scroller = view.scrollDOM;
+    if (!scroller.clientHeight) return;
+    const block = view.lineBlockAt(view.state.selection.main.head);
+    const top = block.top + view.documentPadding.top;
+    if (top + block.height <= scroller.scrollTop || top >= scroller.scrollTop + scroller.clientHeight) {
+      scroller.scrollTop = top - scroller.clientHeight / 2;
+    }
   }
 
   // Keep the original selection and viewport while previewing search results.
@@ -53,10 +49,21 @@
     const scroll = view.scrollSnapshot();
     return {
       state,
-      restore(focus = true) {
+      restore(focus = true, wasHidden = false) {
         if (!view || view.state.doc !== state.doc) return;
+        if (focus) view.focus();
         view.dispatch({ selection: state.selection, effects: scroll });
-        if (focus) { view.focus(); ensureVisible(); }
+        // Chrome may collapse the native caret at the start when a hidden
+        // contenteditable is shown. CodeMirror can still have the same model
+        // selection, so it has no selection change to write back to the DOM.
+        if (wasHidden && view.hasFocus) {
+          const { anchor, head } = state.selection.main;
+          const a = view.domAtPos(anchor);
+          const b = view.domAtPos(head);
+          view.dom.ownerDocument.getSelection()?.setBaseAndExtent(a.node, a.offset, b.node, b.offset);
+        }
+        tracking = focus;
+        if (focus) requestAnimationFrame(checkJump);
       },
     };
   }
@@ -64,9 +71,10 @@
   export function reveal({ from, to }: { from: number; to: number }, focus = true) {
     if (!view) return;
     const range = EditorSelection.range(from, to);
-    view.dispatch({ selection: range, effects: EditorView.scrollIntoView(range, { y: "center" }) });
     if (focus) view.focus();
-    ensureVisible();
+    view.dispatch({ selection: range, effects: EditorView.scrollIntoView(range, { y: "center" }) });
+    tracking = true;
+    requestAnimationFrame(checkJump);
   }
 
   /** Moves the cursor to a 1-based line and column, and focuses the editor. */
@@ -190,11 +198,12 @@
           ]),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": label, "aria-describedby": "editor-help" }),
           EditorView.domEventHandlers({
-            wheel: () => { followJump = false; },
-            pointerdown: () => { followJump = false; },
+            keydown: () => { tracking = false; },
+            wheel: () => { tracking = followJump = false; },
+            pointerdown: () => { tracking = followJump = false; },
           }),
           EditorView.updateListener.of((u) => {
-            if (u.selectionSet || u.docChanged || (u.focusChanged && !u.view.hasFocus)) followJump = false;
+            if (u.selectionSet || u.docChanged || (u.focusChanged && !u.view.hasFocus)) tracking = followJump = false;
             if (u.docChanged) {
               lintMarks = [];
               runMark = null;
@@ -207,6 +216,7 @@
     });
     // CodeMirror resizes its content when long lines enter the viewport.
     const scroller = view.scrollDOM;
+    scroller.addEventListener("scroll", checkJump);
     const observer = new ResizeObserver(entries => {
       onoverflow(scroller.scrollWidth > scroller.clientWidth + 1);
       // A late Flow preview can shrink the editor after goto has already scrolled.
@@ -217,6 +227,7 @@
     observer.observe(scroller);
     observer.observe(view.contentDOM);
     return () => {
+      scroller.removeEventListener("scroll", checkJump);
       observer.disconnect();
       view?.destroy();
       view = null;

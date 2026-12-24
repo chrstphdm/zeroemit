@@ -133,19 +133,22 @@ components:
     width: "92px"
   side-panel:
     backgroundColor: "{colors.paper}"
-    rounded: "{rounded.panel}"
+    rounded: "0px"
     padding: "14px 20px 16px"
+  workspace-tabs:
+    backgroundColor: "{colors.wash}"
+    height: "44px"
   level-item:
     textColor: "{colors.ink}"
-    rounded: "{rounded.chip}"
-    padding: "8px 10px"
-    height: "44px"
+    rounded: "0px"
+    padding: "7px 14px"
+    height: "38px"
   level-item-current:
     backgroundColor: "{colors.act-wash}"
   act-rail:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.rail-text}"
-    width: "72px"
+    width: "56px"
   stamp:
     textColor: "{colors.treated-deep}"
     size: "118px"
@@ -206,7 +209,7 @@ Une palette froide et sourde où trois couleurs seulement prennent la parole : l
 - **Rouge de faute** (#b3261e, `--fault`) et **lavis de faute** (#fbeceb) : vérification échouée, ligne manquante, erreur de console et son lien vers la ligne fautive.
 
 ### Neutral
-- **Fond** (#edf1f4, `--ground`) : le sol gris froid ; sépare les panneaux de la colonne droite.
+- **Fond** (#edf1f4, `--ground`) : le sol gris froid du bureau.
 - **Papier** (#ffffff, `--paper`) : tête, liste, éditeur, panneaux.
 - **Encre** (#1b2330, `--ink`) : texte, rail, contour des pilules, plateau de la parcelle. **Encre 2** (#4a5566) : texte secondaire. **Sourdine** (#5f6b78) : méta, coûts, états verrouillés.
 - **Filet** (#d5dce3, `--hair`) et **filet clair** (#e6ebf0, `--hair2`) : séparateurs. **Lavis** (#f5f7f9, `--wash`) : survol des pilules et des niveaux, fond du code en ligne. **Sélection** (#cfe0f7).
@@ -249,11 +252,11 @@ Seule capitale de l'interface : le mot « certifiée » du tampon (600, 13px, 0.
 
 ## Layout
 
-Écran plein, sans défilement de page, grille `72px 240px minmax(0, 1fr)` : rail d'actes, liste des niveaux de l'acte, puis tête et corps. La tête fait au moins 84px sur grand écran et descend à 72px sur bureau court. Les actions passent sur deux lignes quand la place manque. Corps en `minmax(0, 3fr) minmax(360px, 2fr)` : éditeur à gauche (environ 60 %), colonne de panneaux à droite qui défile seule.
+Écran plein sans défilement de page. La grille `56px 232px minmax(0, 1fr)` réunit le rail, la liste et le bureau. La tête fait au moins 84px sur grand écran et descend à 72px sur bureau court. Les actions passent sur deux lignes quand la place manque. Le volet droit prend 32 % de la fenêtre entre 368 et 560px. L’éditeur utilise toute la largeur restante.
 
-Avec la bande Flux, la colonne gauche devient une pile de deux blocs de papier sur le fond (écart 8px, padding `8px 0 0 8px`, coin haut gauche arrondi à 10px) : Flux au-dessus, code dessous, en `32fr / 68fr` avec des minimums de 180 et 358px. Sur un bureau court, le plan peut descendre à 154px pour garder 200px de code et 96px de console. Le lancement conserve cette répartition. « Agrandir le flux » passe à `60fr / 40fr` (minimums de 240 et 258px) et le corps à `minmax(0, 2fr) minmax(360px, 1fr)` : le flux prend aussi de la largeur à la colonne droite. Les deux bascules glissent en 0.45s `--ease-out`. Le plan SVG s'ajuste à la largeur de la bande, jamais au-dessus de sa taille réelle ni sous 80 % ; au-delà, la scène défile.
+Avec la bande Flux, la colonne gauche devient une pile de deux surfaces jointives séparées par un filet de 1px : Flux au-dessus, code dessous, en `32fr / 68fr` avec des minimums de 180 et 358px. Sur un bureau court, le plan peut descendre à 154px pour garder 200px de code et 96px de console. Le lancement conserve cette répartition. « Agrandir le flux » passe à `60fr / 40fr` (minimums de 240 et 258px) et le corps à `minmax(0, 2fr) minmax(360px, 1fr)` : le flux prend aussi de la largeur à la colonne droite. Les deux bascules glissent en 0.45s `--ease-out`. Le plan SVG s'ajuste à la largeur de la bande, jamais au-dessus de sa taille réelle ni sous 80 % ; au-delà, la scène défile.
 
-La colonne droite empile des panneaux de papier séparés par 8px de fond. Le score éventuel précède la sortie attendue, les vérifications, les diagnostics de tâches, le briefing, la parcelle et les indices. Les sections sans données sont absentes. Colonne gauche : le Flux (quand il existe), l'éditeur, puis la console accrochée dessous, séparée par une poignée de 7px. Rythme interne : padding de panneau 14px 20px, écarts de 8 et 12px.
+La barre du fichier et celle des onglets mesurent 44px. Le fichier et l’onglet sélectionnés utilisent le même repère supérieur à la teinte de l’acte. Le volet de droite garde ses quatre onglets en place tandis que le contenu défile. « Mission » ouvre le récit illustré. « Résultats » regroupe les attendus, les vérifications, les diagnostics et le bilan. « Parcelle » réunit le rendu HD et le relevé accessible. « Aide » donne accès aux liens et aux indices. Le changement de vue conserve les défilements, le code et la position du rejeu. Le lancement affiche les résultats dans le volet, même s’il est replié. La demande d’indice rend l’aide visible. Un autre niveau rouvre la mission.
 
 Sous 1100px, l'écran est remplacé par un avis plein écran sur fond d'encre (« bureau seulement »). Comme un zoom réduit aussi la largeur, l'avis propose « Continuer quand même » (pilule de papier pleine, anneau de focus blanc) : la grille garde alors 1100 × 600px au minimum et la page défile. Le choix dure le temps de la session (WCAG 1.4.4).
 
@@ -268,7 +271,7 @@ Plat, par superposition tonale : fond, papier, lavis. Trois ombres seulement, to
 
 ## Shapes
 
-Pilule (999px) pour tous les boutons, le sélecteur de langue et les annonces. 10px (`--radius`) pour les panneaux de la colonne droite, arrondis à droite seulement (`0 10px 10px 0`) car ils touchent l'éditeur. 8px pour les entrées de la liste ; coins droits pour les tuiles du plan, coins en escalier pour les jetons du Flux (16 bits). 4px pour le code en ligne et les lignes de console. Cercle pour les actes du rail, les marques de vérification (22px) et le tampon (118px). Contours en encre 1.5px sur les pilules ; filets de 1px ailleurs.
+Pilules pour les actions principales et le sélecteur de langue. Boutons compacts de rayon 5px dans les barres du fichier et du Flux. Angles droits pour les onglets et la liste des niveaux. Tuiles du plan à coins droits, jetons du Flux à coins en escalier, code en ligne à rayon 4px. Cercle pour les actes du rail, les marques de vérification et le tampon.
 
 Icônes dessinées à la main (`Icon.svelte`) : grille 16px, trait 1.75, extrémités rondes (check, cross, play, lock, reset, hint, arrow, dot ; pour le Flux : pause, step, end, expand, shrink).
 
@@ -276,17 +279,17 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 ## Components
 
-**Pilules.** La seule forme de bouton. Base : papier, contour encre 1.5px, 40px de haut, 500 15px ; survol en lavis ; désactivée en contour filet et texte sourdine. `go` : vert traité, texte blanc 600, survol et occupé en vert profond, raccourci clavier dans un `kbd` voilé d'encre à 30 % (blanc à 18 % ne donnait que 3,5:1). `quiet` : contour filet, 34px, 14px, survol en contour encre 2. Le bouton Indice porte son coût en Mono sourdine.
+**Pilules.** Base : papier, contour encre 1.5px, 40px de haut, 500 15px ; survol en lavis ; désactivée en contour filet et texte sourdine. `go` : vert traité, texte blanc 600, survol et occupé en vert profond, raccourci clavier dans un `kbd` voilé d'encre à 30 % (blanc à 18 % ne donnait que 3,5:1). `quiet` : contour filet, 34px, 14px, survol en contour encre 2. Le bouton Indice porte son coût en Mono sourdine.
 
 **Plan de la parcelle (signature, 16 bits).** `DepartureBand.svelte`. Un plateau : cadre et joints d'encre de 2px, une rangée par zone, sa lettre en Silkscreen 14px gris clair sur l'encre, une colonne par numéro de tuile (92px au plus). Une place sans tuile reste en creux, couleur du fond. Une tuile : fond à la teinte du terrain, coins droits, biseau de 2px ; en haut l'identifiant (Mono 600 13px) et son total (Silkscreen 13px, encre 2) ; au centre la grille de 16 cases de 12px à joints de 2px (1 case = 5 unités), rendue au pixel (`crispEdges`), cases pleines peintes avec le motif vivant et un biseau de 1px, cases vides en creux ; en bas le terrain en 12px. Les motifs vivants bougent par paliers (`calcMode="discrete"`) : hydrocarbures qui suintent, métaux qui avancent, microplastiques qui dérivent, solvants qui ondulent ; les polluants éternels ne bougent pas. Arrêtés hors de la vue et absents en mouvement réduit. En tête du panneau, le score : pollution totale de la parcelle en Silkscreen 28px, « unités de pollution » en 12px dessous, vert foncé à 0. La relecture actualise les valeurs selon les fichiers produits. Certifier une mission de lecture laisse les tuiles intactes. Au survol ou au focus, la fiche (196px, `--shadow-pop`) donne les valeurs exactes. La légende montre les polluants présents avec leurs motifs fixes. Quand la mission utilise un seuil, la consigne au-dessus des tuiles précise la mesure, la règle de tournée ou l’objectif de traitement. Les cases arrondies de la grille ne servent pas à décider du franchissement du seuil.
 
 **Disposition.** Dans l’en-tête, trois rectangles de 22px sur des cibles de 34px représentent la liste des niveaux, la console et le panneau de mission. Leur portion pleine indique le panneau visible. Un contour vide garde sa position quand le panneau est replié. Une erreur ou une réussite reste signalée sur la commande du panneau concerné. Le rail et le Flux restent disponibles. La disposition dure jusqu’au rechargement. L’indice demandé rouvre la mission et le bouton de l’acte courant permet de retrouver la liste.
 
-**Rail et liste.** Rail d'encre de 72px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte ; un acte jouable est un bouton (survol : voile blanc à 10 %, anneau de focus blanc, car la teinte d'acte est trop sombre sur l'encre). Liste de 240px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux défilants de 44px minimum (36px sur bureau court) (numéro Mono, nom, état : check vert, cadenas sourdine). Pied de liste, sous un filet : « Ta progression » (14px, 600), une phrase en sourdine 13px, Exporter et Importer en pilules discrètes de 32px sur deux colonnes égales, puis le sélecteur FR/EN.
+**Rail et liste.** Rail d'encre de 56px : marque « ZE » en Mono soulignée de vert, actes en cercles de 40px, acte courant plein à la teinte de l'acte ; les actes en chantier ont un cercle pointillé et chaque acte jouable est un bouton (survol : voile blanc à 10 %, anneau de focus blanc, car la teinte d'acte est trop sombre sur l'encre). Liste de 232px : tête d'acte (titre 20px, ligne d'échelle à la teinte de l'acte, compte certifié), puis niveaux défilants de 38px minimum (36px sur bureau court) (numéro Mono, nom, état : check vert, cadenas sourdine). Pied de liste, sous un filet : « Ta progression » (14px, 600), une phrase en sourdine 13px, Exporter et Importer en pilules discrètes de 32px sur deux colonnes égales, puis le sélecteur FR/EN.
 
 **Import de progression.** `<dialog>` modale quand un choix détruit des données (l’import qui remplace) : papier, rayon 10px, `--shadow-pop`, fond voilé d'encre à 32 %. Titre 20px, un tableau de deux lignes entre filets, une explication en encre 2, puis les actions à droite : Annuler sans contour, l'action destructive en pilule à contour, le choix sûr en pilule d'encre pleine, focalisé à l'ouverture. Jamais de vert : ce n'est pas l'action principale du jeu.
 
-**Opérateurs dans l’éditeur.** Désactiver les ligatures et les variantes contextuelles de JetBrains Mono pour que chaque caractère de `->`, `!=` et `<=` reste visible.
+**Opérateurs dans l’éditeur.** Désactiver les ligatures et les variantes contextuelles de JetBrains Mono pour que chaque caractère de `->`, `!=` et `<=` reste visible. En cas de débordement horizontal, la commande de retour à la ligne montre aussi le raccourci de la plateforme.
 
 **Focus de l'éditeur.** CodeMirror n'a pas de contour : quand l'éditeur a le focus, la barre du fichier prend un filet de 2px à la teinte d'acte, et le nom `main.nf` passe à cette teinte. Le retour visuel à la ligne, désactivé par défaut, se règle dans la barre du fichier (Alt+Z, Option+Z sur Mac) et le navigateur mémorise ce choix sans modifier le code.
 
@@ -296,7 +299,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Indices.** Chaque indice payé est une ligne repliable : numéro Mono à la teinte d'acte, « Indice n », coût en sourdine, chevron. L'indice qu'on vient de payer s'ouvre déplié ; tous sont repliés à l'arrivée sur le niveau. Replier et rouvrir ne coûte rien et ne se sauvegarde pas.
 
-**Sortie attendue.** Les lignes que le niveau attend (`stdout` ou `view`) sont regroupées sur fond lavé en haut de la colonne, sous le score quand celui-ci est présent. Sous le titre, la source et l'ordre en Jost 13px encre 2 (« Dans la console, dans cet ordre », « Affiché par `view`, dans n'importe quel ordre ») ; à droite, « pas encore lancé » en sourdine, puis le compte « 1/2 justes », vert foncé quand tout est juste, rouge sinon. Chaque ligne : une icône 14px (point sourdine, check vert foncé, croix rouge) et la ligne en Mono 13px/22px, toujours en encre, car la ligne attendue est la cible, jamais la faute. Sous une ligne fausse, « obtenu : » (Jost 13px encre 2) puis la ligne obtenue en Mono encre 2, en retrait suspendu ; le premier caractère qui diffère porte le lavis de faute, le rouge et un soulignement de 2px. Une ligne trop courte finit par une case vide de 1ch soulignée de rouge. Les lignes en trop sont comptées en rouge (« 1 ligne obtenue en trop, à voir dans la console »). Pour un lecteur d'écran, chaque ligne commence par « juste : » ou « fausse : ».
+**Sortie attendue.** Les lignes que le niveau attend (`stdout` ou `view`) sont regroupées sur fond lavé dans l’onglet Résultats, sous le score quand celui-ci est présent. Sous le titre, la source et l'ordre en Jost 13px encre 2 (« Dans la console, dans cet ordre », « Affiché par `view`, dans n'importe quel ordre ») ; à droite, « pas encore lancé » en sourdine, puis le compte « 1/2 justes », vert foncé quand tout est juste, rouge sinon. Chaque ligne : une icône 14px (point sourdine, check vert foncé, croix rouge) et la ligne en Mono 13px/22px, toujours en encre, car la ligne attendue est la cible, jamais la faute. Sous une ligne fausse, « obtenu : » (Jost 13px encre 2) puis la ligne obtenue en Mono encre 2, en retrait suspendu ; le premier caractère qui diffère porte le lavis de faute, le rouge et un soulignement de 2px. Une ligne trop courte finit par une case vide de 1ch soulignée de rouge. Les lignes en trop sont comptées en rouge (« 1 ligne obtenue en trop, à voir dans la console »). Pour un lecteur d'écran, chaque ligne commence par « juste : » ou « fausse : ».
 
 **Vérifications.** Le titre annonce le nombre de critères, puis le compte des réussites. Les titres « Sortie attendue » et « Vérifications » permettent de replier les détails et de conserver les compteurs. Marque ronde 22px : vide en filet, réussie pleine verte avec check, échouée en lavis rouge avec croix ; état écrit à droite (« réussie »).
 
@@ -306,7 +309,7 @@ Le plan du Flux a sa propre géométrie : stations rondes, liens épais à bouts
 
 **Éditeur.** CodeMirror sur papier, 14px, numéros de ligne en gouttière, ligne active #f3f6f9. Coloration : mots-clés #6c3f94 600, chaînes #0d6654, nombres #9a4a00, commentaires #5f6b78 italique, noms en encre, ponctuation en encre 2.
 
-**Documentation.** Dans le briefing, un ou deux liens portent le nom des notions à chercher. Les identifiants gardent la casse du code dans les deux langues. Les liens soulignés ouvrent la section précise dans un autre onglet. Le premier indice propose une piste de lecture. Les deux suivants permettent de continuer hors ligne.
+**Documentation.** Dans le briefing, dans Aide et après un essai infructueux, un ou deux liens portent le nom des notions à chercher. Les identifiants gardent la casse du code dans les deux langues. Les liens soulignés ouvrent la section précise dans un autre onglet. Le premier indice propose une piste de lecture. Les deux suivants permettent de continuer hors ligne.
 
 **Relevés de mission.** Le sélecteur au-dessus du code propose uniquement les pièces utiles à l’exercice. La lecture prend la place du code en conservant le brouillon, le Flux, la console et les dimensions de l’éditeur. Les CSV et TSV simples utilisent une table à en-têtes, chiffres tabulaires et traits horizontaux. Le bouton « Texte brut » montre le chemin et le contenu de chaque fichier. Les résultats suivent le lancement et disparaissent à la modification du script.
 

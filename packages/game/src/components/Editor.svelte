@@ -17,10 +17,11 @@
     wrap: boolean;
     onchange: (code: string) => void;
     onrun: () => void;
+    onoverflow: (overflow: boolean) => void;
     lint: (code: string) => Promise<Diagnostic[] | null>;
   }
 
-  let { code, label, help, wrap, onchange, onrun, lint }: Props = $props();
+  let { code, label, help, wrap, onchange, onrun, onoverflow, lint }: Props = $props();
   const wrapping = new Compartment();
   let host: HTMLDivElement;
   let view: EditorView | null = null;
@@ -145,7 +146,15 @@
         ],
       }),
     });
-    return () => view?.destroy();
+    // CodeMirror resizes its content when long lines enter the viewport.
+    const scroller = view.scrollDOM;
+    const observer = new ResizeObserver(() => onoverflow(scroller.scrollWidth > scroller.clientWidth + 1));
+    observer.observe(scroller);
+    observer.observe(view.contentDOM);
+    return () => {
+      observer.disconnect();
+      view?.destroy();
+    };
   });
 
   // Reconfigure the existing document in place, keeping its selection and undo history.

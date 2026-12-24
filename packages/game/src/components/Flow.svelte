@@ -346,8 +346,8 @@
     </p>
     <div class="tools">
       {#if rcAvailable}
-        <button type="button" class="pill quiet" aria-pressed={rcEnabled} onclick={() => { rcEnabled = !rcEnabled; onlight(EMPTY); }}>
-          {rcEnabled ? "SVG" : "FlowRenderer (beta)"}
+        <button type="button" class="pill quiet" title="FlowRenderer (beta)" aria-pressed={rcEnabled} onclick={() => { rcEnabled = !rcEnabled; onlight(EMPTY); }}>
+          {t(lang, "graphView")}
         </button>
       {/if}
       {#if onreseed !== undefined && !planned}
@@ -684,6 +684,8 @@
   }
 
   /* Keep the actions in one row so the diagram has room on a laptop. */
+  .tools .pill { border-radius: 5px; }
+  .tools .pill[aria-pressed="true"] { color: var(--act); background: var(--act-wash); border-color: var(--act); }
   .tools {
     display: flex;
     flex-wrap: wrap;

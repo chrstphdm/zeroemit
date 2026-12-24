@@ -21,7 +21,7 @@ try {
     await page.locator(".flow .station").first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     const editor = page.locator(".cm-content");
-    const button = page.getByRole("button", { name: label, exact: true });
+    const button = page.getByRole("button", { name: label });
     const files = page.locator(".file select");
     const sizes = () => page.locator(".flow, .file, .cm-editor, .console").evaluateAll(nodes =>
       nodes.map(el => [el.clientWidth, el.clientHeight]));

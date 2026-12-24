@@ -46,6 +46,7 @@ try {
     };
     const before = await layout(7);
     await shot("default");
+    await page.locator("#tab-results").click();
     assert(await page.locator(".checks summary").evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
     for (const section of [".expected", ".checks"]) {
       await page.locator(section + " summary").press("Space");
@@ -57,7 +58,7 @@ try {
     await flow.waitFor({ state:"hidden" });
     await page.locator(".flow .fold-flow").press("Space");
     await flow.waitFor();
-    await page.locator(".side").evaluate(el => el.scrollTo(0,0));
+    await page.locator(".side:not([hidden])").evaluate(el => el.scrollTo(0,0));
     for (const mask of [6,4,5,1,3,2,0]) {
       const now = await layout(mask);
       if (!(mask & 2)) assert(now.height > before.height);

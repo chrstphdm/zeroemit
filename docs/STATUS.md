@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Bureau de jeu et quatre onglets (#230)
+
+Le bureau de développement organise le volet droit en Mission, Résultats, Parcelle et Aide. Le lancement sélectionne les résultats. Le changement de vue préserve le brouillon, le défilement et le rejeu. La grille de 8.1 garde les six totaux lisibles et le bilan aligne les lignes de clé unique. Tests des onglets en français et anglais, 1 291 tests locaux, typage, architecture et Svelte conformes. Aucun changement de notation ni de publication Pages.
+
 ### 24 décembre 2026 · Se repérer dans le jeu sur ordinateur (#228)
 
 [Revue de webdesign](revues/campagne/visite.md) sur la version HD `66fc3bb`. Trois agents en profils vierges ont certifié les trois premières missions. Deux autres ont examiné séparément la composition et les alertes techniques. Constats reproduits dans Chrome, notamment la fin de ligne masquée en 1.1, le bilan précédent après modification et la grille comprimée en 8.1. Aucune modification du jeu. Reste à confronter ces observations à la séance humaine des étapes 12 et 13.

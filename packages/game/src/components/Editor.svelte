@@ -233,7 +233,9 @@
     scroller.addEventListener("scroll", checkJump);
     const observer = new ResizeObserver(entries => {
       onoverflow(scroller.scrollWidth > scroller.clientWidth + 1);
-      // A late Flow preview can shrink the editor after goto has already scrolled.
+      // A Flow preview or a window resize can hide the search hit without a
+      // scroll event. Keep following the line until the user moves away.
+      checkJump();
       if (followJump && view?.hasFocus && entries.some(entry => entry.target === scroller)) {
         view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main, { y: "center" }) });
       }

@@ -110,12 +110,19 @@ try {
     ]) {
       await visit(id);
       await editor.click();
+      await page.setViewportSize({ width, height: 1010 });
       await go(number);
       await editor.press("ControlOrMeta+f");
       await input.fill(name + "(");
       await bar.locator("button").nth(2).click();
       await editor.press("ArrowLeft");
       await expect(line).toBeInViewport();
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => line.evaluate(el => {
+        const bounds = document.querySelector(".cm-scroller").getBoundingClientRect();
+        const active = el.getBoundingClientRect();
+        return active.bottom > bounds.top && active.top < bounds.bottom;
+      })).toBe(true);
       await editor.press("F12");
       if (destination === "module") {
         await expect(page.locator(".supplied mark")).toContainText("process SIEVE");

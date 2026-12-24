@@ -71,6 +71,13 @@ export function checkStations(id: string, script: Ast.ScriptNode | null, result:
   if (!names || result.status !== "success" || result.trace.truncated) return false;
   const files = (result.producedFiles ?? []).filter(file => names.some(name => file.path.endsWith("/" + name)));
   if (!names.every(name => files.some(f => f.path.endsWith("/" + name)))) return false;
+  if (id === "sieve-on-demand") {
+    // Different cutoffs may admit exactly the same tiles, even on a second launch.
+    const defaults = new Map(script?.params?.params.map(p => [p.name, p.defaultValue]));
+    const threshold = defaults.get("threshold"), budget = defaults.get("budget");
+    if (threshold?.kind !== "constant" || threshold.value !== 60 ||
+        budget?.kind !== "constant" || budget.value !== 1) return false;
+  }
   const flow = lineage(result.trace);
   if (files.length !== flow.views.length) return false;
 

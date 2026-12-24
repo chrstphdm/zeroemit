@@ -77,8 +77,8 @@ checks:
   - uses_operator: combine
   - practice:
       id: the-workshop-catalogue
-      fr: "Relie la tournée et le catalogue à `combine` et garde les associations valables si la tournée change."
-      en: "Connect the route and the catalogue to `combine` and keep the right pairs when the route changes."
+      fr: "Choisis les agents par leur cible avant de comparer les essais avec `combine`. L’ordre du catalogue peut changer."
+      en: "Select agents by target and compare trials with `combine`. The catalogue order can change."
 hints:
   - fr: "Le premier exemple de `combine` donne six paires à partir de trois nombres et deux mots. Si chaque arrêt reçoit tout le catalogue, quels agents inutiles l’équipe va-t-elle emporter ?"
     en: "The first `combine` example produces six pairs from three numbers and two words. If every stop gets the whole catalogue, which agents would the team carry for no reason?"

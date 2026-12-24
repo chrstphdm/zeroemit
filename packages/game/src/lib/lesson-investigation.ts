@@ -6,6 +6,7 @@ type Survey = { files: Record<string, string>; expected: string[]; ordered?: boo
 const csv = (...rows: string[]) => rows.join("\n") + "\n";
 
 const mission = { "map/mission.csv": csv("tile,zone,priority", "A02,A,medium", "A03,A,high", "B01,B,low", "B02,B,high") };
+const plasticOnly = tileJson({ tile: "B02", zone: "B", terrain: "marsh", pollutants: { plastics: 6 } });
 const sample = (tile: string, oil: number) => tileJson({ tile, zone: tile[0]!, terrain: "sand", pollutants: { oil } });
 
 // Independent surveys exercise the same workflow without changing the visible files.
@@ -31,8 +32,9 @@ const surveys = new Map<string, Survey>([
     expected: ["A02 (zone A, medium): A02.json", "A03 (zone A, high): A03.json", "B01 (zone B, low): B01.json", "B02 (zone B, high): B02.json"],
   }],
   ["one-pipe-per-pollutant", {
-    files: mission,
-    expected: ["other: A02 (A02.json)", "other: A03 (A03.json)", "other: B01 (B01.json)", "oil: B02 (B02.json)"],
+    // A recorded zero belongs to the oil branch. Also change which tiles were tested.
+    files: { ...mission, "map/tiles/A02.json": sample("A02", 0), "map/tiles/B02.json": plasticOnly },
+    expected: ["oil: A02 (A02.json)", "other: A03 (A03.json)", "other: B01 (B01.json)", "other: B02 (B02.json)"],
   }],
   ["the-land-register", {
     files: { ...mission, "map/cadastre.csv": csv("tile,terrain", "B02,marsh", "A02,clay", "A03,rock", "B01,urban", "A01,sand") },
@@ -44,7 +46,14 @@ const surveys = new Map<string, Survey>([
     expected: ["Zone A: [A01]", "Zone B: [B01, B02, B03]"],
   }],
   ["the-workshop-catalogue", {
-    files: mission, expected: ["B02 with hair_boom", "B02 with oil_bacteria"],
+    files: {
+      ...mission,
+      "map/tiles/A03.json": sample("A03", 18),
+      "map/tiles/B02.json": plasticOnly,
+      "map/agents.csv": csv("agent,target,prep", "oyster_mushroom,soaked_booms,slow", "oil_bacteria,oil,slow",
+        "metal_bacteria,metals,medium", "hair_boom,oil,fast", "hyperaccumulator,metals,very_slow"),
+    },
+    expected: ["A03 with hair_boom", "A03 with oil_bacteria"],
   }],
   ["the-plot-report", {
     files: mission, expected: ["[[A02, 4], [A03, 15], [B01, 25], [B02, 6]]"],

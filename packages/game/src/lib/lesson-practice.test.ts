@@ -97,3 +97,14 @@ it("8.1 needs a real transformation between splitCsv and view", () => {
       .view { row -> "\${row.tile}: \${row.forever}" }
   }`, false);
 });
+
+it.each([
+  ["one-pipe-per-pollutant", "pollutants.containsKey('oil')", "pollutants.oil"],
+  ["one-pipe-per-pollutant", "readTile(reading).pollutants.containsKey('oil')", "_meta.id in ['A01','B02','B03']"],
+  ["the-workshop-catalogue", "filter { row -> row.target == 'oil' }", "take(2)"],
+  ["the-workshop-catalogue", "readTile(reading).pollutants.containsKey('oil')", "_meta.id in ['A01','B02','B03']"],
+])("%s rejects a shortcut (%s) even when today's printout is right", (id, before, after) => {
+  const { solution } = lessons.find(l => l.id === id)!;
+  expect(solution).toContain(before);
+  attempt(id, solution.replace(before, after), false);
+});

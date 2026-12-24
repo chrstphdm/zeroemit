@@ -73,8 +73,8 @@ checks:
   - uses_operator: branch
   - practice:
       id: one-pipe-per-pollutant
-      fr: "Affiche les deux sorties de `branch`. Si la tournée change, chaque fiche doit encore arriver du bon côté."
-      en: "Display both outputs of `branch`. When the route changes, each slip must still reach the right crew."
+      fr: "Affiche les deux sorties de `branch`. Même à zéro, une mesure d’huile compte comme une clé `oil` présente."
+      en: "Display both outputs of `branch`. An oil reading of zero still counts as a present `oil` key."
 hints:
   - fr: "Une fiche sans huile disparaît avec le filtre actuel. Dans la page de `branch`, cherche la branche `other`. Pourquoi vient-elle en dernier ?"
     en: "The current filter drops any record without oil. Find the `other` branch in the `branch` examples. Why does it come last?"

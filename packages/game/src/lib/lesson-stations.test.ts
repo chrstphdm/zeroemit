@@ -64,6 +64,11 @@ describe("station evidence beyond matching console lines", () => {
       code.replace(".collect()", ".collect().map { files -> files }")).ok).toBe(true);
   });
 
+  it.each([40, 59, 61, 90])("rejects a changed default threshold of %i even with the right visible output", threshold => {
+    expect(exercise("sieve-on-demand", code =>
+      code.replace("threshold: Integer = 60", "threshold: Integer = " + threshold)).ok).toBe(false);
+  });
+
   it("requires the selected tasks to consume the filtered and limited stream", () => {
     expect(exercise("sieve-on-demand", code => code.replace("SIEVE(readings).view",
       "SIEVE(channel.of('A02','A03').map { id -> [[id:id], file('map/tiles/' + id + '.json')] }).view")).ok).toBe(false);

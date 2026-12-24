@@ -8,6 +8,12 @@
 
 **Bêta publique.** La [bêta 2](https://github.com/chrstphdm/zeroemit/pull/234) a publié la campagne `3aa1611`. La [version servie](https://chrstphdm.github.io/zeroemit/build-info.json) identifie le déploiement effectif. La première partie observée et le traitement des retours restent ouverts ([#284](https://github.com/chrstphdm/zeroemit/issues/284), [#285](https://github.com/chrstphdm/zeroemit/issues/285)).
 
+### 24 décembre 2026 · Essai de réduction de la durée du contrôle natif
+
+Sur [#292](https://github.com/chrstphdm/zeroemit/issues/292), la branche `perf/conformance-startup-292` essaie `NXF_OPTS=-XX:TieredStopAtLevel=1` uniquement pendant l’enregistrement de conformité. Les deux contrôles obligatoires, les commandes, les versions et les fichiers attendus sont conservés. Le réglage ne touche ni le jeu ni les outils du joueur.
+
+Sur macOS et Java 21, quatre cas rejoués quatre fois par réglage en alternant l’ordre donnent un temps médian de 2,28 s par démarrage et exécution avec les réglages initiaux, 1,84 s avec le réglage proposé. Le rejeu complet local de Nextflow 26.10.7 avec ce réglage a pris 17 min 14 s. Les 164 cas et 340 extraits reproduisent les deux fichiers de référence à l’octet près. Aucune durée de référence locale sur l’ensemble des cas. Avant adoption, mesurer l’étape sur un runner Linux comparable et vérifier les résultats. Aucune modification des PR de publication #289 et #290.
+
 ### 24 décembre 2026 · Préparation de la bêta 3
 
 Le [suivi des 37 missions](https://github.com/chrstphdm/zeroemit/issues/220#issuecomment-8029560375) réunit les 54 issues de revue. Les neuf urgences ouvrent la livraison. Les étapes suivantes concernent les prérequis, le débogage puis la construction autonome de workflows.

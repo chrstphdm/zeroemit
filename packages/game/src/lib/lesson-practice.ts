@@ -26,8 +26,6 @@ export function checkPractice(
       return !!replay && (id !== "the-mission-list" || checkChannels(id, result)) &&
         checkInputs(id, replay.code, script, source => replay.execute(source, { ...files }));
     case "one-then-fifty":
-      // This lesson already has a launch_view replay with a late tile.
-      return checkChannels(id, result);
     case "id-and-zone":
     case "before-and-after":
     case "two-teams":

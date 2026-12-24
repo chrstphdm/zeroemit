@@ -85,6 +85,15 @@ it("2.5 accepts two real branches of one file source in either order", () => {
   }`, true);
 });
 
+it.each([
+  ["one-then-fifty", "*.json", "*"],
+  ["the-land-register", "terrain: terrain", "terrain: new groovy.json.JsonSlurper().parseText(reading.text).terrain"],
+  ["the-plot-report", 'readTile(file("map/tiles/${row.tile}.json")).pollutants.values().sum()', "[A01:50,A02:4,A03:15,B01:25,B02:6,B03:24][row.tile]"],
+] as const)("%s rejects shortcuts when the survey changes", (id, before, after) => {
+  const { solution } = lessons.find(l => l.id === id)!;
+  attempt(id, solution.replace(before, after), false);
+});
+
 it("3.1 checks the exact boundary rather than a condition giving the same stops today", () => {
   const lesson = lessons.find(l => l.id === "skip-clean-tiles")!;
   attempt(lesson.id, lesson.solution.replace("> 10", ">= 10"), false);

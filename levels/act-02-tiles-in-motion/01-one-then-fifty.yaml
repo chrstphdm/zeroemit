@@ -74,8 +74,8 @@ checks:
         - map/tiles/C07.json
   - practice:
       id: one-then-fifty
-      fr: "Chaque chemin affiché doit provenir de `fromPath`."
-      en: "Each displayed path must come from `fromPath`."
+      fr: "Affiche les chemins fournis par `fromPath`. Ignore les notes en `.txt` rangées avec les relevés."
+      en: "Show paths from `fromPath`. Ignore any `.txt` notes stored with the readings."
 hints:
   - fr: "Compare les deux premiers chemins dans les exemples de `fromPath`. Quelle partie change pour trouver tous les fichiers `.txt` ? Ici, les relevés se terminent par `.json`."
     en: "Compare the first two paths in the `fromPath` examples. Which part changes to match all the `.txt` files? Here the readings end in `.json`."

@@ -73,10 +73,10 @@ checks:
       fr: "Dans `filter`, compare les deux nombres de chaque ligne. 10 dépasse 9, et une égalité ne compte pas."
       en: "Use `filter` to compare the two numbers in each row. 10 beats 9 and ties do not count."
 hints:
-  - fr: "Pour N04, les deux colonnes de `drone.csv` indiquent 32. Compare `>` et `>=` dans la liste des opérateurs. Lequel laisserait passer un record égalé ?"
-    en: "Both columns in `drone.csv` read 32 for N04. Compare `>` and `>=` in the operator list. Which one would let a tie through?"
-  - fr: "`splitCsv` lit les deux mesures comme du texte. Garde les conversions `toInteger()` pour comparer des nombres."
-    en: "`splitCsv` reads both measurements as text. Keep the `toInteger()` conversions to compare numbers."
+  - fr: "Compare les deux mesures de chaque ligne de `drone.csv`. Sur quel site le drone a-t-il seulement égalé le record ? Ce site apparaît-il dans la console ?"
+    en: "Compare the two readings on each row of `drone.csv`. Where did the drone only match the record? Does that site appear in the console?"
+  - fr: "Compare `>` et `>=` dans la documentation. Lequel laisse passer une égalité ? `splitCsv` lit du texte. Garde `toInteger()` pour comparer des nombres."
+    en: "Compare `>` and `>=` in the docs. Which one lets a tie through? `splitCsv` reads text. Keep `toInteger()` to compare numbers."
   - fr: "Dans `filter`, remplace `>=` par `>` pour exclure les égalités."
     en: "In `filter`, replace `>=` with `>` to exclude ties."
 solution: |

@@ -11,11 +11,11 @@ story:
   fr: >
     Dans le carnet de l’équipe précédente, Rachel te montre une note au crayon. « Mousse
     blanche, encore. » La date est effacée. Tu retrouves trois relevés et un vieux script
-    qui devrait dire où l’équipe est passée. Nextflow s’arrête à la première erreur.
+    qui devrait dire où l’équipe est passée. Ici, `clean` signifie « zéro huile ». Nextflow s’arrête à la première erreur.
   en: >
     In the previous crew’s notebook Rachel points to a note in pencil. “White foam again.”
     The date has faded. You find three readings and an old script that should tell you where
-    the crew went. Nextflow stops at the first error.
+    the crew went. Here `clean` means zero oil. Nextflow stops at the first error.
 goal:
   fr: "Corrige une à une les erreurs de syntaxe stricte pour retrouver le bilan de l’équipe."
   en: "Fix the strict syntax errors one by one to recover the crew’s report."

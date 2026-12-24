@@ -11,13 +11,13 @@ story:
     Au bac, Charles aide Rachel à sangler le tamis sur une remorque. Son association
     l’emprunte pour la journée, dans la vallée voisine. « Je t’ai envoyé `B01.json` et
     `B02.json`. Pourquoi le chauffeur a deux caisses pour A01 ? » Le processus `SIEVE` vient du module
-    `modules/sieve.nf`. Il garde l’étiquette que le workflow `prepare` associe au
+    `modules/sieve.nf`. Ouvre ce fichier en lecture seule. Le tamis garde l’étiquette que le workflow `prepare` associe au
     relevé. Elle ressort avec `treated.json`.
   en: >
     At the ferry, Charles helps Rachel strap the sieve onto a trailer. His association
     is borrowing it for a day in the next valley. “I sent you `B01.json` and
     `B02.json`. Why does the driver have two crates for A01?” The `SIEVE` process comes from
-    the module `modules/sieve.nf`. It keeps the label that the `prepare` workflow
+    the module `modules/sieve.nf`. Open this read-only file. The sieve keeps the label that the `prepare` workflow
     pairs with the reading. It returns that label with
     `treated.json`.
 goal:

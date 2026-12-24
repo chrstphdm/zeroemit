@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Nouvelles données et observation de la progression (#220)
+
+Les essais de 1.2, 1.3, 1.5, 1.6, 2.1, 3.4 et 3.7 distinguent sept raccourcis supplémentaires. Les consignes et les indices FR et EN précisent les sources, les jetons et les opérations attendues. Dix exécutions Nextflow sur les données alternatives, 1 286 tests locaux, typage, architecture et Svelte réussis. Les 37 références passent sur 20 graines. La fiche de séance est prête. Une partie avec un débutant reste nécessaire pour les étapes 12 et 13.
+
 ### 24 décembre 2026 · Choisir et vérifier une filière (#220)
 
 Les fiches de 4.8 indiquent les usages des stations dès le départ. En 5.2, le joueur compte les émissions de collect. En 5.5, le débrief explicite le choix entre compost et crédits. Les deux défis reconnaissent le fichier traité renommé. 123 tests ciblés, six stratégies Nextflow et rejeux des 37 missions sur 20 graines vérifiés.

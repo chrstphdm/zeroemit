@@ -38,6 +38,23 @@ Conserver les mots exacts de la première hésitation. Pour chaque aide, disting
 | 8.5, mesures au pont | | |
 | Retour du drone et relecture | | |
 
+## Vérifier ce que le joueur peut réutiliser
+
+Réserver ces questions à l’observateur. Les poser après le premier essai autonome, une à la fois, sans montrer la référence. Pour chaque ligne, noter le temps avant la première hésitation, la prédiction, le premier essai, l’aide éventuelle puis ce que la personne explique quand une donnée change. Si la solution a déjà été ouverte, marquer la prédiction comme aidée.
+
+| Passage | Question à poser | Prédiction, essai, aide et explication |
+| --- | --- | --- |
+| 1.5 | Si un quatrième site dépasse le seuil sur la rive D, qu’est-ce qui change à l’écran ? Que représentent les deux valeurs que tu parcours ? | |
+| 3.2 | Sur un seul arrêt, montre ce qui identifie le site et ce qui permet d’ouvrir son fichier. | |
+| 4.4 | Quel fichier repartirait vers une autre station ? Peux-tu retrouver les deux sorties depuis l’appel ? | |
+| Avant 4.8 | Un quatrième relevé arrive. Que se passe-t-il avec trois boudins ? Et avec une seule culture partagée ? | |
+| 4.8 | Quels autres traitements essaierais-tu avec sept crédits ? Qu’est-ce qui changerait dans le bilan ? | |
+| 5.4 | Montre ce qui sort de `prepare`. À quel endroit le tamis reçoit-il cette valeur ? | |
+| 5.6 | Pourquoi y a-t-il trois reçus pour deux déplacements ? Que devient un relevé de dix unités ? | |
+| 8.5 | Comment savoir quelle analyse associer à un flacon ? Sur quoi t’appuies-tu ensuite pour comparer les deux côtés ? | |
+
+Pour chaque blocage observé, distinguer la consigne mal comprise, la syntaxe hors du simulateur et une réponse mal évaluée. Conserver une reproduction minimale sans donnée personnelle. Laisser les lignes non observées explicitement « non vu ».
+
 ## Repères après la partie
 
 - Acte 3 terminé sans aide ? Détail des niveaux avec indice, solution ou intervention …

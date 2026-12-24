@@ -126,8 +126,8 @@ checks:
       fr: "Affiche un résultat issu du tamis pour chaque site."
       en: "Display a result from the sieve for each site."
 hints:
-  - fr: "L’exemple de `maxForks` fixe la limite à 1. Que fait la deuxième tâche pendant que la première tourne ? Compare le réglage de `SIEVE` au nombre de places du tamis."
-    en: "The `maxForks` example sets the limit to 1. What happens to the second task while the first is running? Compare the `SIEVE` setting with the number of slots in the sieve."
+  - fr: "L’exemple de `maxForks` fixe la limite à 1. Essaie cet entier dans `SIEVE`. Compare le pic simulé dans les vérifications avant et après. Combien de fichiers obtiens-tu ?"
+    en: "The `maxForks` example sets the limit to 1. Try that integer in `SIEVE`. Compare the simulated peak in the checks before and after. How many files do you get?"
   - fr: "maxForks est une directive du process, placée avant input. Elle limite les tâches actives de ce process, pas le nombre de sorties."
     en: "maxForks is a process directive placed before input. It limits active tasks for that process, not the number of outputs."
   - fr: "Remplace maxForks 4 par maxForks 2. Vérifie que le pic simulé vaut deux et que les quatre tâches se terminent."

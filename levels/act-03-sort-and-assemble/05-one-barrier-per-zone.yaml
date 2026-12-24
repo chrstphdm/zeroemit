@@ -11,13 +11,13 @@ story:
   fr: >
     À l’entrée du verger, les bénévoles ont aligné quatre paquets de piquets. « On
     ferme un accès par zone. Qui a demandé quatre barrières ? » Le magasin a préparé
-    un paquet par arrêt de `mission.csv`. Dans la vue Flux, suis les fiches de la
-    zone A jusqu’au point où elles se rejoignent.
+    un paquet par arrêt de `mission.csv`. Dans le Flux, compte les jetons de la
+    zone A avant ta correction. Combien en attends-tu après ?
   en: >
     At the orchard entrance, the volunteers have laid out four bundles of fence
     posts. “We’re closing one entrance per zone. Who ordered four barriers?” The
-    store packed a bundle for every stop in `mission.csv`. In the Flow view, follow
-    the slips for zone A to the point where they meet.
+    store packed a bundle for every stop in `mission.csv`. Count the zone A tokens in the Flow
+    before your fix. How many do you expect afterwards?
 goal:
   fr: "Avec `groupTuple`, réunis les tuiles de chaque zone sur une ligne."
   en: "Use `groupTuple` to list each zone’s tiles on one line."
@@ -64,8 +64,8 @@ checks:
       fr: "Utilise les groupes de `groupTuple`, même si une rive compte trois sites et l’autre un seul."
       en: "Use the groups from `groupTuple` even if one bank has three sites and the other only one."
 hints:
-  - fr: "Suis les lettres A, B et C dans le premier exemple de `groupTuple`. Elles se retrouvent dans la même liste. Quelle information doivent partager tes tuiles pour être réunies ainsi ?"
-    en: "Follow A, B and C in the first `groupTuple` example. They end up in the same list. What do your tiles need to have in common to form one list?"
+  - fr: "Dans l’exemple de `groupTuple`, suis la clé `1`. Combien de fois entre-t-elle et combien de fois ressort-elle ? Quelle clé utiliser pour nos piquets ?"
+    en: "Follow key `1` in the `groupTuple` example. How many times does it go in and how many times does it come out? Which key should we use for the posts?"
   - fr: "Un `map` rend `[meta.zone, meta.id]`. Après `groupTuple`, chaque élément vaut `[zone, [tuiles…]]`."
     en: "A `map` returns `[meta.zone, meta.id]`. After `groupTuple`, each item is `[zone, [tiles…]]`."
   - fr: "`tiles.map { meta, _reading -> [meta.zone, meta.id] }.groupTuple().view { zone, ids -> \"Zone ${zone}: ${ids}\" }`."

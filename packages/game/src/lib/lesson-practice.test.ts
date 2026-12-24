@@ -108,3 +108,29 @@ it.each([
   expect(solution).toContain(before);
   attempt(id, solution.replace(before, after), false);
 });
+
+it("recognises flat file pairs and a reversed internal row formatted correctly", () => {
+  const pair = lessons.find(l => l.id === "before-and-after")!;
+  attempt(pair.id, pair.solution.replace("after}.json')", "after}.json', flat: true)")
+    .replace("tile, readings", "tile, after, before")
+    .replace("readings[1]", "before").replace("readings[0]", "after"), true);
+  const beach = lessons.find(l => l.id === "beach-readings")!;
+  attempt(beach.id, beach.solution.replace("row.tile, row.forever", "row.forever, row.tile")
+    .replace("id, amount", "amount, id"), true);
+});
+
+it.each([
+  ["metadata-travels", "[id: f.baseName]", "[id: f.baseName, zone: f.baseName[0]]"],
+  ["share-the-sieve", "[id: f.baseName]", "[zone: f.baseName[0], id: f.baseName]"],
+  ["braid-enough", ".flatten()", ".flatten().take(3)"],
+])("accepts a faithful transformation in %s", (id, before, after) => {
+  const { solution } = lessons.find(l => l.id === id)!;
+  expect(solution).toContain(before);
+  attempt(id, solution.replace(before, after), true);
+});
+
+it("accepts selecting the culture file before reading its ID", () => {
+  const lesson = lessons.find(l => l.id === "share-the-culture")!;
+  attempt(lesson.id, lesson.solution.replace("}.first()", "}")
+    .replace("CULTIVATE(agents).map", "CULTIVATE(agents).first().map"), true);
+});

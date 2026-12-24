@@ -1,16 +1,37 @@
-/** Match real produced file contents and, when specified, the emitted metadata paired with each file. */
-export interface TaskOutputFile {readonly path:string;readonly content:string;readonly output?:string;readonly metadata?:Readonly<Record<string,string>>}
-export interface TaskOutputSpec {readonly name:string;readonly contents:readonly string[];readonly emit?:string;readonly metadata?:readonly Readonly<Record<string,string>>[]}
-export function equalMeta(a:Readonly<Record<string,string>>|undefined,b:Readonly<Record<string,string>>|undefined):boolean{
- if(a===undefined||b===undefined)return false;
- return Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([k,v])=>Object.hasOwn(b,k)&&b[k]===v);
+/** Match the required fields on the same file as the expected contents. */
+type Metadata = Readonly<Record<string, string>>;
+export interface TaskOutputFile { readonly path: string; readonly content: string; readonly output?: string; readonly metadata?: Metadata }
+export interface TaskOutputSpec { readonly name: string; readonly contents: readonly string[]; readonly emit?: string; readonly metadata?: readonly Metadata[] }
+
+function hasFields(expected: Metadata | undefined, actual: Metadata | undefined): boolean {
+  return !!expected && !!actual && Object.entries(expected).every(([key, value]) =>
+    Object.hasOwn(actual, key) && actual[key] === value);
 }
-export function compareTaskOutputs(spec:TaskOutputSpec,files:readonly TaskOutputFile[]):{ok:boolean;matched:number;expected:number;actual:number}{
- const pool=files.filter(f=>f.path.split("/").at(-1)===spec.name);
- const actual=pool.length;let matched=0;
- for(const [index,expected] of spec.contents.entries()){
-  const i=pool.findIndex(f=>f.content===expected&&(spec.emit===undefined||f.output===spec.emit)&&(spec.metadata===undefined||equalMeta(spec.metadata[index],f.metadata)));
-  if(i>=0){pool.splice(i,1);matched++;}
- }
- return {ok:matched===spec.contents.length&&pool.length===0,matched,expected:spec.contents.length,actual};
+
+/** Linked tasks must preserve the whole record, including user-defined fields. */
+export function equalMeta(a: Metadata | undefined, b: Metadata | undefined): boolean {
+  return !!a && !!b && Object.keys(a).length === Object.keys(b).length && hasFields(a, b);
+}
+
+export function compareTaskOutputs(spec: TaskOutputSpec, files: readonly TaskOutputFile[]) {
+  const pool = files.filter(f => f.path.split("/").at(-1) === spec.name);
+  // Two identical files can both match a partial record. Allow an earlier match
+  // to move to another slot rather than depending on task completion order.
+  const owner = new Map<number, number>();
+  function assign(index: number, seen: Set<number>): boolean {
+    for (const [slot, file] of pool.entries()) {
+      if (seen.has(slot) || file.content !== spec.contents[index] ||
+          (spec.emit !== undefined && file.output !== spec.emit) ||
+          (spec.metadata && !hasFields(spec.metadata[index], file.metadata))) continue;
+      seen.add(slot);
+      const previous = owner.get(slot);
+      if (previous !== undefined && !assign(previous, seen)) continue;
+      owner.set(slot, index);
+      return true;
+    }
+    return false;
+  }
+  for (const index of spec.contents.keys()) assign(index, new Set());
+  const expected = spec.contents.length, actual = pool.length;
+  return { ok: owner.size === expected && actual === expected, matched: owner.size, expected, actual };
 }

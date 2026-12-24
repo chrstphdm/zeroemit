@@ -55,8 +55,13 @@ export function checkChannels(id: string, result: RunResult): boolean {
         return from("map").some(e => e.value.data === line &&
           source(ancestors(e.item), `map/tiles/${line.split(" ")[0]}.json`));
       case "before-and-after":
-        return from("fromFilePairs").some(({ value: { data } }) =>
-          Array.isArray(data) && Array.isArray(data[1]) && data[1].length === 2 && line.startsWith(data[0] + ":"));
+        return from("fromFilePairs").some(({ value: { data } }) => {
+          if (!Array.isArray(data) || typeof data[0] !== "string" || !line.startsWith(data[0] + ":")) return false;
+          const pair = data.length === 2 && Array.isArray(data[1]) ? data[1] : data.slice(1);
+          const names = pair.map(path);
+          return names.length === 2 && ["before", "after"].every(suffix =>
+            names.includes(`map/pairs/${data[0]}_${suffix}.json`));
+        });
       case "two-teams":
         return from("mix").some(mix => {
           if (!source(ancestors(mix.item), `map/tiles/${line.split(" ")[0]}.json`)) return false;
@@ -92,7 +97,8 @@ export function checkChannels(id: string, result: RunResult): boolean {
           Array.isArray(data) && data.length === 4 && data.every(pair => Array.isArray(pair) && pair.length === 2));
       case "beach-readings":
         return source(items, "map/beaches.csv") && from("map").some(({ value: { data } }) => {
-          if (Array.isArray(data)) return data.length === 2 && data.join(": ") === line;
+          if (Array.isArray(data)) return data.length === 2 &&
+            (data.join(": ") === line || [data[1], data[0]].join(": ") === line);
           if (!data || typeof data !== "object" || !("map" in data)) return data === line;
           const values = data.map.map(([, v]) => String(v));
           return values.length === 2 && line.split(": ").every(part => values.includes(part));

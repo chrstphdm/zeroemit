@@ -242,6 +242,34 @@ const UI = {
     fr: "Dans le jeu, garde le résultat de l’appel dans une variable. Lis la sortie sur cette variable, par exemple `result.view()` ou `result.treated.view()` si la sortie se nomme `treated`. Appelle le processus une seule fois.",
     en: "In the game, store the result of the call in a variable. Read the output from that variable, for example `result.view()` or `result.treated.view()` for an output named `treated`. Call the process only once.",
   },
+  maxForksLiteral: {
+    fr: "Dans le simulateur, écris directement un entier positif après `maxForks`, sans calcul. Relance pour vérifier le pic de tâches simultanées.",
+    en: "In the simulator, write a positive whole number directly after `maxForks`, without a calculation. Run again to check the peak number of concurrent tasks.",
+  },
+  sharedThreshold: {
+    fr: "Le simulateur attend un canal pour `threshold`. Au départ, `channel.value` partage le seuil connu. `first()` lit la première référence de culture émise.",
+    en: "The simulator expects a channel for `threshold`. In the starter code, `channel.value` shares a known threshold. `first()` reads the first culture ID emitted.",
+  },
+  pathInterpolation: {
+    fr: "Dans la commande du tamis, le simulateur ne lit pas `.name`. Quel paramètre `path` désigne déjà le fichier de cette tâche ?",
+    en: "The simulator cannot read `.name` in the sieve command. Which `path` input already points to this task’s file?",
+  },
+  taskInputFile: {
+    fr: "Ouvre le dossier `work` de la tâche en échec. Compare le fichier demandé dans `.command.sh` aux fichiers reçus par cette tâche.",
+    en: "Open the failed task’s `work` directory. Compare the file requested in `.command.sh` with the files staged for this task.",
+  },
+  collectPaths: {
+    fr: "Le simulateur attend un seul paramètre dans la closure de `collect`. Dans le code de départ, `map` extrait déjà le chemin de chaque tuple de `absorbed.residue`.",
+    en: "The simulator expects one parameter in the `collect` closure. In the starter code, `map` already extracts the path from each tuple in `absorbed.residue`.",
+  },
+  moduleSuffix: {
+    fr: "Le fichier fourni s’appelle `modules/sieve.nf`. Dans le jeu, écris son chemin sans le suffixe `.nf` dans `include`. Garde tes modifications dans `prepare`.",
+    en: "The supplied file is named `modules/sieve.nf`. In the game, omit the `.nf` suffix from its path in `include`. Keep your edits to `prepare`.",
+  },
+  missingModule: {
+    fr: "Ce module ne fait pas partie des fichiers fournis. Vérifie le dossier et le nom du module dans `include`.",
+    en: "This module is missing from the supplied files. Check the directory and module name in `include`.",
+  },
   pathInsteadOfTuple: {
     fr: "Le processus reçoit un chemin seul. Dans le Flux, cherche le tuple attendu par `input` avec la fiche puis le chemin.",
     en: "Received a path on its own. In Flow, find the tuple declared in `input` with the metadata map first and the path second.",

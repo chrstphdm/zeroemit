@@ -1,6 +1,7 @@
 // Exercise the shipped application through the editor, without seeding saved progress.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { waitForOfflineReady } from "./offline-ready.mjs";
 import { loadPack } from "@zeroemit/levels/node";
 import { levelFiles } from "@zeroemit/levels";
 
@@ -43,7 +44,7 @@ try {
       assert(await page.locator(".preferences").evaluate(row =>
         row.scrollWidth <= row.clientWidth && row.getBoundingClientRect().bottom <= innerHeight
       ), "Version or language selector clipped");
-      await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+      await waitForOfflineReady(page);
       await context.setOffline(true);
       await page.reload();
       await page.locator(".rail .act.now").waitFor();

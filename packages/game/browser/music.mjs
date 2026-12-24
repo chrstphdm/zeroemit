@@ -1,6 +1,7 @@
 // Use the browser's real AudioContext. Observe the audio graph without requiring a speaker.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { waitForOfflineReady } from "./offline-ready.mjs";
 const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
 const root = new URL(process.env.GAME_URL);
 const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL });
@@ -47,7 +48,7 @@ try {
   await button.click();
   await page.waitForFunction(() => players[0]?.state === "running");
   assert.equal(await slider.inputValue(), "33");
-  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+  await waitForOfflineReady(page);
   await page.context().setOffline(true);
   await page.reload();
   await page.keyboard.press("Shift");

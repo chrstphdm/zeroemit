@@ -8,6 +8,10 @@
 
 **Bêta publique.** La [bêta 3](https://github.com/chrstphdm/zeroemit/pull/290) a publié la campagne `45c5ab3` sur [/zeroemit/](https://chrstphdm.github.io/zeroemit/). La [version servie](https://chrstphdm.github.io/zeroemit/build-info.json) identifie le déploiement effectif. La première partie observée et le traitement des retours restent ouverts ([#284](https://github.com/chrstphdm/zeroemit/issues/284), [#285](https://github.com/chrstphdm/zeroemit/issues/285)).
 
+### 24 décembre 2026 · Recette du premier chargement hors ligne
+
+Sur [#296](https://github.com/chrstphdm/zeroemit/issues/296), les scénarios Chrome attendent explicitement la fin de l’installation avant de couper le réseau. Sur deux profils neufs, le prédicat asynchrone utilisé jusque-là avait rendu la main avant la mise en cache de la page. La nouvelle vérification couvre une réponse HTML retardée et le parcours bêta 3 → bêta 4 → bêta 3 → bêta 4. Le brouillon, la langue et la certification restent intacts. Les 37 missions passent hors ligne en français et anglais avec et sans aide. Cette branche modifie uniquement les tests et le journal.
+
 ### 24 décembre 2026 · Prérequis du parcours débutant en développement
 
 La branche [fix/beta4-foundations-220](https://github.com/chrstphdm/zeroemit/tree/fix/beta4-foundations-220) part de la [campagne bêta 3](https://github.com/chrstphdm/zeroemit/pull/289). Les révisions jusqu’à `75cc4a1` modifient les explications de 20 missions en français et anglais. Les scripts, les données, les identifiants, les vérifications et le score sont conservés. [Suivi de la revue](https://github.com/chrstphdm/zeroemit/issues/220).

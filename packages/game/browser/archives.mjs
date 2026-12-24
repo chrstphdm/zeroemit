@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
+import { waitForOfflineReady } from "./offline-ready.mjs";
 import { extname, join } from "node:path";
 
 const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
@@ -50,7 +51,7 @@ try {
   const editor = page.locator(".cm-content");
   await page.goto(address + "/#/a-tile-reading");
   await visible(previous);
-  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+  await waitForOfflineReady(page);
   await page.locator("button.solution").click();
   await page.locator(".success-actions button").click();
   await page.locator(".head .num").filter({ hasText: "1.2" }).waitFor();

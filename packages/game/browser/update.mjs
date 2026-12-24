@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
+import { waitForOfflineReady } from "./offline-ready.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
 const worker = await readFile(new URL("../dist/sw.js", import.meta.url));
@@ -16,6 +17,11 @@ const server = createServer((request, response) => {
   }
   response.setHeader("Cache-Control", "public, max-age=3600");
   response.setHeader("Content-Type", "text/html");
+  // Make registration finish before the new HTML has entered the cache.
+  if (edition === "new" && request.url === "/index.html") {
+    setTimeout(() => response.end("<title>new</title>"), 500);
+    return;
+  }
   response.end(`<title>${edition}</title>`);
 });
 const browser = await chromium.launch({ channel: process.env.RC_BROWSER_CHANNEL });
@@ -28,8 +34,8 @@ try {
   edition = "new";
   await page.evaluate(async () => {
     await navigator.serviceWorker.register("./sw.js");
-    await navigator.serviceWorker.ready;
   });
+  await waitForOfflineReady(page);
   await page.context().setOffline(true);
   await page.goto(root);
   assert.equal(await page.title(), "new");

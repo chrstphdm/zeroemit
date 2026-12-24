@@ -23,13 +23,11 @@ goal:
   en: "Fill in the zone, oil and metals. Show whether the `solvents` key exists. Keep the labels and spacing."
 debrief:
   fr: >
-    « Là, je peux la lire sans retourner le papier. » Le chauffeur glisse la fiche sous
-    le pare-soleil. Rachel entoure `false`. La mesure des solvants manque. Elle laisse
-    la case vide plutôt que d’y inscrire zéro.
+    Le chauffeur glisse la fiche sous le pare-soleil. Rachel entoure `false` car la clé
+    `solvents` manque. Même avec une mesure de zéro, `containsKey` aurait donné `true`.
   en: >
-    “Now I can read it without flipping it over.” The driver slips the printout under
-    the sun visor. Rachel circles `false`. The solvents reading is missing, so she
-    leaves the box blank instead of writing zero.
+    The driver slips the printout under the sun visor. Rachel circles `false` because
+    the `solvents` key is missing. Even a reading of zero would have made `containsKey` return `true`.
 concepts: [map, map-access, containsKey]
 map:
   threshold: 10

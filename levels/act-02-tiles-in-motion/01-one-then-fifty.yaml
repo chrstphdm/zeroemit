@@ -9,15 +9,21 @@ title:
   en: The morning delivery
 story:
   fr: >
-    La tablette des bénévoles enregistre un fichier JSON par site. Ouvre `A01.json`.
-    Tu reconnais les mesures du dépôt ? Dans le script, tu as encore écrit le chemin
-    `map/tiles/A01.json` à la main. Suis le trait bleu dans la vue Flux. Sur ce canal
-    (`channel`), il faudrait voir huit jetons, un par chemin à afficher avec `view`.
+    La tablette des bénévoles a enregistré huit fichiers JSON. Ouvre `A01.json`.
+    Tu reconnais les mesures du dépôt ? Dans le script, `channel.of` envoie à `view`
+    une seule chaîne de caractères, `map/tiles/A01.json`. Avec `fromPath`, le canal
+    (`channel`) émet un chemin par fichier trouvé. `view` affiche chaque valeur dès
+    qu’elle arrive, sans attendre la liste complète. Nextflow affiche ici des chemins
+    absolus. Le jeu les abrège en masquant le dossier de lancement. Combien de jetons
+    prévois-tu dans le Flux avant et après ta modification ?
   en: >
-    The volunteers’ tablet saves one JSON file per site. Open `A01.json`. Recognise
-    the depot readings? You’re still typing the path `map/tiles/A01.json` into the
-    script by hand. Follow the blue line in the Flow view. You should see eight tokens
-    on this channel, one for each path to print with `view`.
+    The volunteers’ tablet saved eight JSON files. Open `A01.json`. Recognise the
+    depot readings? In the script, `channel.of` sends `view` a single string,
+    `map/tiles/A01.json`. With `fromPath`, the channel emits one path per matching file.
+    `view` prints each value as it arrives, without waiting for a complete list.
+    Nextflow prints absolute paths here. The game shortens them by leaving out
+    the launch directory. How many tokens do you expect in the Flow view before
+    and after your change?
 goal:
   fr: "Avec `fromPath`, liste tous les fichiers JSON de `map/tiles/`."
   en: "Use `fromPath` to list all JSON files in `map/tiles/`."
@@ -89,3 +95,4 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/reference/stdlib-namespaces/channel#frompath
+  - https://docs.seqera.io/nextflow/workflow#channels-and-values

@@ -11,30 +11,36 @@ story:
   fr: >
     Rachel compte sept fichiers pour quatre sites dans `map/pairs/`. « On a bien l’avant
     et l’après pour chaque site ? » Lance le script. `fromPath` affiche les chemins un par un.
-    Pour réunir `E01_am.json` et `E01_pm.json`, le motif `*_{am,pm}.json` réserve `*` au
+    Sur une autre tournée, pour réunir `E01_am.json` et `E01_pm.json`,
+    le motif `*_{am,pm}.json` réserve `*` au
     numéro du site et les accolades aux deux moments. Adapte ce motif à `A02_before.json`
     et `A02_after.json` dans le même dossier. Remplace `fromPath` par `fromFilePairs`
     et garde `.view()`. Relance avant d’ajouter `map`.
     Dans la console, chaque `tuple` regroupe des valeurs dans un ordre précis.
-    Quel numéro précède la liste des deux fichiers ? Le plus ancien vient-il en tête ?
+    Dans `map`, appelle le premier élément `tile` et la liste des deux chemins
+    `readings`. Quel fichier est à l’index zéro, `readings[0]` ? Est-ce le plus ancien ?
   en: >
     Rachel counts seven files for four sites in `map/pairs/`. “Have we got a before
     and an after for every site?” Run the starter script. `fromPath` prints one path at a time.
-    To pair `E01_am.json` with `E01_pm.json`, the pattern `*_{am,pm}.json` uses `*` for
+    On a different route, to pair `E01_am.json` with `E01_pm.json`,
+    the pattern `*_{am,pm}.json` uses `*` for
     the site ID and braces for the two times. Adapt it to `A02_before.json`
     and `A02_after.json` in the same folder. Replace `fromPath` with `fromFilePairs`
     and keep `.view()`. Run again before adding `map`.
     In the console, each raw `tuple` groups values in a fixed order.
-    Which ID comes before the list of two files? Does the earlier reading come first?
+    In `map`, call the first item `tile` and the list of two paths `readings`.
+    Which file is at index zero, `readings[0]`? Is it the earlier reading?
 goal:
-  fr: "Avec `fromFilePairs`, affiche chaque tuile suivie de son fichier avant puis de son fichier après. Ignore les paires incomplètes."
-  en: "Use `fromFilePairs` to print each tile ID followed by its before file, then its after file. Skip incomplete pairs."
+  fr: "Avec `fromFilePairs`, affiche chaque tuile suivie de son fichier avant puis de son fichier après. Les paires incomplètes sont écartées par défaut."
+  en: "Use `fromFilePairs` to print each tile ID followed by its before file, then its after file. Incomplete pairs are skipped by default."
 debrief:
   fr: >
+    Le tri par nom place `A02_after.json` à l’index 0, avant `A02_before.json`.
     Il manque `B02_after.json`. Rachel ouvre les trois paires complètes. Sous le pont,
     sur A02, le plastique passe de 15 à 9 unités. Elle souligne la ligne `forever` sur
     les six relevés. Les valeurs sont restées à 3 pour A01, 2 pour A02 et 5 pour B01.
   en: >
+    Sorting by name puts `A02_after.json` at index 0, ahead of `A02_before.json`.
     `B02_after.json` is missing. Rachel opens the three complete pairs. At A02 under
     the bridge, plastic drops from 15 units to 9. She underlines `forever` on all six
     readings. The values held steady at 3 for A01, 2 for A02 and 5 for B01.
@@ -81,8 +87,8 @@ checks:
 hints:
   - fr: "Cherche `fromFilePairs` dans la documentation. Quelle partie de `A02_before.json` et `A02_after.json` doit remplacer l’astérisque pour que les deux fichiers voyagent ensemble ?"
     en: "Look up `fromFilePairs`. Which part of `A02_before.json` and `A02_after.json` should the wildcard match to pair these files?"
-  - fr: "Avec `*_{before,after}.json`, cherche B02 dans le Flux. Une paire incomplète n’émet aucun tuple. Pour A02, le tri par nom place `after` avant `before`. Dans `map`, nomme les deux éléments du tuple `tile` et `readings`."
-    en: "With `*_{before,after}.json`, look for B02 in the Flow. An incomplete pair emits no tuple. For A02, sorting by name puts `after` before `before`. In `map`, name the two elements of the tuple `tile` and `readings`."
+  - fr: "Avec `*_{before,after}.json`, cherche B02 dans le Flux. Une paire incomplète n’émet aucun tuple. Pour A02, le tri par nom place `after` avant `before`. Quel index utiliser pour afficher le nom du fichier avant en premier ?"
+    en: "With `*_{before,after}.json`, look for B02 in the Flow. An incomplete pair emits no tuple. For A02, sorting by name puts `after` before `before`. Which index lets you print the before filename first?"
   - fr: "Passe `'map/pairs/*_{before,after}.json'` à `channel.fromFilePairs`, puis ajoute `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
     en: "Pass `'map/pairs/*_{before,after}.json'` to `channel.fromFilePairs`, then add `.map { tile, readings -> \"${tile}: before ${readings[1].name}, after ${readings[0].name}\" }`."
 solution: |

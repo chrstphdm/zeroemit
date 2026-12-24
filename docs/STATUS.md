@@ -6,16 +6,28 @@
 
 **Développement du 23 décembre 2026** sur [`feat/dev-v1-local`](https://github.com/chrstphdm/zeroemit/tree/feat/dev-v1-local). Les 37 missions de la [v1 navigateur](adr/0035-campagne-navigateur.md) se jouent de bout en bout sans installation. La campagne passe de 5.6 à 8.1 et se termine par un épilogue relisible en 8.5. Les cinq missions de [l’enquête du pont](adr/0036-enquete-du-pont.md) se jouent dans `main.nf`. Les anciens exercices SLURM sont archivés pour les tests du moteur. Les 14 exercices externes sont conservés en chantier et Codespaces est hors v1. [Revue des 51 missions du dépôt](revues/campagne/README.md). La version publique, la branche principale et la bêta HD ne suivent pas automatiquement cet aperçu. Les jalons historiques ci-dessous décrivent le programme initial.
 
-**Bêta publique.** La [bêta 2](https://github.com/chrstphdm/zeroemit/pull/234) a publié la campagne `3aa1611`. La [version servie](https://chrstphdm.github.io/zeroemit/build-info.json) identifie le déploiement effectif. La première partie observée et le traitement des retours restent ouverts ([#284](https://github.com/chrstphdm/zeroemit/issues/284), [#285](https://github.com/chrstphdm/zeroemit/issues/285)).
+**Bêta publique.** La [bêta 3](https://github.com/chrstphdm/zeroemit/pull/290) a publié la campagne `45c5ab3` sur [/zeroemit/](https://chrstphdm.github.io/zeroemit/). La [version servie](https://chrstphdm.github.io/zeroemit/build-info.json) identifie le déploiement effectif. La première partie observée et le traitement des retours restent ouverts ([#284](https://github.com/chrstphdm/zeroemit/issues/284), [#285](https://github.com/chrstphdm/zeroemit/issues/285)).
 
-### 24 décembre 2026 · Préparation de la bêta 3
+### 24 décembre 2026 · Prérequis du parcours débutant en développement
+
+La branche [fix/beta4-foundations-220](https://github.com/chrstphdm/zeroemit/tree/fix/beta4-foundations-220) part de la [campagne bêta 3](https://github.com/chrstphdm/zeroemit/pull/289). Les révisions jusqu’à `75cc4a1` modifient les explications de 20 missions en français et anglais. Les scripts, les données, les identifiants, les vérifications et le score sont conservés. [Suivi de la revue](https://github.com/chrstphdm/zeroemit/issues/220).
+
+- #246 à #249 · Groovy, paramètres de closure, absence de clé, zéro mesuré et différence entre une valeur renvoyée et un affichage. La première station reprend la distinction entre fonction et processus.
+- #237, #238, #240, #250 · chemin et contenu, indexation, ordre des fichiers, arrivée de deux équipes et décomposition du premier tuple. Le modèle de 3.2 reste gratuit.
+- #241, #252 à #254, #275 · lecture JSON fournie, filtrage, paramètres ignorés, conditions de branchement, clés partagées et moment du regroupement.
+- #291 et #293 · le contrôle navigateur compare chaque lien au niveau. Deux relectures indépendantes ont conduit à expliciter le tri des paires, le choix des clés et les deux emplois de `collect`.
+- 1 332 tests avec les deux moteurs de rendu. 37 missions terminées hors ligne avec et sans aide dans les deux langues. Les 75 liens pointent sur 43 sections vérifiées. La [fiche d’observation](partie-observee-v1.md) permet de vérifier le transfert sur de nouveaux exemples. La séance humaine reste à faire (#284).
+
+Release Please a préparé `0.1.0-beta.4` pour la [publication Pages](https://github.com/chrstphdm/zeroemit/issues/188). Le rejeu complet de la campagne teste le réglage de démarrage de la JVM de [#292](https://github.com/chrstphdm/zeroemit/issues/292) sous Linux. Il conserve tous les cas de conformité. La PR sur main modifie uniquement le SHA de campagne. Après les deux validations, vérifier le manifeste, la reprise de la bêta 3 et le rechargement hors ligne.
+
+### 24 décembre 2026 · Bêta 3 publiée
 
 Le [suivi des 37 missions](https://github.com/chrstphdm/zeroemit/issues/220#issuecomment-8029560375) réunit les 54 issues de revue. Les neuf urgences ouvrent la livraison. Les étapes suivantes concernent les prérequis, le débogage puis la construction autonome de workflows.
 
 - #235, #236, #239, #243 et #244 corrigent en français et anglais les exemples de regroupement, la distinction erreur et avertissement, la formation des paires et la lecture des entrées des stations. Les huit missions concernées conservent leurs scripts et critères de score.
 - #261, #262 et #272 distinguent le diagnostic du lancement de ceux du lint, soulignent la flèche complète et maintiennent la ligne cible à l’écran quand le Flux s’ouvre. Vérification dans Chrome avec et sans retour visuel.
 - #288 distingue le chemin seul d’un tuple attendu, sans élargir le langage. La sonde native de processus et le simulateur signalent tous deux une incompatibilité de tuple. Le test navigateur vérifie la visibilité du conseil et le lien vers la ligne.
-- La publication sur [Pages](https://chrstphdm.github.io/zeroemit/) dépend de la validation de la campagne assemblée et de la PR Pages. Vérifier la reprise d’une partie de la bêta 2 et le mode hors ligne. La procédure de [livraison](RELEASING.md) reste inchangée.
+- Les contrôles de #289 et #290 ont réussi. Seule #290 a été fusionnée sur main (`782d29b`), sans tag ni GitHub Release. Le [déploiement](https://github.com/chrstphdm/zeroemit/actions/runs/51574364543) sert `0.1.0-beta.3`. Après mise à jour dans Chrome et rechargement hors ligne, la sauvegarde de la bêta 2 conserve les 100 points de 1.1, le brouillon de 1.2 et le son coupé.
 
 ## Historique des jalons
 

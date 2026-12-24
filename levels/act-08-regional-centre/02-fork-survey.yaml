@@ -13,14 +13,16 @@ story:
     Le carnet de bord `branches.csv` indique l’ouest (`west`) ou l’est (`east`).
     Le labo a rendu ses mesures dans `samples.csv` au fur et à mesure des analyses.
     Charles a recopié les deux premières lignes côte à côte. « L01 avec L05 ?
-    Ça ne colle pas. »
+    Ça ne colle pas. » Avec `mix`, combien de jetons attends-tu pour les six sites ?
+    Si le résultat de L05 arrive en dernier, comment retrouver son bras de rivière ?
   en: >
     “We’ve only got one boat tomorrow,” says Rachel. “Which river would you go up?”
     The crew numbered three sites on each branch, starting at the confluence.
     The boat log, `branches.csv`, marks each site as `west` or `east`.
     The lab sent its readings in `samples.csv` as the results came in.
     Charles copied the first row from each sheet side by side.
-    “L01 with L05? That can’t be right.”
+    “L01 with L05? That can’t be right.” With `mix`, how many tokens do you expect
+    for six sites? If the L05 result arrives last, how can you tell which branch it belongs to?
 goal:
   fr: "Prépare les mesures du labo avec `map`. Avec `join`, réunis dans l’ordre le numéro, le bras et la mesure de chaque site."
   en: "Prepare the lab readings with `map`. Use `join` to show each site ID, branch and reading in that order."

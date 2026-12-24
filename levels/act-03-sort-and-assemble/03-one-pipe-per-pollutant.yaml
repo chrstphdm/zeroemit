@@ -9,19 +9,25 @@ title:
   en: The missing slips
 story:
   fr: >
-    Au fossé des cuves, Rachel vérifie les quatre arrêts de `mission.csv`.
-    Aujourd’hui, l’équipe du séparateur veut les fiches dont le relevé contient la
-    clé `oil`. Le script ouvre les fichiers JSON avec `readTile`, puis `filter`
-    laisse passer ces deux fiches. « Et les deux de l’atelier ? Ça fait trois
-    semaines que je les apporte à pied. »
-    La priorité fixe l’ordre des visites. Ici, c’est la mesure d’huile qui désigne l’équipe.
+    Au fossé des cuves, la priorité fixe l’ordre des visites. Le séparateur
+    reçoit les deux fiches dont le relevé contient la clé `oil`. Rachel soupire.
+    « Et les deux de l’atelier ? Ça fait trois semaines que je les apporte à pied. »
+    Dans `filter`, le `_` de `_meta` signale que le test ignore la fiche.
+    Elle occupe toujours la première place. Sans ce paramètre, `reading` recevrait
+    la paire entière. Où est le chemin du fichier ?
+    Dans `branch`, garde les deux paramètres.
+    `other` nomme une sortie. La première condition vraie l’emporte.
+    Pourquoi placer le test `true` en dernier pour récupérer les fiches restantes ?
   en: >
-    By the tank ditch, Rachel checks the four stops in `mission.csv`. Today the
-    separator crew want the slips whose readings have an `oil` key. The script opens
-    the JSON files with `readTile`, then `filter` lets those two slips through.
-    “What about the two for the workshop? I’ve been walking them over for three
-    weeks.”
-    Priority sets the order of visits. Here the presence of an oil reading determines the crew.
+    At the tank ditch, priority sets the order of visits. The separator
+    gets the two slips whose readings have an `oil` key. Rachel sighs.
+    “What about the two for the workshop? I’ve been walking them over for three weeks.”
+    In `filter`, the leading `_` in `_meta` means the test ignores the slip.
+    It still occupies the first slot. Without that parameter, `reading` would
+    receive the whole pair. Which slot holds the file path?
+    Keep both parameters in `branch`.
+    `other` is an output name. The first true condition wins.
+    Why put `true` last to catch the remaining slips?
 goal:
   fr: "Avec `branch`, envoie chaque fiche vers `oil` ou `other`."
   en: "Use `branch` to send each slip to `oil` or `other`."
@@ -78,8 +84,8 @@ checks:
       fr: "Affiche les deux sorties de `branch`. Même à zéro, une mesure d’huile compte comme une clé `oil` présente."
       en: "Display both outputs of `branch`. An oil reading of zero still counts as a present `oil` key."
 hints:
-  - fr: "Une fiche sans huile disparaît avec le filtre actuel. Dans la page de `branch`, cherche la branche `other`. Pourquoi vient-elle en dernier ?"
-    en: "The current filter drops any record without oil. Find the `other` branch in the `branch` examples. Why does it come last?"
+  - fr: "Dans l’exemple de `branch`, `true` en dernier récupère toutes les fiches restantes. Si tu renommes `other` en `atelier`, quelle référence changer pour lire la même sortie ?"
+    en: "In the `branch` example, putting `true` last catches all remaining slips. If you rename `other` to `workshop`, which reference must change to read the same output?"
   - fr: "Le résultat de `branch` a une sortie par étiquette : `sorted.oil`, `sorted.other`. Chacune se lit comme un channel."
     en: "The result of `branch` has one output per label: `sorted.oil`, `sorted.other`. Each reads like a channel."
   - fr: "`sorted = tiles.branch { _meta, reading ->` puis `oil: readTile(reading).pollutants.containsKey('oil')` et `other: true` ; enfin un `view` sur `sorted.oil` et un sur `sorted.other`."

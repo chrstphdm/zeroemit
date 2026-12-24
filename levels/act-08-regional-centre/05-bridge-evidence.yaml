@@ -14,15 +14,17 @@ story:
     les résultats dans `lab.csv`, dans l’ordre des analyses.
     Sur l’écran, six lignes commencent par P01. Charles ouvre la glacière vide.
     « Trente-six résultats pour six flacons ? » Chaque flacon a une seule mesure.
-    Une fois le bon résultat retrouvé, que faut-il garder pour comparer l’amont et l’aval ?
+    Après la jointure, que gardes-tu pour comparer l’amont et l’aval ?
+    Repense au verger. Combien de tuples `groupTuple` émettra-t-il à la fermeture du canal ?
   en: >
     At seven in the morning, in the rain, Rachel waves from the bridge.
     Charles fills three bottles downstream and you fill three upstream.
     Rachel logs each ID in `bottles.csv`. The lab returns the results in `lab.csv`
     in the order it ran the tests. On screen six rows start with P01.
     Charles opens the empty cooler. “Thirty-six results for six bottles?”
-    Each bottle has just one reading. Once you have matched it, what do you need
-    to keep to compare upstream and downstream?
+    Each bottle has just one reading. After the join, what do you keep to compare
+    upstream and downstream? Think back to the orchard. How many tuples
+    will `groupTuple` emit when the channel closes?
 goal:
   fr: "Avec `join` puis `groupTuple`, affiche le nombre de mesures, le minimum et le maximum en amont et en aval."
   en: "Use `join` to match bottles. Group readings by side with `groupTuple` to print the count, minimum and maximum."

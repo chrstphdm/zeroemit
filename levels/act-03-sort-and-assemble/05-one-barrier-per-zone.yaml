@@ -9,15 +9,21 @@ title:
   en: Fence posts at the orchard
 story:
   fr: >
-    À l’entrée du verger, les bénévoles ont aligné quatre paquets de piquets. « On
-    ferme un accès par zone. Qui a demandé quatre barrières ? » Le magasin a préparé
-    un paquet par arrêt de `mission.csv`. Dans le Flux, compte les jetons de la
-    zone A avant ta correction. Combien en attends-tu après ?
+    À l’entrée du verger, les bénévoles ont aligné quatre paquets de piquets.
+    « On ferme un accès par zone. Qui a demandé quatre barrières ? »
+    Sur la liste des quatre arrêts de `mission.csv`, `groupBy` donnerait
+    tout de suite une seule map avec les clés A et B. Sur le canal,
+    `groupTuple` attend par défaut la fin des envois puis émet un tuple par clé.
+    Avec `map`, quel champ mettre en premier pour servir de clé ?
+    Combien de jetons pour la zone A avant et après le regroupement ?
   en: >
     At the orchard entrance, the volunteers have laid out four bundles of fence
-    posts. “We’re closing one entrance per zone. Who ordered four barriers?” The
-    store packed a bundle for every stop in `mission.csv`. Count the zone A tokens in the Flow
-    before your fix. How many do you expect afterwards?
+    posts. “We’re closing one entrance per zone. Who ordered four barriers?”
+    On a list of the four stops in `mission.csv`, `groupBy` would immediately
+    return one map with keys A and B. On the channel, `groupTuple` waits by
+    default for the source to close, then emits one tuple per key.
+    With `map`, which field would you put first as the key?
+    How many zone A tokens do you expect before and after grouping?
 goal:
   fr: "Avec `groupTuple`, réunis les tuiles de chaque zone sur une ligne."
   en: "Use `groupTuple` to list each zone’s tiles on one line."

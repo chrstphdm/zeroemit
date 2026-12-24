@@ -9,26 +9,33 @@ title:
   en: What’s left on the banks
 story:
   fr: >
-    Sous le pont, les bénévoles ramassent le plastique sur A02. Les gros morceaux vont dans les sacs.
-    Une épuisette retient les débris qui flottent. Les éclats pris dans la terre
-    attendront le tamis. Plus bas, sur les rives C et D, les équipes ont aussi repéré
-    de l’huile. Rachel veut le total par site pour préparer le chantier avec les techniciens.
+    Sous le pont, sur A02, les bénévoles ramassent les gros morceaux de plastique à la main et les débris
+    flottants à l’épuisette. Les éclats pris dans la terre attendront le tamis.
+    Sur les rives C et D, il y a aussi de l’huile.
+    Suis C01 dans `total(r)`. La fonction reçoit la fiche `r` sous le nom `reading`.
+    Quel nombre `return` doit-il renvoyer ?
+    Dans `each`, `println` affiche ce nombre. Plus bas, `collect` rassemble les nombres
+    renvoyés par `{ r -> total(r) }` dans une liste pour `sum()`.
   en: >
-    Under the bridge, the volunteers are collecting plastic at A02.
-    They bag the bigger scraps and use a net for floating debris. Fragments in the
-    soil will have to wait for the sieve. Downstream on banks C and D the crews
-    also spotted oil. Rachel needs a total for each site to plan the work with the technicians.
+    Under the bridge at A02, volunteers pick up large pieces of plastic by hand and use a net for floating debris.
+    Fragments trapped in the soil will have to wait for the sieve.
+    There’s oil on banks C and D too.
+    Trace C01 through `total(r)`. The function receives sheet `r` as `reading`.
+    What number should `return` send back?
+    In `each`, `println` displays that number. Below, `collect` gathers the numbers
+    returned by `{ r -> total(r) }` into a list for `sum()`.
 goal:
-  fr: "Dans `total`, additionne les quantités d’huile et de plastique de la fiche. Le script affiche chaque total, puis leur somme."
-  en: "In `total`, add up the oil and plastic amounts on the sheet. The script prints each total, then their sum."
+  fr: "Dans `total`, additionne toutes les quantités de la fiche. Le script affiche chaque total, puis leur somme."
+  en: "In `total`, add up all the amounts on the sheet. The script prints each total, then their sum."
 debrief:
   fr: >
-    « Cent unités sur les deux rives. » Rachel s’arrête sur C01. Quinze de plastique,
-    six d’huile. Elle inscrit 21 sur le plan du chantier et réserve le nettoyage
-    de la roche huilée aux techniciens.
+    Rachel inscrit 21 pour C01 et 100 pour les deux rives.
+    Si `total` affichait la somme avec `println` et gardait `return 0`, que recevrait `collect` pour C01 ?
+    Toujours zéro, car l’affichage ajoute une ligne à la console sans changer la valeur renvoyée.
   en: >
-    “A hundred units across both banks.” Rachel pauses at C01. Fifteen of plastic,
-    six of oil. She writes 21 on the work plan and leaves the oily rock to the technicians.
+    Rachel writes down 21 for C01 and 100 for both banks.
+    If `total` printed the sum with `println` and kept `return 0`, what would `collect` get for C01?
+    Still zero, because printing adds a console line without changing the return value.
 concepts: [function, closure, collect, sum]
 map:
   threshold: 10

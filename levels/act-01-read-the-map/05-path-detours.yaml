@@ -10,20 +10,22 @@ title:
 story:
   fr: >
     Un vélo se faufile entre deux brouettes. Rachel ferme le sentier là où l’huile
-    et le plastique dépassent ensemble 20 unités. « Combien de sites à baliser sur ma rive ? »
-    Avec `findAll`, garde les fiches concernées. Puis `def groupes = sites.groupBy { r -> r.zone }`
-    forme une pile par zone. Dans quelle pile va D03 ?
-    Pour afficher le bilan, `each` reçoit la zone et sa liste de fiches.
-    Avec trois fiches en E, `groupes.each { zone, fiches -> println("Zone ${zone}: ${fiches.size()}") }`
-    affiche `Zone E: 3`.
+    et le plastique dépassent ensemble 20 unités.
+    Tu peux reprendre ta fonction `total` de 1.4 avant `workflow`.
+    Essaie d’écrire la closure de `findAll` en nommant la fiche `site`. Quelle condition sur
+    `total(site)` garde la fiche ?
+    Puis `def groupes = sites.groupBy { r -> r.zone }` forme une pile par zone.
+    `each` reçoit la zone et sa pile. Avec trois fiches en E,
+    `groupes.each { zone, fiches -> println("Zone ${zone}: ${fiches.size()}") }` affiche `Zone E: 3`.
   en: >
     A cyclist squeezes between two wheelbarrows. Rachel closes the path wherever oil
-    and plastic add up to more than 20 units. “How many sites do we mark on our bank?”
-    Use `findAll` to keep the relevant slips. Then `def groups = sites.groupBy { r -> r.zone }`
-    makes one pile per zone. Which pile gets D03?
-    To print the report, `each` receives the zone and its list of slips.
-    With three slips in E, `groups.each { zone, slips -> println("Zone ${zone}: ${slips.size()}") }`
-    prints `Zone E: 3`.
+    and plastic add up to more than 20 units.
+    You can reuse your `total` function from 1.4 above `workflow`.
+    Try writing the closure for `findAll` with `site` as the name for each sheet.
+    What condition on `total(site)` keeps the sheet?
+    Then `def groups = sites.groupBy { r -> r.zone }` makes one pile per zone.
+    `each` receives the zone and its pile. With three sheets in E,
+    `groups.each { zone, slips -> println("Zone ${zone}: ${slips.size()}") }` prints `Zone E: 3`.
 goal:
   fr: "Garde les tuiles dont le total dépasse 20. Affiche leurs numéros sur une ligne, puis le nombre de sites par zone."
   en: "Keep tiles with a total above 20. Print their IDs on one line, then the number of sites per zone."

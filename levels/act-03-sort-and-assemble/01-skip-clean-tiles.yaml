@@ -9,17 +9,27 @@ title:
   en: Before the crews leave
 story:
   fr: >
-    Sur les six nouvelles fiches, Rachel retrouve le marais et ses six unités
-    d’huile. « Demain, je n’ai de monde que pour les sites qui dépassent dix unités
-    au total. » Cette fois, le script ouvre chaque fichier JSON. Dans `readTile`,
-    `f.text` en lit le texte et `parseText` en extrait les données. Suis les jetons
-    dans la vue Flux. Qui reste sur la liste ?
+    Rachel retrouve le marais et ses six unités d’huile. « Demain, je n’ai de monde
+    que pour les sites qui dépassent dix unités au total. »
+    Comme `total(r)`, `readTile(f)` appelle une fonction. Le lecteur JSON
+    `JsonSlurper` est déjà fourni.
+    Pour `A01.json`, `f` est le chemin et `f.text` le texte, où tu lis `"oil": 42`.
+    `parseText` en fait une fiche. Dans `view`, `r.pollutants.oil` vaut donc 42.
+    Quel autre polluant compte dans le total ?
+    Sur une liste de six fiches, `findAll` rendrait une seule liste.
+    Sur le canal, `filter` laisse passer chaque fiche retenue dès son arrivée.
+    Combien de jetons verras-tu dans le Flux après le filtre ?
   en: >
-    Rachel finds the marsh among the six fresh reports. Still six units of oil.
-    “Tomorrow I’ve only got enough people for sites with more than ten units in
-    total.” This time the script opens each JSON file. In `readTile`, `f.text` reads
-    the text and `parseText` turns it into data. Follow the tokens in the Flow view.
-    Which stops stay on the list?
+    Rachel spots the marsh and its six units of oil. “Tomorrow I’ve only got
+    enough people for sites with more than ten units in total.”
+    Like `total(r)`, `readTile(f)` calls a function. The JSON reader,
+    `JsonSlurper`, is already provided.
+    For `A01.json`, `f` is the file path and `f.text` is the text containing `"oil": 42`.
+    `parseText` turns it into a record. In `view`, `r.pollutants.oil` is now 42.
+    Which other pollutant counts towards the total?
+    On a list of six records, `findAll` would return a single list.
+    On the channel, `filter` passes each matching record as it arrives.
+    How many tokens will you see in the Flow after the filter?
 goal:
   fr: "Avec `filter`, garde les tuiles dont le total dépasse 10."
   en: "Use `filter` to keep tiles with a total above 10."

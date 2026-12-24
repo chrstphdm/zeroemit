@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { loadPack } from "@zeroemit/levels/node";
+import { lessonTopic } from "../src/lib/lesson-docs.ts";
 
 const { chromium } = createRequire(import.meta.url)(process.env.RC_PLAYWRIGHT);
 const { pack, levels, issues } = await loadPack("levels");
@@ -48,7 +49,9 @@ try {
       const links = await page.locator(".briefing .links a").evaluateAll(items =>
         items.map(a => ({ href: a.href, text: a.innerText, target: a.target })));
       assert.deepEqual(links.map(a => a.href), level.docs, number);
-      assert(links.length >= 1 && links.length <= 2, number);
+      assert(links.length > 0, number);
+      assert.equal(new Set(links.map(a => a.href)).size, links.length, number);
+      assert.deepEqual(links.map(a => a.text), level.docs.map(url => lessonTopic(url, lang)), number);
       for (const { href, text, target } of links) {
         assert(new URL(href).hash && text && !text.includes("#"), number);
         assert.equal(target, "_blank");
@@ -58,6 +61,7 @@ try {
       if (number === "1.5") {
         assert.match(level.story[lang], /groupBy.*each.*zone.*size\(\)/s);
         assert(links.some(link => link.href.endsWith("#closures")));
+        assert(links.some(link => link.text === "groupBy"), number);
       }
       if (number === "3.2") {
         assert(level.story[lang].includes("file('map/tiles/A01.json')"));

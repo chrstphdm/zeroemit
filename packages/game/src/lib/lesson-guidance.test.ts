@@ -38,6 +38,10 @@ for (const lang of ["fr", "en"] as const) {
     const raw = starter.replace("fromPath", "fromFilePairs").replace("*.json", pattern);
     expect(play(raw).result.viewLines.toSorted()).toEqual(["A01", "A02", "B01"].map(id =>
       `[${id}, [map/pairs/${id}_after.json, map/pairs/${id}_before.json]]`));
+    const first = level.story[lang].match(/`(readings\[0\])`/)?.[1];
+    expect(first).toBeDefined();
+    const indexed = raw.replace(".view()", `.map { _tile, readings -> ${first}.name }.view()`);
+    expect(play(indexed).result.viewLines.toSorted()).toEqual(["A01_after.json", "A02_after.json", "B01_after.json"]);
   });
 
   it(`4.8 traces the active input first in the ${lang} hint`, () => {
@@ -49,6 +53,7 @@ for (const lang of ["fr", "en"] as const) {
   it(`links to named Nextflow sections in ${lang}`, () => {
     for (const [id, topic] of [
       ["sort-the-plot", "#groupby-"], ["the-old-notebook", "#implicit-closure-parameter"],
+      ["id-and-zone", "#index-expression"],
       ["braid-enough", "#multiple-inputs"], ["share-the-culture", "#multiple-inputs"],
       ["gather-the-booms", "#multiple-inputs"], ["zero-emit-valley", "#multiple-inputs"],
     ] as const) {
@@ -70,12 +75,13 @@ it("1.6 distinguishes the invalid increment from the non-blocking implicit param
 });
 
 it.each([
+  ["first-treatment", "SIEVE", 0, 2],
   ["braid-enough", "ABSORB", 2, 3],
   ["share-the-culture", "BIOREMEDIATE", 1, 3],
 ] as const)("%s predicts the task count without assuming an arrival order", (id, name, before, after) => {
   const { starter, solution, play } = lesson(id);
   const count = (code: string) => play(code).result.taskSchedules?.find(s => s.process === name)
-    ?.events.filter(e => e.phase === "start").length;
+    ?.events.filter(e => e.phase === "start").length ?? 0;
   expect(count(starter)).toBe(before);
   expect(count(solution)).toBe(after);
 });

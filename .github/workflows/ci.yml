@@ -73,4 +73,7 @@ jobs:
       - name: The two probes use the project calibration table from any launch directory
         run: node conformance/check-calibration.ts
       - name: Recorded conformance runs are up to date
+        # These short, independent Nextflow runs each start a new JVM.
+        env:
+          NXF_OPTS: "-XX:TieredStopAtLevel=1"
         run: node conformance/record-runs.ts && git diff --exit-code conformance/runs.json conformance/snippets/runs.json

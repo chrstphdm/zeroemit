@@ -9,15 +9,18 @@ title:
   en: The missing bank
 story:
   fr: >
-    « Tu as mes trois fiches ? » demande l’équipe B à la radio. Dans la console,
-    tu ne vois que les trois numéros de l’équipe A. Les deux équipes ont chacune
-    un canal. Les fichiers de `teamB` arrivent bien au PC, mais seul `teamA`
-    est relié à `view`. Rachel attend les six numéros pour classer les photos du pont.
+    « Tu as mes trois fiches ? » demande l’équipe B à la radio. Les deux équipes
+    ont chacune un canal, mais seul `teamA` alimente `view`. Rachel attend les six
+    numéros pour classer les photos du pont. Avec `mix`, chaque fichier passe dès
+    qu’il arrive. `mix` ne compare pas les numéros pour former des paires.
+    Si `teamB` tarde à émettre, que peut déjà afficher `view` ? Qu’est-ce qui restera
+    identique à la fin ?
   en: >
-    “Did you get my three reports?” crew B asks over the radio. The console only
-    shows crew A’s three IDs. Each crew has its own channel. The files from `teamB`
-    reach the computer, but only `teamA` feeds `view`. Rachel needs all six IDs
-    to file the photos from the bridge.
+    “Did you get my three reports?” crew B asks over the radio. Each crew has
+    its own channel, but only `teamA` feeds `view`. Rachel needs all six IDs to file
+    the bridge photos. With `mix`, each file goes through as it arrives. `mix`
+    doesn’t compare IDs to form pairs. If `teamB` is slow to emit its files, what
+    can `view` print in the meantime? What will stay the same at the end?
 goal:
   fr: "Réunis `teamA` et `teamB` avec `mix` avant `view`. La console doit afficher les six tuiles, une fois chacune, dans n’importe quel ordre."
   en: "Merge `teamA` and `teamB` with `mix` before `view`. Print all six tiles once each, in any order."

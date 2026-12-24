@@ -24,12 +24,13 @@ goal:
   en: "Run the code. Fix `println` so the message shows `A01`, `A` and `42`."
 debrief:
   fr: >
-    « A01, zone A, 42 unités d’huile. C’est bon, je vois où c’est. » Le chauffeur note le premier
-    arrêt. Rachel retourne la fiche. Au dos, quelqu’un a écrit un 8 au
-    crayon.
+    Le chauffeur note son arrêt à A01 et Rachel découvre un 8 au dos de la fiche.
+    Nextflow lance le bloc `workflow` et reprend du langage Groovy l’écriture `"${tile}"`
+    pour insérer la valeur de `tile`. C’est le jeu qui exige le message exact pour le chauffeur.
   en: >
-    “A01, zone A, 42 units of oil. Got it. I know where that is.” The driver jots down
-    the first stop. Rachel turns the sheet over. Someone has pencilled an 8 on the back.
+    The driver marks A01 on his route and Rachel spots an 8 on the back of the sheet.
+    Nextflow runs the `workflow` block and borrows `"${tile}"` from the Groovy language
+    to insert the value of `tile`. The game sets the exact wording of the driver’s message.
 concepts: [def, gstring, println]
 map:
   threshold: 10

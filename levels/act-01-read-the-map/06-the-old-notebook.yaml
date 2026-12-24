@@ -12,24 +12,28 @@ story:
     Dans le carnet de l’équipe précédente, Rachel te montre une note au crayon. « Mousse
     blanche, encore. » La date est effacée. Tu retrouves trois relevés et un vieux script
     qui devrait dire où l’équipe est passée. Ici, `clean` signifie « zéro huile ».
-    Répare d’abord ce qui bloque le lancement. Dans l’éditeur, quel mot reste souligné dans `findAll` ?
+    Répare d’abord ce qui bloque le lancement. Si `size()` compte déjà les sites,
+    à quoi sert encore `count` ? Dans l’éditeur, quel mot reste souligné dans `findAll` ?
   en: >
     In the previous crew’s notebook Rachel points to a note in pencil. “White foam again.”
     The date has faded. You find three readings and an old script that should tell you where
     the crew went. Here `clean` means zero oil.
-    First fix what stops the script from running. Which word stays underlined in `findAll` in the editor?
+    First fix what stops the script from running. If `size()` already counts the sites,
+    do you still need `count`? Which word stays underlined in `findAll` in the editor?
 goal:
   fr: "Corrige une à une les erreurs de syntaxe stricte pour retrouver le bilan de l’équipe."
   en: "Fix the strict syntax errors one by one to recover the crew’s report."
 debrief:
   fr: >
-    Qu’est-ce qui bloquait le bilan ? En syntaxe stricte, `for`, `switch` et `count++`
-    empêchaient le lancement, tandis que le paramètre implicite `it` déclenchait un avertissement.
     Le carnet signale de l’huile sur A01 et B01, mais la note sur la mousse ne précise aucune tuile.
+    Pour parcourir les fiches, la syntaxe stricte de Nextflow accepte
+    `readings.each { r -> println(r.tile) }` et refuse la boucle `for` de Groovy.
+    `switch` et `count++` bloquent aussi le lancement, tandis que le paramètre implicite `it` déclenche un avertissement.
   en: >
-    What blocked the report? In strict syntax, `for`, `switch` and `count++` stopped the script
-    from running, while the implicit parameter `it` triggered a warning.
     The notebook records oil on A01 and B01, but the note about foam names no tile.
+    To go through the sheets, Nextflow’s strict syntax allows
+    `readings.each { r -> println(r.tile) }` and rejects Groovy’s `for` loop.
+    `switch` and `count++` also stop the script from running, while the implicit parameter `it` triggers a warning.
 concepts: [strict-syntax, each, if-else, closure-parameter]
 map:
   threshold: 10

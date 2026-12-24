@@ -35,6 +35,10 @@ Le test initialement prévu dans Codespaces est reporté avec les exercices exte
 
 ## Journal
 
+### 24 décembre 2026 · Rejeu de contrôle du score en 4.8 (#211)
+
+Le chargeur Node du test de tirage reconnaît les modules pédagogiques `lesson-*` importés par les contrôles du jeu. Les 18 tests locaux du classement et des licences passent sans préchargement. Aucun changement dans le navigateur ou dans le processus isolé de rejeu.
+
 ### 24 décembre 2026 · Bureau de jeu et quatre onglets (#230)
 
 Le bureau de développement organise le volet droit en Mission, Résultats, Parcelle et Aide. Le lancement sélectionne les résultats. Le changement de vue préserve le brouillon, le défilement et le rejeu. La grille de 8.1 garde les six totaux lisibles et le bilan aligne les lignes de clé unique. Tests des onglets en français et anglais, 1 291 tests locaux, typage, architecture et Svelte conformes. Aucun changement de notation ni de publication Pages.

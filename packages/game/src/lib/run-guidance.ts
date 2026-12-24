@@ -19,6 +19,8 @@ export function runHint(error: RunError, code: string): UiKey {
   if (error.kind === "script" && error.message.startsWith("Input tuple does not match tuple declaration in process ")) {
     return "pathInsteadOfTuple";
   }
+  if (error.kind === "script" && error.message.startsWith("Missing output file(s) '") &&
+      error.message.endsWith("expected by process 'SIEVE'")) return "taskOutputFile";
   if (error.kind === "script" && error.message.startsWith("station: cannot read '")) return "taskInputFile";
   if (error.kind !== "unsupported") return /on null object/.test(error.message) ? "explainNull" : "explainScript";
   if (/ (on|and) a null\b/.test(error.message)) return "unsupportedNull";

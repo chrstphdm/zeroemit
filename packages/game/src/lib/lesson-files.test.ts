@@ -34,7 +34,7 @@ it("only lists the input examples chosen for the current exercise", () => {
 });
 
 it.each([
-  ["first-treatment", ["map/tiles/A01.json", "A01 · treated.json"]],
+  ["first-treatment", ["map/tiles/A01.json", "A01 · treated.json", "A02 · treated.json"]],
   ["separate-residue", ["A01 · treated.json", "A01 · residue.json"]],
   ["willow-sample", ["map/tiles/M01.json", "M01 · treated.json"]],
   ["mill-dispatch", ["sample.csv", "order.csv", "receipt.csv"]],
@@ -52,7 +52,7 @@ it.each([
       expect(tableFor(doc)?.rows.map(row => row[0])).toEqual(["A01", "A02", "A03"]);
     } else {
       expect(doc.parts).toHaveLength(1);
-      expect(JSON.parse(doc.parts[0]!.content).tile).toBe(id === "willow-sample" ? "M01" : "A01");
+      expect(JSON.parse(doc.parts[0]!.content).tile).toBe(doc.name.split(" · ")[0]);
     }
   }
 });

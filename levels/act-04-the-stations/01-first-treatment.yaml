@@ -8,33 +8,51 @@ title:
   en: Pink fragments
 story:
   fr: >
-    Les pinces des bénévoles n’attrapent pas les éclats roses coincés dans les
-    racines. Rachel t’envoie deux relevés, `A01.json` et `A02.json`. Dans le Flux,
-    ils filent droit à la console. Le tamis reste à l’arrêt.
-    En 1.4, la fonction `total` renvoyait un nombre pour une fiche. Ici, un seul
-    appel au processus `SIEVE` déclenche une tâche par fichier reçu. Garde son
-    canal de sortie dans une variable. Combien de fichiers traités y passeront ?
+    Les pinces des bénévoles glissent sur les éclats roses pris dans les racines.
+    Rachel branche le tamis. « J’ai envoyé A01 et A02. Pourquoi l’écran indique
+    encore 100 pour les deux ? » Dans le Flux, les relevés vont droit à la console.
+
+    En 1.4, la fonction `total` renvoyait un nombre. Ici, un appel à `SIEVE` lance
+    une tâche par fichier. Dans chaque tâche, `path reading` fournit à la commande
+    le fichier indiqué par `--in`. Quel nom vois-tu après `--out` ? C’est le fichier
+    que Nextflow doit récupérer dans `output:`.
+
+    `view` peut lire la sortie du tamis directement ou par une variable.
+    Combien de fichiers lui arriveront ?
   en: >
-    The volunteers can’t reach the pink fragments caught in the roots with their
-    grabbers. Rachel sends two readings, `A01.json` and `A02.json`. In Flow, both
-    go straight to the console. The sieve sits idle.
-    In 1.4, the `total` function returned a number for one reading. Here, a single
-    call to the `SIEVE` process starts one task per incoming file. Save its output
-    channel in a variable. How many treated files will pass through it?
+    The volunteers’ grabbers keep slipping off the pink fragments caught in the roots.
+    Rachel plugs in the sieve. “I sent A01 and A02. Why does the screen still say
+    100 for both?” In Flow, the readings go straight to the console.
+
+    In 1.4 the `total` function returned a number. Here, calling `SIEVE` once starts
+    one task per file. In each task, `path reading` supplies the file the command
+    reads after `--in`. Which file does it write after `--out`? That’s the file
+    Nextflow needs to pick up in `output:`.
+
+    `view` can read the sieve output directly or through a variable.
+    How many files will it receive?
 goal:
-  fr: "Passe `readings` à `SIEVE` et lis sa sortie avec `view`."
-  en: "Pass `readings` to `SIEVE` and use `view` to read its output."
+  fr: "Remplace `TODO.json` dans `output:`. Passe `readings` à `SIEVE` et fais lire les fichiers produits à `view`."
+  en: "Replace `TODO.json` in `output:`. Pass `readings` to `SIEVE` and have `view` read the resulting files."
 debrief:
   fr: >
-    Au téléphone, tu entends le tapis démarrer. « Je te laisse, il faut que je change
-    le bac ! » À chaque passage, le programme de bord `station sieve` lit le relevé
-    indiqué par `--in` et écrit le résultat dans `treated.json`. Sur 100 unités de
-    plastique par site, il en reste 10 dans le sable et 28 dans l’argile.
+    « Je te laisse, le bac est plein ! » Il reste 10 unités dans le sable et 28 dans
+    l’argile. Dans le menu des fichiers, compare les deux `treated.json`.
+    Chaque tâche a son propre dossier.
+
+    Si Rachel change de PC, peut-elle garder le workflow ? Oui, si le nouveau poste
+    dispose de Nextflow, des relevés, du programme `station` et des ressources
+    nécessaires. Nextflow relie les opérations. Son exécuteur lance les tâches.
+    C’est `station sieve` qui simule le tamisage.
   en: >
-    You hear the belt start up over the phone. “Got to go, the bin’s full!” On each
-    pass the onboard program `station sieve` reads the file named after `--in` and
-    writes the result to `treated.json`. Both sites started with 100 units of plastic.
-    Now 10 remain in the sand and 28 in the clay.
+    “Got to go, the bin’s full!” There are 10 units left in the sand and 28 in the
+    clay. Compare the two `treated.json` files in the file menu. Each task has
+    its own folder.
+
+    Can Rachel keep the workflow if she changes computers? Yes, if the new machine
+    has Nextflow, the readings, the `station` program and enough resources.
+    Nextflow connects the steps. Its executor runs the tasks.
+    The `station sieve` command simulates the sieving.
 concepts: [process, path-input, path-output]
 map:
   threshold: 15
@@ -53,7 +71,7 @@ starter: |
       path reading
   
       output:
-      path 'treated.json'
+      path 'TODO.json'
   
       script:
       """
@@ -97,12 +115,12 @@ checks:
       fr: "Relie `view` à la sortie du tamis pour lire chaque fichier traité."
       en: "Connect `view` to the sieve output to read each treated file."
 hints:
-  - fr: "Dans la documentation, cherche `return value`. Après l’appel, quelle variable reçoit les fichiers produits ? Quelle est la source de `view` au départ ?"
-    en: "Find `return value` in the documentation. Which variable receives the files after the call? What feeds `view` in the starter code?"
-  - fr: "Remplace la source de view : le résultat de SIEVE(readings) est le flux de fichiers traités."
-    en: "Replace the source of view: the result of SIEVE(readings) is the channel of treated files."
-  - fr: "Garde la closure de lecture du JSON et appelle SIEVE(readings).view à la place de readings.view."
-    en: "Keep the JSON-reading closure and call SIEVE(readings).view instead of readings.view."
+  - fr: "Dans la documentation de `path` en sortie, repère le nom commun à la commande et à `output:`. Quel nom utiliser ici ?"
+    en: "In the file output example for `path`, find the name shared by the command and `output:`. Which name belongs here?"
+  - fr: "Déclare `path 'treated.json'`. Relance. Si tu lis encore 100 deux fois, remonte depuis `view` dans le Flux. Quels fichiers reçoit-il ?"
+    en: "Declare `path 'treated.json'` and run again. If you still see 100 twice, trace back from `view` in Flow. Which files reach it?"
+  - fr: "Garde la closure. Remplace `readings.view` par `SIEVE(readings).view`. Tu peux aussi nommer la sortie avec `treated = SIEVE(readings)` puis écrire `treated.view` à la ligne suivante."
+    en: "Keep the closure. Replace `readings.view` with `SIEVE(readings).view`. You can also name the output with `treated = SIEVE(readings)` and use `treated.view` on the next line."
 solution: |
   process SIEVE {
       input:
@@ -122,5 +140,6 @@ solution: |
       SIEVE(readings).view { f -> new groovy.json.JsonSlurper().parseText(f.text).pollutants.plastics }
   }
 docs:
+  - https://docs.seqera.io/nextflow/process#output-files-path
   - https://docs.seqera.io/nextflow/workflow#calling-processes-and-workflows
   - https://docs.seqera.io/nextflow/reference/operator#view

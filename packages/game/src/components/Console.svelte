@@ -42,7 +42,7 @@
     // A long runtime message can fill the short console. Its location link
     // immediately precedes the recovery hint, including on a replay.
     const hint = result?.error && runHint(result.error, source);
-    const showHint = result?.error?.kind === "unsupported" || hint === "pathInsteadOfTuple" || hint === "taskInputFile";
+    const showHint = result?.error?.kind === "unsupported" || hint === "pathInsteadOfTuple" || hint === "taskInputFile" || hint === "taskOutputFile";
     if (showHint && projection?.errorVisible === false) return;
     const target = showHint ? ".err + .explain" : ".err";
     void tick().then(() => {

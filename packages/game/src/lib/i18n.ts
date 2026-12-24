@@ -297,6 +297,10 @@ const UI = {
     fr: "Dans la commande du tamis, le simulateur ne lit pas `.name`. Quel paramètre `path` désigne déjà le fichier de cette tâche ?",
     en: "The simulator cannot read `.name` in the sieve command. Which `path` input already points to this task’s file?",
   },
+  taskOutputFile: {
+    fr: "Le tamis a tourné. Compare le fichier écrit après `--out` avec le nom déclaré dans `output:`. Nextflow cherche ce nom dans le dossier de chaque tâche.",
+    en: "The sieve ran. Compare the filename after `--out` with the one declared in `output:`. Nextflow looks for that name in each task directory.",
+  },
   taskInputFile: {
     fr: "Ouvre le dossier `work` de la tâche en échec. Compare le fichier demandé dans `.command.sh` aux fichiers reçus par cette tâche.",
     en: "Open the failed task’s `work` directory. Compare the file requested in `.command.sh` with the files staged for this task.",

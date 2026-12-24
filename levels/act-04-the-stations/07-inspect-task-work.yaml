@@ -24,9 +24,21 @@ debrief:
   fr: >
     Dans les deux dossiers, la commande cherchait `A01.json`. Chaque tâche ouvre
     maintenant son propre fichier. Tu confirmes par radio les 28 unités de la rive est.
+
+    Après une panne sur A02, faudrait-il refaire A01 ? Avec `-resume`, Nextflow
+    peut réutiliser une tâche réussie si son empreinte correspond, si le cache
+    est intact et si ses sorties sont encore dans `work`. Une commande modifiée
+    peut aussi obliger à refaire A01. Ici, le jeu conserve ton code et ton score.
+    Rejouer le Flux montre les étapes du dernier essai. Relancer refait le calcul.
   en: >
     In both directories the command was looking for `A01.json`. Each task now opens its
     own file. You radio back to confirm the 28 units on the east bank.
+
+    If A02 failed, would you have to redo A01? With `-resume`, Nextflow can reuse
+    a successful task if its hash matches, the cache is intact and the outputs
+    are still in `work`. A changed command can make A01 run again too. Here the
+    game saves your code and score. Replaying Flow shows the last run. Running
+    the code again repeats the calculation.
 concepts: [process, path-input, work-directory, debugging]
 map:
   threshold: 15
@@ -115,3 +127,4 @@ solution: |
   }
 docs:
   - https://docs.seqera.io/nextflow/process#input-files-path
+  - https://docs.seqera.io/nextflow/cache-and-resume#work-directory

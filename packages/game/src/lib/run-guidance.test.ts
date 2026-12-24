@@ -33,3 +33,28 @@ it("keeps script errors and misspelled variables distinct from process outputs",
   expect(runHint(error, "x.output")).toBe("unsupported");
   expect(runHint({ ...error, kind: "script" }, "x.out")).toBe("explainScript");
 });
+
+it("distinguishes a bare path, an unknown label and a correctly tagged file in 4.2", () => {
+  const { level } = levels.find(l => l.level.id === "metadata-travels")!;
+  const { starter, solution, files } = levelSource(level);
+  const play = (code: string) => runLevel({ code, files, checks: level.checks, seed: 1 });
+  const code = solution.replace("SIEVE(tagged)", "SIEVE(readings)");
+  const { result } = play(code);
+  const error = browserResult(result).error!;
+  expect(error.kind).toBe("script");
+  expect(error.message).toContain("Input tuple does not match tuple declaration in process `SIEVE`");
+  expect(code.split("\n")[error.line - 1]!.slice(error.column - 1)).toMatch(/^SIEVE\(readings\)/);
+  expect(result.trace.events).toContainEqual(expect.objectContaining({ type: "error", message: error.message }));
+  expect(result.taskDiagnostics).toHaveLength(0);
+  const hint = runHint(error, code);
+  expect(hint).toBe("pathInsteadOfTuple");
+  for (const lang of ["fr", "en"] as const) expect(t(lang, hint)).toContain("tuple");
+
+  const unknown = play(starter);
+  expect(unknown.result.status).toBe("success");
+  expect(unknown.checks.every(c => c.ok)).toBe(false);
+  expect(play(solution).checks.every(c => c.ok)).toBe(true);
+  const extra = play(solution.replace("f.baseName", "42")).result;
+  expect(extra.error?.kind).toBe("unsupported");
+  expect(runHint(extra.error!, solution)).toBe("unsupported");
+});

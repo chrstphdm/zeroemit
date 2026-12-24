@@ -15,6 +15,9 @@ export function browserResult(result: RunResult): RunResult {
 
 export function runHint(error: RunError, code: string): UiKey {
   if (error.kind === "simulation") return "queueError";
+  if (error.kind === "script" && error.message.startsWith("Input tuple does not match tuple declaration in process ")) {
+    return "pathInsteadOfTuple";
+  }
   if (error.kind !== "unsupported") return /on null object/.test(error.message) ? "explainNull" : "explainScript";
   if (/ (on|and) a null\b/.test(error.message)) return "unsupportedNull";
   const name = /^The name `(\w+)`/.exec(error.message)?.[1];
